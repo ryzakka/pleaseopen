@@ -1,5 +1,9 @@
 const el = (id) => document.getElementById(id);
-const ctx = el("view").getContext("2d", { alpha: false });
+const scene = document.createElement("canvas");
+scene.width = 960;
+scene.height = 540;
+const ctx = scene.getContext("2d", { alpha: false, willReadFrequently: true });
+const present = makeDisplay(el("view"), scene);
 const closeButton = el("close");
 const art = {};
 const clamp = (n) => Math.min(1, Math.max(0, n));
@@ -7,48 +11,47 @@ const smooth = (n) => clamp(n) ** 2 * (3 - 2 * clamp(n));
 const digits = (n) => String(n).padStart(2, "0");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Letterpress wear, drawn once at high resolution.
+// Worn Mincho lettering on the title screen.
 function title() {
   const g = el("title").getContext("2d");
-  g.font = "400px Anton, sans-serif";
-  function line(str, y, h, color) {
-    const m = g.measureText(str);
+  g.font = "200px Mincho,serif";
+  function line(word, top, h, color) {
+    const m = g.measureText(word);
     g.save();
-    g.translate(4, y + h);
-    g.scale(988 / m.width, h / m.actualBoundingBoxAscent);
+    g.translate(6, top + h);
+    g.scale(746 / m.width, h / m.actualBoundingBoxAscent);
     g.fillStyle = color;
-    g.fillText(str, 0, 0);
+    g.fillText(word, 0, 0);
     g.restore();
   }
-  line("PLEASE", 6, 345, "#e9e6d9");
-  line("OPEN", 382, 438, "#ca2b22");
+  line("PLEASE", 6, 182, "#ddd8c7");
+  line("OPEN", 216, 234, "#b82f23");
   g.globalCompositeOperation = "destination-out";
-  for (let i = 0; i < 70000; i++) {
-    const r = Math.random() ** 5;
-    g.globalAlpha = 0.15 + Math.random() * 0.77;
-    g.fillRect(
-      Math.random() * 1000,
-      Math.random() * 830,
-      1 + r * 2,
-      r * (i % 80 ? 4 : 55),
-    );
+  for (let i = 0; i < 24000; i++) {
+    const x = Math.random() * 760,
+      y = Math.random() * 463;
+    g.globalAlpha = 0.18 + Math.random() * 0.62;
+    g.fillRect(x, y, 1 + Math.random() ** 4 * 4, 1 + Math.random() ** 5 * 6);
   }
-  for (let i = 0; i < 420; i++) {
-    g.globalAlpha = 0.65;
-    const x = Math.random() * 1000,
-      y = Math.random() * 830;
-    for (let j = 0; j < 35; j++)
-      g.fillRect(x + Math.random() * 10, y + Math.random() * 22, 2, 2);
+  for (let i = 0; i < 240; i++) {
+    g.globalAlpha = 0.52;
+    const x = Math.random() * 760,
+      y = Math.random() * 463;
+    for (let j = 0; j < 24; j++)
+      g.fillRect(x + Math.random() * 3, y + j * 1.4, 1, Math.random() * 2);
   }
 }
-document.fonts.load("400px Anton").then(title, title);
+const lettering = document.fonts
+  .load("200px Mincho", "PLEASE閉")
+  .then(title, title);
 
 let elevator, renderGhost;
 let loadFailed = false,
   ready = false,
   pendingStart = false;
-Promise.all(
-  [
+Promise.all([
+  lettering,
+  ...[
     "lift",
     "halls",
     "ghosts",
@@ -62,7 +65,7 @@ Promise.all(
     img.src = "assets/" + key + ".webp";
     await img.decode();
   }),
-)
+])
   .then(() => {
     elevator = makeElevator(art.lift);
     renderGhost = makeGhostRenderer(art.ghosts);
@@ -110,13 +113,19 @@ function start() {
   draw();
   requestAnimationFrame(frame);
 }
+function showFloor(floor) {
+  const label = digits(floor);
+  el("floor").textContent = label;
+  drawIndicator(label);
+}
 function arrive() {
   stop = stops[index];
   t = 0;
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
-  el("floor").textContent = digits(stop.floor);
+  showFloor(stop.floor);
   el("count").textContent = digits(passengers.length);
+  el("cab").classList.remove("breach");
   closeButton.disabled = true;
   fx.door(true);
 }
@@ -154,7 +163,7 @@ function update(dt) {
   if (state === "travel") {
     const floor = Math.round(positionAt(t));
     if (floor !== Math.round(positionAt(prev))) {
-      el("floor").textContent = digits(floor);
+      showFloor(floor);
       fx.rail();
     }
     if (t >= travel) {
@@ -191,6 +200,7 @@ function update(dt) {
         if (a.kind !== "H") {
           killer = a;
           state = "caught";
+          el("cab").classList.add("breach");
           t = 0;
           closeButton.disabled = true;
           el("hint").textContent = "";
@@ -341,9 +351,9 @@ function landing(floor) {
     623,
     623,
     elevator.jamb,
-    (540 - elevator.width) / 2,
+    0,
     elevator.width,
-    elevator.width,
+    540,
   );
   if (hall === 3) {
     if (state === "exit") lobby();
@@ -358,11 +368,15 @@ function landing(floor) {
         level.actors.some(
           (a) => a.reveal > 0 && Math.abs(a.reveal - t) < 0.08,
         ));
-    ctx.fillStyle = flicker ? "#02040672" : "#0204061a";
+    ctx.fillStyle = flicker ? "#02020662" : "#08050e0b";
     ctx.fillRect(elevator.jamb, 0, elevator.width, 540);
   }
 }
 function draw() {
+  renderScene();
+  present();
+}
+function renderScene() {
   if (state === "caught") {
     ctx.fillStyle = "#090203";
     ctx.fillRect(0, 0, 960, 540);

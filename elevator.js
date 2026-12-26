@@ -213,37 +213,174 @@ function makeElevator(metal) {
     g.drawImage(metal, 435, 0, 390, 940, 0, 0, 500, storey);
     return g.canvas;
   }
+  // Paint the switch plate and yellowed safety notice once. Both move
+  // with the cab, leaving the real button and indicator easy to tap.
+  function cabinWalls() {
+    const g = surface(960, 540);
+    const top = jamb / 2;
+    g.drawImage(metal, 0, 0, 400, 200, 0, 0, jamb, top);
+    g.drawImage(
+      metal,
+      0,
+      200,
+      400,
+      metal.height - 200,
+      0,
+      top,
+      jamb,
+      540 - top,
+    );
+    g.drawImage(
+      metal,
+      metal.width - 400,
+      0,
+      400,
+      metal.height,
+      960 - jamb,
+      0,
+      jamb,
+      540,
+    );
+
+    g.save();
+    g.translate(-7, 0);
+    g.fillStyle = "#08080a";
+    g.fillRect(802, 83, 146, 414);
+    g.fillStyle = grad(g, 805, 85, 0, 405, [
+      "#aba79b",
+      "#514d4c",
+      "#2d2825",
+      "#76716a",
+    ]);
+    g.fillRect(805, 85, 140, 408);
+    g.fillStyle = grad(g, 807, 86, 137, 0, [
+      "#353538",
+      "#545151",
+      "#383839",
+      "#242325",
+    ]);
+    g.fillRect(807, 87, 136, 404);
+    g.globalCompositeOperation = "overlay";
+    g.globalAlpha = 0.79;
+    g.drawImage(metal, 540, 0, 277, 902, 807, 87, 136, 404);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    for (const x of [816, 933]) for (const y of [96, 482]) bolt(g, x, y);
+    g.textAlign = "center";
+    g.font = "12px Mincho,serif";
+    g.fillStyle = "#c5bca7";
+    g.fillText("3 号 機", 874, 106);
+    for (let y = 245; y < 307; y += 8) {
+      for (let x = 829; x < 872; x += 8) {
+        g.fillStyle = "#6c6962";
+        g.fillRect(x, y + 1, 4, 4);
+        g.fillStyle = "#080707";
+        g.fillRect(x, y, 4, 4);
+      }
+    }
+    // Recessed maintenance key, with a dim pilot lamp.
+    const disc = (x, y, r, c) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    };
+    disc(905, 274, 19, "#0d0a09");
+    disc(
+      905,
+      273,
+      16,
+      grad(g, 899, 256, 9, 32, ["#ddd6c2", "#4a4741", "#b1a68f"]),
+    );
+    disc(905, 273, 12, "#211e1b");
+    disc(
+      905,
+      273,
+      11,
+      grad(g, 900, 262, 8, 22, ["#494137", "#948d7a", "#71695e"]),
+    );
+    g.fillStyle = "#13100e";
+    g.fillRect(903, 266, 4, 15);
+    disc(905, 247, 5, "#110b07");
+    g.shadowColor = "#ff2517";
+    g.shadowBlur = 10;
+    disc(905, 247, 3, "#ff4c24");
+    g.shadowBlur = 0;
+    g.fillStyle = "#c5bca7";
+    g.fillText("運転", 905, 308);
+    g.fillStyle = "#141414";
+    g.fillRect(824, 324, 101, 2);
+    g.fillStyle = "#6e675f";
+    g.fillRect(824, 326, 101, 1);
+    g.fillStyle = "#b8b19f";
+    g.font = "13px Mincho,serif";
+    g.fillText("定員  15 名", 874, 468);
+    g.restore();
+
+    g.save();
+    g.translate(22, 168);
+    g.rotate(-0.042);
+    g.fillStyle = "#070608";
+    g.fillRect(1, 3, 98, 132);
+    g.fillStyle = grad(g, 0, 0, 28, 127, ["#90836a", "#c4b9a0", "#84795e"]);
+    g.fillRect(0, 0, 98, 132);
+    g.fillStyle = "#75251a";
+    g.fillRect(6, 6, 86, 24);
+    g.fillStyle = "#efdec2";
+    g.textAlign = "center";
+    g.font = "bold 17px Mincho,serif";
+    g.fillText("注  意", 49, 25);
+    // Period pictogram warning against touching the sliding doors.
+    g.fillStyle = "#2d2521";
+    g.beginPath();
+    g.roundRect(37, 60, 28, 27, 9);
+    g.fill();
+    for (const [x, y] of [
+      [37, 51],
+      [45, 45],
+      [53, 47],
+      [61, 53],
+    ]) {
+      g.beginPath();
+      g.roundRect(x, y, 5.5, 26, 3);
+      g.fill();
+    }
+    g.beginPath();
+    g.moveTo(42, 70);
+    g.quadraticCurveTo(24, 53, 27, 65);
+    g.lineTo(41, 84);
+    g.fill();
+    g.fillRect(42, 80, 19, 11);
+    g.strokeStyle = "#912011";
+    g.lineWidth = 5;
+    g.beginPath();
+    g.arc(49, 68, 32, 0, 2 * Math.PI);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(26, 45);
+    g.lineTo(72, 91);
+    g.stroke();
+    g.textAlign = "center";
+    g.font = "15px Mincho,serif";
+    g.fillText("扉に注意", 49, 121);
+    g.globalCompositeOperation = "overlay";
+    g.globalAlpha = 0.85;
+    g.drawImage(metal, 368, 200, 300, 630, 0, 0, 98, 132);
+    g.globalCompositeOperation = "source-over";
+    g.fillStyle = "#90795290";
+    g.fillRect(29, -7, 38, 18);
+    g.fillRect(31, 124, 38, 15);
+    g.restore();
+    return g.canvas;
+  }
+  const cabin = cabinWalls();
   const panels = [panel(0), panel(1)],
     wall = shaft();
   return {
     jamb,
     width: panelWidth * 2,
     cabin(g) {
-      // Preserve the round speaker above the narrower left wall panel.
-      const top = jamb / 2;
-      g.drawImage(metal, 0, 0, 400, 200, 0, 0, jamb, top);
-      g.drawImage(
-        metal,
-        0,
-        200,
-        400,
-        metal.height - 200,
-        0,
-        top,
-        jamb,
-        540 - top,
-      );
-      g.drawImage(
-        metal,
-        metal.width - 400,
-        0,
-        400,
-        metal.height,
-        960 - jamb,
-        0,
-        jamb,
-        540,
-      );
+      g.drawImage(cabin, 0, 0);
     },
     doors(g, progress, shutting, reduced) {
       g.save();

@@ -2,7 +2,12 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const read = (name) => fs.readFileSync(path.join(__dirname, name), "utf8");
-const mime = { webp: "image/webp", svg: "image/svg+xml", woff2: "font/woff2" };
+const mime = {
+  webp: "image/webp",
+  svg: "image/svg+xml",
+  woff: "font/woff",
+  woff2: "font/woff2",
+};
 function data(name) {
   const ext = name.split(".").at(-1);
   return (
@@ -28,7 +33,7 @@ const images = Object.fromEntries(
     "sprint",
   ].map((k) => [k, data("assets/" + k + ".webp")]),
 );
-const licenses = ["anton", "barlow-condensed", "ibm-plex-mono"]
+const licenses = ["anton", "mincho", "ibm-plex-mono"]
   .map((name) => read("assets/" + name + "-LICENSE.txt"))
   .join("\n");
 const html = read("index.html")

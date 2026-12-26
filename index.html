@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <meta name="theme-color" content="#080c0d" />
+    <meta name="theme-color" content="#060507" />
     <title>Please Open — Menara Sunyi</title>
     <link rel="icon" href="assets/icon.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -33,12 +33,6 @@
             d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h2a2 2 0 0 0 2-2z"
           />
         </symbol>
-        <symbol id="book" viewBox="0 0 24 24">
-          <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
-        </symbol>
-        <symbol id="play" viewBox="0 0 24 24">
-          <path fill="currentColor" stroke="none" d="M5 3v18l15-9z" />
-        </symbol>
         <symbol id="arrows" viewBox="0 0 48 32">
           <path
             stroke="none"
@@ -63,21 +57,18 @@
         <h1 aria-label="Please Open">
           <canvas
             id="title"
-            width="1000"
-            height="830"
+            width="760"
+            height="463"
             aria-hidden="true"
           ></canvas>
+          <span lang="ja" aria-hidden="true">開けてください</span>
         </h1>
         <p>
           Selamatkan yang masih hidup.<br />Jangan sampai yang lain ikut masuk.
         </p>
         <div class="buttons">
-          <button class="primary" id="start">
-            <svg><use href="#play" /></svg>Mulai Main
-          </button>
-          <button id="guide">
-            <svg><use href="#book" /></svg>Cara Main
-          </button>
+          <button class="primary" id="start">Mulai Main</button>
+          <button id="guide">Cara Main</button>
         </div>
         <div id="loading" role="status"></div>
       </section>
@@ -90,15 +81,18 @@
       <div id="cab">
         <canvas
           id="view"
-          width="960"
-          height="540"
+          width="480"
+          height="270"
           aria-label="Pemandangan dari dalam lift"
         ></canvas>
         <div id="readout">
-          <span id="floor">50</span><span id="count">00</span>
+          <span id="floor">50</span
+          ><canvas id="led" width="102" height="42" aria-hidden="true"></canvas
+          ><span id="count">00</span>
         </div>
         <button id="close" disabled aria-label="Tutup pintu lift">
-          <svg viewBox="0 0 48 32"><use href="#arrows" /></svg>CLOSE
+          <svg viewBox="0 0 48 32"><use href="#arrows" /></svg
+          ><span><span lang="ja" aria-hidden="true">閉</span> CLOSE</span>
         </button>
         <div id="hint" role="status"></div>
       </div>
@@ -113,7 +107,7 @@
     </div>
     <dialog id="help">
       <div class="kicker">MENARA SUNYI &nbsp; / &nbsp; LIFT 03</div>
-      <h2>Cara main</h2>
+      <h2 tabindex="-1" autofocus>Cara main</h2>
       <p>
         Lift turun dari lantai 50 ke lobi. Pintu terbuka sendiri di setiap
         pemberhentian.
@@ -154,6 +148,7 @@
     <script src="gait.js"></script>
     <script src="actors.js"></script>
     <script src="visitors.js"></script>
+    <script src="retro.js"></script>
     <script src="game.js"></script>
   </body>
 </html>

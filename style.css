@@ -7,8 +7,8 @@
   src: url(assets/ibm-plex-mono.woff2);
 }
 @font-face {
-  font-family: Barlow;
-  src: url(assets/barlow-condensed.woff2);
+  font-family: Mincho;
+  src: url(assets/mincho.woff);
 }
 * {
   box-sizing: border-box;
@@ -18,11 +18,11 @@
   display: none !important;
 }
 :root {
-  --red: #d03028;
-  --white: #ebe8db;
+  --red: #a93324;
+  --white: #e1dbcb;
   --edge: 7.5vw;
   color: var(--white);
-  background: #040606;
+  background: #050506;
   font:
     16px Mono,
     monospace;
@@ -42,7 +42,9 @@ body:after {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(transparent 0 2px, #0001 2px 3px);
+  background:
+    repeating-linear-gradient(transparent 0 2px, #0000001c 2px 3px),
+    radial-gradient(ellipse 76% 85% at center, transparent 60%, #03020575);
   z-index: 4;
 }
 main,
@@ -53,8 +55,8 @@ main,
 }
 .art {
   background:
-    linear-gradient(90deg, #02070796, transparent 61%),
-    url(assets/cover.webp) 58% 40% / cover;
+    linear-gradient(90deg, #05040733, transparent 54%),
+    url(assets/cover.webp) 70% 45% / cover;
   animation: flicker 11s infinite;
 }
 @keyframes flicker {
@@ -118,16 +120,18 @@ button {
   gap: 10px;
 }
 button {
-  background: #0a10118a;
-  border: 1px solid #b4b9b585;
+  background: #090809bc;
+  border: 1px solid #b1a48a69;
   justify-content: center;
   color: var(--white);
-  font: clamp(17px, 1.5vw, 28px) Barlow;
+  font:
+    clamp(17px, 1.5vw, 28px) Mincho,
+    serif;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   cursor: pointer;
   touch-action: manipulation;
-  border-radius: 2px;
+  border-radius: 0;
   padding: 0;
   transition: background-color 0.15s;
 }
@@ -137,7 +141,7 @@ button {
   font-size: clamp(16px, 2vh, 22px);
 }
 button:hover {
-  background-color: #29302fed;
+  background-color: #433932ed;
   border-color: #eaeae8;
 }
 button:focus-visible {
@@ -150,17 +154,74 @@ button:active {
 .intro {
   top: 50%;
   transform: translateY(-49%);
-  width: min(36vw, 66vh);
+  width: min(37vw, 64vh);
+}
+h1 {
+  margin-left: -0.3vw;
+  position: relative;
+  width: 100%;
+  line-height: 1;
+  container-type: inline-size;
 }
 #title {
-  width: 92%;
+  width: 87%;
   display: block;
+  image-rendering: pixelated;
+}
+h1 span {
+  position: absolute;
+  top: 1.2%;
+  right: 0;
+  font:
+    5.9cqw/1 Mincho,
+    serif;
+  writing-mode: vertical-rl;
+  letter-spacing: 1.15cqw;
+  color: #c6beaa;
+  border-left: 1px solid #883323;
+  padding-left: 2.3cqw;
+}
+.intro .buttons {
+  flex-direction: column;
+  gap: 0;
+  align-items: flex-start;
+}
+.intro .buttons button {
+  position: relative;
+  flex: none;
+  padding: 0 0.8em 0 1.55em;
+  height: clamp(42px, 5.8vh, 68px);
+  font-size: clamp(18px, 1.55vw, 29px);
+  background: none;
+  border: none;
+  letter-spacing: 0.14em;
+  text-shadow: 0 1px 4px black;
+  color: #bab3a4;
+}
+.intro button:before {
+  content: "";
+  position: absolute;
+  left: 0.12em;
+  border: solid transparent;
+  border-width: 0.36em 0.57em;
+  border-left-color: #bb392c;
+  opacity: 0;
+}
+.intro .buttons:not(:has(button:hover, button:focus-visible)) .primary,
+.intro button:is(:hover, :focus-visible) {
+  color: #fff6dd;
+  text-shadow: 0 0 10px #ee693773;
+}
+.intro .buttons:not(:has(button:hover, button:focus-visible)) .primary:before,
+.intro button:is(:hover, :focus-visible):before {
+  opacity: 1;
+  filter: drop-shadow(0 0 4px #c3231a88);
 }
 .intro p {
-  margin: 3.6vh 0 4vh;
+  margin: 3.4vh 0 3vh;
   line-height: 1.7;
   font-size: clamp(13px, 1.14vw, 21px);
-  color: #d1d2c9;
+  color: #bcb6a7;
   text-shadow: 0 2px 4px black;
 }
 .buttons button,
@@ -170,19 +231,19 @@ form button {
 }
 .primary,
 .tools .active {
-  background-color: #bd2922;
-  border-color: #de4036;
+  background-color: #75211b;
+  border-color: #aa5942;
   color: #fff5e6;
   background-image:
     linear-gradient(110deg, #ff60351c, #29070230), url(assets/grain.svg);
 }
 .primary:hover {
-  background-color: #e33730;
+  background-color: #9a3027;
 }
 .foot {
   bottom: 5.3vh;
   font-size: clamp(11px, 0.92vw, 18px);
-  color: #a9afab;
+  color: #99958b;
   gap: 10px;
 }
 .foot svg {
@@ -195,9 +256,11 @@ form button {
   font-size: 12px;
 }
 dialog {
-  background: linear-gradient(120deg, #131a1bf7, #090d0efd);
+  background: url(assets/grain.svg), linear-gradient(120deg, #191613, #090809);
   color: inherit;
-  border: 1px solid #565753;
+  border: 1px solid #665c4d;
+  outline: 1px solid #53483e;
+  outline-offset: -7px;
   border-top: 3px solid var(--red);
   padding: clamp(23px, 4vw, 48px);
   width: min(520px, 91vw);
@@ -205,13 +268,12 @@ dialog {
   box-shadow: 0 28px 72px black;
 }
 dialog::backdrop {
-  background: #030605cc;
-  backdrop-filter: blur(6px);
+  background: #060307c9;
 }
 dialog p,
 ol {
   font: 15px/1.6 Mono;
-  color: #c6c6bc;
+  color: #cfc8b7;
   margin: 20px 0;
 }
 ol {
@@ -223,14 +285,16 @@ li {
 li::marker,
 b,
 .kicker {
-  color: #f15648;
+  color: #e36852;
 }
 .kicker {
   font-size: 12px;
   letter-spacing: 0.15em;
 }
 h2 {
-  font: clamp(36px, 5vw, 58px)/1.1 Anton;
+  font:
+    clamp(29px, 4vw, 43px)/1.15 Mincho,
+    serif;
   text-transform: uppercase;
   margin: 0.4em 0;
 }
@@ -240,7 +304,7 @@ form button {
 #game {
   display: grid;
   place-items: center;
-  background: #020404;
+  background: #040406;
 }
 #cab {
   position: relative;
@@ -254,70 +318,89 @@ form button {
   display: block;
   image-rendering: pixelated;
 }
-#readout {
-  position: absolute;
-  top: 22%;
-  right: 2.1%;
-  width: 13.5%;
-  background: #090a09;
-  border: 0.42cqw ridge #737366;
-  padding: 1.3cqw 0;
-  font: 5.1cqw/1 Mono;
-  text-align: center;
-  color: #ff5735;
-  text-shadow: 0 0 1cqw #ff4000a6;
-  box-shadow:
-    0 0.3cqw 0.5cqw #000,
-    inset 0 0 1cqw #000;
+#cab.breach :is(#close, #readout) {
+  visibility: hidden;
 }
-#floor:before {
-  content: "▼";
-  font-size: 0.55em;
-  margin-right: 0.3em;
-  vertical-align: middle;
+#readout,
+#close {
+  position: absolute;
+  right: 3.35%;
+  width: 11.3%;
+  text-align: center;
+  border: 0.42cqw ridge #958d7b;
+  box-shadow:
+    0 0 0 0.24cqw #090708,
+    0 0.24cqw 0.4cqw #020103,
+    inset 0 0 1.1cqw #000;
+}
+#readout {
+  top: 22%;
+  background: #090709;
+  color: #ffcc89;
+  padding: 1.2cqw 0.7cqw 0.95cqw;
+}
+#floor {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+#led {
+  display: block;
+  margin: auto;
+  width: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 0.35cqw #ff6d2188);
 }
 #count {
   display: block;
-  font: 2.1cqw Mono;
-  color: #ffd39d;
+  border-top: 1px solid #4a3c30;
   margin-top: 1cqw;
-  border-top: 1px solid #553f33;
-  padding-top: 0.7cqw;
+  padding-top: 0.65cqw;
+  color: #eac697;
+  font:
+    2cqw/1.2 Mono,
+    monospace;
 }
 #count:before {
   content: "NAIK ";
-  font-size: 0.67em;
+  font-size: 0.68em;
 }
 #close {
-  position: absolute;
-  right: 2.15%;
-  bottom: 17%;
-  width: 13.4%;
-  height: 22%;
-  display: flex;
+  bottom: 19%;
+  height: 17%;
   flex-direction: column;
-  gap: 0.1cqw;
-  border: 0.55cqw ridge #beb59d;
+  gap: 0.35cqw;
+  background:
+    url(assets/grain.svg),
+    linear-gradient(150deg, #fff1c9, #ccb47f 70%, #98704d);
+  color: #291814;
+  font:
+    1.7cqw/1.2 Mincho,
+    serif;
+  letter-spacing: 0.05em;
+  border: 0.68cqw ridge #928875;
   box-shadow:
-    0 0.2cqw 0.6cqw black,
-    inset 0 0 1.2cqw #200;
-  outline: 0.25cqw solid #171c18;
-  background: linear-gradient(#9a3529, #65130e), url(assets/grain.svg);
-  border-radius: 0.4cqw;
-  font: 2.2cqw Barlow;
-  color: #fff4c6;
-  text-shadow: 0 0 0.5cqw #ff9c36;
+    0 0 0 0.26cqw #070708,
+    0 0.4cqw 0.7cqw #020103,
+    inset 0 0 0.75cqw #54270f,
+    0 0 1.9cqw #fa73202e;
 }
 #close svg {
-  width: 5.7cqw;
-  height: 4cqw;
+  width: 4.5cqw;
+  height: 3cqw;
 }
 #close:disabled {
-  filter: brightness(0.48);
   cursor: default;
+  filter: brightness(0.5) saturate(0.5);
 }
 #close:enabled:hover {
-  filter: brightness(1.3);
+  filter: brightness(1.15);
+}
+#close:enabled:active {
+  border-style: inset;
+  filter: brightness(0.94);
 }
 #hint {
   position: absolute;
@@ -326,7 +409,8 @@ form button {
   transform: translateX(-50%);
   width: max-content;
   max-width: 94%;
-  background: #030606dc;
+  background: #090708d9;
+  border-bottom: 1px solid #716354;
   text-align: center;
   font: clamp(12px, 1.15cqw, 20px) Mono;
   padding: 0.75em 1.15em;
@@ -336,15 +420,15 @@ form button {
 }
 @media (max-aspect-ratio: 6/5) {
   .art {
-    background-position: 72% 0%;
-    background-size: auto 89%;
+    background-position: 80% 0%;
+    background-size: auto 68%;
     background-repeat: no-repeat;
   }
   .art:after {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(transparent 27%, #03070788 47%, #030707 84%);
+    background: linear-gradient(transparent 24%, #07050788 42%, #050506 68%);
   }
   .intro {
     top: auto;
@@ -352,14 +436,24 @@ form button {
     transform: none;
     width: min(85vw, 54vh);
   }
-  #title {
-    width: min(64vw, 39vh);
+  h1 {
+    width: min(71vw, 40vh);
   }
   .intro p {
     margin: 2.3vh 0 3vh;
   }
+  .brand,
   .tools {
-    right: var(--edge);
+    top: 1.8dvh;
+  }
+  .brand {
+    font-size: clamp(9px, 2.7vw, 12px);
+    text-shadow: 0 2px 4px black;
+    background: #07060687;
+    padding: 0 7px;
+  }
+  .tools {
+    right: 4vw;
   }
   .foot {
     font-size: clamp(9px, 2.45vw, 12px);
@@ -384,8 +478,11 @@ form button {
   }
   #game {
     background:
-      linear-gradient(0deg, #0008, #0003 25%, #0009 70%, #0005),
-      url(assets/lift.webp) left center/550% 100%;
+      linear-gradient(90deg, #050305bb, #09080a62 40%, #080607c9),
+      linear-gradient(#22202655, #030204cc 26%, #020203da 75%, #221d1977),
+      url(assets/lift.webp) right center/555% 100%;
+    background-blend-mode: normal, normal, luminosity;
+    background-color: #282326;
   }
   #game:not([hidden]) ~ .tools {
     top: 5dvh;
@@ -402,6 +499,9 @@ form button {
     width: auto;
     padding: 8px 12px;
     font-size: 24px;
+  }
+  #led {
+    width: 63px;
   }
   #count {
     font-size: 17px;
@@ -430,6 +530,10 @@ form button {
   }
 }
 @media (max-height: 540px) and (orientation: landscape) {
+  .intro .buttons button {
+    height: 10vh;
+    font-size: 15px;
+  }
   .intro p {
     font-size: 11px;
     margin: 2vh 0;
@@ -447,6 +551,39 @@ form button {
   .tools {
     height: 31px;
     top: 3vh;
+  }
+}
+@media (max-height: 680px), (max-width: 450px) {
+  #help {
+    padding: 22px;
+  }
+  #help h2 {
+    font-size: 27px;
+    margin: 0.28em 0;
+  }
+  #help p,
+  #help ol {
+    font-size: 13px;
+    line-height: 1.44;
+    margin: 12px 0;
+  }
+  #help li {
+    margin: 8px 0;
+  }
+  #help form button {
+    height: 42px;
+  }
+}
+@media (max-width: 360px) {
+  #close {
+    font-size: 18px;
+    gap: 8px;
+  }
+  #close svg {
+    width: 36px;
+  }
+  #readout {
+    gap: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
