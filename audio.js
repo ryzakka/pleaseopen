@@ -347,6 +347,75 @@ const fx = (() => {
         for (const hz of [732, 744, 1517])
           play(hz, hz * 0.996, 2.7, 0.067, 0.5, false, target);
     },
+    // Breath, an unsteady voice and the four syllables of "tasukete".
+    // Both real and false pleas pass through the same hallway acoustics.
+    plea(lane) {
+      if (!ac || muted) return;
+      const out = inHall(lane * 0.35, 0.74);
+      for (const [d, hz, v1, v2, length] of [
+        [0, 276, 810, 1280, 0.22],
+        [0.21, 259, 363, 1275, 0.13],
+        [0.36, 292, 543, 1980, 0.23],
+        [0.57, 236, 517, 1860, 0.43],
+      ]) {
+        play(d === 0.21 ? 4800 : 2250, 1060, 0.115, 0.13, d, true, out);
+        for (let h = 1; h < 12; h++) {
+          const pitch = h * hz;
+          const amp =
+            0.047 *
+            (Math.exp(-(((pitch - v1) / 206) ** 2)) +
+              0.48 * Math.exp(-(((pitch - v2) / 270) ** 2)) +
+              0.26 / h);
+          play(
+            pitch,
+            pitch * (d === 0.57 ? 0.76 : 1.036),
+            length,
+            amp,
+            d + 0.047,
+            false,
+            out,
+            0.056,
+          );
+        }
+      }
+    },
+    late(side) {
+      if (!ac || muted) return;
+      const source = inHall(side * 0.64, 0.85);
+      for (let i = 0; i < 5; i++) {
+        play(155, 58, 0.23, 0.033 + i * 0.026, i * 0.19, false, source, 0.006);
+        play(
+          510 + i * 321,
+          260,
+          0.18,
+          0.062 + i * 0.017,
+          i * 0.19,
+          true,
+          source,
+        );
+      }
+    },
+    memory(count, tile) {
+      if (!ac || muted) return;
+      // The lift falls quiet, leaving only the intercom and the rain.
+      passage.gain.setTargetAtTime(0.025, ac.currentTime, 0.09);
+      humGain.gain.setTargetAtTime(0.12, ac.currentTime, 0.21);
+      play(2490, 540, 3.6, 0.058, 0.08, true, master, 0.54);
+      if (count) {
+        play(420, 1550, 0.44, 0.131, 0.19, true);
+        knock(0.58, 0.082);
+        if (count > 1) knock(0.85, 0.063);
+        play(218, 105, 0.94, 0.032, 0.65, false, master, 0.36);
+        play(167, 44, 1.21, 0.116, 1.14, false, master, 0.36);
+      } else {
+        play(520, 187, 4.1, 0.082, 0.17, true, master, 1.09);
+        if (tile === 4) creak(0.33, 1.33, 0.52, 0.144);
+        else if (tile === 6) {
+          play(3240, 4160, 0.22, 0.014, 0.51, false, master, 0.051);
+          play(4110, 2560, 0.16, 0.012, 0.78, false, master, 0.027);
+        } else play(1820, 1470, 3.71, 0.045, 0.12, true, master, 0.81);
+      }
+    },
     wheel(distance, lane) {
       if (!ac || muted) return;
       const { gain, pan, echo } = stepMix(distance, lane, false);

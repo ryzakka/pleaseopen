@@ -78,6 +78,15 @@
       </div>
     </main>
     <div id="game" hidden>
+      <section id="reel" aria-label="Kenangan perjalanan" hidden>
+        <header>
+          <span id="reelSite"></span><button id="skip">Lewati ›</button>
+        </header>
+        <div id="still">
+          <canvas id="film" width="960" height="480"></canvas>
+        </div>
+        <p id="subtitle" aria-live="polite"></p>
+      </section>
       <div id="cab">
         <canvas id="shell" aria-hidden="true"></canvas>
         <canvas
@@ -153,11 +162,12 @@
       </ol>
       <p>
         Orang yang tertinggal tidak ikut selamat. Satu hantu masuk dan permainan
-        berakhir.
+        berakhir. Jumlah yang selamat dari hasil terakhir tiap bab menentukan
+        akhir cerita. Ulangi bab mana pun untuk mengubah nasib Sora.
       </p>
       <p>
-        Lampu bisa berkedip dan padam. Aktifkan pengaturan kurangi gerakan
-        di perangkat sebelum memuat gim untuk melewati efek ini.
+        Lampu bisa berkedip dan padam. Aktifkan pengaturan kurangi gerakan di
+        perangkat sebelum memuat gim untuk melewati efek ini.
       </p>
       <form method="dialog"><button class="primary">Mengerti</button></form>
     </dialog>
@@ -168,10 +178,12 @@
       <p id="clue" hidden></p>
       <div class="buttons">
         <button class="primary" id="next" hidden>Bab berikutnya</button
+        ><button id="epilogue" hidden>Lihat akhir</button
         ><button id="retry">Main lagi</button><button id="home">Menu</button>
       </div>
     </dialog>
     <script src="route.js"></script>
+    <script src="pacing.js"></script>
     <script src="audio.js"></script>
     <script src="impacts.js"></script>
     <script src="elevator.js"></script>
@@ -185,6 +197,7 @@
     <script src="ambience.js"></script>
     <script src="story.js"></script>
     <script src="cast.js"></script>
+    <script src="memories.js"></script>
     <script src="game.js"></script>
   </body>
 </html>

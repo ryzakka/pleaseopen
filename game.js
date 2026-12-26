@@ -76,6 +76,7 @@ Promise.all([
     "trip",
     "struggle",
     "blocks",
+    "memories",
     "annex",
     "infirmary",
     "east",
@@ -117,6 +118,7 @@ let stops,
   travel,
   passengers,
   missed,
+  missedFloors,
   killer,
   outageAge,
   impact,
@@ -142,7 +144,12 @@ function start() {
     elevator = makeElevator(art.lift, art.interiors, chapter);
   resizeCabin();
   npcRate = chapters[chapter].rate;
-  stops = dressRoute(route(), chapter, shuffled);
+  stops = directRoute(
+    dressRoute(route(chapter), chapter, shuffled),
+    chapter,
+    seal,
+    reduced,
+  );
   cab.dataset.chapter = chapter;
   cab.style.setProperty("--tint", chapters[chapter].tone);
   fx.building(chapter);
@@ -150,6 +157,7 @@ function start() {
   passengers = [];
   strikeHistory = { hits: 0, lastHit: false };
   missed = 0;
+  missedFloors = [];
   arrive();
   lastFrame = performance.now();
   draw();
@@ -162,6 +170,7 @@ function showFloor(floor) {
 }
 function arrive() {
   stop = stops[index];
+  npcRate = stop.rate ?? chapters[chapter].rate;
   impact = null;
   departure = null;
   hold = 0;
@@ -224,20 +233,27 @@ function finish(lost) {
     : passengers.length + " orang selamat. " + missed + " orang tertinggal.";
   const next = !lost && chapter < chapters.length - 1;
   el("next").hidden = !next;
+  el("epilogue").hidden = !next || !storyEnding(logbook.latest);
   el("retry").classList.toggle("primary", !next);
   el("retry").textContent = lost ? "Coba lagi" : "Ulangi bab";
   el("clue").hidden = lost;
   if (!lost) {
     logbook.complete(chapter, passengers.length);
     menuLabel();
+    const ending = storyEnding(logbook.latest);
     el("clue").textContent = c.clue;
-    if (!next) {
-      el("outcome").textContent = "Fajar";
+    if (!next && ending) {
+      el("outcome").textContent = ending.title;
       el("summary").textContent +=
-        " Rekor lima bab · " +
-        logbook.best.reduce((sum, n) => sum + n, 0) +
-        " orang selamat.";
+        " Total lima bab · " + ending.total + " / 65 selamat.";
+      el("clue").textContent = ending.voice + " " + ending.last;
+    } else {
+      const total = logbook.latest.reduce((n, v) => n + v, 0);
+      el("summary").textContent += " Total · " + total + " / 65 selamat.";
+      if (ending) el("summary").textContent += " " + ending.title + ".";
     }
+    playMemory(!next ? ending : null);
+    return;
   }
   el("result").showModal();
 }
@@ -258,6 +274,7 @@ function lobbyTime(time) {
   return (time - opening) * npcRate;
 }
 function update(dt) {
+  if (state === "memory") return advanceMemory(dt);
   const prev = t;
   const event = stop.incident;
   if (
@@ -268,6 +285,14 @@ function update(dt) {
   ) {
     const next = outageStep(t, dt, outageAge, event.at);
     if (!outageAge && next.elapsed > 0) fx.powerCut();
+    if (event.outcome === "runner" || event.outcome === "charge") {
+      for (const [i, at] of [
+        0.57, 0.79, 0.99, 1.18, 1.36, 1.53, 1.69,
+      ].entries()) {
+        if (outageAge < at && next.elapsed >= at)
+          fx.step(4.2 - i * 0.6, stop.side * (1 - i / 7), true);
+      }
+    }
     outageAge = next.elapsed;
     t = next.time;
   } else t += dt;
@@ -347,7 +372,23 @@ function update(dt) {
           fx.roomDoor(entry.side, entry.wood, entry.type === "hand");
         if (now < entry.emerge) continue;
       }
-      if (a.reveal > before && a.reveal <= now && now < sealedAt) {
+      if (
+        a.act &&
+        now < sealedAt &&
+        before < a.act.start &&
+        now >= a.act.start
+      ) {
+        if (a.act.kind === "late") fx.late(stop.side);
+        if (a.act.kind === "blink") fx.dimLamp();
+      }
+      if (
+        a.act?.kind === "brake" &&
+        before < a.act.start + 0.46 &&
+        now >= a.act.start + 0.46 &&
+        now < sealedAt
+      )
+        fx.snap();
+      if (!a.act && a.reveal > before && a.reveal <= now && now < sealedAt) {
         if (a.form === "neck") fx.snap();
         else if (a.form === "guard") fx.drop();
         else if (a.form === "grin") fx.unmask(a.lane);
@@ -358,8 +399,10 @@ function update(dt) {
           a.panic &&
           before < a.panic.notice + 0.18 &&
           now >= a.panic.notice + 0.18
-        )
+        ) {
           fx.gasp(a.lane);
+          if (a.plea) fx.plea(a.lane);
+        }
         if (a.trip && before < a.trip.start && now >= a.trip.start)
           fx.stumble(
             a.lane,
@@ -368,7 +411,11 @@ function update(dt) {
           );
         const rushAt = a.form === "grin" && a.trip ? a.trip.end : a.rushAt;
         if (before < rushAt && now >= rushAt) fx.rush();
-        if (Gait.step(a, now) !== Gait.step(a, before)) {
+        if (
+          Gait.step(a, now) !== Gait.step(a, before) &&
+          !(a.act?.kind === "late" && now < a.act.start) &&
+          !(a.act && a.act.launch == null && now <= a.act.start + 0.001)
+        ) {
           const m = Gait.walk(a, now);
           const distance =
             m.left ??
@@ -411,12 +458,21 @@ function update(dt) {
       }
     }
     if (t >= shut + closing) {
-      missed += stop.actors.filter((a) => a.kind === "H" && blocked(a)).length;
+      const people = stop.actors.filter((a) => a.kind === "H" && blocked(a));
+      if (people.length) missedFloors.push({ level: stop, people });
+      missed += people.length;
       state = "travel";
       // Preserve fractional frame time so the hit never runs backwards.
       t -= shut + closing;
       travel = hold + rideDuration(stop.floor - stops[index + 1].floor);
       if (!hold) fx.motor(travel);
+    }
+    if (index > 0 && !isFinite(shut)) {
+      const plea = stop.actors.some(
+        (a) =>
+          a.plea && now > a.panic.notice + 0.18 && now < a.panic.notice + 1.21,
+      );
+      el("hint").textContent = plea ? "“Tolong… tunggu!”" : "";
     }
     if (index === 0 && !isFinite(shut)) {
       el("hint").textContent =
@@ -493,7 +549,9 @@ function person(a, time = t * npcRate) {
   const left = outside ? Math.max(a.at - time, 0.04) : a.at - time;
   const pass = clamp(-left / 0.48);
   if (pass >= 1) return;
-  const clock = outside ? Math.min(time, a.at - 0.04) : time;
+  let clock = outside ? Math.min(time, a.at - 0.04) : time;
+  if (a.act && a.act.launch == null && outageAge < 0.58)
+    clock = Math.min(clock, a.act.start - 0.001);
   const pose = entrancePose(a, clock);
   const motion = Gait.walk(a, clock);
   if (a.watchAt != null && clock >= a.watchAt) {
@@ -708,6 +766,16 @@ function landing(floor) {
       if (a.watchAt != null || time < a.at || blocked(a)) person(a, time);
     }
     if (drag) drawAbduction(ctx, departure, time - departure.start);
+    const blink = level.actors.find((a) => a.act?.kind === "blink")?.act;
+    if (blink && !reduced) {
+      const f = (time - blink.start) / (blink.launch - blink.start);
+      ctx.fillStyle =
+        "rgba(0,0,0," +
+        (0.96 * smooth(f / 0.14) * (1 - smooth((f - 0.13) / 0.27)) +
+          0.96 * smooth((f - 0.72) / 0.16) * (1 - smooth((f - 0.89) / 0.11))) +
+        ")";
+      ctx.fillRect(elevator.jamb, 0, elevator.width, 540);
+    }
     const flicker =
       !reduced &&
       !leaving &&
@@ -719,6 +787,7 @@ function landing(floor) {
   }
 }
 function draw() {
+  if (state === "memory") return memoryScene();
   renderScene();
   present();
 }
@@ -942,7 +1011,7 @@ function chapterCard(n) {
   el("record").textContent =
     logbook.best[n] == null
       ? "LIFT 03   /   50 → 01"
-      : "Rekor · " + logbook.best[n] + " selamat";
+      : "Selamat " + logbook.latest[n] + "/13 · Rekor " + logbook.best[n];
   if (!el("story").open) el("story").showModal();
 }
 menuLabel();
@@ -958,6 +1027,16 @@ el("next").onclick = () => {
   chapterCard(chapter + 1);
 };
 
+el("skip").onclick = endMemory;
+el("epilogue").onclick = () => {
+  const ending = storyEnding(logbook.latest);
+  if (!ending) return;
+  el("result").close();
+  playMemory(ending, true);
+  lastFrame = performance.now();
+  draw();
+  requestAnimationFrame(frame);
+};
 el("guide").onclick = () => el("help").showModal();
 closeButton.onclick = closeLift;
 el("retry").onclick = start;
@@ -974,6 +1053,10 @@ function goHome() {
   fx.pause();
 }
 document.addEventListener("keydown", (e) => {
+  if (state === "memory") {
+    if (e.code === "Escape") endMemory();
+    return;
+  }
   if (e.code === "Space" && !["menu", "result"].includes(state)) {
     e.preventDefault();
     if (!e.repeat) closeLift();

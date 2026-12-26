@@ -77,7 +77,7 @@ const chapters = [
       "Sekolah ini hanya tiga lantai. Angka di lift tetap 50. Dari kelas 2-B terdengar suara Sora memanggil nama satu per satu. Sekarang giliranmu menjawab.",
     clue: "Bel terakhir berbunyi. Sora menyahut dari balik pintu gerbang. “Hadir, Kak.” Angka 50 padam. Saat fajar, untuk pertama kalinya, lift 03 berhenti di lantai satu.",
     warning:
-      "Waspadai murid yang merayap. Waktu menutup pintu paling singkat di sini.",
+      "Waspadai murid yang merayap. Mereka mendekat paling cepat di sini.",
     roles: ["Siswi", "Siswa", "Guru kelas", "Penjaga sekolah"],
     height: [0.9, 0.94, 0.98, 1],
     rate: 0.88,
@@ -256,7 +256,7 @@ function planLandings(stops, chapter, shuffle, random = Math.random) {
           !s.actors.some((a) => a.entry || a.trip || a.panic || a.grab),
       ),
   );
-  const outage = random() < 0.55 ? eligible.shift() : null;
+  const outage = random() < 0.44 + chapter * 0.05 ? eligible.shift() : null;
   if (outage)
     outage.incident = { kind: "blackout", at: 1.09 + random() * 0.27 };
   const odd = eligible.find(
@@ -311,6 +311,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
           s.actors.every((n) => n.kind === "H");
         a.role = seated ? patients.pop() : resident(previous);
         a.chair = !!seated;
+        if (seated) a.slow = 0.8;
       } else {
         if (a.form === "teke" && chapter === 4) continue;
         if (a.form === "doll" && chapter <= 2 && !doll && i > 1) {
@@ -351,7 +352,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
         !a.grab
       );
     });
-  for (const a of shuffle(candidates).slice(0, Math.floor(chapter / 2))) {
+  for (const a of shuffle(candidates).slice(0, [0, 0, 1, 2, 3][chapter])) {
     a.kind = "M";
     a.form = "mimic";
     a.reveal = a.at - 1.65;
@@ -383,16 +384,64 @@ function progressLog() {
     )
       best = saved;
   } catch {}
+  // Older saves only recorded bests. Use them once as a migration baseline.
+  let latest = best.map((n) => Math.min(13, n));
+  try {
+    const last = JSON.parse(localStorage.getItem(key + ".latest"));
+    if (
+      Array.isArray(last) &&
+      last.length === best.length &&
+      last.every((n) => Number.isInteger(n) && n >= 0 && n <= 13)
+    )
+      latest = last;
+  } catch {}
   return {
     best,
+    latest,
     unlocked: () => Math.min(chapters.length - 1, best.length),
     complete(i, n) {
       if (i > best.length || i >= chapters.length) return;
       best[i] = Math.max(n, best[i] ?? 0);
+      latest[i] = n;
       try {
         localStorage.setItem(key, JSON.stringify(best));
+        localStorage.setItem(key + ".latest", JSON.stringify(latest));
       } catch {}
     },
   };
 }
 if (typeof module !== "undefined") module.exports.progressLog = progressLog;
+
+function storyEnding(counts) {
+  if (counts.length !== 5) return null;
+  const total = counts.reduce((sum, n) => sum + n, 0);
+  if (total === 65)
+    return {
+      title: "True Ending",
+      time: "05.14",
+      tile: 6,
+      total,
+      voice: "“Hadir, Kak.” Di balik gerbang, Sora melambaikan tangan.",
+      last: "Tujuh tahun aku menjaga tempatnya di meja makan. Pagi ini, Sora menarik kursinya sendiri.",
+    };
+  if (total >= 33)
+    return {
+      title: "Normal Ending",
+      time: "05.13",
+      tile: 5,
+      total,
+      voice:
+        "Di gerbang hanya ada tas biru. Dari interkom terdengar suara Sora.",
+      last: "“Kak, pulanglah dulu. Aku masih menunggu mereka.”",
+    };
+  return {
+    title: "Bad Ending",
+    time: "23.46",
+    tile: 4,
+    total,
+    voice:
+      "Dari dalam tas terdengar suara adikku. “Kak, mereka masih di atas.”",
+    last: "Saat pintu terbuka, aku berdiri di lorong. Dari dalam lift, seseorang menekan CLOSE.",
+  };
+}
+if (typeof module !== "undefined") module.exports.storyEnding = storyEnding;

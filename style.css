@@ -924,3 +924,84 @@ form button {
 #cab :is(#close, #readout, .tools) {
   z-index: 3;
 }
+
+#reel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr min(43vw, 68dvh) 1.4fr;
+  background: #040406;
+  align-items: center;
+  justify-items: center;
+}
+#reel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(92%, 1240px);
+  gap: 12px;
+}
+#reelSite {
+  border-left: 3px solid #923329;
+  padding-left: 1.2em;
+  color: #cbaf8b;
+  font: clamp(11px, 1.37vw, 17px)/1.6 Mono;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+#skip {
+  color: #c4baa7;
+  border: 0;
+  font: clamp(12px, 1.35vw, 16px) Mono;
+  white-space: nowrap;
+  padding: 0.6em 0.8em;
+  background: transparent;
+  min-height: 40px;
+}
+#still {
+  width: min(100%, 160dvh);
+  height: 100%;
+  overflow: hidden;
+  background: #040406;
+}
+#film {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+#subtitle {
+  font:
+    clamp(15px, 2.2vw, 27px)/1.5 Georgia,
+    serif;
+  text-align: center;
+  max-width: min(84%, 42em);
+  text-wrap: balance;
+  color: #e4dcca;
+}
+@media (orientation: portrait) {
+  #reel {
+    grid-template-rows: 1fr min(88vw, 52dvh) 1.4fr;
+  }
+  #reel header {
+    align-self: end;
+    margin-bottom: 1.4em;
+  }
+  #subtitle {
+    align-self: start;
+    margin-top: 1.6em;
+    font-size: clamp(17px, 4.7vw, 26px);
+  }
+  #reelSite {
+    letter-spacing: 0.07em;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #reel {
+    grid-template-rows: 1fr 61dvh 1.55fr;
+  }
+  #subtitle {
+    font-size: clamp(13px, 3.6dvh, 17px);
+  }
+}

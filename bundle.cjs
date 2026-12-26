@@ -36,6 +36,7 @@ const images = Object.fromEntries(
     "trip",
     "struggle",
     "blocks",
+    "memories",
     "annex",
     "infirmary",
     "east",

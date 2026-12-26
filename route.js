@@ -26,8 +26,8 @@ function startPanic(actor) {
 
 // One roll for the entire ride. Replace only the existing mimic in MG,
 // keeping the ghost behind it at the same safe separation.
-function feignPanic(actors, roll) {
-  if (roll >= 0.2) return;
+function feignPanic(actors, roll, chance = 0.2) {
+  if (roll >= chance) return;
   const [actor, pursuer] = actors;
   const gap = pursuer.at - actor.at;
   actor.form = "grin";
@@ -106,7 +106,7 @@ function planGrab(stop, length = Math.random(), margin = Math.random()) {
   if (ghost.rushAt != null) ghost.rushAt = runner.at;
 }
 
-function route() {
+function route(chapter) {
   // H = human, G = apparition, M = disguised apparition.
   const encounters = [
     "H",
@@ -115,6 +115,20 @@ function route() {
     "HG",
     ...shuffled(["M", "HHG", "H", "HG", "HM", "GG", "HH", "MG", "HHG"]),
   ];
+  if (chapter != null) {
+    // Shift a shopper to a crowded landing, keeping thirteen rescues.
+    if (chapter === 2) {
+      encounters[encounters.lastIndexOf("HH")] = "H";
+      encounters[encounters.lastIndexOf("HG")] = "HHG";
+    }
+    // Keep one of the last two stops a mixed encounter or a disguise.
+    const hard = (p) => p.includes("M") || p.includes("HG");
+    if (!encounters.slice(-2).some(hard)) {
+      const j = encounters.findIndex((p, i) => i >= 4 && hard(p));
+      const k = encounters.length - 1;
+      [encounters[j], encounters[k]] = [encounters[k], encounters[j]];
+    }
+  }
   // Deal each new visitor into a lead position so it cannot be hidden
   // behind another ghost. Keep one ordinary mimic and both old silhouettes.
   const disguises = shuffled(["neck", "guard"]);
@@ -301,7 +315,11 @@ function route() {
   const runners = visible.slice(0, Math.random() < 0.5 ? 1 : 2);
   for (const { actors } of runners) startPanic(actors.at(-2));
   const mimicStop = journey[encounters.indexOf("MG")];
-  feignPanic(mimicStop.actors, Math.random());
+  feignPanic(
+    mimicStop.actors,
+    Math.random(),
+    chapter == null ? 0.2 : 0.12 + 0.04 * chapter,
+  );
   planTrip(runners[0], tripRoll, mimicStop);
   if (tripRoll < 0.08) planGrab(runners[0]);
   // Light failures are also possible on unremarkable landings.

@@ -25,6 +25,23 @@ terbuka untuk memperbaiki rekor. Peramban menyimpan bab terbuka dan rekor
 penyelamatan tiap bab di penyimpanan lokal. Jika penyimpanan diblokir,
 kemajuan hanya bertahan hingga halaman dimuat ulang.
 
+## Kenangan dan akhir cerita
+
+Setiap bab berisi 13 orang. Sesudah lobi, adegan pendek memperlihatkan penumpang
+yang ditinggalkan di tiap lantai beserta petunjuk tentang Sora. Tekan **Lewati**
+atau Escape untuk melanjutkan. Hasil sudah tersimpan saat adegan dimulai.
+
+Akhir cerita dihitung dari hasil **terakhir yang selesai** di kelima bab. Rekor
+terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
+awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah semua bab terbuka
+dan selesai, ulangi satu bab lalu pilih **Lihat akhir** untuk melihat hasil baru.
+
+| Total selamat | Akhir |
+| --- | --- |
+| 0–32 | Bad Ending |
+| 33–64 | Normal Ending |
+| 65 | True Ending |
+
 ## Lorong dan listrik
 
 Setiap perjalanan menampilkan kedelapan lorong dan berakhir di lobi khas gedung itu.
@@ -32,9 +49,14 @@ Dua lorong memiliki pintu kamar yang bisa terbuka dari kiri atau kanan. Lorong d
 warna lampu berganti tiap kali lift berhenti. Suara mengikuti ruang yang terlihat,
 dari hujan di balkon dan putaran mesin cuci sampai dengung mesin arkade.
 
-Ada peluang 55% untuk satu pemadaman dalam satu perjalanan jika ada lantai yang sesuai.
-Lampu meredup, menyala lemah, lalu mati total selama 1,2 detik sebelum pulih.
-Selama rangkaian 2,32 detik ini, waktu NPC berhenti. Tombol CLOSE tetap berfungsi.
+Peluang pemadaman meningkat dari 44% ke 64% sepanjang lima bab. Maksimal sekali
+per perjalanan, lampu berkedip lalu mati total selama 1,2 detik. Saat padam,
+undian memilih suasana tenang (40%), hantu berlari (30%), manusia berlari (20%),
+atau hantu yang hanya menatap (10%). Bila tidak ada pertemuan yang sesuai, lorong
+tetap tenang. Langkah lari bisa berasal dari manusia atau hantu. Tidak ada NPC
+yang melewati pintu selama jeda jika pemain tidak menutup pintu. Sesudah lampu
+pulih, waktu minimum untuk menekan CLOSE saat hantu menerjang adalah 2,5 / 2,2 /
+1,9 / 1,6 / 1,3 detik dari bab 01 sampai 05. Waktu penyegelan dihitung terpisah.
 Aktifkan pengaturan kurangi gerakan di perangkat sebelum memuat gim untuk melewati
 pemadaman dan kedipan. Bayangan, sorot merah atau ketukan berbalas dapat muncul
 di satu lantai lain. Kedua kejadian dipisahkan sedikitnya dua pemberhentian biasa
@@ -57,14 +79,17 @@ NAIK bertambah. Ketuk **CLOSE** atau tekan **spasi** untuk menutup pintu sebelum
 hantu masuk. Pintu perlu 0,56 detik sampai celahnya cukup sempit untuk menghalangi
 siapa pun. Orang yang tertinggal mengurangi jumlah yang selamat. Satu hantu yang
 lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
-Kecepatan karakter naik bertahap dari 72% ke 88% kecepatan awal.
+Kecepatan naik di setiap bab serta saat mencapai lantai 39, 29, 19, dan 9.
+Jeda antara penumpang terakhir dan pengejarnya juga dapat memendek.
+Maksimal satu kali per bab, hantu bisa berhenti mendadak, mundur sambil menoleh,
+hilang saat lampu berkedip, atau menyusul dari lorong yang tampak kosong.
 Mulai bab ketiga, lebih banyak hantu bisa menyamar. Waktu penutupan pintu tetap.
 Lift berakselerasi perlahan dan mengerem sebelum berhenti. Perjalanan empat
 lantai memakan waktu 3,83 detik di luar waktu pintu dan jeda kejadian.
 Dari dua jendela panjang, kamu bisa melihat nomor lantai dan lampu di poros lift.
 Di lorong ada tetesan air, pantulan lampu, debu, dan kertas tertiup angin.
 Gerakan lingkungan ini dinonaktifkan saat mode kurangi gerakan aktif.
-Pada 2–4 perhentian acak, hantu berlari ke arah lift. Waspadai pegawai yang kepalanya
+Di beberapa lantai, hantu berlari ke arah lift. Waspadai pegawai yang kepalanya
 tertekuk dan satpam yang berhenti sebelum berlari. Perempuan yang menggendong
 boneka dan Teke-Teke berseragam sekolah juga hantu.
 Perhatikan pintu kamar dan langit-langit. Pada dua atau tiga perhentian acak,
@@ -80,12 +105,11 @@ Dalam 25% perjalanan, satu orang yang panik tersandung, jatuh, lalu bangkit dan
 berlari lagi. Dalam sekitar 7–8% perjalanan, Teke-Teke mencengkeram kaki orang
 yang jatuh itu. Ia meronta selama sekitar dua detik, menendang hingga lepas,
 lalu berlari lagi. Jika pintu tertutup saat ia masih dicengkeram, ia terseret
-menjauh. Setelah ia masuk, waktu untuk menekan **CLOSE** berkisar 1,02–1,46
-detik dan cenderung lebih singkat di lantai bawah. Jika orang jatuh tanpa
-dicengkeram, waktunya sedikitnya 0,94 detik. Lampu bisa meredup perlahan
+menjauh. Jika ia berhasil lepas, tunggu sampai ia masuk sebelum menutup pintu.
+Lampu bisa meredup perlahan
 saat orang terjatuh maupun di lantai lain. Mode kurangi gerakan menonaktifkan redupan.
-Sesekali hantu juga meniru orang yang panik. Peluangnya 20% per perjalanan,
-maksimal sekali. Dalam 7% dari seluruh perjalanan, penyamar ini juga jatuh.
+Sesekali hantu juga meniru orang yang panik. Peluangnya naik dari 12% ke 28% per perjalanan,
+maksimal sekali. Pada 35% kemunculan tersebut, penyamar ini juga jatuh.
 Wajahnya berubah saat ia mengangkat kepala, lalu ia berlari ke lift. Tekan
 **CLOSE** segera setelah ia mulai berubah. Hanya satu orang atau hantu yang bisa jatuh tiap perjalanan.
 Ada hantu yang berhenti menatap di depan lift sampai kamu menekan **CLOSE**.
@@ -96,6 +120,8 @@ setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
+- `memories.js` menampilkan adegan peralihan dan epilog.
+- `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.
 - `cast.js` memilih pose manusia dan hantu, termasuk penumpang berkursi roda.
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.

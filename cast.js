@@ -109,7 +109,7 @@ function drawLocal(actor, clock, motion, pose, pass, left, peek) {
       ? motion.phase * 4
       : motion.phase;
   const shift = Math.sin((phase * Math.PI) / 2);
-  const stride = actor.chair || motion.still ? 0 : 1;
+  const stride = actor.chair || motion.still ? 0 : motion.running ? 1.75 : 1;
   const x =
     480 +
     height * (actor.lane * (pose?.out ?? 1) * 0.235 + stride * shift * 0.014) +
@@ -118,13 +118,64 @@ function drawLocal(actor, clock, motion, pose, pass, left, peek) {
   const y = feet + pass * height * 0.36;
   const step = 0.014 * stride * Math.sin(phase * Math.PI);
   const light = (0.38 + 0.68 * clamp(height / 340)) * (pose?.light ?? 1);
-  const frame = castFrame(actor, phase, ghost);
+  if (motion.hidden) return;
+  const frame = castFrame(actor, phase, ghost && !motion.rear, motion.rear);
+  if (motion.rear && chapter !== 0 && chapter !== 3)
+    frame[5] = Math.floor(phase / 2) % 2 === 1;
   ctx.save();
   ctx.translate(x, y);
-  const lurch = ghost ? 0.053 * dir + 0.017 * shift : 0.008 * stride * shift;
+  const lurch = motion.running
+    ? 0.066 * dir + 0.038 * shift
+    : ghost
+      ? 0.053 * dir + 0.017 * shift
+      : 0.008 * stride * shift;
   ctx.rotate(lurch);
-  sprite(frame, 0, 0, h * (1 + step), light * (ghost ? 1.18 : 1));
-  if (ghost) {
+  const size = h * (1 + step);
+  const exposure = light * (ghost ? 1.18 : 1);
+  if (motion.tilt) {
+    // Pivot the head about the neck while the braced torso stays planted.
+    const eyes = faceMark(actor, frame, phase);
+    const neck = h * (eyes.y - 0.915);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-h, neck, 2 * h, 2 * h);
+    ctx.clip();
+    sprite(frame, 0, 0, size, exposure);
+    ctx.restore();
+    ctx.translate(eyes.x * h, neck);
+    ctx.rotate(dir * 0.67 * motion.tilt);
+    ctx.translate(-eyes.x * h, -neck);
+    ctx.beginPath();
+    ctx.rect(-h, -2 * h, 2 * h, 2 * h + neck + 2);
+    ctx.clip();
+  }
+  sprite(frame, 0, 0, size, exposure);
+  if (motion.turnBack > 0 && motion.rear) {
+    const head = castFrame(actor, 0, true);
+    const mark = faceMark(actor, head, 0);
+    ctx.save();
+    const headSize = h * 0.18;
+    ctx.translate(dir * h * 0.053, -h * 0.895);
+    ctx.rotate(dir * 0.43);
+    ctx.scale(Math.max(0.02, motion.turnBack), 1);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, headSize * 0.41, headSize * 0.56, 0, 0, Math.PI * 2);
+    ctx.clip();
+    const [img, sx, sy, w, sh] = head;
+    ctx.drawImage(
+      img,
+      sx + w / 2 + mark.x * sh - sh * 0.09,
+      sy + Math.max(0, mark.y - 0.087) * sh,
+      0.18 * sh,
+      0.18 * sh,
+      -headSize / 2,
+      -headSize / 2,
+      headSize,
+      headSize,
+    );
+    ctx.restore();
+  }
+  if (ghost && !motion.rear) {
     // Reflected pinpoints stay readable on the small retro grid.
     const eyes = faceMark(actor, frame, phase);
     ctx.fillStyle = "#fff4d6";

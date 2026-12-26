@@ -173,9 +173,70 @@ const Gait = (() => {
       holding: time >= start && time < release,
     };
   }
+  function special(a, time) {
+    const { kind, start, launch, near, far } = a.act;
+    const u = time - start;
+    const dark = launch == null;
+    const elapsed = time - (launch ?? start);
+    const progress = Math.max(0, elapsed / (a.at - (launch ?? start)));
+    let left = near * (1 - progress),
+      still = false,
+      hidden = false,
+      rear = false,
+      turnBack = 0,
+      tilt = 0;
+    const running = elapsed >= 0 && kind !== "stare";
+    if (dark) {
+      if (u < 0) left = far - u;
+      else if (kind === "stare") {
+        left = near;
+        still = true;
+      } else if (kind === "charge")
+        left = near * (1 - progress * (0.26 + 0.74 * progress));
+    } else if (elapsed < 0) {
+      const f = u / (launch - start);
+      if (kind === "brake") {
+        left = near + Math.max(0, 0.32 - u) * 1.8;
+        still = u >= 0.32;
+        tilt = ease((f - 0.28) / 0.32);
+      } else if (kind === "backward") {
+        rear = f < 0.86;
+        turnBack = ease((f - 0.14) / 0.38);
+        left = near - elapsed * 0.64;
+      } else if (kind === "blink") {
+        hidden = f > 0.13 && f < 0.91;
+        left = f < 0.6 ? far - u : near;
+      } else if (kind === "late") {
+        hidden = f < 0.8;
+        left = near - elapsed * 1.9;
+      }
+    }
+    // Keep a planted foot during the pause. The weight shifts to the
+    // leading leg again when the head snaps back.
+    const phase = Math.max(0, 72 - left * (running ? 5.9 : 4.9));
+    return {
+      left,
+      phase,
+      ghost: a.kind !== "H" && time >= a.reveal,
+      sprite: true,
+      still,
+      hidden,
+      rear,
+      turnBack,
+      tilt,
+      running,
+      strides: 0,
+    };
+  }
   function walk(a, time) {
+    if (a.act) return special(a, time);
     if (a.grab) return pursuit(a, time);
-    if (a.chair) return { ghost: false, phase: time * 3.1, left: a.at - time };
+    if (a.chair)
+      return {
+        ghost: false,
+        phase: time * 3.1,
+        left: (a.at - time) * (a.slow ?? 1),
+      };
     if (a.panic) return flee(a, time);
     if (a.form === "neck" || a.form === "guard") return disguise(a, time);
     // Humans and unrevealed mimics use the original four-frame walk cycle.

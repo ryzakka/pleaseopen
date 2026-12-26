@@ -1323,3 +1323,168 @@ test("The full power cut preserves the NPC clock across dropped frames", () => {
   for (let i = 54; i <= 174; i++) assert.ok(outageDarkness(i / 100) > 0.99999);
   assert.equal(outageDarkness(outageDuration), 0);
 });
+
+const { storyEnding } = require("./story.js");
+const {
+  directRoute,
+  cutOutcome,
+  floorPace,
+  stageCut,
+  stageTrick,
+  reaction,
+} = require("./pacing.js");
+test("All three endings use the latest completed runs, including zero survivors", () => {
+  const store = new Map();
+  const old = global.localStorage;
+  global.localStorage = {
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, value) => store.set(key, value),
+  };
+  try {
+    const log = progressLog();
+    assert.equal(storyEnding([13, 13, 13, 13]), null);
+    for (let i = 0; i < 5; i++) log.complete(i, 13);
+    assert.equal(storyEnding(log.latest).title, "True Ending");
+    log.complete(0, 12);
+    assert.equal(storyEnding(progressLog().latest).title, "Normal Ending");
+    assert.equal(progressLog().best[0], 13);
+    log.complete(0, 0);
+    log.complete(1, 0);
+    log.complete(2, 7);
+    assert.equal(storyEnding(log.latest).total, 33);
+    assert.equal(storyEnding(log.latest).title, "Normal Ending");
+    log.complete(2, 6);
+    assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
+    for (let i = 0; i < 5; i++) log.complete(i, 0);
+    assert.equal(storyEnding(progressLog().latest).total, 0);
+    assert.equal(progressLog().unlocked(), 4);
+    store.delete("pleaseopen.chapters.1.latest");
+    assert.deepEqual(progressLog().latest, [13, 13, 13, 13, 13]);
+  } finally {
+    if (old) global.localStorage = old;
+    else delete global.localStorage;
+  }
+});
+test("Floor pressure increases at every boundary, with real seconds reserved after a cut", () => {
+  assert.deepEqual(reaction, [2.5, 2.2, 1.9, 1.6, 1.3]);
+  const rolls = Array.from({ length: 100 }, (_, i) =>
+    cutOutcome((i + 0.5) / 100),
+  );
+  assert.deepEqual(
+    ["quiet", "charge", "runner", "stare"].map(
+      (k) => rolls.filter((a) => a === k).length,
+    ),
+    [40, 30, 20, 10],
+  );
+  for (let c = 0; c < 5; c++) {
+    let prev = 0;
+    for (const floor of [40, 39, 29, 19, 9]) {
+      const pace = floorPace(c, floor);
+      assert.ok(pace.rate > prev);
+      prev = pace.rate;
+      if (c > 0) assert.ok(pace.rate > floorPace(c - 1, floor).rate);
+      for (const kind of ["runner", "charge", "stare"]) {
+        const a = {
+          kind: kind === "runner" ? "H" : "M",
+          at: 4.25,
+          skin: 0,
+          role: 0,
+          reveal: 0,
+        };
+        const s = {
+          ...pace,
+          actors: [a],
+          incident: { kind: "blackout", at: 1.21 },
+        };
+        stageCut(s, c, kind, seal);
+        const start = a.act.start;
+        assert.ok(
+          Gait.walk(a, start - 0.01).left > Gait.walk(a, start + 0.01).left,
+        );
+        assert.equal(Gait.walk(a, start + 0.01).running, kind !== "stare");
+        if (kind === "stare") assert.ok(a.watchAt < a.at);
+        if (kind === "charge") {
+          assert.ok(
+            blockedByDoor(
+              a.at,
+              start + reaction[c] * pace.rate,
+              seal * pace.rate,
+            ),
+          );
+          assert.ok(
+            !blockedByDoor(
+              a.at,
+              a.at - seal * pace.rate + 0.001,
+              seal * pace.rate,
+            ),
+          );
+        }
+      }
+    }
+  }
+});
+test("Rare approaches stop, disappear, turn or wait for the last passenger", () => {
+  for (const kind of ["brake", "blink", "backward", "late"]) {
+    const a = { kind: "G", skin: 1, role: 1, at: 5 },
+      human = { kind: "H", at: 3.4 };
+    const s = { actors: [human, a], ...floorPace(4, 5) };
+    stageTrick(s, a, kind, seal);
+    const { start, launch } = a.act;
+    const pose = (u) => Gait.walk(a, start + u * (launch - start));
+    assert.ok(start > human.at);
+    assert.ok(a.at - launch > (seal + 1) * s.rate);
+    assert.ok(pose(1.02).running);
+    if (kind === "late")
+      assert.ok(pose(-1).hidden && pose(0.5).hidden && !pose(0.94).hidden);
+    if (kind === "blink")
+      assert.ok(
+        !pose(0).hidden && pose(0.5).hidden && pose(1).left < pose(0.1).left,
+      );
+    if (kind === "brake") assert.ok(pose(0.72).still && pose(0.72).tilt > 0.5);
+    if (kind === "backward")
+      assert.ok(pose(0.1).rear && pose(0.6).turnBack > 0 && !pose(1).rear);
+  }
+});
+test("Every directed route keeps thirteen rescuable humans and a sparse scare budget", () => {
+  for (let c = 0; c < 5; c++)
+    for (let n = 0; n < 350; n++) {
+      const reduced = n % 2 === 0;
+      const stops = directRoute(
+        dressRoute(route(c), c, (items) => items.reverse()),
+        c,
+        seal,
+        reduced,
+      );
+      let people = 0,
+        cuts = 0,
+        tricks = 0;
+      for (const s of stops) {
+        if (s.incident?.kind === "blackout") cuts++;
+        let last = 0,
+          ghost = false;
+        for (const a of s.actors) {
+          if (a.kind === "H") {
+            people++;
+            assert.ok(!ghost);
+            assert.ok(a.at > last);
+            last = a.at;
+          } else {
+            ghost = true;
+            if (last && a.watchAt == null)
+              assert.ok((a.at - last) / s.rate > seal + 0.54);
+          }
+          if (a.act?.launch != null) {
+            tricks++;
+            assert.ok(!s.incident);
+          }
+          if (reduced)
+            assert.ok(
+              !["blink", "charge", "runner", "stare"].includes(a.act?.kind),
+            );
+          if (a.act) assert.ok(!a.entry && !a.panic && !a.trip && !a.grab);
+        }
+      }
+      assert.equal(people, 13);
+      assert.ok(cuts <= 1 && tricks <= 1);
+    }
+});
