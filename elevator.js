@@ -70,6 +70,71 @@ function lampDip(time, at, reduced) {
 }
 const doorGlass = { width: 210, height: 452, top: 35, inset: 14 };
 
+// Columns in interiors.webp follow the same order as the story.
+const cabinModels = [
+  {
+    glass: { ...doorGlass, shape: "wired" },
+    trim: ["#ceac82", "#574234", "#271c17"],
+    lamp: "#ffe1a2",
+    sway: 1.38,
+  },
+  {
+    glass: { width: 170, height: 470, top: 29, inset: 10, shape: "bevel" },
+    trim: ["#b7d0d3", "#405767", "#141d26"],
+    lamp: "#9de6ff",
+    sway: 0.61,
+  },
+  {
+    glass: { width: 218, height: 470, top: 24, inset: 17, shape: "arch" },
+    trim: ["#ebc07c", "#764926", "#2e1019"],
+    lamp: "#ffb55e",
+    sway: 0.92,
+  },
+  {
+    glass: { width: 194, height: 446, top: 23, inset: 13, shape: "capsule" },
+    trim: ["#d6e1d1", "#60776f", "#213432"],
+    lamp: "#b4ffda",
+    sway: 0.74,
+  },
+  {
+    glass: { width: 210, height: 463, top: 31, inset: 16, shape: "sash" },
+    trim: ["#c19563", "#62422b", "#211510"],
+    lamp: "#ffc87e",
+    sway: 1.12,
+  },
+];
+// Both impacts and the physical window use the same path, in coordinates
+// relative to the centre line of one sliding panel.
+function panePath(g, glass, pad) {
+  const { width, top, height, shape } = glass;
+  const x = width / 2 - pad,
+    y = top + pad,
+    h = height - 2 * pad;
+  g.beginPath();
+  if (shape === "bevel") {
+    const cut = 26 - pad * 0.45;
+    g.moveTo(-x + cut, y);
+    g.lineTo(x - cut, y);
+    g.lineTo(x, y + cut);
+    g.lineTo(x, y + h - cut);
+    g.lineTo(x - cut, y + h);
+    g.lineTo(-x + cut, y + h);
+    g.lineTo(-x, y + h - cut);
+    g.lineTo(-x, y + cut);
+    g.closePath();
+  } else {
+    const radius =
+      shape === "arch"
+        ? [x, x, 4, 4]
+        : shape === "capsule"
+          ? x
+          : shape === "sash"
+            ? 1
+            : Math.max(4, 14 - pad);
+    g.roundRect(-x, y, x * 2, h, radius);
+  }
+}
+
 // Accelerate and brake for the same length of time on each run.
 // A long descent then has a steady cruising speed between landings.
 function rideDuration(floors) {
@@ -91,11 +156,34 @@ if (typeof module !== "undefined")
     rideProgress,
     rideDuration,
     doorGlass,
+    cabinModels,
   };
 
 // The doors and shaft are cached separately. Only the world behind the glass
 // moves vertically, and each window moves with its own sliding panel.
-function makeElevator(metal) {
+function makeElevator(metal, atlas, model) {
+  const { glass, trim: alloy, lamp, sway } = cabinModels[model];
+  const [bright, mid, deep] = alloy;
+  // Upper row has the notices, lower row is unadorned material.
+  function skin(g, x, y, w, h, decorated = false, flip = false) {
+    const sw = atlas.width / 5,
+      sh = atlas.height / 2;
+    g.save();
+    g.translate(x + (flip ? w : 0), y);
+    if (flip) g.scale(-1, 1);
+    g.drawImage(
+      atlas,
+      model * sw + 3,
+      (decorated ? 0 : sh) + 3,
+      sw - 6,
+      sh - 6,
+      0,
+      0,
+      w,
+      h,
+    );
+    g.restore();
+  }
   const panelWidth = 300;
   const jamb = 480 - panelWidth;
   const storey = 720;
@@ -126,51 +214,90 @@ function makeElevator(metal) {
   }
   function panel(side) {
     const g = surface(panelWidth, 540);
-    g.drawImage(metal, 400 + side * 436, 0, 436, 941, 0, 0, panelWidth, 540);
-    // Work at final resolution so the portrait, scratches and seals
-    // stay registered to the same opening even while a panel flexes.
-    const { width: w, height: h, top, inset } = doorGlass;
-    g.translate((side ? 127 : 173) - w / 2, top);
-    const rim = (edge, radius, fill) => {
+    skin(g, 0, 0, 300, 540, false, !!side);
+    const { width: w, height: h, top, inset } = glass;
+    const center = side ? 127 : 173;
+    const stripe = (x, y, width, height, vertical = true) => {
+      g.fillStyle = grad(g, x, y, vertical ? width : 0, vertical ? 0 : height, [
+        "#090707",
+        bright,
+        mid,
+        deep,
+        "#070608",
+      ]);
+      g.fillRect(x, y, width, height);
+    };
+    g.fillStyle = grad(g, 0, 0, 300, 0, [
+      "#000b",
+      "#0001",
+      "#0000",
+      "#0001",
+      "#0009",
+    ]);
+    g.fillRect(0, 0, 300, 540);
+    stripe(side ? 0 : 289, 0, 11, 540);
+    stripe(side ? 280 : 0, 0, 20, 540);
+    if (model === 1) {
+      for (let i = 0; i < 4; i++)
+        stripe(side ? 223 + i * 9 : 72 - i * 9, 0, 4, 540);
+      g.fillStyle = "#7adae7aa";
+      g.fillRect(side ? 16 : 281, 38, 3, 446);
+    } else if (model === 2) {
+      for (const offset of [22, 32, 42])
+        stripe(side ? 295 - offset : offset, 0, 5, 540);
+      for (const y of [6, 511, 521]) stripe(12, y, 276, 6, false);
+      for (let i = -3; i <= 3; i++) {
+        g.save();
+        g.translate(center, 135);
+        g.rotate(i * 0.22);
+        stripe(-4, -120 + Math.abs(i) * 4, 8, 54);
+        g.restore();
+      }
+    } else if (model === 3) {
+      g.fillStyle = "#174b3f";
+      g.fillRect(11, 474, 278, 36);
+      stripe(11, 485, 278, 29, false);
+      for (const x of [30, 270]) bolt(g, x, 499);
+    } else if (model === 4) {
+      for (const y of [1, 504]) stripe(12, y, 276, 25, false);
+      stripe(side ? 250 : 30, 0, 20, 540);
+    } else {
+      for (const y of [29, 131, 257, 391, 506]) bolt(g, side ? 268 : 32, y);
+      stripe(10, 504, 280, 20, false);
+    }
+    g.translate(center, 0);
+    const rim = (pad, fill) => {
+      panePath(g, glass, pad);
       g.fillStyle = fill;
-      g.beginPath();
-      g.roundRect(edge, edge, w - edge * 2, h - edge * 2, radius);
       g.fill();
     };
     g.shadowColor = "#000e";
-    g.shadowBlur = 8;
+    g.shadowBlur = 10;
     g.shadowOffsetY = 5;
-    rim(-3, 14, "#090a09");
+    rim(-4, "#080708");
     g.shadowColor = "transparent";
-    rim(
-      0,
-      12,
-      grad(g, 0, 0, 0, h, ["#c7bfab", "#585342", "#35312c", "#968977"]),
-    );
-    rim(
-      2,
-      11,
-      grad(g, 0, 0, w, 12, [
-        "#282723",
-        "#686353",
-        "#353430",
-        "#545147",
-        "#211f1c",
-      ]),
-    );
-    g.globalCompositeOperation = "overlay";
-    g.drawImage(metal, 490, 10, 330, 890, 0, 0, w, h);
-    g.globalCompositeOperation = "source-over";
-    rim(10, 8, "#100f0c");
-    rim(12, 7, grad(g, 0, 0, 0, h, ["#060504", "#26261f", "#968e79"]));
-    for (const x of [6, w - 6])
-      for (const y of [10, 105, 212, h - 105, h - 10]) bolt(g, x, y);
+    rim(0, grad(g, 0, top, 0, h, [bright, mid, deep, bright]));
+    rim(3, grad(g, -w / 2, top, w, 8, [deep, mid, bright, mid, deep]));
+    if (model === 2 || model === 4) {
+      rim(6, deep);
+      rim(9, mid);
+      rim(10, bright);
+    }
+    rim(inset - 4, "#090808");
+    rim(inset - 2, grad(g, 0, top, 0, h, ["#070706", deep, bright]));
+    if (model === 0 || model === 3) {
+      const end = model === 3 ? 98 : 12;
+      for (const x of [6 - w / 2, w / 2 - 6])
+        for (let i = 0; i < 5; i++)
+          bolt(g, x, top + end + (i * (h - 2 * end)) / 4);
+    }
+    panePath(g, glass, inset);
+    g.clip();
+    g.clearRect(-w / 2, 0, w, 540);
+    g.translate(-w / 2, top);
     const iw = w - 2 * inset,
       ih = h - 2 * inset;
-    g.beginPath();
-    g.roundRect(inset, inset, iw, ih, 5);
-    g.clip();
-    g.clearRect(0, 0, w, h);
+
     // The fine wire and the reflection of the ceiling tube are bonded
     // to the glass. Leave the centre clear all the way down to the sill.
     g.fillStyle = grad(g, inset, 0, iw, 0, [
@@ -190,17 +317,34 @@ function makeElevator(metal) {
     g.lineWidth = 0.85;
     g.strokeStyle = "#05080a96";
     g.beginPath();
-    for (let i = -w; i < h + w; i += 32) {
-      g.moveTo(0, i);
-      g.lineTo(w, i + w);
-      g.moveTo(0, i);
-      g.lineTo(w, i - w);
-    }
+    if (model === 0 || model === 4)
+      for (let i = -w; i < h + w; i += model === 0 ? 32 : 48) {
+        g.moveTo(0, i);
+        g.lineTo(w, i + w);
+        g.moveTo(0, i);
+        g.lineTo(w, i - w);
+      }
     g.stroke();
+    if (model === 4)
+      for (const y of [104, h - 104]) {
+        stripe(0, y, w, 12, false);
+      }
+    if (model === 2) {
+      g.strokeStyle = "#9a6b33";
+      g.lineWidth = 5;
+      g.beginPath();
+      for (let i = -3; i <= 3; i++) {
+        g.moveTo(w / 2, 110);
+        g.lineTo(w / 2 + i * 46, 3);
+      }
+      g.moveTo(0, 110);
+      g.lineTo(w, 110);
+      g.stroke();
+    }
     g.globalAlpha = 0.048;
     g.drawImage(metal, 430, 0, 380, 900, 0, 0, w, h);
     g.globalAlpha = 1;
-    g.fillStyle = grad(g, 0, inset, 0, 65, ["#dddcc92e", "#a5c5c100"]);
+    g.fillStyle = grad(g, 0, inset, 0, 65, [lamp + "47", lamp + "00"]);
     g.fillRect(0, inset, w, 65);
     return g.canvas;
   }
@@ -285,52 +429,29 @@ function makeElevator(metal) {
   // with the cab, leaving the real button and indicator easy to tap.
   function cabinWalls(plain) {
     const g = surface(960, 540);
-    const top = jamb / 2;
-    g.drawImage(metal, 0, 0, 400, 200, 0, 0, jamb, top);
-    g.drawImage(
-      metal,
-      0,
-      200,
-      400,
-      metal.height - 200,
-      0,
-      top,
-      jamb,
-      540 - top,
-    );
-    g.drawImage(
-      metal,
-      metal.width - 400,
-      0,
-      400,
-      metal.height,
-      960 - jamb,
-      0,
-      jamb,
-      540,
-    );
-
+    skin(g, 0, 0, jamb, 540, !plain);
+    skin(g, 960 - jamb, 0, jamb, 540);
+    for (const x of [jamb - 17, 960 - jamb]) {
+      g.fillStyle = grad(g, x, 0, 17, 0, [
+        "#040303",
+        mid,
+        bright,
+        deep,
+        "#050405",
+      ]);
+      g.fillRect(x, 0, 17, 540);
+    }
     if (plain) return g.canvas;
     g.save();
-    g.translate(-7, 0);
+    g.translate(-2, 0);
     g.fillStyle = "#08080a";
     g.fillRect(802, 83, 146, 414);
-    g.fillStyle = grad(g, 805, 85, 0, 405, [
-      "#aba79b",
-      "#514d4c",
-      "#2d2825",
-      "#76716a",
-    ]);
+    g.fillStyle = grad(g, 805, 85, 0, 405, [bright, mid, deep, bright]);
     g.fillRect(805, 85, 140, 408);
-    g.fillStyle = grad(g, 807, 86, 137, 0, [
-      "#353538",
-      "#545151",
-      "#383839",
-      "#242325",
-    ]);
+    g.fillStyle = grad(g, 807, 86, 137, 0, [deep, mid, deep, mid, deep]);
     g.fillRect(807, 87, 136, 404);
     g.globalCompositeOperation = "overlay";
-    g.globalAlpha = 0.79;
+    g.globalAlpha = 0.43;
     g.drawImage(metal, 540, 0, 277, 902, 807, 87, 136, 404);
     g.globalAlpha = 1;
     g.globalCompositeOperation = "source-over";
@@ -349,10 +470,6 @@ function makeElevator(metal) {
     g.fillText("定員  15 名", 874, 468);
     g.restore();
 
-    g.save();
-    g.translate(22, 168);
-    notice(g);
-    g.restore();
     return g.canvas;
   }
   function notice(g) {
@@ -456,15 +573,16 @@ function makeElevator(metal) {
     screen.height = Math.round(h * 0.75);
     const g = screen.getContext("2d");
     g.scale(screen.width / w, screen.height / h);
-    g.drawImage(metal, 1310, 0, 355, 930, 0, 0, w, h);
+    for (let x = 0; x < w; x += 324)
+      skin(g, x, 0, 324, h, false, x % 648 !== 0);
     g.fillStyle = grad(g, 0, 0, 0, h, ["#080609b8", "#21181122", "#080609cc"]);
     g.fillRect(0, 0, w, h);
     const center = w / 2;
     function trim(top, height) {
       g.fillStyle = grad(g, 0, top, 0, height, [
         "#030204",
-        "#b6ad9d",
-        "#544f48",
+        bright,
+        mid,
         "#151312",
         "#080607",
         "#44413d",
@@ -477,19 +595,15 @@ function makeElevator(metal) {
       g.translate(cx - width / 2, cy - height / 2);
       g.fillStyle = "#050406";
       g.fillRect(-4, -4, width + 8, height + 10);
-      g.fillStyle = grad(g, 0, 0, 0, height, ["#b2ac9e", "#4e4940", "#746c5d"]);
+      g.fillStyle = grad(g, 0, 0, 0, height, [bright, mid, bright]);
       g.fillRect(0, 0, width, height);
-      g.fillStyle = grad(g, 0, 0, width, 0, [
-        "#252526",
-        "#57524c",
-        "#343331",
-        "#484341",
-        "#222121",
-      ]);
+      g.fillStyle = grad(g, 0, 0, width, 0, [deep, mid, deep, mid, deep]);
       g.fillRect(3, 3, width - 6, height - 6);
       g.globalCompositeOperation = "overlay";
+      g.globalAlpha = 0.5;
       g.drawImage(metal, 478, 305, 668, 419, 3, 3, width - 6, height - 6);
       g.globalCompositeOperation = "source-over";
+      g.globalAlpha = 1;
       for (const cx of [14, width - 14])
         for (const cy of [14, height - 14]) {
           g.save();
@@ -520,21 +634,46 @@ function makeElevator(metal) {
     if (space > 56) {
       g.save();
       g.translate(center, space * 0.52);
-      g.fillStyle = "#11100e";
-      g.fillRect(-225, -19, 450, 40);
-      g.fillStyle = "#544e47";
-      g.fillRect(-219, -14, 438, 29);
-      g.shadowColor = "#ffeac8";
-      g.shadowBlur = 30;
-      g.fillStyle = "#eee7cf";
-      g.fillRect(-207, -9, 414, 15);
-      g.shadowBlur = 0;
-      g.fillStyle = "#635e5566";
-      for (let k = -198; k < 210; k += 26) g.fillRect(k, -12, 2, 26);
+      const length = [452, 480, 410, 370, 204][model];
+      g.fillStyle = "#100e0d";
+      g.fillRect(-length / 2, -22, length, 44);
+      g.fillStyle = mid;
+      g.fillRect(-length / 2 + 6, -18, length - 12, 36);
+      g.shadowColor = lamp;
+      g.shadowBlur = 28;
+      g.fillStyle = lamp;
+      if (model === 2 || model === 4) {
+        for (const x of model === 2 ? [-135, 0, 135] : [0]) {
+          g.beginPath();
+          g.ellipse(x, 0, model === 4 ? 68 : 34, 17, 0, 0, Math.PI * 2);
+          g.fill();
+        }
+      } else if (model === 1) {
+        for (const y of [-11, 4]) g.fillRect(-225, y, 450, 7);
+      } else {
+        g.fillRect(-length / 2 + 15, -12, length - 30, 24);
+        g.shadowBlur = 0;
+        g.fillStyle = "#28221c88";
+        for (let x = 24; x < length - 18; x += model === 3 ? 48 : 24)
+          g.fillRect(x - length / 2, -14, model === 3 ? 5 : 2, 30);
+      }
       g.restore();
     }
     plate(center, header, 610, 144);
-    g.drawImage(metal, 77, 3, 234, 198, center - 279, header - 58, 134, 116);
+    g.fillStyle = "#100f10";
+    g.fillRect(center - 279, header - 49, 140, 98);
+    g.fillStyle = bright;
+    g.textAlign = "center";
+    g.font = "19px Mono";
+    g.fillText(
+      ["KURODA", "ASAHI", "MIKADO", "MINATO", "HOSHIKAWA"][model],
+      center - 209,
+      header + 30,
+    );
+    for (let i = 0; i < 5; i++) {
+      g.fillStyle = mid;
+      g.fillRect(center - 258, header - 34 + i * 8, 98, 4);
+    }
     g.fillStyle = "#141112";
     g.fillRect(center + 130, header - 48, 166, 96);
     // Threshold and lower service plate.
@@ -543,7 +682,25 @@ function makeElevator(metal) {
     plate(center, consoleY, 610, ch);
     g.save();
     g.translate(center - 265, consoleY - 65);
-    notice(g);
+    if (!model) notice(g);
+    else {
+      // Small framed detail of the posting on the left wall.
+      const sw = atlas.width / 5,
+        sh = atlas.height / 2;
+      g.fillStyle = "#080607";
+      g.fillRect(-4, -4, 110, 138);
+      g.drawImage(
+        atlas,
+        (model + 0.09) * sw,
+        [0, 0.13, 0.12, 0.08, 0.32][model] * sh,
+        sw * 0.82,
+        sh * 0.51,
+        0,
+        0,
+        102,
+        130,
+      );
+    }
     g.restore();
     g.save();
     g.translate(center + 154, consoleY - 52);
@@ -563,7 +720,35 @@ function makeElevator(metal) {
   const cabin = cabinWalls();
   const panels = [panel(0), panel(1)],
     walls = [shaft(false), shaft(true)];
+  // Cache the reflected light, including the separate pools of the mall lamps.
+  const lightMap = surface(960, 215);
+  for (const x of [[370], [330, 630], [205, 480, 755], [480], [540]][model]) {
+    const glow = lightMap.createRadialGradient(
+      x,
+      -32,
+      10,
+      x,
+      -32,
+      model === 2 ? 191 : 265,
+    );
+    glow.addColorStop(0, lamp + "62");
+    glow.addColorStop(1, lamp + "00");
+    lightMap.fillStyle = glow;
+    lightMap.fillRect(0, 0, 960, 215);
+  }
   return {
+    model,
+    glass,
+    sway,
+    light(g, time, reduced) {
+      g.save();
+      g.globalCompositeOperation = "screen";
+      g.globalAlpha = reduced
+        ? 0.72
+        : 0.72 + 0.08 * Math.sin(time * (model + 4));
+      g.drawImage(lightMap.canvas, 0, 0);
+      g.restore();
+    },
     jamb,
     storey,
     width: panelWidth * 2,

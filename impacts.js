@@ -165,15 +165,7 @@ function grainAt(seed, i) {
   return n - Math.floor(n);
 }
 function paneClip(g) {
-  g.beginPath();
-  const { width, height, top, inset } = doorGlass;
-  g.roundRect(
-    inset - width / 2,
-    top + inset,
-    width - 2 * inset,
-    height - 2 * inset,
-    5,
-  );
+  panePath(g, elevator.glass, elevator.glass.inset);
   g.clip();
 }
 // Reuse the actual visitor's portrait, viewed through the wired glass.

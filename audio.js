@@ -18,7 +18,56 @@ function hallCue(random = Math.random) {
     pan: random() < 0.5 ? -0.77 : 0.77,
   };
 }
-if (typeof module !== "undefined") module.exports = { stepMix, hallCue };
+// Ballast resonance, door drive, rail joints and arrival signal, in story order.
+const liftSounds = [
+  {
+    type: "chain",
+    buzz: 1320,
+    flutter: 3.13,
+    hum: 1.1,
+    drive: 69,
+    joint: 0.43,
+    bell: 855,
+  },
+  {
+    type: "inverter",
+    buzz: 2460,
+    flutter: 6.2,
+    hum: 0.61,
+    drive: 118,
+    joint: 0.64,
+    bell: 1140,
+  },
+  {
+    type: "brass",
+    buzz: 590,
+    flutter: 1.43,
+    hum: 0.57,
+    drive: 82,
+    joint: 0.56,
+    bell: 616,
+  },
+  {
+    type: "pneumatic",
+    buzz: 1860,
+    flutter: 4.9,
+    hum: 0.92,
+    drive: 94,
+    joint: 0.76,
+    bell: 983,
+  },
+  {
+    type: "wood",
+    buzz: 810,
+    flutter: 2.32,
+    hum: 0.74,
+    drive: 58,
+    joint: 0.39,
+    bell: 728,
+  },
+];
+if (typeof module !== "undefined")
+  module.exports = { stepMix, hallCue, liftSounds };
 
 const fx = (() => {
   let ac,
@@ -28,6 +77,10 @@ const fx = (() => {
     room,
     echo,
     ballast,
+    tube,
+    flutter,
+    humGain,
+    voice = liftSounds[0],
     metal,
     muted = false;
   const random = (min, max) => min + (max - min) * Math.random();
@@ -91,7 +144,8 @@ const fx = (() => {
   // Slightly detuned mains harmonics and a failing fluorescent starter.
   function lamp() {
     ballast = level(1);
-    ballast.connect(master);
+    humGain = level(1);
+    ballast.connect(humGain).connect(master);
     for (const [hz, gain] of [
       [49.8, 0.034],
       [50.2, 0.027],
@@ -107,13 +161,13 @@ const fx = (() => {
       osc.start();
     }
     const buzz = loop(noise);
-    const tube = ac.createBiquadFilter();
+    tube = ac.createBiquadFilter();
     tube.type = "bandpass";
     tube.frequency.value = 1340;
     tube.Q.value = 3.7;
     buzz.connect(tube).connect(level(0.029)).connect(ballast);
     buzz.start();
-    const flutter = ac.createOscillator();
+    flutter = ac.createOscillator();
     flutter.frequency.value = 3.13;
     flutter.connect(level(0.055)).connect(ballast.gain);
     flutter.start();
@@ -254,7 +308,14 @@ const fx = (() => {
       play(312, 215, 0.21, gain * 0.4, 0.036, false, source);
     },
     building(chapter) {
-      if (!ac || muted) return;
+      voice = liftSounds[chapter];
+      if (!ac) return;
+      // Retune the shared lamp even if the player switches chapters on mute.
+      const now = ac.currentTime;
+      tube.frequency.setTargetAtTime(voice.buzz, now, 0.06);
+      flutter.frequency.setTargetAtTime(voice.flutter, now, 0.1);
+      humGain.gain.setTargetAtTime(voice.hum, now, 0.12);
+      if (muted) return;
       const target = inHall(-0.31, 0.63);
       if (chapter === 0) creak(0.18, 1.28, 0.47, 0.21);
       else if (chapter === 1)
@@ -350,35 +411,92 @@ const fx = (() => {
     },
     door(open) {
       if (!ac) return;
+      const { type, drive, bell } = voice;
       if (!open) {
-        knock(0, 0.21);
-        play(2200, 350, 0.082, 0.25, 0, true);
+        // The switch and relay engage before the rollers take up the load.
+        play(drive * 22, 340, 0.084, 0.19, 0, true);
+        if (type === "inverter") play(1430, 1428, 0.13, 0.062);
+        else if (type === "pneumatic") play(562, 558, 0.19, 0.068);
+        else if (type === "wood") play(380, 144, 0.18, 0.135);
+        else knock(0.012, type === "chain" ? 0.21 : 0.14);
       }
-      if (chapter === 0) creak(0.19, 0.56, 0.68, 0.13);
       passage.gain.setTargetAtTime(
         open ? 1 : 0.035,
         ac.currentTime + (open ? 0.085 : 0.14),
         open ? 0.19 : 0.13,
       );
       const duration = open ? opening : closing;
-      creak(
-        0.09,
-        duration * 0.78,
-        open ? random(0.81, 1.08) : random(1.11, 1.42),
-        0.124,
+      const end = duration * 0.9;
+      play(
+        open ? drive : drive * 1.8,
+        open ? drive * 1.8 : drive,
+        duration * 1.6,
+        0.115,
       );
-      play(430, 1450, 1.6, 0.21, 0, true, master, 0.11);
-      play(open ? 86 : 155, open ? 155 : 86, 1.5, 0.12);
-      knock(0.015, 0.16);
-      for (const joint of [0.31, 0.57]) {
-        knock(duration * joint, 0.095);
-        play(840, 1760, 0.19, 0.115, duration * (joint + 0.025), true);
+      switch (type) {
+        case "chain":
+          creak(0.19, 0.56, 0.68, 0.13);
+          creak(
+            0.09,
+            duration * 0.78,
+            open ? random(0.81, 1.08) : random(1.11, 1.42),
+            0.124,
+          );
+          play(430, 1450, 1.6, 0.21, 0, true, master, 0.11);
+          for (const joint of [0.015, 0.31, 0.57]) {
+            knock(duration * joint, 0.105);
+            play(840, 1760, 0.19, 0.115, duration * (joint + 0.025), true);
+          }
+          knock(end, open ? 0.25 : 0.35);
+          knock(duration * 0.98, 0.115);
+          break;
+        case "inverter":
+          play(
+            open ? 240 : 490,
+            open ? 490 : 240,
+            duration,
+            0.054,
+            0.03,
+            false,
+            master,
+            0.22,
+          );
+          play(1700, 540, duration, 0.16, 0.05, true, master, 0.18);
+          knock(end, 0.11);
+          break;
+        case "brass":
+          play(230, 870, duration * 1.3, 0.23, 0.03, true, master, 0.14);
+          creak(0.06, duration * 0.81, 1.55, 0.081);
+          knock(end, 0.2);
+          play(421, 413, 0.67, 0.041, end);
+          break;
+        case "pneumatic":
+          play(2900, 610, duration * 1.4, 0.23, 0.04, true, master, 0.12);
+          play(470, 1820, 0.36, 0.18, end - 0.14, true, master, 0.08);
+          knock(end, 0.14);
+          break;
+        case "wood":
+          creak(0.03, duration, 0.52, 0.18);
+          for (const d of [0.07, 0.34, end]) {
+            play(293, 143, 0.27, 0.13, d);
+            play(950, 370, 0.16, 0.19, d, true);
+          }
+          knock(end, 0.2);
+          knock(end + 0.085, 0.087);
+          break;
       }
-      knock(duration * 0.9, open ? 0.25 : 0.35);
-      knock(duration * 0.98, 0.115);
       if (open) {
-        play(855, 855, 1.8, 0.085);
-        play(1712, 1712, 0.92, 0.028);
+        // A bell resonates, the hospital relay gives two short pulses.
+        const short = type === "inverter" || type === "pneumatic";
+        play(bell, bell * 0.998, short ? 0.43 : 1.88, 0.081);
+        if (type === "pneumatic") play(bell, bell, 0.3, 0.064, 0.23);
+        if (!short) play(bell * 2.024, bell * 2.02, 1.17, 0.031);
+        if (type === "brass") play(bell * 1.5, bell * 1.49, 2.44, 0.061, 0.32);
+        if (type === "wood")
+          for (const delay of [0, 0.08, 0.16]) {
+            play(bell * 1.033, bell * 1.022, 0.61, 0.041, delay);
+            play(2260, 2190, 0.29, 0.022, delay);
+          }
       }
     },
     gasp(lane) {
@@ -510,20 +628,36 @@ const fx = (() => {
       }
     },
     rail() {
-      knock(0, 0.078);
-      play(360, 145, 0.24, 0.105, 0.045, true);
+      const { type, drive } = voice;
+      if (type === "inverter" || type === "pneumatic")
+        play(drive * 6, drive * 6, 0.105, 0.029);
+      else knock(0, 0.078);
+      play(drive * 5, 145, 0.24, 0.105, 0.045, true);
     },
     motor(duration) {
-      creak(0.12, Math.min(1.46, duration * 0.73), random(0.39, 0.58), 0.14);
-      creak(duration - 0.54, 0.59, random(0.85, 1.23), 0.093);
-      play(69, 38, duration, 0.19);
-      play(240, 110, duration, 0.22, 0, true);
-      for (let i = 0.26; i < duration - 0.17; i += 0.46) {
-        play(104, 71, 0.41, 0.061, i);
-        play(325, 155, 0.39, 0.085, i, true);
+      const { drive, joint, type } = voice;
+      const worn = type === "chain" || type === "wood";
+      if (worn || type === "brass") {
+        creak(
+          0.12,
+          Math.min(1.46, duration * 0.73),
+          type === "wood" ? 0.74 : 0.46,
+          worn ? 0.14 : 0.07,
+        );
+        creak(duration - 0.54, 0.59, random(0.85, 1.23), 0.093);
+      } else {
+        play(drive * 1.4, drive * 3.2, 1.64, 0.05, 0.02, false, master, 0.42);
+        play(drive * 3.2, drive * 1.2, 0.86, 0.046, duration - 0.75);
       }
-      play(260, 830, 0.39, 0.13, duration - 0.24, true);
-      knock(duration - 0.17, 0.21);
+      play(drive, drive * 0.59, duration, 0.18);
+      play(drive * 3.5, 110, duration, 0.22, 0, true);
+      for (let i = 0.26; i < duration - 0.17; i += joint) {
+        play(drive * 1.5, drive, 0.46, worn ? 0.072 : 0.045, i);
+        play(drive * 4.7, 155, 0.39, 0.089, i, true);
+        if (type === "chain") play(1820, 860, 0.21, 0.072, i + 0.09, true);
+      }
+      play(260, drive * 12, 0.39, 0.13, duration - 0.24, true);
+      knock(duration - 0.17, worn ? 0.22 : 0.145);
     },
     rattle() {
       play(3120, 170, 0.76, 0.32, 0, true);

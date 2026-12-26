@@ -8,8 +8,8 @@ dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
 Kamu mengikuti jejak Sora, adik yang hilang tujuh tahun lalu. Pilih **Mulai cerita**,
 baca petunjuk bab, lalu tekan **Masuk lift**. Setiap gedung memiliki tiga lorong
-serta penghuni dan penampakan khas. Lift yang sama selalu memulai perjalanan
-di lantai 50, bahkan di sekolah tiga lantai.
+serta penghuni dan penampakan khas. Lift 03 berganti rupa di tiap gedung dan selalu
+memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 
 | Bab | Lokasi | Sosok yang dapat ditemui |
 | --- | --- | --- |
@@ -24,6 +24,16 @@ Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
 terbuka untuk memperbaiki rekor. Peramban menyimpan bab terbuka dan rekor
 penyelamatan tiap bab di penyimpanan lokal. Jika penyimpanan diblokir,
 kemajuan hanya bertahan hingga halaman dimuat ulang.
+
+## Kabin lift 03
+
+| Lokasi | Pintu dan lampu | Tombol dan indikator | Suara |
+| --- | --- | --- | --- |
+| Kuroda | Besi berkarat, kaca kawat, lampu kuning redup | Tombol kuningan dan angka mekanis | Rantai dan derit rel |
+| Asahi | Baja lembap, kaca bersudut, dua tabung biru | Tombol berpendar dan angka tujuh segmen | Desing motor listrik |
+| Mikado | Lengkung kuningan, kain merah tua, tiga lampu hangat | Tombol merah berbingkai emas dan matriks titik | Lonceng bersahut |
+| Minato | Kaca lonjong, pelindung ranjang, neon kehijauan | Tombol gading dan panel bercahaya bersimbol medis | Desis pneumatik dan dua bunyi pendek |
+| Hoshikawa | Kayu, kaca bersekat, lampu kekuningan | Tombol oval dan jarum analog dengan jendela angka | Ketukan kayu dan bel sekolah |
 
 ## Cara bermain
 
@@ -76,7 +86,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
 - `ambience.js` mengatur animasi lorong dan hujan di luar lobi serta waktu efek suara lingkungan.
 - `elevator.js` menggambar kabin, panel pintu, dan poros lift serta mengatur gerak lift.
-- `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan indikator lantai mekanis.
+- `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan lima jenis indikator lantai.
 - `cabin.js` menata pintu dan panel sesuai area aman layar. Dalam orientasi tegak, indikator berada di atas pintu dan tombol CLOSE di bawahnya.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
 - `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.
@@ -85,7 +95,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.
 - `actors.js` memproyeksikan bagian tubuh hantu bertekstur ke layar dengan memperhitungkan kedalaman.
-- `audio.js` menyintesis dengung lampu, derit mekanis, dan gema lorong stereo dengan Web Audio. Langkah mengikuti posisi dan kecepatan NPC. Suara acak dari lorong bisa muncul tanpa hantu.
+- `audio.js` menyintesis suara khas tiap lift dan gema lorong stereo dengan Web Audio. Langkah mengikuti posisi dan kecepatan NPC. Suara acak dari lorong bisa muncul tanpa hantu.
 - `assets/` memuat ilustrasi dan sprite yang dibuat untuk gim ini dengan bantuan AI,
   serta font Anton, Noto Serif CJK JP (subset) dan IBM Plex Mono beserta lisensinya.
 - `node --test test.cjs` menguji rute, batas waktu, gerak lift, langkah NPC, audio, dan tata letak kabin. Gunakan Node.js 20 atau lebih baru.

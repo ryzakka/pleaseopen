@@ -1222,3 +1222,35 @@ test("Story progress unlocks in order, remembers personal bests and caps at chap
   assert.equal(progress.unlocked(), 4);
   assert.equal(progress.best.length, 5);
 });
+
+test("Each chapter has a distinct cabin and long windows inside each sliding door", () => {
+  const { cabinModels } = require("./elevator.js");
+  assert.equal(cabinModels.length, chapters.length);
+  for (const key of [(c) => c.glass.shape, (c) => c.lamp, (c) => c.sway]) {
+    assert.equal(new Set(cabinModels.map(key)).size, chapters.length);
+  }
+  for (const { glass, sway } of cabinModels) {
+    const { width, height, top, inset } = glass;
+    assert.ok(top > 4 && top + height + 4 < 540);
+    assert.ok(height - 2 * inset > 400);
+    assert.ok(width - 2 * inset >= 150);
+    assert.ok(width / 2 + 4 < 127, "rim clears the centre seal");
+    assert.ok(sway > 0 && sway < 1.5);
+  }
+});
+
+test("Every lift has its own ballast, motor and arrival signal", () => {
+  const { liftSounds } = require("./audio.js");
+  assert.equal(liftSounds.length, chapters.length);
+  for (const key of ["type", "buzz", "drive", "bell"]) {
+    assert.equal(new Set(liftSounds.map((s) => s[key])).size, chapters.length);
+  }
+  for (const { joint, drive, buzz, flutter, hum, bell } of liftSounds) {
+    assert.ok(joint >= 0.3 && joint < 1);
+    assert.ok(
+      [drive, buzz, flutter, hum, bell].every(
+        (value) => Number.isFinite(value) && value > 0,
+      ),
+    );
+  }
+});

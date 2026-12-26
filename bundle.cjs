@@ -24,6 +24,7 @@ const css = read("style.css").replace(
 const images = Object.fromEntries(
   [
     "lift",
+    "interiors",
     "people",
     "residents",
     "ghosts",

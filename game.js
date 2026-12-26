@@ -64,6 +64,7 @@ Promise.all([
   lettering,
   ...[
     "lift",
+    "interiors",
     "ghosts",
     "people",
     "residents",
@@ -90,7 +91,6 @@ Promise.all([
   }),
 ])
   .then(() => {
-    elevator = makeElevator(art.lift);
     renderGhost = makeGhostRenderer(art.ghosts);
     ready = true;
     if (el("story").open) chapterCard(selected);
@@ -135,6 +135,8 @@ function start() {
   el("menu").hidden = true;
   el("game").hidden = false;
   cab.append(tools);
+  if (elevator?.model !== chapter)
+    elevator = makeElevator(art.lift, art.interiors, chapter);
   resizeCabin();
   npcRate = chapters[chapter].rate;
   stops = dressRoute(route(), chapter, shuffled);
@@ -758,11 +760,9 @@ function renderScene() {
   // A small overscan keeps the canvas covered at the extremes of sway.
   if (!reduced) {
     const scale = 1.021 + Math.abs(hit?.flex ?? 0) * 1.6;
-    if (chapter === 0) {
-      motion.x *= 1.42;
-      motion.y *= 1.28;
-      motion.roll *= 1.6;
-    }
+    motion.x *= elevator.sway;
+    motion.y *= elevator.sway;
+    motion.roll *= elevator.sway;
     ctx.translate(
       480 + motion.x + (hit?.x ?? 0),
       270 + motion.y + (hit?.y ?? 0),
@@ -793,8 +793,8 @@ function renderScene() {
   }
   if (!layout.tall) {
     ctx.save();
-    ctx.translate(71, 327);
-    ctx.rotate(-0.032);
+    ctx.translate(90, chapter === 2 || chapter === 1 ? 455 : 499);
+    ctx.rotate(chapter === 0 ? -0.032 : 0);
     ctx.fillStyle = "#15120e";
     ctx.fillRect(-51, -2, 102, 29);
     ctx.fillStyle = "#bbab87";
@@ -825,6 +825,7 @@ function renderScene() {
       : 0;
   elevator.doors(ctx, progress, shutting, reduced, hit, drop);
   ctx.restore();
+  elevator.light(ctx, t, reduced);
   if (moving && !reduced)
     elevator.shaftLight(ctx, position, stop.floor, stops[index + 1].floor);
   if (dim > 0) {
