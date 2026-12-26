@@ -12,12 +12,16 @@ lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
 Pada 2–4 perhentian acak, hantu menerjang lift. Waspadai pegawai yang kepalanya
 tertekuk dan satpam yang berhenti sebelum berlari. Perempuan yang menggendong
 boneka dan Teke-Teke berseragam sekolah juga hantu.
+Perhatikan pintu kamar dan langit-langit. Dalam setiap perjalanan, satu hantu
+keluar dari balik pintu geser, satu menjulurkan tangan sebelum muncul, dan satu
+merangkak di langit-langit. Lantai dan arah kemunculannya diacak.
 Aktifkan pengaturan kurangi gerakan pada perangkat untuk mengurangi efek tersebut.
 
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
 - `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan indikator lantai matriks titik.
 - `cabin.js` menata pintu dan panel sesuai area aman layar. Dalam orientasi tegak, indikator berada di atas pintu dan tombol CLOSE di bawahnya.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
+- `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.
 - `actors.js` memproyeksikan bagian tubuh hantu bertekstur ke layar dengan memperhitungkan kedalaman.

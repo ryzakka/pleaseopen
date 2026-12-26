@@ -274,3 +274,63 @@ test("The full doorway and separate controls fit phones, tablets and desktops", 
     assert.ok(l.close[3] * l.scale >= 44);
   }
 });
+
+const { entrancePose } = require("./entrances.js");
+test("Each route stages all three entrances and preserves ordinary ghosts", () => {
+  const variations = new Set();
+  for (let i = 0; i < 500; i++) {
+    const found = [];
+    const floors = [];
+    let ordinary = false;
+    for (const { actors, hall, floor } of route()) {
+      const lead = actors.find((a) => a.kind !== "H");
+      for (const a of actors) {
+        if (!a.entry) {
+          assert.equal(entrancePose(a, 1), null);
+          if (a.kind === "G") ordinary = true;
+          continue;
+        }
+        const { type, side, start, emerge } = a.entry;
+        assert.equal(a, lead);
+        assert.equal(a.kind, "G");
+        assert.equal(Math.abs(side), 1);
+        found.push(type);
+        floors.push([side, floor]);
+        if (type === "ceiling") {
+          assert.equal(a.form, "crawler");
+          assert.ok(a.crawl);
+          assert.equal(entrancePose(a, 1).ceiling, true);
+          assert.equal(entrancePose(a, a.at).lane, a.lane);
+          continue;
+        }
+        assert.equal(hall, type === "hand" ? 2 : 0);
+        assert.equal(a.form, type === "hand" ? "wraith" : "doll");
+        assert.ok(start > 1 && emerge > start);
+        assert.ok(a.at - emerge - seal > 1.8);
+        if (a.rushAt != null) assert.ok(a.rushAt >= emerge + 0.8);
+      }
+    }
+    assert.deepEqual(found.sort(), ["ceiling", "door", "hand"]);
+    assert.ok(ordinary);
+    variations.add(JSON.stringify(floors));
+  }
+  assert.ok(variations.size > 1);
+});
+test("The latch and hand precede the body, which clears the room before arrival", () => {
+  for (const a of route()
+    .flatMap((s) => s.actors)
+    .filter((a) => a.entry?.start != null)) {
+    const { start, emerge, side, type } = a.entry;
+    assert.equal(entrancePose(a, start).swing, 0);
+    const cue = entrancePose(a, start + (type === "hand" ? 0.78 : 0.37));
+    assert.ok(cue.swing > 0 && !cue.visible);
+    const first = entrancePose(a, emerge);
+    assert.equal(first.visible, true);
+    assert.equal(Math.sign(first.offset), side);
+    const last = entrancePose(a, a.at - seal);
+    assert.equal(last.swing, 1);
+    assert.equal(Math.abs(last.offset), 0);
+    assert.equal(last.lane, a.lane);
+    assert.equal(last.light, 1);
+  }
+});

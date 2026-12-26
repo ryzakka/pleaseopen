@@ -27,12 +27,17 @@ function makeGhostRenderer(image) {
     return { width: w, data: paint.getImageData(0, 0, w, h).data };
   }
   const texture = atlas();
-  let distance, lane, light, minX, minY, maxX, maxY;
+  let distance, lane, light, ceiling, minX, minY, maxX, maxY;
   const focal = 538;
+  // Roll the articulated body around the corridor axis, keeping the
+  // camera at eye level. Contact points project onto the ceiling plane.
+  const ceilingHeight = 1.44;
+  const projectY = (y, scale) =>
+    281 + (0.76 - (ceiling ? ceilingHeight - y : y)) * scale;
   function vertex(x, y, z, u, v, l) {
     const scale = focal / Math.max(0.28, distance - z);
-    const px = 480 + (lane + x) * scale,
-      py = 281 + (0.76 - y) * scale;
+    const px = 480 + (lane + (ceiling ? -x : x)) * scale,
+      py = projectY(y, scale);
     minX = Math.min(minX, px);
     maxX = Math.max(maxX, px);
     minY = Math.min(minY, py);
@@ -325,6 +330,49 @@ function makeGhostRenderer(image) {
         ],
       ]);
     }
+    if (ceiling) {
+      mesh([
+        [offset(head, 0, 0.158, 0.028), 0.044, 0.024, 216, 12, 32],
+        [offset(head, 0, 0.124, 0.042), 0.083, 0.059, 221, 22, 61],
+        [offset(head, 0, 0.093, 0.055), 0.083, 0.059, 226, 32, 62],
+        [offset(head, 0.012, 0.076, 0.05), 0.064, 0.051, 227, 39, 46, 0.013],
+      ]);
+      // Long wet strands hang below the temples and trail the crawling head.
+      for (const side of [-1, 1]) {
+        for (let j = 0; j < 3; j++) {
+          const sway = 0.027 * Math.sin(angle * 0.52 + j * 0.6);
+          const x = side * (0.059 + j * 0.008);
+          const u = side > 0 ? 275 : 164;
+          mesh([
+            [offset(head, x, 0.04), 0.018, 0.025, u, 114, 14],
+            [
+              offset(head, x + sway * 0.3, 0.132, 0.024),
+              0.015,
+              0.013,
+              u,
+              193,
+              11,
+            ],
+            [
+              offset(head, x + sway, 0.19 + j * 0.03, -0.012),
+              0.009,
+              0.006,
+              u,
+              257,
+              7,
+            ],
+            [
+              offset(head, x + sway * 1.55, 0.25 + j * 0.038, -0.049),
+              0.0005,
+              0,
+              u,
+              354,
+              2,
+            ],
+          ]);
+        }
+      }
+    }
     const cant = 0.021 * Math.sin(angle - 0.5);
     mesh([
       [offset(head, 0, 0.121), 0.081, 0.048, 200, 818, 60, cant],
@@ -336,10 +384,10 @@ function makeGhostRenderer(image) {
   }
   function shadow(ctx, x, z, radius, opacity) {
     const s = focal / Math.max(0.28, distance - z);
-    const y = 281 + 0.76 * s;
-    if (y > H + 15) return;
+    const y = projectY(0, s);
+    if (y > H + 15 || y < -15) return;
     ctx.save();
-    ctx.translate(480 + (lane + x) * s, y);
+    ctx.translate(480 + (lane + (ceiling ? -x : x)) * s, y);
     ctx.scale(radius * s, radius * s * 0.26);
     const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
     shade.addColorStop(0, "rgba(0,0,0," + opacity + ")");
@@ -350,6 +398,7 @@ function makeGhostRenderer(image) {
   }
   depth.fill(-Infinity);
   return function render(ctx, m, x, z, level) {
+    ceiling = m.ceiling;
     distance = z;
     lane = x;
     light = level;
@@ -384,7 +433,7 @@ function makeGhostRenderer(image) {
         Math.max(0, 0.94 - 5 * contact.y),
       );
     }
-    if (top + h < H) {
+    if (!ceiling && top + h < H) {
       ctx.save();
       ctx.globalAlpha *= 0.11;
       ctx.translate(0, top + h);

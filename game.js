@@ -134,7 +134,7 @@ function showFloor(floor) {
 }
 function arrive() {
   stop = stops[index];
-  hallSound = hallCue();
+  hallSound = stop.actors.some((a) => a.entry) ? null : hallCue();
   t = 0;
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
@@ -209,6 +209,12 @@ function update(dt) {
     )
       fx.flicker();
     for (const a of stop.actors) {
+      const entry = a.entry;
+      if (entry?.start != null && t < shut + seal) {
+        if (prev < entry.start && t >= entry.start)
+          fx.roomDoor(entry.side, entry.type === "hand");
+        if (t < entry.emerge) continue;
+      }
       if (a.reveal > prev && a.reveal <= t && t < shut + seal) {
         if (a.form === "neck") fx.snap();
         else if (a.form === "guard") fx.drop();
@@ -220,7 +226,10 @@ function update(dt) {
           const m = Gait.walk(a, t);
           const distance =
             m.left ?? (m.distance != null ? m.distance / Gait.speed : a.at - t);
-          fx.step(distance, a.lane, t >= a.rushAt, a.form === "teke");
+          const pose = entrancePose(a, t);
+          const lane = pose ? Math.max(-1, Math.min(1, pose.lane)) : a.lane;
+          if (pose?.ceiling) fx.overhead(distance, lane);
+          else fx.step(distance, lane, t >= a.rushAt, a.form === "teke");
         }
       }
       if (prev < a.at && t >= a.at && a.at < shut + seal) {
@@ -312,6 +321,11 @@ function sprite(rect, x, base, height, light) {
   ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
   ctx.restore();
 }
+function ghostLight(distance, left) {
+  return (
+    (0.24 + 0.84 * clamp(1.6 / distance)) * (0.96 + 0.08 * Math.cos(left * 5))
+  );
+}
 function person(a, time = t) {
   // A figure that misses the closing doors stays outside the glass.
   const blocked = a.at >= shut + seal && time >= shut + seal;
@@ -319,6 +333,40 @@ function person(a, time = t) {
   const pass = clamp(-left / 0.48);
   if (pass >= 1) return;
   const clock = blocked ? Math.min(time, a.at - 0.04) : time;
+  const pose = entrancePose(a, clock);
+  if (pose && !pose.ceiling) {
+    if (!pose.visible) return;
+    ctx.save();
+    const side = a.entry.side;
+    const edge = pose.near * (1 - smooth((pose.elapsed - 0.4) / 0.36));
+    ctx.beginPath();
+    ctx.rect(side > 0 ? 180 : 180 + edge, 0, 600 - edge, 540);
+    ctx.clip();
+    ctx.translate(pose.offset, 0);
+    ctx.globalAlpha *= smooth(pose.elapsed / 0.12);
+    const m = Gait.walk(a, clock);
+    const peek =
+      blocked && !a.lane
+        ? side * smooth((time - shut - seal) / 0.28) * pose.out
+        : 0;
+    if (a.form === "doll")
+      drawVisitor(a, clock, m, Math.abs(peek) * 92, pose.light, pose.out);
+    else {
+      // The near rooms sit closer to the camera than the end of the hall.
+      const depth = side > 0 ? 1.04 : 1.46;
+      const distance =
+        0.975 + (depth * m.distance) / Gait.walk(a, a.entry.emerge).distance;
+      renderGhost(
+        ctx,
+        m,
+        a.lane * 0.245 * pose.out + peek * 0.2,
+        distance,
+        ghostLight(distance, left) * pose.light,
+      );
+    }
+    ctx.restore();
+    return;
+  }
   const motion = Gait.walk(a, clock);
   if (motion.sprite && (motion.ghost || clock >= a.pauseAt)) {
     const peek =
@@ -328,13 +376,12 @@ function person(a, time = t) {
   }
   if (motion.ghost) {
     const m = motion;
-    const lane = a.lane || (a.skin % 2 ? -0.035 : 0.035);
+    m.ceiling = pose?.ceiling;
+    const lane = pose?.lane ?? (a.lane || (a.skin % 2 ? -0.035 : 0.035));
     const peek =
       blocked && !a.lane ? smooth((time - shut - seal) / 0.28) * 0.2 : 0;
     const distance = 0.975 + m.distance;
-    const light =
-      (0.24 + 0.84 * clamp(1.6 / distance)) *
-      (0.96 + 0.08 * Math.cos(left * 5));
+    const light = ghostLight(distance, left);
     renderGhost(ctx, m, lane * 0.245 + Math.sign(lane) * peek, distance, light);
     return;
   }
@@ -385,6 +432,9 @@ function landing(floor) {
   if (hall === 3) {
     if (state === "exit") lobby();
   } else {
+    const visitor = level.actors.find((a) => a.entry?.start != null);
+    if (visitor)
+      room(ctx, art.halls, visitor.entry, entrancePose(visitor, time));
     for (let k = level.actors.length - 1; k >= 0; k--)
       if (time < level.actors[k].at || level.actors[k].at >= shut + seal)
         person(level.actors[k], time);
@@ -415,6 +465,10 @@ function renderScene() {
       const height = killer.crawl ? 444 : 810;
       const w = (h * 428) / height;
       ctx.save();
+      if (killer.entry?.type === "ceiling") {
+        ctx.translate(960, 540);
+        ctx.rotate(Math.PI);
+      }
       ctx.filter = "brightness(1.4)";
       ctx.drawImage(
         art.ghosts,

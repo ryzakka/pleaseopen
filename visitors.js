@@ -130,7 +130,7 @@ function dollFrame(frame) {
   return [visitorLayer, 0, 0, 384, 610, false];
 }
 
-function drawVisitor(a, time, m, peek) {
+function drawVisitor(a, time, m, peek, brightness = 1, lateral = 1) {
   const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
   const { phase, left } = m;
   const frame = Math.floor(phase) & 3;
@@ -141,7 +141,7 @@ function drawVisitor(a, time, m, peek) {
   const x =
     480 +
     Math.sign(lane) * peek +
-    h * (lane * 0.235 + stride * (crawl ? 0.03 : 0.012));
+    h * (lane * lateral * 0.235 + stride * (crawl ? 0.03 : 0.012));
   const feet =
     281 + h * (0.76 + Math.cos(phase * Math.PI) * (rush ? 0.02 : 0.009));
   const light =
@@ -160,7 +160,7 @@ function drawVisitor(a, time, m, peek) {
     const base = feet - Math.max(0, h - 295) * 0.59;
     sprite(rect, x, base, h * 0.57, light * 1.13);
   } else if (a.form === "doll") {
-    sprite(dollFrame(frame), x, feet, h, light * 1.08);
+    sprite(dollFrame(frame), x, feet, h, light * 1.08 * brightness);
   } else {
     const rect = transformFace(a, time, phase);
     const height = rush

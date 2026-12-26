@@ -45,6 +45,10 @@ function route() {
     .slice(0, encounters.length - 1)
     .sort((a, b) => b - a);
   stops.unshift(50);
+  // Stage one of each entrance per trip. The second doll and the
+  // accompanying ghosts still approach normally down the corridor.
+  const roomDoll =
+    Math.random() < 0.5 ? leads.indexOf("doll") : leads.lastIndexOf("doll");
   const halls = [0, 2, 1];
   return encounters
     .map((pattern, i) => {
@@ -53,6 +57,16 @@ function route() {
       const difficulty = i / (encounters.length - 1);
       const skins = shuffled([0, 1, 2, 3]);
       const lead = leads[i];
+      const entrance =
+        i === roomDoll
+          ? "door"
+          : lead === "wraith"
+            ? "hand"
+            : lead === "crawler"
+              ? "ceiling"
+              : undefined;
+      if (entrance === "door") halls[i] = 0;
+      if (entrance === "hand") halls[i] = 2;
       const disguise = lead === "neck" ? 1 : lead === "guard" ? 3 : null;
       if (disguise != null) {
         const slot = pattern.indexOf("M");
@@ -98,7 +112,22 @@ function route() {
         }
         const lane =
           pattern.length === 1 ? 0 : k === 2 ? 0 : k === 0 ? side : -side;
+        let entry;
+        if (first && entrance) {
+          entry = { type: entrance, side: lane || side };
+          if (entrance !== "ceiling") {
+            // The latch moves only once the lift doors are fully open.
+            const duration = entrance === "hand" ? 3.48 : 2.96;
+            const shift = Math.max(0, opening + 0.14 + duration - at);
+            at += shift;
+            entry.start = at - duration;
+            entry.emerge = entry.start + (entrance === "hand" ? 1.06 : 0.48);
+            if (rushAt != null)
+              rushAt = Math.max(rushAt + shift, entry.emerge + 0.8);
+          }
+        }
         return {
+          entry,
           kind,
           form,
           pauseAt,

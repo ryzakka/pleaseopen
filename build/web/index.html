@@ -777,6 +777,10 @@ function route() {
     .slice(0, encounters.length - 1)
     .sort((a, b) => b - a);
   stops.unshift(50);
+  // Stage one of each entrance per trip. The second doll and the
+  // accompanying ghosts still approach normally down the corridor.
+  const roomDoll =
+    Math.random() < 0.5 ? leads.indexOf("doll") : leads.lastIndexOf("doll");
   const halls = [0, 2, 1];
   return encounters
     .map((pattern, i) => {
@@ -785,6 +789,16 @@ function route() {
       const difficulty = i / (encounters.length - 1);
       const skins = shuffled([0, 1, 2, 3]);
       const lead = leads[i];
+      const entrance =
+        i === roomDoll
+          ? "door"
+          : lead === "wraith"
+            ? "hand"
+            : lead === "crawler"
+              ? "ceiling"
+              : undefined;
+      if (entrance === "door") halls[i] = 0;
+      if (entrance === "hand") halls[i] = 2;
       const disguise = lead === "neck" ? 1 : lead === "guard" ? 3 : null;
       if (disguise != null) {
         const slot = pattern.indexOf("M");
@@ -830,7 +844,22 @@ function route() {
         }
         const lane =
           pattern.length === 1 ? 0 : k === 2 ? 0 : k === 0 ? side : -side;
+        let entry;
+        if (first && entrance) {
+          entry = { type: entrance, side: lane || side };
+          if (entrance !== "ceiling") {
+            // The latch moves only once the lift doors are fully open.
+            const duration = entrance === "hand" ? 3.48 : 2.96;
+            const shift = Math.max(0, opening + 0.14 + duration - at);
+            at += shift;
+            entry.start = at - duration;
+            entry.emerge = entry.start + (entrance === "hand" ? 1.06 : 0.48);
+            if (rushAt != null)
+              rushAt = Math.max(rushAt + shift, entry.emerge + 0.8);
+          }
+        }
         return {
+          entry,
           kind,
           form,
           pauseAt,
@@ -1075,6 +1104,32 @@ const fx = (() => {
       if (master)
         master.gain.setTargetAtTime(muted ? 0 : 0.64, ac.currentTime, 0.007);
       return muted;
+    },
+    roomDoor(side, wood) {
+      if (!ac || muted) return;
+      const source = inHall(side * 0.82, 0.52);
+      knock(0, 0.14, source);
+      if (wood) {
+        creak(0.035, 0.52, 1.64, 0.18, source);
+        for (const d of [0.44, 0.51, 0.59])
+          play(2600, 530, 0.18, 0.125, d, true, source);
+        creak(0.73, 0.45, 1.27, 0.17, source);
+        knock(1.16, 0.12, source);
+      } else {
+        play(290, 1240, 1.1, 0.27, 0.02, true, source, 0.23);
+        creak(0.09, 0.68, 0.76, 0.115, source);
+        knock(0.83, 0.165, source);
+      }
+    },
+    overhead(distance, lane) {
+      if (!ac || muted) return;
+      const { gain, cutoff, pan, echo } = stepMix(distance, lane, false);
+      const source = inHall(pan, echo);
+      // Fingers on the ceiling panels, followed by a short dragging scrape.
+      play(396, 91, 0.16, gain * 0.85, 0, false, source, 0.003);
+      play(cutoff * 1.6, 520, 0.21, gain * 1.6, 0.003, true, source);
+      play(1550, 510, 0.28, gain * 0.92, 0.055, true, source, 0.048);
+      play(312, 215, 0.21, gain * 0.4, 0.036, false, source);
     },
     hallway(cue) {
       if (!ac || muted) return;
@@ -1998,6 +2053,198 @@ const Gait = (() => {
 })();
 if (typeof module !== "undefined") module.exports = Gait;
 </script>
+    <script>// Keep the room, the figure and the sound source on the same side of the hall.
+function entrancePose(a, time) {
+  const e = a.entry;
+  if (!e) return null;
+  const ease = (t) => {
+    const u = Math.max(0, Math.min(t, 1));
+    return u * u * (3 - 2 * u);
+  };
+  if (e.type === "ceiling") {
+    const drift = 1 - ease((time - 0.65) / (a.at - 0.86));
+    return { lane: a.lane + (e.side * 2.2 - a.lane) * drift, ceiling: true };
+  }
+  const age = time - e.start;
+  const elapsed = time - e.emerge;
+  const swing =
+    e.type === "hand"
+      ? 0.46 * ease(age / 0.46) + 0.54 * ease((age - 0.72) / 0.48)
+      : ease(age / 0.89);
+  const out = ease(elapsed / 1.56);
+  const [near] = roomBounds(e);
+  return {
+    age,
+    swing,
+    elapsed,
+    visible: elapsed >= 0,
+    // Start inside the jamb, cross the threshold, then face the lift.
+    near,
+    out,
+    offset: e.side * (300 - near + 24 - 68 * ease(elapsed / 0.5)) * (1 - out),
+    lane: a.lane * out + e.side * (1 - out),
+    light: 0.42 + 0.58 * ease(elapsed / 0.6),
+  };
+}
+if (typeof module !== "undefined") module.exports = { entrancePose };
+
+// Near and far edges of each room in the 600 × 540 hall projection.
+// Work in mirrored coordinates so the wall is always on our left.
+function roomBounds(entry) {
+  const right = entry.side > 0;
+  return entry.type === "hand"
+    ? right
+      ? [51, 102, 107, 146, 531, 470]
+      : [100, 143, 137, 171, 476, 419]
+    : right
+      ? [5, 86, 69, 133, 505, 439]
+      : [84, 154, 96, 155, 463, 402];
+}
+function room(g, image, entry, pose) {
+  const { age, swing } = pose;
+  if (age <= 0) return;
+  const wood = entry.type === "hand",
+    right = entry.side > 0;
+  const [near, far, lintel, top, sill, bottom] = roomBounds(entry);
+  const width = far - near;
+  const gap = width * swing;
+  const edge = far - gap;
+  g.save();
+  g.translate(right ? 780 : 180, 0);
+  if (right) g.scale(-1, 1);
+  g.save();
+  g.beginPath();
+  g.moveTo(near, lintel);
+  g.lineTo(far, top);
+  g.lineTo(far, bottom);
+  g.lineTo(near, sill);
+  g.closePath();
+  g.clip();
+  const voidLight = g.createLinearGradient(near, 0, far, 0);
+  voidLight.addColorStop(0, wood ? "#382423" : "#1f2423");
+  voidLight.addColorStop(0.33, "#0c090a");
+  voidLight.addColorStop(0.92, "#030203");
+  voidLight.addColorStop(1, "#272120");
+  g.fillStyle = voidLight;
+  g.fillRect(near, 0, width, 540);
+  // Retain the grain, hinges, and handle of the original panel.
+  // A hospital door slides into the wall. A room door swings into darkness.
+  if (edge > near) {
+    const sx = 2 + ((right ? 600 - far : near) * 623) / 600;
+    g.save();
+    if (right) {
+      g.translate(edge + near, 0);
+      g.scale(-1, 1);
+    }
+    const dx = wood || right ? near : near - gap;
+    const dw = wood ? width - gap : width;
+    g.beginPath();
+    g.rect(near, 0, width - gap, 540);
+    g.clip();
+    g.drawImage(
+      image,
+      sx,
+      wood ? 629 : 2,
+      (width * 623) / 600,
+      623,
+      dx,
+      0,
+      dw,
+      540,
+    );
+    g.restore();
+    g.fillStyle = "rgba(6,3,3," + swing * (wood ? 0.84 : 0.28) + ")";
+    g.fillRect(near, 0, width - gap, 540);
+    g.fillStyle = "#59483c";
+    g.fillRect(edge - 2, 0, 2, 540);
+  }
+  g.fillStyle = wood ? "#5d4139" : "#45504a";
+  g.fillRect(far - 2, 0, 2, 540);
+  g.restore();
+  g.save();
+  g.globalAlpha = swing;
+  const spill = g.createRadialGradient(far, bottom, 0, far, bottom, 166);
+  spill.addColorStop(0, wood ? "#a651343b" : "#abbeb438");
+  spill.addColorStop(1, "#18090600");
+  g.fillStyle = spill;
+  g.beginPath();
+  g.moveTo(near, sill);
+  g.lineTo(far, bottom);
+  g.lineTo(far + 186, bottom + 18);
+  g.lineTo(near + 120, sill + 36);
+  g.fill();
+  g.restore();
+  if (wood && age < 1.26) reachFromRoom(g, far, age);
+  g.restore();
+}
+
+// A bent elbow pushes through the gap. Each finger hooks back in sequence.
+function reachFromRoom(g, edge, age) {
+  const extend =
+    smooth((age - 0.24) / 0.44) * (1 - smooth((age - 0.95) / 0.29));
+  if (extend <= 0) return;
+  g.save();
+  g.translate(edge, 284);
+  g.beginPath();
+  g.rect(-18, -90, 180, 200);
+  g.clip();
+  g.translate(-118 * (1 - extend), 5 * Math.sin(age * 8));
+  g.rotate(0.14 * Math.sin(age * 7) - 0.12);
+  const skin = g.createLinearGradient(0, -13, 0, 16);
+  skin.addColorStop(0, "#c1b9a0");
+  skin.addColorStop(0.28, "#8b8173");
+  skin.addColorStop(0.67, "#63594e");
+  skin.addColorStop(1, "#29201f");
+  g.fillStyle = skin;
+  g.strokeStyle = "#181213";
+  g.lineWidth = 2;
+  const arm = new Path2D(
+    "M-22 -9 Q10 -18 26 -11 L59 -5 Q74 -16 84 -10 L88 9 Q80 15 60 7 Q24 21 -22 20Z",
+  );
+  g.stroke(arm);
+  g.fill(arm);
+  g.save();
+  g.clip(arm);
+  g.globalAlpha = 0.54;
+  g.rotate(-Math.PI / 2);
+  g.drawImage(art.ghosts, 84, 299, 22, 63, -20, -25, 40, 120);
+  g.globalAlpha = 1;
+  g.drawImage(art.ghosts, 109, 163, 32, 99, -24, -29, 44, 54);
+  g.restore();
+  g.lineCap = "round";
+  for (let i = 0; i < 5; i++) {
+    const thumb = i === 4;
+    let x = thumb ? 66 : 82,
+      y = thumb ? -7 : i * 6 - 9;
+    let angle = thumb ? -1.12 : (i - 1.5) * 0.23;
+    const curl = smooth((age - 0.6 - i * 0.045) / 0.21);
+    for (let joint = 0; joint < 3; joint++) {
+      if (joint) angle += 0.23 + 0.71 * curl;
+      const length = [14, 10, 8][joint] * (1 - Math.abs(1 - i) * 0.1);
+      const nx = x + Math.cos(angle) * length,
+        ny = y + Math.sin(angle) * length;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(nx, ny);
+      g.lineWidth = 8 - joint * 1.55;
+      g.strokeStyle = "#201617";
+      g.stroke();
+      g.lineWidth -= 2;
+      g.strokeStyle = joint === 2 ? "#79645a" : "#aca08a";
+      g.stroke();
+      x = nx;
+      y = ny;
+    }
+  }
+  const shade = g.createLinearGradient(-15, 0, 65, 0);
+  shade.addColorStop(0, "#050304fa");
+  shade.addColorStop(0.64, "#0d09093b");
+  shade.addColorStop(1, "#10090a00");
+  g.fillStyle = shade;
+  g.fill(arm);
+  g.restore();
+}
+</script>
     <script>// Each ghost is drawn as a set of rounded, textured cross sections
 // attached to the animated joints. A depth buffer lets limbs cross the body.
 // Rasterize at the game's native resolution without requiring WebGL.
@@ -2027,12 +2274,17 @@ function makeGhostRenderer(image) {
     return { width: w, data: paint.getImageData(0, 0, w, h).data };
   }
   const texture = atlas();
-  let distance, lane, light, minX, minY, maxX, maxY;
+  let distance, lane, light, ceiling, minX, minY, maxX, maxY;
   const focal = 538;
+  // Roll the articulated body around the corridor axis, keeping the
+  // camera at eye level. Contact points project onto the ceiling plane.
+  const ceilingHeight = 1.44;
+  const projectY = (y, scale) =>
+    281 + (0.76 - (ceiling ? ceilingHeight - y : y)) * scale;
   function vertex(x, y, z, u, v, l) {
     const scale = focal / Math.max(0.28, distance - z);
-    const px = 480 + (lane + x) * scale,
-      py = 281 + (0.76 - y) * scale;
+    const px = 480 + (lane + (ceiling ? -x : x)) * scale,
+      py = projectY(y, scale);
     minX = Math.min(minX, px);
     maxX = Math.max(maxX, px);
     minY = Math.min(minY, py);
@@ -2325,6 +2577,49 @@ function makeGhostRenderer(image) {
         ],
       ]);
     }
+    if (ceiling) {
+      mesh([
+        [offset(head, 0, 0.158, 0.028), 0.044, 0.024, 216, 12, 32],
+        [offset(head, 0, 0.124, 0.042), 0.083, 0.059, 221, 22, 61],
+        [offset(head, 0, 0.093, 0.055), 0.083, 0.059, 226, 32, 62],
+        [offset(head, 0.012, 0.076, 0.05), 0.064, 0.051, 227, 39, 46, 0.013],
+      ]);
+      // Long wet strands hang below the temples and trail the crawling head.
+      for (const side of [-1, 1]) {
+        for (let j = 0; j < 3; j++) {
+          const sway = 0.027 * Math.sin(angle * 0.52 + j * 0.6);
+          const x = side * (0.059 + j * 0.008);
+          const u = side > 0 ? 275 : 164;
+          mesh([
+            [offset(head, x, 0.04), 0.018, 0.025, u, 114, 14],
+            [
+              offset(head, x + sway * 0.3, 0.132, 0.024),
+              0.015,
+              0.013,
+              u,
+              193,
+              11,
+            ],
+            [
+              offset(head, x + sway, 0.19 + j * 0.03, -0.012),
+              0.009,
+              0.006,
+              u,
+              257,
+              7,
+            ],
+            [
+              offset(head, x + sway * 1.55, 0.25 + j * 0.038, -0.049),
+              0.0005,
+              0,
+              u,
+              354,
+              2,
+            ],
+          ]);
+        }
+      }
+    }
     const cant = 0.021 * Math.sin(angle - 0.5);
     mesh([
       [offset(head, 0, 0.121), 0.081, 0.048, 200, 818, 60, cant],
@@ -2336,10 +2631,10 @@ function makeGhostRenderer(image) {
   }
   function shadow(ctx, x, z, radius, opacity) {
     const s = focal / Math.max(0.28, distance - z);
-    const y = 281 + 0.76 * s;
-    if (y > H + 15) return;
+    const y = projectY(0, s);
+    if (y > H + 15 || y < -15) return;
     ctx.save();
-    ctx.translate(480 + (lane + x) * s, y);
+    ctx.translate(480 + (lane + (ceiling ? -x : x)) * s, y);
     ctx.scale(radius * s, radius * s * 0.26);
     const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
     shade.addColorStop(0, "rgba(0,0,0," + opacity + ")");
@@ -2350,6 +2645,7 @@ function makeGhostRenderer(image) {
   }
   depth.fill(-Infinity);
   return function render(ctx, m, x, z, level) {
+    ceiling = m.ceiling;
     distance = z;
     lane = x;
     light = level;
@@ -2384,7 +2680,7 @@ function makeGhostRenderer(image) {
         Math.max(0, 0.94 - 5 * contact.y),
       );
     }
-    if (top + h < H) {
+    if (!ceiling && top + h < H) {
       ctx.save();
       ctx.globalAlpha *= 0.11;
       ctx.translate(0, top + h);
@@ -2528,7 +2824,7 @@ function dollFrame(frame) {
   return [visitorLayer, 0, 0, 384, 610, false];
 }
 
-function drawVisitor(a, time, m, peek) {
+function drawVisitor(a, time, m, peek, brightness = 1, lateral = 1) {
   const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
   const { phase, left } = m;
   const frame = Math.floor(phase) & 3;
@@ -2539,7 +2835,7 @@ function drawVisitor(a, time, m, peek) {
   const x =
     480 +
     Math.sign(lane) * peek +
-    h * (lane * 0.235 + stride * (crawl ? 0.03 : 0.012));
+    h * (lane * lateral * 0.235 + stride * (crawl ? 0.03 : 0.012));
   const feet =
     281 + h * (0.76 + Math.cos(phase * Math.PI) * (rush ? 0.02 : 0.009));
   const light =
@@ -2558,7 +2854,7 @@ function drawVisitor(a, time, m, peek) {
     const base = feet - Math.max(0, h - 295) * 0.59;
     sprite(rect, x, base, h * 0.57, light * 1.13);
   } else if (a.form === "doll") {
-    sprite(dollFrame(frame), x, feet, h, light * 1.08);
+    sprite(dollFrame(frame), x, feet, h, light * 1.08 * brightness);
   } else {
     const rect = transformFace(a, time, phase);
     const height = rush
@@ -2863,7 +3159,7 @@ function showFloor(floor) {
 }
 function arrive() {
   stop = stops[index];
-  hallSound = hallCue();
+  hallSound = stop.actors.some((a) => a.entry) ? null : hallCue();
   t = 0;
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
@@ -2938,6 +3234,12 @@ function update(dt) {
     )
       fx.flicker();
     for (const a of stop.actors) {
+      const entry = a.entry;
+      if (entry?.start != null && t < shut + seal) {
+        if (prev < entry.start && t >= entry.start)
+          fx.roomDoor(entry.side, entry.type === "hand");
+        if (t < entry.emerge) continue;
+      }
       if (a.reveal > prev && a.reveal <= t && t < shut + seal) {
         if (a.form === "neck") fx.snap();
         else if (a.form === "guard") fx.drop();
@@ -2949,7 +3251,10 @@ function update(dt) {
           const m = Gait.walk(a, t);
           const distance =
             m.left ?? (m.distance != null ? m.distance / Gait.speed : a.at - t);
-          fx.step(distance, a.lane, t >= a.rushAt, a.form === "teke");
+          const pose = entrancePose(a, t);
+          const lane = pose ? Math.max(-1, Math.min(1, pose.lane)) : a.lane;
+          if (pose?.ceiling) fx.overhead(distance, lane);
+          else fx.step(distance, lane, t >= a.rushAt, a.form === "teke");
         }
       }
       if (prev < a.at && t >= a.at && a.at < shut + seal) {
@@ -3041,6 +3346,11 @@ function sprite(rect, x, base, height, light) {
   ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
   ctx.restore();
 }
+function ghostLight(distance, left) {
+  return (
+    (0.24 + 0.84 * clamp(1.6 / distance)) * (0.96 + 0.08 * Math.cos(left * 5))
+  );
+}
 function person(a, time = t) {
   // A figure that misses the closing doors stays outside the glass.
   const blocked = a.at >= shut + seal && time >= shut + seal;
@@ -3048,6 +3358,40 @@ function person(a, time = t) {
   const pass = clamp(-left / 0.48);
   if (pass >= 1) return;
   const clock = blocked ? Math.min(time, a.at - 0.04) : time;
+  const pose = entrancePose(a, clock);
+  if (pose && !pose.ceiling) {
+    if (!pose.visible) return;
+    ctx.save();
+    const side = a.entry.side;
+    const edge = pose.near * (1 - smooth((pose.elapsed - 0.4) / 0.36));
+    ctx.beginPath();
+    ctx.rect(side > 0 ? 180 : 180 + edge, 0, 600 - edge, 540);
+    ctx.clip();
+    ctx.translate(pose.offset, 0);
+    ctx.globalAlpha *= smooth(pose.elapsed / 0.12);
+    const m = Gait.walk(a, clock);
+    const peek =
+      blocked && !a.lane
+        ? side * smooth((time - shut - seal) / 0.28) * pose.out
+        : 0;
+    if (a.form === "doll")
+      drawVisitor(a, clock, m, Math.abs(peek) * 92, pose.light, pose.out);
+    else {
+      // The near rooms sit closer to the camera than the end of the hall.
+      const depth = side > 0 ? 1.04 : 1.46;
+      const distance =
+        0.975 + (depth * m.distance) / Gait.walk(a, a.entry.emerge).distance;
+      renderGhost(
+        ctx,
+        m,
+        a.lane * 0.245 * pose.out + peek * 0.2,
+        distance,
+        ghostLight(distance, left) * pose.light,
+      );
+    }
+    ctx.restore();
+    return;
+  }
   const motion = Gait.walk(a, clock);
   if (motion.sprite && (motion.ghost || clock >= a.pauseAt)) {
     const peek =
@@ -3057,13 +3401,12 @@ function person(a, time = t) {
   }
   if (motion.ghost) {
     const m = motion;
-    const lane = a.lane || (a.skin % 2 ? -0.035 : 0.035);
+    m.ceiling = pose?.ceiling;
+    const lane = pose?.lane ?? (a.lane || (a.skin % 2 ? -0.035 : 0.035));
     const peek =
       blocked && !a.lane ? smooth((time - shut - seal) / 0.28) * 0.2 : 0;
     const distance = 0.975 + m.distance;
-    const light =
-      (0.24 + 0.84 * clamp(1.6 / distance)) *
-      (0.96 + 0.08 * Math.cos(left * 5));
+    const light = ghostLight(distance, left);
     renderGhost(ctx, m, lane * 0.245 + Math.sign(lane) * peek, distance, light);
     return;
   }
@@ -3114,6 +3457,9 @@ function landing(floor) {
   if (hall === 3) {
     if (state === "exit") lobby();
   } else {
+    const visitor = level.actors.find((a) => a.entry?.start != null);
+    if (visitor)
+      room(ctx, art.halls, visitor.entry, entrancePose(visitor, time));
     for (let k = level.actors.length - 1; k >= 0; k--)
       if (time < level.actors[k].at || level.actors[k].at >= shut + seal)
         person(level.actors[k], time);
@@ -3144,6 +3490,10 @@ function renderScene() {
       const height = killer.crawl ? 444 : 810;
       const w = (h * 428) / height;
       ctx.save();
+      if (killer.entry?.type === "ceiling") {
+        ctx.translate(960, 540);
+        ctx.rotate(Math.PI);
+      }
       ctx.filter = "brightness(1.4)";
       ctx.drawImage(
         art.ghosts,
