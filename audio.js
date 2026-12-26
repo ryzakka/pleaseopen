@@ -349,6 +349,19 @@ const fx = (() => {
       play(360, 2150, 0.38, 0.31, 0, true);
       play(1700, 210, 0.68, 0.23, 0.115, true);
     },
+    drag(side) {
+      if (!ac || muted) return;
+      // Cloth tightening and a heel sliding away, muffled through the door.
+      const source = ac.createStereoPanner();
+      source.pan.setValueAtTime(side * 0.52, ac.currentTime);
+      source.pan.linearRampToValueAtTime(side * 0.12, ac.currentTime + 0.9);
+      source.connect(master);
+      play(970, 280, 0.25, 0.095, 0, true, source, 0.028);
+      play(240, 115, 0.51, 0.043, 0.1, false, source, 0.075);
+      play(1460, 190, 0.92, 0.14, 0.17, true, source, 0.15);
+      play(115, 58, 0.26, 0.072, 0.32, false, source);
+      play(94, 63, 0.22, 0.045, 0.63, false, source);
+    },
     impact({ type, side, strength }) {
       if (!ac || muted) return;
       // A contact on the car itself bypasses the muffled hallway bus.

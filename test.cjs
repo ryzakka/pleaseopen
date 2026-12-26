@@ -425,6 +425,7 @@ test("Room arrivals fit the frame, stay grounded and match corridor scale when b
 const {
   blockedByDoor,
   planImpact,
+  planDeparture,
   shaftFault,
   impactFrame,
 } = require("./impacts.js");
@@ -438,7 +439,7 @@ test("Only a blocked, nearby ghost can hit the doors", () => {
     null,
   );
   assert.equal(planImpact([ghost], 1, seal, closing), null);
-  const hit = planImpact([human, ghost], shut, seal, closing);
+  const hit = planImpact([ghost], shut, seal, closing);
   assert.equal(hit.actor, ghost);
   assert.equal(hit.type, "ram");
   assert.ok(Math.abs(shut + hit.delay - ghost.at) < 1e-7);
@@ -493,7 +494,11 @@ test("Shaft sparks are occasional and do not delay the descent", () => {
     shaftFault(closing, () => 0.5),
     null,
   );
-  const fault = shaftFault(closing, () => 0.1);
+  assert.equal(
+    shaftFault(closing, () => 0.1),
+    null,
+  );
+  const fault = shaftFault(closing, () => 0.02);
   assert.ok(fault.delay > closing);
   assert.equal(fault.hold, 0);
   assert.equal(fault.actor, undefined);
@@ -504,4 +509,94 @@ test("Decimal deadlines exactly at the seal count as blocked", () => {
   assert.equal(blockedByDoor(4.55999, 4, seal), false);
   assert.equal(blockedByDoor(4.56, Infinity, seal), false);
   assert.ok(planImpact([{ kind: "G", at: 4.56, skin: 1 }], 4, seal, closing));
+});
+
+const { pullPose } = require("./abduction.js");
+test("One upright ghost stays on the landing until CLOSE", () => {
+  for (let i = 0; i < 200; i++) {
+    const stops = route();
+    const watchers = stops
+      .flatMap((s) => s.actors)
+      .filter((a) => a.watchAt != null);
+    assert.equal(watchers.length, 1);
+    const [a] = watchers;
+    assert.ok(["doll", "neck"].includes(a.form));
+    assert.equal(a.rushAt, undefined);
+    assert.ok(a.watchAt > a.reveal && a.watchAt < a.at);
+    assert.ok(!stops[1].actors.includes(a));
+    assert.equal(planImpact([a], a.at - 0.65, seal, closing), null);
+    for (const shut of [a.at - 0.65, a.at + 60]) {
+      const d = planDeparture(
+        [a],
+        shut,
+        seal,
+        closing,
+        { hits: 0, lastHit: false },
+        () => 0,
+      );
+      assert.equal(d.type, "watch");
+      assert.equal(d.stopAt, a.watchAt);
+    }
+  }
+});
+test("Most close calls are quiet, with a cooldown and two strikes per ride at most", () => {
+  for (const rushAt of [undefined, 2]) {
+    const a = { kind: "G", form: "wraith", at: 4, rushAt };
+    const plan = (history, roll) =>
+      planDeparture([a], 3, seal, closing, history, () => roll);
+    let hits = 0;
+    for (let i = 0; i < 100; i++) {
+      const d = plan({ hits: 0, lastHit: false }, i / 100);
+      if (d.type === "strike") hits++;
+      else {
+        assert.equal(d.type, "watch");
+        assert.ok(d.stopAt < a.at);
+      }
+    }
+    assert.equal(hits, rushAt ? 32 : 18);
+    assert.equal(plan({ hits: 1, lastHit: true }, 0).type, "watch");
+    assert.equal(plan({ hits: 1, lastHit: false }, 0).type, "strike");
+    assert.equal(plan({ hits: 2, lastHit: false }, 0).type, "watch");
+    assert.equal(
+      planDeparture([a], 1, seal, closing, { hits: 0 }, () => 0).type,
+      "leave",
+    );
+  }
+});
+test("A ghost can only drag the last stranded human after closure, with no strike", () => {
+  const decide = (actors) =>
+    planDeparture(actors, 4, seal, closing, { hits: 0 }, () => 0);
+  const ghost = { kind: "G", at: 5.4, form: "doll" };
+  const safe = { kind: "H", lane: 1, at: 4.559 };
+  const missed = { kind: "H", lane: -1, at: 4.56 };
+  assert.equal(decide([missed]).type, "leave");
+  assert.equal(decide([safe, ghost]).type, "strike");
+  assert.equal(decide([safe, { ...ghost, at: 4.5599 }]).type, "breach");
+  for (const first of [safe, { ...safe, at: 4.56 }]) {
+    for (const a of [ghost, { ...ghost, watchAt: 4.8 }]) {
+      const d = decide([first, missed, a]);
+      assert.equal(d.type, "drag");
+      assert.equal(d.victim, missed);
+      assert.equal(d.side, -1);
+      assert.equal(d.hit, undefined);
+      assert.equal(d.start, 4 + closing);
+      assert.equal(pullPose(d.hold, false).alpha, 0);
+    }
+  }
+});
+test("The grip settles before the pull and the figures recede together", () => {
+  for (const reduced of [true, false]) {
+    assert.equal(pullPose(0, reduced).grip, 0);
+    assert.equal(pullPose(0.62, reduced).grip, 1);
+    assert.equal(pullPose(0.62, reduced).yank, 0);
+    let last = 1;
+    for (let i = 0; i <= 170; i++) {
+      const p = pullPose(i / 100, reduced);
+      assert.ok(p.depth >= last);
+      assert.ok(p.alpha >= 0 && p.alpha <= 1);
+      last = p.depth;
+    }
+    assert.ok(last > 3);
+  }
+  assert.ok(pullPose(0.85, true).lean < pullPose(0.85, false).lean);
 });

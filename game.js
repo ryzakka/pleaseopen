@@ -103,6 +103,8 @@ let stops,
   killer,
   hallSound,
   impact,
+  departure,
+  strikeHistory,
   hold,
   lastFrame;
 function start() {
@@ -123,6 +125,7 @@ function start() {
   stops = route();
   index = 0;
   passengers = [];
+  strikeHistory = { hits: 0, lastHit: false };
   missed = 0;
   arrive();
   lastFrame = performance.now();
@@ -137,6 +140,7 @@ function showFloor(floor) {
 function arrive() {
   stop = stops[index];
   impact = null;
+  departure = null;
   hold = 0;
   cab.style.removeProperty("--dip");
   hallSound = stop.actors.some((a) => a.entry) ? null : hallCue();
@@ -152,9 +156,13 @@ function arrive() {
 function closeLift() {
   if (state !== "visit" || t < opening || isFinite(shut)) return;
   shut = t;
-  impact = planImpact(stop.actors, shut, seal, closing);
-  if (!impact && index > 0) impact = shaftFault(closing);
-  hold = impact?.hold ?? 0;
+  departure = planDeparture(stop.actors, shut, seal, closing, strikeHistory);
+  impact = departure.hit ?? null;
+  if (stop.actors.some((a) => a.kind !== "H")) {
+    strikeHistory.lastHit = !!impact;
+    if (impact) strikeHistory.hits++;
+  } else if (index > 0) impact = shaftFault(closing);
+  hold = departure.hold;
   closeButton.disabled = true;
   el("hint").textContent = "";
   fx.door(false);
@@ -198,6 +206,8 @@ function update(dt) {
     fx.impact(impact);
   }
   if (state === "travel") {
+    if (departure.type === "drag" && prev < 0.58 && t >= 0.58)
+      fx.drag(departure.side);
     if (prev < hold && t >= hold) fx.motor(travel - hold);
     const floor = Math.round(positionAt(t));
     if (floor !== Math.round(positionAt(prev))) {
@@ -232,6 +242,7 @@ function update(dt) {
     )
       fx.flicker();
     for (const a of stop.actors) {
+      if (a.watchAt != null && t >= a.watchAt) continue;
       const entry = a.entry;
       if (entry?.start != null && t < shut + seal) {
         if (prev < entry.start && t >= entry.start)
@@ -353,6 +364,11 @@ function ghostLight(distance, left) {
 }
 function person(a, time = t) {
   if (impact?.actor === a && time >= a.at) return;
+  const stopAt =
+    departure?.type === "watch" && departure.actor === a
+      ? departure.stopAt
+      : a.watchAt;
+  if (stopAt != null) time = Math.min(time, stopAt);
   // A figure that misses the closing doors stays outside the glass.
   const blocked = blockedByDoor(a.at, shut, seal) && time >= shut + seal;
   const left = blocked ? Math.max(a.at - time, 0.04) : a.at - time;
@@ -361,6 +377,10 @@ function person(a, time = t) {
   const clock = blocked ? Math.min(time, a.at - 0.04) : time;
   const pose = entrancePose(a, clock);
   const motion = Gait.walk(a, clock);
+  if (a.watchAt != null && clock >= a.watchAt) {
+    motion.phase = a.form === "doll" ? 0 : 1;
+    motion.still = true;
+  }
   if (pose && !pose.ceiling && !pass) {
     if (!pose.visible) return;
     ctx.save();
@@ -474,12 +494,15 @@ function landing(floor) {
     const visitor = level.actors.find((a) => a.entry?.start != null);
     if (visitor)
       room(ctx, art.halls, visitor.entry, entrancePose(visitor, time));
-    for (let k = level.actors.length - 1; k >= 0; k--)
-      if (
-        time < level.actors[k].at ||
-        blockedByDoor(level.actors[k].at, shut, seal)
-      )
-        person(level.actors[k], time);
+    const drag =
+      level === stop && departure?.type === "drag" && time >= departure.start;
+    for (let k = level.actors.length - 1; k >= 0; k--) {
+      const a = level.actors[k];
+      if (drag && (a === departure.actor || a === departure.victim)) continue;
+      if (a.watchAt != null || time < a.at || blockedByDoor(a.at, shut, seal))
+        person(a, time);
+    }
+    if (drag) drawAbduction(ctx, departure, time - departure.start);
     const flicker =
       !reduced &&
       !leaving &&

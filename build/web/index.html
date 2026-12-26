@@ -800,7 +800,7 @@ function route() {
       });
     });
   const halls = [0, 2, 1];
-  return encounters
+  const journey = encounters
     .map((pattern, i) => {
       if (i >= 3)
         halls.push((halls[i - 1] + 1 + Math.floor(Math.random() * 2)) % 3);
@@ -898,6 +898,16 @@ function route() {
       return { floor: stops[i], hall: halls[i], actors };
     })
     .concat({ floor: 1, hall: 3, actors: [] });
+  // A lone, upright apparition can stop outside the lift indefinitely.
+  // Keep the introductory encounter and every scheduled charge intact.
+  const candidatesToWatch = journey
+    .slice(2, -1)
+    .map((s) => s.actors.at(-1))
+    .filter((a) => a.form === "doll" || a.form === "neck");
+  const watcher = shuffled(candidatesToWatch)[0];
+  watcher.watchAt = watcher.at - (watcher.form === "doll" ? 0.9 : 0.78);
+  watcher.lane ||= watcher.entry?.side || (Math.random() < 0.5 ? -1 : 1);
+  return journey;
 }
 if (typeof module !== "undefined") module.exports = { route, seal, closing };
 </script>
@@ -1252,6 +1262,19 @@ const fx = (() => {
       play(360, 2150, 0.38, 0.31, 0, true);
       play(1700, 210, 0.68, 0.23, 0.115, true);
     },
+    drag(side) {
+      if (!ac || muted) return;
+      // Cloth tightening and a heel sliding away, muffled through the door.
+      const source = ac.createStereoPanner();
+      source.pan.setValueAtTime(side * 0.52, ac.currentTime);
+      source.pan.linearRampToValueAtTime(side * 0.12, ac.currentTime + 0.9);
+      source.connect(master);
+      play(970, 280, 0.25, 0.095, 0, true, source, 0.028);
+      play(240, 115, 0.51, 0.043, 0.1, false, source, 0.075);
+      play(1460, 190, 0.92, 0.14, 0.17, true, source, 0.15);
+      play(115, 58, 0.26, 0.072, 0.32, false, source);
+      play(94, 63, 0.22, 0.045, 0.63, false, source);
+    },
     impact({ type, side, strength }) {
       if (!ac || muted) return;
       // A contact on the car itself bypasses the muffled hallway bus.
@@ -1345,7 +1368,8 @@ function blockedByDoor(arrival, shut, seal) {
 // from the sliding doors to the travel sequence. Never change who gets in.
 function planImpact(actors, shut, seal, closing, random = Math.random) {
   const actor = actors.find((a) => a.kind !== "H");
-  if (!actor || !blockedByDoor(actor.at, shut, seal)) return null;
+  if (!actor || actor.watchAt != null || !blockedByDoor(actor.at, shut, seal))
+    return null;
   const delay = actor.at - shut;
   const running = actor.rushAt != null;
   if (delay > (running ? 1.9 : 1.68)) return null;
@@ -1374,9 +1398,60 @@ function planImpact(actors, shut, seal, closing, random = Math.random) {
   };
 }
 
+// Choose once per CLOSE. An abandoned passenger takes priority, so a
+// strike, a shaft fault and a capture can never overlap.
+function planDeparture(
+  actors,
+  shut,
+  seal,
+  closing,
+  history,
+  random = Math.random,
+) {
+  const actor = actors.find((a) => a.kind !== "H");
+  if (!actor) return { type: "leave", hold: 0 };
+  if (actor.watchAt == null && !blockedByDoor(actor.at, shut, seal))
+    return { type: "breach", hold: 0 };
+  const victim = actors.findLast(
+    (a) => a.kind === "H" && blockedByDoor(a.at, shut, seal),
+  );
+  if (victim) {
+    const side = victim.lane || victim.entry?.side || -actor.lane || 1;
+    return {
+      type: "drag",
+      actor,
+      victim,
+      side,
+      start: shut + closing,
+      hold: 1.72,
+    };
+  }
+  const delay = actor.at - shut;
+  if (actor.watchAt != null)
+    return { type: "watch", actor, stopAt: actor.watchAt, hold: 0.34 };
+  const chance = actor.rushAt != null ? 0.32 : 0.18;
+  if (history.hits < 2 && !history.lastHit && random() < chance) {
+    const hit = planImpact(actors, shut, seal, closing, random);
+    if (hit) return { type: "strike", hit, hold: hit.hold };
+  }
+  if (delay <= 1.6) {
+    const stopAt = Math.min(
+      actor.at - 0.04,
+      Math.max(shut + seal, actor.at - 0.58),
+    );
+    return {
+      type: "watch",
+      actor,
+      stopAt,
+      hold: Math.max(0, stopAt - shut - closing) + 0.33,
+    };
+  }
+  return { type: "leave", hold: 0 };
+}
+
 // An occasional failing contact in the shaft, separate from a ghost strike.
 function shaftFault(closing, random = Math.random) {
-  if (random() >= 0.22) return null;
+  if (random() >= 0.06) return null;
   return {
     type: "short",
     side: random() < 0.5 ? -1 : 1,
@@ -1413,7 +1488,13 @@ function impactFrame(event, age, reduced) {
   };
 }
 if (typeof module !== "undefined")
-  module.exports = { blockedByDoor, planImpact, shaftFault, impactFrame };
+  module.exports = {
+    blockedByDoor,
+    planImpact,
+    planDeparture,
+    shaftFault,
+    impactFrame,
+  };
 
 // Repeatable details anchored in the local coordinates of a sliding panel.
 function grainAt(seed, i) {
@@ -3476,12 +3557,40 @@ function transformFace(a, time, phase) {
   return [visitorLayer, 0, 0, w, h, false];
 }
 
+// Settle both feet on the tile using the supporting leg of each walk cycle.
+// Keep the upper body, including the transformed face, on the original frame.
+function plantedFeet(doll) {
+  const y = doll ? 438 : 330;
+  const axis = doll ? 194 : 115;
+  const [img, sx, sy] = doll ? [art.visitors, 0, 0] : human(1, 1, false);
+  const g = brush;
+  g.clearRect(0, y, 384, 610 - y);
+  for (const side of [-1, 1]) {
+    g.save();
+    g.translate(axis, y);
+    g.scale(side, 1);
+    g.transform(1, 0, 0.09, 1, 0, 0);
+    if (doll) {
+      g.scale(-1, 1);
+      g.drawImage(img, 100, y, 95, 610 - y, -95, 0, 95, 610 - y);
+    } else {
+      g.drawImage(img, sx + 111, sy + y, 119, 512 - y, 0, 0, 119, 512 - y);
+    }
+    g.restore();
+  }
+}
+
 // The dress conceals the step transition. Mirror only the lower half
 // so the doll stays cradled in the same arms through the whole cycle.
-function dollFrame(frame) {
+function dollFrame(frame, still) {
   const g = brush;
   const sx = 384 * frame;
   g.clearRect(0, 0, 384, 610);
+  if (still) {
+    g.drawImage(art.visitors, 0, 0, 384, 438, 0, 0, 384, 438);
+    plantedFeet(true);
+    return [visitorLayer, 0, 0, 384, 610, false];
+  }
   if (frame < 2) return [art.visitors, sx, 0, 384, 610, false];
   g.drawImage(art.visitors, sx, 0, 384, 370, 0, 0, 384, 370);
   g.save();
@@ -3531,7 +3640,7 @@ function drawVisitor(a, time, m, peek, pose) {
     sprite(rect, x, base, h * 0.57, light * 1.13);
   } else if (a.form === "doll") {
     sprite(
-      dollFrame(frame),
+      dollFrame(frame, m.still),
       x,
       feet + h * 0.026,
       h / 0.954,
@@ -3539,6 +3648,7 @@ function drawVisitor(a, time, m, peek, pose) {
     );
   } else {
     const rect = transformFace(a, time, phase);
+    if (m.still) plantedFeet(false);
     const height = rush
       ? h * (1 - 0.096 * smooth((time - a.rushAt) / 0.12))
       : h;
@@ -3705,6 +3815,143 @@ function fitCabin(cab, elevator) {
   return layout;
 }
 </script>
+    <script>// The doors have shut. Keep the action on the landing, viewed through the
+// nearest pane. The passenger takes one last step before the grip catches.
+function pullPose(age, reduced) {
+  const ease = (t) => {
+    const u = Math.max(0, Math.min(1, t));
+    return u * u * (3 - 2 * u);
+  };
+  const grip = ease((age - 0.34) / 0.25);
+  const yank = ease((age - 0.65) / (reduced ? 0.5 : 0.22));
+  const retreat = ease((age - 0.78) / 0.85);
+  const weight = ease((age - 0.79) / 0.45);
+  return {
+    approach: ease(age / 0.49),
+    grip,
+    yank,
+    retreat,
+    // Shoulder, hips and trailing feet start moving at different times.
+    lean: (reduced ? 0.06 : 0.19) * (yank - 0.68 * weight),
+    lag: (reduced ? 10 : 42) * (yank - weight),
+    depth: 1 + 0.29 * yank + 2.05 * retreat,
+    alpha: 1 - ease((age - 1.21) / 0.45),
+  };
+}
+if (typeof module !== "undefined") module.exports = { pullPose };
+
+function drawCaptor(g, a, p, age) {
+  const rise = smooth((age - 0.09) / 0.43);
+  g.save();
+  g.globalAlpha *= rise;
+  g.translate(-106 + rise * 31, 40 + (1 - rise) * 72);
+  g.rotate(-0.17);
+  g.filter = "brightness(" + (0.8 - 0.4 * p.retreat) + ")";
+  if (a.form === "guard" || a.form === "neck") {
+    const [img, x, y, w, h] = transformFace(a, a.reveal + 0.22, 1);
+    g.drawImage(img, x, y, w, h, -122, -55, 244, 543);
+  } else if (a.form === "doll") {
+    g.drawImage(art.visitors, 0, 0, 384, 610, -183, -62, 366, 582);
+  } else if (a.form === "teke") {
+    g.drawImage(art.visitors, 0, 610, 384, 414, -148, -84, 290, 313);
+  } else if (a.crawl) {
+    g.drawImage(art.ghosts, 406, 810, 428, 444, -167, -73, 337, 350);
+  } else {
+    g.drawImage(art.ghosts, 406, 0, 428, 810, -169, -62, 300, 568);
+  }
+  g.restore();
+}
+
+// The wrist comes from behind the shoulder. The knuckles land first,
+// followed by the fingertips folding over the fabric of the collar.
+function gripCollar(g, p) {
+  if (!p.grip) return;
+  g.save();
+  g.translate(-52 - 60 * (1 - p.grip), 85 - 31 * Math.sin(p.grip * Math.PI));
+  g.rotate(0.32 - p.grip * 0.49);
+  const skin = g.createLinearGradient(0, -10, 0, 28);
+  skin.addColorStop(0, "#b1a999");
+  skin.addColorStop(0.38, "#8a8076");
+  skin.addColorStop(1, "#3e3433");
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  g.shadowColor = "#12090add";
+  g.shadowBlur = 5;
+  g.shadowOffsetY = 4;
+  g.fillStyle = skin;
+  g.fill(
+    new Path2D("M-38 -7 Q-25 -18 0 -14 Q16 -13 20 2 L-11 10 Q-21 0 -44 6 Z"),
+  );
+  for (let i = 0; i < 4; i++) {
+    const x = -11 + i * 9;
+    const length = [23, 31, 35, 28][i];
+    const bend = smooth((p.grip - i * 0.06) * 1.4);
+    const tip = x + 13 - 16 * bend + p.yank * 6;
+    g.beginPath();
+    g.moveTo(x - 3, -6);
+    g.lineTo(x + 4, 4);
+    g.lineTo(x + 8, 11 + 5 * bend);
+    g.lineTo(tip, length * bend + 8 * (1 - bend));
+    g.strokeStyle = "#291e1d";
+    g.lineWidth = 10;
+    g.stroke();
+    g.strokeStyle = skin;
+    g.lineWidth = 7;
+    g.stroke();
+    g.shadowBlur = 0;
+    g.shadowOffsetY = 0;
+    g.fillStyle = "#241b1a";
+    g.fillRect(tip - 2, length * bend + 6 * (1 - bend) - 3, 4, 6);
+  }
+  g.restore();
+}
+function drawAbduction(g, scene, age) {
+  const p = pullPose(age, reduced);
+  if (!p.alpha) return;
+  const { victim, actor, side, start } = scene;
+  const clock = Math.min(start + age, victim.at - 0.04);
+  const pose = entrancePose(victim, clock);
+  const origin = standingProjection(victim.at - clock, pose, victim.skin);
+  const mix = (a, b, t) => a + (b - a) * t;
+  const reach = mix(origin.height, Math.max(292, origin.height), p.approach);
+  const h = reach / p.depth;
+  const center =
+    (pose?.offset ?? 0) * side +
+    side * victim.lane * (pose?.out ?? 1) * origin.height * 0.235;
+  const x = mix(center, 149, p.approach) - p.yank * 23 - p.retreat * 69;
+  const top = mix(
+    origin.feet - origin.height,
+    Math.min(281 - 0.26 * h, 218 - 0.15 * h),
+    p.approach,
+  );
+  const phase = age < 0.49 ? Gait.walk(victim, clock).phase : 1;
+  const [img, sx, sy, sw, sh, flip] = human(victim.skin, phase, false);
+  g.save();
+  g.translate(480 + side * x, top);
+  g.scale((side * h) / 512, h / 512);
+  g.globalAlpha *= p.alpha * (pose?.visible === false ? p.approach : 1);
+  drawCaptor(g, actor, p, age);
+  g.save();
+  g.filter = "brightness(" + (1.04 - 0.52 * p.retreat) + ")";
+  g.translate(p.lag, 248);
+  g.rotate(-p.lean * 0.73);
+  g.scale(flip ? -side : side, 1);
+  g.drawImage(img, sx, sy + 230, sw, sh - 230, -115, -18, 230, 282);
+  g.restore();
+  g.save();
+  g.translate(p.lag, 248);
+  g.rotate(-p.lean);
+  g.translate(0, -248);
+  g.save();
+  g.scale(flip ? -side : side, 1);
+  g.filter = "brightness(" + (1.04 - 0.52 * p.retreat) + ")";
+  g.drawImage(img, sx, sy, sw, 248, -115, 0, 230, 248);
+  g.restore();
+  gripCollar(g, p);
+  g.restore();
+  g.restore();
+}
+</script>
     <script>const el = (id) => document.getElementById(id);
 const scene = document.createElement("canvas");
 scene.width = 960;
@@ -3810,6 +4057,8 @@ let stops,
   killer,
   hallSound,
   impact,
+  departure,
+  strikeHistory,
   hold,
   lastFrame;
 function start() {
@@ -3830,6 +4079,7 @@ function start() {
   stops = route();
   index = 0;
   passengers = [];
+  strikeHistory = { hits: 0, lastHit: false };
   missed = 0;
   arrive();
   lastFrame = performance.now();
@@ -3844,6 +4094,7 @@ function showFloor(floor) {
 function arrive() {
   stop = stops[index];
   impact = null;
+  departure = null;
   hold = 0;
   cab.style.removeProperty("--dip");
   hallSound = stop.actors.some((a) => a.entry) ? null : hallCue();
@@ -3859,9 +4110,13 @@ function arrive() {
 function closeLift() {
   if (state !== "visit" || t < opening || isFinite(shut)) return;
   shut = t;
-  impact = planImpact(stop.actors, shut, seal, closing);
-  if (!impact && index > 0) impact = shaftFault(closing);
-  hold = impact?.hold ?? 0;
+  departure = planDeparture(stop.actors, shut, seal, closing, strikeHistory);
+  impact = departure.hit ?? null;
+  if (stop.actors.some((a) => a.kind !== "H")) {
+    strikeHistory.lastHit = !!impact;
+    if (impact) strikeHistory.hits++;
+  } else if (index > 0) impact = shaftFault(closing);
+  hold = departure.hold;
   closeButton.disabled = true;
   el("hint").textContent = "";
   fx.door(false);
@@ -3905,6 +4160,8 @@ function update(dt) {
     fx.impact(impact);
   }
   if (state === "travel") {
+    if (departure.type === "drag" && prev < 0.58 && t >= 0.58)
+      fx.drag(departure.side);
     if (prev < hold && t >= hold) fx.motor(travel - hold);
     const floor = Math.round(positionAt(t));
     if (floor !== Math.round(positionAt(prev))) {
@@ -3939,6 +4196,7 @@ function update(dt) {
     )
       fx.flicker();
     for (const a of stop.actors) {
+      if (a.watchAt != null && t >= a.watchAt) continue;
       const entry = a.entry;
       if (entry?.start != null && t < shut + seal) {
         if (prev < entry.start && t >= entry.start)
@@ -4060,6 +4318,11 @@ function ghostLight(distance, left) {
 }
 function person(a, time = t) {
   if (impact?.actor === a && time >= a.at) return;
+  const stopAt =
+    departure?.type === "watch" && departure.actor === a
+      ? departure.stopAt
+      : a.watchAt;
+  if (stopAt != null) time = Math.min(time, stopAt);
   // A figure that misses the closing doors stays outside the glass.
   const blocked = blockedByDoor(a.at, shut, seal) && time >= shut + seal;
   const left = blocked ? Math.max(a.at - time, 0.04) : a.at - time;
@@ -4068,6 +4331,10 @@ function person(a, time = t) {
   const clock = blocked ? Math.min(time, a.at - 0.04) : time;
   const pose = entrancePose(a, clock);
   const motion = Gait.walk(a, clock);
+  if (a.watchAt != null && clock >= a.watchAt) {
+    motion.phase = a.form === "doll" ? 0 : 1;
+    motion.still = true;
+  }
   if (pose && !pose.ceiling && !pass) {
     if (!pose.visible) return;
     ctx.save();
@@ -4181,12 +4448,15 @@ function landing(floor) {
     const visitor = level.actors.find((a) => a.entry?.start != null);
     if (visitor)
       room(ctx, art.halls, visitor.entry, entrancePose(visitor, time));
-    for (let k = level.actors.length - 1; k >= 0; k--)
-      if (
-        time < level.actors[k].at ||
-        blockedByDoor(level.actors[k].at, shut, seal)
-      )
-        person(level.actors[k], time);
+    const drag =
+      level === stop && departure?.type === "drag" && time >= departure.start;
+    for (let k = level.actors.length - 1; k >= 0; k--) {
+      const a = level.actors[k];
+      if (drag && (a === departure.actor || a === departure.victim)) continue;
+      if (a.watchAt != null || time < a.at || blockedByDoor(a.at, shut, seal))
+        person(a, time);
+    }
+    if (drag) drawAbduction(ctx, departure, time - departure.start);
     const flicker =
       !reduced &&
       !leaving &&

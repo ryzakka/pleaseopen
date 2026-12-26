@@ -67,7 +67,7 @@ function route() {
       });
     });
   const halls = [0, 2, 1];
-  return encounters
+  const journey = encounters
     .map((pattern, i) => {
       if (i >= 3)
         halls.push((halls[i - 1] + 1 + Math.floor(Math.random() * 2)) % 3);
@@ -165,5 +165,15 @@ function route() {
       return { floor: stops[i], hall: halls[i], actors };
     })
     .concat({ floor: 1, hall: 3, actors: [] });
+  // A lone, upright apparition can stop outside the lift indefinitely.
+  // Keep the introductory encounter and every scheduled charge intact.
+  const candidatesToWatch = journey
+    .slice(2, -1)
+    .map((s) => s.actors.at(-1))
+    .filter((a) => a.form === "doll" || a.form === "neck");
+  const watcher = shuffled(candidatesToWatch)[0];
+  watcher.watchAt = watcher.at - (watcher.form === "doll" ? 0.9 : 0.78);
+  watcher.lane ||= watcher.entry?.side || (Math.random() < 0.5 ? -1 : 1);
+  return journey;
 }
 if (typeof module !== "undefined") module.exports = { route, seal, closing };

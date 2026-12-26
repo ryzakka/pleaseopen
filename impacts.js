@@ -7,7 +7,8 @@ function blockedByDoor(arrival, shut, seal) {
 // from the sliding doors to the travel sequence. Never change who gets in.
 function planImpact(actors, shut, seal, closing, random = Math.random) {
   const actor = actors.find((a) => a.kind !== "H");
-  if (!actor || !blockedByDoor(actor.at, shut, seal)) return null;
+  if (!actor || actor.watchAt != null || !blockedByDoor(actor.at, shut, seal))
+    return null;
   const delay = actor.at - shut;
   const running = actor.rushAt != null;
   if (delay > (running ? 1.9 : 1.68)) return null;
@@ -36,9 +37,60 @@ function planImpact(actors, shut, seal, closing, random = Math.random) {
   };
 }
 
+// Choose once per CLOSE. An abandoned passenger takes priority, so a
+// strike, a shaft fault and a capture can never overlap.
+function planDeparture(
+  actors,
+  shut,
+  seal,
+  closing,
+  history,
+  random = Math.random,
+) {
+  const actor = actors.find((a) => a.kind !== "H");
+  if (!actor) return { type: "leave", hold: 0 };
+  if (actor.watchAt == null && !blockedByDoor(actor.at, shut, seal))
+    return { type: "breach", hold: 0 };
+  const victim = actors.findLast(
+    (a) => a.kind === "H" && blockedByDoor(a.at, shut, seal),
+  );
+  if (victim) {
+    const side = victim.lane || victim.entry?.side || -actor.lane || 1;
+    return {
+      type: "drag",
+      actor,
+      victim,
+      side,
+      start: shut + closing,
+      hold: 1.72,
+    };
+  }
+  const delay = actor.at - shut;
+  if (actor.watchAt != null)
+    return { type: "watch", actor, stopAt: actor.watchAt, hold: 0.34 };
+  const chance = actor.rushAt != null ? 0.32 : 0.18;
+  if (history.hits < 2 && !history.lastHit && random() < chance) {
+    const hit = planImpact(actors, shut, seal, closing, random);
+    if (hit) return { type: "strike", hit, hold: hit.hold };
+  }
+  if (delay <= 1.6) {
+    const stopAt = Math.min(
+      actor.at - 0.04,
+      Math.max(shut + seal, actor.at - 0.58),
+    );
+    return {
+      type: "watch",
+      actor,
+      stopAt,
+      hold: Math.max(0, stopAt - shut - closing) + 0.33,
+    };
+  }
+  return { type: "leave", hold: 0 };
+}
+
 // An occasional failing contact in the shaft, separate from a ghost strike.
 function shaftFault(closing, random = Math.random) {
-  if (random() >= 0.22) return null;
+  if (random() >= 0.06) return null;
   return {
     type: "short",
     side: random() < 0.5 ? -1 : 1,
@@ -75,7 +127,13 @@ function impactFrame(event, age, reduced) {
   };
 }
 if (typeof module !== "undefined")
-  module.exports = { blockedByDoor, planImpact, shaftFault, impactFrame };
+  module.exports = {
+    blockedByDoor,
+    planImpact,
+    planDeparture,
+    shaftFault,
+    impactFrame,
+  };
 
 // Repeatable details anchored in the local coordinates of a sliding panel.
 function grainAt(seed, i) {

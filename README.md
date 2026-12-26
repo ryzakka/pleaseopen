@@ -9,15 +9,18 @@ NAIK bertambah. Ketuk **CLOSE** atau tekan **spasi** untuk menutup pintu sebelum
 hantu masuk. Pintu perlu 0,56 detik sampai celahnya cukup sempit untuk menghalangi
 siapa pun. Orang yang tertinggal mengurangi jumlah yang selamat. Satu hantu yang
 lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
-Pada 2–4 perhentian acak, hantu menerjang lift. Waspadai pegawai yang kepalanya
+Pada 2–4 perhentian acak, hantu berlari ke arah lift. Waspadai pegawai yang kepalanya
 tertekuk dan satpam yang berhenti sebelum berlari. Perempuan yang menggendong
 boneka dan Teke-Teke berseragam sekolah juga hantu.
 Perhatikan pintu kamar dan langit-langit. Pada dua atau tiga perhentian acak,
 manusia keluar dari balik pintu geser atau pintu kayu. Hantu juga bisa muncul
 dari kedua jenis kamar. Waspadai tangan yang menjulur dari celah pintu dan
 sosok yang merangkak di langit-langit.
-Jika hantu sudah dekat saat pintu mengunci, lift bisa tertahan sebentar.
-Benturan, retakan kaca, jejak tangan, dan cakaran hanya efek sementara.
+Ada hantu yang berhenti menatap di depan lift sampai kamu menekan **CLOSE**.
+Benturan, jejak tangan, atau cakaran bisa muncul paling banyak dua kali dalam
+satu perjalanan, dengan jeda setidaknya satu pertemuan hantu.
+Jika ada manusia tertinggal di lantai yang sama dengan hantu, lihat melalui kaca
+setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
@@ -25,7 +28,8 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan indikator lantai matriks titik.
 - `cabin.js` menata pintu dan panel sesuai area aman layar. Dalam orientasi tegak, indikator berada di atas pintu dan tombol CLOSE di bawahnya.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
-- `impacts.js` mengatur benturan, respons kabin, dan bekas pada pintu lift.
+- `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.
+- `abduction.js` menggambar hantu yang menarik orang tertinggal di balik kaca.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.

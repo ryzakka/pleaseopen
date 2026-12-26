@@ -109,12 +109,40 @@ function transformFace(a, time, phase) {
   return [visitorLayer, 0, 0, w, h, false];
 }
 
+// Settle both feet on the tile using the supporting leg of each walk cycle.
+// Keep the upper body, including the transformed face, on the original frame.
+function plantedFeet(doll) {
+  const y = doll ? 438 : 330;
+  const axis = doll ? 194 : 115;
+  const [img, sx, sy] = doll ? [art.visitors, 0, 0] : human(1, 1, false);
+  const g = brush;
+  g.clearRect(0, y, 384, 610 - y);
+  for (const side of [-1, 1]) {
+    g.save();
+    g.translate(axis, y);
+    g.scale(side, 1);
+    g.transform(1, 0, 0.09, 1, 0, 0);
+    if (doll) {
+      g.scale(-1, 1);
+      g.drawImage(img, 100, y, 95, 610 - y, -95, 0, 95, 610 - y);
+    } else {
+      g.drawImage(img, sx + 111, sy + y, 119, 512 - y, 0, 0, 119, 512 - y);
+    }
+    g.restore();
+  }
+}
+
 // The dress conceals the step transition. Mirror only the lower half
 // so the doll stays cradled in the same arms through the whole cycle.
-function dollFrame(frame) {
+function dollFrame(frame, still) {
   const g = brush;
   const sx = 384 * frame;
   g.clearRect(0, 0, 384, 610);
+  if (still) {
+    g.drawImage(art.visitors, 0, 0, 384, 438, 0, 0, 384, 438);
+    plantedFeet(true);
+    return [visitorLayer, 0, 0, 384, 610, false];
+  }
   if (frame < 2) return [art.visitors, sx, 0, 384, 610, false];
   g.drawImage(art.visitors, sx, 0, 384, 370, 0, 0, 384, 370);
   g.save();
@@ -164,7 +192,7 @@ function drawVisitor(a, time, m, peek, pose) {
     sprite(rect, x, base, h * 0.57, light * 1.13);
   } else if (a.form === "doll") {
     sprite(
-      dollFrame(frame),
+      dollFrame(frame, m.still),
       x,
       feet + h * 0.026,
       h / 0.954,
@@ -172,6 +200,7 @@ function drawVisitor(a, time, m, peek, pose) {
     );
   } else {
     const rect = transformFace(a, time, phase);
+    if (m.still) plantedFeet(false);
     const height = rush
       ? h * (1 - 0.096 * smooth((time - a.rushAt) / 0.12))
       : h;
