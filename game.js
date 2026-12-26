@@ -43,6 +43,7 @@ function title() {
 }
 document.fonts.load("400px Anton").then(title, title);
 
+let elevator;
 let ready = false,
   pendingStart = false;
 Promise.all(
@@ -53,6 +54,7 @@ Promise.all(
   }),
 )
   .then(() => {
+    elevator = makeElevator(art.lift);
     ready = true;
     if (pendingStart) start();
   })
@@ -126,14 +128,19 @@ function finish(lost) {
     : passengers.length + " orang selamat. " + missed + " orang tertinggal.";
   el("result").showModal();
 }
+function positionAt(time) {
+  const next = stops[index + 1].floor;
+  return stop.floor + (next - stop.floor) * smooth(time / travel);
+}
 function update(dt) {
   const prev = t;
   t += dt;
   if (state === "travel") {
-    const next = stops[index + 1].floor;
-    el("floor").textContent = digits(
-      Math.round(stop.floor + (next - stop.floor) * smooth(t / travel)),
-    );
+    const floor = Math.round(positionAt(t));
+    if (floor !== Math.round(positionAt(prev))) {
+      el("floor").textContent = digits(floor);
+      fx.step(0.13);
+    }
     if (t >= travel) {
       index++;
       arrive();
@@ -186,7 +193,7 @@ function update(dt) {
       ).length;
       state = "travel";
       t = 0;
-      travel = 1.15 + 0.22 * (stop.floor - stops[index + 1].floor);
+      travel = 1.15 + 0.32 * (stop.floor - stops[index + 1].floor);
       fx.motor();
     }
     if (index === 0 && !isFinite(shut)) {
@@ -257,20 +264,27 @@ function sprite(rect, x, base, height, light) {
   ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
   ctx.restore();
 }
-function person(a) {
-  const left = a.at - t;
+function person(a, time = t) {
+  // A figure that misses the closing doors stays outside the glass.
+  const blocked = a.at >= shut + seal && time >= shut + seal;
+  const left = blocked ? Math.max(a.at - time, 0.04) : a.at - time;
   const pass = clamp(-left / 0.48);
   if (pass >= 1) return;
-  const monster = a.kind !== "H" && t >= a.reveal;
+  const monster = a.kind !== "H" && time >= a.reveal;
   const crawl = monster && a.crawl;
   // Perspective projection as the subject walks along the depth axis.
   const h = (625 / (1 + Math.max(left, 0) * 0.92)) * (1 + pass * 0.52);
-  const phase = (t + a.skin * 0.07) * (monster ? 7.4 : 5.2);
+  const phase = (time + a.skin * 0.07) * (monster ? 7.4 : 5.2);
   const gait = Math.sin((phase * Math.PI) / 2);
-  const drift = monster ? Math.sin(t * 15) * 0.015 : 0;
+  const drift = monster ? Math.sin(time * 15) * 0.015 : 0;
   const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
+  const peek =
+    blocked && monster && !a.lane
+      ? smooth((time - shut - seal) / 0.28) * 95 * Math.sign(lane)
+      : 0;
   const x =
     480 +
+    peek +
     h * (lane * 0.235 + 0.012 * gait + drift) +
     (lane > 0 ? 1 : -1) * smooth(pass) * 404;
   const feet = 281 + h * (0.76 + 0.009 * Math.cos(phase * Math.PI));
@@ -299,6 +313,39 @@ function lobby() {
     ctx.globalAlpha = 1;
   });
 }
+function landing(floor) {
+  const leaving = state === "travel";
+  const level = floor === stop.floor ? stop : stops[index + 1];
+  const hall = level.hall;
+  const time = leaving ? (level === stop ? shut + closing + t : 0) : t;
+  ctx.drawImage(
+    art.halls,
+    (hall % 2) * 627 + 2,
+    Math.floor(hall / 2) * 627 + 2,
+    623,
+    623,
+    210,
+    0,
+    540,
+    540,
+  );
+  if (hall === 3) {
+    if (state === "exit") lobby();
+  } else {
+    for (let k = level.actors.length - 1; k >= 0; k--)
+      if (time < level.actors[k].at || level.actors[k].at >= shut + seal)
+        person(level.actors[k], time);
+    const flicker =
+      !reduced &&
+      !leaving &&
+      (Math.sin(t * 14 + index) > 0.97 ||
+        level.actors.some(
+          (a) => a.reveal > 0 && Math.abs(a.reveal - t) < 0.08,
+        ));
+    ctx.fillStyle = flicker ? "#02040672" : "#0204061a";
+    ctx.fillRect(230, 0, 500, 540);
+  }
+}
 function draw() {
   if (state === "caught") {
     ctx.fillStyle = "#090203";
@@ -322,41 +369,24 @@ function draw() {
     state === "travel"
       ? 0
       : 250 * smooth(t / opening) * (1 - smooth((t - shut) / closing));
-  if (!gap) return;
   ctx.save();
   ctx.beginPath();
   ctx.rect(230, 0, 500, 540);
   ctx.clip();
-  const hall = stop.hall;
-  ctx.drawImage(
-    art.halls,
-    (hall % 2) * 627 + 2,
-    Math.floor(hall / 2) * 627 + 2,
-    623,
-    623,
-    210,
-    0,
-    540,
-    540,
-  );
-  if (state === "exit") lobby();
-  else {
-    for (let k = stop.actors.length - 1; k >= 0; k--)
-      if (t < stop.actors[k].at || stop.actors[k].at >= shut + seal)
-        person(stop.actors[k]);
-    const flicker =
-      !reduced &&
-      (Math.sin(t * 14 + index) > 0.97 ||
-        stop.actors.some((a) => a.reveal > 0 && Math.abs(a.reveal - t) < 0.08));
-    ctx.fillStyle = flicker ? "#02040672" : "#0204061a";
-    ctx.fillRect(230, 0, 500, 540);
-  }
-  ctx.shadowColor = "black";
-  ctx.shadowBlur = 19;
-  ctx.drawImage(art.lift, 400, 0, 436, 941, 230 - gap, 0, 250, 540);
-  ctx.drawImage(art.lift, 836, 0, 436, 941, 480 + gap, 0, 250, 540);
+  if (state === "travel") {
+    elevator.descend(
+      ctx,
+      positionAt(t),
+      stop.floor,
+      stops[index + 1].floor,
+      landing,
+      reduced,
+    );
+  } else landing(stop.floor);
+  elevator.doors(ctx, gap);
   ctx.restore();
   // Once through the threshold, a passenger passes in front of the doors.
+  if (state !== "visit") return;
   for (const a of stop.actors) {
     if (a.kind === "H" && t >= a.at && a.at < shut + seal) person(a);
   }
@@ -365,6 +395,7 @@ function frame(now) {
   if (state === "menu" || state === "result") return;
   update(Math.min(0.08, Math.max(0, (now - lastFrame) / 1000)));
   lastFrame = now;
+  if (state === "result") return;
   draw();
   requestAnimationFrame(frame);
 }
