@@ -1,22 +1,179 @@
-// All sounds are synthesized locally. The noise source is filtered for the
-// motor, metal track, footsteps and the burst of static on a breach.
+// Distance is measured from the same motion data as the visible figure.
+function stepMix(distance, lane, running) {
+  const near = 1 / (1 + Math.max(0, distance) * 0.82);
+  return {
+    gain: (running ? 0.39 : 0.29) * near,
+    cutoff: 510 + 3100 * near ** 1.5,
+    pan: lane * (0.12 + 0.45 * near),
+    echo: 0.09 + 0.48 * (1 - near),
+  };
+}
+
+// An occasional noise independent of which actors are on the landing.
+function hallCue(random = Math.random) {
+  if (random() > 0.4) return null;
+  return {
+    at: 1.2 + random() * 1.12,
+    kind: Math.floor(random() * 3),
+    pan: random() < 0.5 ? -0.77 : 0.77,
+  };
+}
+if (typeof module !== "undefined") module.exports = { stepMix, hallCue };
+
 const fx = (() => {
   let ac,
     master,
     noise,
+    passage,
+    room,
+    echo,
+    ballast,
+    metal,
     muted = false;
-  function play(hz, end, duration, volume, delay = 0, hiss = false) {
+  const random = (min, max) => min + (max - min) * Math.random();
+
+  function level(volume) {
+    const node = ac.createGain();
+    node.gain.value = volume;
+    return node;
+  }
+  // The first tap bounces off the walls. A darker tail comes back from
+  // the far end of the corridor. Only the passage is muffled by the doors.
+  function corridor() {
+    passage = level(0.055);
+    const low = ac.createBiquadFilter();
+    low.type = "lowpass";
+    low.frequency.value = 4100;
+    passage.connect(low).connect(master);
+    room = level(1);
+    echo = level(1);
+    room.connect(passage);
+    const tail = ac.createBiquadFilter();
+    tail.type = "lowpass";
+    tail.frequency.value = 1380;
+    tail.Q.value = -3;
+    echo.connect(tail);
+    for (const [seconds, pan] of [
+      [0.081, -0.72],
+      [0.133, 0.68],
+    ]) {
+      const delay = ac.createDelay();
+      delay.delayTime.value = seconds;
+      const side = ac.createStereoPanner();
+      side.pan.value = pan;
+      tail.connect(delay).connect(side).connect(passage);
+      delay.connect(level(0.38)).connect(tail);
+    }
+  }
+  function inHall(pan, wet) {
+    const source = ac.createStereoPanner();
+    source.pan.value = pan;
+    source.connect(room);
+    source.connect(level(wet)).connect(echo);
+    return source;
+  }
+  function buffer(duration, fill) {
+    const b = ac.createBuffer(
+      1,
+      Math.ceil(ac.sampleRate * duration),
+      ac.sampleRate,
+    );
+    const data = b.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = fill(i / ac.sampleRate);
+    return b;
+  }
+  function loop(b) {
+    const src = ac.createBufferSource();
+    src.buffer = b;
+    src.loop = true;
+    return src;
+  }
+  // Slightly detuned mains harmonics and a failing fluorescent starter.
+  function lamp() {
+    ballast = level(1);
+    ballast.connect(master);
+    for (const [hz, gain] of [
+      [49.8, 0.034],
+      [50.2, 0.027],
+      [100, 0.032],
+      [150.2, 0.012],
+      [200.6, 0.009],
+      [300, 0.006],
+      [599.7, 0.0025],
+    ]) {
+      const osc = ac.createOscillator();
+      osc.frequency.value = hz;
+      osc.connect(level(gain)).connect(ballast);
+      osc.start();
+    }
+    const buzz = loop(noise);
+    const tube = ac.createBiquadFilter();
+    tube.type = "bandpass";
+    tube.frequency.value = 1340;
+    tube.Q.value = 3.7;
+    buzz.connect(tube).connect(level(0.029)).connect(ballast);
+    buzz.start();
+    const flutter = ac.createOscillator();
+    flutter.frequency.value = 3.13;
+    flutter.connect(level(0.055)).connect(ballast.gain);
+    flutter.start();
+  }
+  // Stick-slip friction, with a wobbling pitch and irregular pulses
+  // of high harmonics as the guides grab and release.
+  function makeCreak() {
+    let phase = 0;
+    return buffer(1.45, (t) => {
+      const pitch =
+        184 +
+        71 * Math.sin(t * 3.8) +
+        14 * Math.sin(t * 37) +
+        5 * Math.cos(t * 113);
+      phase += (2 * Math.PI * pitch) / ac.sampleRate;
+      const pressure =
+        0.64 + 0.24 * Math.sin(phase * 0.086) + 0.12 * Math.sin(phase * 0.13);
+      const body =
+        Math.sin(phase) +
+        0.46 * Math.sin(phase * 2.04) +
+        0.31 * Math.sin(phase * 3.99);
+      return body * 0.51 * pressure + random(-0.035, 0.035);
+    });
+  }
+  function creak(delay, duration, rate, volume, target = master) {
     if (!ac || muted) return;
     const t = ac.currentTime + delay;
-    const src = hiss ? ac.createBufferSource() : ac.createOscillator();
-    const g = ac.createGain();
+    const src = ac.createBufferSource();
+    src.buffer = metal;
+    const speed = Math.min(rate, 1.35 / duration);
+    src.playbackRate.value = speed;
+    const g = level(0);
+    g.gain.linearRampToValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume, t + duration * 0.22);
+    g.gain.linearRampToValueAtTime(0.42 * volume, t + duration * 0.53);
+    g.gain.linearRampToValueAtTime(0.95 * volume, t + duration * 0.72);
+    g.gain.linearRampToValueAtTime(0, t + duration);
+    src.connect(g).connect(target);
+    src.start(t, random(0, 0.085));
+    src.stop(t + duration);
+  }
+  function play(
+    hz,
+    end,
+    duration,
+    volume,
+    delay = 0,
+    hiss = false,
+    target = master,
+    attack = 0.012,
+  ) {
+    if (!ac || muted) return;
+    const t = ac.currentTime + delay;
+    const src = hiss ? loop(noise) : ac.createOscillator();
+    const g = level(0.0001);
     let freq;
     if (hiss) {
       const bp = ac.createBiquadFilter();
       bp.type = "bandpass";
-      bp.Q.value = 0.75;
-      src.buffer = noise;
-      src.loop = true;
+      bp.Q.value = 0.88;
       src.connect(bp).connect(g);
       freq = bp.frequency;
     } else {
@@ -26,39 +183,37 @@ const fx = (() => {
     freq.setValueAtTime(hz, t);
     freq.exponentialRampToValueAtTime(end, t + duration);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(
+    g.gain.linearRampToValueAtTime(
       volume,
-      t + Math.min(0.05, duration * 0.12),
+      t + Math.min(attack, duration * 0.45),
     );
     g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    g.connect(master);
-    src.start(t);
+    g.connect(target);
+    if (hiss) src.start(t, random(0, 1.9));
+    else src.start(t);
     src.stop(t + duration);
   }
-  function knock(delay, gain) {
-    play(155, 51, 0.29, gain, delay);
-    play(1480, 250, 0.17, gain * 0.82, delay, true);
-    play(712, 640, 0.28, gain * 0.12, delay + 0.009);
+  function knock(delay, gain, target = master) {
+    play(155, 51, 0.29, gain, delay, false, target);
+    play(1480, 250, 0.17, gain * 0.82, delay, true, target);
+    play(712, 640, 0.28, gain * 0.12, delay + 0.009, false, target);
   }
   function init() {
     if (!window.AudioContext) return;
     if (!ac) {
       ac = new AudioContext();
-      master = ac.createGain();
-      master.gain.value = muted ? 0 : 0.56;
-      master.connect(ac.destination);
-      noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
-      const channel = noise.getChannelData(0);
-      for (let i = 0; i < channel.length; i++)
-        channel[i] = Math.random() * 2 - 1;
-      for (const hz of [49, 50.3, 99.8, 150.2]) {
-        const osc = ac.createOscillator(),
-          g = ac.createGain();
-        osc.frequency.value = hz;
-        g.gain.value = hz > 80 ? 0.014 : 0.043;
-        osc.connect(g).connect(master);
-        osc.start();
-      }
+      master = level(muted ? 0 : 0.64);
+      const limiter = ac.createDynamicsCompressor();
+      limiter.threshold.value = -13;
+      limiter.ratio.value = 7;
+      limiter.knee.value = 10;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.18;
+      master.connect(limiter).connect(ac.destination);
+      noise = buffer(2, () => random(-1, 1));
+      metal = makeCreak();
+      corridor();
+      lamp();
     }
     ac.resume();
   }
@@ -67,13 +222,49 @@ const fx = (() => {
     pause: () => ac?.suspend(),
     toggle() {
       muted = !muted;
-      if (master) master.gain.value = muted ? 0 : 0.56;
+      if (master)
+        master.gain.setTargetAtTime(muted ? 0 : 0.64, ac.currentTime, 0.007);
       return muted;
     },
+    hallway(cue) {
+      if (!ac || muted) return;
+      const target = inHall(cue.pan, 0.73);
+      if (cue.kind === 0) {
+        // A pair of knocks and a quieter response.
+        knock(0, 0.17, target);
+        knock(0.18, 0.12, target);
+        knock(0.66, 0.07, target);
+      } else if (cue.kind === 1) {
+        play(520, 2350, 1.3, 0.16, 0, true, target, 0.42);
+        play(2200, 760, 0.92, 0.085, 0.32, true, target, 0.24);
+        play(280, 152, 0.88, 0.035, 0.28, false, target, 0.23);
+      } else {
+        creak(0, 0.86, 0.72, 0.11, target);
+        play(3200, 450, 0.66, 0.12, 0.22, true, target, 0.12);
+      }
+    },
+    flicker() {
+      if (!ac || muted) return;
+      ballast.gain.setTargetAtTime(0.2, ac.currentTime, 0.008);
+      ballast.gain.setTargetAtTime(1, ac.currentTime + 0.066, 0.024);
+      if (Math.random() < 0.29) play(3750, 1100, 0.07, 0.051, 0, true);
+    },
     door(open) {
-      play(430, 1450, 1.6, 0.24, 0, true);
-      play(open ? 86 : 155, open ? 155 : 86, 1.5, 0.12);
+      if (!ac) return;
+      passage.gain.setTargetAtTime(
+        open ? 1 : 0.035,
+        ac.currentTime + (open ? 0.085 : 0.14),
+        open ? 0.19 : 0.13,
+      );
       const duration = open ? opening : closing;
+      creak(
+        0.09,
+        duration * 0.78,
+        open ? random(0.81, 1.08) : random(1.11, 1.42),
+        0.124,
+      );
+      play(430, 1450, 1.6, 0.21, 0, true, master, 0.11);
+      play(open ? 86 : 155, open ? 155 : 86, 1.5, 0.12);
       knock(0.015, 0.16);
       for (const joint of [0.31, 0.57]) {
         knock(duration * joint, 0.095);
@@ -86,9 +277,34 @@ const fx = (() => {
         play(1712, 1712, 0.92, 0.028);
       }
     },
-    step(gain) {
-      play(110, 49, 0.2, gain);
-      play(510, 160, 0.24, gain, 0, true);
+    step(distance, lane, running = false, scrape = false) {
+      if (!ac || muted) return;
+      const { gain, cutoff, pan, echo } = stepMix(distance, lane, running);
+      const target = inHall(pan, echo);
+      const rate = random(0.91, 1.1);
+      // Heel, shoe on tile, then the softer scuff as the weight shifts.
+      play(
+        (scrape ? 176 : 124) * rate,
+        58,
+        0.24,
+        gain,
+        0,
+        false,
+        target,
+        0.005,
+      );
+      play(cutoff, 340, 0.145, gain * 1.18, 0.004, true, target, 0.004);
+      play(
+        cutoff * 0.7,
+        200,
+        scrape ? 0.37 : 0.22,
+        gain * (scrape ? 1.32 : 0.53),
+        0.055,
+        true,
+        target,
+        0.04,
+      );
+      play(358 * rate, 212, 0.15, gain * 0.19, 0.019, false, target);
     },
     snap() {
       play(2100, 310, 0.088, 0.43, 0, true);
@@ -99,10 +315,6 @@ const fx = (() => {
       play(340, 86, 0.18, 0.22);
       play(247, 74, 0.2, 0.18, 0.064);
       play(980, 180, 0.32, 0.22, 0, true);
-    },
-    scrape(gain) {
-      play(165, 54, 0.12, gain);
-      play(2100, 430, 0.23, gain * 1.45, 0.015, true);
     },
     rush() {
       // A short rasp and a low impact as the ghost pushes off.
@@ -115,6 +327,8 @@ const fx = (() => {
       play(360, 145, 0.24, 0.105, 0.045, true);
     },
     motor(duration) {
+      creak(0.12, Math.min(1.46, duration * 0.73), random(0.39, 0.58), 0.14);
+      creak(duration - 0.54, 0.59, random(0.85, 1.23), 0.093);
       play(78, 42, duration, 0.19);
       play(240, 110, duration, 0.22, 0, true);
       for (let i = 0.26; i < duration - 0.17; i += 0.32) {
@@ -129,6 +343,7 @@ const fx = (() => {
       play(174, 53, 0.9, 0.21);
     },
     alarm() {
+      if (ac) passage.gain.setTargetAtTime(0.035, ac.currentTime, 0.025);
       play(4300, 200, 2.6, 0.76, 0, true);
       play(97, 32, 2, 0.58);
       play(480, 190, 1.4, 0.18);

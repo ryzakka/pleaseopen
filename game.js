@@ -3,7 +3,18 @@ const scene = document.createElement("canvas");
 scene.width = 960;
 scene.height = 540;
 const ctx = scene.getContext("2d", { alpha: false, willReadFrequently: true });
-const present = makeDisplay(el("view"), scene);
+const cab = el("cab");
+const tools = document.querySelector(".tools");
+let layout, present;
+function resizeCabin() {
+  if (el("game").hidden || !elevator) return;
+  const next = fitCabin(cab, elevator);
+  if (!next) return;
+  if (next.tall !== layout?.tall)
+    present = makeDisplay(el("view"), scene, next.tall);
+  layout = next;
+}
+new ResizeObserver(resizeCabin).observe(cab);
 const closeButton = el("close");
 const art = {};
 const clamp = (n) => Math.min(1, Math.max(0, n));
@@ -90,6 +101,7 @@ let stops,
   passengers,
   missed,
   killer,
+  hallSound,
   lastFrame;
 function start() {
   if (loadFailed) return;
@@ -104,6 +116,8 @@ function start() {
   el("result").close();
   el("menu").hidden = true;
   el("game").hidden = false;
+  cab.append(tools);
+  resizeCabin();
   stops = route();
   index = 0;
   passengers = [];
@@ -120,6 +134,7 @@ function showFloor(floor) {
 }
 function arrive() {
   stop = stops[index];
+  hallSound = hallCue();
   t = 0;
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
@@ -176,12 +191,23 @@ function update(dt) {
       t < opening + passengers.length * 0.54 + 1 &&
       Math.floor(t * 3) !== Math.floor(prev * 3)
     )
-      fx.step(0.085);
+      fx.step(1.8, 0);
     if (t > opening + passengers.length * 0.54 + 3.4) finish(false);
   } else if (state === "caught") {
     if (t > 1.65) finish(true);
   } else if (state === "visit") {
     if (t >= opening && prev < opening) closeButton.disabled = false;
+    if (!isFinite(shut) && hallSound && t >= hallSound.at) {
+      fx.hallway(hallSound);
+      hallSound = null;
+    }
+    if (
+      !reduced &&
+      !isFinite(shut) &&
+      Math.sin(t * 14 + index) > 0.97 &&
+      Math.sin(prev * 14 + index) <= 0.97
+    )
+      fx.flicker();
     for (const a of stop.actors) {
       if (a.reveal > prev && a.reveal <= t && t < shut + seal) {
         if (a.form === "neck") fx.snap();
@@ -191,9 +217,10 @@ function update(dt) {
       if (t < a.at && t < shut + seal) {
         if (prev < a.rushAt && t >= a.rushAt) fx.rush();
         if (Gait.step(a, t) !== Gait.step(a, prev)) {
-          const gain = (t >= a.rushAt ? 0.32 : 0.17) / (1 + a.at - t);
-          if (a.form === "teke") fx.scrape(gain);
-          else fx.step(gain);
+          const m = Gait.walk(a, t);
+          const distance =
+            m.left ?? (m.distance != null ? m.distance / Gait.speed : a.at - t);
+          fx.step(distance, a.lane, t >= a.rushAt, a.form === "teke");
         }
       }
       if (prev < a.at && t >= a.at && a.at < shut + seal) {
@@ -424,7 +451,7 @@ function renderScene() {
     ctx.scale(1.021, 1.021);
     ctx.translate(-480, -270);
   }
-  elevator.cabin(ctx);
+  elevator.cabin(ctx, layout.tall);
   ctx.save();
   ctx.beginPath();
   ctx.rect(elevator.jamb, 0, elevator.width, 540);
@@ -466,6 +493,8 @@ el("result").onclose = () => {
   state = "menu";
   el("menu").hidden = false;
   el("game").hidden = true;
+  tools.removeAttribute("style");
+  el("game").after(tools);
   fx.pause();
 };
 document.addEventListener("keydown", (e) => {

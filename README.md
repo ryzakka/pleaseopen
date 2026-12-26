@@ -15,15 +15,16 @@ boneka dan Teke-Teke berseragam sekolah juga hantu.
 Aktifkan pengaturan kurangi gerakan pada perangkat untuk mengurangi efek tersebut.
 
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
-- `retro.js` menampilkan adegan pada kisi 480 × 270 dengan warna 15-bit, dithering, dan indikator lantai matriks titik.
+- `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan indikator lantai matriks titik.
+- `cabin.js` menata pintu dan panel sesuai area aman layar. Dalam orientasi tegak, indikator berada di atas pintu dan tombol CLOSE di bawahnya.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.
 - `actors.js` memproyeksikan bagian tubuh hantu bertekstur ke layar dengan memperhitungkan kedalaman.
-- `audio.js` menyintesis efek suara menggunakan Web Audio.
+- `audio.js` menyintesis dengung lampu, derit mekanis, dan gema lorong stereo dengan Web Audio. Langkah mengikuti posisi dan kecepatan NPC. Suara acak dari lorong bisa muncul tanpa hantu.
 - `assets/` memuat ilustrasi dan sprite yang dibuat untuk gim ini dengan bantuan AI,
   serta font Anton, Noto Serif CJK JP (subset) dan IBM Plex Mono beserta lisensinya.
-- `node --test test.cjs` menguji rute, batas waktu, gerak lift, dan langkah NPC. Gunakan Node.js 20 atau lebih baru.
+- `node --test test.cjs` menguji rute, batas waktu, gerak lift, langkah NPC, audio, dan tata letak kabin. Gunakan Node.js 20 atau lebih baru.
 - `node bundle.cjs` menghasilkan satu berkas HTML mandiri untuk dimainkan luring.
 
 ## Cloudflare Pages melalui GitHub

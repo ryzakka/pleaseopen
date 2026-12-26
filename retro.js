@@ -1,6 +1,7 @@
 // Original console-style 15-bit output. Work at full resolution for animation
 // and visibility tests, then sample the complete scene onto one pixel grid.
-function makeDisplay(screen, scene) {
+function makeDisplay(screen, scene, tall) {
+  screen.width = tall ? 324 : 480;
   const { width: w, height: h } = screen;
   const out = screen.getContext("2d", {
     alpha: false,
@@ -22,7 +23,7 @@ function makeDisplay(screen, scene) {
   const ramp = new Float32Array(256);
   for (let i = 0; i < 256; i++) ramp[i] = Math.max(0, 1.025 * i - 6);
   return () => {
-    out.drawImage(scene, 0, 0, w, h);
+    out.drawImage(scene, 480 - w, 0, w * 2, h * 2, 0, 0, w, h);
     const image = out.getImageData(0, 0, w, h);
     const p = image.data;
     for (let i = 0, j = 0; i < p.length; i += 4, j++) {

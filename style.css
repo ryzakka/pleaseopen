@@ -302,42 +302,72 @@ form button {
   width: 100%;
 }
 #game {
-  display: grid;
-  place-items: center;
-  background: #040406;
+  background: #070608;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 #cab {
   position: relative;
-  width: min(100vw, 177.77778dvh);
-  aspect-ratio: 16/9;
-  container-type: inline-size;
-}
-#view {
   width: 100%;
   height: 100%;
+  isolation: isolate;
+}
+#cab > * {
+  position: absolute;
+}
+#shell,
+#view {
   display: block;
   image-rendering: pixelated;
 }
-#cab.breach :is(#close, #readout) {
+#shell {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: saturate(0.52) brightness(0.83);
+}
+#cab.breach :is(#shell, #close, #readout, .tools) {
   visibility: hidden;
+}
+#cab .tools {
+  gap: 7%;
+  justify-content: center;
+  right: auto;
+}
+#cab .tools button {
+  aspect-ratio: 1;
+  height: 89%;
+  border: calc(2 * var(--u)) ridge #8c8477;
+  background: url(assets/grain.svg), linear-gradient(130deg, #3b3936, #171619);
+  box-shadow:
+    0 0 0 calc(2 * var(--u)) #0a0908,
+    inset 0 0 0.5em #050407;
+  color: #cbc2aa;
+  font-size: calc(18 * var(--u));
+}
+#cab .tools button:hover {
+  color: #fff6db;
+}
+#cab .tools button.active {
+  color: #ff7e57;
 }
 #readout,
 #close {
-  position: absolute;
-  right: 3.35%;
-  width: 11.3%;
   text-align: center;
-  border: 0.42cqw ridge #958d7b;
+  border: calc(4 * var(--u)) ridge #958d7b;
   box-shadow:
-    0 0 0 0.24cqw #090708,
-    0 0.24cqw 0.4cqw #020103,
-    inset 0 0 1.1cqw #000;
+    0 0 0 calc(2.4 * var(--u)) #090708,
+    0 calc(2.4 * var(--u)) calc(4 * var(--u)) #020103,
+    inset 0 0 calc(11 * var(--u)) #000;
 }
 #readout {
-  top: 22%;
-  background: #090709;
+  background: linear-gradient(150deg, #1c1513, #060508 64%);
   color: #ffcc89;
-  padding: 1.2cqw 0.7cqw 0.95cqw;
+  padding: calc(11 * var(--u)) calc(7 * var(--u));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
 }
 #floor {
   position: absolute;
@@ -348,19 +378,19 @@ form button {
 }
 #led {
   display: block;
-  margin: auto;
   width: 100%;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 0.35cqw #ff6d2188);
+  filter: drop-shadow(0 0 calc(3.5 * var(--u)) #ff6d2188);
 }
 #count {
   display: block;
+  width: 100%;
   border-top: 1px solid #4a3c30;
-  margin-top: 1cqw;
-  padding-top: 0.65cqw;
+  margin-top: 0.47em;
+  padding-top: 0.31em;
   color: #eac697;
   font:
-    2cqw/1.2 Mono,
+    calc(20 * var(--u))/1.2 Mono,
     monospace;
 }
 #count:before {
@@ -368,28 +398,27 @@ form button {
   font-size: 0.68em;
 }
 #close {
-  bottom: 19%;
-  height: 17%;
   flex-direction: column;
-  gap: 0.35cqw;
+  gap: 0.2em;
   background:
     url(assets/grain.svg),
     linear-gradient(150deg, #fff1c9, #ccb47f 70%, #98704d);
   color: #291814;
   font:
-    1.7cqw/1.2 Mincho,
+    calc(16 * var(--u))/1.2 Mincho,
     serif;
+  white-space: nowrap;
   letter-spacing: 0.05em;
-  border: 0.68cqw ridge #928875;
+  border: calc(6 * var(--u)) ridge #928875;
   box-shadow:
-    0 0 0 0.26cqw #070708,
-    0 0.4cqw 0.7cqw #020103,
-    inset 0 0 0.75cqw #54270f,
-    0 0 1.9cqw #fa73202e;
+    0 0 0 0.16em #070708,
+    0 0.25em 0.4em #020103,
+    inset 0 0 0.48em #54270f,
+    0 0 1.2em #fa73202e;
 }
 #close svg {
-  width: 4.5cqw;
-  height: 3cqw;
+  width: 2.8em;
+  height: 1.9em;
 }
 #close:disabled {
   cursor: default;
@@ -403,20 +432,61 @@ form button {
   filter: brightness(0.94);
 }
 #hint {
-  position: absolute;
-  bottom: 4%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 94%;
-  background: #090708d9;
-  border-bottom: 1px solid #716354;
+  display: grid;
+  place-items: center;
   text-align: center;
-  font: clamp(12px, 1.15cqw, 20px) Mono;
-  padding: 0.75em 1.15em;
+  font: clamp(11px, calc(13 * var(--u)), 20px) Mono;
+  text-shadow: 0 2px 3px black;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #070607e8 26% 74%,
+    transparent
+  );
 }
 #hint:empty {
   display: none;
+}
+.portrait #readout {
+  flex-direction: row;
+  gap: 6%;
+  padding: calc(12 * var(--u));
+  border-width: calc(6 * var(--u));
+}
+.portrait #led {
+  width: 57%;
+}
+.portrait #count {
+  font-size: calc(34 * var(--u));
+  margin: 0;
+  padding: 0 0 0 5%;
+  border: 0;
+  border-left: 1px solid #6c492f;
+  width: 35%;
+  line-height: 1;
+}
+.portrait #count:before {
+  display: block;
+  font-size: 0.56em;
+  letter-spacing: 0.09em;
+  margin-bottom: 0.25em;
+}
+#cab.portrait .tools button {
+  font-size: calc(27 * var(--u));
+  height: 90%;
+}
+.portrait #close {
+  flex-direction: row;
+  font-size: calc(30 * var(--u));
+  border-width: calc(9 * var(--u));
+  gap: 0.52em;
+}
+.portrait #close svg {
+  width: 2.2em;
+  height: 1.5em;
+}
+.portrait #hint {
+  font-size: clamp(11px, calc(20 * var(--u)), 22px);
 }
 @media (max-aspect-ratio: 6/5) {
   .art {
@@ -465,70 +535,6 @@ form button {
     gap: 8px;
   }
 }
-@media (max-aspect-ratio: 9/10) {
-  #cab {
-    width: min(152vw, 103dvh);
-    position: absolute;
-    left: calc(50% - min(76vw, 51.5dvh));
-    top: calc(48% - min(42.75vw, 28.96875dvh));
-    box-shadow:
-      0 -5px 0 #393a36,
-      0 5px 0 #222620,
-      0 0 20px black;
-  }
-  #game {
-    background:
-      linear-gradient(90deg, #050305bb, #09080a62 40%, #080607c9),
-      linear-gradient(#22202655, #030204cc 26%, #020203da 75%, #221d1977),
-      url(assets/lift.webp) right center/555% 100%;
-    background-blend-mode: normal, normal, luminosity;
-    background-color: #282326;
-  }
-  #game:not([hidden]) ~ .tools {
-    top: 5dvh;
-    height: 42px;
-  }
-  #readout {
-    position: fixed;
-    left: 5vw;
-    right: auto;
-    top: 5dvh;
-    display: flex;
-    align-items: center;
-    gap: 1em;
-    width: auto;
-    padding: 8px 12px;
-    font-size: 24px;
-  }
-  #led {
-    width: 63px;
-  }
-  #count {
-    font-size: 17px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  #close {
-    position: fixed;
-    bottom: 3dvh;
-    right: 25vw;
-    width: 50vw;
-    height: min(13dvh, 108px);
-    flex-direction: row;
-    gap: 12px;
-    font-size: 24px;
-    border-width: 4px;
-  }
-  #close svg {
-    width: 45px;
-    height: 35px;
-  }
-  #hint {
-    max-width: 92vw;
-    font-size: 12px;
-  }
-}
 @media (max-height: 540px) and (orientation: landscape) {
   .intro .buttons button {
     height: 10vh;
@@ -572,18 +578,6 @@ form button {
   }
   #help form button {
     height: 42px;
-  }
-}
-@media (max-width: 360px) {
-  #close {
-    font-size: 18px;
-    gap: 8px;
-  }
-  #close svg {
-    width: 36px;
-  }
-  #readout {
-    gap: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

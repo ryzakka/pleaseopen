@@ -215,7 +215,7 @@ function makeElevator(metal) {
   }
   // Paint the switch plate and yellowed safety notice once. Both move
   // with the cab, leaving the real button and indicator easy to tap.
-  function cabinWalls() {
+  function cabinWalls(plain) {
     const g = surface(960, 540);
     const top = jamb / 2;
     g.drawImage(metal, 0, 0, 400, 200, 0, 0, jamb, top);
@@ -242,6 +242,7 @@ function makeElevator(metal) {
       540,
     );
 
+    if (plain) return g.canvas;
     g.save();
     g.translate(-7, 0);
     g.fillStyle = "#08080a";
@@ -270,44 +271,7 @@ function makeElevator(metal) {
     g.font = "12px Mincho,serif";
     g.fillStyle = "#c5bca7";
     g.fillText("3 号 機", 874, 106);
-    for (let y = 245; y < 307; y += 8) {
-      for (let x = 829; x < 872; x += 8) {
-        g.fillStyle = "#6c6962";
-        g.fillRect(x, y + 1, 4, 4);
-        g.fillStyle = "#080707";
-        g.fillRect(x, y, 4, 4);
-      }
-    }
-    // Recessed maintenance key, with a dim pilot lamp.
-    const disc = (x, y, r, c) => {
-      g.fillStyle = c;
-      g.beginPath();
-      g.arc(x, y, r, 0, Math.PI * 2);
-      g.fill();
-    };
-    disc(905, 274, 19, "#0d0a09");
-    disc(
-      905,
-      273,
-      16,
-      grad(g, 899, 256, 9, 32, ["#ddd6c2", "#4a4741", "#b1a68f"]),
-    );
-    disc(905, 273, 12, "#211e1b");
-    disc(
-      905,
-      273,
-      11,
-      grad(g, 900, 262, 8, 22, ["#494137", "#948d7a", "#71695e"]),
-    );
-    g.fillStyle = "#13100e";
-    g.fillRect(903, 266, 4, 15);
-    disc(905, 247, 5, "#110b07");
-    g.shadowColor = "#ff2517";
-    g.shadowBlur = 10;
-    disc(905, 247, 3, "#ff4c24");
-    g.shadowBlur = 0;
-    g.fillStyle = "#c5bca7";
-    g.fillText("運転", 905, 308);
+    intercom(g);
     g.fillStyle = "#141414";
     g.fillRect(824, 324, 101, 2);
     g.fillStyle = "#6e675f";
@@ -319,6 +283,11 @@ function makeElevator(metal) {
 
     g.save();
     g.translate(22, 168);
+    notice(g);
+    g.restore();
+    return g.canvas;
+  }
+  function notice(g) {
     g.rotate(-0.042);
     g.fillStyle = "#070608";
     g.fillRect(1, 3, 98, 132);
@@ -370,17 +339,168 @@ function makeElevator(metal) {
     g.fillStyle = "#90795290";
     g.fillRect(29, -7, 38, 18);
     g.fillRect(31, 124, 38, 15);
-    g.restore();
-    return g.canvas;
   }
+  function intercom(g) {
+    for (let y = 245; y < 307; y += 8) {
+      for (let x = 829; x < 872; x += 8) {
+        g.fillStyle = "#6c6962";
+        g.fillRect(x, y + 1, 4, 4);
+        g.fillStyle = "#080707";
+        g.fillRect(x, y, 4, 4);
+      }
+    }
+    // Recessed maintenance key, with a dim pilot lamp.
+    const disc = (x, y, r, c) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    };
+    disc(905, 274, 19, "#0d0a09");
+    disc(
+      905,
+      273,
+      16,
+      grad(g, 899, 256, 9, 32, ["#ddd6c2", "#4a4741", "#b1a68f"]),
+    );
+    disc(905, 273, 12, "#211e1b");
+    disc(
+      905,
+      273,
+      11,
+      grad(g, 900, 262, 8, 22, ["#494137", "#948d7a", "#71695e"]),
+    );
+    g.fillStyle = "#13100e";
+    g.fillRect(903, 266, 4, 15);
+    disc(905, 247, 5, "#110b07");
+    g.shadowColor = "#ff2517";
+    g.shadowBlur = 10;
+    disc(905, 247, 3, "#ff4c24");
+    g.shadowBlur = 0;
+    g.fillStyle = "#c5bca7";
+    g.fillText("運転", 905, 308);
+  }
+  // Extend the steel surround to fit the space outside the animated scene.
+  // This is cached at layout time, not painted on every animation frame.
+  function surround(screen, layout) {
+    const { w, h, x, y, tall, header, consoleY } = layout;
+    screen.width = Math.round(w * 0.75);
+    screen.height = Math.round(h * 0.75);
+    const g = screen.getContext("2d");
+    g.scale(screen.width / w, screen.height / h);
+    g.drawImage(metal, 1310, 0, 355, 930, 0, 0, w, h);
+    g.fillStyle = grad(g, 0, 0, 0, h, ["#080609b8", "#21181122", "#080609cc"]);
+    g.fillRect(0, 0, w, h);
+    const center = w / 2;
+    function trim(top, height) {
+      g.fillStyle = grad(g, 0, top, 0, height, [
+        "#030204",
+        "#b6ad9d",
+        "#544f48",
+        "#151312",
+        "#080607",
+        "#44413d",
+        "#050506",
+      ]);
+      g.fillRect(0, top, w, height);
+    }
+    function plate(cx, cy, width, height) {
+      g.save();
+      g.translate(cx - width / 2, cy - height / 2);
+      g.fillStyle = "#050406";
+      g.fillRect(-4, -4, width + 8, height + 10);
+      g.fillStyle = grad(g, 0, 0, 0, height, ["#b2ac9e", "#4e4940", "#746c5d"]);
+      g.fillRect(0, 0, width, height);
+      g.fillStyle = grad(g, 0, 0, width, 0, [
+        "#252526",
+        "#57524c",
+        "#343331",
+        "#484341",
+        "#222121",
+      ]);
+      g.fillRect(3, 3, width - 6, height - 6);
+      g.globalCompositeOperation = "overlay";
+      g.drawImage(metal, 478, 305, 668, 419, 3, 3, width - 6, height - 6);
+      g.globalCompositeOperation = "source-over";
+      for (const cx of [14, width - 14])
+        for (const cy of [14, height - 14]) {
+          g.save();
+          g.translate(cx, cy);
+          g.scale(1.45, 1.45);
+          bolt(g, 0, 0);
+          g.restore();
+        }
+      g.restore();
+    }
+    if (x > 0) {
+      for (const pos of [x - 8, w - x]) {
+        g.fillStyle = grad(g, pos, 0, 8, 0, ["#080709", "#4b4943", "#090807"]);
+        g.fillRect(pos, 0, 8, h);
+      }
+    }
+    trim(y - 14, 14);
+    trim(y + 540, 18);
+    if (!tall) {
+      if (y > 45) {
+        g.fillStyle = grad(g, 0, y + 540, 0, y, ["#090707b0", "#080507e6"]);
+        g.fillRect(0, y + 559, w, y);
+      }
+      return;
+    }
+    // Lintel, fluorescent tube and the overhead annunciator.
+    const space = header - 80;
+    if (space > 56) {
+      g.save();
+      g.translate(center, space * 0.52);
+      g.fillStyle = "#11100e";
+      g.fillRect(-225, -19, 450, 40);
+      g.fillStyle = "#544e47";
+      g.fillRect(-219, -14, 438, 29);
+      g.shadowColor = "#ffeac8";
+      g.shadowBlur = 30;
+      g.fillStyle = "#eee7cf";
+      g.fillRect(-207, -9, 414, 15);
+      g.shadowBlur = 0;
+      g.fillStyle = "#635e5566";
+      for (let k = -198; k < 210; k += 26) g.fillRect(k, -12, 2, 26);
+      g.restore();
+    }
+    plate(center, header, 610, 144);
+    g.drawImage(metal, 77, 3, 234, 198, center - 279, header - 58, 134, 116);
+    g.fillStyle = "#141112";
+    g.fillRect(center + 130, header - 48, 166, 96);
+    // Threshold and lower service plate.
+    trim(y + 560, 9);
+    const ch = Math.min(230, h - y - 540 - 100);
+    plate(center, consoleY, 610, ch);
+    g.save();
+    g.translate(center - 265, consoleY - 65);
+    notice(g);
+    g.restore();
+    g.save();
+    g.translate(center + 154, consoleY - 52);
+    g.scale(1.25, 1.25);
+    g.translate(-819, -235);
+    intercom(g);
+    g.restore();
+    if (ch > 202) {
+      g.fillStyle = "#d0c9b8";
+      g.textAlign = "center";
+      g.font = "16px Mincho,serif";
+      g.fillText("3 号 機     ・     定員 15 名", center, consoleY + 95);
+    }
+    if (h - consoleY - ch / 2 > 64) trim(h - 26, 24);
+  }
+  const plain = cabinWalls(true);
   const cabin = cabinWalls();
   const panels = [panel(0), panel(1)],
     wall = shaft();
   return {
     jamb,
     width: panelWidth * 2,
-    cabin(g) {
-      g.drawImage(cabin, 0, 0);
+    surround,
+    cabin(g, tall) {
+      g.drawImage(tall ? plain : cabin, 0, 0);
     },
     doors(g, progress, shutting, reduced) {
       g.save();

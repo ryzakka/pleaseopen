@@ -212,3 +212,65 @@ test("Guard pauses through the eye drop and sprints, office worker only quickens
     }
   }
 });
+
+const { stepMix, hallCue } = require("./audio.js");
+test("Approaching steps grow louder and brighter with less relative echo", () => {
+  const far = stepMix(5, -1);
+  const mid = stepMix(2, -1);
+  const near = stepMix(0.1, -1);
+  for (const [a, b] of [
+    [far, mid],
+    [mid, near],
+  ]) {
+    assert.ok(a.gain < b.gain && a.cutoff < b.cutoff);
+    assert.ok(b.echo < a.echo);
+  }
+  assert.equal(near.pan, -stepMix(0.1, 1).pan);
+  assert.equal(stepMix(1, 0).pan, 0);
+  assert.ok(stepMix(0.1, -1, true).gain > near.gain);
+});
+test("Some landings are quiet and corridor noises can come from either side", () => {
+  assert.equal(
+    hallCue(() => 0.8),
+    null,
+  );
+  for (let kind = 0; kind < 3; kind++) {
+    const rolls = [0.1, 0.5, (kind + 0.5) / 3, kind / 3];
+    const cue = hallCue(() => rolls.shift());
+    assert.equal(cue.kind, kind);
+    assert.ok(cue.at > 1 && cue.at < 2.4);
+    assert.equal(Math.sign(cue.pan), kind === 2 ? 1 : -1);
+  }
+});
+
+const { cabinLayout } = require("./cabin.js");
+test("The full doorway and separate controls fit phones, tablets and desktops", () => {
+  for (const [width, height] of [
+    [320, 480],
+    [320, 568],
+    [390, 844],
+    [430, 932],
+    [768, 1024],
+    [720, 720],
+    [844, 390],
+    [568, 320],
+    [1366, 768],
+    [2560, 1080],
+  ]) {
+    const l = cabinLayout(width, height);
+    const ui = [l.tools, l.readout, l.close, l.hint];
+    if (l.tall) ui.push(l.view);
+    for (const [x, y, w, h] of [...ui, l.view]) {
+      assert.ok(x >= 0 && y >= 0);
+      assert.ok((x + w) * l.scale <= width + 0.001);
+      assert.ok((y + h) * l.scale <= height + 0.001);
+    }
+    assert.ok(l.view[2] >= 600 && l.view[3] === 540);
+    for (const [i, [x, y, w, h]] of ui.entries()) {
+      for (const [u, v, a, b] of ui.slice(i + 1)) {
+        assert.ok(x + w <= u || u + a <= x || y + h <= v || v + b <= y);
+      }
+    }
+    assert.ok(l.close[3] * l.scale >= 44);
+  }
+});
