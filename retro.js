@@ -43,197 +43,65 @@ function makeDisplay(screen, scene, tall) {
   };
 }
 
-// Two split-flap drums behind smoked glass. Each drum turns only
-// when its digit changes, with the old lower flap visible at first.
-let previousFloor, drumTick;
+// Smoked seven-segment floor display. Sample the original rusty mounting
+// plate from the cover, then draw the live digits inside the glass recess.
+const segmentMasks = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
 function drawIndicator(value) {
-  const panel = document.getElementById("led"),
-    g = panel.getContext("2d");
-  const old = previousFloor ?? value;
-  previousFloor = value;
-  const start = performance.now();
-  cancelAnimationFrame(drumTick);
-  const display = [null, fluorescent, marquee, wardSign, schoolDial][chapter];
-  if (display) {
-    g.save();
-    display(g, value);
-    g.restore();
-    return;
-  }
-  function paint(now) {
-    const p = reduced || old === value ? 1 : Math.min(1, (now - start) / 168);
-    g.fillStyle = "#0c0a08";
-    g.fillRect(0, 0, 252, 144);
-    g.fillStyle = "#281913";
-    g.fillRect(5, 12, 55, 120);
-    g.save();
-    g.shadowColor = "#ff7015";
-    g.shadowBlur = 17;
-    g.fillStyle = "#ffab5a";
-    g.beginPath();
-    g.moveTo(10, 56);
-    g.lineTo(55, 56);
-    g.lineTo(32, 91);
-    g.fill();
-    g.restore();
-    g.font = "110px Anton";
-    g.textAlign = "center";
-    for (let i = 0; i < 2; i++) {
-      const x = 67 + i * 92;
-      const card = (digit, top, k = 1) => {
-        g.save();
-        g.translate(x, 72);
-        g.scale(1, k);
-        g.beginPath();
-        g.roundRect(0, top ? -65 : 1, 86, 64, 6);
-        g.clip();
-        const enamel = g.createLinearGradient(0, -65, 0, 65);
-        enamel.addColorStop(0, "#201c19");
-        enamel.addColorStop(0.45, "#574d40");
-        enamel.addColorStop(0.51, "#1a1511");
-        enamel.addColorStop(1, "#352b23");
-        g.fillStyle = enamel;
-        g.fillRect(0, -68, 86, 136);
-        g.fillStyle = top ? "#ffe4ab" : "#dcb878";
-        g.fillText(digit, 43, 48);
-        g.restore();
-      };
-      card(value[i], true);
-      card(p === 1 ? value[i] : old[i], false);
-      if (old[i] !== value[i] && p < 1) {
-        const front = p < 0.5;
-        card(front ? old[i] : value[i], front, Math.abs(Math.cos(Math.PI * p)));
-      }
-      g.fillStyle = "#070504";
-      g.fillRect(x, 70, 86, 4);
-      for (const dx of [0, 77]) {
-        g.fillStyle = "#8f805e";
-        g.fillRect(x + dx, 63, 9, 17);
-        g.fillStyle = "#27221d";
-        g.fillRect(x + dx, 69, 9, 8);
-      }
-    }
-    if (p < 1) drumTick = requestAnimationFrame(paint);
-  }
-  paint(start);
-}
-
-// The tower has a vacuum fluorescent display. Each stroke is a separate
-// phosphor bar so unlit segments remain faintly visible through the lens.
-function fluorescent(g, value) {
-  const segments = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
-  g.fillStyle = "#071516";
-  g.fillRect(0, 0, 252, 144);
-  g.shadowColor = "#54efd6";
-  g.shadowBlur = 10;
-  g.fillStyle = "#9bf3dd";
-  for (const y of [37, 63])
-    g.fill(new Path2D("M9 " + y + " l24 19 24 -19 v13 l-24 19 -24 -19 Z"));
-  const bars = [
-    [0, 0],
-    [65, 0, 1],
-    [65, 54, 1],
-    [0, 108],
-    [0, 54, 1],
-    [0, 0, 1],
-    [0, 54],
-  ];
+  const g = document.getElementById("led").getContext("2d");
+  g.save();
+  g.drawImage(art.cover, 1121, 74, 161, 57, 0, 0, 320, 112);
+  g.fillStyle = "#100908";
+  g.fillRect(73, 16, 175, 81);
+  const bloom = g.createRadialGradient(164, 52, 8, 164, 52, 97);
+  bloom.addColorStop(0, "#7622055e");
+  bloom.addColorStop(1, "#47100a00");
+  g.fillStyle = bloom;
+  g.fillRect(73, 16, 175, 81);
+  // Fine unlit traces remain visible beside the orange filament.
   for (let i = 0; i < 2; i++) {
+    const mask = segmentMasks[value[i]];
     g.save();
-    g.translate(84 + 88 * i, 17);
-    g.transform(1, 0, -0.07, 1, 0, 0);
-    bars.forEach(([x, y, vertical], bit) => {
-      const lit = segments[value[i]] & (1 << bit);
+    g.translate(114 + 55 * i, 25);
+    g.transform(1, 0, -0.052, 1, 0, 0);
+    [
+      [0, 0],
+      [39, 0, 1],
+      [39, 31, 1],
+      [0, 62],
+      [0, 31, 1],
+      [0, 0, 1],
+      [0, 31],
+    ].forEach(([x, y, up], k) => {
+      const on = mask & (1 << k);
       g.save();
       g.translate(x, y);
-      if (vertical) {
+      if (up) {
         g.rotate(Math.PI / 2);
-        g.scale(54 / 65, 1);
+        g.scale(31 / 39, 1);
       }
-      g.shadowBlur = lit ? 9 : 0;
-      g.fillStyle = lit ? "#8cffec" : "#132a29";
-      g.fill(new Path2D("M2 0 L9 -6 H56 L63 0 L56 6 H9 Z"));
+      const path = new Path2D("M1 0 L5 -3.4 H34 L38 0 L34 3.4 H5 Z");
+      if (on) {
+        g.shadowColor = "#ff2d00";
+        g.shadowBlur = 16;
+        g.fillStyle = "#f3370a";
+        g.fill(path);
+        g.shadowColor = "#ff4100";
+        g.shadowBlur = 7;
+      }
+      g.fillStyle = on ? "#ff9a3e" : "#321510";
+      g.fill(path);
+      if (on) {
+        g.fillStyle = "#ffdda1";
+        g.fillRect(5, -0.85, 29, 1.7);
+      }
       g.restore();
     });
     g.restore();
   }
-}
-function marquee(g, value) {
-  const glyphs = [
-    [14, 17, 19, 21, 25, 17, 14],
-    [4, 12, 4, 4, 4, 4, 14],
-    [14, 17, 1, 2, 4, 8, 31],
-    [30, 1, 1, 14, 1, 1, 30],
-    [2, 6, 10, 18, 31, 2, 2],
-    [31, 16, 16, 30, 1, 17, 14],
-    [14, 16, 16, 30, 17, 17, 14],
-    [31, 1, 2, 4, 8, 8, 8],
-    [14, 17, 17, 14, 17, 17, 14],
-    [14, 17, 17, 15, 1, 1, 14],
-    [4, 4, 4, 21, 14, 4, 0],
-  ];
-  g.fillStyle = "#180910";
-  g.fillRect(0, 0, 252, 144);
-  g.shadowColor = "#ff3e43";
-  [10, ...value].forEach((digit, k) => {
-    for (let i = 0; i < 35; i++) {
-      const lit = glyphs[digit][Math.floor(i / 5)] & (16 >> (i % 5));
-      g.fillStyle = lit ? "#ffb688" : "#372021";
-      g.shadowBlur = lit ? 10 : 0;
-      g.beginPath();
-      g.arc(
-        14 + 82 * k + 15 * (i % 5),
-        21 + Math.floor(i / 5) * 17,
-        5.9,
-        0,
-        2 * Math.PI,
-      );
-      g.fill();
-    }
-  });
-}
-function wardSign(g, value) {
-  g.fillStyle = "#c9dac2";
-  g.fillRect(0, 0, 252, 144);
-  g.fillStyle = "#215343";
-  g.fillRect(0, 0, 68, 144);
-  g.fillStyle = "#e3edd0";
-  g.fillRect(27, 19, 14, 43);
-  g.fillRect(12, 33, 44, 15);
-  g.fill(new Path2D("M28 80H40V103H55L34 127L13 103H28Z"));
-  g.textAlign = "center";
-  g.font = "112px Anton";
-  g.fillStyle = "#173831";
-  g.fillText(value, 156, 121, 153);
-  g.fillRect(224, 21, 10, 10);
-  for (let y = 0; y < 144; y += 4) g.fillRect(0, y, 252, 0.42);
-}
-// A school clock face with an advancing needle and a number window.
-function schoolDial(g, value) {
-  g.fillStyle = "#bba57a";
-  g.fillRect(0, 0, 252, 144);
-  g.save();
-  g.translate(126, 135);
-  g.strokeStyle = "#463329";
-  g.lineWidth = 4;
-  g.beginPath();
-  g.arc(0, 0, 118, Math.PI, 2 * Math.PI);
-  g.stroke();
-  for (let i = 0; i <= 50; i++) {
-    g.save();
-    g.rotate((i - 25) * 0.059);
-    g.fillStyle = "#392820";
-    g.fillRect(-1.7, -117, 3.4, i % 5 ? 10 : 21);
-    g.restore();
-  }
-  g.rotate((Number(value) - 25) * 0.059);
-  g.fillStyle = "#8f2119";
-  g.fill(new Path2D("M-7 0 L-4 -96 L-10 -96 L0 -117 L10 -96 L4 -96 L7 0Z"));
+  g.fillStyle = "#0907093a";
+  for (let y = 16; y < 96; y += 4) g.fillRect(73, y, 175, 1);
+  g.globalAlpha = 0.12;
+  g.drawImage(art.cover, 1129, 80, 20, 39, 73, 16, 175, 81);
   g.restore();
-  g.fillStyle = "#201c17";
-  g.fillRect(60, 55, 132, 89);
-  g.fillStyle = "#ffe0a0";
-  g.font = "78px Anton";
-  g.textAlign = "center";
-  g.fillText(value, 126, 132, 115);
 }
+if (typeof module !== "undefined") module.exports = { segmentMasks };

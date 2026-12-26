@@ -64,13 +64,18 @@ dan tidak muncul pada dua pemberhentian pertama atau di lobi.
 
 ## Kabin lift 03
 
-| Lokasi | Pintu dan lampu | Tombol dan indikator | Suara |
+Kelima kabin memakai tekstur baja dari sampul, kaca kawat, lampu merah di ambang
+pintu dan angka tujuh segmen berwarna jingga di atasnya. Dua segitiga yang
+saling menghadap menandai tombol **CLOSE**. Di layar tegak, pelat tombol dan
+penghitung **NAIK** berada di bawah pintu agar seluruh lorong terlihat.
+
+| Lokasi | Pintu dan lampu | Tombol dan ornamen | Suara |
 | --- | --- | --- | --- |
-| Kuroda | Besi berkarat, kaca kawat, lampu kuning redup | Tombol kuningan dan angka mekanis | Rantai dan derit rel |
-| Asahi | Baja lembap, kaca bersudut, dua tabung biru | Tombol berpendar dan angka tujuh segmen | Desing motor listrik |
-| Mikado | Lengkung kuningan, kain merah tua, tiga lampu hangat | Tombol merah berbingkai emas dan matriks titik | Lonceng bersahut |
-| Minato | Kaca lonjong, pelindung ranjang, neon kehijauan | Tombol gading dan panel bercahaya bersimbol medis | Desis pneumatik dan dua bunyi pendek |
-| Hoshikawa | Kayu, kaca bersekat, lampu kekuningan | Tombol oval dan jarum analog dengan jendela angka | Ketukan kayu dan bel sekolah |
+| Kuroda | Baja berkarat, cahaya kuning redup | Tombol persegi dan peringatan bahaya api | Rantai dan derit rel |
+| Asahi | Kaca bersudut, cahaya biru dingin | Tombol berbingkai krom dan pengumuman penghuni | Desing motor listrik |
+| Mikado | Kaca melengkung di atas, cahaya hangat | Bingkai kuningan dan poster bunga | Lonceng bersahut |
+| Minato | Kaca bersudut bundar, neon kehijauan | Tombol bulat dan tanda palang merah | Desis pneumatik dan dua bunyi pendek |
+| Hoshikawa | Kaca bersekat, cahaya kekuningan | Tombol bulat dan jadwal sekolah | Ketukan kayu dan bel sekolah |
 
 ## Cara bermain
 
@@ -127,7 +132,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
 - `ambience.js` mengatur animasi lorong dan hujan di luar lobi serta waktu efek suara lingkungan.
 - `elevator.js` menggambar kabin, panel pintu, dan poros lift serta mengatur gerak lift.
-- `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan lima jenis indikator lantai.
+- `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan indikator lantai tujuh segmen.
 - `cabin.js` menata pintu dan panel sesuai area aman layar. Dalam orientasi tegak, indikator berada di atas pintu dan tombol CLOSE di bawahnya.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
 - `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.

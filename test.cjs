@@ -243,6 +243,27 @@ test("Approaching steps grow louder and brighter with less relative echo", () =>
   assert.equal(stepMix(1, 0).pan, 0);
   assert.ok(stepMix(0.1, -1, true).gain > near.gain);
 });
+test("The overhead display has a distinct seven-segment pattern for every digit", () => {
+  const { segmentMasks } = require("./retro.js");
+  assert.deepEqual(
+    segmentMasks.map((mask) =>
+      [..."abcdefg"].filter((_, i) => mask & (1 << i)).join(""),
+    ),
+    [
+      "abcdef",
+      "bc",
+      "abdeg",
+      "abcdg",
+      "bcfg",
+      "acdfg",
+      "acdefg",
+      "abc",
+      "abcdefg",
+      "abcdfg",
+    ],
+  );
+});
+
 const { cabinLayout } = require("./cabin.js");
 test("The full doorway and separate controls fit phones, tablets and desktops", () => {
   for (const [width, height] of [
@@ -258,7 +279,9 @@ test("The full doorway and separate controls fit phones, tablets and desktops", 
     [2560, 1080],
   ]) {
     const l = cabinLayout(width, height);
-    const ui = [l.tools, l.readout, l.close, l.hint];
+    const ui = [l.tools, l.readout, l.count, l.close, l.hint];
+    assert.equal(l.readout[0] + l.readout[2] / 2, l.view[0] + l.view[2] / 2);
+    assert.ok(l.readout[1] + l.readout[3] <= l.view[1]);
     if (l.tall) ui.push(l.view);
     for (const [x, y, w, h] of [...ui, l.view]) {
       assert.ok(x >= 0 && y >= 0);

@@ -64,6 +64,7 @@ Promise.all([
   lettering,
   ...[
     "lift",
+    "cover",
     "interiors",
     "ghosts",
     "people",
@@ -141,7 +142,7 @@ function start() {
   el("game").hidden = false;
   cab.append(tools);
   if (elevator?.model !== chapter)
-    elevator = makeElevator(art.lift, art.interiors, chapter);
+    elevator = makeElevator(art.lift, art.interiors, art.cover, chapter);
   resizeCabin();
   npcRate = chapters[chapter].rate;
   stops = directRoute(
@@ -151,7 +152,7 @@ function start() {
     reduced,
   );
   cab.dataset.chapter = chapter;
-  cab.style.setProperty("--tint", chapters[chapter].tone);
+
   fx.building(chapter);
   index = 0;
   passengers = [];
@@ -450,8 +451,8 @@ function update(dt) {
         if (!reduced)
           el("count").animate(
             [
-              { color: "#deffe2", background: "#36533d" },
-              { background: "transparent" },
+              { color: "#fff0c8", textShadow: "0 0 .42em #ff7329" },
+              { textShadow: "0 0 .22em #f45119ac" },
             ],
             600,
           );
@@ -868,38 +869,11 @@ function renderScene() {
     ctx.scale(scale, scale);
     ctx.translate(-480, -270);
   }
-  elevator.cabin(ctx, layout.tall);
-  if (chapter === 0) {
-    // Dark oxidation where the sill meets the jambs.
-    ctx.save();
-    ctx.fillStyle = "#421c07";
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < 110; i++) {
-        const v = grainAt(i + 3, 14);
-        const x = 480 + side * (300 + grainAt(i, 6) ** 2 * 44);
-        ctx.globalAlpha = 0.12 + 0.5 * grainAt(i, 3);
-        ctx.fillRect(
-          x,
-          v * 544,
-          side * (2 + grainAt(i, 7) * 6),
-          3 + grainAt(i, 2) ** 4 * 49,
-        );
-      }
-    }
-    ctx.restore();
-  }
-  if (!layout.tall) {
-    ctx.save();
-    ctx.translate(90, chapter === 2 || chapter === 1 ? 455 : 499);
-    ctx.rotate(chapter === 0 ? -0.032 : 0);
-    ctx.fillStyle = "#15120e";
-    ctx.fillRect(-51, -2, 102, 29);
-    ctx.fillStyle = "#bbab87";
-    ctx.textAlign = "center";
-    ctx.font = "13px Mono";
-    ctx.fillText("BAB " + digits(chapter + 1), 0, 17);
-    ctx.restore();
-  }
+  // The frame and controls live on the fixed shell. Overscan the
+  // sliding track with a dark gasket at the extremes of camera sway.
+  ctx.fillStyle = "#090807";
+  ctx.fillRect(141, 0, 39, 540);
+  ctx.fillRect(780, 0, 39, 540);
   ctx.save();
   ctx.beginPath();
   ctx.rect(elevator.jamb, 0, elevator.width, 540);
