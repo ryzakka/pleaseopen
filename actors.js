@@ -1,7 +1,7 @@
-// Each character is drawn as a set of rounded, textured cross sections
+// Each ghost is drawn as a set of rounded, textured cross sections
 // attached to the animated joints. A depth buffer lets limbs cross the body.
 // Rasterize at the game's native resolution without requiring WebGL.
-function makeActors(art) {
+function makeGhostRenderer(image) {
   const W = 960,
     H = 540;
   const layer = document.createElement("canvas");
@@ -11,24 +11,23 @@ function makeActors(art) {
   const pixels = g.createImageData(W, H);
   const color = new Uint32Array(pixels.data.buffer);
   const depth = new Float32Array(W * H);
-  function atlas(image) {
+  function atlas() {
     const source = document.createElement("canvas");
     const w = (source.width = image.width),
       h = (source.height = image.height);
     const paint = source.getContext("2d");
     paint.drawImage(image, 0, 0);
-    if (image === art.ghosts) {
-      // Isolate the raised hand from the sleeve and dress behind it.
-      paint.globalCompositeOperation = "destination-out";
-      const mask = new Path2D(
-        "M400 190H565V360H479L485 288L517 276L556 299L540 271L515 245L519 190H480L478 228L456 207L400 204Z",
-      );
-      paint.fill(mask);
-    }
+
+    // Isolate the raised hand from the sleeve and dress behind it.
+    paint.globalCompositeOperation = "destination-out";
+    const mask = new Path2D(
+      "M400 190H565V360H479L485 288L517 276L556 299L540 271L515 245L519 190H480L478 228L456 207L400 204Z",
+    );
+    paint.fill(mask);
     return { width: w, data: paint.getImageData(0, 0, w, h).data };
   }
-  const cloth = [atlas(art.people), atlas(art.residents), atlas(art.ghosts)];
-  let texture, distance, lane, light, facing, minX, minY, maxX, maxY;
+  const texture = atlas();
+  let distance, lane, light, minX, minY, maxX, maxY;
   const focal = 538;
   function vertex(x, y, z, u, v, l) {
     const scale = focal / Math.max(0.28, distance - z);
@@ -93,7 +92,7 @@ function makeActors(art) {
       for (let j = 0; j <= 8; j++) {
         const f = (j - 4) / 4,
           curve = Math.sqrt(1 - f * f);
-        const z = facing * p.z + r * curve + f * yaw;
+        const z = p.z + r * curve + f * yaw;
         const l =
           light *
           (0.81 + 0.19 * curve - 0.06 * f) *
@@ -117,295 +116,6 @@ function makeActors(art) {
       y: a.y + (b.y - a.y) * k,
       z: a.z + (b.z - a.z) * k,
     };
-  }
-  // Texture landmarks for the jacket, shirt, cardigan and uniform.
-  const skins = [
-    {
-      center: 400,
-      brow: 400,
-      leg: [374, 376, 381, 387],
-      rearLeg: [1110, 1118, 1120, 1123],
-      arm: [353, 337, 332, 329, 329],
-      cuff: 220,
-      hem: 218,
-      back: 1143,
-    },
-    {
-      center: 400,
-      brow: 400,
-      leg: [423, 419, 411, 407],
-      rearLeg: [1114, 1111, 1117, 1124],
-      arm: [355, 345, 334, 337, 342],
-      cuff: 195,
-      hem: 210,
-      back: 1142,
-    },
-    {
-      center: 412,
-      brow: 414,
-      leg: [386, 390, 393, 393],
-      rearLeg: [1168, 1169, 1170, 1168],
-      arm: [354, 342, 331, 331, 335],
-      cuff: 242,
-      hem: 265,
-      back: 1146,
-    },
-    {
-      center: 408,
-      brow: 408,
-      leg: [431, 431, 421, 412],
-      rearLeg: [1174, 1178, 1174, 1161],
-      arm: [359, 345, 335, 332, 344],
-      cuff: 157,
-      hem: 233,
-      back: 1147,
-    },
-  ];
-  function resident(body, id, back) {
-    const { pelvis, chest, head, limbs, lean, turn, angle } = body;
-    const spec = skins[id],
-      v = (id % 2) * 512,
-      skirt = id === 2;
-    const mid = back ? spec.back : spec.center;
-    const wide = skirt ? 1.16 : 1;
-    const twist = facing * turn * 0.025;
-    const hU = back ? mid : spec.brow;
-    for (const b of limbs) {
-      const {
-        side,
-        hip,
-        knee,
-        ankle,
-        heel,
-        push,
-        reach,
-        shoulder,
-        elbow,
-        wrist,
-      } = b;
-      const [thigh, patella, shin, shoe] = back ? spec.rearLeg : spec.leg;
-      const foot = offset(
-        ankle,
-        side * 0.006,
-        -0.022 + 0.028 * heel - 0.035 * push,
-        0.042,
-      );
-      mesh([
-        [offset(hip, 0, 0.04), 0.054, 0.054, thigh, v + 239, 21],
-        [between(hip, knee, 0.28), 0.056, 0.063, thigh, v + 273, 22],
-        [between(hip, knee, 0.8), 0.047, 0.05, patella, v + 319, 19],
-        [knee, 0.045, 0.05, patella, v + 345, 18],
-        [between(knee, ankle, 0.34), 0.043, 0.042, shin, v + 386, 17],
-        [
-          between(knee, ankle, 0.9),
-          skirt ? 0.024 : 0.037,
-          0.035,
-          shoe,
-          v + 438,
-          14,
-        ],
-        [ankle, 0.033, 0.031, shoe, v + 454, 12],
-      ]);
-      mesh([
-        [offset(ankle, 0, 0.028), 0.031, 0.027, shoe, v + 449, 13],
-        [offset(ankle, 0, -0.003), 0.036, 0.039, shoe, v + 465, 14],
-        [foot, 0.037, 0.046, shoe, v + 478, 15],
-        [offset(foot, 0, -0.018), 0.034, 0.04, shoe, v + 487, 15],
-      ]);
-      const [a, bicep, c, d, e] = spec.arm;
-      const sleeve = id === 0 || skirt;
-      const out = side > 0 ? -1 : 1;
-      const hand = offset(
-        wrist,
-        -side * 0.009,
-        -0.073 + 0.036 * reach,
-        0.023 + 0.031 * reach,
-      );
-      mesh([
-        [
-          offset(shoulder, -0.008 * side, 0.036),
-          0.019,
-          0.026,
-          a,
-          v + 87,
-          9 * out,
-        ],
-        [shoulder, 0.041, 0.046, a, v + 109, 15 * out],
-        [
-          between(shoulder, elbow, 0.52),
-          0.038,
-          0.036,
-          bicep,
-          v + 145,
-          14 * out,
-        ],
-        [
-          between(shoulder, elbow, 0.62),
-          id === 3 ? 0.026 : 0.036,
-          0.032,
-          bicep,
-          v + (id === 3 ? 166 : 155),
-          13 * out,
-        ],
-        [
-          elbow,
-          sleeve ? 0.034 : 0.026,
-          0.032,
-          c,
-          v + (id === 3 ? 182 : 190),
-          13 * out,
-        ],
-        [
-          between(elbow, wrist, 0.58),
-          sleeve ? 0.032 : 0.023,
-          0.028,
-          d,
-          v + (skirt ? 225 : id === 3 ? 215 : 208),
-          11 * out,
-        ],
-        [
-          wrist,
-          0.021,
-          0.022,
-          d,
-          v + spec.cuff + (id === 3 ? 79 : id === 1 ? 33 : 0),
-          9 * out,
-        ],
-        [
-          between(wrist, hand, 0.5),
-          0.024,
-          0.024,
-          e,
-          v + (skirt ? 265 : id === 0 ? 243 : 251),
-          10 * out,
-        ],
-        [
-          hand,
-          0.016,
-          0.014,
-          e,
-          v + (skirt ? 285 : id === 0 ? 262 : 270),
-          7 * out,
-        ],
-      ]);
-    }
-    const hem = spec.hem;
-    mesh([
-      [
-        offset(chest, 0, 0.078, 0.008),
-        0.053,
-        0.042,
-        mid,
-        v + 68,
-        27,
-        0,
-        twist * 0.48,
-      ],
-      [
-        offset(chest, 0, 0.044),
-        0.105 * wide,
-        0.064,
-        mid,
-        v + 83,
-        47,
-        0.01 * lean,
-        twist,
-      ],
-      [chest, 0.124 * wide, 0.076, mid, v + 105, 58, 0.011 * lean, twist],
-      [
-        between(chest, pelvis, 0.38),
-        0.111 * wide,
-        0.078,
-        mid,
-        v + 155,
-        50,
-        0,
-        twist * 0.5,
-      ],
-      [
-        between(chest, pelvis, 0.82),
-        0.105 * wide,
-        0.064,
-        mid,
-        v + hem - 18,
-        49,
-        0,
-        -twist * 0.55,
-      ],
-      [
-        offset(pelvis, 0, -0.017),
-        0.112 * wide,
-        0.073,
-        mid,
-        v + hem,
-        50,
-        0.008 * lean,
-        -twist,
-      ],
-      [
-        offset(pelvis, 0, -0.053),
-        0.106 * wide,
-        0.069,
-        mid,
-        v + hem + 19,
-        48,
-        0.006 * lean,
-        -twist,
-      ],
-    ]);
-    if (skirt) {
-      mesh([
-        [pelvis, 0.116, 0.065, mid, v + 257, 52],
-        [
-          offset(pelvis, 0, -0.108, 0.024),
-          0.134,
-          0.108,
-          mid,
-          v + 303,
-          56,
-          0,
-          -twist * 2,
-        ],
-        [
-          offset(pelvis, -lean * 0.02, -0.24, 0.044),
-          0.137,
-          0.149,
-          mid,
-          v + 369,
-          54,
-          0,
-          -twist * 2.7,
-        ],
-        [
-          offset(pelvis, -lean * 0.032, -0.363, 0.014),
-          0.143,
-          0.12,
-          mid,
-          v + 412,
-          53,
-          0.02 * turn,
-          -twist * 3,
-        ],
-      ]);
-    }
-    const tilt = 0.004 * Math.sin(angle + 0.8);
-    const neck = offset(chest, 0, 0.047, 0.024);
-    const size = skirt ? 0.083 : 0.069;
-    mesh([
-      [offset(head, 0, 0.083), size, 0.023, hU, v + 4, 38, tilt],
-      [offset(head, 0, 0.03), size, 0.054, hU, v + 31, 36, tilt],
-      [offset(head, 0, -0.017), size, 0.057, hU, v + 52, 36, tilt],
-      [offset(head, 0, -0.056), size * 0.87, 0.046, hU, v + 71, 32, tilt],
-      [
-        neck,
-        skirt ? 0.084 : size * 0.88,
-        0.033,
-        hU,
-        v + 86,
-        skirt ? 41 : 31,
-        tilt,
-      ],
-    ]);
   }
   function wraith(body) {
     const { pelvis, chest, head, limbs, lean, angle, turn } = body;
@@ -625,7 +335,7 @@ function makeActors(art) {
     ]);
   }
   function shadow(ctx, x, z, radius, opacity) {
-    const s = focal / Math.max(0.28, distance - z * facing);
+    const s = focal / Math.max(0.28, distance - z);
     const y = 281 + 0.76 * s;
     if (y > H + 15) return;
     ctx.save();
@@ -639,21 +349,18 @@ function makeActors(art) {
     ctx.restore();
   }
   depth.fill(-Infinity);
-  return function render(ctx, m, id, x, z, level, back = false) {
+  return function render(ctx, m, x, z, level) {
     distance = z;
     lane = x;
     light = level;
-    facing = back ? -1 : 1;
-    texture = m.ghost ? cloth[2] : cloth[id >> 1];
-    const body = m.crawl ? Gait.crawler(m) : Gait.upright(m, id);
+    const body = m.crawl ? Gait.crawler(m) : Gait.upright(m);
 
     minX = W;
     maxX = 0;
     minY = H;
     maxY = 0;
     if (m.crawl) skitter(body);
-    else if (m.ghost) wraith(body);
-    else resident(body, id, back);
+    else wraith(body);
     const left = Math.max(0, Math.floor(minX)),
       top = Math.max(0, Math.floor(minY));
     const w = Math.min(W, Math.ceil(maxX)) - left,

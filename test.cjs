@@ -67,21 +67,17 @@ test("Sway is bounded, disabled for reduced motion and settles at rest", () => {
 
 const Gait = require("./gait.js");
 test("Feet and crawling palms stay planted as the body advances", () => {
-  for (const [kind, crawl] of [
-    ["H", false],
-    ["G", false],
-    ["G", true],
-  ]) {
+  for (const crawl of [false, true]) {
     for (let skin = 0; skin < 4; skin++) {
-      const a = { kind, skin, crawl, reveal: 0, at: 5 };
+      const a = { kind: "G", skin, crawl, reveal: 0, at: 5 };
       const { phase, span } = Gait.walk(a, 1);
       const strike = 1 + ((Math.ceil(phase) - phase) * span) / Gait.speed;
       const sample = (phaseOffset) => {
         const time = strike + (phaseOffset * span) / Gait.speed;
         const m = Gait.walk(a, time);
-        const limb = (crawl ? Gait.crawler(m) : Gait.upright(m, skin)).limbs[0];
+        const limb = (crawl ? Gait.crawler(m) : Gait.upright(m)).limbs[0];
         const contact = crawl ? limb.wrist : limb.ankle;
-        return { depth: m.until * Gait.speed - contact.z, y: contact.y };
+        return { depth: m.distance - contact.z, y: contact.y };
       };
       const start = sample(0.01);
       for (const p of [0.1, 0.2, 0.3, 0.37]) {
@@ -99,9 +95,9 @@ test("Feet and crawling palms stay planted as the body advances", () => {
   }
 });
 test("The arms oppose each stride and weight shifts onto the supporting leg", () => {
-  for (let id = 0; id < 4; id++) {
-    const pose = (p) =>
-      Gait.upright(Gait.leaving(id, (p * Gait.stride[id]) / Gait.speed), id);
+  for (const rush of [0, 1]) {
+    const pose = (phase) =>
+      Gait.upright({ phase, span: 0.867, surge: 0, windup: 0, rush });
     for (const phase of [0, 0.5]) {
       const [left, right] = pose(phase).limbs;
       assert.ok(
@@ -119,4 +115,42 @@ test("A disguised ghost walks like a resident until the reveal", () => {
   assert.deepEqual(Gait.walk(a, 1.99), Gait.walk({ ...a, kind: "H" }, 1.99));
   assert.equal(Gait.walk(a, 2).ghost, true);
   assert.equal(Gait.walk(a, 2).until, 2);
+});
+
+test("Each trip has a random mix of ambushes and ordinary approaches", () => {
+  const choices = new Set();
+  for (let n = 0; n < 500; n++) {
+    const stops = route();
+    const attacks = [];
+    for (const [i, stop] of stops.entries()) {
+      const lastHuman = stop.actors.filter((a) => a.kind === "H").at(-1);
+      for (const a of stop.actors) {
+        if (a.rushAt == null) continue;
+        attacks.push(i);
+        assert.equal(a.kind, "G");
+        assert.ok(a.rushAt >= (lastHuman?.at ?? 1.89));
+        assert.ok(a.at - a.rushAt - seal >= 0.69);
+      }
+    }
+    assert.ok(attacks.length >= 2 && attacks.length <= 4);
+    choices.add(attacks.join(","));
+  }
+  assert.ok(choices.size > 1);
+});
+test("Ambushes accelerate without jumping, reach the door on time and speed up the steps", () => {
+  for (const crawl of [false, true]) {
+    const a = { kind: "G", crawl, at: 4.5, rushAt: 3, reveal: 0, skin: 2 };
+    const distance = (t) => Gait.walk(a, t).distance;
+    const steps = (t) => Gait.step(a, t + 1) - Gait.step(a, t);
+    assert.ok(distance(1) - distance(2) < Gait.speed * 0.5);
+    assert.ok(distance(3.3) - distance(4.3) > Gait.speed * 1.8);
+    assert.ok(steps(3.3) > steps(1));
+    for (let i = 1; i <= 450; i++) {
+      const delta = distance((i - 1) / 100) - distance(i / 100);
+      assert.ok(delta > 0 && delta < 0.02);
+    }
+    assert.equal(distance(a.at), 0);
+    const ordinary = { ...a, rushAt: undefined };
+    assert.equal(Gait.walk(ordinary, 2).distance, 2.5 * Gait.speed);
+  }
 });

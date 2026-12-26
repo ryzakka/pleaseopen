@@ -90,6 +90,12 @@ const fx = (() => {
       play(110, 49, 0.2, gain);
       play(510, 160, 0.24, gain, 0, true);
     },
+    rush() {
+      // A short rasp and a low impact as the ghost pushes off.
+      play(165, 43, 0.42, 0.28);
+      play(360, 2150, 0.38, 0.31, 0, true);
+      play(1700, 210, 0.68, 0.23, 0.115, true);
+    },
     rail() {
       knock(0, 0.078);
       play(360, 145, 0.24, 0.105, 0.045, true);

@@ -623,6 +623,14 @@ function route() {
     "HG",
     ...shuffled(["M", "HHG", "H", "HG", "HM", "GG", "HH", "MG", "HHG"]),
   ];
+  // Only the first ghost can reach the open doors. Pick a fresh subset
+  // each trip, leaving disguised ghosts on their regular reveal schedule.
+  const candidates = encounters.flatMap((pattern, i) =>
+    /^H*G/.test(pattern) ? [i] : [],
+  );
+  const rushStops = new Set(
+    shuffled(candidates).slice(0, 2 + Math.floor(Math.random() * 3)),
+  );
   const stops = shuffled(Array.from({ length: 48 }, (_, i) => i + 2))
     .slice(0, encounters.length - 1)
     .sort((a, b) => b - a);
@@ -637,17 +645,30 @@ function route() {
       const side = Math.random() < 0.5 ? -1 : 1;
       let at = 4.5 + Math.random() - 1.15 * difficulty;
       const actors = [...pattern].map((kind, k) => {
+        const previous = at;
         if (k)
           at +=
             kind === "H"
               ? 0.85
               : seal + 1.62 - difficulty * 0.92 + Math.random() * 0.26;
+        let rushAt;
+        if (rushStops.has(i) && k === pattern.indexOf("G")) {
+          const duration = 1.28 + Math.random() * 0.37;
+          // Never start before the final human boards. Leave at least
+          // 0.70 s to react in addition to the time needed to seal the gap.
+          rushAt = Math.max(
+            k ? previous : opening + 0.95,
+            at - duration - 0.38 - Math.random() * 0.62,
+          );
+          at = Math.min(at, rushAt + duration);
+        }
         const lane =
           pattern.length === 1 ? 0 : k === 2 ? 0 : k === 0 ? side : -side;
         return {
           kind,
           at,
           lane,
+          rushAt,
           skin: skins[k],
           crawl: kind === "G" && Math.random() < 0.5,
           reveal: kind === "M" ? at - seal - 1.38 + difficulty * 0.48 : 0,
@@ -750,6 +771,12 @@ const fx = (() => {
     step(gain) {
       play(110, 49, 0.2, gain);
       play(510, 160, 0.24, gain, 0, true);
+    },
+    rush() {
+      // A short rasp and a low impact as the ghost pushes off.
+      play(165, 43, 0.42, 0.28);
+      play(360, 2150, 0.38, 0.31, 0, true);
+      play(1700, 210, 0.68, 0.23, 0.115, true);
     },
     rail() {
       knock(0, 0.078);
@@ -1087,27 +1114,49 @@ const Gait = (() => {
     const u = Math.max(0, Math.min(n, 1));
     return u * u * (3 - 2 * u);
   };
-  const stride = [0.755, 0.806, 0.678, 0.838];
   const speed = 0.84;
   function walk(a, time) {
-    const ghost = a.kind !== "H" && time >= a.reveal;
-    const crawl = ghost && a.crawl;
-    const span = ghost ? (crawl ? 0.601 : 0.867) : stride[a.skin];
+    // Humans and unrevealed mimics use the original four-frame walk cycle.
+    if (a.kind === "H" || time < a.reveal)
+      return { ghost: false, phase: (time + a.skin * 0.07) * 5.2 };
+
+    const { crawl } = a;
     const until = a.at - time;
-    const phase = a.skin * 0.237 + 0.17 - (speed * until) / span;
-    // Carry momentum through the support phase, especially for the crawler.
-    const surge = ghost
-      ? (crawl ? 0.029 : 0.019) * Math.sin(phase * tau * 2)
-      : 0;
-    return { phase, span, ghost, crawl, surge, until };
-  }
-  function leaving(skin, time) {
-    const span = stride[skin];
-    return { phase: (time * speed) / span, span, surge: 0 };
+    const span = crawl ? 0.601 : 0.867;
+    let distance = speed * until;
+    let rush = 0,
+      windup = 0;
+    if (a.rushAt != null) {
+      const elapsed = time - a.rushAt;
+      const ramp = 0.14;
+      const slow = 0.39,
+        fast = crawl ? 1.58 : 1.93;
+      // Integrate a short, linear acceleration so the feet, sounds and
+      // door crossing follow the same distance even on a dropped frame.
+      const accelerating = Math.max(0, Math.min(ramp, elapsed));
+      const remainingRamp = (ramp - accelerating) ** 2 / (2 * ramp);
+      distance =
+        fast * until - (fast - slow) * (remainingRamp + Math.max(0, -elapsed));
+      rush = ease(elapsed / ramp);
+      windup = ease(1 + elapsed / 0.26) * (1 - rush);
+    }
+    const phase = a.skin * 0.237 + 0.17 - distance / span;
+    const surge = (crawl ? 0.029 : 0.019) * Math.sin(phase * tau * 2);
+    return {
+      phase,
+      span,
+      ghost: true,
+      crawl,
+      surge,
+      until,
+      distance,
+      rush,
+      windup,
+    };
   }
   function step(a, time) {
-    const { phase } = walk(a, time);
-    return Math.floor(phase * 2);
+    const m = walk(a, time);
+    return Math.floor(m.ghost ? m.phase * 2 : m.phase / 2);
   }
   function contact(phase, span, support, lift) {
     const p = cycle(phase);
@@ -1135,34 +1184,43 @@ const Gait = (() => {
       z: (root.z + end.z) / 2 - dy * reach,
     };
   }
-  function upright(m, skin) {
-    const { phase, span, ghost, surge } = m;
+  function upright(m) {
+    const { phase, span, rush, windup, surge } = m;
     const angle = phase * tau;
     const lean = -Math.sin(angle - 0.24);
     const turn = Math.cos(angle - 0.15);
-    const weight = ghost ? 0.041 : skin === 2 ? 0.032 : 0.023;
-    const bob = -(ghost ? 0.02 : 0.012) * Math.cos(2 * angle - 0.63);
-    const pelvis = { x: weight * lean, y: 0.502 + bob, z: surge };
+    const weight = mix(0.041, 0.026, rush);
+    const bob = -mix(0.02, 0.032, rush) * Math.cos(2 * angle - 0.63);
+    const pelvis = {
+      x: weight * lean,
+      y: 0.502 + bob - windup * 0.052 - rush * 0.023,
+      z: surge,
+    };
     const chest = {
-      x: pelvis.x * 0.69 + (ghost ? 0.028 * Math.sin(angle + 0.63) : 0),
-      y: pelvis.y + 0.286,
-      z: surge + (ghost ? 0.059 : 0.025) + 0.008 * Math.sin(2 * angle),
+      x: pelvis.x * 0.69 + 0.028 * Math.sin(angle + 0.63),
+      y: pelvis.y + 0.286 - 0.025 * rush,
+      z:
+        surge +
+        0.059 +
+        0.088 * rush -
+        0.032 * windup +
+        0.008 * Math.sin(2 * angle),
     };
     const head = {
       x: chest.x * 0.86 + 0.005 * Math.sin(angle + 0.4),
       y: chest.y + 0.132 - 0.35 * bob,
-      z: chest.z + (ghost ? 0.067 : 0.028),
+      z: chest.z + 0.067 + 0.028 * rush,
     };
     const limbs = [-1, 1].map((side) => {
       const strike = contact(
         phase + (side === 1 ? 0.5 : 0),
         span,
-        0.55,
-        ghost ? 0.118 : 0.082,
+        mix(0.55, 0.38, rush),
+        mix(0.118, 0.171, rush),
       );
       const push =
-        ease((strike.p - 0.38) / 0.17) * (1 - ease(strike.swing / 0.5));
-      const heel = ease((strike.p - 0.89) / 0.11) + 1 - ease(strike.p / 0.1);
+        ease((strike.p - mix(0.38, 0.24, rush)) / 0.17) *
+        (1 - ease(strike.swing / 0.5));
       const hip = {
         x: pelvis.x + side * 0.056,
         y: pelvis.y + side * 0.007 * lean,
@@ -1178,23 +1236,26 @@ const Gait = (() => {
       const swing = side * Math.cos(angle - 0.36);
       const reach = Math.max(0, swing);
       const shoulder = {
-        x: chest.x + side * (skin === 2 && !ghost ? 0.131 : 0.117),
-        y: chest.y + side * lean * (ghost ? 0.04 : 0.012),
-        z: chest.z + side * 0.032 * turn,
+        x: chest.x + side * 0.117,
+        y: chest.y + side * lean * mix(0.04, 0.056, rush),
+        z: chest.z + side * mix(0.032, 0.057, rush) * turn,
       };
-      const upper = ghost ? 0.194 : 0.16,
-        lower = ghost ? 0.185 : 0.142;
-      const upperAngle = ghost ? 0.72 + 0.51 * swing : -0.17 + 0.49 * swing;
-      const lowerAngle = ghost
-        ? 1.12 + 0.29 * side * Math.cos(angle - 0.85)
-        : upperAngle + 0.36 + 0.28 * reach;
+      const upper = 0.194,
+        lower = 0.185;
+      const upperAngle =
+        0.72 + 0.51 * swing - windup * 0.65 - rush * 0.55 * (1 - swing);
+      const lowerAngle =
+        1.12 +
+        0.29 * side * Math.cos(angle - 0.85) -
+        windup * 0.41 +
+        rush * 0.13 * swing;
       const elbow = {
         x: shoulder.x + side * (0.036 + 0.012 * lean * side),
         y: shoulder.y - upper * Math.cos(upperAngle),
         z: shoulder.z + upper * Math.sin(upperAngle),
       };
       const wrist = {
-        x: elbow.x - side * (0.006 + (ghost ? 0.04 : 0.032) * reach),
+        x: elbow.x - side * (0.006 + 0.04 * reach),
         y: elbow.y - lower * Math.cos(lowerAngle),
         z: elbow.z + lower * Math.sin(lowerAngle),
       };
@@ -1203,8 +1264,6 @@ const Gait = (() => {
         hip,
         knee,
         ankle,
-        push,
-        heel,
         shoulder,
         elbow,
         wrist,
@@ -1214,11 +1273,11 @@ const Gait = (() => {
     return { pelvis, chest, head, limbs, lean, turn, angle };
   }
   function crawler(m) {
-    const { phase, span, surge, until } = m;
+    const { phase, span, surge, until, rush, windup } = m;
     const a = phase * tau;
     const lift = ease(1 - until / 0.98);
     const lean = Math.sin(a - 0.34);
-    const heave = 0.03 * Math.sin(2 * a - 0.48);
+    const heave = mix(0.03, 0.046, rush) * Math.sin(2 * a - 0.48);
     const pelvis = {
       x: -lean * 0.041,
       y: 0.3 - heave * 0.5,
@@ -1226,18 +1285,23 @@ const Gait = (() => {
     };
     const chest = {
       x: lean * 0.043,
-      y: 0.364 + heave + lift * 0.108,
-      z: surge,
+      y: 0.364 + heave + lift * 0.108 - windup * 0.085,
+      z: surge + 0.04 * rush - 0.05 * windup,
     };
     const head = {
       x: chest.x + Math.sin(a - 0.76) * 0.022,
       y: chest.y + 0.042 + lift * 0.105,
-      z: chest.z + 0.128,
+      z: chest.z + 0.128 + 0.043 * rush,
     };
     const limbs = [-1, 1].map((side) => {
       const p = phase + (side === 1 ? 0.5 : 0);
-      const palm = contact(p, span, 0.54, 0.106);
-      const hind = contact(p + 0.45, span, 0.6, 0.063);
+      const palm = contact(
+        p,
+        span,
+        mix(0.54, 0.4, rush),
+        mix(0.106, 0.14, rush),
+      );
+      const hind = contact(p + 0.45, span, mix(0.6, 0.44, rush), 0.063);
       const shoulder = {
         x: chest.x + side * 0.125,
         y: chest.y + side * 0.045 * lean,
@@ -1258,14 +1322,14 @@ const Gait = (() => {
     });
     return { pelvis, chest, head, limbs, lean, angle: a };
   }
-  return { walk, leaving, step, contact, upright, crawler, speed, stride };
+  return { walk, step, upright, crawler, speed };
 })();
 if (typeof module !== "undefined") module.exports = Gait;
 </script>
-    <script>// Each character is drawn as a set of rounded, textured cross sections
+    <script>// Each ghost is drawn as a set of rounded, textured cross sections
 // attached to the animated joints. A depth buffer lets limbs cross the body.
 // Rasterize at the game's native resolution without requiring WebGL.
-function makeActors(art) {
+function makeGhostRenderer(image) {
   const W = 960,
     H = 540;
   const layer = document.createElement("canvas");
@@ -1275,24 +1339,23 @@ function makeActors(art) {
   const pixels = g.createImageData(W, H);
   const color = new Uint32Array(pixels.data.buffer);
   const depth = new Float32Array(W * H);
-  function atlas(image) {
+  function atlas() {
     const source = document.createElement("canvas");
     const w = (source.width = image.width),
       h = (source.height = image.height);
     const paint = source.getContext("2d");
     paint.drawImage(image, 0, 0);
-    if (image === art.ghosts) {
-      // Isolate the raised hand from the sleeve and dress behind it.
-      paint.globalCompositeOperation = "destination-out";
-      const mask = new Path2D(
-        "M400 190H565V360H479L485 288L517 276L556 299L540 271L515 245L519 190H480L478 228L456 207L400 204Z",
-      );
-      paint.fill(mask);
-    }
+
+    // Isolate the raised hand from the sleeve and dress behind it.
+    paint.globalCompositeOperation = "destination-out";
+    const mask = new Path2D(
+      "M400 190H565V360H479L485 288L517 276L556 299L540 271L515 245L519 190H480L478 228L456 207L400 204Z",
+    );
+    paint.fill(mask);
     return { width: w, data: paint.getImageData(0, 0, w, h).data };
   }
-  const cloth = [atlas(art.people), atlas(art.residents), atlas(art.ghosts)];
-  let texture, distance, lane, light, facing, minX, minY, maxX, maxY;
+  const texture = atlas();
+  let distance, lane, light, minX, minY, maxX, maxY;
   const focal = 538;
   function vertex(x, y, z, u, v, l) {
     const scale = focal / Math.max(0.28, distance - z);
@@ -1357,7 +1420,7 @@ function makeActors(art) {
       for (let j = 0; j <= 8; j++) {
         const f = (j - 4) / 4,
           curve = Math.sqrt(1 - f * f);
-        const z = facing * p.z + r * curve + f * yaw;
+        const z = p.z + r * curve + f * yaw;
         const l =
           light *
           (0.81 + 0.19 * curve - 0.06 * f) *
@@ -1381,295 +1444,6 @@ function makeActors(art) {
       y: a.y + (b.y - a.y) * k,
       z: a.z + (b.z - a.z) * k,
     };
-  }
-  // Texture landmarks for the jacket, shirt, cardigan and uniform.
-  const skins = [
-    {
-      center: 400,
-      brow: 400,
-      leg: [374, 376, 381, 387],
-      rearLeg: [1110, 1118, 1120, 1123],
-      arm: [353, 337, 332, 329, 329],
-      cuff: 220,
-      hem: 218,
-      back: 1143,
-    },
-    {
-      center: 400,
-      brow: 400,
-      leg: [423, 419, 411, 407],
-      rearLeg: [1114, 1111, 1117, 1124],
-      arm: [355, 345, 334, 337, 342],
-      cuff: 195,
-      hem: 210,
-      back: 1142,
-    },
-    {
-      center: 412,
-      brow: 414,
-      leg: [386, 390, 393, 393],
-      rearLeg: [1168, 1169, 1170, 1168],
-      arm: [354, 342, 331, 331, 335],
-      cuff: 242,
-      hem: 265,
-      back: 1146,
-    },
-    {
-      center: 408,
-      brow: 408,
-      leg: [431, 431, 421, 412],
-      rearLeg: [1174, 1178, 1174, 1161],
-      arm: [359, 345, 335, 332, 344],
-      cuff: 157,
-      hem: 233,
-      back: 1147,
-    },
-  ];
-  function resident(body, id, back) {
-    const { pelvis, chest, head, limbs, lean, turn, angle } = body;
-    const spec = skins[id],
-      v = (id % 2) * 512,
-      skirt = id === 2;
-    const mid = back ? spec.back : spec.center;
-    const wide = skirt ? 1.16 : 1;
-    const twist = facing * turn * 0.025;
-    const hU = back ? mid : spec.brow;
-    for (const b of limbs) {
-      const {
-        side,
-        hip,
-        knee,
-        ankle,
-        heel,
-        push,
-        reach,
-        shoulder,
-        elbow,
-        wrist,
-      } = b;
-      const [thigh, patella, shin, shoe] = back ? spec.rearLeg : spec.leg;
-      const foot = offset(
-        ankle,
-        side * 0.006,
-        -0.022 + 0.028 * heel - 0.035 * push,
-        0.042,
-      );
-      mesh([
-        [offset(hip, 0, 0.04), 0.054, 0.054, thigh, v + 239, 21],
-        [between(hip, knee, 0.28), 0.056, 0.063, thigh, v + 273, 22],
-        [between(hip, knee, 0.8), 0.047, 0.05, patella, v + 319, 19],
-        [knee, 0.045, 0.05, patella, v + 345, 18],
-        [between(knee, ankle, 0.34), 0.043, 0.042, shin, v + 386, 17],
-        [
-          between(knee, ankle, 0.9),
-          skirt ? 0.024 : 0.037,
-          0.035,
-          shoe,
-          v + 438,
-          14,
-        ],
-        [ankle, 0.033, 0.031, shoe, v + 454, 12],
-      ]);
-      mesh([
-        [offset(ankle, 0, 0.028), 0.031, 0.027, shoe, v + 449, 13],
-        [offset(ankle, 0, -0.003), 0.036, 0.039, shoe, v + 465, 14],
-        [foot, 0.037, 0.046, shoe, v + 478, 15],
-        [offset(foot, 0, -0.018), 0.034, 0.04, shoe, v + 487, 15],
-      ]);
-      const [a, bicep, c, d, e] = spec.arm;
-      const sleeve = id === 0 || skirt;
-      const out = side > 0 ? -1 : 1;
-      const hand = offset(
-        wrist,
-        -side * 0.009,
-        -0.073 + 0.036 * reach,
-        0.023 + 0.031 * reach,
-      );
-      mesh([
-        [
-          offset(shoulder, -0.008 * side, 0.036),
-          0.019,
-          0.026,
-          a,
-          v + 87,
-          9 * out,
-        ],
-        [shoulder, 0.041, 0.046, a, v + 109, 15 * out],
-        [
-          between(shoulder, elbow, 0.52),
-          0.038,
-          0.036,
-          bicep,
-          v + 145,
-          14 * out,
-        ],
-        [
-          between(shoulder, elbow, 0.62),
-          id === 3 ? 0.026 : 0.036,
-          0.032,
-          bicep,
-          v + (id === 3 ? 166 : 155),
-          13 * out,
-        ],
-        [
-          elbow,
-          sleeve ? 0.034 : 0.026,
-          0.032,
-          c,
-          v + (id === 3 ? 182 : 190),
-          13 * out,
-        ],
-        [
-          between(elbow, wrist, 0.58),
-          sleeve ? 0.032 : 0.023,
-          0.028,
-          d,
-          v + (skirt ? 225 : id === 3 ? 215 : 208),
-          11 * out,
-        ],
-        [
-          wrist,
-          0.021,
-          0.022,
-          d,
-          v + spec.cuff + (id === 3 ? 79 : id === 1 ? 33 : 0),
-          9 * out,
-        ],
-        [
-          between(wrist, hand, 0.5),
-          0.024,
-          0.024,
-          e,
-          v + (skirt ? 265 : id === 0 ? 243 : 251),
-          10 * out,
-        ],
-        [
-          hand,
-          0.016,
-          0.014,
-          e,
-          v + (skirt ? 285 : id === 0 ? 262 : 270),
-          7 * out,
-        ],
-      ]);
-    }
-    const hem = spec.hem;
-    mesh([
-      [
-        offset(chest, 0, 0.078, 0.008),
-        0.053,
-        0.042,
-        mid,
-        v + 68,
-        27,
-        0,
-        twist * 0.48,
-      ],
-      [
-        offset(chest, 0, 0.044),
-        0.105 * wide,
-        0.064,
-        mid,
-        v + 83,
-        47,
-        0.01 * lean,
-        twist,
-      ],
-      [chest, 0.124 * wide, 0.076, mid, v + 105, 58, 0.011 * lean, twist],
-      [
-        between(chest, pelvis, 0.38),
-        0.111 * wide,
-        0.078,
-        mid,
-        v + 155,
-        50,
-        0,
-        twist * 0.5,
-      ],
-      [
-        between(chest, pelvis, 0.82),
-        0.105 * wide,
-        0.064,
-        mid,
-        v + hem - 18,
-        49,
-        0,
-        -twist * 0.55,
-      ],
-      [
-        offset(pelvis, 0, -0.017),
-        0.112 * wide,
-        0.073,
-        mid,
-        v + hem,
-        50,
-        0.008 * lean,
-        -twist,
-      ],
-      [
-        offset(pelvis, 0, -0.053),
-        0.106 * wide,
-        0.069,
-        mid,
-        v + hem + 19,
-        48,
-        0.006 * lean,
-        -twist,
-      ],
-    ]);
-    if (skirt) {
-      mesh([
-        [pelvis, 0.116, 0.065, mid, v + 257, 52],
-        [
-          offset(pelvis, 0, -0.108, 0.024),
-          0.134,
-          0.108,
-          mid,
-          v + 303,
-          56,
-          0,
-          -twist * 2,
-        ],
-        [
-          offset(pelvis, -lean * 0.02, -0.24, 0.044),
-          0.137,
-          0.149,
-          mid,
-          v + 369,
-          54,
-          0,
-          -twist * 2.7,
-        ],
-        [
-          offset(pelvis, -lean * 0.032, -0.363, 0.014),
-          0.143,
-          0.12,
-          mid,
-          v + 412,
-          53,
-          0.02 * turn,
-          -twist * 3,
-        ],
-      ]);
-    }
-    const tilt = 0.004 * Math.sin(angle + 0.8);
-    const neck = offset(chest, 0, 0.047, 0.024);
-    const size = skirt ? 0.083 : 0.069;
-    mesh([
-      [offset(head, 0, 0.083), size, 0.023, hU, v + 4, 38, tilt],
-      [offset(head, 0, 0.03), size, 0.054, hU, v + 31, 36, tilt],
-      [offset(head, 0, -0.017), size, 0.057, hU, v + 52, 36, tilt],
-      [offset(head, 0, -0.056), size * 0.87, 0.046, hU, v + 71, 32, tilt],
-      [
-        neck,
-        skirt ? 0.084 : size * 0.88,
-        0.033,
-        hU,
-        v + 86,
-        skirt ? 41 : 31,
-        tilt,
-      ],
-    ]);
   }
   function wraith(body) {
     const { pelvis, chest, head, limbs, lean, angle, turn } = body;
@@ -1889,7 +1663,7 @@ function makeActors(art) {
     ]);
   }
   function shadow(ctx, x, z, radius, opacity) {
-    const s = focal / Math.max(0.28, distance - z * facing);
+    const s = focal / Math.max(0.28, distance - z);
     const y = 281 + 0.76 * s;
     if (y > H + 15) return;
     ctx.save();
@@ -1903,21 +1677,18 @@ function makeActors(art) {
     ctx.restore();
   }
   depth.fill(-Infinity);
-  return function render(ctx, m, id, x, z, level, back = false) {
+  return function render(ctx, m, x, z, level) {
     distance = z;
     lane = x;
     light = level;
-    facing = back ? -1 : 1;
-    texture = m.ghost ? cloth[2] : cloth[id >> 1];
-    const body = m.crawl ? Gait.crawler(m) : Gait.upright(m, id);
+    const body = m.crawl ? Gait.crawler(m) : Gait.upright(m);
 
     minX = W;
     maxX = 0;
     minY = H;
     maxY = 0;
     if (m.crawl) skitter(body);
-    else if (m.ghost) wraith(body);
-    else resident(body, id, back);
+    else wraith(body);
     const left = Math.max(0, Math.floor(minX)),
       top = Math.max(0, Math.floor(minY));
     const w = Math.min(W, Math.ceil(maxX)) - left,
@@ -1998,7 +1769,7 @@ function title() {
 }
 document.fonts.load("400px Anton").then(title, title);
 
-let elevator, renderActor;
+let elevator, renderGhost;
 let loadFailed = false,
   ready = false,
   pendingStart = false;
@@ -2011,7 +1782,7 @@ Promise.all(
 )
   .then(() => {
     elevator = makeElevator(art.lift);
-    renderActor = makeActors(art);
+    renderGhost = makeGhostRenderer(art.ghosts);
     ready = true;
     if (pendingStart) start();
   })
@@ -2108,16 +1879,12 @@ function update(dt) {
       arrive();
     }
   } else if (state === "exit") {
-    passengers.forEach((skin, i) => {
-      const exit = t - opening - i * 0.54;
-      if (
-        exit >= 0 &&
-        exit < 3.4 &&
-        Math.floor(Gait.leaving(skin, exit).phase * 2) !==
-          Math.floor(Gait.leaving(skin, exit - dt).phase * 2)
-      )
-        fx.step(0.076 / (1 + exit));
-    });
+    if (
+      t > opening &&
+      t < opening + passengers.length * 0.54 + 1 &&
+      Math.floor(t * 3) !== Math.floor(prev * 3)
+    )
+      fx.step(0.085);
     if (t > opening + passengers.length * 0.54 + 3.4) finish(false);
   } else if (state === "caught") {
     if (t > 1.65) finish(true);
@@ -2125,8 +1892,11 @@ function update(dt) {
     if (t >= opening && prev < opening) closeButton.disabled = false;
     for (const a of stop.actors) {
       if (a.reveal > prev && a.reveal <= t && t < shut + seal) fx.rattle();
-      if (Gait.step(a, t) !== Gait.step(a, prev) && t < a.at && t < shut + seal)
-        fx.step(0.17 / (1 + a.at - t));
+      if (t < a.at && t < shut + seal) {
+        if (prev < a.rushAt && t >= a.rushAt) fx.rush();
+        if (Gait.step(a, t) !== Gait.step(a, prev))
+          fx.step((t >= a.rushAt ? 0.32 : 0.17) / (1 + a.at - t));
+      }
       if (prev < a.at && t >= a.at && a.at < shut + seal) {
         if (a.kind !== "H") {
           killer = a;
@@ -2167,33 +1937,97 @@ function update(dt) {
   }
 }
 
+// Separate hand-selected frame rectangles for each walk cycle.
+const centers = [
+  [154, 400, 646, 893, 1143, 1385],
+  [152, 400, 647, 893, 1142, 1386],
+  [162, 411, 659, 907, 1146, 1391],
+  [157, 408, 657, 906, 1147, 1391],
+];
+function human(skin, phase, back) {
+  const step = Math.floor(phase) % 4;
+  const f = back ? 4 + (step % 2) : step;
+  const mirror = back ? step >= 2 : skin === 2 && step >= 2;
+  return [
+    skin < 2 ? art.people : art.residents,
+    centers[skin][f] - 115,
+    (skin % 2) * 512,
+    230,
+    512,
+    mirror,
+  ];
+}
+function sprite(rect, x, base, height, light) {
+  const [img, sx, sy, sw, sh, flip] = rect;
+  const w = (height * sw) / sh;
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(base));
+  if (flip) ctx.scale(-1, 1);
+  if (base < 540) {
+    // Elliptical contact shadow and a fading reflection on wet tile.
+    ctx.save();
+    ctx.translate(0, -height * 0.024);
+    ctx.scale(w * 0.61, height * 0.062);
+    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    shadow.addColorStop(0, "#000b");
+    shadow.addColorStop(1, "#0000");
+    ctx.fillStyle = shadow;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha *= 0.13;
+    ctx.translate(0, -height * 0.04);
+    ctx.scale(1, -0.85);
+    ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+    ctx.restore();
+  }
+  ctx.filter = "brightness(" + light.toFixed(2) + ")";
+  ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+  ctx.restore();
+}
 function person(a, time = t) {
+  // A figure that misses the closing doors stays outside the glass.
   const blocked = a.at >= shut + seal && time >= shut + seal;
   const left = blocked ? Math.max(a.at - time, 0.04) : a.at - time;
-  const pass = clamp(-left / 0.56);
+  const pass = clamp(-left / 0.48);
   if (pass >= 1) return;
-  const m = Gait.walk(a, blocked ? Math.min(time, a.at - 0.04) : time);
-  const lane = a.lane || (a.skin % 2 ? -0.035 : 0.035);
-  const peek =
-    blocked && m.ghost && !a.lane
-      ? smooth((time - shut - seal) / 0.28) * 0.2
-      : 0;
-  const x = lane * 0.245 + Math.sign(lane) * (peek + 0.85 * smooth(pass));
-  const distance = 0.975 + left * Gait.speed;
+  const motion = Gait.walk(a, time);
+  if (motion.ghost) {
+    const m = blocked && left === 0.04 ? Gait.walk(a, a.at - 0.04) : motion;
+    const lane = a.lane || (a.skin % 2 ? -0.035 : 0.035);
+    const peek =
+      blocked && !a.lane ? smooth((time - shut - seal) / 0.28) * 0.2 : 0;
+    const distance = 0.975 + m.distance;
+    const light =
+      (0.24 + 0.84 * clamp(1.6 / distance)) *
+      (0.96 + 0.08 * Math.cos(left * 5));
+    renderGhost(ctx, m, lane * 0.245 + Math.sign(lane) * peek, distance, light);
+    return;
+  }
+  const h = (625 / (1 + Math.max(left, 0) * 0.92)) * (1 + pass * 0.52);
+  const { phase } = motion;
+  const gait = Math.sin((phase * Math.PI) / 2);
+  const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
+  const x =
+    480 +
+    h * (lane * 0.235 + 0.012 * gait) +
+    (lane > 0 ? 1 : -1) * smooth(pass) * 404;
+  const feet = 281 + h * (0.76 + 0.009 * Math.cos(phase * Math.PI));
   const light =
-    (0.24 + 0.84 * clamp(1.6 / distance)) * (0.96 + 0.08 * Math.cos(left * 5));
-  renderActor(ctx, m, a.skin, x, distance, light);
+    (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(left * 5));
+  sprite(human(a.skin, phase, false), x, feet, h, light);
 }
 function lobby() {
   passengers.forEach((skin, i) => {
     const elapsed = t - opening - 0.54 * i;
     if (elapsed < 0 || elapsed > 3.4) return;
+    const h = 700 / (1 + elapsed * 1.72);
     const x =
+      480 +
       (i % 2 ? 1 : -1) *
-      (0.205 + 0.43 * (1 - smooth(elapsed / 0.58)) + 0.025 * elapsed);
-    const motion = Gait.leaving(skin, elapsed);
+        (h * 0.18 + 240 * (1 - smooth(elapsed / 0.6)) + elapsed * 7);
     ctx.globalAlpha = 1 - smooth((elapsed - 2.3) / 1.1);
-    renderActor(ctx, motion, skin, x, 0.85 + Gait.speed * elapsed, 0.82, true);
+    sprite(human(skin, elapsed * 5.3, true), x, 280 + h * 0.76, h, 0.72);
     ctx.globalAlpha = 1;
   });
 }

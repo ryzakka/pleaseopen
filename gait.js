@@ -8,27 +8,49 @@ const Gait = (() => {
     const u = Math.max(0, Math.min(n, 1));
     return u * u * (3 - 2 * u);
   };
-  const stride = [0.755, 0.806, 0.678, 0.838];
   const speed = 0.84;
   function walk(a, time) {
-    const ghost = a.kind !== "H" && time >= a.reveal;
-    const crawl = ghost && a.crawl;
-    const span = ghost ? (crawl ? 0.601 : 0.867) : stride[a.skin];
+    // Humans and unrevealed mimics use the original four-frame walk cycle.
+    if (a.kind === "H" || time < a.reveal)
+      return { ghost: false, phase: (time + a.skin * 0.07) * 5.2 };
+
+    const { crawl } = a;
     const until = a.at - time;
-    const phase = a.skin * 0.237 + 0.17 - (speed * until) / span;
-    // Carry momentum through the support phase, especially for the crawler.
-    const surge = ghost
-      ? (crawl ? 0.029 : 0.019) * Math.sin(phase * tau * 2)
-      : 0;
-    return { phase, span, ghost, crawl, surge, until };
-  }
-  function leaving(skin, time) {
-    const span = stride[skin];
-    return { phase: (time * speed) / span, span, surge: 0 };
+    const span = crawl ? 0.601 : 0.867;
+    let distance = speed * until;
+    let rush = 0,
+      windup = 0;
+    if (a.rushAt != null) {
+      const elapsed = time - a.rushAt;
+      const ramp = 0.14;
+      const slow = 0.39,
+        fast = crawl ? 1.58 : 1.93;
+      // Integrate a short, linear acceleration so the feet, sounds and
+      // door crossing follow the same distance even on a dropped frame.
+      const accelerating = Math.max(0, Math.min(ramp, elapsed));
+      const remainingRamp = (ramp - accelerating) ** 2 / (2 * ramp);
+      distance =
+        fast * until - (fast - slow) * (remainingRamp + Math.max(0, -elapsed));
+      rush = ease(elapsed / ramp);
+      windup = ease(1 + elapsed / 0.26) * (1 - rush);
+    }
+    const phase = a.skin * 0.237 + 0.17 - distance / span;
+    const surge = (crawl ? 0.029 : 0.019) * Math.sin(phase * tau * 2);
+    return {
+      phase,
+      span,
+      ghost: true,
+      crawl,
+      surge,
+      until,
+      distance,
+      rush,
+      windup,
+    };
   }
   function step(a, time) {
-    const { phase } = walk(a, time);
-    return Math.floor(phase * 2);
+    const m = walk(a, time);
+    return Math.floor(m.ghost ? m.phase * 2 : m.phase / 2);
   }
   function contact(phase, span, support, lift) {
     const p = cycle(phase);
@@ -56,34 +78,43 @@ const Gait = (() => {
       z: (root.z + end.z) / 2 - dy * reach,
     };
   }
-  function upright(m, skin) {
-    const { phase, span, ghost, surge } = m;
+  function upright(m) {
+    const { phase, span, rush, windup, surge } = m;
     const angle = phase * tau;
     const lean = -Math.sin(angle - 0.24);
     const turn = Math.cos(angle - 0.15);
-    const weight = ghost ? 0.041 : skin === 2 ? 0.032 : 0.023;
-    const bob = -(ghost ? 0.02 : 0.012) * Math.cos(2 * angle - 0.63);
-    const pelvis = { x: weight * lean, y: 0.502 + bob, z: surge };
+    const weight = mix(0.041, 0.026, rush);
+    const bob = -mix(0.02, 0.032, rush) * Math.cos(2 * angle - 0.63);
+    const pelvis = {
+      x: weight * lean,
+      y: 0.502 + bob - windup * 0.052 - rush * 0.023,
+      z: surge,
+    };
     const chest = {
-      x: pelvis.x * 0.69 + (ghost ? 0.028 * Math.sin(angle + 0.63) : 0),
-      y: pelvis.y + 0.286,
-      z: surge + (ghost ? 0.059 : 0.025) + 0.008 * Math.sin(2 * angle),
+      x: pelvis.x * 0.69 + 0.028 * Math.sin(angle + 0.63),
+      y: pelvis.y + 0.286 - 0.025 * rush,
+      z:
+        surge +
+        0.059 +
+        0.088 * rush -
+        0.032 * windup +
+        0.008 * Math.sin(2 * angle),
     };
     const head = {
       x: chest.x * 0.86 + 0.005 * Math.sin(angle + 0.4),
       y: chest.y + 0.132 - 0.35 * bob,
-      z: chest.z + (ghost ? 0.067 : 0.028),
+      z: chest.z + 0.067 + 0.028 * rush,
     };
     const limbs = [-1, 1].map((side) => {
       const strike = contact(
         phase + (side === 1 ? 0.5 : 0),
         span,
-        0.55,
-        ghost ? 0.118 : 0.082,
+        mix(0.55, 0.38, rush),
+        mix(0.118, 0.171, rush),
       );
       const push =
-        ease((strike.p - 0.38) / 0.17) * (1 - ease(strike.swing / 0.5));
-      const heel = ease((strike.p - 0.89) / 0.11) + 1 - ease(strike.p / 0.1);
+        ease((strike.p - mix(0.38, 0.24, rush)) / 0.17) *
+        (1 - ease(strike.swing / 0.5));
       const hip = {
         x: pelvis.x + side * 0.056,
         y: pelvis.y + side * 0.007 * lean,
@@ -99,23 +130,26 @@ const Gait = (() => {
       const swing = side * Math.cos(angle - 0.36);
       const reach = Math.max(0, swing);
       const shoulder = {
-        x: chest.x + side * (skin === 2 && !ghost ? 0.131 : 0.117),
-        y: chest.y + side * lean * (ghost ? 0.04 : 0.012),
-        z: chest.z + side * 0.032 * turn,
+        x: chest.x + side * 0.117,
+        y: chest.y + side * lean * mix(0.04, 0.056, rush),
+        z: chest.z + side * mix(0.032, 0.057, rush) * turn,
       };
-      const upper = ghost ? 0.194 : 0.16,
-        lower = ghost ? 0.185 : 0.142;
-      const upperAngle = ghost ? 0.72 + 0.51 * swing : -0.17 + 0.49 * swing;
-      const lowerAngle = ghost
-        ? 1.12 + 0.29 * side * Math.cos(angle - 0.85)
-        : upperAngle + 0.36 + 0.28 * reach;
+      const upper = 0.194,
+        lower = 0.185;
+      const upperAngle =
+        0.72 + 0.51 * swing - windup * 0.65 - rush * 0.55 * (1 - swing);
+      const lowerAngle =
+        1.12 +
+        0.29 * side * Math.cos(angle - 0.85) -
+        windup * 0.41 +
+        rush * 0.13 * swing;
       const elbow = {
         x: shoulder.x + side * (0.036 + 0.012 * lean * side),
         y: shoulder.y - upper * Math.cos(upperAngle),
         z: shoulder.z + upper * Math.sin(upperAngle),
       };
       const wrist = {
-        x: elbow.x - side * (0.006 + (ghost ? 0.04 : 0.032) * reach),
+        x: elbow.x - side * (0.006 + 0.04 * reach),
         y: elbow.y - lower * Math.cos(lowerAngle),
         z: elbow.z + lower * Math.sin(lowerAngle),
       };
@@ -124,8 +158,6 @@ const Gait = (() => {
         hip,
         knee,
         ankle,
-        push,
-        heel,
         shoulder,
         elbow,
         wrist,
@@ -135,11 +167,11 @@ const Gait = (() => {
     return { pelvis, chest, head, limbs, lean, turn, angle };
   }
   function crawler(m) {
-    const { phase, span, surge, until } = m;
+    const { phase, span, surge, until, rush, windup } = m;
     const a = phase * tau;
     const lift = ease(1 - until / 0.98);
     const lean = Math.sin(a - 0.34);
-    const heave = 0.03 * Math.sin(2 * a - 0.48);
+    const heave = mix(0.03, 0.046, rush) * Math.sin(2 * a - 0.48);
     const pelvis = {
       x: -lean * 0.041,
       y: 0.3 - heave * 0.5,
@@ -147,18 +179,23 @@ const Gait = (() => {
     };
     const chest = {
       x: lean * 0.043,
-      y: 0.364 + heave + lift * 0.108,
-      z: surge,
+      y: 0.364 + heave + lift * 0.108 - windup * 0.085,
+      z: surge + 0.04 * rush - 0.05 * windup,
     };
     const head = {
       x: chest.x + Math.sin(a - 0.76) * 0.022,
       y: chest.y + 0.042 + lift * 0.105,
-      z: chest.z + 0.128,
+      z: chest.z + 0.128 + 0.043 * rush,
     };
     const limbs = [-1, 1].map((side) => {
       const p = phase + (side === 1 ? 0.5 : 0);
-      const palm = contact(p, span, 0.54, 0.106);
-      const hind = contact(p + 0.45, span, 0.6, 0.063);
+      const palm = contact(
+        p,
+        span,
+        mix(0.54, 0.4, rush),
+        mix(0.106, 0.14, rush),
+      );
+      const hind = contact(p + 0.45, span, mix(0.6, 0.44, rush), 0.063);
       const shoulder = {
         x: chest.x + side * 0.125,
         y: chest.y + side * 0.045 * lean,
@@ -179,6 +216,6 @@ const Gait = (() => {
     });
     return { pelvis, chest, head, limbs, lean, angle: a };
   }
-  return { walk, leaving, step, contact, upright, crawler, speed, stride };
+  return { walk, step, upright, crawler, speed };
 })();
 if (typeof module !== "undefined") module.exports = Gait;

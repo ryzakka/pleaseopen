@@ -18,6 +18,14 @@ function route() {
     "HG",
     ...shuffled(["M", "HHG", "H", "HG", "HM", "GG", "HH", "MG", "HHG"]),
   ];
+  // Only the first ghost can reach the open doors. Pick a fresh subset
+  // each trip, leaving disguised ghosts on their regular reveal schedule.
+  const candidates = encounters.flatMap((pattern, i) =>
+    /^H*G/.test(pattern) ? [i] : [],
+  );
+  const rushStops = new Set(
+    shuffled(candidates).slice(0, 2 + Math.floor(Math.random() * 3)),
+  );
   const stops = shuffled(Array.from({ length: 48 }, (_, i) => i + 2))
     .slice(0, encounters.length - 1)
     .sort((a, b) => b - a);
@@ -32,17 +40,30 @@ function route() {
       const side = Math.random() < 0.5 ? -1 : 1;
       let at = 4.5 + Math.random() - 1.15 * difficulty;
       const actors = [...pattern].map((kind, k) => {
+        const previous = at;
         if (k)
           at +=
             kind === "H"
               ? 0.85
               : seal + 1.62 - difficulty * 0.92 + Math.random() * 0.26;
+        let rushAt;
+        if (rushStops.has(i) && k === pattern.indexOf("G")) {
+          const duration = 1.28 + Math.random() * 0.37;
+          // Never start before the final human boards. Leave at least
+          // 0.70 s to react in addition to the time needed to seal the gap.
+          rushAt = Math.max(
+            k ? previous : opening + 0.95,
+            at - duration - 0.38 - Math.random() * 0.62,
+          );
+          at = Math.min(at, rushAt + duration);
+        }
         const lane =
           pattern.length === 1 ? 0 : k === 2 ? 0 : k === 0 ? side : -side;
         return {
           kind,
           at,
           lane,
+          rushAt,
           skin: skins[k],
           crawl: kind === "G" && Math.random() < 0.5,
           reveal: kind === "M" ? at - seal - 1.38 + difficulty * 0.48 : 0,
