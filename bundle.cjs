@@ -1,0 +1,46 @@
+// Optional packaging step: inline resources so the game can be opened offline.
+const fs = require("node:fs");
+const path = require("node:path");
+const read = (name) => fs.readFileSync(path.join(__dirname, name), "utf8");
+const mime = { webp: "image/webp", svg: "image/svg+xml", woff2: "font/woff2" };
+function data(name) {
+  const ext = name.split(".").at(-1);
+  return (
+    "data:" +
+    mime[ext] +
+    ";base64," +
+    fs.readFileSync(path.join(__dirname, name)).toString("base64")
+  );
+}
+const css = read("style.css").replace(
+  /url\(["']?(assets\/[\w.\-]+)["']?\)/g,
+  (_, name) => "url(" + data(name) + ")",
+);
+const images = Object.fromEntries(
+  ["lift", "people", "residents", "ghosts", "halls"].map((k) => [
+    k,
+    data("assets/" + k + ".webp"),
+  ]),
+);
+const licenses = ["anton", "barlow-condensed", "ibm-plex-mono"]
+  .map((name) => read("assets/" + name + "-LICENSE.txt"))
+  .join("\n");
+const html = read("index.html")
+  .replace(
+    /<link rel="stylesheet" href="style.css"\s*\/?>/,
+    () => "<style>" + css + "</style>",
+  )
+  .replace("assets/icon.svg", data("assets/icon.svg"))
+  .replace(
+    /<script src="(\w+\.js)"><\/script>/g,
+    (_, name) =>
+      "<script>" +
+      read(name).replace(
+        /img.src\s*=\s*["']assets\/["']\s*\+\s*key\s*\+\s*["']\.webp["'];/,
+        () => "img.src=" + JSON.stringify(images) + "[key];",
+      ) +
+      "</script>",
+  )
+  .replace("</body>", () => "<template>" + licenses + "</template></body>");
+if (html.includes("assets/")) throw Error("Some assets were not bundled");
+fs.writeFileSync(process.argv[2] || "Please-Open.html", html);

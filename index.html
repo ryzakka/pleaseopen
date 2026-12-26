@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#080c0d" />
+    <title>Please Open — Menara Sunyi</title>
+    <link rel="icon" href="assets/icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="sound" viewBox="0 0 24 24">
+          <path
+            d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"
+          />
+        </symbol>
+        <symbol id="silent" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6" />
+        </symbol>
+        <symbol id="expand" viewBox="0 0 24 24">
+          <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
+        </symbol>
+        <symbol id="shrink" viewBox="0 0 24 24">
+          <path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6" />
+        </symbol>
+        <symbol id="phones" viewBox="0 0 24 24">
+          <path
+            d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h2a2 2 0 0 0 2-2z"
+          />
+        </symbol>
+        <symbol id="book" viewBox="0 0 24 24">
+          <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+        </symbol>
+        <symbol id="play" viewBox="0 0 24 24">
+          <path fill="currentColor" stroke="none" d="M5 3v18l15-9z" />
+        </symbol>
+        <symbol id="arrows" viewBox="0 0 48 32">
+          <path
+            stroke="none"
+            fill="currentColor"
+            d="M3 3v26l18-13zM45 3v26L27 16zM23 2h2v28h-2z"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <main id="menu">
+      <div class="art"></div>
+      <div class="brand">
+        <svg viewBox="0 0 30 30">
+          <path
+            d="m2 4 13 8L28 4v6l-13 8L2 10zm0 10 13 8 13-8v6l-13 8-13-8z"
+            fill="currentColor"
+            stroke="none"
+          /></svg
+        >MENARA SUNYI
+      </div>
+      <section class="intro">
+        <h1 aria-label="Please Open">
+          <canvas
+            id="title"
+            width="1000"
+            height="830"
+            aria-hidden="true"
+          ></canvas>
+        </h1>
+        <p>
+          Selamatkan yang masih hidup.<br />Jangan sampai yang lain ikut masuk.
+        </p>
+        <div class="buttons">
+          <button class="primary" id="start">
+            <svg><use href="#play" /></svg>Mulai Main
+          </button>
+          <button id="guide">
+            <svg><use href="#book" /></svg>Cara Main
+          </button>
+        </div>
+        <div id="loading" role="status"></div>
+      </section>
+      <div class="foot">
+        <svg><use href="#phones" /></svg>Gunakan headphone untuk pengalaman
+        terbaik
+      </div>
+    </main>
+    <div id="game" hidden>
+      <div id="cab">
+        <canvas
+          id="view"
+          width="960"
+          height="540"
+          aria-label="Pemandangan dari dalam lift"
+        ></canvas>
+        <div id="readout">
+          <span id="floor">50</span><span id="count">00</span>
+        </div>
+        <button id="close" disabled aria-label="Tutup pintu lift">
+          <svg viewBox="0 0 48 32"><use href="#arrows" /></svg>CLOSE
+        </button>
+        <div id="hint" role="status"></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="audio" title="Matikan suara" aria-label="Matikan suara">
+        <svg><use href="#sound" /></svg>
+      </button>
+      <button id="full" title="Layar penuh" aria-label="Layar penuh">
+        <svg><use href="#expand" /></svg>
+      </button>
+    </div>
+    <dialog id="help">
+      <div class="kicker">MENARA SUNYI &nbsp; / &nbsp; LIFT 03</div>
+      <h2>Cara main</h2>
+      <p>
+        Lift turun dari lantai 50 ke lobi. Pintu terbuka sendiri di setiap
+        pemberhentian.
+      </p>
+      <ol>
+        <li>
+          Amati siapa yang mendekat. Tunggu manusia masuk sampai penghitung
+          penumpang bertambah.
+        </li>
+        <li>
+          Ketuk <b>CLOSE</b> sebelum hantu masuk. Pintu butuh waktu untuk
+          menutup. Waspadai sosok yang berubah wujud.
+        </li>
+        <li>
+          Jika lorong sudah kosong, tetap ketuk <b>CLOSE</b> untuk turun. Kamu
+          juga bisa menekan spasi.
+        </li>
+      </ol>
+      <p>
+        Orang yang tertinggal tidak ikut selamat. Satu hantu masuk dan permainan
+        berakhir.
+      </p>
+      <form method="dialog"><button class="primary">Mengerti</button></form>
+    </dialog>
+    <dialog id="result">
+      <div id="where" class="kicker"></div>
+      <h2 id="outcome"></h2>
+      <p id="summary"></p>
+      <div class="buttons">
+        <button class="primary" id="retry">Main lagi</button
+        ><button id="home">Menu</button>
+      </div>
+    </dialog>
+    <script src="route.js"></script>
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>

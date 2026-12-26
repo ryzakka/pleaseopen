@@ -1,0 +1,456 @@
+@font-face {
+  font-family: Anton;
+  src: url(assets/anton.woff2);
+}
+@font-face {
+  font-family: Mono;
+  src: url(assets/ibm-plex-mono.woff2);
+}
+@font-face {
+  font-family: Barlow;
+  src: url(assets/barlow-condensed.woff2);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden],
+.defs {
+  display: none !important;
+}
+:root {
+  --red: #d03028;
+  --white: #ebe8db;
+  --edge: 7.5vw;
+  color: var(--white);
+  background: #040606;
+  font:
+    16px Mono,
+    monospace;
+}
+body,
+h1,
+p {
+  margin: 0;
+}
+body {
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+}
+body:after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, #0001 2px 3px);
+  z-index: 4;
+}
+main,
+.art,
+#game {
+  position: fixed;
+  inset: 0;
+}
+.art {
+  background:
+    linear-gradient(90deg, #02070796, transparent 61%),
+    url(assets/cover.webp) 58% 40% / cover;
+  animation: flicker 11s infinite;
+}
+@keyframes flicker {
+  0%,
+  94%,
+  95%,
+  97%,
+  100% {
+    filter: brightness(1);
+  }
+  45% {
+    filter: brightness(0.86);
+  }
+  94.6%,
+  96% {
+    filter: brightness(0.58);
+  }
+}
+svg {
+  width: 1.2em;
+  height: 1.2em;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.brand,
+.foot,
+.tools,
+.buttons,
+button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.brand,
+.foot,
+.tools,
+.intro {
+  position: absolute;
+  left: var(--edge);
+}
+.brand,
+.tools {
+  top: 5.2vh;
+  height: clamp(36px, 5.5vh, 52px);
+}
+.brand {
+  letter-spacing: 0.24em;
+  font: clamp(12px, 1.09vw, 20px) Mono;
+}
+.brand svg {
+  color: #e0382f;
+  width: 1.9em;
+  height: 1.9em;
+}
+.tools {
+  right: 4vw;
+  left: auto;
+  gap: 10px;
+}
+button {
+  background: #0a10118a;
+  border: 1px solid #b4b9b585;
+  justify-content: center;
+  color: var(--white);
+  font: clamp(17px, 1.5vw, 28px) Barlow;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: 2px;
+  padding: 0;
+  transition: background-color 0.15s;
+}
+.tools button {
+  height: 100%;
+  aspect-ratio: 1;
+  font-size: clamp(16px, 2vh, 22px);
+}
+button:hover {
+  background-color: #29302fed;
+  border-color: #eaeae8;
+}
+button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+button:active {
+  transform: translateY(1px);
+}
+.intro {
+  top: 50%;
+  transform: translateY(-49%);
+  width: min(36vw, 66vh);
+}
+#title {
+  width: 92%;
+  display: block;
+}
+.intro p {
+  margin: 3.6vh 0 4vh;
+  line-height: 1.7;
+  font-size: clamp(13px, 1.14vw, 21px);
+  color: #d1d2c9;
+  text-shadow: 0 2px 4px black;
+}
+.buttons button,
+form button {
+  flex: 1;
+  height: clamp(48px, 7.1vh, 78px);
+}
+.primary,
+.tools .active {
+  background-color: #bd2922;
+  border-color: #de4036;
+  color: #fff5e6;
+  background-image:
+    linear-gradient(110deg, #ff60351c, #29070230), url(assets/grain.svg);
+}
+.primary:hover {
+  background-color: #e33730;
+}
+.foot {
+  bottom: 5.3vh;
+  font-size: clamp(11px, 0.92vw, 18px);
+  color: #a9afab;
+  gap: 10px;
+}
+.foot svg {
+  width: 1.6em;
+  height: 1.6em;
+}
+#loading {
+  position: absolute;
+  top: 104%;
+  font-size: 12px;
+}
+dialog {
+  background: linear-gradient(120deg, #131a1bf7, #090d0efd);
+  color: inherit;
+  border: 1px solid #565753;
+  border-top: 3px solid var(--red);
+  padding: clamp(23px, 4vw, 48px);
+  width: min(520px, 91vw);
+  max-height: 90dvh;
+  box-shadow: 0 28px 72px black;
+}
+dialog::backdrop {
+  background: #030605cc;
+  backdrop-filter: blur(6px);
+}
+dialog p,
+ol {
+  font: 15px/1.6 Mono;
+  color: #c6c6bc;
+  margin: 20px 0;
+}
+ol {
+  padding-left: 23px;
+}
+li {
+  margin: 14px 0;
+}
+li::marker,
+b,
+.kicker {
+  color: #f15648;
+}
+.kicker {
+  font-size: 12px;
+  letter-spacing: 0.15em;
+}
+h2 {
+  font: clamp(36px, 5vw, 58px)/1.1 Anton;
+  text-transform: uppercase;
+  margin: 0.4em 0;
+}
+form button {
+  width: 100%;
+}
+#game {
+  display: grid;
+  place-items: center;
+  background: #020404;
+}
+#cab {
+  position: relative;
+  width: min(100vw, 177.77778dvh);
+  aspect-ratio: 16/9;
+  container-type: inline-size;
+}
+#view {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+#readout {
+  position: absolute;
+  top: 22%;
+  right: 3%;
+  width: 13.5%;
+  background: #090a09;
+  border: 0.42cqw ridge #737366;
+  padding: 1.3cqw 0;
+  font: 5.1cqw/1 Mono;
+  text-align: center;
+  color: #ff5735;
+  text-shadow: 0 0 1cqw #ff4000a6;
+  box-shadow:
+    0 0.3cqw 0.5cqw #000,
+    inset 0 0 1cqw #000;
+}
+#floor:before {
+  content: "▼";
+  font-size: 0.55em;
+  margin-right: 0.3em;
+  vertical-align: middle;
+}
+#count {
+  display: block;
+  font: 2.1cqw Mono;
+  color: #ffd39d;
+  margin-top: 1cqw;
+  border-top: 1px solid #553f33;
+  padding-top: 0.7cqw;
+}
+#count:before {
+  content: "NAIK ";
+  font-size: 0.67em;
+}
+#close {
+  position: absolute;
+  right: 3.1%;
+  bottom: 17%;
+  width: 13.4%;
+  height: 22%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1cqw;
+  border: 0.55cqw ridge #beb59d;
+  box-shadow:
+    0 0.2cqw 0.6cqw black,
+    inset 0 0 1.2cqw #200;
+  outline: 0.25cqw solid #171c18;
+  background: linear-gradient(#9a3529, #65130e), url(assets/grain.svg);
+  border-radius: 0.4cqw;
+  font: 2.2cqw Barlow;
+  color: #fff4c6;
+  text-shadow: 0 0 0.5cqw #ff9c36;
+}
+#close svg {
+  width: 5.7cqw;
+  height: 4cqw;
+}
+#close:disabled {
+  filter: brightness(0.48);
+  cursor: default;
+}
+#close:enabled:hover {
+  filter: brightness(1.3);
+}
+#hint {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94%;
+  background: #030606dc;
+  text-align: center;
+  font: clamp(12px, 1.15cqw, 20px) Mono;
+  padding: 0.75em 1.15em;
+}
+#hint:empty {
+  display: none;
+}
+@media (max-aspect-ratio: 6/5) {
+  .art {
+    background-position: 72% 0%;
+    background-size: auto 89%;
+    background-repeat: no-repeat;
+  }
+  .art:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 27%, #03070788 47%, #030707 84%);
+  }
+  .intro {
+    top: auto;
+    bottom: 13%;
+    transform: none;
+    width: min(85vw, 54vh);
+  }
+  #title {
+    width: min(64vw, 39vh);
+  }
+  .intro p {
+    margin: 2.3vh 0 3vh;
+  }
+  .tools {
+    right: var(--edge);
+  }
+  .foot {
+    font-size: clamp(9px, 2.45vw, 12px);
+  }
+  .buttons {
+    gap: 10px;
+  }
+  .buttons button {
+    gap: 8px;
+  }
+}
+@media (max-aspect-ratio: 9/10) {
+  #cab {
+    width: min(174vw, 103dvh);
+    position: absolute;
+    left: calc(50% - min(87vw, 51.5dvh));
+    top: calc(48% - min(48.9375vw, 28.96875dvh));
+    box-shadow:
+      0 -5px 0 #393a36,
+      0 5px 0 #222620,
+      0 0 20px black;
+  }
+  #game {
+    background:
+      linear-gradient(0deg, #0008, #0003 25%, #0009 70%, #0005),
+      url(assets/lift.webp) left center/550% 100%;
+  }
+  #game:not([hidden]) ~ .tools {
+    top: 5dvh;
+    height: 42px;
+  }
+  #readout {
+    position: fixed;
+    left: 5vw;
+    right: auto;
+    top: 5dvh;
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    width: auto;
+    padding: 8px 12px;
+    font-size: 24px;
+  }
+  #count {
+    font-size: 17px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  #close {
+    position: fixed;
+    bottom: 3dvh;
+    right: 25vw;
+    width: 50vw;
+    height: min(13dvh, 108px);
+    flex-direction: row;
+    gap: 12px;
+    font-size: 24px;
+    border-width: 4px;
+  }
+  #close svg {
+    width: 45px;
+    height: 35px;
+  }
+  #hint {
+    max-width: 92vw;
+    font-size: 12px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .intro p {
+    font-size: 11px;
+    margin: 2vh 0;
+  }
+  .buttons button {
+    height: 10vh;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .foot {
+    font-size: 9px;
+    bottom: 3vh;
+  }
+  .brand,
+  .tools {
+    height: 31px;
+    top: 3vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art {
+    animation: none;
+  }
+}

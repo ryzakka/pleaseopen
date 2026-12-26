@@ -1,0 +1,411 @@
+const el = (id) => document.getElementById(id);
+const ctx = el("view").getContext("2d", { alpha: false });
+const closeButton = el("close");
+const art = {};
+const clamp = (n) => Math.min(1, Math.max(0, n));
+const smooth = (n) => clamp(n) ** 2 * (3 - 2 * clamp(n));
+const digits = (n) => String(n).padStart(2, "0");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Letterpress wear, drawn once at high resolution.
+function title() {
+  const g = el("title").getContext("2d");
+  g.font = "400px Anton, sans-serif";
+  function line(str, y, h, color) {
+    const m = g.measureText(str);
+    g.save();
+    g.translate(4, y + h);
+    g.scale(988 / m.width, h / m.actualBoundingBoxAscent);
+    g.fillStyle = color;
+    g.fillText(str, 0, 0);
+    g.restore();
+  }
+  line("PLEASE", 6, 345, "#e9e6d9");
+  line("OPEN", 382, 438, "#ca2b22");
+  g.globalCompositeOperation = "destination-out";
+  for (let i = 0; i < 70000; i++) {
+    const r = Math.random() ** 5;
+    g.globalAlpha = 0.15 + Math.random() * 0.77;
+    g.fillRect(
+      Math.random() * 1000,
+      Math.random() * 830,
+      1 + r * 2,
+      r * (i % 80 ? 4 : 55),
+    );
+  }
+  for (let i = 0; i < 420; i++) {
+    g.globalAlpha = 0.65;
+    const x = Math.random() * 1000,
+      y = Math.random() * 830;
+    for (let j = 0; j < 35; j++)
+      g.fillRect(x + Math.random() * 10, y + Math.random() * 22, 2, 2);
+  }
+}
+document.fonts.load("400px Anton").then(title, title);
+
+let ready = false,
+  pendingStart = false;
+Promise.all(
+  ["lift", "halls", "ghosts", "people", "residents"].map(async (key) => {
+    const img = (art[key] = new Image());
+    img.src = "assets/" + key + ".webp";
+    await img.decode();
+  }),
+)
+  .then(() => {
+    ready = true;
+    if (pendingStart) start();
+  })
+  .catch(() => {
+    el("loading").textContent = "Aset gagal dimuat. Muat ulang halaman.";
+  });
+
+let stops,
+  index,
+  stop,
+  state = "menu",
+  t,
+  shut,
+  travel,
+  passengers,
+  missed,
+  killer,
+  lastFrame;
+function start() {
+  fx.init();
+  if (!ready) {
+    pendingStart = true;
+    el("loading").textContent = "Memuat lift…";
+    return;
+  }
+  if (state !== "menu" && state !== "result") return;
+  el("loading").textContent = "";
+  el("result").close();
+  el("menu").hidden = true;
+  el("game").hidden = false;
+  stops = route();
+  index = 0;
+  passengers = [];
+  missed = 0;
+  arrive();
+  lastFrame = performance.now();
+  draw();
+  requestAnimationFrame(frame);
+}
+function arrive() {
+  stop = stops[index];
+  t = 0;
+  shut = Infinity;
+  state = stop.floor === 1 ? "exit" : "visit";
+  el("floor").textContent = digits(stop.floor);
+  el("count").textContent = digits(passengers.length);
+  closeButton.disabled = true;
+  fx.door(true);
+}
+function closeLift() {
+  if (state !== "visit" || t < opening || isFinite(shut)) return;
+  shut = t;
+  closeButton.disabled = true;
+  el("hint").textContent = "";
+  fx.door(false);
+}
+function finish(lost) {
+  state = "result";
+  el("where").textContent = "MENARA SUNYI  /  LANTAI " + digits(stop.floor);
+  el("outcome").textContent = lost
+    ? "Game over"
+    : !missed
+      ? "Semua selamat"
+      : passengers.length
+        ? "Tiba di lobi"
+        : "Lift kosong";
+  el("summary").textContent = lost
+    ? "Hantu masuk ke lift. " +
+      passengers.length +
+      " penumpang ada di dalam saat pintu gagal menutup."
+    : passengers.length + " orang selamat. " + missed + " orang tertinggal.";
+  el("result").showModal();
+}
+function update(dt) {
+  const prev = t;
+  t += dt;
+  if (state === "travel") {
+    const next = stops[index + 1].floor;
+    el("floor").textContent = digits(
+      Math.round(stop.floor + (next - stop.floor) * smooth(t / travel)),
+    );
+    if (t >= travel) {
+      index++;
+      arrive();
+    }
+  } else if (state === "exit") {
+    if (
+      t > opening &&
+      t < opening + passengers.length * 0.54 + 1 &&
+      Math.floor(t * 3) !== Math.floor(prev * 3)
+    )
+      fx.step(0.085);
+    if (t > opening + passengers.length * 0.54 + 3.4) finish(false);
+  } else if (state === "caught") {
+    if (t > 1.65) finish(true);
+  } else if (state === "visit") {
+    if (t >= opening && prev < opening) closeButton.disabled = false;
+    for (const a of stop.actors) {
+      if (a.reveal > prev && a.reveal <= t && t < shut + seal) fx.rattle();
+      if (
+        Math.floor(t * 2.6 + a.at) !== Math.floor(prev * 2.6 + a.at) &&
+        t < a.at &&
+        t < shut + seal
+      )
+        fx.step(0.17 / (1 + a.at - t));
+      if (prev < a.at && t >= a.at && a.at < shut + seal) {
+        if (a.kind !== "H") {
+          killer = a;
+          state = "caught";
+          t = 0;
+          closeButton.disabled = true;
+          el("hint").textContent = "";
+          fx.alarm();
+          return;
+        }
+        passengers.push(a.skin);
+        el("count").textContent = digits(passengers.length);
+        if (!reduced)
+          el("count").animate(
+            [
+              { color: "#deffe2", background: "#36533d" },
+              { background: "transparent" },
+            ],
+            600,
+          );
+      }
+    }
+    if (t >= shut + closing) {
+      missed += stop.actors.filter(
+        (a) => a.kind === "H" && a.at >= shut + seal,
+      ).length;
+      state = "travel";
+      t = 0;
+      travel = 1.15 + 0.22 * (stop.floor - stops[index + 1].floor);
+      fx.motor();
+    }
+    if (index === 0 && !isFinite(shut)) {
+      el("hint").textContent =
+        t < stop.actors[0].at
+          ? "Tunggu penumpang masuk."
+          : "Ketuk CLOSE untuk turun.";
+    }
+  }
+}
+
+// Separate hand-selected frame rectangles for each walk cycle.
+const centers = [
+  [154, 400, 646, 893, 1143, 1385],
+  [152, 400, 647, 893, 1142, 1386],
+  [162, 411, 659, 907, 1146, 1391],
+  [157, 408, 657, 906, 1147, 1391],
+];
+function human(skin, phase, back) {
+  const step = Math.floor(phase) % 4;
+  const f = back ? 4 + (step % 2) : step;
+  const mirror = back ? step >= 2 : skin === 2 && step >= 2;
+  return [
+    skin < 2 ? art.people : art.residents,
+    centers[skin][f] - 115,
+    (skin % 2) * 512,
+    230,
+    512,
+    mirror,
+  ];
+}
+function ghost(crawl, phase) {
+  const f = [0, 1, 2, 1][Math.floor(phase) % 4];
+  return [
+    art.ghosts,
+    [0, 406, 834][f],
+    crawl ? 810 : 0,
+    [406, 428, 420][f],
+    crawl ? 444 : 810,
+    false,
+  ];
+}
+function sprite(rect, x, base, height, light) {
+  const [img, sx, sy, sw, sh, flip] = rect;
+  const w = (height * sw) / sh;
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(base));
+  if (flip) ctx.scale(-1, 1);
+  if (base < 540) {
+    // Elliptical contact shadow and a fading reflection on wet tile.
+    ctx.save();
+    ctx.translate(0, -height * 0.024);
+    ctx.scale(w * 0.61, height * 0.062);
+    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    shadow.addColorStop(0, "#000b");
+    shadow.addColorStop(1, "#0000");
+    ctx.fillStyle = shadow;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha *= 0.13;
+    ctx.translate(0, -height * 0.04);
+    ctx.scale(1, -0.85);
+    ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+    ctx.restore();
+  }
+  ctx.filter = "brightness(" + light.toFixed(2) + ")";
+  ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+  ctx.restore();
+}
+function person(a) {
+  const left = a.at - t;
+  const pass = clamp(-left / 0.48);
+  if (pass >= 1) return;
+  const monster = a.kind !== "H" && t >= a.reveal;
+  const crawl = monster && a.crawl;
+  // Perspective projection as the subject walks along the depth axis.
+  const h = (625 / (1 + Math.max(left, 0) * 0.92)) * (1 + pass * 0.52);
+  const phase = (t + a.skin * 0.07) * (monster ? 7.4 : 5.2);
+  const gait = Math.sin((phase * Math.PI) / 2);
+  const drift = monster ? Math.sin(t * 15) * 0.015 : 0;
+  const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
+  const x =
+    480 +
+    h * (lane * 0.235 + 0.012 * gait + drift) +
+    (lane > 0 ? 1 : -1) * smooth(pass) * 404;
+  const feet = 281 + h * (0.76 + 0.009 * Math.cos(phase * Math.PI));
+  const light =
+    (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(left * 5));
+  const frame = monster ? ghost(crawl, phase) : human(a.skin, phase, false);
+  sprite(
+    frame,
+    x,
+    feet - (crawl ? Math.max(0, h - 310) * 0.47 : 0),
+    h * (crawl ? 0.53 : 1),
+    light,
+  );
+}
+function lobby() {
+  passengers.forEach((skin, i) => {
+    const elapsed = t - opening - 0.54 * i;
+    if (elapsed < 0 || elapsed > 3.4) return;
+    const h = 700 / (1 + elapsed * 1.72);
+    const x =
+      480 +
+      (i % 2 ? 1 : -1) *
+        (h * 0.18 + 240 * (1 - smooth(elapsed / 0.6)) + elapsed * 7);
+    ctx.globalAlpha = 1 - smooth((elapsed - 2.3) / 1.1);
+    sprite(human(skin, elapsed * 5.3, true), x, 280 + h * 0.76, h, 0.72);
+    ctx.globalAlpha = 1;
+  });
+}
+function draw() {
+  if (state === "caught") {
+    ctx.fillStyle = "#090203";
+    ctx.fillRect(0, 0, 960, 540);
+    const shake = reduced ? 0 : Math.sin(t * 120) * 10;
+    const z = reduced ? 1 : smooth(t / 0.21);
+    const h = killer.crawl ? 490 + z * 540 : 1080 + z * 1220;
+    sprite(
+      ghost(killer.crawl, 1),
+      480 + shake,
+      h + (killer.crawl ? 0 : -60 * z),
+      h,
+      1.4,
+    );
+    ctx.fillStyle = "rgba(12,0,0," + smooth((t - 0.83) / 0.77) + ")";
+    ctx.fillRect(0, 0, 960, 540);
+    return;
+  }
+  ctx.drawImage(art.lift, 0, 0, 960, 540);
+  const gap =
+    state === "travel"
+      ? 0
+      : 250 * smooth(t / opening) * (1 - smooth((t - shut) / closing));
+  if (!gap) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(230, 0, 500, 540);
+  ctx.clip();
+  const hall = stop.hall;
+  ctx.drawImage(
+    art.halls,
+    (hall % 2) * 627 + 2,
+    Math.floor(hall / 2) * 627 + 2,
+    623,
+    623,
+    210,
+    0,
+    540,
+    540,
+  );
+  if (state === "exit") lobby();
+  else {
+    for (let k = stop.actors.length - 1; k >= 0; k--)
+      if (t < stop.actors[k].at || stop.actors[k].at >= shut + seal)
+        person(stop.actors[k]);
+    const flicker =
+      !reduced &&
+      (Math.sin(t * 14 + index) > 0.97 ||
+        stop.actors.some((a) => a.reveal > 0 && Math.abs(a.reveal - t) < 0.08));
+    ctx.fillStyle = flicker ? "#02040672" : "#0204061a";
+    ctx.fillRect(230, 0, 500, 540);
+  }
+  ctx.shadowColor = "black";
+  ctx.shadowBlur = 19;
+  ctx.drawImage(art.lift, 400, 0, 436, 941, 230 - gap, 0, 250, 540);
+  ctx.drawImage(art.lift, 836, 0, 436, 941, 480 + gap, 0, 250, 540);
+  ctx.restore();
+  // Once through the threshold, a passenger passes in front of the doors.
+  for (const a of stop.actors) {
+    if (a.kind === "H" && t >= a.at && a.at < shut + seal) person(a);
+  }
+}
+function frame(now) {
+  if (state === "menu" || state === "result") return;
+  update(Math.min(0.08, Math.max(0, (now - lastFrame) / 1000)));
+  lastFrame = now;
+  draw();
+  requestAnimationFrame(frame);
+}
+el("start").onclick = start;
+el("guide").onclick = () => el("help").showModal();
+closeButton.onclick = closeLift;
+el("retry").onclick = start;
+el("home").onclick = () => el("result").close();
+el("result").onclose = () => {
+  if (state !== "result") return;
+  state = "menu";
+  el("menu").hidden = false;
+  el("game").hidden = true;
+  fx.pause();
+};
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !["menu", "result"].includes(state)) {
+    e.preventDefault();
+    if (!e.repeat) closeLift();
+  }
+});
+function tool(id, icon, label) {
+  const btn = el(id);
+  btn.querySelector("use").setAttribute("href", "#" + icon);
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
+}
+el("audio").onclick = () =>
+  fx.toggle()
+    ? tool("audio", "silent", "Aktifkan suara")
+    : tool("audio", "sound", "Matikan suara");
+if (!document.fullscreenEnabled) el("full").hidden = true;
+el("full").onclick = () =>
+  document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen();
+document.onfullscreenchange = () =>
+  document.fullscreenElement
+    ? tool("full", "shrink", "Keluar layar penuh")
+    : tool("full", "expand", "Layar penuh");
+document.onvisibilitychange = () => {
+  if (document.hidden) fx.pause();
+  else if (state !== "menu") fx.init();
+};
