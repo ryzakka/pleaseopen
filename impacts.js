@@ -166,14 +166,20 @@ function grainAt(seed, i) {
 }
 function paneClip(g) {
   g.beginPath();
-  g.rect(-69, 95, 138, 156);
-  g.rect(-69, 261, 138, 62);
+  const { width, height, top, inset } = doorGlass;
+  g.roundRect(
+    inset - width / 2,
+    top + inset,
+    width - 2 * inset,
+    height - 2 * inset,
+    5,
+  );
   g.clip();
 }
 // Reuse the actual visitor's portrait, viewed through the wired glass.
 // The face stays on the landing as the cabin starts to descend.
 function pressAgainstGlass(g, f, drop) {
-  if (!f.actor || drop > 325) return;
+  if (!f.actor || drop > 220) return;
   const { actor, age, type } = f;
   const roof = type === "roof";
   const index = ["neck", "guard", "doll", "teke"].indexOf(actor.form);
@@ -188,7 +194,7 @@ function pressAgainstGlass(g, f, drop) {
   g.rotate((roof ? Math.PI : 0) + 0.055 * recoil * f.side);
   g.scale(size, size);
   g.fillStyle = "#050505";
-  g.fillRect(-100, -260, 200, 520);
+  g.fillRect(-160, -390, 320, 840);
   if (actor.form === "grin") {
     g.filter = "brightness(1.32) contrast(1.1)";
     grinPortrait(g, actor.skin, 238);
@@ -215,6 +221,15 @@ function pressAgainstGlass(g, f, drop) {
       400 * scale,
       225 * scale,
     );
+    // Fade the lower edge of the short portrait into the dark coat
+    // instead of exposing the rectangular crop through the long pane.
+    const hem = (225 - cy) * scale;
+    const shade = g.createLinearGradient(0, hem - 48, 0, hem);
+    shade.addColorStop(0, "#05050500");
+    shade.addColorStop(1, "#050505");
+    g.filter = "none";
+    g.fillStyle = shade;
+    g.fillRect(-140, hem - 48, 280, 50);
   } else {
     const crawl = actor.crawl;
     g.filter = "brightness(1.12)";

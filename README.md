@@ -9,8 +9,12 @@ NAIK bertambah. Ketuk **CLOSE** atau tekan **spasi** untuk menutup pintu sebelum
 hantu masuk. Pintu perlu 0,56 detik sampai celahnya cukup sempit untuk menghalangi
 siapa pun. Orang yang tertinggal mengurangi jumlah yang selamat. Satu hantu yang
 lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
-Gerakan manusia dan hantu kini 20% lebih lambat. Pintu dan motor lift tetap
-bergerak dengan kecepatan semula.
+Gerakan manusia dan hantu 20% lebih lambat dari kecepatan awal.
+Lift berakselerasi perlahan dan mengerem sebelum berhenti. Perjalanan empat
+lantai memakan waktu 3,83 detik di luar waktu pintu dan jeda kejadian.
+Dari dua jendela panjang, kamu bisa melihat nomor lantai dan lampu di poros lift.
+Di lorong ada tetesan air, pantulan lampu, debu, dan kertas tertiup angin.
+Gerakan lingkungan ini dinonaktifkan saat mode kurangi gerakan aktif.
 Pada 2–4 perhentian acak, hantu berlari ke arah lift. Waspadai pegawai yang kepalanya
 tertekuk dan satpam yang berhenti sebelum berlari. Perempuan yang menggendong
 boneka dan Teke-Teke berseragam sekolah juga hantu.
@@ -45,6 +49,8 @@ Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
+- `ambience.js` mengatur animasi lorong dan hujan di luar lobi serta waktu efek suara lingkungan.
+- `elevator.js` menggambar kabin, panel pintu, dan poros lift serta mengatur gerak lift.
 - `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan indikator lantai matriks titik.
 - `cabin.js` menata pintu dan panel sesuai area aman layar. Dalam orientasi tegak, indikator berada di atas pintu dan tombol CLOSE di bawahnya.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.

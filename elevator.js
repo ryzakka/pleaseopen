@@ -68,8 +68,30 @@ function lampDip(time, at, reduced) {
     (1 - ramp(0.78, 1.52))
   );
 }
+const doorGlass = { width: 210, height: 452, top: 35, inset: 14 };
+
+// Accelerate and brake for the same length of time on each run.
+// A long descent then has a steady cruising speed between landings.
+function rideDuration(floors) {
+  return 1.35 + 0.62 * floors;
+}
+function rideProgress(elapsed, duration) {
+  const t = Math.max(0, Math.min(elapsed, duration));
+  const ramp = Math.min(0.92, duration / 2);
+  const coast = duration - ramp;
+  if (t < ramp) return (t * t) / (2 * ramp * coast);
+  if (t > coast) return 1 - (duration - t) ** 2 / (2 * ramp * coast);
+  return (t - ramp / 2) / coast;
+}
 if (typeof module !== "undefined")
-  module.exports = { panelMotion, cabMotion, lampDip };
+  module.exports = {
+    panelMotion,
+    cabMotion,
+    lampDip,
+    rideProgress,
+    rideDuration,
+    doorGlass,
+  };
 
 // The doors and shaft are cached separately. Only the world behind the glass
 // moves vertically, and each window moves with its own sliding panel.
@@ -103,30 +125,32 @@ function makeElevator(metal) {
     g.fillRect(x - 2, y, 4, 1);
   }
   function panel(side) {
-    const g = surface(250, 540);
-    g.drawImage(metal, 400 + side * 436, 0, 436, 941, 0, 0, 250, 540);
-    // Offset towards the seam to leave the corridor's vanishing point visible.
-    g.translate(side ? 33 : 71, 80);
-    const rim = (inset, radius, fill) => {
+    const g = surface(panelWidth, 540);
+    g.drawImage(metal, 400 + side * 436, 0, 436, 941, 0, 0, panelWidth, 540);
+    // Work at final resolution so the portrait, scratches and seals
+    // stay registered to the same opening even while a panel flexes.
+    const { width: w, height: h, top, inset } = doorGlass;
+    g.translate((side ? 127 : 173) - w / 2, top);
+    const rim = (edge, radius, fill) => {
       g.fillStyle = fill;
       g.beginPath();
-      g.roundRect(inset, inset, 146 - inset * 2, 258 - inset * 2, radius);
+      g.roundRect(edge, edge, w - edge * 2, h - edge * 2, radius);
       g.fill();
     };
-    g.shadowColor = "#000d";
-    g.shadowBlur = 7;
+    g.shadowColor = "#000e";
+    g.shadowBlur = 8;
     g.shadowOffsetY = 5;
-    rim(-2, 12, "#0d0e0c");
+    rim(-3, 14, "#090a09");
     g.shadowColor = "transparent";
     rim(
       0,
-      11,
-      grad(g, 0, 0, 0, 258, ["#b5b19e", "#565344", "#37342e", "#938775"]),
+      12,
+      grad(g, 0, 0, 0, h, ["#c7bfab", "#585342", "#35312c", "#968977"]),
     );
     rim(
       2,
-      10,
-      grad(g, 0, 0, 146, 12, [
+      11,
+      grad(g, 0, 0, w, 12, [
         "#282723",
         "#686353",
         "#353430",
@@ -135,53 +159,52 @@ function makeElevator(metal) {
       ]),
     );
     g.globalCompositeOperation = "overlay";
-    g.drawImage(metal, 490, 150, 275, 510, 0, 0, 146, 258);
+    g.drawImage(metal, 490, 10, 330, 890, 0, 0, w, h);
     g.globalCompositeOperation = "source-over";
-    rim(10, 7, "#100f0c");
-    rim(13, 6, grad(g, 0, 0, 0, 258, ["#060504", "#26261f", "#968e79"]));
-    for (const x of [6, 140]) for (const y of [7, 102, 188, 251]) bolt(g, x, y);
+    rim(10, 8, "#100f0c");
+    rim(12, 7, grad(g, 0, 0, 0, h, ["#060504", "#26261f", "#968e79"]));
+    for (const x of [6, w - 6])
+      for (const y of [10, 105, 212, h - 105, h - 10]) bolt(g, x, y);
+    const iw = w - 2 * inset,
+      ih = h - 2 * inset;
     g.beginPath();
-    g.roundRect(15, 15, 116, 228, 4);
+    g.roundRect(inset, inset, iw, ih, 5);
     g.clip();
-    g.clearRect(0, 0, 146, 258);
-    // Smoke glass, inner shadow, fine wire mesh and reflected cabin light.
-    g.fillStyle = grad(g, 15, 0, 116, 0, [
-      "#020603ba",
-      "#04141914",
-      "#0a191912",
-      "#000a",
-    ]);
-    g.fillRect(0, 0, 146, 258);
-    g.fillStyle = grad(g, 0, 15, 0, 228, [
-      "#01030577",
-      "#95baad18",
-      "#1521250d",
+    g.clearRect(0, 0, w, h);
+    // The fine wire and the reflection of the ceiling tube are bonded
+    // to the glass. Leave the centre clear all the way down to the sill.
+    g.fillStyle = grad(g, inset, 0, iw, 0, [
+      "#03060699",
+      "#07191a0b",
+      "#14242609",
       "#0007",
     ]);
-    g.fillRect(0, 0, 146, 258);
-    g.lineWidth = 0.75;
-    g.strokeStyle = "#05080abc";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = grad(g, 0, inset, 0, ih, [
+      "#01030566",
+      "#99b0ad10",
+      "#15212504",
+      "#0005",
+    ]);
+    g.fillRect(0, 0, w, h);
+    g.lineWidth = 0.85;
+    g.strokeStyle = "#05080a96";
     g.beginPath();
-    for (let i = -144; i < 405; i += 22) {
+    for (let i = -w; i < h + w; i += 32) {
       g.moveTo(0, i);
-      g.lineTo(146, i + 146);
+      g.lineTo(w, i + w);
       g.moveTo(0, i);
-      g.lineTo(146, i - 146);
+      g.lineTo(w, i - w);
     }
     g.stroke();
-    g.globalAlpha = 0.075;
-    g.drawImage(metal, 430, 0, 380, 900, 0, 0, 146, 258);
+    g.globalAlpha = 0.048;
+    g.drawImage(metal, 430, 0, 380, 900, 0, 0, w, h);
     g.globalAlpha = 1;
-    g.fillStyle = grad(g, 0, 171, 0, 10, [
-      "#999584",
-      "#303129",
-      "#070806",
-      "#191914",
-    ]);
-    g.fillRect(15, 171, 116, 10);
+    g.fillStyle = grad(g, 0, inset, 0, 65, ["#dddcc92e", "#a5c5c100"]);
+    g.fillRect(0, inset, w, 65);
     return g.canvas;
   }
-  function shaft() {
+  function shaft(cold) {
     const g = surface(500, storey);
     g.fillStyle = "#080b0b";
     g.fillRect(0, 0, 500, storey);
@@ -211,15 +234,45 @@ function makeElevator(metal) {
     }
     g.fillStyle = "#070907";
     for (let y = 390; y < 499; y += 9) g.fillRect(98, y, 87, 6);
+    // Maintenance hatch, diagonal warning stripes, and a backplate
+    // for the painted floor number seen through the left pane.
+    g.fillStyle = "#0b0b0a";
+    g.fillRect(83, 132, 121, 119);
+    g.fillStyle = grad(g, 0, 135, 0, 111, [
+      "#827661",
+      "#353632",
+      "#282926",
+      "#524e43",
+    ]);
+    g.fillRect(85, 134, 117, 114);
+    g.fillStyle = "#161815";
+    g.fillRect(89, 138, 109, 106);
+    for (const x of [94, 193]) for (const y of [143, 239]) bolt(g, x, y);
+    g.save();
+    g.beginPath();
+    g.rect(0, 513, 500, 21);
+    g.clip();
+    g.fillStyle = "#161513";
+    g.fillRect(0, 513, 500, 21);
+    g.fillStyle = "#99723e";
+    for (let x = -30; x < 500; x += 38) {
+      g.beginPath();
+      g.moveTo(x, 534);
+      g.lineTo(x + 20, 513);
+      g.lineTo(x + 37, 513);
+      g.lineTo(x + 17, 534);
+      g.fill();
+    }
+    g.restore();
     const glow = g.createRadialGradient(353, 202, 4, 353, 202, 176);
-    glow.addColorStop(0, "#ff682c");
-    glow.addColorStop(0.24, "#b4230eab");
+    glow.addColorStop(0, cold ? "#b8d3c5" : "#ff682c");
+    glow.addColorStop(0.24, cold ? "#6489838a" : "#b4230eab");
     glow.addColorStop(1, "#480b0000");
     g.fillStyle = glow;
     g.fillRect(0, 0, 500, storey);
-    g.shadowColor = "#ff3914";
+    g.shadowColor = cold ? "#cee9e0" : "#ff3914";
     g.shadowBlur = 18;
-    g.fillStyle = "#ffd398";
+    g.fillStyle = cold ? "#e8f7e2" : "#ffd398";
     g.fillRect(345, 164, 16, 76);
     g.shadowColor = "transparent";
     g.fillStyle = "#281410";
@@ -509,7 +562,7 @@ function makeElevator(metal) {
   const plain = cabinWalls(true);
   const cabin = cabinWalls();
   const panels = [panel(0), panel(1)],
-    wall = shaft();
+    walls = [shaft(false), shaft(true)];
   return {
     jamb,
     storey,
@@ -550,6 +603,24 @@ function makeElevator(metal) {
       }
       g.restore();
     },
+    // A lamp passing the right pane throws a band of light across
+    // the steel surround. Never flash on arrival or during a stop.
+    shaftLight(g, position, from, to) {
+      const floor = Math.round(position);
+      if (floor >= from || floor <= to) return;
+      const y = (position - floor) * storey + 202;
+      const strength = Math.min(1, (y + 125) / 180, (540 - y) / 115);
+      if (strength <= 0) return;
+      const spill = g.createRadialGradient(604, y, 50, 604, y, 238);
+      spill.addColorStop(0, floor % 3 === 0 ? "#bde0dc45" : "#fb5c154d");
+      spill.addColorStop(1, "transparent");
+      g.save();
+      g.globalAlpha = strength;
+      g.globalCompositeOperation = "lighter";
+      g.fillStyle = spill;
+      g.fillRect(366, y - 238, 476, 476);
+      g.restore();
+    },
     descend(g, position, from, to, landing, reduced) {
       // Keep the floor markers but suppress scrolling for reduced motion.
       if (reduced) position = Math.round(position);
@@ -563,17 +634,38 @@ function makeElevator(metal) {
         if (y >= 540 || y <= -storey) continue;
         g.save();
         g.translate(0, y);
-        g.drawImage(wall, jamb, 0, panelWidth * 2, storey);
+        g.drawImage(
+          walls[Number(floor % 3 === 0)],
+          jamb,
+          0,
+          panelWidth * 2,
+          storey,
+        );
         if (floor === from || floor === to) {
+          // Keep wet-tile reflections inside the landing as its sill
+          // slides past the full length of the glass.
+          g.fillStyle = grad(g, 0, 540, 0, 24, [
+            "#877b64",
+            "#383731",
+            "#171815",
+            "#35332d",
+            "#0a0a08",
+          ]);
+          g.fillRect(jamb, 540, panelWidth * 2, 24);
+          for (let x = jamb + 18; x < jamb + panelWidth * 2; x += 42)
+            bolt(g, x, 550);
+          g.beginPath();
+          g.rect(jamb, 0, panelWidth * 2, 540);
+          g.clip();
           landing(floor);
         } else {
-          g.font = "62px Anton, sans-serif";
-          g.fillStyle = "#b6ab88";
+          g.font = "64px Anton, sans-serif";
+          g.fillStyle = "#d1c69e";
           g.textAlign = "center";
           g.fillText(
             String(floor).padStart(2, "0"),
             480 - panelWidth * 0.43,
-            230,
+            219,
           );
         }
         g.restore();

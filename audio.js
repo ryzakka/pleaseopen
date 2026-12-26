@@ -253,6 +253,24 @@ const fx = (() => {
       play(1550, 510, 0.28, gain * 0.92, 0.055, true, source, 0.048);
       play(312, 215, 0.21, gain * 0.4, 0.036, false, source);
     },
+    draft(hall, floor) {
+      if (!ac || muted) return;
+      if (hall === 1) {
+        const source = inHall(floor % 2 ? 0.61 : -0.61, 0.31);
+        source.pan.setValueAtTime(source.pan.value, ac.currentTime);
+        source.pan.linearRampToValueAtTime(
+          -source.pan.value,
+          ac.currentTime + 2.2,
+        );
+        for (const delay of [0, 0.47, 1.12, 1.54])
+          play(2750, 870, 0.42, 0.085, delay, true, source, 0.068);
+      } else {
+        const source = inHall(0.37, 0.78);
+        const tone = random(690, 920);
+        play(3100, 550, 0.083, 0.105, 0, true, source, 0.003);
+        play(tone, tone * 2.4, 0.13, 0.069, 0.01, false, source, 0.004);
+      }
+    },
     hallway(cue) {
       if (!ac || muted) return;
       const target = inHall(cue.pan, 0.73);
@@ -471,9 +489,9 @@ const fx = (() => {
     motor(duration) {
       creak(0.12, Math.min(1.46, duration * 0.73), random(0.39, 0.58), 0.14);
       creak(duration - 0.54, 0.59, random(0.85, 1.23), 0.093);
-      play(78, 42, duration, 0.19);
+      play(69, 38, duration, 0.19);
       play(240, 110, duration, 0.22, 0, true);
-      for (let i = 0.26; i < duration - 0.17; i += 0.32) {
+      for (let i = 0.26; i < duration - 0.17; i += 0.46) {
         play(104, 71, 0.41, 0.061, i);
         play(325, 155, 0.39, 0.085, i, true);
       }

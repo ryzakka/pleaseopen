@@ -1081,3 +1081,56 @@ test("Closing during a grip, after boarding and past the deadline has three dist
   }
   assert.ok(windows[0] < windows[1] && windows[1] < windows[2]);
 });
+
+const { rideProgress, rideDuration, doorGlass } = require("./elevator.js");
+const { hallBeat } = require("./ambience.js");
+
+test("The slower lift keeps every floor visible, including on a long run", () => {
+  for (const floors of [1, 2, 4, 9, 37, 49]) {
+    const duration = rideDuration(floors);
+    assert.ok(duration > 1.15 + 0.32 * floors);
+    assert.equal(rideProgress(-1, duration), 0);
+    assert.equal(rideProgress(duration + 1, duration), 1);
+    assert.ok(Math.abs(rideProgress(duration / 2, duration) - 0.5) < 1e-10);
+    const seen = new Set();
+    let previous = 0;
+    for (let time = 0; time <= duration; time += 0.08) {
+      const position = floors * rideProgress(time, duration);
+      assert.ok(position >= previous && position - previous <= 0.08 / 0.62);
+      assert.ok(
+        Math.abs(
+          position + floors * rideProgress(duration - time, duration) - floors,
+        ) < 1e-8,
+      );
+      seen.add(Math.round(position));
+      previous = position;
+    }
+    assert.equal(seen.size, floors + 1);
+    assert.ok(rideProgress(0.1, duration) < rideProgress(0.2, duration) / 3);
+  }
+});
+
+test("Tall panes leave space for the door seam and expose the wet floor", () => {
+  const { height, width, top, inset } = doorGlass;
+  assert.ok(top > 0 && top + height < 540);
+  assert.ok(width / 2 < 127 && width - 2 * inset > 138);
+  assert.ok(top + inset < 60 && top + height - inset > 455);
+  assert.ok(height - 2 * inset > 400);
+});
+
+test("The first leak lands after opening and the archive slip falls only once", () => {
+  for (let floor = 2; floor <= 50; floor++) {
+    for (let hall = 0; hall < 3; hall++) {
+      const beat = (t) => hallBeat(hall, floor, t);
+      assert.equal(beat(1).cycle, -1);
+      assert.equal(beat(3).cycle, 0);
+      assert.ok(beat(3).age > 0);
+      if (hall === 1) assert.equal(beat(80).cycle, 0);
+      else {
+        const later = beat(3 + beat(3).period);
+        assert.equal(later.cycle, 1);
+        assert.ok(Math.abs(later.age - beat(3).age) < 1e-8);
+      }
+    }
+  }
+});

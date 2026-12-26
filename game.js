@@ -197,7 +197,7 @@ function finish(lost) {
 function positionAt(time) {
   const next = stops[index + 1].floor;
   return (
-    stop.floor + (next - stop.floor) * smooth((time - hold) / (travel - hold))
+    stop.floor + (next - stop.floor) * rideProgress(time - hold, travel - hold)
   );
 }
 function impactAge() {
@@ -256,6 +256,13 @@ function update(dt) {
       fx.hallway(hallSound);
       hallSound = null;
     }
+    if (
+      !reduced &&
+      !isFinite(shut) &&
+      hallBeat(stop.hall, stop.floor, prev).cycle !==
+        hallBeat(stop.hall, stop.floor, t).cycle
+    )
+      fx.draft(stop.hall, stop.floor);
     const before = prev * npcRate,
       now = t * npcRate,
       sealedAt = (shut + seal) * npcRate;
@@ -336,7 +343,7 @@ function update(dt) {
       state = "travel";
       // Preserve fractional frame time so the hit never runs backwards.
       t -= shut + closing;
-      travel = hold + 1.15 + 0.32 * (stop.floor - stops[index + 1].floor);
+      travel = hold + rideDuration(stop.floor - stops[index + 1].floor);
       if (!hold) fx.motor(travel);
     }
     if (index === 0 && !isFinite(shut)) {
@@ -592,6 +599,12 @@ function landing(floor) {
     elevator.width,
     540,
   );
+  const seconds = !leaving
+    ? t
+    : level === stop
+      ? shut + closing + t
+      : t - travel;
+  atmosphere.draw(ctx, level, seconds, reduced);
   if (hall === 3) {
     if (state === "exit") lobby();
   } else {
@@ -692,10 +705,11 @@ function renderScene() {
   ctx.beginPath();
   ctx.rect(elevator.jamb, 0, elevator.width, 540);
   ctx.clip();
-  if (state === "travel") {
+  const position = moving ? positionAt(t) : stop.floor;
+  if (moving) {
     elevator.descend(
       ctx,
-      positionAt(t),
+      position,
       stop.floor,
       stops[index + 1].floor,
       landing,
@@ -704,11 +718,13 @@ function renderScene() {
   } else landing(stop.floor);
   const drop =
     moving && hit
-      ? (stop.floor - (reduced ? Math.round(positionAt(t)) : positionAt(t))) *
+      ? (stop.floor - (reduced ? Math.round(position) : position)) *
         elevator.storey
       : 0;
   elevator.doors(ctx, progress, shutting, reduced, hit, drop);
   ctx.restore();
+  if (moving && !reduced)
+    elevator.shaftLight(ctx, position, stop.floor, stops[index + 1].floor);
   if (dim > 0) {
     // Darken the fluorescent tube and its spill most. Leave silhouettes
     // and the CLOSE control readable at the low point of the dip.
