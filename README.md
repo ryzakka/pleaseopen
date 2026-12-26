@@ -16,12 +16,16 @@ Perhatikan pintu kamar dan langit-langit. Pada dua atau tiga perhentian acak,
 manusia keluar dari balik pintu geser atau pintu kayu. Hantu juga bisa muncul
 dari kedua jenis kamar. Waspadai tangan yang menjulur dari celah pintu dan
 sosok yang merangkak di langit-langit.
-Aktifkan pengaturan kurangi gerakan pada perangkat untuk mengurangi efek tersebut.
+Jika hantu sudah dekat saat pintu mengunci, lift bisa tertahan sebentar.
+Benturan, retakan kaca, jejak tangan, dan cakaran hanya efek sementara.
+Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
+kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
 - `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan indikator lantai matriks titik.
 - `cabin.js` menata pintu dan panel sesuai area aman layar. Dalam orientasi tegak, indikator berada di atas pintu dan tombol CLOSE di bawahnya.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
+- `impacts.js` mengatur benturan, respons kabin, dan bekas pada pintu lift.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.

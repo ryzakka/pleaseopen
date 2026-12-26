@@ -166,4 +166,4 @@ function route() {
     })
     .concat({ floor: 1, hall: 3, actors: [] });
 }
-if (typeof module !== "undefined") module.exports = { route, seal };
+if (typeof module !== "undefined") module.exports = { route, seal, closing };

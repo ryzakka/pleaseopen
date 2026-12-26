@@ -102,6 +102,8 @@ let stops,
   missed,
   killer,
   hallSound,
+  impact,
+  hold,
   lastFrame;
 function start() {
   if (loadFailed) return;
@@ -134,6 +136,9 @@ function showFloor(floor) {
 }
 function arrive() {
   stop = stops[index];
+  impact = null;
+  hold = 0;
+  cab.style.removeProperty("--dip");
   hallSound = stop.actors.some((a) => a.entry) ? null : hallCue();
   t = 0;
   shut = Infinity;
@@ -147,6 +152,9 @@ function arrive() {
 function closeLift() {
   if (state !== "visit" || t < opening || isFinite(shut)) return;
   shut = t;
+  impact = planImpact(stop.actors, shut, seal, closing);
+  if (!impact && index > 0) impact = shaftFault(closing);
+  hold = impact?.hold ?? 0;
   closeButton.disabled = true;
   el("hint").textContent = "";
   fx.door(false);
@@ -170,12 +178,27 @@ function finish(lost) {
 }
 function positionAt(time) {
   const next = stops[index + 1].floor;
-  return stop.floor + (next - stop.floor) * smooth(time / travel);
+  return (
+    stop.floor + (next - stop.floor) * smooth((time - hold) / (travel - hold))
+  );
+}
+function impactAge() {
+  return (state === "travel" ? closing + t : t - shut) - impact.delay;
 }
 function update(dt) {
   const prev = t;
   t += dt;
+  if (
+    impact &&
+    (state === "visit" || state === "travel") &&
+    !impact.sounded &&
+    impactAge() >= 0
+  ) {
+    impact.sounded = true;
+    fx.impact(impact);
+  }
   if (state === "travel") {
+    if (prev < hold && t >= hold) fx.motor(travel - hold);
     const floor = Math.round(positionAt(t));
     if (floor !== Math.round(positionAt(prev))) {
       showFloor(floor);
@@ -232,8 +255,9 @@ function update(dt) {
           else fx.step(distance, lane, t >= a.rushAt, a.form === "teke");
         }
       }
-      if (prev < a.at && t >= a.at && a.at < shut + seal) {
+      if (prev < a.at && t >= a.at && !blockedByDoor(a.at, shut, seal)) {
         if (a.kind !== "H") {
+          impact = null;
           killer = a;
           state = "caught";
           el("cab").classList.add("breach");
@@ -257,12 +281,13 @@ function update(dt) {
     }
     if (t >= shut + closing) {
       missed += stop.actors.filter(
-        (a) => a.kind === "H" && a.at >= shut + seal,
+        (a) => a.kind === "H" && blockedByDoor(a.at, shut, seal),
       ).length;
       state = "travel";
-      t = 0;
-      travel = 1.15 + 0.32 * (stop.floor - stops[index + 1].floor);
-      fx.motor(travel);
+      // Preserve fractional frame time so the hit never runs backwards.
+      t -= shut + closing;
+      travel = hold + 1.15 + 0.32 * (stop.floor - stops[index + 1].floor);
+      if (!hold) fx.motor(travel);
     }
     if (index === 0 && !isFinite(shut)) {
       el("hint").textContent =
@@ -327,8 +352,9 @@ function ghostLight(distance, left) {
   );
 }
 function person(a, time = t) {
+  if (impact?.actor === a && time >= a.at) return;
   // A figure that misses the closing doors stays outside the glass.
-  const blocked = a.at >= shut + seal && time >= shut + seal;
+  const blocked = blockedByDoor(a.at, shut, seal) && time >= shut + seal;
   const left = blocked ? Math.max(a.at - time, 0.04) : a.at - time;
   const pass = clamp(-left / 0.48);
   if (pass >= 1) return;
@@ -449,7 +475,10 @@ function landing(floor) {
     if (visitor)
       room(ctx, art.halls, visitor.entry, entrancePose(visitor, time));
     for (let k = level.actors.length - 1; k >= 0; k--)
-      if (time < level.actors[k].at || level.actors[k].at >= shut + seal)
+      if (
+        time < level.actors[k].at ||
+        blockedByDoor(level.actors[k].at, shut, seal)
+      )
         person(level.actors[k], time);
     const flicker =
       !reduced &&
@@ -501,21 +530,27 @@ function renderScene() {
     return;
   }
   const moving = state === "travel";
+  const hit = impact && impactFrame(impact, impactAge(), reduced);
+  if (impact && !reduced) cab.style.setProperty("--dip", String(hit?.dim ?? 0));
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
   const motion = cabMotion(
-    t,
+    moving ? Math.max(0, t - hold) : t,
     moving,
-    travel,
+    moving ? travel - hold : travel,
     moving ? 1 + t / closing : progress,
     reduced,
   );
   ctx.save();
   // A small overscan keeps the canvas covered at the extremes of sway.
   if (!reduced) {
-    ctx.translate(480 + motion.x, 270 + motion.y);
-    ctx.rotate(motion.roll);
-    ctx.scale(1.021, 1.021);
+    const scale = 1.021 + Math.abs(hit?.flex ?? 0) * 1.6;
+    ctx.translate(
+      480 + motion.x + (hit?.x ?? 0),
+      270 + motion.y + (hit?.y ?? 0),
+    );
+    ctx.rotate(motion.roll + (hit?.roll ?? 0));
+    ctx.scale(scale, scale);
     ctx.translate(-480, -270);
   }
   elevator.cabin(ctx, layout.tall);
@@ -533,12 +568,19 @@ function renderScene() {
       reduced,
     );
   } else landing(stop.floor);
-  elevator.doors(ctx, progress, shutting, reduced);
+  const drop =
+    moving && hit
+      ? (stop.floor - (reduced ? Math.round(positionAt(t)) : positionAt(t))) *
+        elevator.storey
+      : 0;
+  elevator.doors(ctx, progress, shutting, reduced, hit, drop);
   ctx.restore();
+  if (hit) cabinAftershock(ctx, hit);
   // Once through the threshold, a passenger passes in front of the doors.
   if (state === "visit")
     for (const a of stop.actors) {
-      if (a.kind === "H" && t >= a.at && a.at < shut + seal) person(a);
+      if (a.kind === "H" && t >= a.at && !blockedByDoor(a.at, shut, seal))
+        person(a);
     }
   ctx.restore();
 }

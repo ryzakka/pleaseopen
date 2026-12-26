@@ -497,12 +497,13 @@ function makeElevator(metal) {
     wall = shaft();
   return {
     jamb,
+    storey,
     width: panelWidth * 2,
     surround,
     cabin(g, tall) {
       g.drawImage(tall ? plain : cabin, 0, 0);
     },
-    doors(g, progress, shutting, reduced) {
+    doors(g, progress, shutting, reduced, hit, drop) {
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {
@@ -512,13 +513,25 @@ function makeElevator(metal) {
         const edge = 480 + side * gap;
         g.fillStyle = grad(g, edge, 0, -side * 16, 0, ["#000a", "#0000"]);
         g.fillRect(edge, 0, -side * 16, 540);
+        // Keep the seal fixed while the struck panel bows toward the cab.
+        g.save();
+        g.translate(edge, 210);
+        if (hit) {
+          const flex = hit.flex * (side === hit.side ? 1 : 0.24);
+          g.scale(1 + Math.abs(flex), 1 + Math.abs(flex) * 0.78);
+          g.transform(1, side * flex * 0.35, 0, 1, 0, 0);
+        }
+        g.translate(side * 127, -210);
+        if (hit && side === hit.side) pressAgainstGlass(g, hit, drop);
         g.drawImage(
           panels[side < 0 ? 0 : 1],
-          side < 0 ? edge - panelWidth : edge,
+          side < 0 ? -173 : -127,
           0,
           panelWidth,
           540,
         );
+        if (hit) panelDamage(g, hit, side);
+        g.restore();
       }
       g.restore();
     },

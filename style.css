@@ -324,7 +324,7 @@ form button {
   inset: 0;
   width: 100%;
   height: 100%;
-  filter: saturate(0.52) brightness(0.83);
+  filter: saturate(0.52) brightness(calc(0.83 - var(--dip, 0)));
 }
 #cab.breach :is(#shell, #close, #readout, .tools) {
   visibility: hidden;
@@ -361,6 +361,7 @@ form button {
     inset 0 0 calc(11 * var(--u)) #000;
 }
 #readout {
+  filter: brightness(calc(1 - var(--dip, 0)));
   background: linear-gradient(150deg, #1c1513, #060508 64%);
   color: #ffcc89;
   padding: calc(11 * var(--u)) calc(7 * var(--u));

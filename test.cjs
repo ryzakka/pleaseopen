@@ -1,4 +1,4 @@
-const { route, seal } = require("./route.js");
+const { route, seal, closing } = require("./route.js");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 test("Each route goes from 50 to 1 via distinct descending stops", () => {
@@ -420,4 +420,88 @@ test("Room arrivals fit the frame, stay grounded and match corridor scale when b
         assert.ok(Math.abs(atLift.feet - previous.feet) < 1e-6);
       }
     }
+});
+
+const {
+  blockedByDoor,
+  planImpact,
+  shaftFault,
+  impactFrame,
+} = require("./impacts.js");
+test("Only a blocked, nearby ghost can hit the doors", () => {
+  const shut = 3;
+  const human = { kind: "H", skin: 2, at: shut + seal };
+  const ghost = { ...human, kind: "M", form: "guard", rushAt: 2 };
+  assert.equal(planImpact([human], shut, seal, closing), null);
+  assert.equal(
+    planImpact([{ ...ghost, at: ghost.at - 0.001 }], shut, seal, closing),
+    null,
+  );
+  assert.equal(planImpact([ghost], 1, seal, closing), null);
+  const hit = planImpact([human, ghost], shut, seal, closing);
+  assert.equal(hit.actor, ghost);
+  assert.equal(hit.type, "ram");
+  assert.ok(Math.abs(shut + hit.delay - ghost.at) < 1e-7);
+  assert.ok(hit.hold + closing > hit.delay);
+});
+test("The strike follows the leading ghost, its lane and its movement", () => {
+  for (const [form, type] of [
+    ["guard", "ram"],
+    ["neck", "pound"],
+    ["doll", "print"],
+    ["teke", "claw"],
+    ["crawler", "roof"],
+  ]) {
+    for (const lane of [-1, 1]) {
+      const a = {
+        kind: "G",
+        at: 4,
+        form,
+        lane,
+        crawl: form === "teke" || form === "crawler",
+      };
+      if (form === "crawler") a.entry = { type: "ceiling", side: lane };
+      const next = { ...a, at: 4.4, lane: -lane };
+      const strike = planImpact([a, next], 3, seal, closing, () => 0.1);
+      assert.equal(strike.side, lane);
+      assert.equal(strike.actor, a);
+      assert.equal(strike.type, type);
+      assert.ok(strike.hold + closing >= strike.delay + 0.7);
+    }
+  }
+});
+test("Impact movement decays and respects reduced motion", () => {
+  for (const type of ["ram", "print", "claw", "roof", "pound", "short"]) {
+    const strike = { type, side: -1, strength: 1.18 };
+    assert.equal(impactFrame(strike, -0.01, false), null);
+    assert.equal(impactFrame(strike, 2.3, false), null);
+    assert.equal(impactFrame(strike, 2.25, false).fade, 0);
+    for (let i = 0; i < 220; i++) {
+      const age = i / 100;
+      const frame = impactFrame(strike, age, false);
+      assert.ok(Math.abs(frame.x) < 12 && Math.abs(frame.y) < 12);
+      assert.ok(Math.abs(frame.flex) < 0.066 && Math.abs(frame.roll) < 0.011);
+      if (age > 1.65) assert.ok(Math.abs(frame.x) + Math.abs(frame.y) < 0.01);
+      const still = impactFrame(strike, age, true);
+      for (const key of ["x", "y", "roll", "flex", "dim"])
+        assert.ok(still[key] === 0);
+    }
+  }
+});
+test("Shaft sparks are occasional and do not delay the descent", () => {
+  assert.equal(
+    shaftFault(closing, () => 0.5),
+    null,
+  );
+  const fault = shaftFault(closing, () => 0.1);
+  assert.ok(fault.delay > closing);
+  assert.equal(fault.hold, 0);
+  assert.equal(fault.actor, undefined);
+});
+
+test("Decimal deadlines exactly at the seal count as blocked", () => {
+  assert.equal(blockedByDoor(4.56, 4, seal), true);
+  assert.equal(blockedByDoor(4.55999, 4, seal), false);
+  assert.equal(blockedByDoor(4.56, Infinity, seal), false);
+  assert.ok(planImpact([{ kind: "G", at: 4.56, skin: 1 }], 4, seal, closing));
 });

@@ -144,7 +144,7 @@ function drawVisitor(a, time, m, peek, pose) {
   );
   const x =
     480 +
-    Math.sign(lane) * peek +
+    (a.entry?.side ?? Math.sign(lane)) * peek +
     h * (lane * (pose?.out ?? 1) * 0.235 + stride * (crawl ? 0.03 : 0.012));
   const feet = ground + h * Math.cos(phase * Math.PI) * (rush ? 0.02 : 0.009);
   const light =

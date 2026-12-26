@@ -349,6 +349,60 @@ const fx = (() => {
       play(360, 2150, 0.38, 0.31, 0, true);
       play(1700, 210, 0.68, 0.23, 0.115, true);
     },
+    impact({ type, side, strength }) {
+      if (!ac || muted) return;
+      // A contact on the car itself bypasses the muffled hallway bus.
+      const panel = ac.createStereoPanner();
+      panel.pan.value = 0.47 * side;
+      const target = level(strength);
+      target.connect(panel).connect(master);
+      const bang = (delay, power) => {
+        play(146, 32, 0.67, 0.52 * power, delay, false, target, 0.004);
+        play(815, 73, 0.37, 0.42 * power, delay, true, target, 0.003);
+        play(218, 106, 0.52, 0.21 * power, delay + 0.016, false, target);
+        knock(delay + 0.085, power * 0.18, target);
+      };
+      if (type === "short" || type === "roof") {
+        for (const d of [0, 0.04, 0.12, 0.26, 0.32])
+          play(4600, 550, 0.14, random(0.18, 0.38), d, true, target, 0.005);
+        play(133, 47, 0.42, 0.18, 0, false, target);
+      }
+      if (type === "short") return;
+      bang(0, type === "print" ? 0.64 : 1);
+      if (type === "ram") {
+        for (let i = 0; i < 8; i++) {
+          const hz = random(1740, 4860);
+          play(
+            hz,
+            hz * 0.9,
+            0.23,
+            random(0.025, 0.062),
+            0.034 + i * 0.026,
+            false,
+            target,
+            0.002,
+          );
+        }
+        creak(0.17, 0.62, 0.53, 0.215, target);
+      } else if (type === "pound") {
+        panel.pan.setValueAtTime(0.47 * side, ac.currentTime);
+        panel.pan.setTargetAtTime(-0.51 * side, ac.currentTime + 0.26, 0.012);
+        panel.pan.setTargetAtTime(0.47 * side, ac.currentTime + 0.56, 0.012);
+        bang(0.3, 0.78);
+        bang(0.61, 0.54);
+      } else if (type === "roof") {
+        bang(0.31, 0.6);
+        play(2400, 130, 0.85, 0.27, 0.21, true, target, 0.17);
+      } else if (type === "claw") {
+        creak(0.045, 0.65, 1.78, 0.29, target);
+        play(2800, 411, 0.84, 0.32, 0.054, true, target, 0.24);
+        play(1730, 545, 0.66, 0.052, 0.11, false, target, 0.09);
+      } else {
+        play(2680, 430, 0.23, 0.29, 0, true, target, 0.003);
+        creak(0.2, 0.72, 1.31, 0.113, target);
+        play(480, 1650, 0.88, 0.155, 0.22, true, target, 0.21);
+      }
+    },
     rail() {
       knock(0, 0.078);
       play(360, 145, 0.24, 0.105, 0.045, true);
