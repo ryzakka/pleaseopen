@@ -212,7 +212,7 @@ function update(dt) {
       const entry = a.entry;
       if (entry?.start != null && t < shut + seal) {
         if (prev < entry.start && t >= entry.start)
-          fx.roomDoor(entry.side, entry.type === "hand");
+          fx.roomDoor(entry.side, entry.wood, entry.type === "hand");
         if (t < entry.emerge) continue;
       }
       if (a.reveal > prev && a.reveal <= t && t < shut + seal) {
@@ -334,32 +334,32 @@ function person(a, time = t) {
   if (pass >= 1) return;
   const clock = blocked ? Math.min(time, a.at - 0.04) : time;
   const pose = entrancePose(a, clock);
-  if (pose && !pose.ceiling) {
+  const motion = Gait.walk(a, clock);
+  if (pose && !pose.ceiling && !pass) {
     if (!pose.visible) return;
     ctx.save();
-    const side = a.entry.side;
-    const edge = pose.near * (1 - smooth((pose.elapsed - 0.4) / 0.36));
+    // Hide the part of the body still inside the room behind the near jamb.
+    const edge = pose.near * (1 - smooth((pose.elapsed - 0.42) / 0.32));
     ctx.beginPath();
-    ctx.rect(side > 0 ? 180 : 180 + edge, 0, 600 - edge, 540);
+    ctx.rect(a.entry.side > 0 ? 180 : 180 + edge, 0, 600 - edge, 540);
     ctx.clip();
     ctx.translate(pose.offset, 0);
-    ctx.globalAlpha *= smooth(pose.elapsed / 0.12);
-    const m = Gait.walk(a, clock);
     const peek =
-      blocked && !a.lane
-        ? side * smooth((time - shut - seal) / 0.28) * pose.out
-        : 0;
-    if (a.form === "doll")
-      drawVisitor(a, clock, m, Math.abs(peek) * 92, pose.light, pose.out);
+      blocked && !a.lane ? smooth((time - shut - seal) / 0.28) * pose.out : 0;
+    if (a.kind === "H") drawResident(a, motion, left, pass, pose);
+    else if (a.form === "doll") drawVisitor(a, clock, motion, peek * 92, pose);
     else {
-      // The near rooms sit closer to the camera than the end of the hall.
-      const depth = side > 0 ? 1.04 : 1.46;
-      const distance =
-        0.975 + (depth * m.distance) / Gait.walk(a, a.entry.emerge).distance;
+      // Preserve the acceleration of a charge while fitting the same
+      // projection as the people who walk out of this room.
+      const initial = Gait.walk(a, a.entry.emerge).distance;
+      const fraction = clamp(1 - motion.distance / initial);
+      const { height, feet } = standingProjection(left, { ...pose, fraction });
+      const distance = 538 / height;
+      ctx.translate(0, feet - 281 - 0.76 * height);
       renderGhost(
         ctx,
-        m,
-        a.lane * 0.245 * pose.out + peek * 0.2,
+        motion,
+        a.lane * 0.245 * pose.out + a.entry.side * peek * 0.2,
         distance,
         ghostLight(distance, left) * pose.light,
       );
@@ -367,7 +367,6 @@ function person(a, time = t) {
     ctx.restore();
     return;
   }
-  const motion = Gait.walk(a, clock);
   if (motion.sprite && (motion.ghost || clock >= a.pauseAt)) {
     const peek =
       blocked && !a.lane ? smooth((time - shut - seal) / 0.28) * 92 : 0;
@@ -385,19 +384,33 @@ function person(a, time = t) {
     renderGhost(ctx, m, lane * 0.245 + Math.sign(lane) * peek, distance, light);
     return;
   }
+  drawResident(a, motion, left, pass);
+}
+function drawResident(a, motion, left, pass, pose) {
   const approach = motion.left ?? left;
-  const h = (625 / (1 + Math.max(approach, 0) * 0.92)) * (1 + pass * 0.52);
+  const { height, feet } = standingProjection(approach, pose, a.skin);
+  const h = height * (1 + pass * 0.52);
   const { phase } = motion;
   const gait = Math.sin((phase * Math.PI) / 2);
   const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
   const x =
     480 +
-    h * (lane * 0.235 + 0.012 * gait) +
-    (lane > 0 ? 1 : -1) * smooth(pass) * 404;
-  const feet = 281 + h * (0.76 + 0.009 * Math.cos(phase * Math.PI));
+    h * (lane * (pose?.out ?? 1) * 0.235 + 0.012 * gait) +
+    Math.sign(lane) * smooth(pass) * 404;
   const light =
     (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(approach * 5));
-  sprite(human(a.skin, phase, false), x, feet, h, light);
+  // Ignore transparent rows around each set of walking frames. Keep
+  // the original aspect ratio and pin the soles to the projected floor.
+  const padding = [0.033, 0.019, 0.04, 0.013][a.skin];
+  const frameHeight = h / [0.956, 0.968, 0.942, 0.981][a.skin];
+  const base = feet + (h - height) * 0.76 + frameHeight * padding;
+  sprite(
+    human(a.skin, phase, false),
+    x,
+    base,
+    frameHeight,
+    light * (pose?.light ?? 1),
+  );
 }
 function lobby() {
   passengers.forEach((skin, i) => {

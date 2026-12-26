@@ -12,9 +12,10 @@ lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
 Pada 2–4 perhentian acak, hantu menerjang lift. Waspadai pegawai yang kepalanya
 tertekuk dan satpam yang berhenti sebelum berlari. Perempuan yang menggendong
 boneka dan Teke-Teke berseragam sekolah juga hantu.
-Perhatikan pintu kamar dan langit-langit. Dalam setiap perjalanan, satu hantu
-keluar dari balik pintu geser, satu menjulurkan tangan sebelum muncul, dan satu
-merangkak di langit-langit. Lantai dan arah kemunculannya diacak.
+Perhatikan pintu kamar dan langit-langit. Pada dua atau tiga perhentian acak,
+manusia keluar dari balik pintu geser atau pintu kayu. Hantu juga bisa muncul
+dari kedua jenis kamar. Waspadai tangan yang menjulur dari celah pintu dan
+sosok yang merangkak di langit-langit.
 Aktifkan pengaturan kurangi gerakan pada perangkat untuk mengurangi efek tersebut.
 
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.

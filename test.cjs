@@ -275,7 +275,12 @@ test("The full doorway and separate controls fit phones, tablets and desktops", 
   }
 });
 
-const { entrancePose } = require("./entrances.js");
+const {
+  entrancePose,
+  hingedLeaf,
+  roomBounds,
+  standingProjection,
+} = require("./entrances.js");
 test("Each route stages all three entrances and preserves ordinary ghosts", () => {
   const variations = new Set();
   for (let i = 0; i < 500; i++) {
@@ -291,6 +296,11 @@ test("Each route stages all three entrances and preserves ordinary ghosts", () =
           continue;
         }
         const { type, side, start, emerge } = a.entry;
+        if (a.kind === "H") {
+          assert.equal(type, "door");
+          assert.equal(a.entry.wood, hall === 2);
+          continue;
+        }
         assert.equal(a, lead);
         assert.equal(a.kind, "G");
         assert.equal(Math.abs(side), 1);
@@ -333,4 +343,81 @@ test("The latch and hand precede the body, which clears the room before arrival"
     assert.equal(last.lane, a.lane);
     assert.equal(last.light, 1);
   }
+});
+
+test("Residents share both kinds of door with ghosts at random stops", () => {
+  const landings = new Set();
+  for (let k = 0; k < 500; k++) {
+    const stops = route();
+    const rooms = [];
+    const materials = { H: new Set(), G: new Set() };
+    for (const { actors, hall, floor } of stops) {
+      const users = actors.filter((a) => a.entry?.start != null);
+      assert.ok(users.length <= 1);
+      for (const a of users) {
+        assert.equal(hall, a.entry.wood ? 2 : 0);
+        assert.ok(a.entry.start > 1);
+        assert.ok(a.entry.emerge < a.at - seal);
+        materials[a.kind].add(hall);
+        if (a.kind === "H") {
+          assert.equal(a.entry.type, "door");
+          assert.notEqual(floor, 50);
+          rooms.push(floor);
+        }
+      }
+    }
+    assert.ok([2, 3].includes(rooms.length));
+    assert.deepEqual(materials.H, new Set([0, 2]));
+    assert.deepEqual(materials.H, materials.G);
+    landings.add(rooms.join(","));
+  }
+  assert.ok(landings.size > 1);
+});
+
+test("A hinged door passes edge-on and reveals its reverse face on both walls", () => {
+  for (const side of [1, -1]) {
+    const entry = { wood: true, side };
+    const [near, far, lintel, top, sill, bottom] = roomBounds(entry);
+    const closed = hingedLeaf(entry, 0);
+    assert.ok(
+      Math.abs(closed.x - near) < 1e-6 && Math.abs(closed.y - lintel) < 1e-6,
+    );
+    assert.ok(Math.abs(closed.base - sill) < 1e-6);
+    let previous = closed;
+    for (let i = 1; i <= 100; i++) {
+      const edge = hingedLeaf(entry, i / 100);
+      assert.ok(edge.x > previous.x);
+      assert.ok(edge.y <= top && edge.base >= bottom);
+      assert.ok(edge.thickness > 0);
+      previous = edge;
+    }
+    assert.ok(previous.x > far + 80);
+  }
+});
+
+test("Room arrivals fit the frame, stay grounded and match corridor scale when boarding", () => {
+  for (const side of [1, -1])
+    for (const wood of [true, false]) {
+      const entry = { side, wood, type: "door", start: 1.1, emerge: 2.16 };
+      const a = { entry, lane: 0, at: 4.62 };
+      const initial = entrancePose(a, entry.emerge);
+      for (const skin of [0, 1, 2, 3, undefined]) {
+        let previous = standingProjection(2.46, initial, skin);
+        assert.equal(previous.feet, initial.threshold);
+        const ratio = previous.height / initial.doorwayHeight;
+        assert.ok(ratio > 0.77 && ratio < 0.86);
+        for (let i = 1; i <= 100; i++) {
+          const t = entry.emerge + (i * (a.at - entry.emerge)) / 100;
+          const pose = entrancePose(a, t);
+          const next = standingProjection(a.at - t, pose, skin);
+          assert.ok(
+            next.feet >= previous.feet && next.height >= previous.height,
+          );
+          previous = next;
+        }
+        const atLift = standingProjection(0, null, skin);
+        assert.ok(Math.abs(atLift.height - previous.height) < 1e-6);
+        assert.ok(Math.abs(atLift.feet - previous.feet) < 1e-6);
+      }
+    }
 });

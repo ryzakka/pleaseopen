@@ -130,20 +130,23 @@ function dollFrame(frame) {
   return [visitorLayer, 0, 0, 384, 610, false];
 }
 
-function drawVisitor(a, time, m, peek, brightness = 1, lateral = 1) {
+function drawVisitor(a, time, m, peek, pose) {
   const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
   const { phase, left } = m;
   const frame = Math.floor(phase) & 3;
   const crawl = a.form === "teke";
   const rush = time >= a.rushAt;
   const stride = Math.sin((phase * Math.PI) / 2);
-  const h = 625 / (1 + 0.92 * left);
+  const { height: h, feet: ground } = standingProjection(
+    left,
+    pose,
+    a.kind === "M" ? a.skin : undefined,
+  );
   const x =
     480 +
     Math.sign(lane) * peek +
-    h * (lane * lateral * 0.235 + stride * (crawl ? 0.03 : 0.012));
-  const feet =
-    281 + h * (0.76 + Math.cos(phase * Math.PI) * (rush ? 0.02 : 0.009));
+    h * (lane * (pose?.out ?? 1) * 0.235 + stride * (crawl ? 0.03 : 0.012));
+  const feet = ground + h * Math.cos(phase * Math.PI) * (rush ? 0.02 : 0.009);
   const light =
     (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(left * 5));
   if (crawl) {
@@ -160,7 +163,13 @@ function drawVisitor(a, time, m, peek, brightness = 1, lateral = 1) {
     const base = feet - Math.max(0, h - 295) * 0.59;
     sprite(rect, x, base, h * 0.57, light * 1.13);
   } else if (a.form === "doll") {
-    sprite(dollFrame(frame), x, feet, h, light * 1.08 * brightness);
+    sprite(
+      dollFrame(frame),
+      x,
+      feet + h * 0.026,
+      h / 0.954,
+      light * 1.08 * (pose?.light ?? 1),
+    );
   } else {
     const rect = transformFace(a, time, phase);
     const height = rush

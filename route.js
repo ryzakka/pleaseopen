@@ -49,6 +49,23 @@ function route() {
   // accompanying ghosts still approach normally down the corridor.
   const roomDoll =
     Math.random() < 0.5 ? leads.indexOf("doll") : leads.lastIndexOf("doll");
+  // Pick a resident on two or three landings. Keep the tutorial clear
+  // and reserve the entrance for the ghost on staged room encounters.
+  const eligible = encounters.flatMap((pattern, i) =>
+    i && pattern.includes("H") && !pattern.includes("G") ? [i] : [],
+  );
+  const residents = new Map();
+  const doors = shuffled([true, false]);
+  doors.push(Math.random() < 0.5);
+  shuffled(eligible)
+    .slice(0, Math.random() < 0.5 ? 2 : 3)
+    .forEach((i, n) => {
+      const count = encounters[i].lastIndexOf("H") + 1;
+      residents.set(i, {
+        actor: Math.floor(Math.random() * count),
+        wood: doors[n],
+      });
+    });
   const halls = [0, 2, 1];
   return encounters
     .map((pattern, i) => {
@@ -65,6 +82,8 @@ function route() {
             : lead === "crawler"
               ? "ceiling"
               : undefined;
+      const resident = residents.get(i);
+      if (resident) halls[i] = resident.wood ? 2 : 0;
       if (entrance === "door") halls[i] = 0;
       if (entrance === "hand") halls[i] = 2;
       const disguise = lead === "neck" ? 1 : lead === "guard" ? 3 : null;
@@ -113,15 +132,19 @@ function route() {
         const lane =
           pattern.length === 1 ? 0 : k === 2 ? 0 : k === 0 ? side : -side;
         let entry;
-        if (first && entrance) {
-          entry = { type: entrance, side: lane || side };
-          if (entrance !== "ceiling") {
+        const type =
+          resident?.actor === k ? "door" : first ? entrance : undefined;
+        if (type) {
+          entry = { type, side: lane || side };
+          if (type !== "ceiling") {
             // The latch moves only once the lift doors are fully open.
-            const duration = entrance === "hand" ? 3.48 : 2.96;
+            entry.wood = halls[i] === 2;
+            const delay = entry.wood ? 1.06 : 0.87;
+            const duration = delay + 2.46;
             const shift = Math.max(0, opening + 0.14 + duration - at);
             at += shift;
             entry.start = at - duration;
-            entry.emerge = entry.start + (entrance === "hand" ? 1.06 : 0.48);
+            entry.emerge = entry.start + delay;
             if (rushAt != null)
               rushAt = Math.max(rushAt + shift, entry.emerge + 0.8);
           }

@@ -1,43 +1,8 @@
-// Keep the room, the figure and the sound source on the same side of the hall.
-function entrancePose(a, time) {
-  const e = a.entry;
-  if (!e) return null;
-  const ease = (t) => {
-    const u = Math.max(0, Math.min(t, 1));
-    return u * u * (3 - 2 * u);
-  };
-  if (e.type === "ceiling") {
-    const drift = 1 - ease((time - 0.65) / (a.at - 0.86));
-    return { lane: a.lane + (e.side * 2.2 - a.lane) * drift, ceiling: true };
-  }
-  const age = time - e.start;
-  const elapsed = time - e.emerge;
-  const swing =
-    e.type === "hand"
-      ? 0.46 * ease(age / 0.46) + 0.54 * ease((age - 0.72) / 0.48)
-      : ease(age / 0.89);
-  const out = ease(elapsed / 1.56);
-  const [near] = roomBounds(e);
-  return {
-    age,
-    swing,
-    elapsed,
-    visible: elapsed >= 0,
-    // Start inside the jamb, cross the threshold, then face the lift.
-    near,
-    out,
-    offset: e.side * (300 - near + 24 - 68 * ease(elapsed / 0.5)) * (1 - out),
-    lane: a.lane * out + e.side * (1 - out),
-    light: 0.42 + 0.58 * ease(elapsed / 0.6),
-  };
-}
-if (typeof module !== "undefined") module.exports = { entrancePose };
-
-// Near and far edges of each room in the 600 × 540 hall projection.
-// Work in mirrored coordinates so the wall is always on our left.
+// Geometry of the near and far jambs in the 600 × 540 corridor.
+// Both walls use local X increasing from the outer edge towards the lift axis.
 function roomBounds(entry) {
   const right = entry.side > 0;
-  return entry.type === "hand"
+  return entry.wood
     ? right
       ? [51, 102, 107, 146, 531, 470]
       : [100, 143, 137, 171, 476, 419]
@@ -45,81 +10,302 @@ function roomBounds(entry) {
       ? [5, 86, 69, 133, 505, 439]
       : [84, 154, 96, 155, 463, 402];
 }
-function room(g, image, entry, pose) {
-  const { age, swing } = pose;
-  if (age <= 0) return;
-  const wood = entry.type === "hand",
-    right = entry.side > 0;
+function easeEntry(t) {
+  const u = Math.max(0, Math.min(t, 1));
+  return u * u * (3 - 2 * u);
+}
+function entrancePose(a, time) {
+  const e = a.entry;
+  if (!e) return null;
+  if (e.type === "ceiling") {
+    const drift = 1 - easeEntry((time - 0.65) / (a.at - 0.86));
+    return { lane: a.lane + (e.side * 2.2 - a.lane) * drift, ceiling: true };
+  }
+  const age = time - e.start;
+  const elapsed = time - e.emerge;
+  const [near, far, lintel, top, sill, bottom] = roomBounds(e);
+  const out = easeEntry(elapsed / 1.78);
+  // A short tug on the latch, a pause, then a heavier swing and a small
+  // rebound against the stop. Both residents and ghosts move the same door.
+  const open = e.wood
+    ? 0.32 * easeEntry((age - 0.065) / 0.4) +
+      0.68 * easeEntry((age - 0.63) / 0.56)
+    : 0.11 * easeEntry((age - 0.06) / 0.2) +
+      0.89 * easeEntry((age - 0.27) / 0.68);
+  const rebound = age - (e.wood ? 1.19 : 0.95);
+  const swing =
+    open -
+    (rebound > 0 ? 0.039 * Math.sin(Math.PI * easeEntry(rebound / 0.28)) : 0);
+  const across = easeEntry(elapsed / 0.67);
+  const local = near - 37 + (far - near + 47) * across;
+  return {
+    age,
+    swing,
+    elapsed,
+    near,
+    out,
+    visible: elapsed >= 0,
+    offset: e.side * (300 - local) * (1 - out),
+    lane: a.lane * out + e.side * (1 - out),
+    light: 0.34 + 0.66 * easeEntry(elapsed / 0.75),
+    // Project the actor from the midpoint of the room threshold.
+    doorwayHeight: (sill - lintel + (bottom - top)) / 2,
+    threshold: (sill + bottom) / 2,
+    fraction: Math.min(1, Math.max(0, elapsed / (a.at - e.emerge))),
+  };
+}
+
+// All standing figures share one eye level and one scale at the lift.
+// Interpolate inverse apparent height as the figure advances in depth.
+// The first step is mostly sideways, across the threshold.
+function standingProjection(left, pose, skin) {
+  const stature = [0.97, 1.015, 0.945, 1.035][skin] ?? 1;
+  const atLift = 552;
+  let height = atLift / (1 + Math.max(left, 0) * 0.86);
+  let feet = 281 + 0.76 * height;
+  if (pose && !pose.ceiling) {
+    const start = pose.doorwayHeight * 0.82;
+    const u = pose.fraction;
+    const travel = u * (0.3 + 0.7 * u);
+    height = 1 / ((1 - travel) / start + travel / atLift);
+    feet =
+      281 +
+      0.76 * height +
+      (pose.threshold - 281 - 0.76 * start) * (1 - easeEntry(u));
+  }
+  return { height: height * stature, feet };
+}
+
+// The hinge stays at the far jamb. Rotate the leaf in plan, then project
+// its free edge. The face passes edge-on and reveals its reverse side.
+function hingedLeaf(entry, swing) {
   const [near, far, lintel, top, sill, bottom] = roomBounds(entry);
-  const width = far - near;
-  const gap = width * swing;
-  const edge = far - gap;
+  const angle = swing * 1.39;
+  const depth = (sill - lintel) / (bottom - top);
+  const scale = 1 / (1 - (1 - 1 / depth) * Math.cos(angle));
+  const nearWeight = (scale - 1) / (depth - 1);
+  return {
+    x:
+      far +
+      (near - far) * nearWeight +
+      (bottom - top) * 0.415 * Math.sin(angle) * scale,
+    y: top + (lintel - top) * nearWeight,
+    base: bottom + (sill - bottom) * nearWeight,
+    scale,
+    thickness: 3 + 5 * Math.cos(angle),
+  };
+}
+if (typeof module !== "undefined")
+  module.exports = { entrancePose, roomBounds, standingProjection, hingedLeaf };
+
+function polygon(g, fill, ...coords) {
+  g.fillStyle = fill;
+  g.beginPath();
+  for (let k = 0; k < coords.length; k += 2) g.lineTo(coords[k], coords[k + 1]);
+  g.closePath();
+  g.fill();
+}
+
+// Map the door's original texture onto the moving quadrilateral. Sample
+// perspective-correct vertical strips so the window, grille and number move
+// with the panel, including when the back face becomes visible.
+function panelFace(g, image, e, a, b, u0, u1, depthRatio) {
+  const [near, far, lintel, top, sill, bottom] = roomBounds(e);
+  const n = Math.ceil(Math.abs(b.x - a.x));
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n;
+    const q = t / (depthRatio + (1 - depthRatio) * t);
+    const u = u0 + (u1 - u0) * q;
+    const sx = near + (far - near) * u,
+      sy = lintel + (top - lintel) * u;
+    const x = a.x + (b.x - a.x) * t,
+      y = a.y + (b.y - a.y) * t;
+    const h = a.base + (b.base - a.base) * t - y;
+    const sourceX = e.side > 0 ? 600 - sx : sx;
+    g.drawImage(
+      image,
+      2 + (sourceX * 623) / 600,
+      (e.wood ? 629 : 2) + (sy * 623) / 540,
+      1,
+      ((sill + (bottom - sill) * u - sy) * 623) / 540,
+      Math.floor(x),
+      y,
+      1.35,
+      h,
+    );
+  }
+}
+function swingingDoor(g, image, e, pose) {
+  const [, far, , top, , bottom] = roomBounds(e);
+  const end = hingedLeaf(e, pose.swing);
+  const hinge = { x: far, y: top, base: bottom };
+  const { x, y, base, thickness } = end;
+  const span = x - far;
+  // Shadow sweeps over the tiles before the figure steps into the light.
+  polygon(
+    g,
+    "#06030490",
+    far,
+    bottom,
+    x,
+    base,
+    x + 46 * pose.swing,
+    base + 17 * pose.swing,
+    far + 10,
+    bottom + 7,
+  );
+  const dir = span > 0 ? 1 : -1;
+  if (Math.abs(span) > 1) {
+    // The reverse face has no number plate or painted handle.
+    panelFace(
+      g,
+      image,
+      e,
+      hinge,
+      end,
+      span > 0 ? 0.68 : 1,
+      span > 0 ? 0.34 : 0,
+      end.scale,
+    );
+    if (span > 0) {
+      const shade = g.createLinearGradient(far, 0, x, 0);
+      shade.addColorStop(0, "#090503c9");
+      shade.addColorStop(1, "#28160f9c");
+      polygon(g, shade, far, top, x, y, x, base, far, bottom);
+      // Recessed wood panels and the lit rim of the reverse face.
+      for (const [v1, v2] of [
+        [0.075, 0.48],
+        [0.62, 0.93],
+      ]) {
+        const pt = (u, v) => [
+          far + span * u,
+          top + (y - top) * u + ((bottom - top) * (1 - u) + (base - y) * u) * v,
+        ];
+        polygon(
+          g,
+          "#130b09a0",
+          ...pt(0.12, v1),
+          ...pt(0.88, v1),
+          ...pt(0.88, v2),
+          ...pt(0.12, v2),
+        );
+        polygon(
+          g,
+          "#81533b66",
+          ...pt(0.12, v2 - 0.009),
+          ...pt(0.88, v2 - 0.009),
+          ...pt(0.88, v2),
+          ...pt(0.12, v2),
+        );
+      }
+    }
+  }
+  g.fillStyle = "#100a08";
+  g.fillRect(x - thickness * 0.5, y, thickness, base - y);
+  g.fillStyle = "#745542";
+  g.fillRect(x + dir * thickness * 0.35, y, 1.8, base - y);
+  const mid = y + (base - y) * 0.55;
+  g.fillStyle = "#685446";
+  g.fillRect(x - 2, mid - 12, 4, 25);
+  if (span > 0) {
+    const kx = x - 0.12 * span;
+    const brass = g.createRadialGradient(kx - 2, mid - 3, 0, kx, mid, 9);
+    brass.addColorStop(0, "#d3b387");
+    brass.addColorStop(0.4, "#664f37");
+    brass.addColorStop(1, "#0a0806");
+    g.fillStyle = brass;
+    g.beginPath();
+    g.arc(kx, mid, 7, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+function slidingDoor(g, image, e, pose) {
+  const [near, far, lintel, top, sill, bottom] = roomBounds(e);
+  const point = (u) => ({
+    x: near + (far - near) * u,
+    y: lintel + (top - lintel) * u,
+    base: sill + (bottom - sill) * u,
+  });
+  const seam = e.side > 0 ? 0.44 : 0.5;
+  // Both halves slide into pockets. The heavier leaf lags slightly.
+  for (const side of [-1, 1]) {
+    const fixed = side < 0 ? 0 : 1;
+    const slide = pose.swing * (side < 0 ? 0.94 : 0.9);
+    const end = point(seam + (fixed - seam) * slide);
+    panelFace(
+      g,
+      image,
+      e,
+      point(fixed),
+      end,
+      fixed + (seam - fixed) * slide,
+      seam,
+      1,
+    );
+    g.fillStyle = "#151411";
+    g.fillRect(end.x - 2, end.y, 4, end.base - end.y);
+    g.fillStyle = "#777167";
+    g.fillRect(end.x + side, end.y, 1.4, end.base - end.y);
+  }
+}
+function room(g, image, entry, pose) {
+  if (pose.swing <= 0) return;
+  const [near, far, lintel, top, sill, bottom] = roomBounds(entry);
+  const width = far - near,
+    right = entry.side > 0;
   g.save();
   g.translate(right ? 780 : 180, 0);
   if (right) g.scale(-1, 1);
   g.save();
-  g.beginPath();
-  g.moveTo(near, lintel);
-  g.lineTo(far, top);
-  g.lineTo(far, bottom);
-  g.lineTo(near, sill);
-  g.closePath();
+  polygon(g, "#060505", near, lintel, far, top, far, bottom, near, sill);
   g.clip();
-  const voidLight = g.createLinearGradient(near, 0, far, 0);
-  voidLight.addColorStop(0, wood ? "#382423" : "#1f2423");
-  voidLight.addColorStop(0.33, "#0c090a");
-  voidLight.addColorStop(0.92, "#030203");
-  voidLight.addColorStop(1, "#272120");
-  g.fillStyle = voidLight;
+  const inside = g.createLinearGradient(near, 0, far, 0);
+  inside.addColorStop(0, "#080607");
+  inside.addColorStop(0.52, entry.wood ? "#35221a" : "#222b2b");
+  inside.addColorStop(1, "#070608");
+  g.fillStyle = inside;
   g.fillRect(near, 0, width, 540);
-  // Retain the grain, hinges, and handle of the original panel.
-  // A hospital door slides into the wall. A room door swings into darkness.
-  if (edge > near) {
-    const sx = 2 + ((right ? 600 - far : near) * 623) / 600;
-    g.save();
-    if (right) {
-      g.translate(edge + near, 0);
-      g.scale(-1, 1);
-    }
-    const dx = wood || right ? near : near - gap;
-    const dw = wood ? width - gap : width;
-    g.beginPath();
-    g.rect(near, 0, width - gap, 540);
-    g.clip();
-    g.drawImage(
-      image,
-      sx,
-      wood ? 629 : 2,
-      (width * 623) / 600,
-      623,
-      dx,
-      0,
-      dw,
-      540,
-    );
-    g.restore();
-    g.fillStyle = "rgba(6,3,3," + swing * (wood ? 0.84 : 0.28) + ")";
-    g.fillRect(near, 0, width - gap, 540);
-    g.fillStyle = "#59483c";
-    g.fillRect(edge - 2, 0, 2, 540);
-  }
-  g.fillStyle = wood ? "#5d4139" : "#45504a";
-  g.fillRect(far - 2, 0, 2, 540);
+  g.fillStyle = "#09070991";
+  g.fillRect(near, 318, width, 92);
+  g.fillRect(near + width * 0.35, 0, 4, 405);
+  polygon(g, "#05040697", near, sill, near, 401, far, bottom - 18, far, bottom);
+  g.fillStyle = "#120e0d";
+  g.fillRect(near, 0, 5, 540);
+  g.fillRect(far - 5, 0, 5, 540);
   g.restore();
   g.save();
-  g.globalAlpha = swing;
-  const spill = g.createRadialGradient(far, bottom, 0, far, bottom, 166);
-  spill.addColorStop(0, wood ? "#a651343b" : "#abbeb438");
-  spill.addColorStop(1, "#18090600");
-  g.fillStyle = spill;
-  g.beginPath();
-  g.moveTo(near, sill);
-  g.lineTo(far, bottom);
-  g.lineTo(far + 186, bottom + 18);
-  g.lineTo(near + 120, sill + 36);
-  g.fill();
+  g.globalAlpha = pose.swing;
+  const spill = g.createRadialGradient(far, bottom, 0, far, bottom, 160);
+  spill.addColorStop(0, entry.wood ? "#ab643447" : "#a4bcb73b");
+  spill.addColorStop(1, "#00000000");
+  polygon(
+    g,
+    spill,
+    near,
+    sill,
+    far,
+    bottom,
+    far + 182,
+    bottom + 18,
+    near + 120,
+    sill + 36,
+  );
+  polygon(
+    g,
+    "#74655a",
+    near,
+    sill,
+    far,
+    bottom,
+    far,
+    bottom + 2,
+    near,
+    sill + 3,
+  );
   g.restore();
-  if (wood && age < 1.26) reachFromRoom(g, far, age);
+  if (entry.wood) swingingDoor(g, image, entry, pose);
+  else slidingDoor(g, image, entry, pose);
+  if (entry.type === "hand" && pose.age < 1.26) reachFromRoom(g, far, pose.age);
   g.restore();
 }
 

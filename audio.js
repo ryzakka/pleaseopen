@@ -226,20 +226,21 @@ const fx = (() => {
         master.gain.setTargetAtTime(muted ? 0 : 0.64, ac.currentTime, 0.007);
       return muted;
     },
-    roomDoor(side, wood) {
+    roomDoor(side, wood, scratching) {
       if (!ac || muted) return;
       const source = inHall(side * 0.82, 0.52);
       knock(0, 0.14, source);
       if (wood) {
         creak(0.035, 0.52, 1.64, 0.18, source);
-        for (const d of [0.44, 0.51, 0.59])
-          play(2600, 530, 0.18, 0.125, d, true, source);
+        if (scratching)
+          for (const d of [0.44, 0.51, 0.59])
+            play(2600, 530, 0.18, 0.125, d, true, source);
         creak(0.73, 0.45, 1.27, 0.17, source);
         knock(1.16, 0.12, source);
       } else {
         play(290, 1240, 1.1, 0.27, 0.02, true, source, 0.23);
         creak(0.09, 0.68, 0.76, 0.115, source);
-        knock(0.83, 0.165, source);
+        knock(0.94, 0.165, source);
       }
     },
     overhead(distance, lane) {
