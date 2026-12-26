@@ -18,13 +18,28 @@ function route() {
     "HG",
     ...shuffled(["M", "HHG", "H", "HG", "HM", "GG", "HH", "MG", "HHG"]),
   ];
-  // Only the first ghost can reach the open doors. Pick a fresh subset
-  // each trip, leaving disguised ghosts on their regular reveal schedule.
-  const candidates = encounters.flatMap((pattern, i) =>
-    /^H*G/.test(pattern) ? [i] : [],
+  // Deal each new visitor into a lead position so it cannot be hidden
+  // behind another ghost. Keep one ordinary mimic and both old silhouettes.
+  const disguises = shuffled(["neck", "guard"]);
+  const visitors = shuffled([
+    "doll",
+    "teke",
+    "doll",
+    "teke",
+    "wraith",
+    "crawler",
+  ]);
+  const leads = encounters.map((pattern) => {
+    if (pattern === "MG") return "mimic";
+    if (pattern.includes("M")) return disguises.pop();
+    if (pattern.includes("G")) return visitors.pop();
+  });
+  // The guard always charges. Pick one to three additional ambushes.
+  const candidates = leads.flatMap((form, i) =>
+    ["teke", "crawler", "wraith"].includes(form) ? [i] : [],
   );
   const rushStops = new Set(
-    shuffled(candidates).slice(0, 2 + Math.floor(Math.random() * 3)),
+    shuffled(candidates).slice(0, 1 + Math.floor(Math.random() * 3)),
   );
   const stops = shuffled(Array.from({ length: 48 }, (_, i) => i + 2))
     .slice(0, encounters.length - 1)
@@ -37,6 +52,13 @@ function route() {
         halls.push((halls[i - 1] + 1 + Math.floor(Math.random() * 2)) % 3);
       const difficulty = i / (encounters.length - 1);
       const skins = shuffled([0, 1, 2, 3]);
+      const lead = leads[i];
+      const disguise = lead === "neck" ? 1 : lead === "guard" ? 3 : null;
+      if (disguise != null) {
+        const slot = pattern.indexOf("M");
+        const other = skins.indexOf(disguise);
+        [skins[slot], skins[other]] = [skins[other], skins[slot]];
+      }
       const side = Math.random() < 0.5 ? -1 : 1;
       let at = 4.5 + Math.random() - 1.15 * difficulty;
       const actors = [...pattern].map((kind, k) => {
@@ -46,8 +68,25 @@ function route() {
             kind === "H"
               ? 0.85
               : seal + 1.62 - difficulty * 0.92 + Math.random() * 0.26;
-        let rushAt;
-        if (rushStops.has(i) && k === pattern.indexOf("G")) {
+        const first = k === pattern.search(/[MG]/);
+        const form = first
+          ? lead
+          : kind === "G"
+            ? lead === "crawler"
+              ? "wraith"
+              : "crawler"
+            : undefined;
+        let reveal = kind === "M" ? at - seal - 1.38 + difficulty * 0.48 : 0;
+        let rushAt, pauseAt;
+        if (form === "guard") {
+          pauseAt = Math.max(k ? previous - 0.2 : opening + 1.1, at - 2.35);
+          reveal = pauseAt + 0.46;
+          rushAt = reveal + 0.26;
+          at = rushAt + 1.32;
+        } else if (form === "neck") {
+          reveal = Math.max(k ? previous : opening + 1.15, at - 2.06);
+          at = reveal + 1.62;
+        } else if (rushStops.has(i) && first) {
           const duration = 1.28 + Math.random() * 0.37;
           // Never start before the final human boards. Leave at least
           // 0.70 s to react in addition to the time needed to seal the gap.
@@ -61,12 +100,14 @@ function route() {
           pattern.length === 1 ? 0 : k === 2 ? 0 : k === 0 ? side : -side;
         return {
           kind,
+          form,
+          pauseAt,
           at,
           lane,
           rushAt,
           skin: skins[k],
-          crawl: kind === "G" && Math.random() < 0.5,
-          reveal: kind === "M" ? at - seal - 1.38 + difficulty * 0.48 : 0,
+          crawl: form === "teke" || form === "crawler",
+          reveal,
         };
       });
       return { floor: stops[i], hall: halls[i], actors };

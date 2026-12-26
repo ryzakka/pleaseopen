@@ -48,7 +48,16 @@ let loadFailed = false,
   ready = false,
   pendingStart = false;
 Promise.all(
-  ["lift", "halls", "ghosts", "people", "residents"].map(async (key) => {
+  [
+    "lift",
+    "halls",
+    "ghosts",
+    "people",
+    "residents",
+    "visitors",
+    "scares",
+    "sprint",
+  ].map(async (key) => {
     const img = (art[key] = new Image());
     img.src = "assets/" + key + ".webp";
     await img.decode();
@@ -165,11 +174,18 @@ function update(dt) {
   } else if (state === "visit") {
     if (t >= opening && prev < opening) closeButton.disabled = false;
     for (const a of stop.actors) {
-      if (a.reveal > prev && a.reveal <= t && t < shut + seal) fx.rattle();
+      if (a.reveal > prev && a.reveal <= t && t < shut + seal) {
+        if (a.form === "neck") fx.snap();
+        else if (a.form === "guard") fx.drop();
+        else fx.rattle();
+      }
       if (t < a.at && t < shut + seal) {
         if (prev < a.rushAt && t >= a.rushAt) fx.rush();
-        if (Gait.step(a, t) !== Gait.step(a, prev))
-          fx.step((t >= a.rushAt ? 0.32 : 0.17) / (1 + a.at - t));
+        if (Gait.step(a, t) !== Gait.step(a, prev)) {
+          const gain = (t >= a.rushAt ? 0.32 : 0.17) / (1 + a.at - t);
+          if (a.form === "teke") fx.scrape(gain);
+          else fx.step(gain);
+        }
       }
       if (prev < a.at && t >= a.at && a.at < shut + seal) {
         if (a.kind !== "H") {
@@ -265,9 +281,16 @@ function person(a, time = t) {
   const left = blocked ? Math.max(a.at - time, 0.04) : a.at - time;
   const pass = clamp(-left / 0.48);
   if (pass >= 1) return;
-  const motion = Gait.walk(a, time);
+  const clock = blocked ? Math.min(time, a.at - 0.04) : time;
+  const motion = Gait.walk(a, clock);
+  if (motion.sprite && (motion.ghost || clock >= a.pauseAt)) {
+    const peek =
+      blocked && !a.lane ? smooth((time - shut - seal) / 0.28) * 92 : 0;
+    drawVisitor(a, clock, motion, peek);
+    return;
+  }
   if (motion.ghost) {
-    const m = blocked && left === 0.04 ? Gait.walk(a, a.at - 0.04) : motion;
+    const m = motion;
     const lane = a.lane || (a.skin % 2 ? -0.035 : 0.035);
     const peek =
       blocked && !a.lane ? smooth((time - shut - seal) / 0.28) * 0.2 : 0;
@@ -278,7 +301,8 @@ function person(a, time = t) {
     renderGhost(ctx, m, lane * 0.245 + Math.sign(lane) * peek, distance, light);
     return;
   }
-  const h = (625 / (1 + Math.max(left, 0) * 0.92)) * (1 + pass * 0.52);
+  const approach = motion.left ?? left;
+  const h = (625 / (1 + Math.max(approach, 0) * 0.92)) * (1 + pass * 0.52);
   const { phase } = motion;
   const gait = Math.sin((phase * Math.PI) / 2);
   const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
@@ -288,7 +312,7 @@ function person(a, time = t) {
     (lane > 0 ? 1 : -1) * smooth(pass) * 404;
   const feet = 281 + h * (0.76 + 0.009 * Math.cos(phase * Math.PI));
   const light =
-    (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(left * 5));
+    (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(approach * 5));
   sprite(human(a.skin, phase, false), x, feet, h, light);
 }
 function lobby() {
@@ -344,24 +368,26 @@ function draw() {
     ctx.fillRect(0, 0, 960, 540);
     const shake = reduced ? 0 : Math.sin(t * 120) * 10;
     const z = reduced ? 1 : smooth(t / 0.21);
-    const h = killer.crawl ? 490 + z * 540 : 1080 + z * 1220;
-    // The impact cut uses the original close-up portrait.
-    const height = killer.crawl ? 444 : 810;
-    const w = (h * 428) / height;
-    ctx.save();
-    ctx.filter = "brightness(1.4)";
-    ctx.drawImage(
-      art.ghosts,
-      406,
-      killer.crawl ? 810 : 0,
-      428,
-      height,
-      480 + shake - w / 2,
-      killer.crawl ? 0 : -60 * z,
-      w,
-      h,
-    );
-    ctx.restore();
+    if (!visitorScare(killer.form, z, shake)) {
+      const h = killer.crawl ? 490 + z * 540 : 1080 + z * 1220;
+      // The impact cut uses the original close-up portrait.
+      const height = killer.crawl ? 444 : 810;
+      const w = (h * 428) / height;
+      ctx.save();
+      ctx.filter = "brightness(1.4)";
+      ctx.drawImage(
+        art.ghosts,
+        406,
+        killer.crawl ? 810 : 0,
+        428,
+        height,
+        480 + shake - w / 2,
+        killer.crawl ? 0 : -60 * z,
+        w,
+        h,
+      );
+      ctx.restore();
+    }
     ctx.fillStyle = "rgba(12,0,0," + smooth((t - 0.83) / 0.77) + ")";
     ctx.fillRect(0, 0, 960, 540);
     return;

@@ -127,7 +127,7 @@ test("Each trip has a random mix of ambushes and ordinary approaches", () => {
       for (const a of stop.actors) {
         if (a.rushAt == null) continue;
         attacks.push(i);
-        assert.equal(a.kind, "G");
+        assert.ok(a.kind === "G" || a.form === "guard");
         assert.ok(a.rushAt >= (lastHuman?.at ?? 1.89));
         assert.ok(a.at - a.rushAt - seal >= 0.69);
       }
@@ -152,5 +152,63 @@ test("Ambushes accelerate without jumping, reach the door on time and speed up t
     assert.equal(distance(a.at), 0);
     const ordinary = { ...a, rushAt: undefined };
     assert.equal(Gait.walk(ordinary, 2).distance, 2.5 * Gait.speed);
+  }
+});
+
+test("Each new apparition leads an encounter without duplicating a passenger", () => {
+  for (let i = 0; i < 200; i++) {
+    const stops = route();
+    const seen = new Set();
+    for (const { actors } of stops) {
+      const lead = actors.find((a) => a.kind !== "H");
+      if (!lead) continue;
+      seen.add(lead.form);
+      if (lead.form === "neck" || lead.form === "guard") {
+        assert.equal(lead.kind, "M");
+        assert.equal(lead.skin, lead.form === "neck" ? 1 : 3);
+        assert.ok(!actors.some((a) => a.kind === "H" && a.skin === lead.skin));
+        assert.equal(Gait.walk(lead, lead.reveal - 0.001).ghost, false);
+        assert.equal(Gait.walk(lead, lead.reveal).ghost, true);
+      }
+      if (lead.form === "doll") assert.equal(lead.rushAt, undefined);
+      if (lead.form === "teke") assert.equal(lead.crawl, true);
+    }
+    for (const form of ["neck", "guard", "doll", "teke", "wraith", "crawler"])
+      assert.ok(seen.has(form));
+  }
+});
+test("Guard pauses through the eye drop and sprints, office worker only quickens", () => {
+  const actors = route().flatMap((s) => s.actors);
+  const guard = actors.find((a) => a.form === "guard");
+  const neck = actors.find((a) => a.form === "neck");
+  assert.ok(guard.pauseAt < guard.reveal && guard.reveal < guard.rushAt);
+  for (const time of [guard.reveal, guard.rushAt]) {
+    assert.equal(
+      Gait.walk(guard, time).left,
+      Gait.walk(guard, guard.pauseAt).left,
+    );
+    assert.equal(
+      Gait.walk(guard, time).phase,
+      Gait.walk(guard, guard.pauseAt).phase,
+    );
+  }
+  const pace = (a, t) =>
+    (Gait.walk(a, t).left - Gait.walk(a, t + 0.1).left) * 10;
+  assert.ok(pace(guard, guard.rushAt) > 1.6);
+  assert.ok(pace(neck, neck.reveal) > 1.1 && pace(neck, neck.reveal) < 1.4);
+  for (const a of actors.filter((a) =>
+    ["neck", "guard", "doll", "teke"].includes(a.form),
+  )) {
+    assert.ok(Math.abs(Gait.walk(a, a.at).left) < 1e-8);
+    let previous = Infinity;
+    for (let t = 0; t < a.at; t += 0.01) {
+      const { left } = Gait.walk(a, t);
+      assert.ok(
+        left > 0 &&
+          left <= previous &&
+          (previous === Infinity || previous - left < 0.02),
+      );
+      previous = left;
+    }
   }
 });

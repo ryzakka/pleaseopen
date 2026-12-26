@@ -17,10 +17,16 @@ const css = read("style.css").replace(
   (_, name) => "url(" + data(name) + ")",
 );
 const images = Object.fromEntries(
-  ["lift", "people", "residents", "ghosts", "halls"].map((k) => [
-    k,
-    data("assets/" + k + ".webp"),
-  ]),
+  [
+    "lift",
+    "people",
+    "residents",
+    "ghosts",
+    "halls",
+    "visitors",
+    "scares",
+    "sprint",
+  ].map((k) => [k, data("assets/" + k + ".webp")]),
 );
 const licenses = ["anton", "barlow-condensed", "ibm-plex-mono"]
   .map((name) => read("assets/" + name + "-LICENSE.txt"))

@@ -90,6 +90,20 @@ const fx = (() => {
       play(110, 49, 0.2, gain);
       play(510, 160, 0.24, gain, 0, true);
     },
+    snap() {
+      play(2100, 310, 0.088, 0.43, 0, true);
+      play(285, 61, 0.18, 0.29, 0.027);
+      play(3800, 850, 0.13, 0.25, 0.055, true);
+    },
+    drop() {
+      play(340, 86, 0.18, 0.22);
+      play(247, 74, 0.2, 0.18, 0.064);
+      play(980, 180, 0.32, 0.22, 0, true);
+    },
+    scrape(gain) {
+      play(165, 54, 0.12, gain);
+      play(2100, 430, 0.23, gain * 1.45, 0.015, true);
+    },
     rush() {
       // A short rasp and a low impact as the ghost pushes off.
       play(165, 43, 0.42, 0.28);

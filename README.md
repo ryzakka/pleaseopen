@@ -9,12 +9,15 @@ NAIK bertambah. Ketuk **CLOSE** atau tekan **spasi** untuk menutup pintu sebelum
 hantu masuk. Pintu perlu 0,56 detik sampai celahnya cukup sempit untuk menghalangi
 siapa pun. Orang yang tertinggal mengurangi jumlah yang selamat. Satu hantu yang
 lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
-Pada 2–4 perhentian acak, hantu berjalan atau merangkak pelan lalu menerjang lift.
+Pada 2–4 perhentian acak, hantu menerjang lift. Waspadai pegawai yang kepalanya
+tertekuk dan satpam yang berhenti sebelum berlari. Perempuan yang menggendong
+boneka dan Teke-Teke berseragam sekolah juga hantu.
 Aktifkan pengaturan kurangi gerakan pada perangkat untuk mengurangi efek tersebut.
 
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
+- `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.
 - `actors.js` memproyeksikan bagian tubuh hantu bertekstur ke layar dengan memperhitungkan kedalaman.
 - `audio.js` menyintesis efek suara menggunakan Web Audio.
 - `assets/` memuat ilustrasi dan sprite yang dibuat untuk gim ini dengan bantuan AI,

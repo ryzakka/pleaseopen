@@ -9,7 +9,20 @@ const Gait = (() => {
     return u * u * (3 - 2 * u);
   };
   const speed = 0.84;
+  // Walk in the same units as the passenger sprites. The guard's pause
+  // stops both the advance and the step cycle until the running animation.
+  function disguise(a, time) {
+    const guard = a.form === "guard";
+    const stop = guard ? a.pauseAt : a.reveal;
+    const go = guard ? a.rushAt : a.reveal;
+    const running = Math.max(0, time - go);
+    const pace = guard ? 1.78 : 1.28;
+    const left = Math.max(0, stop - time) + (a.at - go - running) * pace;
+    const phase = (Math.min(time, stop) + a.skin * 0.07 + running * pace) * 5.2;
+    return { ghost: time >= a.reveal, phase, left, sprite: true };
+  }
   function walk(a, time) {
+    if (a.form === "neck" || a.form === "guard") return disguise(a, time);
     // Humans and unrevealed mimics use the original four-frame walk cycle.
     if (a.kind === "H" || time < a.reveal)
       return { ghost: false, phase: (time + a.skin * 0.07) * 5.2 };
@@ -34,6 +47,11 @@ const Gait = (() => {
       rush = ease(elapsed / ramp);
       windup = ease(1 + elapsed / 0.26) * (1 - rush);
     }
+    if (a.form === "doll" || a.form === "teke") {
+      const doll = a.form === "doll";
+      const phase = doll ? time * 4.7 : 50 - distance * 7.3;
+      return { ghost: true, sprite: true, phase, left: distance / speed };
+    }
     const phase = a.skin * 0.237 + 0.17 - distance / span;
     const surge = (crawl ? 0.029 : 0.019) * Math.sin(phase * tau * 2);
     return {
@@ -50,7 +68,7 @@ const Gait = (() => {
   }
   function step(a, time) {
     const m = walk(a, time);
-    return Math.floor(m.ghost ? m.phase * 2 : m.phase / 2);
+    return Math.floor(m.ghost && !m.sprite ? m.phase * 2 : m.phase / 2);
   }
   function contact(phase, span, support, lift) {
     const p = cycle(phase);
