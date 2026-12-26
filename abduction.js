@@ -92,6 +92,20 @@ function drawAbduction(g, scene, age) {
   const p = pullPose(age, reduced);
   if (!p.alpha) return;
   const { victim, actor, side, start } = scene;
+  if (scene.ankle) {
+    const { release } = victim.trip.grab;
+    const heldAt = Math.min(start + age, release - 0.001);
+    const depth = 1 / (1 + 1.9 * smooth((age - 0.17) / 1.12));
+    g.save();
+    g.globalAlpha *= 1 - smooth((age - 0.84) / 0.6);
+    g.translate(480 + side * 115 * (1 - depth), 281);
+    g.scale(depth, depth);
+    g.translate(-480, -281);
+    person(actor, heldAt);
+    person(victim, heldAt);
+    g.restore();
+    return;
+  }
   const clock = Math.min(start + age, victim.at - 0.04);
   const pose = entrancePose(victim, clock);
   const motion = Gait.walk(victim, clock);
@@ -146,4 +160,78 @@ function drawAbduction(g, scene, age) {
   gripCollar(g, p);
   g.restore();
   g.restore();
+}
+
+// The art faces left. Keep the near ankle attached to the same wrist
+// while the free leg kicks and the hands try to regain traction.
+function drawStruggle(a, u, x, feet, h, light) {
+  const { duration } = a.trip.grab;
+  const kick = 1 - 0.26 / duration;
+  const v = u / kick;
+  const brace = smooth((v - 0.33) / 0.14);
+  const yank =
+    smooth((v - 0.15) / 0.15) - 0.63 * brace + 0.82 * smooth((v - 0.56) / 0.15);
+  const flee = smooth((u - kick) / (1 - kick));
+  const drag = yank * (1 - flee);
+  const twist = Math.sin(v * Math.PI * 8) * (reduced ? 0 : 1);
+  const pose =
+    v < 0.17
+      ? 0
+      : v < 0.39
+        ? 1
+        : v < 0.59
+          ? 0
+          : v < 0.78
+            ? 1
+            : flee < 0.45
+              ? 2
+              : 3;
+  const scale = (h / 490) * (1 - 0.09 * drag);
+  const dx = h * (0.135 * drag - 0.055 + 0.011 * twist);
+  const dy = h * (-0.085 * drag + 0.01 * twist);
+  const rect = [art.struggle, 384 * pose, a.skin * 256, 384, 256, false];
+  ctx.save();
+  ctx.translate(x, feet);
+  ctx.scale(-a.lane, 1);
+  sprite(rect, dx, dy, 256 * scale, light * (1 - 0.08 * drag));
+  if (u < kick) {
+    const ankle = [
+      [338, 165],
+      [325, 90],
+      [330, 190],
+    ][pose];
+    const handX = dx + (ankle[0] - 192) * scale;
+    const handY = dy + (ankle[1] - 256) * scale;
+    // Rotate the original sleeve around its shoulder seam. Shorten
+    // it in perspective when the victim's leg comes up off the tile.
+    const ghost = standingProjection(1.55);
+    const shoulderX = a.lane * (x - 480) + ghost.height * 0.35;
+    const shoulderY = ghost.feet - feet - ghost.height * 0.3;
+    const reach = smooth(v / 0.12);
+    const wx = handX + (1 - reach) * 30;
+    const wy = handY - (1 - reach) * 24;
+    const vx = wx - shoulderX,
+      vy = wy - shoulderY;
+    ctx.save();
+    ctx.translate(shoulderX, shoulderY);
+    ctx.rotate(Math.atan2(-vx, vy));
+    ctx.filter = "brightness(0.78)";
+    ctx.drawImage(
+      art.visitors,
+      38,
+      810,
+      95,
+      158,
+      -16,
+      -7,
+      32,
+      Math.hypot(vx, vy) + 8,
+    );
+    ctx.restore();
+    ctx.translate(wx, wy);
+    ctx.scale(-h / 540, h / 540);
+    ctx.translate(52, -85);
+    gripCollar(ctx, { grip: 1, yank: drag });
+  }
+  ctx.restore();
 }

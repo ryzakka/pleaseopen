@@ -57,6 +57,23 @@ function planDeparture(
   if (victim) {
     const side = victim.lane || victim.entry?.side || -actor.lane || 1;
     const closed = shut + closing;
+    // If the doors close on the struggle, continue the same grip
+    // through the window instead of making the ghost catch them twice.
+    const grab = victim.trip?.grab;
+    if (grab && closed >= victim.trip.start && closed < grab.release) {
+      const start = Math.max(closed, grab.start);
+      const delay = start - closed;
+      return {
+        type: "drag",
+        actor,
+        victim,
+        side,
+        start,
+        ankle: true,
+        hold: 1.52 + delay,
+        soundAt: 0.21 + delay,
+      };
+    }
     // Keep the fallen resident on the tiles until they regain their feet.
     const wait =
       victim.trip && closed >= victim.trip.start

@@ -5,6 +5,7 @@ const {
   closing,
   feignPanic,
   planTrip,
+  planGrab,
   startPanic,
 } = require("./route.js");
 const assert = require("node:assert/strict");
@@ -211,11 +212,16 @@ test("Guard pauses through the eye drop and sprints, office worker only quickens
     let previous = Infinity;
     for (let t = 0; t < a.at; t += 0.01) {
       const { left } = Gait.walk(a, t);
-      assert.ok(
-        left > 0 &&
-          left <= previous &&
-          (previous === Infinity || previous - left < 0.02),
-      );
+      // A kick pushes Teke-Teke back for 0.24 s. Only samples
+      // straddling that interval can move away from the door.
+      const recoil =
+        a.grab && t >= a.grab.release && t - 0.01 < a.grab.release + 0.24;
+      assert.ok(left > 0);
+      assert.ok(previous === Infinity || previous - left < 0.02);
+      if (recoil) {
+        assert.ok(left - previous < 0.067);
+        if (t <= a.grab.release + 0.24) assert.ok(left >= previous);
+      } else assert.ok(left <= previous);
       previous = left;
     }
   }
@@ -629,7 +635,10 @@ test("One or two random residents notice a visible ghost, never a hidden one", (
         assert.equal(side, -a.lane);
         assert.ok(notice > 0.94 && notice < runAt && runAt < a.at);
         assert.ok(a.panic.arrival < walkAt && walkAt + seal < ghost.at);
-        assert.equal(a.at, a.panic.arrival + (a.trip ? 1 : 0));
+        assert.equal(
+          a.at,
+          a.panic.arrival + (a.trip ? 1 : 0) + (a.trip?.grab?.duration ?? 0),
+        );
         assert.ok(a.at + seal < ghost.at);
         if (actors.length === 3) assert.ok(a.at - actors[0].at > 0.55);
         skins.add(a.skin);
@@ -809,7 +818,10 @@ test("One fall per journey at most, preserving the 25% chance for a real runner"
       assert.ok(r.trip.start > r.panic.runAt);
       assert.ok(r.trip.start < s.dimAt && r.trip.land > s.dimAt);
       assert.ok(r.at - r.trip.end > 0.35);
-      if (r.kind === "H") assert.ok((g.at - r.at) / npcRate - seal >= 1.08999);
+      if (r.kind === "H")
+        assert.ok(
+          (g.at - r.at) / npcRate - seal >= (r.trip.grab ? 1.02 : 1.08999),
+        );
       else {
         assert.ok((r.at - r.reveal) / npcRate - seal > 1.28);
         assert.ok(g.at > r.at + seal);
@@ -969,4 +981,103 @@ test("The slower NPC clock leaves door seal and full closure in real seconds", (
   assert.equal(decide(1.35).type, "breach");
   const [h, g] = tripLanding().actors;
   assert.ok((g.at - h.at) / npcRate - seal >= 1.08999);
+});
+
+test("An ankle grab needs a fallen human and Teke-Teke on the same landing", () => {
+  for (const [kind, form, roll] of [
+    ["M", "teke", 0],
+    ["H", "doll", 0],
+    ["H", "teke", 0.8],
+  ]) {
+    const s = tripLanding(roll);
+    s.actors[0].kind = kind;
+    s.actors[1].form = form;
+    planGrab(s);
+    assert.ok(!s.actors[1].grab);
+  }
+  for (let i = 0; i < 300; i++) {
+    const stops = route();
+    const grabs = stops.filter((s) => s.actors.at(-1)?.grab);
+    assert.ok(grabs.length <= 1);
+    for (const { actors } of grabs) {
+      const runner = actors.at(-2),
+        ghost = actors.at(-1);
+      assert.equal(runner.kind, "H");
+      assert.equal(ghost.form, "teke");
+      assert.equal(ghost.grab, runner.trip.grab);
+      assert.equal(ghost.lane, -runner.lane);
+    }
+    const pairs = stops.filter((s) => s.actors.length === 3);
+    const staggered = pairs.filter(
+      ({ actors: [first, second] }) =>
+        (second.panic?.walkAt ?? second.at) - first.at > 1.3,
+    );
+    assert.equal(staggered.length, 1);
+  }
+});
+
+test("The grip interrupts footsteps, the kick repels the pursuer, both resume at the planned depth", () => {
+  for (const length of [0, 0.5, 1])
+    for (const rush of [true, false]) {
+      const s = tripLanding();
+      s.floor = 32;
+      const [a, g] = s.actors;
+      if (!rush) delete g.rushAt;
+      const arrival = a.at;
+      planGrab(s, length, 0.5);
+      const { start, release, duration } = g.grab;
+      assert.equal(a.at, arrival + duration);
+      assert.ok(a.trip.land < start && start < release && release < a.trip.end);
+      for (let t = start; t < release; t += 0.037) {
+        assert.ok(Gait.walk(g, t).holding);
+        assert.ok(Gait.walk(a, t).fall.struggle >= 0);
+        for (const actor of [a, g])
+          assert.equal(Gait.step(actor, t), Gait.step(actor, start));
+      }
+      assert.ok(Gait.walk(g, release + 0.24).left > Gait.walk(g, release).left);
+      assert.ok(Gait.walk(a, a.trip.end).running);
+      for (const actor of [a, g]) {
+        for (const t of [start, release, release + 0.24, a.trip.end, a.at]) {
+          assert.ok(
+            Math.abs(
+              Gait.walk(actor, t + 1e-5).left - Gait.walk(actor, t - 1e-5).left,
+            ) < 0.001,
+          );
+        }
+        assert.ok(Math.abs(Gait.walk(actor, actor.at).left) < 1e-7);
+      }
+    }
+});
+
+test("Closing during a grip, after boarding and past the deadline has three distinct outcomes", () => {
+  const windows = [];
+  for (const floor of [2, 25, 49]) {
+    const s = tripLanding();
+    s.floor = floor;
+    planGrab(s, 0.7, 0.5);
+    const [a, g] = s.actors;
+    const decide = (when) =>
+      planDeparture(
+        s.actors,
+        when,
+        seal * npcRate,
+        closing * npcRate,
+        { hits: 0 },
+        () => 1,
+      );
+    const early = decide(g.grab.start);
+    assert.equal(early.type, "drag");
+    assert.equal(early.ankle, true);
+    assert.equal(early.victim, a);
+    assert.ok(early.start < g.grab.release);
+    const deadline = g.at - seal * npcRate;
+    const margin = (deadline - a.at) / npcRate;
+    assert.ok(margin >= 1.02 && margin <= 1.46);
+    windows.push(margin);
+    for (const when of [a.at, deadline, deadline - 0.01]) {
+      assert.ok(["watch", "leave"].includes(decide(when).type));
+    }
+    assert.equal(decide(deadline + 0.01).type, "breach");
+  }
+  assert.ok(windows[0] < windows[1] && windows[1] < windows[2]);
 });

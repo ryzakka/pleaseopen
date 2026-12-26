@@ -74,6 +74,7 @@ Promise.all([
     "panic",
     "grin",
     "trip",
+    "struggle",
   ].map(async (key) => {
     const img = (art[key] = new Image());
     img.src = "assets/" + key + ".webp";
@@ -282,7 +283,11 @@ function update(dt) {
         )
           fx.gasp(a.lane);
         if (a.trip && before < a.trip.start && now >= a.trip.start)
-          fx.stumble(a.lane, (a.trip.land - a.trip.start) / npcRate);
+          fx.stumble(
+            a.lane,
+            (a.trip.land - a.trip.start) / npcRate,
+            a.trip.grab,
+          );
         const rushAt = a.form === "grin" && a.trip ? a.trip.end : a.rushAt;
         if (before < rushAt && now >= rushAt) fx.rush();
         if (Gait.step(a, now) !== Gait.step(a, before)) {
@@ -483,7 +488,8 @@ function panicFrame(skin, m) {
 // Individual crops keep the palms, knee and planted shoe on the wet tile.
 // Each frame has a different silhouette and amount of foreshortening.
 function drawFall(a, motion, x, feet, h, light) {
-  const { pose, stage, progress } = motion.fall;
+  const { pose, stage, progress, struggle } = motion.fall;
+  if (struggle != null) return drawStruggle(a, struggle, x, feet, h, light);
   const edge = [27, 288, 519, 778, 1021, 1270, 1517];
   const base = [250, 507, 764, 1020][a.skin];
   const height = base - a.skin * 256;

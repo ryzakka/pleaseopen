@@ -281,7 +281,7 @@ const fx = (() => {
       play(3100, 1320, 0.12, 0.041, 0.42 / npcRate, true);
       play(110, 195, 0.51, 0.026, 0.93 / npcRate, false, master, 0.14);
     },
-    stumble(lane, contact) {
+    stumble(lane, contact, grab) {
       if (!ac || muted) return;
       const target = inHall(lane * 0.42, 0.31);
       // A rubber sole catches, two palms slap the tile, then a low thud.
@@ -292,7 +292,21 @@ const fx = (() => {
       play(530, 99, 0.34, 0.19, contact + 0.065, true, target, 0.028);
       // Breath catches and the planted shoe scuffs on the way back up.
       play(595, 1530, 0.37, 0.15, 0.56 / npcRate, true, target, 0.1);
-      play(1880, 490, 0.24, 0.19, 0.87 / npcRate, true, target, 0.044);
+      if (grab) {
+        const reach = contact + 0.11 / npcRate;
+        const kick = reach + (grab.release - grab.start) / npcRate;
+        const tiles = inHall(-lane * 0.28, 0.25);
+        play(940, 160, 0.16, 0.23, reach, true, tiles, 0.007);
+        for (const beat of [0.14, 0.49]) {
+          const tug = reach + (beat * grab.duration) / npcRate;
+          play(2100, 410, 0.31, 0.19, tug, true, target, 0.025);
+          play(320, 89, 0.25, 0.14, tug + 0.08, true, tiles, 0.05);
+        }
+        play(1690, 280, 0.16, 0.3, kick, true, tiles, 0.003);
+        play(154, 44, 0.29, 0.28, kick, false, tiles, 0.007);
+      }
+      const rise = (0.87 + (grab?.duration ?? 0)) / npcRate;
+      play(1880, 490, 0.24, 0.19, rise, true, target, 0.044);
     },
     door(open) {
       if (!ac) return;

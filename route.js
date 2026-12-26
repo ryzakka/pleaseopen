@@ -78,6 +78,34 @@ function planTrip(stop, roll, mimicStop) {
   if (ghost.watchAt != null) ghost.watchAt += delay;
 }
 
+// Only a real, fallen runner with a crawling schoolgirl behind them.
+// The whole sequence is decided here, before the player can press CLOSE.
+function planGrab(stop, length = Math.random(), margin = Math.random()) {
+  const runner = stop?.actors.at(-2);
+  const ghost = stop?.actors.at(-1);
+  if (
+    runner?.kind !== "H" ||
+    !runner.trip ||
+    runner.trip.grab ||
+    ghost?.form !== "teke" ||
+    ghost.kind !== "G"
+  )
+    return;
+  const start = runner.trip.land + 0.11;
+  const duration = 1.42 + 0.54 * length;
+  const release = start + duration - 0.26;
+  const grab = { start, duration, release };
+  runner.trip.grab = ghost.grab = grab;
+  runner.trip.end += duration;
+  runner.at += duration;
+  ghost.lane = -runner.lane;
+  // Leave a reaction window in real seconds *after* boarding, even
+  // with a short struggle. Deeper floors give the pursuer less recoil.
+  const windowSeconds = 1.02 + (0.32 * (stop.floor - 1)) / 49 + 0.12 * margin;
+  ghost.at = runner.at + (seal + windowSeconds) * npcRate;
+  if (ghost.rushAt != null) ghost.rushAt = runner.at;
+}
+
 function route() {
   // H = human, G = apparition, M = disguised apparition.
   const encounters = [
@@ -135,6 +163,12 @@ function route() {
         wood: doors[n],
       });
     });
+  // On one mixed landing the second passenger trails farther behind.
+  // Plan this before the pursuer so the last passenger is still savable.
+  const staggered =
+    Math.random() < 0.5
+      ? encounters.indexOf("HHG")
+      : encounters.lastIndexOf("HHG");
   const halls = [0, 2, 1];
   const journey = encounters
     .map((pattern, i) => {
@@ -168,7 +202,9 @@ function route() {
         if (k)
           at +=
             kind === "H"
-              ? 0.85
+              ? i === staggered
+                ? 1.32 + Math.random() * 0.32
+                : 0.85
               : seal + 1.62 - difficulty * 0.92 + Math.random() * 0.26;
         const first = k === pattern.search(/[MG]/);
         const form = first
@@ -254,11 +290,20 @@ function route() {
       ghost.entry?.emerge == null
     );
   });
-  const runners = shuffled(visible).slice(0, Math.random() < 0.5 ? 1 : 2);
+  const tripRoll = Math.random();
+  shuffled(visible);
+  // Reserve part of the existing fall lottery. Never add a new pursuer
+  // just to stage a grab if neither schoolgirl is chasing a resident.
+  if (tripRoll < 0.08) {
+    const i = visible.findIndex((s) => s.actors.at(-1).form === "teke");
+    if (i > 0) [visible[0], visible[i]] = [visible[i], visible[0]];
+  }
+  const runners = visible.slice(0, Math.random() < 0.5 ? 1 : 2);
   for (const { actors } of runners) startPanic(actors.at(-2));
   const mimicStop = journey[encounters.indexOf("MG")];
   feignPanic(mimicStop.actors, Math.random());
-  planTrip(runners[0], Math.random(), mimicStop);
+  planTrip(runners[0], tripRoll, mimicStop);
+  if (tripRoll < 0.08) planGrab(runners[0]);
   // Light failures are also possible on unremarkable landings.
   const lamps = journey.slice(1, -1).filter((s) => s.dimAt == null);
   for (const stop of shuffled(lamps).slice(0, 2))
@@ -273,5 +318,6 @@ if (typeof module !== "undefined")
     closing,
     feignPanic,
     planTrip,
+    planGrab,
     startPanic,
   };

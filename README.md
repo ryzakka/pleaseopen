@@ -21,9 +21,15 @@ sosok yang merangkak di langit-langit.
 Pada satu atau dua perhentian acak, penumpang paling belakang bisa menoleh
 ke arah hantu, menarik napas, lalu berlari ke lift. Orang lain tetap berjalan
 seperti biasa meski diikuti hantu. Tunggu angka NAIK bertambah sebelum menutup pintu.
+Di salah satu lantai yang berisi dua orang dan satu hantu, orang kedua bisa
+tertinggal beberapa langkah. Perhatikan lorong sebelum menutup pintu.
 Dalam 25% perjalanan, satu orang yang panik tersandung, jatuh, lalu bangkit dan
-berlari lagi. Tunggu sampai ia masuk. Masih ada sedikitnya 1,09 detik untuk
-menekan **CLOSE** setelah ia melewati ambang pintu. Lampu bisa meredup perlahan
+berlari lagi. Dalam sekitar 7–8% perjalanan, Teke-Teke mencengkeram kaki orang
+yang jatuh itu. Ia meronta selama sekitar dua detik, menendang hingga lepas,
+lalu berlari lagi. Jika pintu tertutup saat ia masih dicengkeram, ia terseret
+menjauh. Setelah ia masuk, waktu untuk menekan **CLOSE** berkisar 1,02–1,46
+detik dan cenderung lebih singkat di lantai bawah. Jika orang jatuh tanpa
+dicengkeram, waktunya sedikitnya 1,09 detik. Lampu bisa meredup perlahan
 saat orang terjatuh maupun di lantai lain. Mode kurangi gerakan menonaktifkan redupan.
 Sesekali hantu juga meniru orang yang panik. Peluangnya 20% per perjalanan,
 maksimal sekali. Dalam 7% dari seluruh perjalanan, penyamar ini juga jatuh.
@@ -43,7 +49,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `cabin.js` menata pintu dan panel sesuai area aman layar. Dalam orientasi tegak, indikator berada di atas pintu dan tombol CLOSE di bawahnya.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
 - `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.
-- `abduction.js` menggambar hantu yang menarik orang tertinggal di balik kaca.
+- `abduction.js` menggambar perlawanan saat kaki dicengkeram dan penumpang yang terseret di balik kaca.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.

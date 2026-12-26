@@ -24,10 +24,18 @@ const Gait = (() => {
   // Integrate the loss of forward speed as the hands meet the floor.
   // Hold that depth until a foot plants under the body, then accelerate.
   function stumble(trip, time) {
+    // Suspend the ordinary fall on the tiles. Resume at the same depth
+    // and stride after the kick, without skipping a recovery pose.
+    const grab = trip.grab;
+    const end = trip.end - (grab?.duration ?? 0);
+    const held =
+      grab && time >= grab.start && time < trip.start + 0.75 + grab.duration;
+    const struggle = held ? (time - grab.start) / grab.duration : undefined;
+    if (grab) time -= Math.max(0, Math.min(grab.duration, time - grab.start));
     const age = time - trip.start;
     const braking = trip.land - trip.start;
     const skid = Math.min(braking, age);
-    const launch = Math.max(0, time - (trip.end - 0.2));
+    const launch = Math.max(0, time - (end - 0.2));
     const advance = skid * (1 - skid / (2 * braking)) + (launch * launch) / 0.4;
     // Arms extend to catch the fall, fold on impact and extend again
     // as the runner pushes off. Index the poses by time, not frame rate.
@@ -38,12 +46,13 @@ const Gait = (() => {
       trip.land,
       trip.land + 0.255,
       trip.start + 0.75,
-      trip.end - 0.21,
-      trip.end,
+      end - 0.21,
+      end,
     ];
     const stage = keys.findLastIndex((key) => time >= key);
     return {
       advance,
+      struggle,
       stage,
       pose: [0, 1, 3, 2, 3, 4, 5][stage],
       progress: (time - keys[stage]) / (keys[stage + 1] - keys[stage]),
@@ -135,7 +144,37 @@ const Gait = (() => {
       flip: otherFoot ? side < 0 : side > 0,
     };
   }
+  function pursuit(a, time) {
+    const { start, release } = a.grab;
+    const recoil = ease((time - release) / 0.24);
+    const resume = release + 0.24;
+    const run = a.rushAt ?? resume;
+    const initial = a.rushAt == null ? 2.18 : 2.6;
+    const travel = Math.max(0, time - resume);
+    // Integrate the charge only over its final segment. The hands stop
+    // stepping during contact, even when rendering skips a whole beat.
+    const extra = a.rushAt == null ? 0 : 1.6;
+    const progress =
+      (travel + extra * Math.max(0, time - run)) /
+      (a.at - resume + extra * (a.at - run));
+    const left =
+      1.55 +
+      Math.max(0, start - time) * 0.8 +
+      (initial - 1.55) * recoil -
+      initial * progress;
+    const phase = 50 - (left - (initial - 1.55) * recoil) * speed * 7.3;
+    const grip = ease((time - start + 0.24) / 0.24) * (1 - recoil);
+    return {
+      ghost: true,
+      sprite: true,
+      phase,
+      left,
+      grip,
+      holding: time >= start && time < release,
+    };
+  }
   function walk(a, time) {
+    if (a.grab) return pursuit(a, time);
     if (a.panic) return flee(a, time);
     if (a.form === "neck" || a.form === "guard") return disguise(a, time);
     // Humans and unrevealed mimics use the original four-frame walk cycle.
