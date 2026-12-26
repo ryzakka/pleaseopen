@@ -328,11 +328,11 @@ form button {
 #view {
   image-rendering: pixelated;
 }
-#cab:not(.breach) #view {
-  clip-path: inset(0 18.75%);
-}
-#cab.portrait:not(.breach) #view {
-  clip-path: inset(0 3.7037%);
+#cab.breach #view {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill;
 }
 #cab.breach :is(#shell, #close, #count, #readout, .tools) {
   visibility: hidden;
@@ -350,7 +350,7 @@ form button {
   font-size: calc(18 * var(--u));
 }
 #cab.portrait .tools button {
-  font-size: calc(26 * var(--u));
+  font-size: calc(17 * var(--u));
   height: 87%;
 }
 #cab .tools button:hover {
@@ -378,28 +378,29 @@ form button {
   height: 100%;
 }
 #count {
-  text-align: center;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.2em;
-  font: calc(31 * var(--u))/1 Mono;
-  color: #ffb56c;
+  color: #f0dec2;
+  font:
+    calc(19 * var(--u))/1 Mono,
+    monospace;
   text-shadow:
-    0 0 0.22em #f45119ac,
-    0 0.03em #000;
+    0 0 0.22em #f451196b,
+    0 0.05em #000;
 }
-#count:before {
-  content: "NAIK";
-  letter-spacing: 0.19em;
-  font-size: 0.49em;
-  padding-left: 0.19em;
-  color: #bbaa93;
-  text-shadow: 0 1px 2px #000;
+#count svg {
+  height: 1.08em;
+  width: 1em;
+  margin-right: 0.28em;
+}
+.capacity {
+  color: #b9a990;
+  font-size: 0.85em;
+  margin-left: 0.13em;
 }
 .portrait #count {
-  font-size: calc(37 * var(--u));
+  font-size: calc(20 * var(--u));
 }
 #close,
 #close:hover,
@@ -412,59 +413,71 @@ form button {
   cursor: default;
 }
 .push {
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
-  gap: calc(6 * var(--u));
+  gap: 0.42em;
   width: 100%;
   height: 100%;
-  color: #d1bea2;
+  pointer-events: none;
   font:
-    calc(16 * var(--u))/1 Mincho,
-    serif;
-  text-shadow:
-    0 1px 2px #000,
-    0 0 0.24em #000;
-}
-.key {
-  height: 81%;
-  aspect-ratio: 1;
-  background: url(assets/switches.webp) 0 0 / 200% 200%;
+    bold calc(15.5 * var(--u))/1 Mono,
+    monospace;
+  color: #eee1c7;
+  text-shadow: 0 0.08em 0.12em #080503;
+  border: 0.15em solid #181614;
+  border-radius: 0.29em;
+  background:
+    linear-gradient(164deg, #ffffff26, #08050515 45%, #060405a8),
+    linear-gradient(#24212138, #211e1b88),
+    url(assets/lift.webp) 33% 40%/640% auto;
+  letter-spacing: 0.035em;
   box-shadow:
-    0 0 0 1px #0e0a08,
-    0 0.19em 0.31em #000b;
-}
-#cab[data-chapter="1"] .key {
-  background-position: 100% 100%;
-}
-#cab[data-chapter="2"] .key {
-  background-position: 0 100%;
-}
-#cab[data-chapter="3"] .key {
-  background-position: 100% 0;
-}
-#cab[data-chapter="4"] .key {
-  background-position: 100% 0;
-  filter: sepia(0.27);
+    inset 0 0.13em 0.08em #fff8e594,
+    inset 0.11em 0 0.07em #a09986,
+    inset -0.11em -0.23em 0.12em #100e0ddd,
+    0 -0.09em 0.08em #060504,
+    0 0.13em 0.04em #908571,
+    0 0.22em 0.37em #000;
 }
 .portrait .push {
-  font-size: calc(23 * var(--u));
-  gap: calc(7 * var(--u));
+  font-size: calc(19 * var(--u));
 }
-#cab #close:disabled .key {
-  filter: brightness(0.68) saturate(0.62);
+.key {
+  width: 1.5em;
+  height: 1.23em;
+  background: url(assets/switches.webp) 19.4% 21% / 678% 811%;
+  clip-path: polygon(
+    0 0,
+    47% 44%,
+    47% 0,
+    53% 0,
+    53% 44%,
+    100% 0,
+    100% 100%,
+    53% 56%,
+    53% 100%,
+    47% 100%,
+    47% 56%,
+    0 100%
+  );
+  background-color: #ff9a3d;
+  background-blend-mode: screen;
 }
-#cab #close:enabled:hover .key {
-  filter: brightness(1.13);
+#close:disabled .push {
+  filter: brightness(0.7) saturate(0.55);
 }
-#cab #close:is(:active, .pushed) .key {
-  transform: translateY(0.11em);
+#close:enabled:hover .push {
+  filter: brightness(1.15);
+}
+#cab #close:is(:active, .pushed) .push {
+  transform: translateY(0.09em);
   box-shadow:
-    inset 0 0.24em 0.33em #000c,
-    0 0 0 1px #100d0b;
-  filter: brightness(1.16) saturate(1.24);
+    inset 0 0.18em 0.33em #000e,
+    0 0.1em 0.04em #908571;
+  color: #ffc476;
+  text-shadow: 0 0 0.3em #e8511d;
 }
 #hint {
   display: grid;
@@ -483,7 +496,7 @@ form button {
   display: none;
 }
 .portrait #hint {
-  font-size: clamp(11px, calc(20 * var(--u)), 22px);
+  font-size: clamp(11px, calc(13.5 * var(--u)), 22px);
 }
 @media (max-aspect-ratio: 6/5) {
   .art {

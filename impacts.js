@@ -168,7 +168,7 @@ function paneClip(g) {
   panePath(g, elevator.glass, elevator.glass.inset);
   g.clip();
 }
-// Reuse the actual visitor's portrait, viewed through the wired glass.
+// Reuse the actual visitor's portrait, seen through the glass.
 // The face stays on the landing as the cabin starts to descend.
 function pressAgainstGlass(g, f, drop) {
   if (!f.actor || drop > 220) return;
@@ -182,6 +182,7 @@ function pressAgainstGlass(g, f, drop) {
   const recoil = f.reduced ? 0 : Math.exp(-age * 5) * Math.sin(age * 19);
   const center = roof ? 203 : type === "claw" ? 219 : 182;
   const size = 1 - 0.095 * recoil;
+  g.scale(1 / layout.aspect, 1);
   g.translate(0, center + (roof ? -1 : 1) * (8 * recoil + age * 9));
   g.rotate((roof ? Math.PI : 0) + 0.055 * recoil * f.side);
   g.scale(size, size);

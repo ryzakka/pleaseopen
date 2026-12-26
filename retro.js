@@ -1,7 +1,8 @@
 // Original console-style 15-bit output. Work at full resolution for animation
 // and visibility tests, then sample the complete scene onto one pixel grid.
-function makeDisplay(screen, scene, tall) {
-  screen.width = tall ? 324 : 480;
+function makeDisplay(screen, scene, aspect) {
+  screen.height = 360;
+  screen.width = Math.round(400 * aspect);
   const { width: w, height: h } = screen;
   const out = screen.getContext("2d", {
     alpha: false,
@@ -14,7 +15,7 @@ function makeDisplay(screen, scene, tall) {
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
       const radius = ((x * 2) / w - 1) ** 2 + ((y * 2) / h - 1) ** 2;
-      vignette[i] = 1 - 0.17 * radius * radius;
+      vignette[i] = 1 - 0.086 * radius * radius;
       dither[i] =
         (bayer[(y % 4) * 4 + (x % 4)] - 7.5) * 0.48 + (y % 2 ? -1 : 1);
     }
@@ -23,7 +24,11 @@ function makeDisplay(screen, scene, tall) {
   const ramp = new Float32Array(256);
   for (let i = 0; i < 256; i++) ramp[i] = Math.max(0, 1.025 * i - 6);
   return () => {
-    out.drawImage(scene, 480 - w, 0, w * 2, h * 2, 0, 0, w, h);
+    const sw =
+      state === "caught" ? (540 * cab.clientWidth) / cab.clientHeight : 600;
+    out.fillStyle = "#060304";
+    out.fillRect(0, 0, w, h);
+    out.drawImage(scene, 480 - sw / 2, 0, sw, 540, 0, 0, w, h);
     const image = out.getImageData(0, 0, w, h);
     const p = image.data;
     for (let i = 0, j = 0; i < p.length; i += 4, j++) {
@@ -49,7 +54,17 @@ const segmentMasks = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
 function drawIndicator(value) {
   const g = document.getElementById("led").getContext("2d");
   g.save();
-  g.drawImage(art.cover, 1121, 74, 161, 57, 0, 0, 320, 112);
+  g.fillStyle = "#090909";
+  g.fillRect(0, 0, 320, 112);
+  g.translate(17, 0);
+  g.shadowColor = "#ff5200";
+  g.shadowBlur = 9;
+  g.fillStyle = "#ff9a3e";
+  g.fill(new Path2D("M24 43H67L45 69Z"));
+  g.shadowBlur = 0;
+  g.translate(-5, 5);
+  g.scale(1.18, 0.91);
+
   g.fillStyle = "#100908";
   g.fillRect(73, 16, 175, 81);
   const bloom = g.createRadialGradient(164, 52, 8, 164, 52, 97);
@@ -61,7 +76,7 @@ function drawIndicator(value) {
   for (let i = 0; i < 2; i++) {
     const mask = segmentMasks[value[i]];
     g.save();
-    g.translate(114 + 55 * i, 25);
+    g.translate(108 + 55 * i, 25);
     g.transform(1, 0, -0.052, 1, 0, 0);
     [
       [0, 0],

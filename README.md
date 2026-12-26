@@ -64,23 +64,25 @@ dan tidak muncul pada dua pemberhentian pertama atau di lobi.
 
 ## Kabin lift 03
 
-Kelima kabin memakai tekstur baja dari sampul, kaca kawat, lampu merah di ambang
-pintu dan angka tujuh segmen berwarna jingga di atasnya. Dua segitiga yang
-saling menghadap menandai tombol **CLOSE**. Di layar tegak, pelat tombol dan
-penghitung **NAIK** berada di bawah pintu agar seluruh lorong terlihat.
+Pintu baja berlapis kaca bening memakai ambang beralur dengan lampu merah.
+Di layar lebar, pegangan tangan mengikuti perspektif dinding. Indikator jingga,
+deretan tombol lantai dan **CLOSE** berada di panel kanan. Angka 1 menyala
+sebagai tujuan. Pemain hanya perlu menekan **CLOSE** untuk melanjutkan.
+Di layar sempit, indikator, jumlah penumpang dan **CLOSE** berjajar di bawah pintu.
+Ikon orang menunjukkan jumlah penumpang dari 13 yang bisa diselamatkan per bab.
 
-| Lokasi | Pintu dan lampu | Tombol dan ornamen | Suara |
+| Lokasi | Pintu dan lampu | Dinding dan ornamen | Suara |
 | --- | --- | --- | --- |
-| Kuroda | Baja berkarat, cahaya kuning redup | Tombol persegi dan peringatan bahaya api | Rantai dan derit rel |
-| Asahi | Kaca bersudut, cahaya biru dingin | Tombol berbingkai krom dan pengumuman penghuni | Desing motor listrik |
-| Mikado | Kaca melengkung di atas, cahaya hangat | Bingkai kuningan dan poster bunga | Lonceng bersahut |
-| Minato | Kaca bersudut bundar, neon kehijauan | Tombol bulat dan tanda palang merah | Desis pneumatik dan dua bunyi pendek |
-| Hoshikawa | Kaca bersekat, cahaya kekuningan | Tombol bulat dan jadwal sekolah | Ketukan kayu dan bel sekolah |
+| Kuroda | Baja berkarat, cahaya kuning redup | Besi berkarat dan peringatan bahaya api | Rantai dan derit rel |
+| Asahi | Kaca bersudut, cahaya biru dingin | Baja kusam dan pengumuman penghuni | Desing motor listrik |
+| Mikado | Kaca melengkung di atas, cahaya hangat | Pelapis bermotif dan poster bunga | Lonceng bersahut |
+| Minato | Kaca bersudut bundar, neon kehijauan | Cat hijau dan tanda palang merah | Desis pneumatik dan dua bunyi pendek |
+| Hoshikawa | Kaca bersekat, cahaya kekuningan | Panel kayu dan jadwal sekolah | Ketukan kayu dan bel sekolah |
 
 ## Cara bermain
 
 Lift turun dari lantai 50 ke lobi di lantai 1. Tunggu manusia masuk dan penghitung
-NAIK bertambah. Ketuk **CLOSE** atau tekan **spasi** untuk menutup pintu sebelum
+penumpang bertambah. Ketuk **CLOSE** atau tekan **spasi** untuk menutup pintu sebelum
 hantu masuk. Pintu perlu 0,56 detik sampai celahnya cukup sempit untuk menghalangi
 siapa pun. Orang yang tertinggal mengurangi jumlah yang selamat. Satu hantu yang
 lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
@@ -103,7 +105,7 @@ dari kedua jenis kamar. Waspadai tangan yang menjulur dari celah pintu dan
 sosok yang merangkak di langit-langit.
 Pada satu atau dua perhentian acak, penumpang paling belakang bisa menoleh
 ke arah hantu, menarik napas, lalu berlari ke lift. Orang lain tetap berjalan
-seperti biasa meski diikuti hantu. Tunggu angka NAIK bertambah sebelum menutup pintu.
+seperti biasa meski diikuti hantu. Tunggu angka penumpang bertambah sebelum menutup pintu.
 Di salah satu lantai yang berisi dua orang dan satu hantu, orang kedua bisa
 tertinggal beberapa langkah. Perhatikan lorong sebelum menutup pintu.
 Dalam 25% perjalanan, satu orang yang panik tersandung, jatuh, lalu bangkit dan
@@ -132,8 +134,8 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
 - `ambience.js` mengatur animasi lorong dan hujan di luar lobi serta waktu efek suara lingkungan.
 - `elevator.js` menggambar kabin, panel pintu, dan poros lift serta mengatur gerak lift.
-- `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan indikator lantai tujuh segmen.
-- `cabin.js` menata pintu dan panel sesuai area aman layar. Dalam orientasi tegak, indikator berada di atas pintu dan tombol CLOSE di bawahnya.
+- `retro.js` menampilkan adegan pada kisi setinggi 360 piksel yang mengikuti lebar bukaan dengan warna 15-bit, dithering, dan indikator lantai tujuh segmen.
+- `cabin.js` menata pintu dan panel sesuai area aman layar. Pada layar sempit, kontrol berada di bawah pintu.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
 - `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.
 - `abduction.js` menggambar perlawanan saat kaki dicengkeram dan penumpang yang terseret di balik kaca.

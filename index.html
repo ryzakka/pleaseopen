@@ -97,13 +97,19 @@
             aria-hidden="true"
           ></canvas>
         </div>
-        <span id="count" aria-label="Penumpang di dalam lift">00</span>
+        <span id="count" aria-label="Penumpang di dalam lift">
+          <svg viewBox="0 0 24 30" aria-hidden="true">
+            <circle cx="12" cy="4.4" r="3.6" fill="currentColor" />
+            <path
+              fill="currentColor"
+              d="M5 10 Q12 7 19 10 L21 20 H18 L16 14 V29 H13 L12 21 L11 29 H8 V14 L6 20 H3 Z"
+            /></svg
+          ><span id="aboard">00</span><span class="capacity">/13</span></span
+        >
         <button id="close" disabled aria-label="Tutup pintu lift">
           <span class="push"
             ><span class="key" aria-hidden="true"></span>
-            <span
-              ><span lang="ja" aria-hidden="true">閉</span> CLOSE</span
-            ></span
+            <span>CLOSE</span></span
           >
         </button>
         <div id="hint" role="status"></div>

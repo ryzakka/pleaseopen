@@ -1,45 +1,45 @@
-// All measurements use the same units as the 600 × 540 sliding doors.
-// In portrait, move the two side panels above and below the full doorway.
+// Keep the door nearly full height. Narrow windows get a horizontal
+// console at the sill instead of placing a second panel over the door.
 function cabinLayout(width, height) {
-  const tall = width < height;
-  const span = tall ? 648 : 960;
-  // The floor plate is always above the lintel. Keep the entire opening
-  // visible, including on short landscape screens and squat tablets.
-  const scale = Math.min(width / span, height / (tall ? 982 : 616));
+  const tall = width / height < 1.26;
+  const scale = tall ? Math.min(width / 380, height / 490) : height / 554;
   const w = width / scale,
-    h = height / scale,
-    x = (w - span) / 2;
-  const y = tall ? (h - 540) * 0.43 : 66 + (h - 616) * 0.46;
-  const header = y - (tall ? Math.min(y * 0.49, 110) : 36);
-  const consoleY = tall ? (y + 540 + h + 72) / 2 : y + 350;
-  const origin = w / 2;
-  const cap = tall ? Math.min(200, h - y - 540 - 106) : 158;
-  const centered = (cx, cy, bw, bh) => [cx - bw / 2, cy - bh / 2, bw, bh];
+    h = height / scale;
+  const bar = tall ? 78 : 0;
+  const vh = h - bar - 11;
+  const vw = Math.min(vh * 0.765, w - (tall ? 30 : 274));
+  const center = w / 2 - (tall ? 0 : 15);
+  const panel = center + vw / 2 + 81;
+  const left = center - vw / 2 - 66;
+  const bottom = h - bar / 2;
+  const rect = (cx, cy, bw, bh) => [cx - bw / 2, cy - bh / 2, bw, bh];
+  const keyHeight = Math.max(61, 44 / scale);
   return {
     tall,
     scale,
     w,
     h,
-    x,
-    y,
-    header,
-    consoleY,
-    view: [x, y, span, 540],
+    bar,
+    center,
+    panel,
+    left,
+    view: [center - vw / 2, 0, vw, vh],
     readout: tall
-      ? centered(origin, header, 246, 86)
-      : centered(origin, header, 147, 51.45),
+      ? rect(w / 2 - 125, bottom, 99, 46)
+      : rect(panel, 103, 96, 52),
+    count: tall ? rect(w / 2 - 27, bottom, 91, 42) : rect(left, 408, 92, 41),
     close: tall
-      ? centered(origin, consoleY, 254, cap)
-      : centered(x + 872, consoleY, 132, cap),
-    count: tall
-      ? centered(origin - 210, consoleY + 12, 128, 96)
-      : centered(x + 88, y + 369, 112, 86),
-    tools: tall
-      ? centered(origin + 214, header, 150, 75)
-      : centered(x + 872, y + 36, 114, 49),
-    hint: tall
-      ? centered(origin, y + 597, 604, 58)
-      : centered(origin, y + 500, 568, 50),
+      ? rect(w / 2 + 109, bottom, 138, 57)
+      : rect(panel, 365, 102, keyHeight),
+    tools: tall ? rect(w - 53, 26, 90, 38) : rect(left, 45, 92, 39),
+    hint: rect(
+      center,
+      vh - (tall ? 33 : 36),
+      Math.min(vw, tall ? 390 : 395),
+      34,
+    ),
+    // Horizontal units per vertical unit for the old 600 x 540 landing.
+    aspect: (vw * 540) / (vh * 600),
   };
 }
 if (typeof module !== "undefined") module.exports = { cabinLayout };

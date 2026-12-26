@@ -10,8 +10,8 @@ function resizeCabin() {
   if (el("game").hidden || !elevator) return;
   const next = fitCabin(cab, elevator);
   if (!next) return;
-  if (next.tall !== layout?.tall)
-    present = makeDisplay(el("view"), scene, next.tall);
+  if (next.aspect !== layout?.aspect)
+    present = makeDisplay(el("view"), scene, next.aspect);
   layout = next;
 }
 new ResizeObserver(resizeCabin).observe(cab);
@@ -183,7 +183,7 @@ function arrive() {
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
   showFloor(stop.floor);
-  el("count").textContent = digits(passengers.length);
+  el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
   closeButton.disabled = true;
   closeButton.classList.remove("pushed");
@@ -447,7 +447,7 @@ function update(dt) {
           return;
         }
         passengers.push(a);
-        el("count").textContent = digits(passengers.length);
+        el("aboard").textContent = digits(passengers.length);
         if (!reduced)
           el("count").animate(
             [
@@ -537,16 +537,30 @@ function ghostLight(distance, left) {
     (0.24 + 0.84 * clamp(1.6 / distance)) * (0.96 + 0.08 * Math.cos(left * 5))
   );
 }
-function person(a, time = t * npcRate) {
-  if (impact?.actor === a && time >= a.at) return;
+// Reproject the actors independently of the narrower door. Preserve their
+// aspect ratio and keep both lanes within the visible opening.
+function actorSpace() {
+  const k = 1 / layout.aspect;
+  ctx.translate(480, 0);
+  ctx.scale(k, 1);
+  ctx.translate(-480, 0);
+}
+function person(actor, time = t * npcRate) {
+  ctx.save();
+  const lane = (actor.lane ?? 0) * Math.min(1, layout.aspect * 1.42);
+  drawPerson(lane === actor.lane ? actor : { ...actor, lane }, actor, time);
+  ctx.restore();
+}
+function drawPerson(a, actor, time) {
+  if (impact?.actor === actor && time >= a.at) return;
   const stopAt =
-    departure?.type === "watch" && departure.actor === a
+    departure?.type === "watch" && departure.actor === actor
       ? departure.stopAt
       : a.watchAt;
   if (stopAt != null) time = Math.min(time, stopAt);
   // A figure that misses the closing doors stays outside the glass.
   const sealedAt = (shut + seal) * npcRate;
-  const outside = blocked(a) && time >= sealedAt;
+  const outside = blocked(actor) && time >= sealedAt;
   const left = outside ? Math.max(a.at - time, 0.04) : a.at - time;
   const pass = clamp(-left / 0.48);
   if (pass >= 1) return;
@@ -568,6 +582,7 @@ function person(a, time = t * npcRate) {
     ctx.rect(a.entry.side > 0 ? 180 : 180 + edge, 0, 600 - edge, 540);
     ctx.clip();
     ctx.translate(pose.offset, 0);
+    actorSpace();
     const peek =
       outside && !a.lane ? smooth((time - sealedAt) / 0.28) * pose.out : 0;
     if (a.role != null)
@@ -593,6 +608,7 @@ function person(a, time = t * npcRate) {
     ctx.restore();
     return;
   }
+  actorSpace();
   if (a.role != null) {
     const peek = outside && !a.lane ? smooth((time - sealedAt) / 0.28) * 92 : 0;
     drawLocal(a, clock, motion, null, pass, left, peek);
@@ -734,6 +750,13 @@ function landing(floor) {
     npcRate * (leaving ? (level === stop ? shut + closing + t : 0) : t);
   const [sheet, tile] = locationTile(chapter, hall);
   const image = art[sheet];
+  // Zoom the corridor independently of the visitors. On floors with side
+  // entrances keep the full frame for the doorway and its moving leaf.
+  const visitor = level.actors.find((a) => a.entry?.start != null);
+  ctx.save();
+  ctx.translate(480, 0);
+  ctx.scale(visitor ? 1 : Math.min(1 / layout.aspect, 1.32), 1);
+  ctx.translate(-480, 0);
   ctx.drawImage(
     image,
     ...tileRect(image, sheet, tile),
@@ -754,10 +777,15 @@ function landing(floor) {
       ? shut + closing + t
       : t - travel;
   atmosphere.draw(ctx, level, seconds, reduced);
+  ctx.restore();
   if (hall === 3) {
-    if (state === "exit") lobby();
+    if (state === "exit") {
+      ctx.save();
+      actorSpace();
+      lobby();
+      ctx.restore();
+    }
   } else {
-    const visitor = level.actors.find((a) => a.entry?.start != null);
     if (visitor) room(ctx, image, visitor.entry, entrancePose(visitor, time));
     const drag =
       level === stop && departure?.type === "drag" && time >= departure.start;
@@ -766,7 +794,12 @@ function landing(floor) {
       if (drag && (a === departure.actor || a === departure.victim)) continue;
       if (a.watchAt != null || time < a.at || blocked(a)) person(a, time);
     }
-    if (drag) drawAbduction(ctx, departure, time - departure.start);
+    if (drag) {
+      ctx.save();
+      if (!departure.ankle) actorSpace();
+      drawAbduction(ctx, departure, time - departure.start);
+      ctx.restore();
+    }
     const blink = level.actors.find((a) => a.act?.kind === "blink")?.act;
     if (blink && !reduced) {
       const f = (time - blink.start) / (blink.launch - blink.start);
@@ -896,7 +929,7 @@ function renderScene() {
       : 0;
   elevator.doors(ctx, progress, shutting, reduced, hit, drop);
   ctx.restore();
-  elevator.light(ctx, t, reduced);
+  elevator.light(ctx, t, reduced, layout.aspect);
   if (moving && !reduced)
     elevator.shaftLight(ctx, position, stop.floor, stops[index + 1].floor);
   if (dim > 0) {
@@ -917,7 +950,9 @@ function renderScene() {
   // Once through the threshold, a passenger passes in front of the doors.
   if (state === "visit")
     for (const a of stop.actors) {
-      if (a.kind === "H" && t * npcRate >= a.at && !blocked(a)) person(a);
+      if (a.kind === "H" && t * npcRate >= a.at && !blocked(a)) {
+        person(a);
+      }
     }
   ctx.restore();
 }

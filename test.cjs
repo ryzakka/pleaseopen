@@ -243,7 +243,7 @@ test("Approaching steps grow louder and brighter with less relative echo", () =>
   assert.equal(stepMix(1, 0).pan, 0);
   assert.ok(stepMix(0.1, -1, true).gain > near.gain);
 });
-test("The overhead display has a distinct seven-segment pattern for every digit", () => {
+test("The floor display has a distinct seven-segment pattern for every digit", () => {
   const { segmentMasks } = require("./retro.js");
   assert.deepEqual(
     segmentMasks.map((mask) =>
@@ -268,6 +268,9 @@ const { cabinLayout } = require("./cabin.js");
 test("The full doorway and separate controls fit phones, tablets and desktops", () => {
   for (const [width, height] of [
     [320, 480],
+    [612, 872],
+    [1916, 872],
+    [360, 800],
     [320, 568],
     [390, 844],
     [430, 932],
@@ -280,15 +283,33 @@ test("The full doorway and separate controls fit phones, tablets and desktops", 
   ]) {
     const l = cabinLayout(width, height);
     const ui = [l.tools, l.readout, l.count, l.close, l.hint];
-    assert.equal(l.readout[0] + l.readout[2] / 2, l.view[0] + l.view[2] / 2);
-    assert.ok(l.readout[1] + l.readout[3] <= l.view[1]);
-    if (l.tall) ui.push(l.view);
+    const [vx, vy, vw, vh] = l.view;
+    assert.ok(vw / vh <= 0.77, "door is taller than it is wide");
+    assert.ok(
+      vh >= l.h * (l.tall ? 0.81 : 0.97),
+      "avoid bulky horizontal panels",
+    );
+    assert.ok(Math.abs((l.aspect * 600) / vw - 540 / vh) < 1e-6);
+    if (l.tall) {
+      for (const control of [l.readout, l.count, l.close])
+        assert.ok(control[1] >= vy + vh);
+      assert.ok(l.readout[0] < l.count[0] && l.count[0] < l.close[0]);
+    } else {
+      for (const control of [l.readout, l.close])
+        assert.ok(control[0] > vx + vw);
+      assert.equal(
+        l.readout[0] + l.readout[2] / 2,
+        l.close[0] + l.close[2] / 2,
+      );
+      assert.ok(l.count[0] + l.count[2] < vx);
+    }
+    assert.ok(l.hint[1] + l.hint[3] <= vh);
     for (const [x, y, w, h] of [...ui, l.view]) {
       assert.ok(x >= 0 && y >= 0);
       assert.ok((x + w) * l.scale <= width + 0.001);
       assert.ok((y + h) * l.scale <= height + 0.001);
     }
-    assert.ok(l.view[2] >= 600 && l.view[3] === 540);
+
     for (const [i, [x, y, w, h]] of ui.entries()) {
       for (const [u, v, a, b] of ui.slice(i + 1)) {
         assert.ok(x + w <= u || u + a <= x || y + h <= v || v + b <= y);
@@ -1119,12 +1140,13 @@ test("The slower lift keeps every floor visible, including on a long run", () =>
   }
 });
 
-test("Tall panes leave space for the door seam and expose the wet floor", () => {
+test("Inspection panes expose the hall while leaving a solid lower door", () => {
   const { height, width, top, inset } = doorGlass;
   assert.ok(top > 0 && top + height < 540);
   assert.ok(width / 2 < 127 && width - 2 * inset > 138);
-  assert.ok(top + inset < 60 && top + height - inset > 455);
-  assert.ok(height - 2 * inset > 400);
+  assert.ok(top + inset < 45 && top + height - inset > 360);
+  assert.ok(height - 2 * inset >= 340);
+  assert.ok(540 - top - height >= 140);
 });
 
 test("The first leak lands after opening and the archive slip falls only once", () => {
@@ -1245,7 +1267,8 @@ test("Each chapter has a distinct cabin and long windows inside each sliding doo
   for (const { glass, sway } of cabinModels) {
     const { width, height, top, inset } = glass;
     assert.ok(top > 4 && top + height + 4 < 540);
-    assert.ok(height - 2 * inset > 400);
+    assert.ok(height - 2 * inset >= 340);
+    assert.ok(540 - top - height >= 140);
     assert.ok(width - 2 * inset >= 150);
     assert.ok(width / 2 + 4 < 127, "rim clears the centre seal");
     assert.ok(sway > 0 && sway < 1.5);

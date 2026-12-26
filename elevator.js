@@ -69,12 +69,12 @@ function lampDip(time, at, reduced) {
   );
 }
 // The same service lift recurs in all five buildings. The cover supplies
-// the steel, welds, glass rims, warning notice and lamp. Only the gasket,
-// patina and fitted hardware change between locations.
-const doorGlass = { width: 174, height: 443, top: 41, inset: 11 };
+// the rusty glass rims and warning lamp. The fittings and upholstery
+// change with the location.
+const doorGlass = { width: 174, height: 367, top: 18, inset: 11 };
 const cabinModels = [
   {
-    glass: { ...doorGlass, shape: "wired" },
+    glass: { ...doorGlass, shape: "straight" },
     lamp: "#ffc493",
     wash: "#783614",
     sway: 1.38,
@@ -222,49 +222,52 @@ function makeElevator(metal, atlas, cover, model) {
           dy[j + 1] - dy[j],
         );
       }
+    // Overhead fluorescents reflected in the brushed steel. Preserve the
+    // corroded window rims, lower panel and dark meeting seam.
+    g.save();
+    g.beginPath();
+    g.rect(side ? 9 : 0, 0, 291, 540);
+    g.rect(left, top, w, h);
+    g.clip("evenodd");
+    g.globalAlpha = 0.74;
+    g.drawImage(metal, side ? 848 : 406, 19, 412, 893, 0, 0, 300, 540);
+    g.globalAlpha = 0.32;
+    g.globalCompositeOperation = "screen";
+    g.drawImage(metal, side ? 848 : 406, 17, 412, 870, 0, 0, 300, 540);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+    g.fillStyle = grad(g, 0, 0, 0, 540, [
+      "#0b0b0c08",
+      "#ffc6980a",
+      "#08111727",
+      "#09091089",
+    ]);
+    g.fillRect(0, 0, 300, 540);
+    g.restore();
     patina(g, 0, 0, 300, 540);
     g.translate(center, 0);
     panePath(g, glass, inset);
     g.clip();
     g.clearRect(-w / 2, 0, w, 540);
     g.translate(-w / 2, top);
-    // Smoked inspection glass. Keep the wet floor, shaft numbers, and
-    // any faces pressed against the window visible behind the wire.
-    g.fillStyle = grad(g, inset, 0, w - inset * 2, 0, [
-      "#040506b2",
-      "#090a0d3c",
-      "#08090639",
-      "#010203ae",
+    // Clear glass with a faint double reflection along the rubber seal.
+    g.fillStyle = grad(g, inset, 0, w - 2 * inset, 0, [
+      "#02030688",
+      "#13181b0d",
+      "#080b110b",
+      "#06060936",
     ]);
     g.fillRect(0, 0, w, h);
-    g.fillStyle = grad(g, 0, inset, 0, h - 2 * inset, [
-      "#02020481",
-      "#0b121412",
-      "#18151013",
-      "#0008",
+    g.fillStyle = grad(g, 0, 0, 0, h, [
+      "#f5e2ae17",
+      "#02030505",
+      "#0e101100",
+      "#07060729",
     ]);
     g.fillRect(0, 0, w, h);
-    g.globalAlpha = 0.12;
-    detail(g, xs[1] + 9, 232, 65, 310, 0, 0, w, h);
-    g.globalAlpha = 1;
-    g.beginPath();
-    const pitch = [34, 38, 36, 40, 34][model];
-    for (let y = -w; y < h + w; y += pitch) {
-      g.moveTo(0, y);
-      g.lineTo(w, y + w);
-      g.moveTo(0, y);
-      g.lineTo(w, y - w);
-    }
-    g.strokeStyle = "#000000a8";
-    g.lineWidth = 2.3;
-    g.stroke();
-    g.translate(0, -0.95);
-    g.strokeStyle = "#b1a08288";
-    g.lineWidth = 1.17;
-    g.stroke();
-    if (model === 4) {
-      for (const y of [104, h - 104]) detail(g, xs[1], 549, 85, 10, 0, y, w, 8);
-    }
+    g.fillStyle = "#ebe2c533";
+    g.fillRect(inset + 4, inset, 1.5, h);
+    if (model === 4) detail(g, xs[1], 549, 85, 10, 0, 100, w, 6);
     return g.canvas;
   }
   function shaft(cold) {
@@ -344,105 +347,256 @@ function makeElevator(metal, atlas, cover, model) {
     g.drawImage(metal, 435, 0, 390, 940, 0, 0, 500, storey);
     return g.canvas;
   }
-  // All fixed fittings share the same steel surface. At narrow widths
-  // the notice and passenger counter flank the key below the sill.
+  // The camera faces the front wall from the back of the car. The service
+  // post stays vertical while the handrails recede towards the opening.
   function surround(screen, layout) {
-    const { w, h, y, header, consoleY, tall, readout, close, count } = layout;
-    const density = Math.min(1.65, Math.max(1, layout.scale));
+    const {
+      w,
+      h,
+      tall,
+      bar,
+      panel,
+      left,
+      view: [lo, , width, height],
+    } = layout;
+    const hi = lo + width;
+    const density = Math.min(2, Math.max(1.5, layout.scale));
     screen.width = Math.round(w * density);
     screen.height = Math.round(h * density);
     const g = screen.getContext("2d");
     g.scale(screen.width / w, screen.height / h);
-    const mid = w / 2,
-      lo = mid - 300,
-      hi = mid + 300;
     const label = ["KURODA", "ASAHI", "MIKADO", "MINATO", "HOSHIKAWA"][model];
-    function backing(cx, cy, bw, bh) {
-      g.save();
-      g.shadowColor = "#000";
-      g.shadowOffsetY = 3;
-      g.shadowBlur = 6;
-      g.fillStyle = "#080707";
-      g.fillRect(cx - bw / 2 - 2, cy - bh / 2 - 1, bw + 4, bh + 4);
-      g.restore();
-      detail(g, 1122, 74, 33, 56, cx - bw / 2, cy - bh / 2, bw * 0.5, bh);
-      detail(g, 1248, 74, 33, 56, cx, cy - bh / 2, bw * 0.5, bh);
+    function field(fill, x, y, bw, bh) {
+      g.fillStyle = fill;
+      g.fillRect(x, y, bw, bh);
     }
-    // Side walls. Sample only the unoccupied part of the cover. Keep the
-    // natural wear at the skirting, and let it fall into shadow at the edges.
-    g.fillStyle = "#070708";
-    g.fillRect(0, 0, w, h);
-    for (const side of [-1, 1]) {
+    function steel(x, y, bw, bh, dark = 0.55) {
+      g.drawImage(metal, 412, 15, 398, 892, x, y, bw, bh);
       g.save();
-      g.translate(mid + side * 300, 0);
+      g.globalAlpha = dark;
+      field("#070a0d", x, y, bw, bh);
+      g.restore();
+    }
+    function inset(x, y, bw, bh) {
+      field("#857e71", x - 2, y - 1, bw + 4, bh + 4);
+      field("#060506", x - 2, y - 3, bw + 4, bh + 4);
+      field("#131214", x - 1, y - 1, bw + 2, bh + 2);
+    }
+    function rail(span) {
+      const start = 345;
+      // Bracket, cast shadow and a tubular stainless handrail.
+      field("#090908", 8, start - 12, 16, 42);
+      field("#514e45", 10, start - 10, 10, 32);
+      g.save();
+      g.translate(14, start);
+      g.transform(1, 0.39, 0, 1, 0, 0);
+      field(grad(g, 0, 18, 0, 32, ["#030305cf", "#02020300"]), 0, 15, span, 35);
+      g.beginPath();
+      g.moveTo(0, -6);
+      g.lineTo(span, -17);
+      g.lineTo(span, 23);
+      g.lineTo(0, 8);
+      g.closePath();
+      g.clip();
+      // Model the two highlights in perspective along the rail.
+      for (let i = 0; i < span; i += 2) {
+        const r = 7 + Math.min(12, i * 0.055);
+        field(
+          grad(g, 0, -r, 0, 2 * r, [
+            "#231e1a",
+            "#a39a88",
+            "#e3d8be",
+            "#696258",
+            "#242220",
+            "#0c0b0b",
+            "#4c463c",
+          ]),
+          i,
+          -r,
+          2.2,
+          2 * r,
+        );
+      }
+      g.restore();
+    }
+    function wall(side) {
+      g.save();
+      g.translate(side < 0 ? lo : hi, 0);
       g.scale(side, 1);
-      const span = Math.max(0, mid - 300);
-      if (span > 0) {
-        detail(g, 1548, 538, 122, 290, 0, 0, span, h);
-        detail(g, 1549, 130, 120, 135, 0, y, span, 158);
-        detail(g, 1549, 538, 120, 294, 0, y + 158, span, 382);
-        g.fillStyle = grad(g, 0, 0, span, 0, [
-          "#0000",
-          "#00000005",
-          "#030204b8",
-        ]);
-        g.fillRect(0, 0, span, h);
-      }
+      const span = side < 0 ? lo : w - hi;
+      const corner = side < 0 ? 121 : 150;
+      // Side panels with a dark corner joint and a vanishing point at eye level.
+      const k = atlas.width / 720;
+      const wallSpan = Math.max(span - corner, 1);
+      g.drawImage(
+        atlas,
+        model * 144 * k,
+        362 * k,
+        144 * k,
+        352 * k,
+        corner,
+        0,
+        wallSpan,
+        h,
+      );
+      g.save();
+      g.globalCompositeOperation = "luminosity";
+      g.globalAlpha = 0.36;
+      g.drawImage(metal, 0, 260, 312, 655, corner, 0, wallSpan, h);
+      g.restore();
+      field(
+        grad(g, corner, 0, wallSpan, 0, [
+          "#050507af",
+          "#09060831",
+          "#05040698",
+          "#030306ef",
+        ]),
+        corner,
+        0,
+        wallSpan,
+        h,
+      );
+      g.save();
+      g.transform(1, 0, -0.065, 1, corner + 18, 0);
+      field(
+        grad(g, 0, 0, 16, 0, [
+          "#73685a",
+          "#16120f",
+          "#020205",
+          "#362d23",
+          "#09070868",
+        ]),
+        0,
+        0,
+        16,
+        h,
+      );
+      rail(wallSpan + 50);
+      g.restore();
+      // Inner wall, deep reveal and polished runner on the sliding track.
+      g.save();
+      g.transform(1, 0, -0.065, 1, 18, 0);
+      g.drawImage(metal, 1348, 12, 308, 899, 0, 0, corner, h);
+      field(
+        grad(g, 0, 0, corner, 0, [
+          "#06060790",
+          "#09090a20",
+          "#0909094a",
+          "#030306ab",
+        ]),
+        0,
+        0,
+        corner,
+        h,
+      );
+      patina(g, 0, 0, corner, h);
+      g.restore();
+      const edge = tall ? Math.min(span, 26) : 25;
+      detail(g, side < 0 ? 853 : 1506, 141, 35, 713, 0, 0, edge, h);
+      field(
+        grad(g, 0, 0, edge, 0, [
+          "#000c",
+          "#100f0f33",
+          "#0008",
+          "#050508ee",
+          "#51463977",
+        ]),
+        0,
+        0,
+        edge,
+        h,
+      );
+      field("#d4c9ac80", 2, 0, 1.3, h);
+      field("#887f6e57", edge - 2, 0, 1, h);
       g.restore();
     }
-    // Dark rollers and the continuous brushed steel lintel above the doors.
-    detail(g, 853, 141, 35, 713, lo - 29, y - 2, 29, 548);
-    detail(g, 1506, 141, 38, 713, hi, y - 2, 29, 548);
-    const cap = tall ? y : Math.min(y, 131);
-    if (y > cap) detail(g, 1551, 539, 117, 275, lo - 29, 0, 658, y - cap);
-    const bottom = y + 540;
-    if (h > bottom) {
-      detail(g, 1549, 538, 122, 290, lo - 29, bottom, 658, h - bottom);
-      detail(g, 875, 844, 644, 16, lo - 25, bottom, 650, 13);
-      g.fillStyle = grad(g, 0, bottom, 0, 70, ["#060508b3", "#0000"]);
-      g.fillRect(lo - 25, bottom + 13, 650, 70);
+    function floorKey(x, y, n) {
+      const circle = (r, c) => {
+        g.beginPath();
+        g.arc(x, y, r, 0, 2 * Math.PI);
+        g.fillStyle = c;
+        g.fill();
+      };
+      const active = n === 1;
+      g.save();
+      g.shadowColor = active ? "#ff5b0a" : "#000";
+      g.shadowBlur = active ? 13 : 5;
+      g.shadowOffsetY = active ? 0 : 3;
+      circle(16.8, "#080808");
+      g.restore();
+      circle(
+        15.7,
+        grad(g, x - 7, y - 14, 16, 28, [
+          "#544c40",
+          "#b0a693",
+          "#37322d",
+          "#191819",
+          "#776f62",
+        ]),
+      );
+      circle(13.2, "#100e0d");
+      circle(
+        11.6,
+        grad(
+          g,
+          x - 3,
+          y - 11,
+          6,
+          22,
+          active
+            ? ["#f6e0aa", "#ffbe56", "#d16d25"]
+            : ["#797368", "#c4beae", "#7b766b", "#4c4842"],
+        ),
+      );
+      g.font = "bold 12px Mono";
+      g.textAlign = "center";
+      g.fillStyle = "#15100b";
+      g.fillText(String(n), x, y + 4);
     }
-    // Reassemble the header around the live numeric display. No baked digits.
-    const room = header - readout[3] * 0.5;
-    const lampHeight = Math.max(0, Math.min(66, room - 17));
-    const lintelTop = y - cap;
-    const band = header - lintelTop;
-    detail(g, 852, 48, 269, 94, lo - 29, lintelTop, 330, cap);
-    detail(g, 1283, 48, 258, 94, mid, lintelTop, 329, cap);
-    // Tubular ceiling light above the indicator where there is room.
-    if (lampHeight > 24 && band > readout[3] / 2 + 29) {
-      const cy = lintelTop + (band - readout[3] / 2) * 0.5;
-      const lh = Math.min(lampHeight, (band - readout[3] / 2) * 0.9);
-      const lw = Math.min(474, lh * 11.8);
-      const light = g.createRadialGradient(mid, cy, 0, mid, cy, lw * 0.72);
-      light.addColorStop(0, lamp + "62");
-      light.addColorStop(1, lamp + "00");
-      g.fillStyle = light;
-      g.fillRect(lo - 29, lintelTop, 658, cap);
-      detail(g, 971, 8, 458, 42, mid - lw / 2, cy - lh / 2, lw, lh);
+    function plate(x, y, bw, bh) {
+      inset(x, y, bw, bh);
+      steel(x, y, bw, bh, 0.58);
+      g.save();
+      g.globalAlpha = 0.44;
+      g.drawImage(metal, 1350, 10, 308, 909, x, y, bw, bh);
+      g.restore();
+      patina(g, x, y, bw, bh);
+      field(
+        grad(g, x, y, bw, 0, ["#05040780", "#24232611", "#04040567"]),
+        x,
+        y,
+        bw,
+        bh,
+      );
+      field("#e0d1b151", x, y, 1.5, bh);
+      for (const px of [x + 8, x + bw - 8])
+        for (const py of [y + 9, y + bh - 9]) bolt(g, px, py);
     }
-    patina(g, 0, 0, w, h);
-    if (tall) {
-      // A recessed service panel holds the controls under the sill.
-      const top = consoleY - close[3] / 2 - 15;
-      const edge = mid - 303;
-      g.fillStyle = grad(g, 0, top, 0, 24, [
-        "#060506b0",
-        "#100d0b44",
-        "#09080620",
-      ]);
-      g.fillRect(edge, top, 606, h - top);
-      g.fillStyle = "#af97834a";
-      g.fillRect(edge, top - 2, 606, 1);
-      g.strokeStyle = "#0d0908";
-      g.lineWidth = 3;
-      g.strokeRect(edge, top, 606, h - top + 2);
-      for (const x of [edge + 13, edge + 593]) {
-        bolt(g, x, top + 13);
-        bolt(g, x, h - 12);
-      }
-    }
-    // Small enamel notices and metal speaker grilles from the location art.
+    field("#080809", 0, 0, w, h);
+    wall(-1);
+    wall(1);
+    field(
+      grad(g, 0, 0, 0, h, ["#0807092d", "#0a070700", "#0806063d", "#0303069e"]),
+      0,
+      0,
+      w,
+      h,
+    );
+    field(
+      grad(g, 0, height, 0, 11, [
+        "#141312",
+        "#aeaa96",
+        "#23211f",
+        "#6d6961",
+        "#080707",
+        "#7f7765",
+        "#0d0d0c",
+      ]),
+      lo - 11,
+      height,
+      width + 22,
+      11,
+    );
     function posting(cx, cy, width) {
       const cuts = [
         [24, 102, 97, 143],
@@ -474,19 +628,6 @@ function makeElevator(metal, atlas, cover, model) {
       );
       g.restore();
     }
-    function warning(cx, cy, width) {
-      detail(
-        g,
-        1564,
-        265,
-        92,
-        144,
-        cx - width / 2,
-        cy - width * 0.78,
-        width,
-        width * 1.56,
-      );
-    }
     function speaker(cx, cy, size) {
       g.save();
       g.beginPath();
@@ -506,60 +647,37 @@ function makeElevator(metal, atlas, cover, model) {
       );
       g.restore();
     }
-    function plaque(cx, cy, bw) {
-      const bh = bw * 0.42;
-      backing(cx, cy, bw, bh);
-      g.textAlign = "center";
-      g.fillStyle = "#cbbdaa";
-      g.font = "bold " + bw * 0.121 + "px Mono";
-      g.fillText(label, cx, cy - bh * 0.036);
-      g.font = bw * 0.098 + "px Mono";
-      g.fillStyle = "#b6a897";
-      g.fillText("BAB 0" + (model + 1), cx, cy + bh * 0.29);
-    }
-    const left = mid - 392,
-      right = mid + 392;
     if (tall) {
-      plaque(mid - 211, header, 141);
-      posting(mid + 207, consoleY, model === 2 ? 83 : 102);
-      if (h - consoleY > 206) {
-        speaker(mid, consoleY + (h - consoleY) * 0.69, 72);
-      }
+      plate(-2, h - bar + 2, w + 4, bar);
+      inset(w / 2 - 176, h - bar + 15, 196, 48);
+      field("#090909", w / 2 - 174, h - bar + 16, 192, 46);
+      field("#84705a85", w / 2 - 69, h - bar + 25, 1, 28);
     } else {
-      speaker(left, y + 82, 70);
-      posting(left, y + 215, model === 2 ? 91 : 107);
-      plaque(left, y + 475, 116);
-      warning(right, y + 163, 100);
+      speaker(left, 122, 60);
+      posting(left, 236, model === 2 ? 64 : 75);
+      plate(left - 44, 328, 88, 32);
+      g.fillStyle = "#d7c7ad";
+      g.font = "bold 12px Mono";
+      g.textAlign = "center";
+      g.fillText(label, left, 348);
+      plate(left - 51, 380, 102, 57);
+      inset(left - 45, 388, 90, 40);
+      plate(panel - 56, 12, 112, 510);
+      // Grille over the intercom and key switch below the close button.
+      for (let i = 0; i < 6; i++) {
+        field("#b8a9895d", panel - 25, 40 + i * 4, 50, 2.4);
+        field("#080809", panel - 25, 40 + i * 4, 50, 1.7);
+      }
+      inset(panel - 48, 77, 96, 52);
+      [50, 40, 30, 20, 10, 5, 2, 1].forEach((n, i) =>
+        floorKey(panel + (i % 2 ? 22 : -22), 166 + 42 * Math.floor(i / 2), n),
+      );
+      detail(g, 1577, 474, 47, 56, panel - 21, 421, 42, 50);
+      g.fillStyle = "#b6aa93";
+      g.font = "11px Mono";
+      g.textAlign = "center";
+      g.fillText("定員 13 名", panel, 494);
     }
-    backing(
-      count[0] + count[2] / 2,
-      count[1] + count[3] / 2,
-      count[2],
-      count[3],
-    );
-    g.fillStyle = "#0b0706d9";
-    g.fillRect(
-      count[0] + count[2] * 0.21,
-      count[1] + count[3] * 0.435,
-      count[2] * 0.58,
-      count[3] * 0.44,
-    );
-    const keySize = close[3] * 0.81;
-    const kx = close[0] + close[2] / 2;
-    g.fillStyle = "#0c0a0b70";
-    g.fillRect(
-      kx - keySize * 0.5,
-      consoleY + close[3] * 0.3,
-      keySize,
-      close[3] * 0.23,
-    );
-    if (!tall) detail(g, 1577, 474, 47, 56, right - 26, y + 442, 52, 63);
-    const shade = g.createLinearGradient(0, 0, 0, h);
-    shade.addColorStop(0, "#03020311");
-    shade.addColorStop(0.67, "#03030502");
-    shade.addColorStop(1, "#03020569");
-    g.fillStyle = shade;
-    g.fillRect(0, 0, w, h);
   }
   const panels = [panel(0), panel(1)],
     walls = [shaft(false), shaft(true)];
@@ -585,8 +703,11 @@ function makeElevator(metal, atlas, cover, model) {
     storey,
     width: panelWidth * 2,
     surround,
-    light(g, time, reduced) {
+    light(g, time, reduced, aspect) {
       g.save();
+      g.translate(480, 0);
+      g.scale(0.86 / aspect, 0.86);
+      g.translate(-480, 0);
       g.globalAlpha = reduced ? 0.92 : 0.93 + 0.04 * Math.sin(time * 4 + model);
       g.drawImage(bulb.canvas, 330, 0);
       g.restore();
@@ -596,8 +717,8 @@ function makeElevator(metal, atlas, cover, model) {
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {
         const fraction = panelMotion(progress, side, reduced);
-        const gap = panelWidth * (shutting ? 1 - fraction : fraction);
-        if (gap >= panelWidth) continue;
+        const gap = (panelWidth - 17) * (shutting ? 1 - fraction : fraction);
+
         const edge = 480 + side * gap;
         g.fillStyle = grad(g, edge, 0, -side * 16, 0, ["#000a", "#0000"]);
         g.fillRect(edge, 0, -side * 16, 540);
@@ -679,7 +800,7 @@ function makeElevator(metal, atlas, cover, model) {
           g.clip();
           landing(floor);
         } else {
-          g.font = "64px Anton, sans-serif";
+          g.font = "bold 50px Mono, monospace";
           g.fillStyle = "#d1c69e";
           g.textAlign = "center";
           g.fillText(
