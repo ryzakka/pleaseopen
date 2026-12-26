@@ -1,5 +1,6 @@
 const {
   route,
+  npcRate,
   seal,
   closing,
   feignPanic,
@@ -783,7 +784,7 @@ function tripLanding(roll = 0, skin = 0, lane = 1) {
   planTrip(stop, roll);
   return stop;
 }
-test("Only one real runner may fall per journey, on a single 25% roll", () => {
+test("One fall per journey at most, preserving the 25% chance for a real runner", () => {
   let count = 0;
   for (let i = 0; i < 100; i++) {
     const stop = tripLanding(i / 100);
@@ -804,10 +805,15 @@ test("Only one real runner may fall per journey, on a single 25% roll", () => {
     for (const s of falls) {
       const r = s.actors.at(-2),
         g = s.actors.at(-1);
-      assert.ok(r.kind === "H" && r.trip.start > r.panic.runAt);
+      assert.ok(r.kind === "H" || (r.kind === "M" && r.form === "grin"));
+      assert.ok(r.trip.start > r.panic.runAt);
       assert.ok(r.trip.start < s.dimAt && r.trip.land > s.dimAt);
       assert.ok(r.at - r.trip.end > 0.35);
-      assert.ok(g.at - r.at - seal >= 0.75999);
+      if (r.kind === "H") assert.ok((g.at - r.at) / npcRate - seal >= 1.08999);
+      else {
+        assert.ok((r.at - r.reveal) / npcRate - seal > 1.28);
+        assert.ok(g.at > r.at + seal);
+      }
       if (g.rushAt != null) assert.ok(g.rushAt >= r.at);
     }
   }
@@ -868,4 +874,99 @@ test("Lamp fades ease back to normal, with no dimming in reduced motion", () => 
     assert.equal(lampDip(t, 2, true), 0);
     prev = dip;
   }
+});
+
+test("Only 7% of all rides allow the falling disguise, never alongside a real fall", () => {
+  let fakes = 0,
+    humans = 0;
+  for (let mimic = 0; mimic < 100; mimic++) {
+    for (let roll = 0; roll < 100; roll++) {
+      const real = tripLanding(1);
+      const fake = { actors: decoyPair() };
+      feignPanic(fake.actors, mimic / 100);
+      planTrip(real, roll / 100, fake);
+      if (real.actors[0].trip) humans++;
+      if (fake.actors[0].trip) {
+        assert.equal(fake.actors[0].form, "grin");
+        assert.equal(real.actors[0].trip, undefined);
+        fakes++;
+      }
+    }
+  }
+  assert.equal(fakes, 700);
+  assert.equal(humans, 2500);
+});
+test("The fallen mimic is indistinguishable until it raises its head, then sprints", () => {
+  for (const lane of [-1, 1])
+    for (let skin = 0; skin < 4; skin++) {
+      const stop = { actors: decoyPair(lane, skin) };
+      feignPanic(stop.actors, 0);
+      planTrip(null, 0.4, stop);
+      const [a, g] = stop.actors;
+      const person = {
+        ...a,
+        kind: "H",
+        form: undefined,
+        reveal: 0,
+        at: a.panic.arrival + 1,
+      };
+      const pose = (t) => Gait.walk(a, t);
+      assert.ok(a.trip.land < a.reveal && a.reveal < a.trip.end);
+      for (let t = 0; t < a.reveal; t += 0.01) {
+        assert.deepEqual(pose(t), Gait.walk(person, t));
+        assert.equal(Gait.step(a, t), Gait.step(person, t));
+      }
+      assert.equal(pose(a.reveal - 0.001).fall.pose, 2);
+      assert.ok(pose(a.reveal).ghost);
+      assert.equal(pose(a.reveal).fall.pose, 3);
+      assert.equal(pose(a.trip.end).running, true);
+      assert.equal(
+        Gait.step(a, a.trip.start),
+        Gait.step(a, a.trip.end - 0.001),
+      );
+      assert.ok(Gait.step(a, a.at) - Gait.step(a, a.trip.end) >= 3);
+      let last = pose(a.reveal - 0.01).left;
+      for (let t = a.reveal; t < a.at; t += 0.01) {
+        const m = pose(t);
+        assert.ok(
+          m.ghost && m.left >= 0 && m.left <= last && last - m.left < 0.021,
+        );
+        if (m.fall) assert.ok(m.fall.pose >= 3 && m.fall.pose <= 5);
+        last = m.left;
+      }
+      assert.equal(pose(a.at).left, 0);
+      assert.ok(g.at > a.at + seal);
+      const outcome = (delay) =>
+        planDeparture(
+          stop.actors,
+          a.reveal + delay * npcRate,
+          seal * npcRate,
+          closing * npcRate,
+          { hits: 0 },
+          () => 1,
+        );
+      assert.equal(outcome(1.28).type, "watch");
+      assert.equal(outcome(1.29).type, "breach");
+    }
+});
+test("The slower NPC clock leaves door seal and full closure in real seconds", () => {
+  assert.equal(npcRate, 0.8);
+  assert.equal(seal, 0.56);
+  assert.equal(closing, 0.78);
+  const actors = decoyPair();
+  feignPanic(actors, 0);
+  const a = actors[0];
+  const decide = (delay) =>
+    planDeparture(
+      actors,
+      a.reveal + delay * npcRate,
+      seal * npcRate,
+      closing * npcRate,
+      { hits: 0 },
+      () => 1,
+    );
+  assert.equal(decide(1.34).type, "watch");
+  assert.equal(decide(1.35).type, "breach");
+  const [h, g] = tripLanding().actors;
+  assert.ok((g.at - h.at) / npcRate - seal >= 1.08999);
 });

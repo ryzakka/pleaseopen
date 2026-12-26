@@ -225,6 +225,28 @@ function grinPortrait(g, skin, size) {
     size,
   );
 }
+// The face moves off the sprite centre as weight shifts onto one knee.
+// Eye anchors and portrait scale for palms down, kneeling, pushing off.
+const risingFaces = [
+  [
+    [121, 91, 72],
+    [120, 90, 72],
+    [121, 93, 74],
+    [109, 110, 70],
+  ],
+  [
+    [118, 77, 73],
+    [111, 77, 74],
+    [114, 79, 74],
+    [109, 74, 72],
+  ],
+  [
+    [120, 39, 73],
+    [120, 39, 74],
+    [132, 37, 74],
+    [129, 42, 71],
+  ],
+];
 function grinFrame(a, m, frame) {
   const [img, x, y, w, h, flip] = frame;
   const age = m.revealAge;
@@ -236,14 +258,18 @@ function grinFrame(a, m, frame) {
   const tilt = smooth((age - 0.12) / 0.65);
   const lunge = smooth(m.lunge);
   g.save();
-  g.translate(
-    w / 2 + [1, 0, -1, 0][a.skin],
-    margin + 34 - 6 * reveal + 5 * lunge,
-  );
+  const [cx, cy, width] = m.fall
+    ? risingFaces[m.fall.pose - 3][a.skin]
+    : [
+        w / 2 + [1, 0, -1, 0][a.skin],
+        34 - 6 * reveal + 5 * lunge,
+        [84, 84, 86, 82][a.skin],
+      ];
+  g.translate(cx, margin + cy);
   g.rotate((flip ? -1 : 1) * a.lane * (0.29 * tilt - 0.37 * lunge));
   g.globalAlpha = reveal;
   // Keep the collar and shoulders from the moving body.
-  const size = (1 + 0.2 * reveal + 0.12 * lunge) * [84, 84, 86, 82][a.skin];
+  const size = (1 + 0.2 * reveal + 0.12 * lunge) * width;
   g.beginPath();
   g.ellipse(0, 5, size * 0.365, size * 0.465, 0, 0, Math.PI * 2);
   g.clip();

@@ -1,4 +1,6 @@
-// All timings in seconds from the instant the doors start opening.
+// The doors and motor use real seconds. Actor cues, motion and deadlines
+// share one slower clock from the instant the doors begin opening.
+const npcRate = 0.8;
 const opening = 0.94;
 const closing = 0.78;
 const seal = 0.56; // The gap has become too narrow to enter.
@@ -35,18 +37,35 @@ function feignPanic(actors, roll) {
   pursuer.at = actor.at + gap;
 }
 
-// Roll once after choosing the runners. Their first landing was shuffled,
-// so a second runner never increases the odds of a fall.
-function planTrip(stop, roll) {
-  if (!stop || roll >= 0.25) return;
-  const runner = stop.actors.at(-2);
-  const ghost = stop.actors.at(-1);
-  if (runner?.kind !== "H" || !runner.panic || ghost.kind !== "G") return;
+function stumbleAt(stop, runner) {
   const start = runner.panic.runAt + 0.37 + Math.random() * 0.043;
   runner.trip = { start, land: start + 0.28, end: start + 1.24 };
+  stop.dimAt = start + 0.04;
+}
+
+// One shared lottery keeps falls rare, even when several people panic.
+// A real runner can fall on 25% of trips. A further 35% of rolls can
+// trigger the imitation only if this trip already has a panic mimic.
+function planTrip(stop, roll, mimicStop) {
+  if (roll >= 0.25) {
+    const fake = mimicStop?.actors[0];
+    if (roll >= 0.6 || fake?.form !== "grin") return;
+    const pursuer = mimicStop.actors[1];
+    const gap = pursuer.at - fake.at;
+    stumbleAt(mimicStop, fake);
+    // Break the disguise when the actor looks up from the tiles.
+    fake.reveal = fake.trip.land + 0.255;
+    fake.at = fake.trip.end + 0.77;
+    pursuer.at = fake.at + gap;
+    return;
+  }
+  const runner = stop?.actors.at(-2);
+  if (runner?.kind !== "H" || !runner.panic) return;
+  const ghost = stop.actors.at(-1);
+  if (ghost.kind !== "G") return;
+  stumbleAt(stop, runner);
   // The slide and the push-off cover 0.24 seconds of the normal stride.
   runner.at += 1;
-  stop.dimAt = start + 0.04;
   // The pursuer closes the gap. Preserve a fair CLOSE window, and
   // never launch an ambush while the last resident is still outside.
   const delay = Math.max(
@@ -237,13 +256,22 @@ function route() {
   });
   const runners = shuffled(visible).slice(0, Math.random() < 0.5 ? 1 : 2);
   for (const { actors } of runners) startPanic(actors.at(-2));
-  planTrip(runners[0], Math.random());
+  const mimicStop = journey[encounters.indexOf("MG")];
+  feignPanic(mimicStop.actors, Math.random());
+  planTrip(runners[0], Math.random(), mimicStop);
   // Light failures are also possible on unremarkable landings.
   const lamps = journey.slice(1, -1).filter((s) => s.dimAt == null);
   for (const stop of shuffled(lamps).slice(0, 2))
     stop.dimAt = 1.06 + Math.random() * 1.08;
-  feignPanic(journey[encounters.indexOf("MG")].actors, Math.random());
   return journey;
 }
 if (typeof module !== "undefined")
-  module.exports = { route, seal, closing, feignPanic, planTrip, startPanic };
+  module.exports = {
+    route,
+    npcRate,
+    seal,
+    closing,
+    feignPanic,
+    planTrip,
+    startPanic,
+  };

@@ -234,13 +234,13 @@ const fx = (() => {
         creak(0.035, 0.52, 1.64, 0.18, source);
         if (scratching)
           for (const d of [0.44, 0.51, 0.59])
-            play(2600, 530, 0.18, 0.125, d, true, source);
-        creak(0.73, 0.45, 1.27, 0.17, source);
-        knock(1.16, 0.12, source);
+            play(2600, 530, 0.18, 0.125, d / npcRate, true, source);
+        creak(0.73 / npcRate, 0.45, 1.27, 0.17, source);
+        knock(1.16 / npcRate, 0.12, source);
       } else {
         play(290, 1240, 1.1, 0.27, 0.02, true, source, 0.23);
         creak(0.09, 0.68, 0.76, 0.115, source);
-        knock(0.94, 0.165, source);
+        knock(0.94 / npcRate, 0.165, source);
       }
     },
     overhead(distance, lane) {
@@ -274,12 +274,12 @@ const fx = (() => {
       if (!ac || muted) return;
       const t = ac.currentTime;
       ballast.gain.setTargetAtTime(0.19, t, 0.12);
-      ballast.gain.setTargetAtTime(0.54, t + 0.35, 0.068);
-      ballast.gain.setTargetAtTime(0.24, t + 0.55, 0.07);
-      ballast.gain.setTargetAtTime(1, t + 0.88, 0.21);
+      ballast.gain.setTargetAtTime(0.54, t + 0.35 / npcRate, 0.068);
+      ballast.gain.setTargetAtTime(0.24, t + 0.55 / npcRate, 0.07);
+      ballast.gain.setTargetAtTime(1, t + 0.88 / npcRate, 0.21);
       play(170, 71, 0.83, 0.039, 0, false, master, 0.2);
-      play(3100, 1320, 0.12, 0.041, 0.42, true);
-      play(110, 195, 0.51, 0.026, 0.93, false, master, 0.14);
+      play(3100, 1320, 0.12, 0.041, 0.42 / npcRate, true);
+      play(110, 195, 0.51, 0.026, 0.93 / npcRate, false, master, 0.14);
     },
     stumble(lane, contact) {
       if (!ac || muted) return;
@@ -291,8 +291,8 @@ const fx = (() => {
       play(142, 51, 0.34, 0.275, contact + 0.036, false, target, 0.009);
       play(530, 99, 0.34, 0.19, contact + 0.065, true, target, 0.028);
       // Breath catches and the planted shoe scuffs on the way back up.
-      play(595, 1530, 0.37, 0.15, 0.56, true, target, 0.1);
-      play(1880, 490, 0.24, 0.19, 0.87, true, target, 0.044);
+      play(595, 1530, 0.37, 0.15, 0.56 / npcRate, true, target, 0.1);
+      play(1880, 490, 0.24, 0.19, 0.87 / npcRate, true, target, 0.044);
     },
     door(open) {
       if (!ac) return;

@@ -9,6 +9,8 @@ NAIK bertambah. Ketuk **CLOSE** atau tekan **spasi** untuk menutup pintu sebelum
 hantu masuk. Pintu perlu 0,56 detik sampai celahnya cukup sempit untuk menghalangi
 siapa pun. Orang yang tertinggal mengurangi jumlah yang selamat. Satu hantu yang
 lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
+Gerakan manusia dan hantu kini 20% lebih lambat. Pintu dan motor lift tetap
+bergerak dengan kecepatan semula.
 Pada 2–4 perhentian acak, hantu berlari ke arah lift. Waspadai pegawai yang kepalanya
 tertekuk dan satpam yang berhenti sebelum berlari. Perempuan yang menggendong
 boneka dan Teke-Teke berseragam sekolah juga hantu.
@@ -20,11 +22,14 @@ Pada satu atau dua perhentian acak, penumpang paling belakang bisa menoleh
 ke arah hantu, menarik napas, lalu berlari ke lift. Orang lain tetap berjalan
 seperti biasa meski diikuti hantu. Tunggu angka NAIK bertambah sebelum menutup pintu.
 Dalam 25% perjalanan, satu orang yang panik tersandung, jatuh, lalu bangkit dan
-berlari lagi. Tunggu sampai ia masuk. Masih ada sedikitnya 0,76 detik untuk
+berlari lagi. Tunggu sampai ia masuk. Masih ada sedikitnya 1,09 detik untuk
 menekan **CLOSE** setelah ia melewati ambang pintu. Lampu bisa meredup perlahan
 saat orang terjatuh maupun di lantai lain. Mode kurangi gerakan menonaktifkan redupan.
 Sesekali hantu juga meniru orang yang panik. Peluangnya 20% per perjalanan,
-maksimal sekali. Begitu senyumnya muncul, tekan **CLOSE** dalam 0,96 detik.
+maksimal sekali. Dalam 7% dari seluruh perjalanan, penyamar ini juga jatuh.
+Wajahnya berubah saat ia mengangkat kepala, lalu ia berlari ke lift. Tekan
+**CLOSE** dalam 1,28 detik setelah ia mulai berubah. Jika penyamar tidak jatuh,
+waktunya 1,34 detik. Hanya satu orang atau hantu yang bisa jatuh tiap perjalanan.
 Ada hantu yang berhenti menatap di depan lift sampai kamu menekan **CLOSE**.
 Benturan, jejak tangan, atau cakaran bisa muncul paling banyak dua kali dalam
 satu perjalanan, dengan jeda setidaknya satu pertemuan hantu.

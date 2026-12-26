@@ -49,6 +49,10 @@ const Gait = (() => {
       progress: (time - keys[stage]) / (keys[stage + 1] - keys[stage]),
     };
   }
+  function chargeProgress(time, start, end) {
+    const u = (time - start) / (end - start);
+    return u * (0.72 + 0.28 * u);
+  }
   // Measure distance in seconds of ordinary walking. Brake on the last
   // footfall, look back, then integrate a short push-off into the sprint.
   function flee(a, time) {
@@ -88,7 +92,16 @@ const Gait = (() => {
         elapsed = a.trip.start - runAt + fall.advance;
       } else elapsed = a.panic.arrival - runAt + (time - a.at);
     }
-    if (ghost) {
+    if (ghost && a.trip) {
+      // The face changes while the hands and knee are still planted.
+      // Resume from the exact end of the slide, with a full running cycle.
+      revealAge = time - a.reveal;
+      if (!fall) {
+        lunge = chargeProgress(time, a.trip.end, a.at);
+        const launch = a.trip.start - runAt + 0.24;
+        elapsed = mix(launch, a.panic.arrival - runAt, lunge);
+      }
+    } else if (ghost) {
       revealAge = time - a.reveal;
       const brake = Math.min(revealAge, 0.12);
       const planted = brake * (1 - brake / 0.24);
@@ -103,7 +116,10 @@ const Gait = (() => {
     const remaining =
       left * (1 - travel(elapsed) / travel(a.panic.arrival - runAt));
     // Three poses per foot. The shoe lands on the second pose.
-    const strides = elapsed * 4.2;
+    const strides =
+      ghost && a.trip && !fall
+        ? (a.trip.start - runAt + 0.24 + time - a.trip.end) * 4.2
+        : elapsed * 4.2;
     const frame = Math.floor(strides * 3);
     const otherFoot = Math.floor(strides) % 2 === 1;
     return {

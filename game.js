@@ -159,13 +159,19 @@ function arrive() {
 function closeLift() {
   if (state !== "visit" || t < opening || isFinite(shut)) return;
   shut = t;
-  departure = planDeparture(stop.actors, shut, seal, closing, strikeHistory);
+  departure = planDeparture(
+    stop.actors,
+    shut * npcRate,
+    seal * npcRate,
+    closing * npcRate,
+    strikeHistory,
+  );
   impact = departure.hit ?? null;
   if (stop.actors.some((a) => a.kind !== "H")) {
     strikeHistory.lastHit = !!impact;
     if (impact) strikeHistory.hits++;
   } else if (index > 0) impact = shaftFault(closing);
-  hold = departure.hold;
+  hold = departure.hold / npcRate;
   closeButton.disabled = true;
   el("hint").textContent = "";
   fx.door(false);
@@ -194,7 +200,14 @@ function positionAt(time) {
   );
 }
 function impactAge() {
-  return (state === "travel" ? closing + t : t - shut) - impact.delay;
+  const elapsed = state === "travel" ? closing + t : t - shut;
+  return (impact.actor ? elapsed * npcRate : elapsed) - impact.delay;
+}
+function blocked(a) {
+  return blockedByDoor(a.at, shut * npcRate, seal * npcRate);
+}
+function lobbyTime(time) {
+  return (time - opening) * npcRate;
 }
 function update(dt) {
   const prev = t;
@@ -211,8 +224,8 @@ function update(dt) {
   if (state === "travel") {
     if (
       departure.type === "drag" &&
-      prev < departure.soundAt &&
-      t >= departure.soundAt
+      prev * npcRate < departure.soundAt &&
+      t * npcRate >= departure.soundAt
     )
       fx.drag(departure.side);
     if (prev < hold && t >= hold) fx.motor(travel - hold);
@@ -226,13 +239,14 @@ function update(dt) {
       arrive();
     }
   } else if (state === "exit") {
+    const exit = lobbyTime(t);
     if (
-      t > opening &&
-      t < opening + passengers.length * 0.54 + 1 &&
-      Math.floor(t * 3) !== Math.floor(prev * 3)
+      exit > 0 &&
+      exit < passengers.length * 0.54 + 1 &&
+      Math.floor(exit * 3) !== Math.floor(lobbyTime(prev) * 3)
     )
       fx.step(1.8, 0);
-    if (t > opening + passengers.length * 0.54 + 3.4) finish(false);
+    if (exit > passengers.length * 0.54 + 3.4) finish(false);
   } else if (state === "caught") {
     if (t > 1.65) finish(true);
   } else if (state === "visit") {
@@ -241,49 +255,54 @@ function update(dt) {
       fx.hallway(hallSound);
       hallSound = null;
     }
-    if (!reduced && !isFinite(shut) && prev < stop.dimAt && t >= stop.dimAt)
+    const before = prev * npcRate,
+      now = t * npcRate,
+      sealedAt = (shut + seal) * npcRate;
+    if (!reduced && !isFinite(shut) && before < stop.dimAt && now >= stop.dimAt)
       fx.dimLamp();
     for (const a of stop.actors) {
-      if (a.watchAt != null && t >= a.watchAt) continue;
+      if (a.watchAt != null && now >= a.watchAt) continue;
       const entry = a.entry;
-      if (entry?.start != null && t < shut + seal) {
-        if (prev < entry.start && t >= entry.start)
+      if (entry?.start != null && now < sealedAt) {
+        if (before < entry.start && now >= entry.start)
           fx.roomDoor(entry.side, entry.wood, entry.type === "hand");
-        if (t < entry.emerge) continue;
+        if (now < entry.emerge) continue;
       }
-      if (a.reveal > prev && a.reveal <= t && t < shut + seal) {
+      if (a.reveal > before && a.reveal <= now && now < sealedAt) {
         if (a.form === "neck") fx.snap();
         else if (a.form === "guard") fx.drop();
         else if (a.form === "grin") fx.unmask(a.lane);
         else fx.rattle();
       }
-      if (t < a.at && t < shut + seal) {
+      if (now < a.at && now < sealedAt) {
         if (
           a.panic &&
-          prev < a.panic.notice + 0.18 &&
-          t >= a.panic.notice + 0.18
+          before < a.panic.notice + 0.18 &&
+          now >= a.panic.notice + 0.18
         )
           fx.gasp(a.lane);
-        if (a.trip && prev < a.trip.start && t >= a.trip.start)
-          fx.stumble(a.lane, a.trip.land - a.trip.start);
-        if (prev < a.rushAt && t >= a.rushAt) fx.rush();
-        if (Gait.step(a, t) !== Gait.step(a, prev)) {
-          const m = Gait.walk(a, t);
+        if (a.trip && before < a.trip.start && now >= a.trip.start)
+          fx.stumble(a.lane, (a.trip.land - a.trip.start) / npcRate);
+        const rushAt = a.form === "grin" && a.trip ? a.trip.end : a.rushAt;
+        if (before < rushAt && now >= rushAt) fx.rush();
+        if (Gait.step(a, now) !== Gait.step(a, before)) {
+          const m = Gait.walk(a, now);
           const distance =
-            m.left ?? (m.distance != null ? m.distance / Gait.speed : a.at - t);
-          const pose = entrancePose(a, t);
+            m.left ??
+            (m.distance != null ? m.distance / Gait.speed : a.at - now);
+          const pose = entrancePose(a, now);
           const lane = pose ? Math.max(-1, Math.min(1, pose.lane)) : a.lane;
           if (pose?.ceiling) fx.overhead(distance, lane);
           else
             fx.step(
               distance,
               lane,
-              m.running || t >= a.rushAt,
+              m.running || now >= a.rushAt,
               a.form === "teke",
             );
         }
       }
-      if (prev < a.at && t >= a.at && !blockedByDoor(a.at, shut, seal)) {
+      if (before < a.at && now >= a.at && !blocked(a)) {
         if (a.kind !== "H") {
           impact = null;
           killer = a;
@@ -308,9 +327,7 @@ function update(dt) {
       }
     }
     if (t >= shut + closing) {
-      missed += stop.actors.filter(
-        (a) => a.kind === "H" && blockedByDoor(a.at, shut, seal),
-      ).length;
+      missed += stop.actors.filter((a) => a.kind === "H" && blocked(a)).length;
       state = "travel";
       // Preserve fractional frame time so the hit never runs backwards.
       t -= shut + closing;
@@ -319,7 +336,7 @@ function update(dt) {
     }
     if (index === 0 && !isFinite(shut)) {
       el("hint").textContent =
-        t < stop.actors[0].at
+        now < stop.actors[0].at
           ? "Tunggu penumpang masuk."
           : "Ketuk CLOSE untuk turun.";
     }
@@ -379,7 +396,7 @@ function ghostLight(distance, left) {
     (0.24 + 0.84 * clamp(1.6 / distance)) * (0.96 + 0.08 * Math.cos(left * 5))
   );
 }
-function person(a, time = t) {
+function person(a, time = t * npcRate) {
   if (impact?.actor === a && time >= a.at) return;
   const stopAt =
     departure?.type === "watch" && departure.actor === a
@@ -387,11 +404,12 @@ function person(a, time = t) {
       : a.watchAt;
   if (stopAt != null) time = Math.min(time, stopAt);
   // A figure that misses the closing doors stays outside the glass.
-  const blocked = blockedByDoor(a.at, shut, seal) && time >= shut + seal;
-  const left = blocked ? Math.max(a.at - time, 0.04) : a.at - time;
+  const sealedAt = (shut + seal) * npcRate;
+  const outside = blocked(a) && time >= sealedAt;
+  const left = outside ? Math.max(a.at - time, 0.04) : a.at - time;
   const pass = clamp(-left / 0.48);
   if (pass >= 1) return;
-  const clock = blocked ? Math.min(time, a.at - 0.04) : time;
+  const clock = outside ? Math.min(time, a.at - 0.04) : time;
   const pose = entrancePose(a, clock);
   const motion = Gait.walk(a, clock);
   if (a.watchAt != null && clock >= a.watchAt) {
@@ -408,7 +426,7 @@ function person(a, time = t) {
     ctx.clip();
     ctx.translate(pose.offset, 0);
     const peek =
-      blocked && !a.lane ? smooth((time - shut - seal) / 0.28) * pose.out : 0;
+      outside && !a.lane ? smooth((time - sealedAt) / 0.28) * pose.out : 0;
     if (a.kind === "H") drawResident(a, motion, left, pass, pose);
     else if (a.form === "doll") drawVisitor(a, clock, motion, peek * 92, pose);
     else {
@@ -431,8 +449,7 @@ function person(a, time = t) {
     return;
   }
   if (motion.sprite && (motion.ghost || clock >= a.pauseAt)) {
-    const peek =
-      blocked && !a.lane ? smooth((time - shut - seal) / 0.28) * 92 : 0;
+    const peek = outside && !a.lane ? smooth((time - sealedAt) / 0.28) * 92 : 0;
     drawVisitor(a, clock, motion, peek);
     return;
   }
@@ -441,7 +458,7 @@ function person(a, time = t) {
     m.ceiling = pose?.ceiling;
     const lane = pose?.lane ?? (a.lane || (a.skin % 2 ? -0.035 : 0.035));
     const peek =
-      blocked && !a.lane ? smooth((time - shut - seal) / 0.28) * 0.2 : 0;
+      outside && !a.lane ? smooth((time - sealedAt) / 0.28) * 0.2 : 0;
     const distance = 0.975 + m.distance;
     const light = ghostLight(distance, left);
     renderGhost(ctx, m, lane * 0.245 + Math.sign(lane) * peek, distance, light);
@@ -465,8 +482,8 @@ function panicFrame(skin, m) {
 }
 // Individual crops keep the palms, knee and planted shoe on the wet tile.
 // Each frame has a different silhouette and amount of foreshortening.
-function drawFall(a, fall, x, feet, h, light) {
-  const { pose, stage, progress } = fall;
+function drawFall(a, motion, x, feet, h, light) {
+  const { pose, stage, progress } = motion.fall;
   const edge = [27, 288, 519, 778, 1021, 1270, 1517];
   const base = [250, 507, 764, 1020][a.skin];
   const height = base - a.skin * 256;
@@ -487,7 +504,8 @@ function drawFall(a, fall, x, feet, h, light) {
   ctx.save();
   ctx.translate(x + a.lane * lean * h * 0.045, feet);
   ctx.rotate(a.lane * pitch);
-  sprite(frame, 0, 0, height * scale, light * (1 - 0.065 * lean));
+  const rect = motion.ghost ? grinFrame(a, motion, frame) : frame;
+  sprite(rect, 0, 0, rect[4] * scale, light * (1 - 0.065 * lean));
   ctx.restore();
 }
 function drawResident(a, motion, left, pass, pose) {
@@ -503,7 +521,7 @@ function drawResident(a, motion, left, pass, pose) {
     Math.sign(lane) * smooth(pass) * 404;
   const light =
     (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(approach * 5));
-  if (motion.fall) return drawFall(a, motion.fall, x, feet, h, light);
+  if (motion.fall) return drawFall(a, motion, x, feet, h, light);
   if (a.panic && motion.frame != null) {
     const { running, strides, turn } = motion;
     const sway = running
@@ -539,7 +557,7 @@ function drawResident(a, motion, left, pass, pose) {
 }
 function lobby() {
   passengers.forEach((skin, i) => {
-    const elapsed = t - opening - 0.54 * i;
+    const elapsed = lobbyTime(t) - 0.54 * i;
     if (elapsed < 0 || elapsed > 3.4) return;
     const h = 700 / (1 + elapsed * 1.72);
     const x =
@@ -555,7 +573,8 @@ function landing(floor) {
   const leaving = state === "travel";
   const level = floor === stop.floor ? stop : stops[index + 1];
   const hall = level.hall;
-  const time = leaving ? (level === stop ? shut + closing + t : 0) : t;
+  const time =
+    npcRate * (leaving ? (level === stop ? shut + closing + t : 0) : t);
   ctx.drawImage(
     art.halls,
     (hall % 2) * 627 + 2,
@@ -578,15 +597,14 @@ function landing(floor) {
     for (let k = level.actors.length - 1; k >= 0; k--) {
       const a = level.actors[k];
       if (drag && (a === departure.actor || a === departure.victim)) continue;
-      if (a.watchAt != null || time < a.at || blockedByDoor(a.at, shut, seal))
-        person(a, time);
+      if (a.watchAt != null || time < a.at || blocked(a)) person(a, time);
     }
     if (drag) drawAbduction(ctx, departure, time - departure.start);
     const flicker =
       !reduced &&
       !leaving &&
       level.actors.some(
-        (a) => a.reveal > 0 && t >= a.reveal && t - a.reveal < 0.08,
+        (a) => a.reveal > 0 && time >= a.reveal && time - a.reveal < 0.08,
       );
     ctx.fillStyle = flicker ? "#02020662" : "#08050e0b";
     ctx.fillRect(elevator.jamb, 0, elevator.width, 540);
@@ -633,8 +651,12 @@ function renderScene() {
   const moving = state === "travel";
   const hit = impact && impactFrame(impact, impactAge(), reduced);
   const dim =
-    stop.dimAt < shut
-      ? lampDip(moving ? shut + closing + t : t, stop.dimAt, reduced)
+    stop.dimAt < shut * npcRate
+      ? lampDip(
+          npcRate * (moving ? shut + closing + t : t),
+          stop.dimAt,
+          reduced,
+        )
       : 0;
   if ((impact || stop.dimAt != null) && !reduced)
     cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0)));
@@ -699,8 +721,7 @@ function renderScene() {
   // Once through the threshold, a passenger passes in front of the doors.
   if (state === "visit")
     for (const a of stop.actors) {
-      if (a.kind === "H" && t >= a.at && !blockedByDoor(a.at, shut, seal))
-        person(a);
+      if (a.kind === "H" && t * npcRate >= a.at && !blocked(a)) person(a);
     }
   ctx.restore();
 }
