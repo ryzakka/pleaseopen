@@ -257,7 +257,7 @@ form button {
 #readout {
   position: absolute;
   top: 22%;
-  right: 3%;
+  right: 2.1%;
   width: 13.5%;
   background: #090a09;
   border: 0.42cqw ridge #737366;
@@ -290,7 +290,7 @@ form button {
 }
 #close {
   position: absolute;
-  right: 3.1%;
+  right: 2.15%;
   bottom: 17%;
   width: 13.4%;
   height: 22%;
@@ -373,10 +373,10 @@ form button {
 }
 @media (max-aspect-ratio: 9/10) {
   #cab {
-    width: min(174vw, 103dvh);
+    width: min(152vw, 103dvh);
     position: absolute;
-    left: calc(50% - min(87vw, 51.5dvh));
-    top: calc(48% - min(48.9375vw, 28.96875dvh));
+    left: calc(50% - min(76vw, 51.5dvh));
+    top: calc(48% - min(42.75vw, 28.96875dvh));
     box-shadow:
       0 -5px 0 #393a36,
       0 5px 0 #222620,

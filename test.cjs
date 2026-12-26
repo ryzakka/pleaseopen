@@ -33,3 +33,34 @@ test("All humans arrive first and can be rescued before the door seals", () => {
     }
   }
 });
+
+const { panelMotion, cabMotion } = require("./elevator.js");
+test("Panels reach both stops, rebound briefly and stay latched", () => {
+  for (const side of [-1, 1]) {
+    for (const reduced of [true, false]) {
+      assert.equal(panelMotion(0, side, reduced), 0);
+      assert.equal(panelMotion(1, side, reduced), 1);
+      assert.equal(panelMotion(20, side, reduced), 1);
+      for (let i = 0; i <= 1000; i++) {
+        const p = panelMotion(i / 1000, side, reduced);
+        assert.ok(p >= 0 && p <= 1);
+        if (i >= 720) assert.ok(p > 0.79);
+      }
+    }
+    assert.ok(panelMotion(0.91, side, false) > panelMotion(0.94, side, false));
+  }
+});
+test("Sway is bounded, disabled for reduced motion and settles at rest", () => {
+  const still = { x: 0, y: 0, roll: 0 };
+  for (const moving of [true, false]) {
+    for (let i = 0; i <= 300; i++) {
+      const t = i / 100;
+      const progress = moving ? 1 + t : t;
+      assert.deepEqual(cabMotion(t, moving, 3, progress, true), still);
+      const m = cabMotion(t, moving, 3, progress, false);
+      assert.ok(Math.abs(m.y) + 480 * Math.abs(m.roll) < 5.5);
+      assert.ok(Math.abs(m.x) + 270 * Math.abs(m.roll) < 10);
+    }
+  }
+  assert.deepEqual(cabMotion(3, false, 0, 3, false), still);
+});

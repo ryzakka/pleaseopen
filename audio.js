@@ -35,6 +35,11 @@ const fx = (() => {
     src.start(t);
     src.stop(t + duration);
   }
+  function knock(delay, gain) {
+    play(155, 51, 0.29, gain, delay);
+    play(1480, 250, 0.17, gain * 0.82, delay, true);
+    play(712, 640, 0.28, gain * 0.12, delay + 0.009);
+  }
   function init() {
     if (!window.AudioContext) return;
     if (!ac) {
@@ -68,7 +73,14 @@ const fx = (() => {
     door(open) {
       play(430, 1450, 1.6, 0.24, 0, true);
       play(open ? 86 : 155, open ? 155 : 86, 1.5, 0.12);
-      play(140, 45, 0.4, 0.36, open ? 0.9 : 0.75);
+      const duration = open ? opening : closing;
+      knock(0.015, 0.16);
+      for (const joint of [0.31, 0.57]) {
+        knock(duration * joint, 0.095);
+        play(840, 1760, 0.19, 0.115, duration * (joint + 0.025), true);
+      }
+      knock(duration * 0.9, open ? 0.25 : 0.35);
+      knock(duration * 0.98, 0.115);
       if (open) {
         play(855, 855, 1.8, 0.085);
         play(1712, 1712, 0.92, 0.028);
@@ -78,9 +90,19 @@ const fx = (() => {
       play(110, 49, 0.2, gain);
       play(510, 160, 0.24, gain, 0, true);
     },
-    motor() {
-      play(78, 42, 3, 0.19);
-      play(240, 110, 3, 0.22, 0, true);
+    rail() {
+      knock(0, 0.078);
+      play(360, 145, 0.24, 0.105, 0.045, true);
+    },
+    motor(duration) {
+      play(78, 42, duration, 0.19);
+      play(240, 110, duration, 0.22, 0, true);
+      for (let i = 0.26; i < duration - 0.17; i += 0.32) {
+        play(104, 71, 0.41, 0.061, i);
+        play(325, 155, 0.39, 0.085, i, true);
+      }
+      play(260, 830, 0.39, 0.13, duration - 0.24, true);
+      knock(duration - 0.17, 0.21);
     },
     rattle() {
       play(3120, 170, 0.76, 0.32, 0, true);

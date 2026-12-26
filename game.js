@@ -139,7 +139,7 @@ function update(dt) {
     const floor = Math.round(positionAt(t));
     if (floor !== Math.round(positionAt(prev))) {
       el("floor").textContent = digits(floor);
-      fx.step(0.13);
+      fx.rail();
     }
     if (t >= travel) {
       index++;
@@ -194,7 +194,7 @@ function update(dt) {
       state = "travel";
       t = 0;
       travel = 1.15 + 0.32 * (stop.floor - stops[index + 1].floor);
-      fx.motor();
+      fx.motor(travel);
     }
     if (index === 0 && !isFinite(shut)) {
       el("hint").textContent =
@@ -324,10 +324,10 @@ function landing(floor) {
     Math.floor(hall / 2) * 627 + 2,
     623,
     623,
-    210,
-    0,
-    540,
-    540,
+    elevator.jamb,
+    (540 - elevator.width) / 2,
+    elevator.width,
+    elevator.width,
   );
   if (hall === 3) {
     if (state === "exit") lobby();
@@ -343,7 +343,7 @@ function landing(floor) {
           (a) => a.reveal > 0 && Math.abs(a.reveal - t) < 0.08,
         ));
     ctx.fillStyle = flicker ? "#02040672" : "#0204061a";
-    ctx.fillRect(230, 0, 500, 540);
+    ctx.fillRect(elevator.jamb, 0, elevator.width, 540);
   }
 }
 function draw() {
@@ -364,14 +364,28 @@ function draw() {
     ctx.fillRect(0, 0, 960, 540);
     return;
   }
-  ctx.drawImage(art.lift, 0, 0, 960, 540);
-  const gap =
-    state === "travel"
-      ? 0
-      : 250 * smooth(t / opening) * (1 - smooth((t - shut) / closing));
+  const moving = state === "travel";
+  const shutting = isFinite(shut);
+  const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
+  const motion = cabMotion(
+    t,
+    moving,
+    travel,
+    moving ? 1 + t / closing : progress,
+    reduced,
+  );
+  ctx.save();
+  // A small overscan keeps the canvas covered at the extremes of sway.
+  if (!reduced) {
+    ctx.translate(480 + motion.x, 270 + motion.y);
+    ctx.rotate(motion.roll);
+    ctx.scale(1.021, 1.021);
+    ctx.translate(-480, -270);
+  }
+  elevator.cabin(ctx);
   ctx.save();
   ctx.beginPath();
-  ctx.rect(230, 0, 500, 540);
+  ctx.rect(elevator.jamb, 0, elevator.width, 540);
   ctx.clip();
   if (state === "travel") {
     elevator.descend(
@@ -383,13 +397,14 @@ function draw() {
       reduced,
     );
   } else landing(stop.floor);
-  elevator.doors(ctx, gap);
+  elevator.doors(ctx, progress, shutting, reduced);
   ctx.restore();
   // Once through the threshold, a passenger passes in front of the doors.
-  if (state !== "visit") return;
-  for (const a of stop.actors) {
-    if (a.kind === "H" && t >= a.at && a.at < shut + seal) person(a);
-  }
+  if (state === "visit")
+    for (const a of stop.actors) {
+      if (a.kind === "H" && t >= a.at && a.at < shut + seal) person(a);
+    }
+  ctx.restore();
 }
 function frame(now) {
   if (state === "menu" || state === "result") return;

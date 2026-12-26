@@ -1,7 +1,66 @@
+// Door positions along the track. The motor takes up slack, drags at two
+// worn joints and hits the end stop before the latch settles.
+const doorTrack = [
+  [0, 0],
+  [0.04, 0.007],
+  [0.09, 0.055],
+  [0.14, 0.059],
+  [0.29, 0.3],
+  [0.34, 0.316],
+  [0.51, 0.56],
+  [0.59, 0.6],
+  [0.72, 0.816],
+  [0.82, 0.906],
+  [0.9, 1],
+  [0.935, 0.984],
+  [0.97, 0.998],
+  [1, 1],
+];
+function panelMotion(progress, side, reduced) {
+  if (progress <= 0) return 0;
+  if (progress >= 1) return 1;
+  if (reduced) return progress * progress * (3 - 2 * progress);
+  // The two panels have slightly different play in their guides.
+  const u = progress + side * 0.012 * Math.sin(Math.PI * progress);
+  for (let i = 1; i < doorTrack.length; i++) {
+    const [end, b] = doorTrack[i];
+    if (u <= end) {
+      const [start, a] = doorTrack[i - 1];
+      return a + ((b - a) * (u - start)) / (end - start);
+    }
+  }
+  return 1;
+}
+
+// A short, damped suspension response. Keep interaction targets stationary.
+function cabMotion(time, moving, duration, doorTime, reduced) {
+  if (reduced) return { x: 0, y: 0, roll: 0 };
+  const kick = (age, rate) =>
+    age < 0 || age > 0.7 ? 0 : Math.sin(age * rate) * Math.exp(-age * 8);
+  let x = 0,
+    y = 0;
+  if (moving) {
+    const load = Math.min(1, time * 5, Math.max(0, duration - time) * 5);
+    x = load * (0.8 * Math.sin(time * 22) + 0.4 * Math.sin(time * 61));
+    y =
+      load * (1.05 * Math.sin(time * 34) + 0.5 * Math.cos(time * 72)) +
+      4 * kick(time, 24) -
+      3 * kick(time - duration + 0.2, 25);
+  } else {
+    // Door engagement, rollers and the final impact.
+    y = -3.7 * kick(time, 25) + 1.45 * kick(doorTime - 0.31, 55);
+    x = 1.7 * kick(doorTime, 45) + 1.1 * kick(doorTime - 0.57, 49);
+  }
+  const hit = kick(doorTime - 0.9, 46);
+  return { x: x + 3.1 * hit, y: y + 1.3 * hit, roll: (x + hit) * 0.00085 };
+}
+if (typeof module !== "undefined") module.exports = { panelMotion, cabMotion };
+
 // The doors and shaft are cached separately. Only the world behind the glass
 // moves vertically, and each window moves with its own sliding panel.
 function makeElevator(metal) {
-  const panelWidth = 250;
+  const panelWidth = 300;
+  const jamb = 480 - panelWidth;
   const storey = 720;
   function surface(w, h) {
     const canvas = document.createElement("canvas");
@@ -29,8 +88,8 @@ function makeElevator(metal) {
     g.fillRect(x - 2, y, 4, 1);
   }
   function panel(side) {
-    const g = surface(panelWidth, 540);
-    g.drawImage(metal, 400 + side * 436, 0, 436, 941, 0, 0, panelWidth, 540);
+    const g = surface(250, 540);
+    g.drawImage(metal, 400 + side * 436, 0, 436, 941, 0, 0, 250, 540);
     // Offset towards the seam to leave the corridor's vanishing point visible.
     g.translate(side ? 33 : 71, 80);
     const rim = (inset, radius, fill) => {
@@ -157,17 +216,53 @@ function makeElevator(metal) {
   const panels = [panel(0), panel(1)],
     wall = shaft();
   return {
-    doors(g, gap) {
-      if (gap >= panelWidth) return;
+    jamb,
+    width: panelWidth * 2,
+    cabin(g) {
+      // Preserve the round speaker above the narrower left wall panel.
+      const top = jamb / 2;
+      g.drawImage(metal, 0, 0, 400, 200, 0, 0, jamb, top);
+      g.drawImage(
+        metal,
+        0,
+        200,
+        400,
+        metal.height - 200,
+        0,
+        top,
+        jamb,
+        540 - top,
+      );
+      g.drawImage(
+        metal,
+        metal.width - 400,
+        0,
+        400,
+        metal.height,
+        960 - jamb,
+        0,
+        jamb,
+        540,
+      );
+    },
+    doors(g, progress, shutting, reduced) {
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {
+        const fraction = panelMotion(progress, side, reduced);
+        const gap = panelWidth * (shutting ? 1 - fraction : fraction);
+        if (gap >= panelWidth) continue;
         const edge = 480 + side * gap;
         g.fillStyle = grad(g, edge, 0, -side * 16, 0, ["#000a", "#0000"]);
         g.fillRect(edge, 0, -side * 16, 540);
+        g.drawImage(
+          panels[side < 0 ? 0 : 1],
+          side < 0 ? edge - panelWidth : edge,
+          0,
+          panelWidth,
+          540,
+        );
       }
-      g.drawImage(panels[0], 230 - gap, 0);
-      g.drawImage(panels[1], 480 + gap, 0);
       g.restore();
     },
     descend(g, position, from, to, landing, reduced) {
@@ -183,14 +278,18 @@ function makeElevator(metal) {
         if (y >= 540 || y <= -storey) continue;
         g.save();
         g.translate(0, y);
-        g.drawImage(wall, 230, 0);
+        g.drawImage(wall, jamb, 0, panelWidth * 2, storey);
         if (floor === from || floor === to) {
           landing(floor);
         } else {
           g.font = "62px Anton, sans-serif";
           g.fillStyle = "#b6ab88";
           g.textAlign = "center";
-          g.fillText(String(floor).padStart(2, "0"), 373, 230);
+          g.fillText(
+            String(floor).padStart(2, "0"),
+            480 - panelWidth * 0.43,
+            230,
+          );
         }
         g.restore();
       }

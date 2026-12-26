@@ -268,7 +268,7 @@ form button {
 #readout {
   position: absolute;
   top: 22%;
-  right: 3%;
+  right: 2.1%;
   width: 13.5%;
   background: #090a09;
   border: 0.42cqw ridge #737366;
@@ -301,7 +301,7 @@ form button {
 }
 #close {
   position: absolute;
-  right: 3.1%;
+  right: 2.15%;
   bottom: 17%;
   width: 13.4%;
   height: 22%;
@@ -384,10 +384,10 @@ form button {
 }
 @media (max-aspect-ratio: 9/10) {
   #cab {
-    width: min(174vw, 103dvh);
+    width: min(152vw, 103dvh);
     position: absolute;
-    left: calc(50% - min(87vw, 51.5dvh));
-    top: calc(48% - min(48.9375vw, 28.96875dvh));
+    left: calc(50% - min(76vw, 51.5dvh));
+    top: calc(48% - min(42.75vw, 28.96875dvh));
     box-shadow:
       0 -5px 0 #393a36,
       0 5px 0 #222620,
@@ -696,6 +696,11 @@ const fx = (() => {
     src.start(t);
     src.stop(t + duration);
   }
+  function knock(delay, gain) {
+    play(155, 51, 0.29, gain, delay);
+    play(1480, 250, 0.17, gain * 0.82, delay, true);
+    play(712, 640, 0.28, gain * 0.12, delay + 0.009);
+  }
   function init() {
     if (!window.AudioContext) return;
     if (!ac) {
@@ -729,7 +734,14 @@ const fx = (() => {
     door(open) {
       play(430, 1450, 1.6, 0.24, 0, true);
       play(open ? 86 : 155, open ? 155 : 86, 1.5, 0.12);
-      play(140, 45, 0.4, 0.36, open ? 0.9 : 0.75);
+      const duration = open ? opening : closing;
+      knock(0.015, 0.16);
+      for (const joint of [0.31, 0.57]) {
+        knock(duration * joint, 0.095);
+        play(840, 1760, 0.19, 0.115, duration * (joint + 0.025), true);
+      }
+      knock(duration * 0.9, open ? 0.25 : 0.35);
+      knock(duration * 0.98, 0.115);
       if (open) {
         play(855, 855, 1.8, 0.085);
         play(1712, 1712, 0.92, 0.028);
@@ -739,9 +751,19 @@ const fx = (() => {
       play(110, 49, 0.2, gain);
       play(510, 160, 0.24, gain, 0, true);
     },
-    motor() {
-      play(78, 42, 3, 0.19);
-      play(240, 110, 3, 0.22, 0, true);
+    rail() {
+      knock(0, 0.078);
+      play(360, 145, 0.24, 0.105, 0.045, true);
+    },
+    motor(duration) {
+      play(78, 42, duration, 0.19);
+      play(240, 110, duration, 0.22, 0, true);
+      for (let i = 0.26; i < duration - 0.17; i += 0.32) {
+        play(104, 71, 0.41, 0.061, i);
+        play(325, 155, 0.39, 0.085, i, true);
+      }
+      play(260, 830, 0.39, 0.13, duration - 0.24, true);
+      knock(duration - 0.17, 0.21);
     },
     rattle() {
       play(3120, 170, 0.76, 0.32, 0, true);
@@ -756,10 +778,69 @@ const fx = (() => {
   };
 })();
 </script>
-    <script>// The doors and shaft are cached separately. Only the world behind the glass
+    <script>// Door positions along the track. The motor takes up slack, drags at two
+// worn joints and hits the end stop before the latch settles.
+const doorTrack = [
+  [0, 0],
+  [0.04, 0.007],
+  [0.09, 0.055],
+  [0.14, 0.059],
+  [0.29, 0.3],
+  [0.34, 0.316],
+  [0.51, 0.56],
+  [0.59, 0.6],
+  [0.72, 0.816],
+  [0.82, 0.906],
+  [0.9, 1],
+  [0.935, 0.984],
+  [0.97, 0.998],
+  [1, 1],
+];
+function panelMotion(progress, side, reduced) {
+  if (progress <= 0) return 0;
+  if (progress >= 1) return 1;
+  if (reduced) return progress * progress * (3 - 2 * progress);
+  // The two panels have slightly different play in their guides.
+  const u = progress + side * 0.012 * Math.sin(Math.PI * progress);
+  for (let i = 1; i < doorTrack.length; i++) {
+    const [end, b] = doorTrack[i];
+    if (u <= end) {
+      const [start, a] = doorTrack[i - 1];
+      return a + ((b - a) * (u - start)) / (end - start);
+    }
+  }
+  return 1;
+}
+
+// A short, damped suspension response. Keep interaction targets stationary.
+function cabMotion(time, moving, duration, doorTime, reduced) {
+  if (reduced) return { x: 0, y: 0, roll: 0 };
+  const kick = (age, rate) =>
+    age < 0 || age > 0.7 ? 0 : Math.sin(age * rate) * Math.exp(-age * 8);
+  let x = 0,
+    y = 0;
+  if (moving) {
+    const load = Math.min(1, time * 5, Math.max(0, duration - time) * 5);
+    x = load * (0.8 * Math.sin(time * 22) + 0.4 * Math.sin(time * 61));
+    y =
+      load * (1.05 * Math.sin(time * 34) + 0.5 * Math.cos(time * 72)) +
+      4 * kick(time, 24) -
+      3 * kick(time - duration + 0.2, 25);
+  } else {
+    // Door engagement, rollers and the final impact.
+    y = -3.7 * kick(time, 25) + 1.45 * kick(doorTime - 0.31, 55);
+    x = 1.7 * kick(doorTime, 45) + 1.1 * kick(doorTime - 0.57, 49);
+  }
+  const hit = kick(doorTime - 0.9, 46);
+  return { x: x + 3.1 * hit, y: y + 1.3 * hit, roll: (x + hit) * 0.00085 };
+}
+if (typeof module !== "undefined") module.exports = { panelMotion, cabMotion };
+
+// The doors and shaft are cached separately. Only the world behind the glass
 // moves vertically, and each window moves with its own sliding panel.
 function makeElevator(metal) {
-  const panelWidth = 250;
+  const panelWidth = 300;
+  const jamb = 480 - panelWidth;
   const storey = 720;
   function surface(w, h) {
     const canvas = document.createElement("canvas");
@@ -787,8 +868,8 @@ function makeElevator(metal) {
     g.fillRect(x - 2, y, 4, 1);
   }
   function panel(side) {
-    const g = surface(panelWidth, 540);
-    g.drawImage(metal, 400 + side * 436, 0, 436, 941, 0, 0, panelWidth, 540);
+    const g = surface(250, 540);
+    g.drawImage(metal, 400 + side * 436, 0, 436, 941, 0, 0, 250, 540);
     // Offset towards the seam to leave the corridor's vanishing point visible.
     g.translate(side ? 33 : 71, 80);
     const rim = (inset, radius, fill) => {
@@ -915,17 +996,53 @@ function makeElevator(metal) {
   const panels = [panel(0), panel(1)],
     wall = shaft();
   return {
-    doors(g, gap) {
-      if (gap >= panelWidth) return;
+    jamb,
+    width: panelWidth * 2,
+    cabin(g) {
+      // Preserve the round speaker above the narrower left wall panel.
+      const top = jamb / 2;
+      g.drawImage(metal, 0, 0, 400, 200, 0, 0, jamb, top);
+      g.drawImage(
+        metal,
+        0,
+        200,
+        400,
+        metal.height - 200,
+        0,
+        top,
+        jamb,
+        540 - top,
+      );
+      g.drawImage(
+        metal,
+        metal.width - 400,
+        0,
+        400,
+        metal.height,
+        960 - jamb,
+        0,
+        jamb,
+        540,
+      );
+    },
+    doors(g, progress, shutting, reduced) {
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {
+        const fraction = panelMotion(progress, side, reduced);
+        const gap = panelWidth * (shutting ? 1 - fraction : fraction);
+        if (gap >= panelWidth) continue;
         const edge = 480 + side * gap;
         g.fillStyle = grad(g, edge, 0, -side * 16, 0, ["#000a", "#0000"]);
         g.fillRect(edge, 0, -side * 16, 540);
+        g.drawImage(
+          panels[side < 0 ? 0 : 1],
+          side < 0 ? edge - panelWidth : edge,
+          0,
+          panelWidth,
+          540,
+        );
       }
-      g.drawImage(panels[0], 230 - gap, 0);
-      g.drawImage(panels[1], 480 + gap, 0);
       g.restore();
     },
     descend(g, position, from, to, landing, reduced) {
@@ -941,14 +1058,18 @@ function makeElevator(metal) {
         if (y >= 540 || y <= -storey) continue;
         g.save();
         g.translate(0, y);
-        g.drawImage(wall, 230, 0);
+        g.drawImage(wall, jamb, 0, panelWidth * 2, storey);
         if (floor === from || floor === to) {
           landing(floor);
         } else {
           g.font = "62px Anton, sans-serif";
           g.fillStyle = "#b6ab88";
           g.textAlign = "center";
-          g.fillText(String(floor).padStart(2, "0"), 373, 230);
+          g.fillText(
+            String(floor).padStart(2, "0"),
+            480 - panelWidth * 0.43,
+            230,
+          );
         }
         g.restore();
       }
@@ -1097,7 +1218,7 @@ function update(dt) {
     const floor = Math.round(positionAt(t));
     if (floor !== Math.round(positionAt(prev))) {
       el("floor").textContent = digits(floor);
-      fx.step(0.13);
+      fx.rail();
     }
     if (t >= travel) {
       index++;
@@ -1152,7 +1273,7 @@ function update(dt) {
       state = "travel";
       t = 0;
       travel = 1.15 + 0.32 * (stop.floor - stops[index + 1].floor);
-      fx.motor();
+      fx.motor(travel);
     }
     if (index === 0 && !isFinite(shut)) {
       el("hint").textContent =
@@ -1282,10 +1403,10 @@ function landing(floor) {
     Math.floor(hall / 2) * 627 + 2,
     623,
     623,
-    210,
-    0,
-    540,
-    540,
+    elevator.jamb,
+    (540 - elevator.width) / 2,
+    elevator.width,
+    elevator.width,
   );
   if (hall === 3) {
     if (state === "exit") lobby();
@@ -1301,7 +1422,7 @@ function landing(floor) {
           (a) => a.reveal > 0 && Math.abs(a.reveal - t) < 0.08,
         ));
     ctx.fillStyle = flicker ? "#02040672" : "#0204061a";
-    ctx.fillRect(230, 0, 500, 540);
+    ctx.fillRect(elevator.jamb, 0, elevator.width, 540);
   }
 }
 function draw() {
@@ -1322,14 +1443,28 @@ function draw() {
     ctx.fillRect(0, 0, 960, 540);
     return;
   }
-  ctx.drawImage(art.lift, 0, 0, 960, 540);
-  const gap =
-    state === "travel"
-      ? 0
-      : 250 * smooth(t / opening) * (1 - smooth((t - shut) / closing));
+  const moving = state === "travel";
+  const shutting = isFinite(shut);
+  const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
+  const motion = cabMotion(
+    t,
+    moving,
+    travel,
+    moving ? 1 + t / closing : progress,
+    reduced,
+  );
+  ctx.save();
+  // A small overscan keeps the canvas covered at the extremes of sway.
+  if (!reduced) {
+    ctx.translate(480 + motion.x, 270 + motion.y);
+    ctx.rotate(motion.roll);
+    ctx.scale(1.021, 1.021);
+    ctx.translate(-480, -270);
+  }
+  elevator.cabin(ctx);
   ctx.save();
   ctx.beginPath();
-  ctx.rect(230, 0, 500, 540);
+  ctx.rect(elevator.jamb, 0, elevator.width, 540);
   ctx.clip();
   if (state === "travel") {
     elevator.descend(
@@ -1341,13 +1476,14 @@ function draw() {
       reduced,
     );
   } else landing(stop.floor);
-  elevator.doors(ctx, gap);
+  elevator.doors(ctx, progress, shutting, reduced);
   ctx.restore();
   // Once through the threshold, a passenger passes in front of the doors.
-  if (state !== "visit") return;
-  for (const a of stop.actors) {
-    if (a.kind === "H" && t >= a.at && a.at < shut + seal) person(a);
-  }
+  if (state === "visit")
+    for (const a of stop.actors) {
+      if (a.kind === "H" && t >= a.at && a.at < shut + seal) person(a);
+    }
+  ctx.restore();
 }
 function frame(now) {
   if (state === "menu" || state === "result") return;
