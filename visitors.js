@@ -208,7 +208,67 @@ function drawVisitor(a, time, m, peek, pose) {
   }
 }
 
-function visitorScare(form, z, shake) {
+// Each portrait has its own eye line. The same face fills the cabin
+// if the disguised runner beats the closing doors.
+function grinPortrait(g, skin, size) {
+  const cell = art.grin.width / 2;
+  const eyeY = [243, 241, 211, 223][skin] / cell;
+  g.drawImage(
+    art.grin,
+    (skin % 2) * cell + 2,
+    Math.floor(skin / 2) * cell + 2,
+    cell - 4,
+    cell - 4,
+    -size * 0.51,
+    -size * eyeY,
+    size,
+    size,
+  );
+}
+function grinFrame(a, m, frame) {
+  const [img, x, y, w, h, flip] = frame;
+  const age = m.revealAge;
+  const margin = 22;
+  const g = brush;
+  g.clearRect(0, 0, w, h + margin);
+  g.drawImage(img, x, y, w, h, 0, margin, w, h);
+  const reveal = smooth(age / 0.095);
+  const tilt = smooth((age - 0.12) / 0.65);
+  const lunge = smooth(m.lunge);
+  g.save();
+  g.translate(
+    w / 2 + [1, 0, -1, 0][a.skin],
+    margin + 34 - 6 * reveal + 5 * lunge,
+  );
+  g.rotate((flip ? -1 : 1) * a.lane * (0.29 * tilt - 0.37 * lunge));
+  g.globalAlpha = reveal;
+  // Keep the collar and shoulders from the moving body.
+  const size = (1 + 0.2 * reveal + 0.12 * lunge) * [84, 84, 86, 82][a.skin];
+  g.beginPath();
+  g.ellipse(0, 5, size * 0.365, size * 0.465, 0, 0, Math.PI * 2);
+  g.clip();
+  g.filter = "brightness(1.43)";
+  grinPortrait(g, a.skin, size);
+  // Preserve the tiny reflections in the eyes after the retro downsample.
+  g.fillStyle = "#eae6d6";
+  for (const side of [-1, 1]) {
+    g.beginPath();
+    g.arc(side * size * 0.101, 0, 1.05, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+  return [visitorLayer, 0, 0, w, h + margin, flip];
+}
+function visitorScare(actor, z, shake) {
+  const { form, skin } = actor;
+  if (form === "grin") {
+    ctx.save();
+    ctx.translate(480 + shake, 181);
+    ctx.rotate(-actor.lane * 0.08);
+    grinPortrait(ctx, skin, 870 + z * 260);
+    ctx.restore();
+    return true;
+  }
   const i = ["neck", "guard", "doll", "teke"].indexOf(form);
   if (i < 0) return false;
   const w = Math.floor(art.scares.width / 2),

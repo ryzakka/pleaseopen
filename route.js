@@ -9,6 +9,32 @@ function shuffled(list) {
   }
   return list;
 }
+// A resident and the impostor share the same approach and sprint timing.
+function startPanic(actor) {
+  const notice = actor.at - 1.9 - Math.random() * 0.15;
+  actor.panic = {
+    notice,
+    runAt: notice + 0.62,
+    walkAt: actor.at,
+    side: -actor.lane,
+    arrival: actor.at - 0.26,
+  };
+  actor.at = actor.panic.arrival;
+}
+
+// One roll for the entire ride. Replace only the existing mimic in MG,
+// keeping the ghost behind it at the same safe separation.
+function feignPanic(actors, roll) {
+  if (roll >= 0.2) return;
+  const [actor, pursuer] = actors;
+  const gap = pursuer.at - actor.at;
+  actor.form = "grin";
+  startPanic(actor);
+  actor.reveal = actor.panic.arrival - 0.31;
+  actor.at = actor.reveal + seal + 0.96;
+  pursuer.at = actor.at + gap;
+}
+
 function route() {
   // H = human, G = apparition, M = disguised apparition.
   const encounters = [
@@ -189,18 +215,10 @@ function route() {
     0,
     Math.random() < 0.5 ? 1 : 2,
   )) {
-    const human = actors.at(-2);
-    const notice = human.at - 1.9 - Math.random() * 0.15;
-    human.panic = {
-      notice,
-      runAt: notice + 0.62,
-      walkAt: human.at,
-      // The pursuer is deeper in the corridor, toward the center line.
-      side: -human.lane,
-    };
-    // Gain a little time without passing a resident ahead or moving the ghost.
-    human.at -= 0.26;
+    startPanic(actors.at(-2));
   }
+  feignPanic(journey[encounters.indexOf("MG")].actors, Math.random());
   return journey;
 }
-if (typeof module !== "undefined") module.exports = { route, seal, closing };
+if (typeof module !== "undefined")
+  module.exports = { route, seal, closing, feignPanic };

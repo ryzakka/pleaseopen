@@ -47,15 +47,34 @@ const Gait = (() => {
         turn: ease(age / 0.21) * ease((runAt - time) / 0.15),
       };
     }
-    const elapsed = time - runAt;
+    // At the reveal the runner plants a foot, holds the stare and
+    // lunges. Sample the same stride clock for projection and footfalls.
+    const ghost = a.form === "grin" && time >= a.reveal;
+    let elapsed = time - runAt,
+      revealAge = 0,
+      lunge = 0;
+    if (ghost) {
+      revealAge = time - a.reveal;
+      const brake = Math.min(revealAge, 0.12);
+      const planted = brake * (1 - brake / 0.24);
+      lunge = Math.max(0, (revealAge - 0.93) / (a.at - a.reveal - 0.93));
+      elapsed =
+        a.reveal -
+        runAt +
+        planted +
+        (a.panic.arrival - a.reveal - 0.06) * lunge * lunge;
+    }
     const travel = (t) => (t < 0.2 ? (t * t) / 0.4 : t - 0.1);
-    const remaining = left * (1 - travel(elapsed) / travel(a.at - runAt));
+    const remaining =
+      left * (1 - travel(elapsed) / travel(a.panic.arrival - runAt));
     // Three poses per foot. The shoe lands on the second pose.
     const strides = elapsed * 4.2;
     const frame = Math.floor(strides * 3);
     const otherFoot = Math.floor(strides) % 2 === 1;
     return {
-      ghost: false,
+      ghost,
+      revealAge,
+      lunge,
       phase,
       left: remaining,
       running: true,

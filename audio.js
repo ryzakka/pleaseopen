@@ -341,6 +341,14 @@ const fx = (() => {
       );
       play(358 * rate, 212, 0.15, gain * 0.19, 0.019, false, target);
     },
+    unmask(lane) {
+      if (!ac || muted) return;
+      const target = inHall(lane * 0.38, 0.27);
+      // A sudden shoe skid, then the airy gasp drops into a dry rasp.
+      play(1840, 260, 0.14, 0.24, 0, true, target, 0.006);
+      play(138, 49, 0.35, 0.15, 0.01, false, target);
+      play(1120, 184, 0.64, 0.21, 0.05, true, target, 0.072);
+    },
     snap() {
       play(2100, 310, 0.088, 0.43, 0, true);
       play(285, 61, 0.18, 0.29, 0.027);

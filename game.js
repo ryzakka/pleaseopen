@@ -72,6 +72,7 @@ Promise.all([
     "scares",
     "sprint",
     "panic",
+    "grin",
   ].map(async (key) => {
     const img = (art[key] = new Image());
     img.src = "assets/" + key + ".webp";
@@ -253,6 +254,7 @@ function update(dt) {
       if (a.reveal > prev && a.reveal <= t && t < shut + seal) {
         if (a.form === "neck") fx.snap();
         else if (a.form === "guard") fx.drop();
+        else if (a.form === "grin") fx.unmask(a.lane);
         else fx.rattle();
       }
       if (t < a.at && t < shut + seal) {
@@ -432,7 +434,7 @@ function person(a, time = t) {
     drawVisitor(a, clock, motion, peek);
     return;
   }
-  if (motion.ghost) {
+  if (motion.ghost && !a.panic) {
     const m = motion;
     m.ceiling = pose?.ceiling;
     const lane = pose?.lane ?? (a.lane || (a.skin % 2 ? -0.035 : 0.035));
@@ -481,11 +483,13 @@ function drawResident(a, motion, left, pass, pose) {
       ? 0.052 + 0.014 * Math.cos((strides - 1 / 3) * Math.PI * 2)
       : 0.025 * turn;
     const shift = running ? sway : -turn * a.panic.side * 0.02;
+    const frame = panicFrame(a.skin, motion);
+    const rect = motion.ghost ? grinFrame(a, motion, frame) : frame;
     sprite(
-      panicFrame(a.skin, motion),
+      rect,
       x + h * shift,
       feet + (h - height) * 0.76,
-      h * (1 - dip),
+      (h * (1 - dip) * rect[4]) / frame[4],
       light,
     );
     return;
@@ -569,7 +573,7 @@ function renderScene() {
     ctx.fillRect(0, 0, 960, 540);
     const shake = reduced ? 0 : Math.sin(t * 120) * 10;
     const z = reduced ? 1 : smooth(t / 0.21);
-    if (!visitorScare(killer.form, z, shake)) {
+    if (!visitorScare(killer, z, shake)) {
       const h = killer.crawl ? 490 + z * 540 : 1080 + z * 1220;
       // The impact cut uses the original close-up portrait.
       const height = killer.crawl ? 444 : 810;

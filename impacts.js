@@ -165,7 +165,10 @@ function pressAgainstGlass(g, f, drop) {
   g.scale(size, size);
   g.fillStyle = "#050505";
   g.fillRect(-100, -260, 200, 520);
-  if (index >= 0) {
+  if (actor.form === "grin") {
+    g.filter = "brightness(1.32) contrast(1.1)";
+    grinPortrait(g, actor.skin, 238);
+  } else if (index >= 0) {
     // Portrait crops, in the original sheet's 400 × 225 quarter coordinates.
     const [cx, cy, w] = [
       [244, 95, 285],

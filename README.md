@@ -19,6 +19,8 @@ sosok yang merangkak di langit-langit.
 Pada satu atau dua perhentian acak, penumpang paling belakang bisa menoleh
 ke arah hantu, menarik napas, lalu berlari ke lift. Orang lain tetap berjalan
 seperti biasa meski diikuti hantu. Tunggu angka NAIK bertambah sebelum menutup pintu.
+Sesekali hantu juga meniru orang yang panik. Peluangnya 20% per perjalanan,
+maksimal sekali. Begitu senyumnya muncul, tekan **CLOSE** dalam 0,96 detik.
 Ada hantu yang berhenti menatap di depan lift sampai kamu menekan **CLOSE**.
 Benturan, jejak tangan, atau cakaran bisa muncul paling banyak dua kali dalam
 satu perjalanan, dengan jeda setidaknya satu pertemuan hantu.

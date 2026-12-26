@@ -1,4 +1,4 @@
-const { route, seal, closing } = require("./route.js");
+const { route, seal, closing, feignPanic } = require("./route.js");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 test("Each route goes from 50 to 1 via distinct descending stops", () => {
@@ -610,7 +610,7 @@ test("One or two random residents notice a visible ghost, never a hidden one", (
     let count = 0;
     for (const { actors, floor } of route()) {
       for (const a of actors) {
-        if (!a.panic) continue;
+        if (a.kind !== "H" || !a.panic) continue;
         count++;
         const { notice, runAt, walkAt, side } = a.panic;
         const ghost = actors.at(-1);
@@ -639,7 +639,7 @@ test("Residents glance, stop, sprint with alternating feet and cross on their ac
   for (let i = 0; i < 70; i++) {
     const a = route()
       .flatMap((s) => s.actors)
-      .find((a) => a.panic);
+      .find((a) => a.kind === "H" && a.panic);
     const { notice, runAt, walkAt, side } = a.panic;
     const pose = (t) => Gait.walk(a, t);
     assert.equal(pose(notice - 0.1).left, walkAt - (notice - 0.1));
@@ -673,4 +673,90 @@ test("Residents glance, stop, sprint with alternating feet and cross on their ac
     assert.equal(decide(a.at - seal).type, "drag");
     assert.equal(decide(a.at - seal + 0.01).type, "leave");
   }
+});
+
+function decoyPair(lane = 1, skin = 0) {
+  return [
+    { kind: "M", form: "mimic", lane, skin, at: 4.6, reveal: 2.95 },
+    {
+      kind: "G",
+      form: "crawler",
+      lane: -lane,
+      crawl: true,
+      at: 6.3,
+      reveal: 0,
+    },
+  ];
+}
+test("A single 20% roll can replace only the MG mimic, never a passenger", () => {
+  let admitted = 0;
+  for (let i = 0; i < 100; i++) {
+    const actors = decoyPair();
+    feignPanic(actors, i / 100);
+    if (actors[0].form === "grin") admitted++;
+    else assert.deepEqual(actors, decoyPair());
+  }
+  assert.equal(admitted, 20);
+  const seen = new Set();
+  for (let i = 0; i < 300; i++) {
+    const stops = route();
+    const actors = stops.flatMap((s) => s.actors);
+    const fakes = actors.filter((a) => a.form === "grin");
+    assert.ok(fakes.length <= 1);
+    seen.add(fakes.length);
+    assert.equal(actors.filter((a) => a.kind === "H").length, 13);
+    if (!fakes.length) continue;
+    const [fake] = fakes;
+    const index = stops.findIndex((s) => s.actors[0] === fake);
+    assert.ok(index >= 4);
+    const [, pursuer] = stops[index].actors;
+    assert.equal(pursuer.kind, "G");
+    assert.ok(pursuer.at > fake.at + seal);
+    assert.ok(!fake.watchAt && fake.kind === "M" && fake.panic);
+  }
+  assert.equal(seen.size, 2);
+});
+test("Panic mimic copies a living runner until close, then holds and lunges without a jump", () => {
+  for (const lane of [-1, 1])
+    for (let skin = 0; skin < 4; skin++) {
+      const actors = decoyPair(lane, skin);
+      feignPanic(actors, 0);
+      const [a, other] = actors;
+      const h = {
+        ...a,
+        form: undefined,
+        kind: "H",
+        at: a.panic.arrival,
+        reveal: 0,
+      };
+      assert.ok(Math.abs(other.at - a.at - 1.7) < 1e-8);
+      assert.ok(a.reveal - a.panic.runAt > 0.7);
+      for (let t = 0; t < a.reveal; t += 0.015) {
+        assert.deepEqual(Gait.walk(a, t), Gait.walk(h, t));
+        assert.equal(Gait.step(a, t), Gait.step(h, t));
+      }
+      const pose = (t) => Gait.walk(a, t);
+      assert.equal(pose(a.reveal).ghost, true);
+      assert.ok(pose(a.reveal).left < 0.65);
+      assert.equal(pose(a.reveal + 0.2).left, pose(a.reveal + 0.8).left);
+      assert.equal(Gait.step(a, a.reveal + 0.2), Gait.step(a, a.reveal + 0.8));
+      let prev = pose(a.reveal - 0.01).left;
+      for (let t = a.reveal; t < a.at; t += 0.01) {
+        const { left } = pose(t);
+        assert.ok(left >= 0 && left <= prev && prev - left < 0.021);
+        prev = left;
+      }
+      assert.ok(Math.abs(pose(a.at).left) < 1e-8);
+      const outcome = (delay) =>
+        planDeparture(
+          actors,
+          a.reveal + delay,
+          seal,
+          closing,
+          { hits: 0 },
+          () => 1,
+        );
+      assert.equal(outcome(0.96).type, "watch");
+      assert.equal(outcome(0.961).type, "breach");
+    }
 });
