@@ -56,13 +56,20 @@ function planDeparture(
   );
   if (victim) {
     const side = victim.lane || victim.entry?.side || -actor.lane || 1;
+    const closed = shut + closing;
+    // Keep the fallen resident on the tiles until they regain their feet.
+    const wait =
+      victim.trip && closed >= victim.trip.start
+        ? Math.max(0, victim.trip.end - closed)
+        : 0;
     return {
       type: "drag",
       actor,
       victim,
       side,
-      start: shut + closing,
-      hold: 1.72,
+      start: closed + wait,
+      hold: 1.72 + wait,
+      soundAt: 0.58 + wait,
     };
   }
   const delay = actor.at - shut;

@@ -1,4 +1,11 @@
-const { route, seal, closing, feignPanic } = require("./route.js");
+const {
+  route,
+  seal,
+  closing,
+  feignPanic,
+  planTrip,
+  startPanic,
+} = require("./route.js");
 const assert = require("node:assert/strict");
 const test = require("node:test");
 test("Each route goes from 50 to 1 via distinct descending stops", () => {
@@ -34,7 +41,7 @@ test("All humans arrive first and can be rescued before the door seals", () => {
   }
 });
 
-const { panelMotion, cabMotion } = require("./elevator.js");
+const { panelMotion, cabMotion, lampDip } = require("./elevator.js");
 test("Panels reach both stops, rebound briefly and stay latched", () => {
   for (const side of [-1, 1]) {
     for (const reduced of [true, false]) {
@@ -620,7 +627,9 @@ test("One or two random residents notice a visible ghost, never a hidden one", (
         assert.ok(!ghost.entry || ghost.entry.type === "ceiling");
         assert.equal(side, -a.lane);
         assert.ok(notice > 0.94 && notice < runAt && runAt < a.at);
-        assert.ok(a.at < walkAt && walkAt + seal < ghost.at);
+        assert.ok(a.panic.arrival < walkAt && walkAt + seal < ghost.at);
+        assert.equal(a.at, a.panic.arrival + (a.trip ? 1 : 0));
+        assert.ok(a.at + seal < ghost.at);
         if (actors.length === 3) assert.ok(a.at - actors[0].at > 0.55);
         skins.add(a.skin);
         sides.add(side);
@@ -637,9 +646,8 @@ test("One or two random residents notice a visible ghost, never a hidden one", (
 
 test("Residents glance, stop, sprint with alternating feet and cross on their actual deadline", () => {
   for (let i = 0; i < 70; i++) {
-    const a = route()
-      .flatMap((s) => s.actors)
-      .find((a) => a.kind === "H" && a.panic);
+    const a = { kind: "H", skin: i % 4, lane: i % 2 ? 1 : -1, at: 4.6 };
+    startPanic(a);
     const { notice, runAt, walkAt, side } = a.panic;
     const pose = (t) => Gait.walk(a, t);
     assert.equal(pose(notice - 0.1).left, walkAt - (notice - 0.1));
@@ -759,4 +767,105 @@ test("Panic mimic copies a living runner until close, then holds and lunges with
       assert.equal(outcome(0.96).type, "watch");
       assert.equal(outcome(0.961).type, "breach");
     }
+});
+function tripLanding(roll = 0, skin = 0, lane = 1) {
+  const runner = { kind: "H", skin, lane, at: 4.5 };
+  startPanic(runner);
+  const ghost = {
+    kind: "G",
+    form: "teke",
+    crawl: true,
+    at: 5.82,
+    rushAt: 4.5,
+    lane: -lane,
+  };
+  const stop = { actors: [runner, ghost] };
+  planTrip(stop, roll);
+  return stop;
+}
+test("Only one real runner may fall per journey, on a single 25% roll", () => {
+  let count = 0;
+  for (let i = 0; i < 100; i++) {
+    const stop = tripLanding(i / 100);
+    if (stop.actors[0].trip) count++;
+  }
+  assert.equal(count, 25);
+  const actors = decoyPair();
+  feignPanic(actors, 0);
+  planTrip({ actors }, 0);
+  assert.ok(!actors[0].trip);
+  const counts = new Set();
+  for (let i = 0; i < 500; i++) {
+    const stops = route();
+    const falls = stops.filter((s) => s.actors.some((a) => a.trip));
+    counts.add(falls.length);
+    assert.ok(falls.length <= 1);
+    assert.equal(stops.filter((s) => s.dimAt != null).length, 2 + falls.length);
+    for (const s of falls) {
+      const r = s.actors.at(-2),
+        g = s.actors.at(-1);
+      assert.ok(r.kind === "H" && r.trip.start > r.panic.runAt);
+      assert.ok(r.trip.start < s.dimAt && r.trip.land > s.dimAt);
+      assert.ok(r.at - r.trip.end > 0.35);
+      assert.ok(g.at - r.at - seal >= 0.75999);
+      if (g.rushAt != null) assert.ok(g.rushAt >= r.at);
+    }
+  }
+  assert.deepEqual(counts, new Set([0, 1]));
+});
+test("A stumble has a grounded pause between two runs, with no footsteps while down", () => {
+  for (let skin = 0; skin < 4; skin++)
+    for (const lane of [-1, 1]) {
+      const [a] = tripLanding(0, skin, lane).actors;
+      const { start, land, end } = a.trip;
+      const pose = (t) => Gait.walk(a, t);
+      assert.ok(pose(start - 0.01).running && pose(end + 0.01).running);
+      assert.equal(pose(land).fall.pose, 2);
+      assert.equal(pose(land).left, pose(land + 0.65).left);
+      assert.equal(Gait.step(a, start), Gait.step(a, end - 0.001));
+      assert.ok(Gait.step(a, a.at) > Gait.step(a, end));
+      const seen = new Set();
+      let left = pose(start - 0.01).left;
+      for (let t = start; t < a.at; t += 0.01) {
+        const m = pose(t);
+        assert.ok(left >= m.left && left - m.left < 0.021 && m.left >= 0);
+        if (t < end) {
+          seen.add(m.fall.pose);
+          assert.ok(!m.running && m.fall.progress >= 0 && m.fall.progress < 1);
+        }
+        left = m.left;
+      }
+      assert.equal(seen.size, 6);
+      assert.ok(pose(a.panic.arrival).left > 0);
+      assert.equal(pose(a.at).left, 0);
+    }
+});
+test("Early departure respects recovery and the runner's revised boarding time", () => {
+  const { actors } = tripLanding();
+  const [a] = actors;
+  const decide = (shut) =>
+    planDeparture(actors, shut, seal, closing, { hits: 0 }, () => 1);
+  const missed = decide(a.trip.land);
+  assert.equal(missed.type, "drag");
+  assert.equal(missed.victim, a);
+  assert.ok(missed.start >= a.trip.end);
+  assert.ok(missed.hold > missed.soundAt);
+  assert.equal(decide(a.at - seal).type, "drag");
+  assert.notEqual(decide(a.at - seal + 0.01).type, "drag");
+  assert.equal(decide(a.at + 0.75).type, "watch");
+  assert.equal(decide(a.at + 0.77).type, "breach");
+});
+test("Lamp fades ease back to normal, with no dimming in reduced motion", () => {
+  assert.equal(lampDip(3, undefined, false), 0);
+  assert.equal(lampDip(1.9, 2, false), 0);
+  assert.equal(lampDip(3.6, 2, false), 0);
+  assert.ok(lampDip(2.3, 2, false) > 0.95);
+  let prev = 0;
+  for (let i = 0; i <= 170; i++) {
+    const t = 2 + i / 100,
+      dip = lampDip(t, 2, false);
+    assert.ok(dip >= 0 && dip <= 1 && Math.abs(dip - prev) < 0.06);
+    assert.equal(lampDip(t, 2, true), 0);
+    prev = dip;
+  }
 });

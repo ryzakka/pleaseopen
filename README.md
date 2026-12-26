@@ -19,6 +19,10 @@ sosok yang merangkak di langit-langit.
 Pada satu atau dua perhentian acak, penumpang paling belakang bisa menoleh
 ke arah hantu, menarik napas, lalu berlari ke lift. Orang lain tetap berjalan
 seperti biasa meski diikuti hantu. Tunggu angka NAIK bertambah sebelum menutup pintu.
+Dalam 25% perjalanan, satu orang yang panik tersandung, jatuh, lalu bangkit dan
+berlari lagi. Tunggu sampai ia masuk. Masih ada sedikitnya 0,76 detik untuk
+menekan **CLOSE** setelah ia melewati ambang pintu. Lampu bisa meredup perlahan
+saat orang terjatuh maupun di lantai lain. Mode kurangi gerakan menonaktifkan redupan.
 Sesekali hantu juga meniru orang yang panik. Peluangnya 20% per perjalanan,
 maksimal sekali. Begitu senyumnya muncul, tekan **CLOSE** dalam 0,96 detik.
 Ada hantu yang berhenti menatap di depan lift sampai kamu menekan **CLOSE**.

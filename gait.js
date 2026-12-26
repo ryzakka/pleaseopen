@@ -21,6 +21,34 @@ const Gait = (() => {
     const phase = (Math.min(time, stop) + a.skin * 0.07 + running * pace) * 5.2;
     return { ghost: time >= a.reveal, phase, left, sprite: true };
   }
+  // Integrate the loss of forward speed as the hands meet the floor.
+  // Hold that depth until a foot plants under the body, then accelerate.
+  function stumble(trip, time) {
+    const age = time - trip.start;
+    const braking = trip.land - trip.start;
+    const skid = Math.min(braking, age);
+    const launch = Math.max(0, time - (trip.end - 0.2));
+    const advance = skid * (1 - skid / (2 * braking)) + (launch * launch) / 0.4;
+    // Arms extend to catch the fall, fold on impact and extend again
+    // as the runner pushes off. Index the poses by time, not frame rate.
+    const keys = [
+      trip.start,
+      trip.start + 0.112,
+      trip.land - 0.065,
+      trip.land,
+      trip.land + 0.255,
+      trip.start + 0.75,
+      trip.end - 0.21,
+      trip.end,
+    ];
+    const stage = keys.findLastIndex((key) => time >= key);
+    return {
+      advance,
+      stage,
+      pose: [0, 1, 3, 2, 3, 4, 5][stage],
+      progress: (time - keys[stage]) / (keys[stage + 1] - keys[stage]),
+    };
+  }
   // Measure distance in seconds of ordinary walking. Brake on the last
   // footfall, look back, then integrate a short push-off into the sprint.
   function flee(a, time) {
@@ -53,6 +81,13 @@ const Gait = (() => {
     let elapsed = time - runAt,
       revealAge = 0,
       lunge = 0;
+    let fall;
+    if (a.trip && time >= a.trip.start) {
+      if (time < a.trip.end) {
+        fall = stumble(a.trip, time);
+        elapsed = a.trip.start - runAt + fall.advance;
+      } else elapsed = a.panic.arrival - runAt + (time - a.at);
+    }
     if (ghost) {
       revealAge = time - a.reveal;
       const brake = Math.min(revealAge, 0.12);
@@ -77,7 +112,8 @@ const Gait = (() => {
       lunge,
       phase,
       left: remaining,
-      running: true,
+      fall,
+      running: !fall,
       strides,
       frame: 2 + (frame % 3),
       flip: otherFoot ? side < 0 : side > 0,
@@ -131,6 +167,11 @@ const Gait = (() => {
   }
   function step(a, time) {
     const m = walk(a, time);
+    if (m.fall)
+      return (
+        Math.floor(m.phase / 2) +
+        Math.floor((a.trip.start - a.panic.runAt) * 4.2 + 2 / 3)
+      );
     if (m.running)
       return Math.floor(m.phase / 2) + Math.floor(m.strides + 2 / 3);
     return Math.floor(m.ghost && !m.sprite ? m.phase * 2 : m.phase / 2);

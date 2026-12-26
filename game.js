@@ -73,6 +73,7 @@ Promise.all([
     "sprint",
     "panic",
     "grin",
+    "trip",
   ].map(async (key) => {
     const img = (art[key] = new Image());
     img.src = "assets/" + key + ".webp";
@@ -208,7 +209,11 @@ function update(dt) {
     fx.impact(impact);
   }
   if (state === "travel") {
-    if (departure.type === "drag" && prev < 0.58 && t >= 0.58)
+    if (
+      departure.type === "drag" &&
+      prev < departure.soundAt &&
+      t >= departure.soundAt
+    )
       fx.drag(departure.side);
     if (prev < hold && t >= hold) fx.motor(travel - hold);
     const floor = Math.round(positionAt(t));
@@ -236,13 +241,8 @@ function update(dt) {
       fx.hallway(hallSound);
       hallSound = null;
     }
-    if (
-      !reduced &&
-      !isFinite(shut) &&
-      Math.sin(t * 14 + index) > 0.97 &&
-      Math.sin(prev * 14 + index) <= 0.97
-    )
-      fx.flicker();
+    if (!reduced && !isFinite(shut) && prev < stop.dimAt && t >= stop.dimAt)
+      fx.dimLamp();
     for (const a of stop.actors) {
       if (a.watchAt != null && t >= a.watchAt) continue;
       const entry = a.entry;
@@ -264,6 +264,8 @@ function update(dt) {
           t >= a.panic.notice + 0.18
         )
           fx.gasp(a.lane);
+        if (a.trip && prev < a.trip.start && t >= a.trip.start)
+          fx.stumble(a.lane, a.trip.land - a.trip.start);
         if (prev < a.rushAt && t >= a.rushAt) fx.rush();
         if (Gait.step(a, t) !== Gait.step(a, prev)) {
           const m = Gait.walk(a, t);
@@ -461,6 +463,33 @@ function panicFrame(skin, m) {
     m.flip,
   ];
 }
+// Individual crops keep the palms, knee and planted shoe on the wet tile.
+// Each frame has a different silhouette and amount of foreshortening.
+function drawFall(a, fall, x, feet, h, light) {
+  const { pose, stage, progress } = fall;
+  const edge = [27, 288, 519, 778, 1021, 1270, 1517];
+  const base = [250, 507, 764, 1020][a.skin];
+  const height = base - a.skin * 256;
+  const frame = [
+    art.trip,
+    edge[pose],
+    a.skin * 256,
+    edge[pose + 1] - edge[pose],
+    height,
+    a.lane > 0,
+  ];
+  const scale = h / [292, 323, 337, 330, 313, 281][pose];
+  const weight = [0, 0.38, 0.71, 0.85, 1, 0.84, 0.52, 0];
+  const lean =
+    weight[stage] + smooth(progress) * (weight[stage + 1] - weight[stage]);
+  const angle = [0, 0.115, 0.065, 0.02, 0, -0.055, -0.08, 0];
+  const pitch = angle[stage] + progress * (angle[stage + 1] - angle[stage]);
+  ctx.save();
+  ctx.translate(x + a.lane * lean * h * 0.045, feet);
+  ctx.rotate(a.lane * pitch);
+  sprite(frame, 0, 0, height * scale, light * (1 - 0.065 * lean));
+  ctx.restore();
+}
 function drawResident(a, motion, left, pass, pose) {
   const approach = motion.left ?? left;
   const { height, feet } = standingProjection(approach, pose, a.skin);
@@ -474,6 +503,7 @@ function drawResident(a, motion, left, pass, pose) {
     Math.sign(lane) * smooth(pass) * 404;
   const light =
     (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(approach * 5));
+  if (motion.fall) return drawFall(a, motion.fall, x, feet, h, light);
   if (a.panic && motion.frame != null) {
     const { running, strides, turn } = motion;
     const sway = running
@@ -555,10 +585,9 @@ function landing(floor) {
     const flicker =
       !reduced &&
       !leaving &&
-      (Math.sin(t * 14 + index) > 0.97 ||
-        level.actors.some(
-          (a) => a.reveal > 0 && Math.abs(a.reveal - t) < 0.08,
-        ));
+      level.actors.some(
+        (a) => a.reveal > 0 && t >= a.reveal && t - a.reveal < 0.08,
+      );
     ctx.fillStyle = flicker ? "#02020662" : "#08050e0b";
     ctx.fillRect(elevator.jamb, 0, elevator.width, 540);
   }
@@ -603,7 +632,12 @@ function renderScene() {
   }
   const moving = state === "travel";
   const hit = impact && impactFrame(impact, impactAge(), reduced);
-  if (impact && !reduced) cab.style.setProperty("--dip", String(hit?.dim ?? 0));
+  const dim =
+    stop.dimAt < shut
+      ? lampDip(moving ? shut + closing + t : t, stop.dimAt, reduced)
+      : 0;
+  if ((impact || stop.dimAt != null) && !reduced)
+    cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0)));
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
   const motion = cabMotion(
@@ -647,6 +681,20 @@ function renderScene() {
       : 0;
   elevator.doors(ctx, progress, shutting, reduced, hit, drop);
   ctx.restore();
+  if (dim > 0) {
+    // Darken the fluorescent tube and its spill most. Leave silhouettes
+    // and the CLOSE control readable at the low point of the dip.
+    ctx.save();
+    ctx.globalAlpha = dim;
+    const shade = ctx.createLinearGradient(0, 0, 0, 540);
+    shade.addColorStop(0, "#02040ca0");
+    shade.addColorStop(0.22, "#04081341");
+    shade.addColorStop(0.64, "#0205101c");
+    shade.addColorStop(1, "#03071238");
+    ctx.fillStyle = shade;
+    ctx.fillRect(-10, -10, 980, 560);
+    ctx.restore();
+  }
   if (hit) cabinAftershock(ctx, hit);
   // Once through the threshold, a passenger passes in front of the doors.
   if (state === "visit")

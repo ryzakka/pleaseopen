@@ -270,11 +270,29 @@ const fx = (() => {
         play(3200, 450, 0.66, 0.12, 0.22, true, target, 0.12);
       }
     },
-    flicker() {
+    dimLamp() {
       if (!ac || muted) return;
-      ballast.gain.setTargetAtTime(0.2, ac.currentTime, 0.008);
-      ballast.gain.setTargetAtTime(1, ac.currentTime + 0.066, 0.024);
-      if (Math.random() < 0.29) play(3750, 1100, 0.07, 0.051, 0, true);
+      const t = ac.currentTime;
+      ballast.gain.setTargetAtTime(0.19, t, 0.12);
+      ballast.gain.setTargetAtTime(0.54, t + 0.35, 0.068);
+      ballast.gain.setTargetAtTime(0.24, t + 0.55, 0.07);
+      ballast.gain.setTargetAtTime(1, t + 0.88, 0.21);
+      play(170, 71, 0.83, 0.039, 0, false, master, 0.2);
+      play(3100, 1320, 0.12, 0.041, 0.42, true);
+      play(110, 195, 0.51, 0.026, 0.93, false, master, 0.14);
+    },
+    stumble(lane, contact) {
+      if (!ac || muted) return;
+      const target = inHall(lane * 0.42, 0.31);
+      // A rubber sole catches, two palms slap the tile, then a low thud.
+      play(1850, 450, 0.22, 0.22, 0, true, target, 0.035);
+      for (const offset of [0, 0.046])
+        play(1440, 220, 0.13, 0.3, contact + offset, true, target, 0.003);
+      play(142, 51, 0.34, 0.275, contact + 0.036, false, target, 0.009);
+      play(530, 99, 0.34, 0.19, contact + 0.065, true, target, 0.028);
+      // Breath catches and the planted shoe scuffs on the way back up.
+      play(595, 1530, 0.37, 0.15, 0.56, true, target, 0.1);
+      play(1880, 490, 0.24, 0.19, 0.87, true, target, 0.044);
     },
     door(open) {
       if (!ac) return;

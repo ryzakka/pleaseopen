@@ -54,7 +54,22 @@ function cabMotion(time, moving, duration, doorTime, reduced) {
   const hit = kick(doorTime - 0.9, 46);
   return { x: x + 3.1 * hit, y: y + 1.3 * hit, roll: (x + hit) * 0.00085 };
 }
-if (typeof module !== "undefined") module.exports = { panelMotion, cabMotion };
+// A failing fluorescent tube fades, briefly tries to relight, then recovers.
+function lampDip(time, at, reduced) {
+  if (reduced || at == null || time <= at || time >= at + 1.52) return 0;
+  const age = time - at;
+  const ramp = (from, to) => {
+    const t = Math.max(0, Math.min(1, (age - from) / (to - from)));
+    return t * t * (3 - 2 * t);
+  };
+  return (
+    ramp(0, 0.31) *
+    (1 - 0.34 * ramp(0.33, 0.52) + 0.23 * ramp(0.53, 0.71)) *
+    (1 - ramp(0.78, 1.52))
+  );
+}
+if (typeof module !== "undefined")
+  module.exports = { panelMotion, cabMotion, lampDip };
 
 // The doors and shaft are cached separately. Only the world behind the glass
 // moves vertically, and each window moves with its own sliding panel.

@@ -35,6 +35,30 @@ function feignPanic(actors, roll) {
   pursuer.at = actor.at + gap;
 }
 
+// Roll once after choosing the runners. Their first landing was shuffled,
+// so a second runner never increases the odds of a fall.
+function planTrip(stop, roll) {
+  if (!stop || roll >= 0.25) return;
+  const runner = stop.actors.at(-2);
+  const ghost = stop.actors.at(-1);
+  if (runner?.kind !== "H" || !runner.panic || ghost.kind !== "G") return;
+  const start = runner.panic.runAt + 0.37 + Math.random() * 0.043;
+  runner.trip = { start, land: start + 0.28, end: start + 1.24 };
+  // The slide and the push-off cover 0.24 seconds of the normal stride.
+  runner.at += 1;
+  stop.dimAt = start + 0.04;
+  // The pursuer closes the gap. Preserve a fair CLOSE window, and
+  // never launch an ambush while the last resident is still outside.
+  const delay = Math.max(
+    0,
+    runner.at + seal + 0.76 - ghost.at,
+    runner.at - (ghost.rushAt ?? Infinity),
+  );
+  ghost.at += delay;
+  if (ghost.rushAt != null) ghost.rushAt += delay;
+  if (ghost.watchAt != null) ghost.watchAt += delay;
+}
+
 function route() {
   // H = human, G = apparition, M = disguised apparition.
   const encounters = [
@@ -211,14 +235,15 @@ function route() {
       ghost.entry?.emerge == null
     );
   });
-  for (const { actors } of shuffled(visible).slice(
-    0,
-    Math.random() < 0.5 ? 1 : 2,
-  )) {
-    startPanic(actors.at(-2));
-  }
+  const runners = shuffled(visible).slice(0, Math.random() < 0.5 ? 1 : 2);
+  for (const { actors } of runners) startPanic(actors.at(-2));
+  planTrip(runners[0], Math.random());
+  // Light failures are also possible on unremarkable landings.
+  const lamps = journey.slice(1, -1).filter((s) => s.dimAt == null);
+  for (const stop of shuffled(lamps).slice(0, 2))
+    stop.dimAt = 1.06 + Math.random() * 1.08;
   feignPanic(journey[encounters.indexOf("MG")].actors, Math.random());
   return journey;
 }
 if (typeof module !== "undefined")
-  module.exports = { route, seal, closing, feignPanic };
+  module.exports = { route, seal, closing, feignPanic, planTrip, startPanic };
