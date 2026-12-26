@@ -27,7 +27,6 @@ const images = Object.fromEntries(
     "people",
     "residents",
     "ghosts",
-    "halls",
     "visitors",
     "scares",
     "sprint",
@@ -35,6 +34,15 @@ const images = Object.fromEntries(
     "grin",
     "trip",
     "struggle",
+    "blocks",
+    "wards",
+    "cast0",
+    "cast1",
+    "cast2",
+    "cast3",
+    "cast4",
+    "shades",
+    "chairs",
   ].map((k) => [k, data("assets/" + k + ".webp")]),
 );
 const licenses = ["anton", "mincho", "ibm-plex-mono"]

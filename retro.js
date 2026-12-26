@@ -43,30 +43,70 @@ function makeDisplay(screen, scene, tall) {
   };
 }
 
-// Amber incandescent dot matrix in the elevator's annunciator.
+// Two split-flap drums behind smoked glass. Each drum turns only
+// when its digit changes, with the old lower flap visible at first.
+let previousFloor, drumTick;
 function drawIndicator(value) {
-  const panel = document.getElementById("led");
-  const g = panel.getContext("2d");
-  const glyphs = [
-    [14, 17, 19, 21, 25, 17, 14],
-    [4, 12, 4, 4, 4, 4, 14],
-    [14, 17, 1, 2, 4, 8, 31],
-    [30, 1, 1, 14, 1, 1, 30],
-    [2, 6, 10, 18, 31, 2, 2],
-    [31, 16, 16, 30, 1, 1, 30],
-    [6, 8, 16, 30, 17, 17, 14],
-    [31, 1, 2, 4, 8, 8, 8],
-    [14, 17, 17, 14, 17, 17, 14],
-    [14, 17, 17, 15, 1, 2, 12],
-    [0, 0, 31, 31, 14, 4, 0],
-  ];
-  g.clearRect(0, 0, panel.width, panel.height);
-  [10, Number(value[0]), Number(value[1])].forEach((id, i) => {
-    for (let y = 0; y < 7; y++)
-      for (let x = 0; x < 5; x++) {
-        const lit = glyphs[id][y] & (16 >> x);
-        g.fillStyle = lit ? "#ffcc89" : "#261b13";
-        g.fillRect((i * 6 + x) * 6 + 1, y * 6 + 1, 4, 4);
+  const panel = document.getElementById("led"),
+    g = panel.getContext("2d");
+  const old = previousFloor ?? value;
+  previousFloor = value;
+  const start = performance.now();
+  cancelAnimationFrame(drumTick);
+  function paint(now) {
+    const p = reduced || old === value ? 1 : Math.min(1, (now - start) / 168);
+    g.fillStyle = "#0c0a08";
+    g.fillRect(0, 0, 252, 144);
+    g.fillStyle = "#281913";
+    g.fillRect(5, 12, 55, 120);
+    g.save();
+    g.shadowColor = "#ff7015";
+    g.shadowBlur = 17;
+    g.fillStyle = "#ffab5a";
+    g.beginPath();
+    g.moveTo(10, 56);
+    g.lineTo(55, 56);
+    g.lineTo(32, 91);
+    g.fill();
+    g.restore();
+    g.font = "110px Anton";
+    g.textAlign = "center";
+    for (let i = 0; i < 2; i++) {
+      const x = 67 + i * 92;
+      const card = (digit, top, k = 1) => {
+        g.save();
+        g.translate(x, 72);
+        g.scale(1, k);
+        g.beginPath();
+        g.roundRect(0, top ? -65 : 1, 86, 64, 6);
+        g.clip();
+        const enamel = g.createLinearGradient(0, -65, 0, 65);
+        enamel.addColorStop(0, "#201c19");
+        enamel.addColorStop(0.45, "#574d40");
+        enamel.addColorStop(0.51, "#1a1511");
+        enamel.addColorStop(1, "#352b23");
+        g.fillStyle = enamel;
+        g.fillRect(0, -68, 86, 136);
+        g.fillStyle = top ? "#ffe4ab" : "#dcb878";
+        g.fillText(digit, 43, 48);
+        g.restore();
+      };
+      card(value[i], true);
+      card(p === 1 ? value[i] : old[i], false);
+      if (old[i] !== value[i] && p < 1) {
+        const front = p < 0.5;
+        card(front ? old[i] : value[i], front, Math.abs(Math.cos(Math.PI * p)));
       }
-  });
+      g.fillStyle = "#070504";
+      g.fillRect(x, 70, 86, 4);
+      for (const dx of [0, 77]) {
+        g.fillStyle = "#8f805e";
+        g.fillRect(x + dx, 63, 9, 17);
+        g.fillStyle = "#27221d";
+        g.fillRect(x + dx, 69, 9, 8);
+      }
+    }
+    if (p < 1) drumTick = requestAnimationFrame(paint);
+  }
+  paint(start);
 }

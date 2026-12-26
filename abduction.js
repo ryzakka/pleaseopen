@@ -30,7 +30,9 @@ function drawCaptor(g, a, p, age) {
   g.translate(-106 + rise * 31, 40 + (1 - rise) * 72);
   g.rotate(-0.17);
   g.filter = "brightness(" + (0.8 - 0.4 * p.retreat) + ")";
-  if (a.form === "guard" || a.form === "neck") {
+  if (a.role != null) {
+    castPortrait(g, a, 680);
+  } else if (a.form === "guard" || a.form === "neck") {
     const [img, x, y, w, h] = transformFace(a, a.reveal + 0.22, 1);
     g.drawImage(img, x, y, w, h, -122, -55, 244, 543);
   } else if (a.form === "doll") {
@@ -128,12 +130,14 @@ function drawAbduction(g, scene, age) {
   );
   // Let a fleeing resident finish their stride, then flinch at the grip.
   const [img, sx, sy, sw, sh, flip] =
-    motion.frame != null
-      ? panicFrame(
-          victim.skin,
-          age < 0.34 ? motion : { frame: 0, flip: side < 0 },
-        )
-      : human(victim.skin, age < 0.49 ? motion.phase : 1, false);
+    victim.role != null
+      ? castFrame(victim, motion.phase)
+      : motion.frame != null
+        ? panicFrame(
+            victim.skin,
+            age < 0.34 ? motion : { frame: 0, flip: side < 0 },
+          )
+        : human(victim.skin, age < 0.49 ? motion.phase : 1, false);
   const width = (sw * 512) / sh;
   const split = (sh * 230) / 512;
   g.save();

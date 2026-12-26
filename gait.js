@@ -175,6 +175,7 @@ const Gait = (() => {
   }
   function walk(a, time) {
     if (a.grab) return pursuit(a, time);
+    if (a.chair) return { ghost: false, phase: time * 3.1, left: a.at - time };
     if (a.panic) return flee(a, time);
     if (a.form === "neck" || a.form === "guard") return disguise(a, time);
     // Humans and unrevealed mimics use the original four-frame walk cycle.

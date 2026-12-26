@@ -1,6 +1,7 @@
 // Geometry of the near and far jambs in the 600 × 540 corridor.
 // Both walls use local X increasing from the outer edge towards the lift axis.
 function roomBounds(entry) {
+  if (entry.bounds) return entry.bounds;
   const right = entry.side > 0;
   return entry.wood
     ? right
@@ -112,6 +113,7 @@ function polygon(g, fill, ...coords) {
 function panelFace(g, image, e, a, b, u0, u1, depthRatio) {
   const [near, far, lintel, top, sill, bottom] = roomBounds(e);
   const n = Math.ceil(Math.abs(b.x - a.x));
+  const cell = image.width / 3;
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n;
     const q = t / (depthRatio + (1 - depthRatio) * t);
@@ -124,10 +126,10 @@ function panelFace(g, image, e, a, b, u0, u1, depthRatio) {
     const sourceX = e.side > 0 ? 600 - sx : sx;
     g.drawImage(
       image,
-      2 + (sourceX * 623) / 600,
-      (e.wood ? 629 : 2) + (sy * 623) / 540,
+      (e.tile % 3) * cell + 3 + (sourceX * (cell - 6)) / 600,
+      Math.floor(e.tile / 3) * cell + 3 + (sy * (cell - 6)) / 540,
       1,
-      ((sill + (bottom - sill) * u - sy) * 623) / 540,
+      ((sill + (bottom - sill) * u - sy) * (cell - 6)) / 540,
       Math.floor(x),
       y,
       1.35,

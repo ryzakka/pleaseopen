@@ -1134,3 +1134,91 @@ test("The first leak lands after opening and the archive slip falls only once", 
     }
   }
 });
+
+const {
+  chapters,
+  locationTile,
+  dressRoute,
+  progressLog,
+} = require("./story.js");
+test("Five successive destinations each have three unique corridors and a faster clock", () => {
+  const locations = new Set();
+  assert.equal(chapters.length, 5);
+  for (const [n, c] of chapters.entries()) {
+    assert.ok(n === 0 || c.rate > chapters[n - 1].rate);
+    assert.equal(c.roles.length, c.height.length);
+    for (let h = 0; h < 3; h++) locations.add(locationTile(n, h).join("-"));
+    assert.ok(locationTile(n, 3)[1] >= 6);
+  }
+  assert.equal(locations.size, 15);
+});
+
+test("All local casts reach their lobby with fair seals, door geometry and distinct roles", () => {
+  for (const [chapter, building] of chapters.entries()) {
+    for (let i = 0; i < 240; i++) {
+      const stops = dressRoute(route(), chapter, (cards) => cards.reverse());
+      const roles = new Set(),
+        spirits = new Set();
+      assert.deepEqual(
+        new Set(stops.map((s) => s.hall)),
+        new Set([0, 1, 2, 3]),
+      );
+      assert.equal(stops[0].floor, 50);
+      assert.equal(stops.at(-1).floor, 1);
+      for (const { actors } of stops) {
+        const last = actors.filter((a) => a.kind === "H").at(-1);
+        const press = last
+          ? last.at + 0.3 * building.rate
+          : 1.3 * building.rate;
+        const d = planDeparture(
+          actors,
+          press,
+          seal * building.rate,
+          closing * building.rate,
+          { hits: 0 },
+          () => 1,
+        );
+        assert.ok(!["drag", "breach"].includes(d.type));
+        for (const a of actors) {
+          if (a.role != null) {
+            assert.ok(building.roles[a.role]);
+            assert.ok(!a.panic);
+            if (a.kind === "H") roles.add(a.role);
+            else spirits.add(a.role);
+          }
+          if (a.kind === "M") {
+            assert.equal(
+              a,
+              actors.find((n) => n.kind !== "H"),
+            );
+            assert.ok((a.at - a.reveal) / building.rate - seal > 0.96);
+          }
+          if (a.chair)
+            assert.ok(
+              chapter === 3 && a.kind === "H" && a.role >= 4 && !a.entry,
+            );
+          if (a.entry?.start != null) {
+            assert.equal(a.entry.tile, locationTile(chapter, 0)[1]);
+            const [near, far, lintel, top, sill, bottom] = roomBounds(a.entry);
+            assert.ok(near < far && lintel < top && sill > bottom);
+            assert.ok(Number.isFinite(hingedLeaf(a.entry, 1).x));
+          }
+        }
+      }
+      assert.equal(roles.size, building.roles.length);
+      assert.equal(spirits.size, 4);
+    }
+  }
+});
+test("Story progress unlocks in order, remembers personal bests and caps at chapter five", () => {
+  const progress = progressLog();
+  progress.complete(1, 13);
+  assert.equal(progress.unlocked(), 0);
+  progress.complete(0, 12);
+  progress.complete(0, 1);
+  assert.equal(progress.unlocked(), 1);
+  assert.equal(progress.best[0], 12);
+  for (let i = 1; i <= 5; i++) progress.complete(i, 13);
+  assert.equal(progress.unlocked(), 4);
+  assert.equal(progress.best.length, 5);
+});

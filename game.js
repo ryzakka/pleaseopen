@@ -64,7 +64,6 @@ Promise.all([
   lettering,
   ...[
     "lift",
-    "halls",
     "ghosts",
     "people",
     "residents",
@@ -75,6 +74,15 @@ Promise.all([
     "grin",
     "trip",
     "struggle",
+    "blocks",
+    "wards",
+    "cast0",
+    "cast1",
+    "cast2",
+    "cast3",
+    "cast4",
+    "shades",
+    "chairs",
   ].map(async (key) => {
     const img = (art[key] = new Image());
     img.src = "assets/" + key + ".webp";
@@ -85,6 +93,7 @@ Promise.all([
     elevator = makeElevator(art.lift);
     renderGhost = makeGhostRenderer(art.ghosts);
     ready = true;
+    if (el("story").open) chapterCard(selected);
     if (pendingStart) start();
   })
   .catch(() => {
@@ -95,6 +104,7 @@ Promise.all([
         : "Aset gagal dimuat. Muat ulang halaman.";
   });
 
+let chapter = 0;
 let stops,
   index,
   stop,
@@ -126,7 +136,11 @@ function start() {
   el("game").hidden = false;
   cab.append(tools);
   resizeCabin();
-  stops = route();
+  npcRate = chapters[chapter].rate;
+  stops = dressRoute(route(), chapter, shuffled);
+  cab.dataset.chapter = chapter;
+  cab.style.setProperty("--tint", chapters[chapter].tone);
+  fx.building(chapter);
   index = 0;
   passengers = [];
   strikeHistory = { hits: 0, lastHit: false };
@@ -155,11 +169,13 @@ function arrive() {
   el("count").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
   closeButton.disabled = true;
+  closeButton.classList.remove("pushed");
   fx.door(true);
 }
 function closeLift() {
   if (state !== "visit" || t < opening || isFinite(shut)) return;
   shut = t;
+  closeButton.classList.add("pushed");
   departure = planDeparture(
     stop.actors,
     shut * npcRate,
@@ -179,7 +195,14 @@ function closeLift() {
 }
 function finish(lost) {
   state = "result";
-  el("where").textContent = "MENARA SUNYI  /  LANTAI " + digits(stop.floor);
+  const c = chapters[chapter];
+  el("where").textContent =
+    "BAB " +
+    digits(chapter + 1) +
+    "  /  " +
+    c.name.toUpperCase() +
+    "  /  LT " +
+    digits(stop.floor);
   el("outcome").textContent = lost
     ? "Game over"
     : !missed
@@ -192,6 +215,23 @@ function finish(lost) {
       passengers.length +
       " penumpang ada di dalam saat pintu gagal menutup."
     : passengers.length + " orang selamat. " + missed + " orang tertinggal.";
+  const next = !lost && chapter < chapters.length - 1;
+  el("next").hidden = !next;
+  el("retry").classList.toggle("primary", !next);
+  el("retry").textContent = lost ? "Coba lagi" : "Ulangi bab";
+  el("clue").hidden = lost;
+  if (!lost) {
+    logbook.complete(chapter, passengers.length);
+    menuLabel();
+    el("clue").textContent = c.clue;
+    if (!next) {
+      el("outcome").textContent = "Fajar";
+      el("summary").textContent +=
+        " Rekor lima bab · " +
+        logbook.best.reduce((sum, n) => sum + n, 0) +
+        " orang selamat.";
+    }
+  }
   el("result").showModal();
 }
 function positionAt(time) {
@@ -245,8 +285,12 @@ function update(dt) {
       exit > 0 &&
       exit < passengers.length * 0.54 + 1 &&
       Math.floor(exit * 3) !== Math.floor(lobbyTime(prev) * 3)
-    )
-      fx.step(1.8, 0);
+    ) {
+      const person =
+        passengers[Math.min(passengers.length - 1, Math.floor(exit / 0.54))];
+      if (person?.chair) fx.wheel(1.8, 0);
+      else if (person) fx.step(1.8, 0);
+    }
     if (exit > passengers.length * 0.54 + 3.4) finish(false);
   } else if (state === "caught") {
     if (t > 1.65) finish(true);
@@ -304,7 +348,8 @@ function update(dt) {
             (m.distance != null ? m.distance / Gait.speed : a.at - now);
           const pose = entrancePose(a, now);
           const lane = pose ? Math.max(-1, Math.min(1, pose.lane)) : a.lane;
-          if (pose?.ceiling) fx.overhead(distance, lane);
+          if (a.chair) fx.wheel(distance, lane);
+          else if (pose?.ceiling) fx.overhead(distance, lane);
           else
             fx.step(
               distance,
@@ -326,7 +371,7 @@ function update(dt) {
           fx.alarm();
           return;
         }
-        passengers.push(a.skin);
+        passengers.push(a);
         el("count").textContent = digits(passengers.length);
         if (!reduced)
           el("count").animate(
@@ -439,7 +484,9 @@ function person(a, time = t * npcRate) {
     ctx.translate(pose.offset, 0);
     const peek =
       outside && !a.lane ? smooth((time - sealedAt) / 0.28) * pose.out : 0;
-    if (a.kind === "H") drawResident(a, motion, left, pass, pose);
+    if (a.role != null)
+      drawLocal(a, clock, motion, pose, pass, left, peek * 92);
+    else if (a.kind === "H") drawResident(a, motion, left, pass, pose);
     else if (a.form === "doll") drawVisitor(a, clock, motion, peek * 92, pose);
     else {
       // Preserve the acceleration of a charge while fitting the same
@@ -458,6 +505,11 @@ function person(a, time = t * npcRate) {
       );
     }
     ctx.restore();
+    return;
+  }
+  if (a.role != null) {
+    const peek = outside && !a.lane ? smooth((time - sealedAt) / 0.28) * 92 : 0;
+    drawLocal(a, clock, motion, null, pass, left, peek);
     return;
   }
   if (motion.sprite && (motion.ghost || clock >= a.pauseAt)) {
@@ -569,16 +621,22 @@ function drawResident(a, motion, left, pass, pose) {
   );
 }
 function lobby() {
-  passengers.forEach((skin, i) => {
+  passengers.forEach((actor, i) => {
     const elapsed = lobbyTime(t) - 0.54 * i;
     if (elapsed < 0 || elapsed > 3.4) return;
-    const h = 700 / (1 + elapsed * 1.72);
+    const depth = 700 / (1 + elapsed * 1.72);
+    const h =
+      depth * (actor.role == null ? 1 : chapters[chapter].height[actor.role]);
     const x =
       480 +
       (i % 2 ? 1 : -1) *
         (h * 0.18 + 240 * (1 - smooth(elapsed / 0.6)) + elapsed * 7);
     ctx.globalAlpha = 1 - smooth((elapsed - 2.3) / 1.1);
-    sprite(human(skin, elapsed * 5.3, true), x, 280 + h * 0.76, h, 0.72);
+    const rect =
+      actor.role != null
+        ? castFrame(actor, elapsed * 5.3, false, true)
+        : human(actor.skin, elapsed * 5.3, true);
+    sprite(rect, x, 280 + depth * 0.76, h, 0.72);
     ctx.globalAlpha = 1;
   });
 }
@@ -588,17 +646,26 @@ function landing(floor) {
   const hall = level.hall;
   const time =
     npcRate * (leaving ? (level === stop ? shut + closing + t : 0) : t);
+  const [sheet, tile] = locationTile(chapter, hall);
+  const image = art[sheet],
+    cell = image.width / 3;
   ctx.drawImage(
-    art.halls,
-    (hall % 2) * 627 + 2,
-    Math.floor(hall / 2) * 627 + 2,
-    623,
-    623,
+    image,
+    (tile % 3) * cell + 3,
+    Math.floor(tile / 3) * cell + 3,
+    cell - 6,
+    cell - 6,
     elevator.jamb,
     0,
     elevator.width,
     540,
   );
+  const depthShade = ctx.createRadialGradient(480, 267, 10, 480, 267, 360);
+  depthShade.addColorStop(0, "#04030ad1");
+  depthShade.addColorStop(0.55, "#07050c62");
+  depthShade.addColorStop(1, "#07080e33");
+  ctx.fillStyle = depthShade;
+  ctx.fillRect(180, 0, 600, 540);
   const seconds = !leaving
     ? t
     : level === stop
@@ -609,8 +676,7 @@ function landing(floor) {
     if (state === "exit") lobby();
   } else {
     const visitor = level.actors.find((a) => a.entry?.start != null);
-    if (visitor)
-      room(ctx, art.halls, visitor.entry, entrancePose(visitor, time));
+    if (visitor) room(ctx, image, visitor.entry, entrancePose(visitor, time));
     const drag =
       level === stop && departure?.type === "drag" && time >= departure.start;
     for (let k = level.actors.length - 1; k >= 0; k--) {
@@ -692,6 +758,11 @@ function renderScene() {
   // A small overscan keeps the canvas covered at the extremes of sway.
   if (!reduced) {
     const scale = 1.021 + Math.abs(hit?.flex ?? 0) * 1.6;
+    if (chapter === 0) {
+      motion.x *= 1.42;
+      motion.y *= 1.28;
+      motion.roll *= 1.6;
+    }
     ctx.translate(
       480 + motion.x + (hit?.x ?? 0),
       270 + motion.y + (hit?.y ?? 0),
@@ -701,6 +772,37 @@ function renderScene() {
     ctx.translate(-480, -270);
   }
   elevator.cabin(ctx, layout.tall);
+  if (chapter === 0) {
+    // Dark oxidation where the sill meets the jambs.
+    ctx.save();
+    ctx.fillStyle = "#421c07";
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 110; i++) {
+        const v = grainAt(i + 3, 14);
+        const x = 480 + side * (300 + grainAt(i, 6) ** 2 * 44);
+        ctx.globalAlpha = 0.12 + 0.5 * grainAt(i, 3);
+        ctx.fillRect(
+          x,
+          v * 544,
+          side * (2 + grainAt(i, 7) * 6),
+          3 + grainAt(i, 2) ** 4 * 49,
+        );
+      }
+    }
+    ctx.restore();
+  }
+  if (!layout.tall) {
+    ctx.save();
+    ctx.translate(71, 327);
+    ctx.rotate(-0.032);
+    ctx.fillStyle = "#15120e";
+    ctx.fillRect(-51, -2, 102, 29);
+    ctx.fillStyle = "#bbab87";
+    ctx.textAlign = "center";
+    ctx.font = "13px Mono";
+    ctx.fillText("BAB " + digits(chapter + 1), 0, 17);
+    ctx.restore();
+  }
   ctx.save();
   ctx.beginPath();
   ctx.rect(elevator.jamb, 0, elevator.width, 540);
@@ -755,20 +857,93 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
-el("start").onclick = start;
+const logbook = progressLog();
+let selected = logbook.unlocked();
+function menuLabel() {
+  el("start").textContent =
+    logbook.best.length === chapters.length
+      ? "Pilih bab"
+      : logbook.best.length
+        ? "Lanjutkan"
+        : "Mulai cerita";
+}
+function chapterCard(n) {
+  if (n < 0 || n > logbook.unlocked()) return;
+  selected = n;
+  const c = chapters[n];
+  el("chapterNo").textContent =
+    "BAB " + digits(n + 1) + " / 05   ·   " + c.hour;
+  el("chapterName").textContent = c.name;
+  el("site").textContent = c.site;
+  el("chapterText").textContent = c.intro;
+  el("warning").textContent = c.warning;
+  const canvas = el("photo"),
+    g = canvas.getContext("2d");
+  if (ready) {
+    const [sheet, tile] = locationTile(n, n === 2 ? 2 : 0);
+    const img = art[sheet],
+      w = img.width / 3;
+    g.drawImage(
+      img,
+      (tile % 3) * w + 4,
+      Math.floor(tile / 3) * w + w * 0.32,
+      w - 8,
+      w * 0.32,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
+  }
+  const nav = el("chapters");
+  nav.replaceChildren();
+  chapters.forEach((ch, i) => {
+    const b = document.createElement("button");
+    b.textContent = digits(i + 1);
+    b.setAttribute("aria-label", ch.name);
+    b.setAttribute("aria-pressed", String(i === n));
+    b.disabled = i > logbook.unlocked();
+    if (logbook.best[i] != null) b.classList.add("cleared");
+    b.onclick = () => {
+      chapterCard(i);
+      nav.children[i].focus();
+    };
+    nav.append(b);
+  });
+  el("record").textContent =
+    logbook.best[n] == null
+      ? "LIFT 03   /   50 → 01"
+      : "Rekor · " + logbook.best[n] + " selamat";
+  if (!el("story").open) el("story").showModal();
+}
+menuLabel();
+el("start").onclick = () => chapterCard(logbook.unlocked());
+el("enter").onclick = () => {
+  chapter = selected;
+  el("story").close();
+  start();
+};
+el("back").onclick = () => el("story").close();
+el("next").onclick = () => {
+  goHome();
+  chapterCard(chapter + 1);
+};
+
 el("guide").onclick = () => el("help").showModal();
 closeButton.onclick = closeLift;
 el("retry").onclick = start;
 el("home").onclick = () => el("result").close();
-el("result").onclose = () => {
+el("result").onclose = goHome;
+function goHome() {
   if (state !== "result") return;
   state = "menu";
+  el("result").close();
   el("menu").hidden = false;
   el("game").hidden = true;
   tools.removeAttribute("style");
   el("game").after(tools);
   fx.pause();
-};
+}
 document.addEventListener("keydown", (e) => {
   if (e.code === "Space" && !["menu", "result"].includes(state)) {
     e.preventDefault();

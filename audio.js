@@ -253,6 +253,28 @@ const fx = (() => {
       play(1550, 510, 0.28, gain * 0.92, 0.055, true, source, 0.048);
       play(312, 215, 0.21, gain * 0.4, 0.036, false, source);
     },
+    building(chapter) {
+      if (!ac || muted) return;
+      const target = inHall(-0.31, 0.63);
+      if (chapter === 0) creak(0.18, 1.28, 0.47, 0.21);
+      else if (chapter === 1)
+        play(1800, 140, 2.1, 0.2, 0.38, true, target, 0.48);
+      else if (chapter === 2)
+        play(540, 2450, 1.55, 0.18, 0.72, true, target, 0.09);
+      else if (chapter === 3)
+        for (const delay of [0.79, 1.79])
+          play(950, 948, 0.19, 0.092, delay, false, target);
+      else
+        for (const hz of [732, 744, 1517])
+          play(hz, hz * 0.996, 2.7, 0.067, 0.5, false, target);
+    },
+    wheel(distance, lane) {
+      if (!ac || muted) return;
+      const { gain, pan, echo } = stepMix(distance, lane, false);
+      const source = inHall(pan, echo);
+      play(345, 190, 0.48, gain * 0.55, 0, true, source, 0.05);
+      play(672, 590, 0.14, gain * 0.12, 0.025, false, source, 0.025);
+    },
     draft(hall, floor) {
       if (!ac || muted) return;
       if (hall === 1) {
@@ -328,6 +350,11 @@ const fx = (() => {
     },
     door(open) {
       if (!ac) return;
+      if (!open) {
+        knock(0, 0.21);
+        play(2200, 350, 0.082, 0.25, 0, true);
+      }
+      if (chapter === 0) creak(0.19, 0.56, 0.68, 0.13);
       passage.gain.setTargetAtTime(
         open ? 1 : 0.035,
         ac.currentTime + (open ? 0.085 : 0.14),

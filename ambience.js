@@ -25,34 +25,23 @@ const atmosphere = (() => {
     g.restore();
   }
 
-  // A hanging cage pivots at the fixed ceiling rose. The original ceiling
-  // either side of it fills the space exposed behind the swinging bulb.
+  // The paper lantern in the old lodging house swings on its cable.
   function fixture(g, time, floor) {
-    const swing =
-      Math.sin(time * 2.65 + floor) * (0.18 + 0.06 * Math.cos(time * 1.3));
+    const swing = Math.sin(time * 2.3 + floor) * 0.15;
     g.save();
-    g.translate(481, 24);
-    g.drawImage(art.halls, 242, 656, 46, 69, -22, 0, 44, 60);
+    g.translate(484, 41);
+    g.drawImage(art.blocks, 564, 41, 46, 76, -29, 4, 58, 102);
     g.rotate(swing);
-    g.fillStyle = "#100e0b";
-    g.fillRect(-2, -3, 4, 15);
-    g.translate(0, 10);
+    g.fillStyle = "#0f0b05";
+    g.fillRect(-1.8, -1, 3.6, 61);
     g.beginPath();
-    g.moveTo(-6, -1);
-    g.lineTo(-11, 14);
-    g.bezierCurveTo(-26, 25, -19, 54, 0, 54);
-    g.bezierCurveTo(19, 54, 26, 25, 11, 14);
-    g.lineTo(6, -1);
+    g.ellipse(0, 78, 26, 23, 0, 0, tau);
     g.clip();
-    g.drawImage(art.halls, 289, 655, 52, 67, -25, -1, 50, 58);
+    g.drawImage(art.blocks, 610, 76, 38, 36, -27, 55, 54, 47);
     g.restore();
-    pool(g, 481 - 43 * swing, 66, 106, 98, "#ffb15c", 0.21);
-    pool(g, 480 - 305 * swing, 440, 48, 152, "#f1b569", 0.17);
-    pool(g, 480 + 630 * swing, 215, 240, 270, "#090607", 0.36);
-    const signal = 0.5 + 0.5 * Math.sin(time * 2.4);
-    pool(g, 418, 215, 48, 35, "#ec351a", 0.29 * signal);
+    pool(g, 484 - 78 * swing, 118, 108, 100, "#f09d53", 0.22);
+    pool(g, 480 - 305 * swing, 437, 50, 146, "#ebb36a", 0.19);
   }
-
   // Let a drop gather, fall, then spread as two rings on the wet tiles.
   function leak(g, hall, beat) {
     const x = hall === 0 ? 568 : 606,
@@ -147,10 +136,10 @@ const atmosphere = (() => {
     const { hall, floor } = level;
     if (hall === 3) return rain(g, time);
     const beat = hallBeat(hall, floor, time);
-    if (hall === 2) fixture(g, time, floor);
+    if (level.chapter === 0 && hall === 1) fixture(g, time, floor);
     if (hall === 1) {
       const pulse = 0.5 + 0.5 * Math.sin(time * 2.8 + floor);
-      pool(g, 480, 226, 35, 26, "#fa2d12", 0.56 * pulse);
+      pool(g, 480, 226, 35, 26, "#fa2d12", 0.26 * pulse);
       pool(g, 480, 364, 16, 72, "#df3016", 0.23 * pulse);
       paper(g, beat, floor % 2 ? 1 : -1);
     } else leak(g, hall, beat);

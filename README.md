@@ -4,12 +4,36 @@ Gim horor satu tombol untuk browser modern. Buka `build/web/index.html` untuk be
 Untuk menjalankan kode sumber, gunakan `python3 -m http.server 4173` di folder ini
 dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
+## Cerita lift 03
+
+Kamu mengikuti jejak Sora, adik yang hilang tujuh tahun lalu. Pilih **Mulai cerita**,
+baca petunjuk bab, lalu tekan **Masuk lift**. Setiap gedung memiliki tiga lorong
+serta penghuni dan penampakan khas. Lift yang sama selalu memulai perjalanan
+di lantai 50, bahkan di sekolah tiga lantai.
+
+| Bab | Lokasi | Sosok yang dapat ditemui |
+| --- | --- | --- |
+| 01 | Apartemen Tua, Paviliun Kuroda | Ibu penghuni, pemilik penginapan, anak bertopi kuning, satpam |
+| 02 | Apartemen Baru, Menara Asahi | Pegawai kantor, kurir, teknisi, mahasiswi |
+| 03 | Pusat Perbelanjaan, Pasaraya Mikado | Pramuniaga, kasir, pembeli, petugas keamanan |
+| 04 | Rumah Sakit, Bangsal Minato | Dokter, perawat, pasien kecelakaan dan operasi, kakek dan nenek berkursi roda |
+| 05 | Sekolah, SMP Hoshikawa | Murid, guru dan penjaga sekolah |
+
+Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
+Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
+terbuka untuk memperbaiki rekor. Peramban menyimpan bab terbuka dan rekor
+penyelamatan tiap bab di penyimpanan lokal. Jika penyimpanan diblokir,
+kemajuan hanya bertahan hingga halaman dimuat ulang.
+
+## Cara bermain
+
 Lift turun dari lantai 50 ke lobi di lantai 1. Tunggu manusia masuk dan penghitung
 NAIK bertambah. Ketuk **CLOSE** atau tekan **spasi** untuk menutup pintu sebelum
 hantu masuk. Pintu perlu 0,56 detik sampai celahnya cukup sempit untuk menghalangi
 siapa pun. Orang yang tertinggal mengurangi jumlah yang selamat. Satu hantu yang
 lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
-Gerakan manusia dan hantu 20% lebih lambat dari kecepatan awal.
+Kecepatan karakter naik bertahap dari 72% ke 88% kecepatan awal.
+Mulai bab ketiga, lebih banyak hantu bisa menyamar. Waktu penutupan pintu tetap.
 Lift berakselerasi perlahan dan mengerem sebelum berhenti. Perjalanan empat
 lantai memakan waktu 3,83 detik di luar waktu pintu dan jeda kejadian.
 Dari dua jendela panjang, kamu bisa melihat nomor lantai dan lampu di poros lift.
@@ -33,13 +57,12 @@ yang jatuh itu. Ia meronta selama sekitar dua detik, menendang hingga lepas,
 lalu berlari lagi. Jika pintu tertutup saat ia masih dicengkeram, ia terseret
 menjauh. Setelah ia masuk, waktu untuk menekan **CLOSE** berkisar 1,02–1,46
 detik dan cenderung lebih singkat di lantai bawah. Jika orang jatuh tanpa
-dicengkeram, waktunya sedikitnya 1,09 detik. Lampu bisa meredup perlahan
+dicengkeram, waktunya sedikitnya 0,94 detik. Lampu bisa meredup perlahan
 saat orang terjatuh maupun di lantai lain. Mode kurangi gerakan menonaktifkan redupan.
 Sesekali hantu juga meniru orang yang panik. Peluangnya 20% per perjalanan,
 maksimal sekali. Dalam 7% dari seluruh perjalanan, penyamar ini juga jatuh.
 Wajahnya berubah saat ia mengangkat kepala, lalu ia berlari ke lift. Tekan
-**CLOSE** dalam 1,28 detik setelah ia mulai berubah. Jika penyamar tidak jatuh,
-waktunya 1,34 detik. Hanya satu orang atau hantu yang bisa jatuh tiap perjalanan.
+**CLOSE** segera setelah ia mulai berubah. Hanya satu orang atau hantu yang bisa jatuh tiap perjalanan.
 Ada hantu yang berhenti menatap di depan lift sampai kamu menekan **CLOSE**.
 Benturan, jejak tangan, atau cakaran bisa muncul paling banyak dua kali dalam
 satu perjalanan, dengan jeda setidaknya satu pertemuan hantu.
@@ -48,10 +71,12 @@ setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
+- `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.
+- `cast.js` memilih pose manusia dan hantu, termasuk penumpang berkursi roda.
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
 - `ambience.js` mengatur animasi lorong dan hujan di luar lobi serta waktu efek suara lingkungan.
 - `elevator.js` menggambar kabin, panel pintu, dan poros lift serta mengatur gerak lift.
-- `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan indikator lantai matriks titik.
+- `retro.js` menampilkan adegan pada kisi 480 × 270 (324 × 270 pada layar tegak) dengan warna 15-bit, dithering, dan indikator lantai mekanis.
 - `cabin.js` menata pintu dan panel sesuai area aman layar. Dalam orientasi tegak, indikator berada di atas pintu dan tombol CLOSE di bawahnya.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
 - `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.

@@ -195,7 +195,10 @@ function pressAgainstGlass(g, f, drop) {
   g.scale(size, size);
   g.fillStyle = "#050505";
   g.fillRect(-160, -390, 320, 840);
-  if (actor.form === "grin") {
+  if (actor.role != null) {
+    g.filter = "brightness(1.24)";
+    castPortrait(g, actor, 1290);
+  } else if (actor.form === "grin") {
     g.filter = "brightness(1.32) contrast(1.1)";
     grinPortrait(g, actor.skin, 238);
   } else if (index >= 0) {

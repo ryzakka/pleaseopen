@@ -312,6 +312,14 @@ function grinFrame(a, m, frame) {
 }
 function visitorScare(actor, z, shake) {
   const { form, skin } = actor;
+  if (actor.role != null) {
+    ctx.save();
+    ctx.translate(480 + shake, 202);
+    ctx.filter = "brightness(1.32) contrast(1.22)";
+    castPortrait(ctx, actor, 2950 + z * 1670);
+    ctx.restore();
+    return true;
+  }
   if (form === "grin") {
     ctx.save();
     ctx.translate(480 + shake, 181);

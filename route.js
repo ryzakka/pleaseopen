@@ -1,6 +1,6 @@
 // The doors and motor use real seconds. Actor cues, motion and deadlines
 // share one slower clock from the instant the doors begin opening.
-const npcRate = 0.8;
+let npcRate = 0.8;
 const opening = 0.94;
 const closing = 0.78;
 const seal = 0.56; // The gap has become too narrow to enter.

@@ -64,7 +64,7 @@
           <span lang="ja" aria-hidden="true">開けてください</span>
         </h1>
         <p>
-          Selamatkan yang masih hidup.<br />Jangan sampai yang lain ikut masuk.
+          Lima gedung. Satu lift.<br />Antar yang masih hidup sampai ke lobi.
         </p>
         <div class="buttons">
           <button class="primary" id="start">Mulai Main</button>
@@ -88,12 +88,16 @@
         ></canvas>
         <div id="readout">
           <span id="floor">50</span
-          ><canvas id="led" width="102" height="42" aria-hidden="true"></canvas
+          ><canvas id="led" width="252" height="144" aria-hidden="true"></canvas
           ><span id="count">00</span>
         </div>
         <button id="close" disabled aria-label="Tutup pintu lift">
-          <svg viewBox="0 0 48 32"><use href="#arrows" /></svg
-          ><span><span lang="ja" aria-hidden="true">閉</span> CLOSE</span>
+          <span class="push"
+            ><svg viewBox="0 0 48 32"><use href="#arrows" /></svg>
+            <span
+              ><span lang="ja" aria-hidden="true">閉</span> CLOSE</span
+            ></span
+          >
         </button>
         <div id="hint" role="status"></div>
       </div>
@@ -106,12 +110,30 @@
         <svg><use href="#expand" /></svg>
       </button>
     </div>
+    <dialog id="story" aria-labelledby="chapterName">
+      <div id="chapterNo" class="kicker"></div>
+      <h2 id="chapterName"></h2>
+      <div class="still">
+        <canvas id="photo" width="620" height="186"></canvas
+        ><span id="site"></span>
+      </div>
+      <p id="chapterText"></p>
+      <p id="warning"></p>
+      <div class="chapterLine">
+        <nav id="chapters" aria-label="Pilih bab"></nav>
+        <span id="record"></span>
+      </div>
+      <div class="buttons">
+        <button id="enter" class="primary" autofocus>Masuk lift</button
+        ><button id="back">Menu</button>
+      </div>
+    </dialog>
     <dialog id="help">
       <div class="kicker">MENARA SUNYI &nbsp; / &nbsp; LIFT 03</div>
       <h2 tabindex="-1" autofocus>Cara main</h2>
       <p>
-        Lift turun dari lantai 50 ke lobi. Pintu terbuka sendiri di setiap
-        pemberhentian.
+        Setiap bab dimulai di lantai 50. Capai lobi untuk membuka bab
+        berikutnya. Pintu terbuka sendiri di setiap pemberhentian.
       </p>
       <ol>
         <li>
@@ -120,8 +142,9 @@
         </li>
         <li>
           Ketuk <b>CLOSE</b> sebelum hantu masuk. Pintu butuh waktu untuk
-          menutup. Waspadai sosok yang berubah wujud. Perempuan pembawa boneka
-          dan murid yang merayap juga hantu.
+          menutup. Perhatikan mata, leher, dan cara berjalan. Waspadai sosok
+          yang berubah wujud. Perempuan pembawa boneka dan murid yang merayap
+          juga hantu.
         </li>
         <li>
           Jika lorong sudah kosong, tetap ketuk <b>CLOSE</b> untuk turun. Kamu
@@ -138,9 +161,10 @@
       <div id="where" class="kicker"></div>
       <h2 id="outcome"></h2>
       <p id="summary"></p>
+      <p id="clue" hidden></p>
       <div class="buttons">
-        <button class="primary" id="retry">Main lagi</button
-        ><button id="home">Menu</button>
+        <button class="primary" id="next" hidden>Bab berikutnya</button
+        ><button id="retry">Main lagi</button><button id="home">Menu</button>
       </div>
     </dialog>
     <script src="route.js"></script>
@@ -155,6 +179,8 @@
     <script src="cabin.js"></script>
     <script src="abduction.js"></script>
     <script src="ambience.js"></script>
+    <script src="story.js"></script>
+    <script src="cast.js"></script>
     <script src="game.js"></script>
   </body>
 </html>
