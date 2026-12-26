@@ -1,7 +1,8 @@
 # Please Open — Menara Sunyi
 
-Gim horor satu tombol untuk browser modern. Buka `index.html` langsung atau jalankan
-`python3 -m http.server 4173` di folder ini. Tidak perlu memasang dependensi.
+Gim horor satu tombol untuk browser modern. Buka `build/web/index.html` untuk bermain luring.
+Untuk menjalankan kode sumber, gunakan `python3 -m http.server 4173` di folder ini
+dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
 Lift turun dari lantai 50 ke lobi di lantai 1. Tunggu manusia masuk dan penghitung
 NAIK bertambah. Ketuk **CLOSE** atau tekan **spasi** untuk menutup pintu sebelum
@@ -11,11 +12,13 @@ lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
 Aktifkan pengaturan kurangi gerakan pada perangkat untuk mengurangi efek tersebut.
 
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
-- `game.js` mengatur status permainan dan rendering Canvas 2D dengan sprite berurutan.
+- `game.js` mengatur status permainan dan menggambar adegan di Canvas.
+- `gait.js` menghitung posisi sendi, tumpuan kaki dan tangan, serta waktu langkah.
+- `actors.js` memproyeksikan bagian tubuh bertekstur ke layar dengan memperhitungkan kedalaman.
 - `audio.js` menyintesis efek suara menggunakan Web Audio.
 - `assets/` memuat ilustrasi dan sprite yang dibuat untuk gim ini dengan bantuan AI,
   serta font Anton, Barlow Condensed dan IBM Plex Mono beserta lisensinya.
-- `node --test test.cjs` menguji rute dan batas waktu. Gunakan Node.js 20 atau lebih baru.
+- `node --test test.cjs` menguji rute, batas waktu, gerak lift, dan langkah NPC. Gunakan Node.js 20 atau lebih baru.
 - `node bundle.cjs` menghasilkan satu berkas HTML mandiri untuk dimainkan luring.
 
 ## Cloudflare Pages melalui GitHub

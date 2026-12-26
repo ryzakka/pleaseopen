@@ -43,8 +43,9 @@ function title() {
 }
 document.fonts.load("400px Anton").then(title, title);
 
-let elevator;
-let ready = false,
+let elevator, renderActor;
+let loadFailed = false,
+  ready = false,
   pendingStart = false;
 Promise.all(
   ["lift", "halls", "ghosts", "people", "residents"].map(async (key) => {
@@ -55,11 +56,16 @@ Promise.all(
 )
   .then(() => {
     elevator = makeElevator(art.lift);
+    renderActor = makeActors(art);
     ready = true;
     if (pendingStart) start();
   })
   .catch(() => {
-    el("loading").textContent = "Aset gagal dimuat. Muat ulang halaman.";
+    loadFailed = true;
+    el("loading").textContent =
+      location.protocol === "file:"
+        ? "Untuk bermain luring, buka build/web/index.html."
+        : "Aset gagal dimuat. Muat ulang halaman.";
   });
 
 let stops,
@@ -74,6 +80,7 @@ let stops,
   killer,
   lastFrame;
 function start() {
+  if (loadFailed) return;
   fx.init();
   if (!ready) {
     pendingStart = true;
@@ -146,12 +153,16 @@ function update(dt) {
       arrive();
     }
   } else if (state === "exit") {
-    if (
-      t > opening &&
-      t < opening + passengers.length * 0.54 + 1 &&
-      Math.floor(t * 3) !== Math.floor(prev * 3)
-    )
-      fx.step(0.085);
+    passengers.forEach((skin, i) => {
+      const exit = t - opening - i * 0.54;
+      if (
+        exit >= 0 &&
+        exit < 3.4 &&
+        Math.floor(Gait.leaving(skin, exit).phase * 2) !==
+          Math.floor(Gait.leaving(skin, exit - dt).phase * 2)
+      )
+        fx.step(0.076 / (1 + exit));
+    });
     if (t > opening + passengers.length * 0.54 + 3.4) finish(false);
   } else if (state === "caught") {
     if (t > 1.65) finish(true);
@@ -159,11 +170,7 @@ function update(dt) {
     if (t >= opening && prev < opening) closeButton.disabled = false;
     for (const a of stop.actors) {
       if (a.reveal > prev && a.reveal <= t && t < shut + seal) fx.rattle();
-      if (
-        Math.floor(t * 2.6 + a.at) !== Math.floor(prev * 2.6 + a.at) &&
-        t < a.at &&
-        t < shut + seal
-      )
+      if (Gait.step(a, t) !== Gait.step(a, prev) && t < a.at && t < shut + seal)
         fx.step(0.17 / (1 + a.at - t));
       if (prev < a.at && t >= a.at && a.at < shut + seal) {
         if (a.kind !== "H") {
@@ -205,111 +212,33 @@ function update(dt) {
   }
 }
 
-// Separate hand-selected frame rectangles for each walk cycle.
-const centers = [
-  [154, 400, 646, 893, 1143, 1385],
-  [152, 400, 647, 893, 1142, 1386],
-  [162, 411, 659, 907, 1146, 1391],
-  [157, 408, 657, 906, 1147, 1391],
-];
-function human(skin, phase, back) {
-  const step = Math.floor(phase) % 4;
-  const f = back ? 4 + (step % 2) : step;
-  const mirror = back ? step >= 2 : skin === 2 && step >= 2;
-  return [
-    skin < 2 ? art.people : art.residents,
-    centers[skin][f] - 115,
-    (skin % 2) * 512,
-    230,
-    512,
-    mirror,
-  ];
-}
-function ghost(crawl, phase) {
-  const f = [0, 1, 2, 1][Math.floor(phase) % 4];
-  return [
-    art.ghosts,
-    [0, 406, 834][f],
-    crawl ? 810 : 0,
-    [406, 428, 420][f],
-    crawl ? 444 : 810,
-    false,
-  ];
-}
-function sprite(rect, x, base, height, light) {
-  const [img, sx, sy, sw, sh, flip] = rect;
-  const w = (height * sw) / sh;
-  ctx.save();
-  ctx.translate(Math.round(x), Math.round(base));
-  if (flip) ctx.scale(-1, 1);
-  if (base < 540) {
-    // Elliptical contact shadow and a fading reflection on wet tile.
-    ctx.save();
-    ctx.translate(0, -height * 0.024);
-    ctx.scale(w * 0.61, height * 0.062);
-    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    shadow.addColorStop(0, "#000b");
-    shadow.addColorStop(1, "#0000");
-    ctx.fillStyle = shadow;
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
-    ctx.save();
-    ctx.globalAlpha *= 0.13;
-    ctx.translate(0, -height * 0.04);
-    ctx.scale(1, -0.85);
-    ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
-    ctx.restore();
-  }
-  ctx.filter = "brightness(" + light.toFixed(2) + ")";
-  ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
-  ctx.restore();
-}
 function person(a, time = t) {
-  // A figure that misses the closing doors stays outside the glass.
   const blocked = a.at >= shut + seal && time >= shut + seal;
   const left = blocked ? Math.max(a.at - time, 0.04) : a.at - time;
-  const pass = clamp(-left / 0.48);
+  const pass = clamp(-left / 0.56);
   if (pass >= 1) return;
-  const monster = a.kind !== "H" && time >= a.reveal;
-  const crawl = monster && a.crawl;
-  // Perspective projection as the subject walks along the depth axis.
-  const h = (625 / (1 + Math.max(left, 0) * 0.92)) * (1 + pass * 0.52);
-  const phase = (time + a.skin * 0.07) * (monster ? 7.4 : 5.2);
-  const gait = Math.sin((phase * Math.PI) / 2);
-  const drift = monster ? Math.sin(time * 15) * 0.015 : 0;
-  const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
+  const m = Gait.walk(a, blocked ? Math.min(time, a.at - 0.04) : time);
+  const lane = a.lane || (a.skin % 2 ? -0.035 : 0.035);
   const peek =
-    blocked && monster && !a.lane
-      ? smooth((time - shut - seal) / 0.28) * 95 * Math.sign(lane)
+    blocked && m.ghost && !a.lane
+      ? smooth((time - shut - seal) / 0.28) * 0.2
       : 0;
-  const x =
-    480 +
-    peek +
-    h * (lane * 0.235 + 0.012 * gait + drift) +
-    (lane > 0 ? 1 : -1) * smooth(pass) * 404;
-  const feet = 281 + h * (0.76 + 0.009 * Math.cos(phase * Math.PI));
+  const x = lane * 0.245 + Math.sign(lane) * (peek + 0.85 * smooth(pass));
+  const distance = 0.975 + left * Gait.speed;
   const light =
-    (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(left * 5));
-  const frame = monster ? ghost(crawl, phase) : human(a.skin, phase, false);
-  sprite(
-    frame,
-    x,
-    feet - (crawl ? Math.max(0, h - 310) * 0.47 : 0),
-    h * (crawl ? 0.53 : 1),
-    light,
-  );
+    (0.24 + 0.84 * clamp(1.6 / distance)) * (0.96 + 0.08 * Math.cos(left * 5));
+  renderActor(ctx, m, a.skin, x, distance, light);
 }
 function lobby() {
   passengers.forEach((skin, i) => {
     const elapsed = t - opening - 0.54 * i;
     if (elapsed < 0 || elapsed > 3.4) return;
-    const h = 700 / (1 + elapsed * 1.72);
     const x =
-      480 +
       (i % 2 ? 1 : -1) *
-        (h * 0.18 + 240 * (1 - smooth(elapsed / 0.6)) + elapsed * 7);
+      (0.205 + 0.43 * (1 - smooth(elapsed / 0.58)) + 0.025 * elapsed);
+    const motion = Gait.leaving(skin, elapsed);
     ctx.globalAlpha = 1 - smooth((elapsed - 2.3) / 1.1);
-    sprite(human(skin, elapsed * 5.3, true), x, 280 + h * 0.76, h, 0.72);
+    renderActor(ctx, motion, skin, x, 0.85 + Gait.speed * elapsed, 0.82, true);
     ctx.globalAlpha = 1;
   });
 }
@@ -353,13 +282,23 @@ function draw() {
     const shake = reduced ? 0 : Math.sin(t * 120) * 10;
     const z = reduced ? 1 : smooth(t / 0.21);
     const h = killer.crawl ? 490 + z * 540 : 1080 + z * 1220;
-    sprite(
-      ghost(killer.crawl, 1),
-      480 + shake,
-      h + (killer.crawl ? 0 : -60 * z),
+    // The impact cut uses the original close-up portrait.
+    const height = killer.crawl ? 444 : 810;
+    const w = (h * 428) / height;
+    ctx.save();
+    ctx.filter = "brightness(1.4)";
+    ctx.drawImage(
+      art.ghosts,
+      406,
+      killer.crawl ? 810 : 0,
+      428,
+      height,
+      480 + shake - w / 2,
+      killer.crawl ? 0 : -60 * z,
+      w,
       h,
-      1.4,
     );
+    ctx.restore();
     ctx.fillStyle = "rgba(12,0,0," + smooth((t - 0.83) / 0.77) + ")";
     ctx.fillRect(0, 0, 960, 540);
     return;
