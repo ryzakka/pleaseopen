@@ -8,7 +8,33 @@ function hallBeat(hall, floor, seconds) {
   const cycle = Math.floor((seconds - first) / period);
   return { cycle, age: seconds - first - period * cycle, period };
 }
-if (typeof module !== "undefined") module.exports = { hallBeat };
+// The power cut takes wall time, never time from a rescue or a reveal.
+// Return fractional frame time to the simulation on the first frame back.
+const outageDuration = 2.32;
+function outageStep(time, dt, elapsed, at) {
+  const paused = Math.min(
+    outageDuration - elapsed,
+    Math.max(0, time + dt - at),
+    dt,
+  );
+  return { time: time + dt - paused, elapsed: elapsed + paused };
+}
+function outageDarkness(age) {
+  if (age <= 0 || age >= outageDuration) return 0;
+  const ramp = (a, b) => {
+    const u = Math.min(1, Math.max(0, (age - a) / (b - a)));
+    return u * u * (3 - 2 * u);
+  };
+  // A brownout, a single weak restrike, then 1.2 seconds with no light.
+  return (
+    0.82 * ramp(0, 0.14) -
+    0.65 * ramp(0.16, 0.29) +
+    0.83 * ramp(0.32, 0.54) -
+    ramp(1.74, outageDuration)
+  );
+}
+if (typeof module !== "undefined")
+  module.exports = { hallBeat, outageStep, outageDuration, outageDarkness };
 
 const atmosphere = (() => {
   const tau = Math.PI * 2;
@@ -131,23 +157,116 @@ const atmosphere = (() => {
     pool(g, 527, 409, 30, 103, "#fff4c7", 0.15 * sweep);
   }
 
+  // Tint the fixtures, their reflected streaks and one wall separately.
+  // Keep the moving people outside this pass so their expressions stay readable.
+  const lamps = {
+    amber: ["#ffaf61", "#200d04"],
+    moon: ["#7ab6ff", "#051329"],
+    jade: ["#86dfc2", "#031816"],
+    red: ["#ff4632", "#270109"],
+    ash: ["#ced7e0", "#11131b"],
+  };
+  function lighting(g, level, time, reduced) {
+    const { side = 1, light = "ash", floor, chapter, hall } = level;
+    const [bulb, shade] = lamps[light];
+    const intensity = reduced ? 1 : 0.95 + 0.05 * Math.sin(time * 2.7 + floor);
+    const top =
+      hall === 4 && chapter === 3
+        ? [-203, 81]
+        : hall === 5 && chapter === 0
+          ? [22, 62]
+          : [0, 45];
+    const x = 480 + side * 206;
+    g.save();
+    const falloff = g.createLinearGradient(480 - side * 300, 0, x, 0);
+    falloff.addColorStop(0, "#01010980");
+    falloff.addColorStop(0.65, shade + "2d");
+    falloff.addColorStop(1, shade + "09");
+    g.fillStyle = falloff;
+    g.fillRect(180, 0, 600, 540);
+    g.globalCompositeOperation = "screen";
+    pool(g, 480 + top[0], top[1], 144, 108, bulb, intensity * 0.29);
+    pool(g, x, 97, 162, 236, bulb, intensity * 0.23);
+    pool(g, x - side * 42, 470, 59, 140, bulb, 0.12 * intensity);
+    pool(g, 480 + top[0] * 0.53, 438, 28, 127, bulb, 0.13 * intensity);
+    g.restore();
+  }
+
+  function incident(g, level, time) {
+    const { kind, at } = level.incident;
+    const age = time - at,
+      side = level.side;
+    if (age < 0 || age > 1.78) return;
+    if (kind === "signal") {
+      // A slow emergency beacon washes over the empty end of the hall.
+      const x = 480 + side * Math.sin(age * 3.5 - 1.5) * 224;
+      const pulse = Math.sin((Math.PI * age) / 1.78) ** 2;
+      pool(g, x, 106, 196, 228, "#ff1b0b", 0.59 * pulse);
+      pool(g, x, 432, 52, 141, "#e31810", 0.43 * pulse);
+    } else if (kind === "shadow") {
+      // A shadow with a trailing hand crosses the far wall and its reflection.
+      const u = smooth(age / 1.48);
+      const x = 480 + side * (u * 400 - 200);
+      const alpha = Math.sin(Math.PI * u) ** 0.5;
+      g.save();
+      g.globalAlpha = alpha;
+      pool(g, 480, 241, 164, 162, "#99b6b3", 0.24);
+      pool(g, x, 309, 43, 92, "#010107", 0.8);
+      g.translate(x, 216 + Math.sin(age * 12) * 3);
+      g.scale(side, 1);
+      g.fillStyle = "#030307";
+      g.fill(
+        new Path2D(
+          "M-12 6 Q-18 -23 1 -22 Q15 -21 10 3 L7 9 L17 17 L30 64 L21 66 L12 41 L16 85 L6 85 L4 110 H-3 L-5 78 L-17 110 H-25 L-17 81 L-22 77 L-13 31 L-28 54 L-50 60 L-55 55 L-34 45 L-20 15 L-6 10 Z",
+        ),
+      );
+      g.restore();
+    }
+  }
+
   function draw(g, level, time, reduced) {
+    const { hall, floor, ambience } = level;
+    if (hall === 3) {
+      if (!reduced) rain(g, time);
+      return;
+    }
+    lighting(g, level, time, reduced);
     if (reduced) return;
-    const { hall, floor } = level;
-    if (hall === 3) return rain(g, time);
+    if (level.incident) incident(g, level, time);
     const beat = hallBeat(hall, floor, time);
     if (level.chapter === 0 && hall === 1) fixture(g, time, floor);
-    if (hall === 1) {
-      const pulse = 0.5 + 0.5 * Math.sin(time * 2.8 + floor);
-      pool(g, 480, 226, 35, 26, "#fa2d12", 0.26 * pulse);
-      pool(g, 480, 364, 16, 72, "#df3016", 0.23 * pulse);
-      paper(g, beat, floor % 2 ? 1 : -1);
-    } else leak(g, hall, beat);
-    if (hall !== 2) {
+    if (hall === 1 || ambience === "paper") {
+      paper(g, hallBeat(1, floor, time), level.side);
+    } else if (["pipe", "bath", "boiler", "laundry"].includes(ambience))
+      leak(g, hall, beat);
+    if (ambience === "rain") {
+      const left = level.chapter === 0 ? 204 : 189;
+      g.save();
+      g.strokeStyle = "#c0dcff66";
+      g.beginPath();
+      for (let i = 0; i < 63; i++) {
+        const x = left + ((i * 47) % 128),
+          y = (i * 29 + time * (218 + (i % 5) * 30) + 540) % 313;
+        if (y < 0.54 * (x - left) || y > 310 - (x - left) * 0.48) continue;
+        g.moveTo(x, y);
+        g.lineTo(x - 2, y + 9);
+      }
+      g.stroke();
+      g.restore();
+    }
+    if (["arcade", "neon", "till", "xray", "relay"].includes(ambience)) {
       const power =
-        0.5 + 0.28 * Math.sin(time * 3 + floor) + 0.22 * Math.cos(time * 6.3);
-      pool(g, 480, 44, 165, 72, "#d9e0cb", power * 0.25);
-      pool(g, 486, 457, 37, 132, "#cacbb7", power * 0.14);
+        0.45 +
+        0.33 * Math.sin(time * 2.5 + floor) +
+        0.19 * Math.sin(time * 4.1);
+      const color =
+        ambience === "xray"
+          ? "#9acbff"
+          : ambience === "relay"
+            ? "#ff3211"
+            : "#a769ff";
+      pool(g, 267, 184, 92, 90, color, power * 0.32);
+      pool(g, 347, 443, 49, 124, color, power * 0.19);
     }
     // Only dust drifting through the near pool of light catches the eye.
     g.save();

@@ -910,3 +910,17 @@ form button {
     inset 0 0.2em 0.4em #060505ac,
     0 0 0 0.26em #100b09;
 }
+
+/* The emergency circuit keeps the switch and readout usable in total darkness. */
+#cab:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: var(--outage, 0);
+  pointer-events: none;
+  background: #000;
+}
+#cab :is(#close, #readout, .tools) {
+  z-index: 3;
+}

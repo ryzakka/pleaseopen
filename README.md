@@ -7,7 +7,7 @@ dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 ## Cerita lift 03
 
 Kamu mengikuti jejak Sora, adik yang hilang tujuh tahun lalu. Pilih **Mulai cerita**,
-baca petunjuk bab, lalu tekan **Masuk lift**. Setiap gedung memiliki tiga lorong
+baca petunjuk bab, lalu tekan **Masuk lift**. Setiap gedung memiliki delapan lorong
 serta penghuni dan penampakan khas. Lift 03 berganti rupa di tiap gedung dan selalu
 memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 
@@ -24,6 +24,21 @@ Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
 terbuka untuk memperbaiki rekor. Peramban menyimpan bab terbuka dan rekor
 penyelamatan tiap bab di penyimpanan lokal. Jika penyimpanan diblokir,
 kemajuan hanya bertahan hingga halaman dimuat ulang.
+
+## Lorong dan listrik
+
+Setiap perjalanan menampilkan kedelapan lorong dan berakhir di lobi khas gedung itu.
+Dua lorong memiliki pintu kamar yang bisa terbuka dari kiri atau kanan. Lorong dan
+warna lampu berganti tiap kali lift berhenti. Suara mengikuti ruang yang terlihat,
+dari hujan di balkon dan putaran mesin cuci sampai dengung mesin arkade.
+
+Ada peluang 55% untuk satu pemadaman dalam satu perjalanan jika ada lantai yang sesuai.
+Lampu meredup, menyala lemah, lalu mati total selama 1,2 detik sebelum pulih.
+Selama rangkaian 2,32 detik ini, waktu NPC berhenti. Tombol CLOSE tetap berfungsi.
+Aktifkan pengaturan kurangi gerakan di perangkat sebelum memuat gim untuk melewati
+pemadaman dan kedipan. Bayangan, sorot merah atau ketukan berbalas dapat muncul
+di satu lantai lain. Kedua kejadian dipisahkan sedikitnya dua pemberhentian biasa
+dan tidak muncul pada dua pemberhentian pertama atau di lobi.
 
 ## Kabin lift 03
 

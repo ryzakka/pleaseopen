@@ -109,14 +109,169 @@ const doorways = [
   ],
 ];
 
+// The second set of usable doors is on the east wing sheet. Coordinates
+// stay in landing space regardless of the source texture's resolution.
+const eastDoors = [
+  [
+    [48, 185, 73, 161, 534, 458],
+    [15, 122, 65, 162, 538, 452],
+  ],
+  [
+    [50, 153, 65, 146, 537, 471],
+    [23, 120, 76, 147, 535, 477],
+  ],
+  [
+    [26, 149, 99, 173, 529, 417],
+    [34, 150, 99, 174, 530, 418],
+  ],
+  [
+    [36, 138, 80, 145, 535, 469],
+    [26, 117, 86, 149, 535, 471],
+  ],
+  [
+    [17, 164, 6, 105, 531, 417],
+    [19, 144, 9, 116, 530, 428],
+  ],
+];
 function locationTile(chapter, hall) {
-  if (hall === 3) return ["wards", 6 + [0, 0, 1, 2, 0][chapter]];
-  return [chapter < 3 ? "blocks" : "wards", (chapter % 3) * 3 + hall];
+  if (hall === 3)
+    return [
+      ["infirmary", 6],
+      ["infirmary", 7],
+      ["wards", 7],
+      ["wards", 8],
+      ["infirmary", 8],
+    ][chapter];
+  if (hall >= 7) return ["east", chapter + 5 * (hall - 7)];
+  const sheet =
+    hall >= 4
+      ? chapter < 3
+        ? "annex"
+        : "infirmary"
+      : chapter < 3
+        ? "blocks"
+        : "wards";
+  return [sheet, (chapter % 3) * 3 + (hall >= 4 ? hall - 4 : hall)];
+}
+function tileRect(image, sheet, tile) {
+  const east = sheet === "east",
+    cols = east ? 5 : 3;
+  const edges = east ? [0, 250, 485, 722, 961, 1200] : [0, 400, 800, 1200];
+  const x = tile % cols,
+    step = image.width / 1200,
+    h = image.height / (east ? 2 : 3);
+  return [
+    edges[x] * step + 3,
+    Math.floor(tile / cols) * h + 3,
+    (edges[x + 1] - edges[x]) * step - 6,
+    h - 6,
+  ];
+}
+
+// Ambient sound for each corridor, skipping the lobby at index 3.
+const wings = [
+  [
+    "pipe",
+    "timber",
+    "laundry",
+    null,
+    "bath",
+    "rain",
+    "laundry",
+    "timber",
+    "boiler",
+  ],
+  [
+    "vent",
+    "timber",
+    "pipe",
+    null,
+    "relay",
+    "garage",
+    "rain",
+    "relay",
+    "cooler",
+  ],
+  ["shutter", "neon", "till", null, "toy", "kitchen", "arcade", "vent", "neon"],
+  [
+    "wheel",
+    "vent",
+    "relay",
+    null,
+    "theatre",
+    "wheel",
+    "xray",
+    "vent",
+    "cooler",
+  ],
+  [
+    "timber",
+    "locker",
+    "glass",
+    null,
+    "locker",
+    "glass",
+    "gym",
+    "timber",
+    "paper",
+  ],
+];
+function planLandings(stops, chapter, shuffle, random = Math.random) {
+  const floors = stops.slice(0, -1);
+  const hasDoor = (s) => s.actors.some((a) => a.entry?.start != null);
+  const open = floors.filter((s) => !hasDoor(s));
+  // A usable door does not guarantee somebody will come out of it.
+  const ordinary = shuffle(open.slice(1)).slice(0, 1);
+  let hinged = random() < 0.5 ? 0 : 7,
+    bag = [],
+    colors = [];
+  const recent = [];
+  for (const [i, s] of floors.entries()) {
+    if (i === 0 || hasDoor(s) || ordinary.includes(s)) {
+      s.hall = hinged;
+      hinged = 7 - hinged;
+    } else {
+      if (!bag.length) bag = shuffle([1, 2, 4, 5, 6, 8]);
+      const pick = bag.findIndex((n) => !recent.includes(n));
+      s.hall = bag.splice(Math.max(0, pick), 1)[0];
+    }
+    recent.push(s.hall);
+    if (recent.length > 3) recent.shift();
+    if (!colors.length)
+      colors = shuffle(["moon", "amber", "jade", "red", "ash"]);
+    if (colors.at(-1) === floors[i - 1]?.light) colors.unshift(colors.pop());
+    s.light = colors.pop();
+    s.ambience = wings[chapter][s.hall];
+    s.side = random() < 0.5 ? -1 : 1;
+    delete s.incident;
+  }
+  // One lottery per descent. Leave two stops between anomalies, and
+  // avoid the tutorial, scripted scares, rescue stunts and other light dips.
+  const eligible = shuffle(
+    floors
+      .slice(2)
+      .filter(
+        (s) =>
+          s.dimAt == null &&
+          !s.actors.some((a) => a.entry || a.trip || a.panic || a.grab),
+      ),
+  );
+  const outage = random() < 0.55 ? eligible.shift() : null;
+  if (outage)
+    outage.incident = { kind: "blackout", at: 1.09 + random() * 0.27 };
+  const odd = eligible.find(
+    (s) => !outage || Math.abs(floors.indexOf(s) - floors.indexOf(outage)) >= 3,
+  );
+  if (odd && random() < 0.85)
+    odd.incident = {
+      kind: shuffle(["shadow", "signal", "knock"])[0],
+      at: 1.18 + random() * 0.53,
+    };
 }
 
 // Shuffle whole sets before drawing repeats. Do not give a wheelchair
 // to a runner, or let a changed costume interrupt an existing stunt.
-function dressRoute(stops, chapter, shuffle) {
+function dressRoute(stops, chapter, shuffle, random = Math.random) {
   const deck = () => {
     let cards = [];
     return (exclude) => {
@@ -133,19 +288,17 @@ function dressRoute(stops, chapter, shuffle) {
     spirit = deck();
   let doll = false;
   const patients = chapter === 3 ? shuffle([4, 5]) : [];
-  // At least one view of each corridor even when several doors open.
-  const wings = shuffle([1, 2]);
+  planLandings(stops, chapter, shuffle, random);
   for (const [i, s] of stops.entries()) {
     s.chapter = chapter;
     const entry = s.actors.find((a) => a.entry?.start != null)?.entry;
     if (entry) {
-      s.hall = 0;
-      entry.bounds = doorways[chapter][Number(entry.side > 0)];
-      entry.tile = locationTile(chapter, 0)[1];
-    } else if (i && s.hall !== 3) {
-      if (wings.length) s.hall = wings.pop();
-      else if (s.hall === stops[i - 1].hall)
-        s.hall = (s.hall + 1 + (i % 2)) % 3;
+      const [sheet, tile] = locationTile(chapter, s.hall);
+      entry.bounds = (s.hall === 7 ? eastDoors : doorways)[chapter][
+        Number(entry.side > 0)
+      ];
+      entry.tile = tile;
+      entry.sheet = sheet;
     }
     let previous;
     for (const a of s.actors) {
@@ -207,7 +360,14 @@ function dressRoute(stops, chapter, shuffle) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = { chapters, dressRoute, locationTile, doorways };
+  module.exports = {
+    chapters,
+    dressRoute,
+    locationTile,
+    doorways,
+    tileRect,
+    planLandings,
+  };
 
 // Only completed descents unlock a chapter. Retrying never overwrites
 // a better rescue total. Offline browsers can refuse persistent storage.

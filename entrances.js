@@ -113,7 +113,7 @@ function polygon(g, fill, ...coords) {
 function panelFace(g, image, e, a, b, u0, u1, depthRatio) {
   const [near, far, lintel, top, sill, bottom] = roomBounds(e);
   const n = Math.ceil(Math.abs(b.x - a.x));
-  const cell = image.width / 3;
+  const [tx, ty, tw, th] = tileRect(image, e.sheet, e.tile);
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n;
     const q = t / (depthRatio + (1 - depthRatio) * t);
@@ -126,10 +126,10 @@ function panelFace(g, image, e, a, b, u0, u1, depthRatio) {
     const sourceX = e.side > 0 ? 600 - sx : sx;
     g.drawImage(
       image,
-      (e.tile % 3) * cell + 3 + (sourceX * (cell - 6)) / 600,
-      Math.floor(e.tile / 3) * cell + 3 + (sy * (cell - 6)) / 540,
+      tx + (sourceX * tw) / 600,
+      ty + (sy * th) / 540,
       1,
-      ((sill + (bottom - sill) * u - sy) * (cell - 6)) / 540,
+      ((sill + (bottom - sill) * u - sy) * th) / 540,
       Math.floor(x),
       y,
       1.35,

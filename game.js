@@ -76,6 +76,9 @@ Promise.all([
     "trip",
     "struggle",
     "blocks",
+    "annex",
+    "infirmary",
+    "east",
     "wards",
     "cast0",
     "cast1",
@@ -115,7 +118,7 @@ let stops,
   passengers,
   missed,
   killer,
-  hallSound,
+  outageAge,
   impact,
   departure,
   strikeHistory,
@@ -163,7 +166,9 @@ function arrive() {
   departure = null;
   hold = 0;
   cab.style.removeProperty("--dip");
-  hallSound = stop.actors.some((a) => a.entry) ? null : hallCue();
+  outageAge = 0;
+  cab.style.removeProperty("--outage");
+  if (stop.ambience) fx.wing(stop.ambience, stop.side);
   t = 0;
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
@@ -254,7 +259,18 @@ function lobbyTime(time) {
 }
 function update(dt) {
   const prev = t;
-  t += dt;
+  const event = stop.incident;
+  if (
+    state === "visit" &&
+    !reduced &&
+    !isFinite(shut) &&
+    event?.kind === "blackout"
+  ) {
+    const next = outageStep(t, dt, outageAge, event.at);
+    if (!outageAge && next.elapsed > 0) fx.powerCut();
+    outageAge = next.elapsed;
+    t = next.time;
+  } else t += dt;
   if (
     impact &&
     (state === "visit" || state === "travel") &&
@@ -298,17 +314,26 @@ function update(dt) {
     if (t > 1.65) finish(true);
   } else if (state === "visit") {
     if (t >= opening && prev < opening) closeButton.disabled = false;
-    if (!isFinite(shut) && hallSound && t >= hallSound.at) {
-      fx.hallway(hallSound);
-      hallSound = null;
-    }
     if (
-      !reduced &&
       !isFinite(shut) &&
-      hallBeat(stop.hall, stop.floor, prev).cycle !==
-        hallBeat(stop.hall, stop.floor, t).cycle
-    )
-      fx.draft(stop.hall, stop.floor);
+      event &&
+      event.kind !== "blackout" &&
+      prev < event.at &&
+      t >= event.at
+    ) {
+      fx.anomaly(event.kind, stop.side);
+    }
+    if (!reduced && !isFinite(shut)) {
+      const paper = stop.hall === 1 || stop.ambience === "paper";
+      const beat = paper ? 1 : stop.hall;
+      if (
+        (paper ||
+          ["pipe", "bath", "boiler", "laundry"].includes(stop.ambience)) &&
+        hallBeat(beat, stop.floor, prev).cycle !==
+          hallBeat(beat, stop.floor, t).cycle
+      )
+        fx.draft(beat, stop.floor);
+    }
     const before = prev * npcRate,
       now = t * npcRate,
       sealedAt = (shut + seal) * npcRate;
@@ -649,14 +674,10 @@ function landing(floor) {
   const time =
     npcRate * (leaving ? (level === stop ? shut + closing + t : 0) : t);
   const [sheet, tile] = locationTile(chapter, hall);
-  const image = art[sheet],
-    cell = image.width / 3;
+  const image = art[sheet];
   ctx.drawImage(
     image,
-    (tile % 3) * cell + 3,
-    Math.floor(tile / 3) * cell + 3,
-    cell - 6,
-    cell - 6,
+    ...tileRect(image, sheet, tile),
     elevator.jamb,
     0,
     elevator.width,
@@ -734,6 +755,13 @@ function renderScene() {
     ctx.fillStyle = "rgba(12,0,0," + smooth((t - 0.83) / 0.77) + ")";
     ctx.fillRect(0, 0, 960, 540);
     return;
+  }
+  if (stop.incident?.kind === "blackout" && !reduced) {
+    const dim =
+      state === "visit"
+        ? outageDarkness(outageAge) * (1 - smooth((t - shut) / 0.53))
+        : 0;
+    cab.style.setProperty("--outage", String(dim));
   }
   const moving = state === "travel";
   const hit = impact && impactFrame(impact, impactAge(), reduced);

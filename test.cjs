@@ -227,7 +227,7 @@ test("Guard pauses through the eye drop and sprints, office worker only quickens
   }
 });
 
-const { stepMix, hallCue } = require("./audio.js");
+const { stepMix, roomTones } = require("./audio.js");
 test("Approaching steps grow louder and brighter with less relative echo", () => {
   const far = stepMix(5, -1);
   const mid = stepMix(2, -1);
@@ -243,20 +243,6 @@ test("Approaching steps grow louder and brighter with less relative echo", () =>
   assert.equal(stepMix(1, 0).pan, 0);
   assert.ok(stepMix(0.1, -1, true).gain > near.gain);
 });
-test("Some landings are quiet and corridor noises can come from either side", () => {
-  assert.equal(
-    hallCue(() => 0.8),
-    null,
-  );
-  for (let kind = 0; kind < 3; kind++) {
-    const rolls = [0.1, 0.5, (kind + 0.5) / 3, kind / 3];
-    const cue = hallCue(() => rolls.shift());
-    assert.equal(cue.kind, kind);
-    assert.ok(cue.at > 1 && cue.at < 2.4);
-    assert.equal(Math.sign(cue.pan), kind === 2 ? 1 : -1);
-  }
-});
-
 const { cabinLayout } = require("./cabin.js");
 test("The full doorway and separate controls fit phones, tablets and desktops", () => {
   for (const [width, height] of [
@@ -1141,16 +1127,16 @@ const {
   dressRoute,
   progressLog,
 } = require("./story.js");
-test("Five successive destinations each have three unique corridors and a faster clock", () => {
+test("Five successive destinations each have eight unique corridors, their own lobby and a faster clock", () => {
   const locations = new Set();
   assert.equal(chapters.length, 5);
   for (const [n, c] of chapters.entries()) {
     assert.ok(n === 0 || c.rate > chapters[n - 1].rate);
     assert.equal(c.roles.length, c.height.length);
-    for (let h = 0; h < 3; h++) locations.add(locationTile(n, h).join("-"));
+    for (let h = 0; h < 9; h++) locations.add(locationTile(n, h).join("-"));
     assert.ok(locationTile(n, 3)[1] >= 6);
   }
-  assert.equal(locations.size, 15);
+  assert.equal(locations.size, 45);
 });
 
 test("All local casts reach their lobby with fair seals, door geometry and distinct roles", () => {
@@ -1161,11 +1147,11 @@ test("All local casts reach their lobby with fair seals, door geometry and disti
         spirits = new Set();
       assert.deepEqual(
         new Set(stops.map((s) => s.hall)),
-        new Set([0, 1, 2, 3]),
+        new Set([0, 1, 2, 3, 4, 5, 6, 7, 8]),
       );
       assert.equal(stops[0].floor, 50);
       assert.equal(stops.at(-1).floor, 1);
-      for (const { actors } of stops) {
+      for (const { actors, hall } of stops) {
         const last = actors.filter((a) => a.kind === "H").at(-1);
         const press = last
           ? last.at + 0.3 * building.rate
@@ -1198,7 +1184,11 @@ test("All local casts reach their lobby with fair seals, door geometry and disti
               chapter === 3 && a.kind === "H" && a.role >= 4 && !a.entry,
             );
           if (a.entry?.start != null) {
-            assert.equal(a.entry.tile, locationTile(chapter, 0)[1]);
+            assert.ok(hall === 0 || hall === 7);
+            assert.deepEqual(
+              [a.entry.sheet, a.entry.tile],
+              locationTile(chapter, hall),
+            );
             const [near, far, lintel, top, sill, bottom] = roomBounds(a.entry);
             assert.ok(near < far && lintel < top && sill > bottom);
             assert.ok(Number.isFinite(hingedLeaf(a.entry, 1).x));
@@ -1253,4 +1243,83 @@ test("Every lift has its own ballast, motor and arrival signal", () => {
       ),
     );
   }
+});
+
+test("Corridors and lighting rotate, incident slots stay sparse and leave scripted scenes alone", () => {
+  const sounds = new Set(),
+    sides = new Set(),
+    kinds = new Set();
+  let seed = 3194;
+  const rand = () =>
+    (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  function mix(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+  for (let c = 0; c < 5; c++)
+    for (let n = 0; n < 150; n++) {
+      const stops = dressRoute(route(), c, mix, rand);
+      let last = -3,
+        cuts = 0,
+        other = 0;
+      const rooms = new Set();
+      for (const [i, s] of stops.entries()) {
+        if (s.floor === 1) {
+          assert.equal(s.hall, 3);
+          assert.ok(!s.incident);
+          continue;
+        }
+        rooms.add(s.hall);
+        assert.notEqual(s.hall, stops[i - 1]?.hall);
+        assert.notEqual(s.light, stops[i - 1]?.light);
+        assert.ok(
+          roomTones[s.ambience].every((v) => Number.isFinite(v) && v > 0),
+        );
+        sounds.add(s.ambience);
+        if (!s.incident) continue;
+        kinds.add(s.incident.kind);
+        sides.add(s.side);
+        assert.ok(i >= 2 && i - last >= 3);
+        last = i;
+        assert.equal(s.dimAt, undefined);
+        assert.ok(
+          !s.actors.some((a) => a.panic || a.entry || a.trip || a.grab),
+        );
+        assert.ok(s.incident.at > 1 && s.incident.at < 1.8);
+        if (s.incident.kind === "blackout") cuts++;
+        else other++;
+      }
+      assert.equal(rooms.size, 8);
+      assert.ok(cuts <= 1 && other <= 1);
+    }
+  assert.equal(sounds.size, Object.keys(roomTones).length);
+  assert.deepEqual(sides, new Set([-1, 1]));
+  assert.deepEqual(kinds, new Set(["blackout", "knock", "shadow", "signal"]));
+});
+test("The full power cut preserves the NPC clock across dropped frames", () => {
+  const {
+    outageStep,
+    outageDarkness,
+    outageDuration,
+  } = require("./ambience.js");
+  for (const hz of [12, 30, 60, 144]) {
+    let time = 0,
+      elapsed = 0;
+    for (let frame = 1; frame <= hz * 6; frame++) {
+      ({ time, elapsed } = outageStep(time, 1 / hz, elapsed, 1.27));
+      const wall = frame / hz;
+      assert.ok(Math.abs(time + elapsed - wall) < 1e-8);
+      if (wall > 1.27 && wall < 1.27 + outageDuration)
+        assert.ok(Math.abs(time - 1.27) < 1e-8);
+    }
+    assert.equal(elapsed, outageDuration);
+    assert.ok(Math.abs(time - (6 - outageDuration)) < 1e-8);
+  }
+  assert.equal(outageDarkness(0), 0);
+  assert.ok(outageDarkness(0.14) > outageDarkness(0.29));
+  for (let i = 54; i <= 174; i++) assert.ok(outageDarkness(i / 100) > 0.99999);
+  assert.equal(outageDarkness(outageDuration), 0);
 });

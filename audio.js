@@ -9,15 +9,33 @@ function stepMix(distance, lane, running) {
   };
 }
 
-// An occasional noise independent of which actors are on the landing.
-function hallCue(random = Math.random) {
-  if (random() > 0.4) return null;
-  return {
-    at: 1.2 + random() * 1.12,
-    kind: Math.floor(random() * 3),
-    pan: random() < 0.5 ? -0.77 : 0.77,
-  };
-}
+// The building itself, audible behind the footsteps. The parameters are
+// filter sweep endpoints in Hz, nominal gain and decay in seconds.
+const roomTones = {
+  pipe: [370, 124, 0.085, 5],
+  bath: [1840, 450, 0.058, 6],
+  boiler: [191, 72, 0.14, 7],
+  rain: [3300, 1670, 0.119, 8],
+  laundry: [262, 110, 0.082, 6],
+  vent: [470, 140, 0.09, 6],
+  timber: [151, 93, 0.07, 5],
+  relay: [1050, 490, 0.059, 5],
+  garage: [157, 73, 0.12, 7],
+  cooler: [265, 192, 0.08, 7],
+  shutter: [492, 164, 0.073, 5],
+  neon: [2160, 1240, 0.053, 6],
+  till: [1190, 330, 0.064, 4],
+  toy: [650, 158, 0.059, 5],
+  kitchen: [1850, 522, 0.064, 6],
+  arcade: [1850, 380, 0.076, 7],
+  wheel: [495, 131, 0.068, 6],
+  theatre: [730, 270, 0.073, 7],
+  xray: [1240, 390, 0.06, 6],
+  locker: [621, 242, 0.069, 5],
+  glass: [1310, 390, 0.075, 6],
+  gym: [181, 103, 0.086, 7],
+  paper: [1980, 510, 0.053, 4],
+};
 // Ballast resonance, door drive, rail joints and arrival signal, in story order.
 const liftSounds = [
   {
@@ -67,7 +85,7 @@ const liftSounds = [
   },
 ];
 if (typeof module !== "undefined")
-  module.exports = { stepMix, hallCue, liftSounds };
+  module.exports = { stepMix, roomTones, liftSounds };
 
 const fx = (() => {
   let ac,
@@ -354,22 +372,90 @@ const fx = (() => {
         play(tone, tone * 2.4, 0.13, 0.069, 0.01, false, source, 0.004);
       }
     },
-    hallway(cue) {
+    wing(name, side) {
       if (!ac || muted) return;
-      const target = inHall(cue.pan, 0.73);
-      if (cue.kind === 0) {
-        // A pair of knocks and a quieter response.
+      const source = inHall(side * 0.44, 0.38);
+      const [hz, end, gain, seconds] = roomTones[name];
+      play(hz, end, seconds, gain, 0.08, true, source, 0.85);
+      if (name === "rain") {
+        for (let i = 0; i < 15; i++)
+          play(
+            random(2100, 5100),
+            710,
+            0.09,
+            0.026,
+            random(0.6, 4.3),
+            true,
+            source,
+            0.003,
+          );
+      } else if (
+        ["vent", "cooler", "laundry", "boiler", "garage"].includes(name)
+      ) {
+        play(hz * 0.39, end * 0.62, 5.7, 0.032, 0.15, false, source, 0.9);
+        if (name === "laundry")
+          for (let i = 0; i < 6; i++)
+            play(118, 69, 0.32, 0.029, 0.65 + i * 0.38, false, source);
+      } else if (
+        ["arcade", "neon", "theatre", "xray", "relay"].includes(name)
+      ) {
+        const tone = name === "arcade" ? 310 : name === "xray" ? 177 : 121;
+        for (const detune of [0, 2.6])
+          play(
+            tone + detune,
+            tone + detune - 2,
+            4.6,
+            0.018,
+            0.23,
+            false,
+            source,
+            0.63,
+          );
+      } else if (name === "timber" || name === "shutter" || name === "wheel") {
+        creak(0.82, 0.81, name === "timber" ? 0.58 : 1.53, 0.052, source);
+      } else if (name === "locker" || name === "glass" || name === "kitchen") {
+        play(1050, 1020, 0.79, 0.014, 0.81, false, source);
+        play(1920, 820, 0.12, 0.054, 0.77, true, source);
+      }
+    },
+    anomaly(kind, side) {
+      if (!ac || muted) return;
+      const target = inHall(side * 0.77, 0.73);
+      if (kind === "knock") {
         knock(0, 0.17, target);
         knock(0.18, 0.12, target);
-        knock(0.66, 0.07, target);
-      } else if (cue.kind === 1) {
-        play(520, 2350, 1.3, 0.16, 0, true, target, 0.42);
-        play(2200, 760, 0.92, 0.085, 0.32, true, target, 0.24);
+        knock(0.73, 0.091, inHall(-side * 0.8, 0.85));
+      } else if (kind === "shadow") {
+        target.pan.setValueAtTime(-side * 0.83, ac.currentTime);
+        target.pan.linearRampToValueAtTime(side * 0.83, ac.currentTime + 1.37);
+        play(520, 2350, 1.42, 0.18, 0.04, true, target, 0.53);
+        play(2200, 760, 0.92, 0.085, 0.38, true, target, 0.24);
         play(280, 152, 0.88, 0.035, 0.28, false, target, 0.23);
       } else {
-        creak(0, 0.86, 0.72, 0.11, target);
-        play(3200, 450, 0.66, 0.12, 0.22, true, target, 0.12);
+        play(97, 183, 1.84, 0.077, 0, false, target, 0.62);
+        play(3200, 450, 1.26, 0.12, 0.16, true, target, 0.34);
+        creak(0.18, 0.92, 0.72, 0.11, target);
       }
+    },
+    powerCut() {
+      if (!ac) return;
+      const now = ac.currentTime;
+      // The fluorescent ballast cuts out completely. Leave the mechanical
+      // switch connected so closing early still gives audible feedback.
+      for (const [delay, volume, tau] of [
+        [0, 0.08, 0.026],
+        [0.17, 0.65, 0.044],
+        [0.32, 0, 0.041],
+        [1.74, 1, 0.16],
+      ])
+        ballast.gain.setTargetAtTime(volume, now + delay, tau);
+      play(2420, 390, 0.23, 0.16, 0, true);
+      play(1660, 590, 0.18, 0.104, 0.19, true);
+      knock(0.4, 0.216);
+      play(126, 35, 0.78, 0.15, 0.39);
+      knock(1.74, 0.16);
+      play(2490, 700, 0.33, 0.146, 1.78, true);
+      play(96, 152, 0.64, 0.047, 1.82, false, master, 0.14);
     },
     dimLamp() {
       if (!ac || muted) return;
