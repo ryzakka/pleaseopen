@@ -600,3 +600,77 @@ test("The grip settles before the pull and the figures recede together", () => {
   }
   assert.ok(pullPose(0.85, true).lean < pullPose(0.85, false).lean);
 });
+
+test("One or two random residents notice a visible ghost, never a hidden one", () => {
+  const counts = new Set(),
+    skins = new Set(),
+    sides = new Set(),
+    floors = new Set();
+  for (let i = 0; i < 300; i++) {
+    let count = 0;
+    for (const { actors, floor } of route()) {
+      for (const a of actors) {
+        if (!a.panic) continue;
+        count++;
+        const { notice, runAt, walkAt, side } = a.panic;
+        const ghost = actors.at(-1);
+        assert.equal(a.kind, "H");
+        assert.equal(a, actors.at(-2));
+        assert.equal(ghost.kind, "G");
+        assert.ok(!ghost.entry || ghost.entry.type === "ceiling");
+        assert.equal(side, -a.lane);
+        assert.ok(notice > 0.94 && notice < runAt && runAt < a.at);
+        assert.ok(a.at < walkAt && walkAt + seal < ghost.at);
+        if (actors.length === 3) assert.ok(a.at - actors[0].at > 0.55);
+        skins.add(a.skin);
+        sides.add(side);
+        floors.add(floor);
+      }
+    }
+    counts.add(count);
+  }
+  assert.deepEqual(counts, new Set([1, 2]));
+  assert.deepEqual(sides, new Set([-1, 1]));
+  assert.equal(skins.size, 4);
+  assert.ok(floors.size > 2);
+});
+
+test("Residents glance, stop, sprint with alternating feet and cross on their actual deadline", () => {
+  for (let i = 0; i < 70; i++) {
+    const a = route()
+      .flatMap((s) => s.actors)
+      .find((a) => a.panic);
+    const { notice, runAt, walkAt, side } = a.panic;
+    const pose = (t) => Gait.walk(a, t);
+    assert.equal(pose(notice - 0.1).left, walkAt - (notice - 0.1));
+    assert.equal(pose(notice - 0.1).frame, undefined);
+    assert.equal(pose(notice + 0.05).frame, 0);
+    assert.equal(pose(notice + 0.3).frame, 1);
+    assert.equal(pose(notice + 0.3).flip, side > 0);
+    assert.equal(pose(notice + 0.3).left, pose(runAt).left);
+    assert.equal(Gait.step(a, notice + 0.3), Gait.step(a, runAt));
+    assert.equal(pose(runAt).running, true);
+    assert.ok(pose(runAt + 0.25).left - pose(runAt + 0.75).left > 0.84);
+    assert.equal(pose(a.at).left, 0);
+    let last = pose(notice - 0.01).left,
+      foot,
+      steps = 0;
+    for (let time = notice; time < a.at; time += 0.01) {
+      const m = pose(time);
+      assert.ok(last >= m.left && last - m.left < 0.021);
+      last = m.left;
+      if (m.running && Gait.step(a, time) !== Gait.step(a, time - 0.01)) {
+        assert.equal(m.frame, 3);
+        assert.notEqual(m.flip, foot);
+        foot = m.flip;
+        steps++;
+      }
+    }
+    assert.ok(steps >= 4);
+    const ghost = { kind: "G", form: "doll", at: walkAt + 1.5 };
+    const decide = (shut) =>
+      planDeparture([a, ghost], shut, seal, closing, { hits: 0 }, () => 1);
+    assert.equal(decide(a.at - seal).type, "drag");
+    assert.equal(decide(a.at - seal + 0.01).type, "leave");
+  }
+});

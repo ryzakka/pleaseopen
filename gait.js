@@ -21,7 +21,51 @@ const Gait = (() => {
     const phase = (Math.min(time, stop) + a.skin * 0.07 + running * pace) * 5.2;
     return { ghost: time >= a.reveal, phase, left, sprite: true };
   }
+  // Measure distance in seconds of ordinary walking. Brake on the last
+  // footfall, look back, then integrate a short push-off into the sprint.
+  function flee(a, time) {
+    const { notice, runAt, walkAt, side } = a.panic;
+    const age = time - notice;
+    if (age < 0)
+      return {
+        ghost: false,
+        phase: (time + a.skin * 0.07) * 5.2,
+        left: walkAt - time,
+      };
+    const brake = Math.min(age, 0.22);
+    const coast = brake * (1 - brake / 0.44);
+    const phase = (notice + coast + a.skin * 0.07) * 5.2;
+    const left = walkAt - notice - coast;
+    if (time < runAt) {
+      const turned = age >= 0.14 && time < runAt - 0.12;
+      return {
+        ghost: false,
+        phase,
+        left,
+        frame: turned ? 1 : 0,
+        flip: side > 0,
+        turn: ease(age / 0.21) * ease((runAt - time) / 0.15),
+      };
+    }
+    const elapsed = time - runAt;
+    const travel = (t) => (t < 0.2 ? (t * t) / 0.4 : t - 0.1);
+    const remaining = left * (1 - travel(elapsed) / travel(a.at - runAt));
+    // Three poses per foot. The shoe lands on the second pose.
+    const strides = elapsed * 4.2;
+    const frame = Math.floor(strides * 3);
+    const otherFoot = Math.floor(strides) % 2 === 1;
+    return {
+      ghost: false,
+      phase,
+      left: remaining,
+      running: true,
+      strides,
+      frame: 2 + (frame % 3),
+      flip: otherFoot ? side < 0 : side > 0,
+    };
+  }
   function walk(a, time) {
+    if (a.panic) return flee(a, time);
     if (a.form === "neck" || a.form === "guard") return disguise(a, time);
     // Humans and unrevealed mimics use the original four-frame walk cycle.
     if (a.kind === "H" || time < a.reveal)
@@ -68,6 +112,8 @@ const Gait = (() => {
   }
   function step(a, time) {
     const m = walk(a, time);
+    if (m.running)
+      return Math.floor(m.phase / 2) + Math.floor(m.strides + 2 / 3);
     return Math.floor(m.ghost && !m.sprite ? m.phase * 2 : m.phase / 2);
   }
   function contact(phase, span, support, lift) {

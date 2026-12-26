@@ -71,6 +71,7 @@ Promise.all([
     "visitors",
     "scares",
     "sprint",
+    "panic",
   ].map(async (key) => {
     const img = (art[key] = new Image());
     img.src = "assets/" + key + ".webp";
@@ -255,6 +256,12 @@ function update(dt) {
         else fx.rattle();
       }
       if (t < a.at && t < shut + seal) {
+        if (
+          a.panic &&
+          prev < a.panic.notice + 0.18 &&
+          t >= a.panic.notice + 0.18
+        )
+          fx.gasp(a.lane);
         if (prev < a.rushAt && t >= a.rushAt) fx.rush();
         if (Gait.step(a, t) !== Gait.step(a, prev)) {
           const m = Gait.walk(a, t);
@@ -263,7 +270,13 @@ function update(dt) {
           const pose = entrancePose(a, t);
           const lane = pose ? Math.max(-1, Math.min(1, pose.lane)) : a.lane;
           if (pose?.ceiling) fx.overhead(distance, lane);
-          else fx.step(distance, lane, t >= a.rushAt, a.form === "teke");
+          else
+            fx.step(
+              distance,
+              lane,
+              m.running || t >= a.rushAt,
+              a.form === "teke",
+            );
         }
       }
       if (prev < a.at && t >= a.at && !blockedByDoor(a.at, shut, seal)) {
@@ -432,6 +445,20 @@ function person(a, time = t) {
   }
   drawResident(a, motion, left, pass);
 }
+// Five frames per resident: glance, twist, knee up, foot strike, passing.
+// Crop to the same head and floor lines as the original walk cycle.
+function panicFrame(skin, m) {
+  const top = [16, 394, 777, 1159][skin];
+  const bottom = [384, 770, 1152, 1536][skin];
+  return [
+    art.panic,
+    Math.round(m.frame * 204.8) + 3,
+    top,
+    199,
+    bottom - top,
+    m.flip,
+  ];
+}
 function drawResident(a, motion, left, pass, pose) {
   const approach = motion.left ?? left;
   const { height, feet } = standingProjection(approach, pose, a.skin);
@@ -445,6 +472,24 @@ function drawResident(a, motion, left, pass, pose) {
     Math.sign(lane) * smooth(pass) * 404;
   const light =
     (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(approach * 5));
+  if (a.panic && motion.frame != null) {
+    const { running, strides, turn } = motion;
+    const sway = running
+      ? Math.sin(Math.PI * strides) * a.panic.side * 0.014
+      : 0;
+    const dip = running
+      ? 0.052 + 0.014 * Math.cos((strides - 1 / 3) * Math.PI * 2)
+      : 0.025 * turn;
+    const shift = running ? sway : -turn * a.panic.side * 0.02;
+    sprite(
+      panicFrame(a.skin, motion),
+      x + h * shift,
+      feet + (h - height) * 0.76,
+      h * (1 - dip),
+      light,
+    );
+    return;
+  }
   // Ignore transparent rows around each set of walking frames. Keep
   // the original aspect ratio and pin the soles to the projected floor.
   const padding = [0.033, 0.019, 0.04, 0.013][a.skin];

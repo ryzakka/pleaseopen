@@ -94,7 +94,12 @@ function drawAbduction(g, scene, age) {
   const { victim, actor, side, start } = scene;
   const clock = Math.min(start + age, victim.at - 0.04);
   const pose = entrancePose(victim, clock);
-  const origin = standingProjection(victim.at - clock, pose, victim.skin);
+  const motion = Gait.walk(victim, clock);
+  const origin = standingProjection(
+    motion.left ?? victim.at - clock,
+    pose,
+    victim.skin,
+  );
   const mix = (a, b, t) => a + (b - a) * t;
   const reach = mix(origin.height, Math.max(292, origin.height), p.approach);
   const h = reach / p.depth;
@@ -107,8 +112,16 @@ function drawAbduction(g, scene, age) {
     Math.min(281 - 0.26 * h, 218 - 0.15 * h),
     p.approach,
   );
-  const phase = age < 0.49 ? Gait.walk(victim, clock).phase : 1;
-  const [img, sx, sy, sw, sh, flip] = human(victim.skin, phase, false);
+  // Let a fleeing resident finish their stride, then flinch at the grip.
+  const [img, sx, sy, sw, sh, flip] =
+    motion.frame != null
+      ? panicFrame(
+          victim.skin,
+          age < 0.34 ? motion : { frame: 0, flip: side < 0 },
+        )
+      : human(victim.skin, age < 0.49 ? motion.phase : 1, false);
+  const width = (sw * 512) / sh;
+  const split = (sh * 230) / 512;
   g.save();
   g.translate(480 + side * x, top);
   g.scale((side * h) / 512, h / 512);
@@ -119,7 +132,7 @@ function drawAbduction(g, scene, age) {
   g.translate(p.lag, 248);
   g.rotate(-p.lean * 0.73);
   g.scale(flip ? -side : side, 1);
-  g.drawImage(img, sx, sy + 230, sw, sh - 230, -115, -18, 230, 282);
+  g.drawImage(img, sx, sy + split, sw, sh - split, -width / 2, -18, width, 282);
   g.restore();
   g.save();
   g.translate(p.lag, 248);
@@ -128,7 +141,7 @@ function drawAbduction(g, scene, age) {
   g.save();
   g.scale(flip ? -side : side, 1);
   g.filter = "brightness(" + (1.04 - 0.52 * p.retreat) + ")";
-  g.drawImage(img, sx, sy, sw, 248, -115, 0, 230, 248);
+  g.drawImage(img, sx, sy, sw, (sh * 248) / 512, -width / 2, 0, width, 248);
   g.restore();
   gripCollar(g, p);
   g.restore();

@@ -16,6 +16,9 @@ Perhatikan pintu kamar dan langit-langit. Pada dua atau tiga perhentian acak,
 manusia keluar dari balik pintu geser atau pintu kayu. Hantu juga bisa muncul
 dari kedua jenis kamar. Waspadai tangan yang menjulur dari celah pintu dan
 sosok yang merangkak di langit-langit.
+Pada satu atau dua perhentian acak, penumpang paling belakang bisa menoleh
+ke arah hantu, menarik napas, lalu berlari ke lift. Orang lain tetap berjalan
+seperti biasa meski diikuti hantu. Tunggu angka NAIK bertambah sebelum menutup pintu.
 Ada hantu yang berhenti menatap di depan lift sampai kamu menekan **CLOSE**.
 Benturan, jejak tangan, atau cakaran bisa muncul paling banyak dua kali dalam
 satu perjalanan, dengan jeda setidaknya satu pertemuan hantu.

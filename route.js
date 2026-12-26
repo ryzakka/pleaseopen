@@ -174,6 +174,33 @@ function route() {
   const watcher = shuffled(candidatesToWatch)[0];
   watcher.watchAt = watcher.at - (watcher.form === "doll" ? 0.9 : 0.78);
   watcher.lane ||= watcher.entry?.side || (Math.random() < 0.5 ? -1 : 1);
+
+  // Only the last resident can see a pursuer directly behind them.
+  // A closed room or an unrevealed disguise must not give the game away.
+  const visible = journey.filter(({ actors }) => {
+    const ghost = actors.at(-1);
+    return (
+      actors.at(-2)?.kind === "H" &&
+      ghost.kind === "G" &&
+      ghost.entry?.emerge == null
+    );
+  });
+  for (const { actors } of shuffled(visible).slice(
+    0,
+    Math.random() < 0.5 ? 1 : 2,
+  )) {
+    const human = actors.at(-2);
+    const notice = human.at - 1.9 - Math.random() * 0.15;
+    human.panic = {
+      notice,
+      runAt: notice + 0.62,
+      walkAt: human.at,
+      // The pursuer is deeper in the corridor, toward the center line.
+      side: -human.lane,
+    };
+    // Gain a little time without passing a resident ahead or moving the ghost.
+    human.at -= 0.26;
+  }
   return journey;
 }
 if (typeof module !== "undefined") module.exports = { route, seal, closing };

@@ -304,6 +304,14 @@ const fx = (() => {
         play(1712, 1712, 0.92, 0.028);
       }
     },
+    gasp(lane) {
+      if (!ac || muted) return;
+      const target = inHall(lane * 0.32, 0.22);
+      // A short intake of breath and cloth brushing the raised shoulder.
+      play(680, 1640, 0.3, 0.13, 0, true, target, 0.082);
+      play(1250, 2360, 0.23, 0.09, 0.05, true, target, 0.048);
+      play(2940, 740, 0.21, 0.047, 0.16, true, target, 0.025);
+    },
     step(distance, lane, running = false, scrape = false) {
       if (!ac || muted) return;
       const { gain, cutoff, pan, echo } = stepMix(distance, lane, running);
