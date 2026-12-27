@@ -1,39 +1,61 @@
-// Only the wet contact patches touch the floor. A narrow outer edge joins
-// the heel and ball. The five toes point toward the elevator.
-function wetPrint(g) {
-  g.beginPath();
-  g.moveTo(-6, -27);
-  g.bezierCurveTo(-12, -19, -2, -12, -7, -3);
-  g.bezierCurveTo(-12, 2, -16, 11, -10, 16);
-  g.bezierCurveTo(-3, 20, 12, 15, 12, 7);
-  g.bezierCurveTo(12, -2, 8, -9, 8, -21);
-  g.bezierCurveTo(8, -30, -1, -33, -6, -27);
-  for (const [x, y, r] of [
-    [-10, 25, 4.2], [-2, 24, 3], [4, 22, 2.6], [9, 19, 2.2], [13, 15, 1.8],
-  ]) {
-    g.moveTo(x + r, y);
-    g.ellipse(x, y, r, r * 1.2, 0, 0, Math.PI * 2);
+// A few uneven pressure marks, rather than a continuous shoe silhouette.
+// Keep the grain fixed while the water dries. Each impression is sampled
+// through the same low-resolution display as the floor beneath it.
+const wetSoles = [];
+function wetSole(variant) {
+  if (wetSoles[variant]) return wetSoles[variant];
+  const stamp = document.createElement("canvas");
+  stamp.width = 40;
+  stamp.height = 76;
+  const g = stamp.getContext("2d");
+  let seed = 831 + variant;
+  function noise() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
   }
-  // Dark rim and reflected light keep the marks legible on both marble
-  // and unlit tiles, even after the final 15-bit colour conversion.
-  g.strokeStyle = "#040b10b0";
-  g.lineWidth = 2.6;
-  g.stroke();
-  const sheen = g.createLinearGradient(0, -30, 0, 30);
-  sheen.addColorStop(0, "#ebffff");
-  sheen.addColorStop(0.26, "#729ba4");
-  sheen.addColorStop(0.56, "#c3e2e2");
-  sheen.addColorStop(0.73, "#7eaaac");
-  sheen.addColorStop(1, "#f2fffc");
-  g.fillStyle = sheen;
-  g.fill();
-  g.fillRect(13, -4, 1.8, 2.3);
-  g.fillRect(16, 6, 2.2, 2.8);
-  g.fillRect(-9, -28, 1.7, 1.6);
+
+  // Heel, outside edge, ball and uneven toe pads. Leave a dry arch.
+  g.translate(20, 38);
+  g.fillStyle = "#060406";
+  for (const [x, y, w, h, angle] of [
+    [0, -21, 8, 11, -0.15],
+    [6, -10, 3.4, 10, -0.12],
+    [8, 0, 3.5, 8, -0.15],
+    [1, 8, 12, 7, -0.34],
+    [-6, 11, 6.1, 6.5, 0.2],
+    [-9, 25, 4.2, 5.3, 0.24],
+    [-1, 24, 2.7, 4, 0.12],
+    [5, 22, 2.2, 3.3, 0],
+    [10, 19, 1.9, 2.8, -0.15],
+    [14, 15, 1.5, 2.2, -0.3],
+  ]) {
+    g.beginPath();
+    g.ellipse(x + noise() - 0.5, y, w, h, angle, 0, 2 * Math.PI);
+    g.fill();
+  }
+
+  // Broken, low glints only on the edge facing the corridor light.
+  // The rest absorbs light while leaving the tile pattern visible.
+  const ink = g.getImageData(0, 0, stamp.width, stamp.height);
+  const p = ink.data;
+  const row = stamp.width * 4;
+  for (let i = p.length - 4; i >= 2 * row; i -= 4) {
+    if (!p[i + 3]) continue;
+    const edge = !p[i + 3 - 2 * row];
+    if (edge && noise() < 0.68) {
+      p[i] = 92;
+      p[i + 1] = 89;
+      p[i + 2] = 85;
+    }
+    p[i + 3] *= noise() < 0.1 ? 0.12 : 0.65 + noise() * 0.35;
+  }
+  g.putImageData(ink, 0, 0);
+  wetSoles[variant] = stamp;
+  return stamp;
 }
 
 function drawFootprints(g, trail, time) {
-  for (const step of trail) {
+  for (const [i, step] of trail.entries()) {
     const age = time - step.at;
     if (age < 0) break;
     if (age > 1.85) continue;
@@ -42,9 +64,9 @@ function drawFootprints(g, trail, time) {
     g.save();
     g.translate(480 + step.side * size * 24, step.y);
     g.scale(step.side * size, size * (0.42 + size * 0.27));
-    g.rotate(-0.14);
-    g.globalAlpha = fresh * (0.29 + size * 0.23);
-    wetPrint(g);
+    g.rotate(-0.10 - 0.055 * Math.sin(i * 4));
+    g.globalAlpha = fresh * (0.61 + size * 0.23);
+    g.drawImage(wetSole(i % 4), -20, -38);
     g.restore();
   }
 }

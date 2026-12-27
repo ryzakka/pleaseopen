@@ -107,8 +107,8 @@ Di lantai tersulit, kamu masih punya 0,76 detik untuk menekan tombol setelah
 penumpang yang dikejar masuk, pembuntut terlihat jelas, atau hantu muncul
 kembali untuk terakhir kalinya. Waktu motor menutup pintu sudah diperhitungkan.
 
-Perhatikan lantai lorong yang terlihat kosong. Delapan jejak kaki basah bisa
-muncul bergantian, makin cepat dan dekat, diiringi suara langkah. Tutup pintu
+Perhatikan lantai lorong yang terlihat kosong. Delapan jejak kaki basah yang
+gelap dan samar bisa muncul bergantian. Langkahnya makin cepat dan dekat. Tutup pintu
 sebelum jejak mencapai lift. Sosoknya hanya terlihat saat berhasil masuk,
 lalu permainan berakhir. Hantu ini bisa muncul sekali setelah empat perhentian
 pertama, menggantikan pertemuan dua hantu tanpa mengurangi 13 calon penumpang.

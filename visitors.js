@@ -316,6 +316,7 @@ function visitorScare(actor, z, shake) {
     ctx.save();
     ctx.translate(480 + shake, 220);
     ctx.scale(scale, scale);
+    ctx.filter = "brightness(0.84) contrast(1.06) saturate(0.78)";
     ctx.drawImage(art.drowned, -490, -220, 960, 540);
     ctx.restore();
     return true;

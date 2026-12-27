@@ -51,7 +51,8 @@ function drawSeated(a, time) {
   const feet = standingProjection(0.9).feet;
   const base = feet + (zoom - 1) * 90;
   const height = frame[4] * scale * (0.7 + rise * 0.14) * zoom;
-  const light = ghost ? 1.16 : 0.92 + rise * 0.08;
+  // Both figures turn in the same shadow and enter the lift light as they move.
+  const light = 0.72 + 0.28 * (ghost ? 0.4 * pivot + 0.6 * advance : rise);
   if (leap) {
     // Move the airborne figure independently of the ground reflection.
     ctx.translate(0, base - 540 - 102 * arc);
