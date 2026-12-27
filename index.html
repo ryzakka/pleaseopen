@@ -33,18 +33,20 @@
             d="M3 17v-5a9 9 0 0 1 18 0v5M3 14h4v6H5a2 2 0 0 1-2-2zm18 0h-4v6h2a2 2 0 0 0 2-2z"
           />
         </symbol>
+        <symbol id="mark" viewBox="0 0 30 30">
+          <path d="m2 4 13 8L28 4v6l-13 8L2 10zm0 10 13 8 13-8v6l-13 8L2 20z" fill="currentColor" stroke="none"/>
+        </symbol>
+        <symbol id="lock" viewBox="0 0 24 24">
+          <rect x="5" y="10" width="14" height="11" rx="1"/>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+        </symbol>
+        <symbol id="return" viewBox="0 0 24 24"><path d="M20 12H3m7-7-7 7 7 7"/></symbol>
       </defs>
     </svg>
     <main id="menu">
       <div class="art"></div>
       <div class="brand">
-        <svg viewBox="0 0 30 30">
-          <path
-            d="m2 4 13 8L28 4v6l-13 8L2 10zm0 10 13 8 13-8v6l-13 8-13-8z"
-            fill="currentColor"
-            stroke="none"
-          /></svg
-        ><span data-text="tower"></span>
+        <svg aria-hidden="true"><use href="#mark"/></svg><span data-text="tower"></span>
       </div>
       <section class="intro">
         <h1 aria-label="Please Open">
@@ -146,36 +148,69 @@
         <button id="endBus"></button>
       </div>
     </dialog>
-    <dialog id="story" aria-labelledby="chapterName">
-      <div id="chapterNo" class="kicker"></div>
-      <h2 id="chapterName"></h2>
-      <div class="still">
-        <canvas id="photo" width="620" height="186"></canvas
-        ><span id="site"></span>
-      </div>
-      <p id="chapterText"></p>
-      <p id="warning"></p>
-      <div class="chapterLine">
-        <nav id="chapters" data-label="select" aria-label="Pilih bab"></nav>
-        <span id="record"></span>
-      </div>
-      <div class="buttons">
-        <button id="enter" class="primary" autofocus data-text="enter"></button
-        ><button id="back" data-text="menu"></button>
+    <dialog id="story" class="archive" data-label="select">
+      <div class="layout">
+        <div class="panorama" aria-hidden="true">
+          <canvas id="photo"></canvas>
+          <canvas id="drizzle" width="756" height="504"></canvas>
+        </div>
+        <header>
+          <h2><svg aria-hidden="true"><use href="#mark"/></svg><span data-text="select"></span></h2>
+          <button id="back"><svg aria-hidden="true"><use href="#return"/></svg><span data-text="menu"></span></button>
+        </header>
+        <div class="caption" aria-live="polite">
+          <div class="slate" id="chapterNo"></div>
+          <h3 id="chapterName"></h3>
+          <div class="site" id="site"></div>
+          <p id="chapterText"></p>
+          <p class="note" id="warning"></p>
+          <div class="actions">
+            <button id="enter" class="primary" autofocus></button>
+            <span id="record"></span>
+          </div>
+        </div>
+        <nav class="filmstrip" id="chapters" data-label="select"></nav>
       </div>
     </dialog>
-    <dialog id="help" aria-labelledby="helpHeading">
-      <div class="kicker" data-text="helpTitle"></div>
-      <h2 id="helpHeading" tabindex="-1" autofocus data-text="guide"></h2>
-      <p data-text="helpIntro"></p>
-      <ol>
-        <li data-text="observe"></li>
-        <li data-text="closeTip"></li>
-        <li data-text="trailTip"></li>
-      </ol>
-      <p data-text="survival"></p>
-      <p data-text="motion"></p>
-      <form method="dialog"><button class="primary" data-text="ok"></button></form>
+    <dialog id="help" class="archive" data-label="guide">
+      <div class="layout">
+        <div class="panorama" aria-hidden="true">
+          <canvas id="example"></canvas>
+        </div>
+        <header>
+          <h2><svg aria-hidden="true"><use href="#mark"/></svg><span data-text="guide"></span></h2>
+          <button id="guideBack"><svg aria-hidden="true"><use href="#return"/></svg><span data-text="menu"></span></button>
+        </header>
+        <div class="caption" aria-live="polite">
+          <div class="slate" id="lessonNo"></div>
+          <h3 id="helpHeading"></h3>
+          <div class="site" id="lessonTitle"></div>
+          <div class="lessonBody">
+            <canvas id="sampleKey" width="126" height="126" hidden aria-hidden="true"></canvas>
+            <p id="lesson"></p>
+          </div>
+          <p class="note" id="advice"></p>
+          <div class="actions">
+            <button id="advance" class="primary" autofocus></button>
+            <span id="motionNotice"></span>
+          </div>
+        </div>
+        <nav class="filmstrip" id="lessons" data-label="guide"></nav>
+      </div>
+    </dialog>
+    <dialog id="prologue" aria-labelledby="place">
+      <div class="negative">
+        <canvas id="outside"></canvas>
+        <canvas id="rain"></canvas>
+        <canvas id="inside"></canvas>
+      </div>
+      <div id="location">
+        <div class="slate" id="timecode"></div>
+        <h2 id="place"></h2>
+        <div id="addressJP" lang="ja"></div>
+        <div id="address"></div>
+      </div>
+      <button id="skipIntro" autofocus data-text="skip"></button>
     </dialog>
     <dialog id="result">
       <div id="where" class="kicker"></div>
@@ -213,6 +248,7 @@
     <script src="memories.js"></script>
     <script src="bus.js"></script>
     <script src="busview.js"></script>
+    <script src="cinema.js"></script>
     <script src="game.js"></script>
   </body>
 </html>

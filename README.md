@@ -13,6 +13,20 @@ Logo *Please Open* dan papan di dalam ilustrasi tetap seperti aslinya.
 Bahasa disimpan di `pleaseopen.language`, terpisah dari progres dan rekor.
 Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
 
+## Panduan dan prolog
+
+**Cara bermain** memuat empat cuplikan bergambar. Ketuk foto untuk
+berpindah halaman atau pilih **Berikutnya**. Di pemilihan bab, foto
+bergembok menandai lokasi yang terkunci. Saat foto dipilih dengan
+papan ketik, gunakan panah kiri dan kanan untuk berpindah.
+
+Setelah memilih **Masuk lift** atau **Naik bus**, pemain melihat potret
+lokasi, jam kejadian dan alamat fiktif di kota Yomi selama 6,4 detik.
+Pilih **Lewati**, tekan spasi, Enter atau Escape untuk langsung bermain.
+Waktu permainan baru berjalan setelah prolog selesai. **Coba lagi**
+langsung memulai ulang permainan. Jika pengaturan kurangi gerakan aktif,
+prolog menampilkan foto diam tanpa hujan dan pergantian gambar.
+
 ## Evakuasi dengan lift 03 dan bus 07
 
 Pilih **Mulai bermain**,
@@ -365,6 +379,7 @@ Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
 - `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta aset khusus bus di `ridersA.webp`, `ridersB.webp`, `nightA.webp`, `nightB.webp`, `rising.webp`, `pursuit.webp` dan `straps.webp`.
+- `cinema.js` menampilkan panduan, pemilihan bab dan prolog dengan potret malam di `placesA.webp` dan `placesB.webp`.
 - `memories.js` menampilkan akhir bab dan epilog dengan latar di `assets/refuge.webp` dan `assets/yard.webp`, pose lari di `assets/escape.webp` dan `assets/rush.webp`, serta penumpang yang tercatat selama perjalanan.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.

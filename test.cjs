@@ -2753,3 +2753,24 @@ test("Survival records boardings across terminals independently from chapter pro
     else global.localStorage = previous;
   }
 });
+
+test("Each opening has a unique Japanese address matching its romanized block number", () => {
+  const { streetAddress } = require("./cinema.js");
+  const addresses = allChapters.map((_, n) => streetAddress(n));
+  assert.equal(new Set(addresses.map(([jp]) => jp)).size, allChapters.length);
+  for (const [jp, roman] of addresses) {
+    const numbers = jp.match(/(\d+)丁目(\d+)番(\d+)号$/);
+    assert.ok(numbers && roman.startsWith(numbers.slice(1).join("-") + " "));
+  }
+});
+
+test("The illustrated guide has a title, instructions and a warning in each language", () => {
+  for (const pack of Object.values(languages)) {
+    assert.equal(pack.lessons.length, 4);
+    for (const page of pack.lessons) {
+      assert.equal(page.length, 3);
+      assert.ok(page.every(line => line.trim().length));
+    }
+    assert.match(pack.lessons[3][1], /07/);
+  }
+});

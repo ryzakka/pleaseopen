@@ -66,13 +66,14 @@ const lettering = document.fonts
 
 let elevator, renderGhost;
 let loadFailed = false,
-  ready = false,
-  pendingStart = false;
+  ready = false;
 Promise.all([
   lettering,
   ...[
     "lift",
     "cover",
+    "placesA",
+    "placesB",
     "city",
     "coach",
     "nightA",
@@ -129,10 +130,12 @@ Promise.all([
     renderGhost = makeGhostRenderer(art.ghosts);
     ready = true;
     if (el("story").open) chapterCard(selected);
-    if (pendingStart) start();
+    if (el("help").open) guidePage(lessonIndex);
   })
   .catch(() => {
     loadFailed = true;
+    el("story").close();
+    el("help").close();
     updateLoading();
   });
 
@@ -157,13 +160,8 @@ let stops,
   hold,
   lastFrame;
 function start() {
-  if (loadFailed) return;
+  if (!ready) return;
   fx.init();
-  if (!ready) {
-    pendingStart = true;
-    updateLoading();
-    return;
-  }
   if (state !== "menu" && state !== "result") return;
   el("loading").textContent = "";
   el("result").close();
@@ -1181,63 +1179,12 @@ function menuLabel() {
         ? words.resume
         : words.start;
 }
-function chapterCard(n) {
-  if (n < 0 || n > logbook.unlocked()) return;
-  selected = n;
-  const c = chapters[n];
-  el("chapterNo").textContent =
-    words.chapter(digits(n + 1)).toUpperCase() + " / " + digits(chapters.length) + "   ·   " + c.hour;
-  el("enter").textContent = n === 6 ? words.bus.enter : words.enter;
-  el("chapterName").textContent = c.name;
-  el("site").textContent = c.site;
-  el("chapterText").textContent = c.intro;
-  el("warning").textContent = c.warning;
-  const canvas = el("photo"),
-    g = canvas.getContext("2d");
-  if (ready && n === 6) {
-    const strip = art.road.height / 4;
-    g.drawImage(art.road,0,3*strip+2,art.road.width,strip-4,0,0,canvas.width,canvas.height);
-  } else if (ready) {
-    const [sheet, tile] = locationTile(n, n === 5 ? 1 : n === 2 ? 2 : 0);
-    const img = art[sheet],
-      w = img.width / 3;
-    g.drawImage(
-      img,
-      (tile % 3) * w + 4,
-      Math.floor(tile / 3) * w + w * 0.32,
-      w - 8,
-      w * 0.32,
-      0,
-      0,
-      canvas.width,
-      canvas.height,
-    );
-  }
-  const nav = el("chapters");
-  nav.replaceChildren();
-  chapters.forEach((ch, i) => {
-    const b = document.createElement("button");
-    b.textContent = digits(i + 1);
-    b.setAttribute("aria-label", ch.name);
-    b.setAttribute("aria-pressed", String(i === n));
-    b.disabled = i > logbook.unlocked();
-    if (logbook.best[i] != null) b.classList.add("cleared");
-    b.onclick = () => {
-      chapterCard(i);
-      nav.children[i].focus();
-    };
-    nav.append(b);
-  });
-  el("record").textContent = n === 6 ? words.bus.record(busScore.best)
-    : logbook.best[n] == null ? words.capacity(c.target) + "   /   50 → 01"
-    : words.record(logbook.latest[n], logbook.best[n], c.target);
-  if (!el("story").open) el("story").showModal();
-}
 el("start").onclick = () => chapterCard(logbook.unlocked());
 el("enter").onclick = () => {
+  if (!ready) return;
   chapter = selected;
   el("story").close();
-  start();
+  showOpening();
 };
 el("back").onclick = () => el("story").close();
 el("next").onclick = () => {
@@ -1259,7 +1206,14 @@ el("epilogue").onclick = () => {
   draw();
   requestAnimationFrame(frame);
 };
-el("guide").onclick = () => el("help").showModal();
+el("guide").onclick = () => guidePage(0);
+el("guideBack").onclick = () => el("help").close();
+el("advance").onclick = () => {
+  if (lessonIndex + 1 < words.lessons.length) guidePage(lessonIndex + 1);
+  else el("help").close();
+};
+el("skipIntro").onclick = finishOpening;
+el("prologue").oncancel = finishOpening;
 closeButton.onclick = closeLift;
 el("retry").onclick = start;
 el("home").onclick = () => el("result").close();
@@ -1294,6 +1248,13 @@ el("endBus").onclick = () => {
   endBus(false);
 };
 document.addEventListener("keydown", (e) => {
+  if (el("prologue").open) {
+    if (e.code === "Space" || e.code === "Enter") {
+      e.preventDefault();
+      if (!e.repeat) finishOpening();
+    }
+    return;
+  }
   if (busPause.open) return;
   if (chapter === 6 && e.code === "KeyP" && !e.repeat) el("pauseBus").click();
   if (state === "memory") {
@@ -1330,7 +1291,7 @@ el("full").onclick = () =>
 document.onfullscreenchange = updateTools;
 document.onvisibilitychange = () => {
   if (document.hidden) fx.pause();
-  else if (state !== "menu" && !busPause.open) fx.init();
+  else if ((state !== "menu" || el("prologue").open) && !busPause.open) fx.init();
 };
 
 const languageKey = "pleaseopen.language";
@@ -1338,7 +1299,7 @@ let words;
 function updateLoading() {
   el("loading").textContent = loadFailed
     ? location.protocol === "file:" ? words.offline : words.error
-    : pendingStart && !ready ? words.loading : "";
+    : "";
 }
 
 // The picker lives on the title screen. Refresh the labels in place so

@@ -1,0 +1,234 @@
+// Opening credits use fictional addresses in one city. The last stop
+// is outside the steelworks. These locations never affect the route.
+const districts = [
+  ["夕凪町", "Yunagi-cho", "3-14-6"],
+  ["東雲台", "Shinonome-dai", "1-8-12"],
+  ["中央通", "Chuo-dori", "2-5-1"],
+  ["港南町", "Konan-cho", "4-2-9"],
+  ["桜坂", "Sakurazaka", "2-7-3"],
+  ["黒鉄町", "Kurogane-cho", "5-13-1"],
+  ["黒鉄町", "Kurogane-cho", "5-13-2"],
+];
+function streetAddress(n) {
+  const [area, roman, block] = districts[n];
+  const [a, b, c] = block.split("-");
+  return [
+    `夜見市${area}${a}丁目${b}番${c}号`,
+    `${block} ${roman}, Yomi-shi`,
+  ];
+}
+if (typeof module !== "undefined") module.exports = { streetAddress };
+
+// The same 3:2 negatives are used in the selector, strip and opening shot.
+function streetPhoto(g, n) {
+  const sheet = n < 4 ? art.placesA : art.placesB;
+  const w = sheet.width / 2, h = sheet.height / 2;
+  g.drawImage(sheet, (n % 2) * w + 3, ((n >> 1) % 2) * h + 3, w - 6, h - 6,
+    0, 0, g.canvas.width, g.canvas.height);
+}
+function hallPhoto(g, n) {
+  const [sheet, tile] = locationTile(n, [0, 1, 2, 0, 1, 1, 0][n]);
+  const image = art[sheet];
+  const [x, y, w, h] = tileRect(image, sheet, tile);
+  const height = w * g.canvas.height / g.canvas.width;
+  g.drawImage(image, x, y + (h - height) * 0.44, w, height, 0, 0, g.canvas.width, g.canvas.height);
+}
+function lessonPhoto(g, page) {
+  const { width: w, height: h } = g.canvas;
+  if (page === 3) return streetPhoto(g, 6);
+  if (page === 2) return streetPhoto(g, 7);
+  hallPhoto(g, 0);
+  // Compare the same resident in human and apparition poses.
+  const [img, x, y, sw, sh] = castFrame({ cast: 0, role: 0 }, 0, page === 1);
+  const height = h * (page ? 3.6 : 1.78);
+  const width = height * sw / sh;
+  g.save();
+  g.fillStyle = "#0e0b123d";
+  g.fillRect(0, 0, w, h);
+  g.filter = "brightness(.84)";
+  g.drawImage(img, x, y, sw, sh, 0.57 * w - width / 2, h * 0.09, width, height);
+  g.restore();
+}
+function printStill(screen, n, tutorial = false, interior = false) {
+  const scene = document.createElement("canvas");
+  scene.width = 756;
+  scene.height = 504;
+  const g = scene.getContext("2d");
+  if (interior) hallPhoto(g, n);
+  else if (tutorial) lessonPhoto(g, n);
+  else streetPhoto(g, n);
+  makeDisplay(screen, scene, 1.35, true, 504)();
+}
+function slate(id, left, right) {
+  el(id).replaceChildren(left, document.createElement("i"), right);
+}
+function setPrint(canvas, n, tutorial) {
+  const frame = canvas.parentElement;
+  let inscription = frame.querySelector(".inscription");
+  if (!inscription) {
+    inscription = document.createElement("span");
+    inscription.className = "inscription";
+    inscription.lang = "ja";
+    frame.append(inscription);
+  }
+  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "終バス"][n]
+    : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
+  const seal = document.createElement("b");
+  seal.textContent = "一二三四五六七"[n];
+  inscription.replaceChildren(kanji, seal);
+  if (!ready) return;
+  printStill(canvas, n, tutorial);
+  if (!reduced) canvas.animate([{opacity: 0.23}, {opacity: 1}], {duration: 360});
+}
+
+let lessonIndex = 0;
+let drizzleFrame;
+function startDrizzle() {
+  if (reduced) return;
+  const g = el("drizzle").getContext("2d");
+  let last = 0;
+  function tick(now) {
+    if (!el("story").open) return;
+    if (now - last >= 60) {
+      drawRain(g, now / 1000);
+      last = now;
+    }
+    drizzleFrame = requestAnimationFrame(tick);
+  }
+  cancelAnimationFrame(drizzleFrame);
+  drizzleFrame = requestAnimationFrame(tick);
+}
+
+function filmstrip(tutorial, current) {
+  const nav = el(tutorial ? "lessons" : "chapters");
+  const frames = tutorial ? words.lessons : chapters;
+  const openCount = tutorial ? frames.length : logbook.unlocked() + 1;
+  nav.onkeydown = (e) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    e.preventDefault();
+    const next = current + (e.key === "ArrowRight" ? 1 : -1);
+    if (next >= 0 && next < openCount) nav.children[next].click();
+  };
+  nav.replaceChildren();
+  frames.forEach((frame, n) => {
+    const button = document.createElement("button");
+    const thumb = document.createElement("canvas");
+    thumb.width = 222;
+    thumb.height = 148;
+    if (ready) (tutorial ? lessonPhoto : streetPhoto)(thumb.getContext("2d"), n);
+    const num = document.createElement("span");
+    num.textContent = digits(n + 1);
+    button.append(thumb, num);
+    button.disabled = n >= openCount;
+    if (button.disabled) {
+      button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
+    } else if (!tutorial && logbook.best[n] != null) {
+      button.className = "cleared";
+    }
+    button.setAttribute("aria-label", digits(n + 1) + " " + (tutorial ? frame[0] : frame.name));
+    button.setAttribute("aria-pressed", String(n === current));
+    button.onclick = () => {
+      if (tutorial) guidePage(n);
+      else chapterCard(n);
+      nav.children[n].focus({ preventScroll: true });
+    };
+    nav.append(button);
+  });
+}
+
+function chapterCard(n) {
+  if (loadFailed || n < 0 || n > logbook.unlocked()) return;
+  selected = n;
+  const c = chapters[n];
+  slate("chapterNo", words.chapter(digits(n + 1)), c.hour.replace(".", ":"));
+  el("chapterName").textContent = c.name;
+  el("chapterText").textContent = c.intro;
+  el("site").textContent = c.site;
+  el("warning").textContent = c.warning;
+  el("enter").disabled = !ready;
+  el("enter").textContent = !ready ? words.loading : n === 6 ? words.bus.enter : words.enter;
+  el("record").textContent = n === 6 ? words.bus.record(busScore.best)
+    : logbook.best[n] == null ? words.capacity(c.target) + "  /  50 → 01"
+    : words.record(logbook.latest[n], logbook.best[n], c.target);
+  setPrint(el("photo"), n, false);
+  filmstrip(false, n);
+  if (!el("story").open) {
+    el("story").showModal();
+    startDrizzle();
+  }
+}
+function guidePage(n) {
+  if (loadFailed) return;
+  lessonIndex = n;
+  const pages = words.lessons.length;
+  const [heading, text, hint] = words.lessons[n];
+  slate("lessonNo", words.step + " " + digits(n + 1), digits(pages));
+  el("helpHeading").textContent = heading;
+  el("lessonTitle").textContent = n === 3 ? chapters[6].site : words.lift;
+  el("lesson").textContent = text;
+  el("advice").textContent = hint;
+  el("advance").textContent = n === pages - 1 ? words.ok : words.advance;
+  const sample = el("sampleKey");
+  sample.hidden = !ready || n !== 2;
+  if (!sample.hidden)
+    makeElevator(art.lift, art.interiors, art.cover, 0).paintClose(sample);
+  el("motionNotice").textContent = n === 0 ? words.motion : "";
+  setPrint(el("example"), n, true);
+  filmstrip(true, n);
+  if (!el("help").open) el("help").showModal();
+}
+
+function drawRain(g, age) {
+  const { width, height } = g.canvas;
+  g.clearRect(0, 0, width, height);
+  g.strokeStyle = "#cadcf5";
+  for (let i = 0; i < 440; i++) {
+    const z = grainAt(i, 39);
+    const y = (grainAt(i, 20) * height + age * (260 + z * 420)) % height;
+    const x = grainAt(i, 10) * (width + 60) - y * 0.09;
+    g.globalAlpha = 0.035 + z * 0.12;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x - z * 1.25, y + 4 + z * 10);
+    g.stroke();
+  }
+}
+
+// No game clock runs until the second cut has faded, including on a skip.
+let openingFrame;
+function showOpening() {
+  const c = chapters[chapter];
+  const dialog = el("prologue");
+  fx.init();
+  fx.memory(0, chapter === 5 ? 6 : chapter === 6 ? 7 : chapter);
+  printStill(el("outside"), chapter);
+  printStill(el("inside"), chapter, false, true);
+  const rain = el("rain");
+  rain.width = 756;
+  rain.height = 504;
+  const g = rain.getContext("2d");
+  const [jp, roman] = streetAddress(chapter);
+  slate("timecode", words.chapter(digits(chapter + 1)), c.hour.replace(".", ":"));
+  el("place").textContent = c.site;
+  el("addressJP").textContent = jp;
+  el("address").textContent = roman;
+  dialog.showModal();
+  const origin = performance.now();
+  let last = -1;
+  function project(now) {
+    const age = (now - origin) / 1000;
+    if (age >= 6.4) return finishOpening();
+    if (!reduced && age < 4.8 && age - last > 1/30) {
+      drawRain(g, age);
+      last = age;
+    }
+    openingFrame = requestAnimationFrame(project);
+  }
+  openingFrame = requestAnimationFrame(project);
+}
+function finishOpening() {
+  if (!el("prologue").open) return;
+  cancelAnimationFrame(openingFrame);
+  el("prologue").close();
+  start();
+}
