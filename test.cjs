@@ -4036,3 +4036,28 @@ test("The cart hits before taps count, the boy sprints through the laugh, and on
     assert.deepEqual(twinMotion(s,s.end),twinMotion(s,last));
   }
 });
+
+test("The boy runs out of the far corridor, passes the cart and accelerates into the lift",()=>{
+  for (const chapter of [0,1]) for (const reduced of [false,true]) {
+    const stops=route(chapter);
+    planTwins(stops,chapter,reduced);
+    const s=stops.find(l=>l.snare).snare;
+    const at=p=>twinMotion(s,s.push+p*(s.deadline-s.push));
+    assert.ok(at(0).height<40 && at(0).floor<300);
+    assert.ok(twinMotion(s,s.contact).stride>=1);
+    assert.ok(at(.5).lane*s.side<-.9);
+    assert.ok(at(.65).height>200);
+    assert.ok(at(1).height>540 && Math.abs(at(1).lane)<.001);
+    const gains=[];
+    let last=at(0);
+    for (let i=1;i<=120;i++) {
+      const m=at(i/120);
+      assert.ok(m.distance<last.distance && m.floor>last.floor);
+      assert.ok(m.stride>last.stride && m.height>last.height);
+      gains.push(m.height-last.height);
+      last=m;
+    }
+    assert.ok(gains.at(-1)>gains[0]*5);
+    assert.equal(twinMotion(s,s.deadline).distance,0);
+  }
+});

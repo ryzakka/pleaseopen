@@ -4548,16 +4548,27 @@ function planTwins(stops, chapter, reduced, random = Math.random) {
   };
 }
 
-// Real time drives both shoes and their audio contacts. The girl continues
-// walking after the laugh, while the boy cuts past her into the centre.
+// Start at the vanishing point as soon as the girl shoves the cart.
+// One path drives projection and sound.
+const boySteps = 21;
+function boyPath(progress,side) {
+  // Compress the distant stretch of the hall. The last few strides take
+  // the boy right past the cart and up to the eye line of the player.
+  const height = 32 + 98*progress + 486*progress**3;
+  const floor = 253 + .92*height - 95*progress**5;
+  const lane = -side*Math.sin(Math.PI*progress)**2;
+  return {height,floor,lane};
+}
+
 function twinMotion(s,time) {
   const now = Math.min(time,isFinite(s.end) ? s.lastTap : s.deadline);
   const run = Math.max(0,now-s.contact);
-  const u = run/(s.deadline-s.contact);
-  const stride = run*(5.6+u*1.45);
+  const u = Math.max(0,now-s.push)/(s.deadline-s.push);
+  const progress = u*(.85+.15*u);
+  const stride = boySteps*progress;
   const walk = Math.max(0,now-s.contact-.62);
-  const distance = 4.85*(1-u)/(1+1.75*u);
-  return {now,run,u,stride,walk,distance};
+  const distance = 8.6*(1-progress);
+  return {now,run,stride,walk,distance,...boyPath(progress,s.side)};
 }
 if (typeof module!=="undefined") module.exports = {planTwins,twinMotion};
 
@@ -4569,15 +4580,60 @@ function updateTwins(s,prev,now) {
   if (isFinite(s.end)) return;
   const m = twinMotion(s,now), before = twinMotion(s,prev);
   if (Math.floor(m.stride)>Math.floor(before.stride))
-    fx.step(m.distance,-s.side*(1-m.u)*.53,true);
+    fx.step(m.distance,m.lane*.53,true);
   if (Math.floor(m.walk/.61)>Math.floor(before.walk/.61))
     fx.step(3.75-m.walk*.26,s.side*.67);
 }
 
 const girlFrames = [[59,22,212,436],[380,5,195,456],[696,6,193,459],[1011,6,183,460]];
 const boyFrames = [[55,475,237,442],[357,475,245,455],[668,475,245,455],[977,475,249,458]];
+function drawBoy(s,m) {
+  const {now,height,floor,lane,stride} = m;
+  if (now<=s.push) return;
+  const radius = Math.min(46,layout.aspect*70);
+  const beat = Math.floor(stride);
+  const phase = stride-beat;
+  const foot = beat%2 ? 1 : -1;
+  // The two planted sneaker frames alternate with the two high knees.
+  // Hold the foot on its tile through stance, then spring off it.
+  const frame = (beat*2+1+(phase>=.39 ? 1 : 0))%4;
+  const planted = boyPath(beat/boySteps,s.side);
+  const stance = (1-smooth((phase-.17)/.35))*(1-smooth((height-160)/135));
+  const air = clamp((phase-.24)/.76);
+  const lift = 4*air*(1-air)*Math.min(9,.044*height);
+  const feet = floor-(floor-planted.floor)*stance-lift;
+  const sway = foot*Math.cos(Math.PI*phase);
+  const x = radius*(lane+(planted.lane-lane)*stance)+height*.015*sway;
+  ctx.save();
+  ctx.globalAlpha = smooth((now-s.push)/.12);
+  // The wet marks remain on the floor as he passes under each lamp.
+  for (let i=Math.max(1,beat-5); i<=beat; i++) {
+    const p = boyPath(i/boySteps,s.side);
+    if (p.floor>540) break;
+    const sign = i%2 ? 1 : -1;
+    const size = p.height/405;
+    const age = stride-i;
+    ctx.save();
+    ctx.translate(radius*p.lane+sign*size*19,p.floor-3*size);
+    ctx.scale(sign*size,size*.47);
+    ctx.globalAlpha *= .67*(1-smooth(age/6));
+    ctx.drawImage(wetSole(i%4),-20,-38);
+    ctx.restore();
+  }
+  const pool = .5+.5*Math.cos(stride*Math.PI/2.8);
+  const light = .61+.48*clamp(height/300)+(reduced ? 0 : .18*(pool-.5));
+  // Bank into the bend and straighten for the final dash.
+  const lean = -s.side*.095*Math.sin(2*Math.PI*stride/boySteps);
+  ctx.translate(x,feet-height*.55);
+  ctx.rotate(lean);
+  ctx.translate(0,height*.55);
+  sprite([art.twins,...boyFrames[frame]],0,0,height,light);
+  ctx.restore();
+}
+
 function drawTwins(s,time) {
-  const {now,run,stride,u,walk,distance} = twinMotion(s,time);
+  const motion = twinMotion(s,time);
+  const {now,run,walk} = motion;
   const flight = clamp((now-s.push)/.44);
   const laugh = now>=s.contact-.12 && walk===0;
   const step = walk/.61;
@@ -4587,10 +4643,6 @@ function drawTwins(s,time) {
   const gx = s.side*(lane+walk*4+3*Math.sin(step*Math.PI));
   const gy = 267+girlHeight*.94;
   const pose = laugh ? 1 : now<s.push-.18 || walk>0 ? 2+Math.floor(step)%2 : 0;
-  const boyHeight = 397/(1+distance*.84);
-  const emerge = smooth((flight-.34)/.66);
-  const bx = s.side*lane*((1-emerge)-emerge*(1-u)) +
-    .021*boyHeight*Math.sin(stride*Math.PI);
   ctx.save();
   actorSpace();
   ctx.translate(480,0);
@@ -4599,19 +4651,8 @@ function drawTwins(s,time) {
     sprite([art.twins,...girlFrames[pose]],gx,gy,girlHeight+bounce+.9*Math.sin(step*6.28),
       .72+walk*.065);
   }
-  function boy() {
-    if (!emerge) return;
-    const frame = Math.floor(stride*2)%4;
-    const lift = Math.sin(Math.PI*(stride%1));
-    ctx.save();
-    ctx.globalAlpha = emerge;
-    const feet = 270+boyHeight*.88;
-    sprite([art.twins,...boyFrames[frame]],bx,feet,
-      boyHeight*(1+.034*lift),.51+.57*Math.min(1,boyHeight/294));
-    ctx.restore();
-  }
-  if (boyHeight<girlHeight) { boy(); girl(); }
-  else { girl(); boy(); }
+  if (motion.height<girlHeight) { drawBoy(s,motion); girl(); }
+  else { girl(); drawBoy(s,motion); }
   // Keep the handle level with the palms before release. Perspective
   // foreshortens the first half of the roll. The rim tips on impact.
   const reach = flight/(2.05-1.05*flight);
