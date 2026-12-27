@@ -96,8 +96,35 @@ function hingedLeaf(entry, swing) {
     thickness: 3 + 5 * Math.cos(angle),
   };
 }
+// Continue toward the player on the same sight line after the threshold.
+// Begin a curved turn only after the first step inside. Perspective, rather
+// than a fixed horizontal offset, carries the shoulder past the camera.
+function boardingPose(actor, age) {
+  const duration = actor.chair ? 1.15 : actor.panic ? 0.67 : 0.98;
+  if (actor.kind !== "H" || age < 0 || age >= duration) return null;
+  const u = age / duration;
+  const side = Math.sign(actor.lane) || -1;
+  const turn = easeEntry((u - 0.16) / 0.84);
+  const zoom = 1 / (1 - 0.89 * u);
+  return {
+    side,
+    zoom,
+    offset: side * turn * 260,
+    yaw: 1 - 0.23 * turn,
+    lean: actor.chair ? 0 : side * 0.085 * Math.sin(turn * Math.PI),
+    light: 1 - 0.81 * easeEntry((u - 0.09) / 0.72),
+    opacity: 1 - easeEntry((u - 0.85) / 0.15),
+  };
+}
+
 if (typeof module !== "undefined")
-  module.exports = { entrancePose, roomBounds, standingProjection, hingedLeaf };
+  module.exports = {
+    boardingPose,
+    entrancePose,
+    roomBounds,
+    standingProjection,
+    hingedLeaf,
+  };
 
 function polygon(g, fill, ...coords) {
   g.fillStyle = fill;

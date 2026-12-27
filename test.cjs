@@ -279,7 +279,51 @@ test("The chapter and cab have separate labels and the symbol-only switch has an
   assert.equal(button[1].replace(/<[^>]+>/g, "").trim(), "");
 });
 
-const { cabinLayout } = require("./cabin.js");
+const { cabinLayout, floorPanel } = require("./cabin.js");
+test("Every random stop has a stable key. Only the next destination lights until the lobby", () => {
+  for (let chapter = 0; chapter < 5; chapter++) {
+    for (let j = 0; j < 20; j++) {
+      const stops = route(chapter);
+      const floors = stops.map((s) => s.floor);
+      for (const [i, stop] of stops.entries()) {
+        const wide = floorPanel(stops, i, false),
+          compact = floorPanel(stops, i, true);
+        const expected = stops[i + 1]?.floor ?? null;
+        assert.deepEqual(wide.numbers, floors);
+        assert.deepEqual(compact.numbers, [expected ?? 1]);
+        for (const panel of [wide, compact]) {
+          assert.equal(panel.next, expected);
+          assert.equal(
+            panel.numbers.filter((n) => n === panel.next).length,
+            stop.floor === 1 ? 0 : 1,
+          );
+        }
+      }
+    }
+  }
+});
+
+test("Passengers move forward before turning past either side of the viewer", () => {
+  const { boardingPose } = require("./entrances.js");
+  for (const lane of [-1, 0, 1]) {
+    const a = { kind: "H", lane };
+    assert.equal(boardingPose(a, -0.001), null);
+    const start = boardingPose(a, 0),
+      step = boardingPose(a, 0.15),
+      turn = boardingPose(a, 0.55);
+    assert.equal(start.zoom, 1);
+    assert.equal(Math.abs(step.offset), 0);
+    assert.ok(step.zoom > 1 && turn.zoom > step.zoom);
+    assert.equal(Math.sign(turn.offset), lane || -1);
+    assert.ok(turn.light < step.light);
+    assert.ok(Math.abs(turn.offset) * turn.zoom > 210);
+    assert.equal(boardingPose(a, 1), null);
+    assert.equal(boardingPose({ ...a, panic: {} }, 0.7), null);
+    assert.equal(boardingPose({ ...a, chair: true }, 1).lean, 0);
+    for (const kind of ["M", "G"])
+      assert.equal(boardingPose({ kind, lane }, 0.25), null);
+  }
+});
 test("The full doorway and separate controls fit phones, tablets and desktops", () => {
   for (const [width, height] of [
     [320, 480],
@@ -299,7 +343,15 @@ test("The full doorway and separate controls fit phones, tablets and desktops", 
     [2560, 1080],
   ]) {
     const l = cabinLayout(width, height);
-    const ui = [l.tools, l.readout, l.cabSite, l.count, l.close, l.hint];
+    const ui = [
+      l.tools,
+      l.readout,
+      l.cabSite,
+      l.destinations,
+      l.count,
+      l.close,
+      l.hint,
+    ];
     assert.ok(l.tools[0] * l.scale <= 15 && l.tools[1] * l.scale <= 15);
     assert.ok(l.tools[3] * l.scale >= 43.99);
     assert.ok(
@@ -320,13 +372,13 @@ test("The full doorway and separate controls fit phones, tablets and desktops", 
     );
     assert.ok(Math.abs((l.aspect * 600) / vw - 540 / vh) < 1e-6);
     if (l.tall) {
-      for (const control of [l.readout, l.count, l.close])
+      for (const control of [l.readout, l.destinations, l.count, l.close])
         assert.ok(control[1] >= vy + vh);
       assert.ok(
         l.count[0] + l.count[2] < l.readout[0] && l.readout[0] < l.close[0],
       );
     } else {
-      for (const control of [l.readout, l.close])
+      for (const control of [l.readout, l.destinations, l.close])
         assert.ok(control[0] > vx + vw);
       assert.equal(
         l.readout[0] + l.readout[2] / 2,

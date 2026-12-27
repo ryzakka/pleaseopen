@@ -20,7 +20,7 @@ function cabinLayout(width, height) {
   const counterSpace = tall ? w / 2 - 72 : center - vw / 2 - 3;
   const meter = Math.min(unit, counterSpace / 106);
   const keySize = Math.max(64, 44 / scale);
-  const displayX = tall ? w / 2 + 12 : panel;
+  const displayX = tall ? w / 2 - 14 : panel;
   const displayY = tall ? bottom + 9 : 103;
   return {
     tall,
@@ -32,13 +32,16 @@ function cabinLayout(width, height) {
     panel,
     left,
     view: [center - vw / 2, 0, vw, vh],
-    readout: rect(displayX, displayY, tall ? 108 : 96, tall ? 38 : 52),
-    cabSite: rect(displayX, displayY - (tall ? 32 : 40), 100, 16),
+    readout: rect(displayX, displayY, tall ? 85 : 96, tall ? 38 : 52),
+    cabSite: rect(displayX, displayY - (tall ? 32 : 40), tall ? 90 : 100, 16),
+    destinations: tall
+      ? rect(w / 2 + 58, bottom, 51, 51)
+      : rect(panel, 248, 98, 232),
     count: [16 * meter, h - 44 * meter, 88 * meter, 32 * meter],
     meter,
     close: tall
       ? rect(w / 2 + 120, bottom, 68, 68)
-      : rect(panel, 362, keySize, keySize),
+      : rect(panel, 415, keySize, keySize),
     tools: [edge, edge, 91 * unit, 44 * unit],
     unit,
     hint: rect(
@@ -51,7 +54,18 @@ function cabinLayout(width, height) {
     aspect: (vw * 540) / (vh * 600),
   };
 }
-if (typeof module !== "undefined") module.exports = { cabinLayout };
+// Keep the installed keys fixed throughout a run. At the lobby there is
+// no further call. Compact panels show one numbered key in the same place.
+function floorPanel(stops, index, tall) {
+  const next = stops[index + 1]?.floor ?? null;
+  return {
+    next,
+    numbers: tall
+      ? [next ?? stops[index].floor]
+      : stops.map((stop) => stop.floor),
+  };
+}
+if (typeof module !== "undefined") module.exports = { cabinLayout, floorPanel };
 
 function fitCabin(cab, elevator) {
   const { clientWidth: width, clientHeight: height } = cab;
@@ -66,6 +80,7 @@ function fitCabin(cab, elevator) {
     "view",
     "cabSite",
     "readout",
+    "destinations",
     "count",
     "close",
     "tools",

@@ -93,7 +93,7 @@ function castFrame(actor, phase, ghost = false, rear = false) {
   ];
 }
 
-function drawLocal(actor, clock, motion, pose, pass, left, peek) {
+function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const ghost =
     actor.kind === "G" || (actor.kind === "M" && clock >= actor.reveal);
   const distance =
@@ -101,7 +101,7 @@ function drawLocal(actor, clock, motion, pose, pass, left, peek) {
     (motion.distance != null ? motion.distance / Gait.speed : left);
   const { height, feet } = standingProjection(distance, pose);
   const scale = chapters[chapter].height[actor.role];
-  const h = height * scale * (1 + pass * 0.48);
+  const h = height * scale;
   const dir = actor.lane || 1;
   const phase = motion.still
     ? 0
@@ -113,56 +113,55 @@ function drawLocal(actor, clock, motion, pose, pass, left, peek) {
   const x =
     480 +
     height * (actor.lane * (pose?.out ?? 1) * 0.235 + stride * shift * 0.014) +
-    dir * smooth(pass) * 414 +
     peek;
-  const y = feet + pass * height * 0.36;
+  const y = feet;
   const step = 0.014 * stride * Math.sin(phase * Math.PI);
   const light = (0.38 + 0.68 * clamp(height / 340)) * (pose?.light ?? 1);
   if (motion.hidden) return;
   const frame = castFrame(actor, phase, ghost && !motion.rear, motion.rear);
   if (motion.rear && chapter !== 0 && chapter !== 3)
     frame[5] = Math.floor(phase / 2) % 2 === 1;
-  ctx.save();
-  ctx.translate(x, y);
+  g.save();
+  g.translate(x, y);
   const lurch = motion.running
     ? 0.066 * dir + 0.038 * shift
     : ghost
       ? 0.053 * dir + 0.017 * shift
       : 0.008 * stride * shift;
-  ctx.rotate(lurch);
+  g.rotate(lurch);
   const size = h * (1 + step);
   const exposure = light * (ghost ? 1.18 : 1);
   if (motion.tilt) {
     // Pivot the head about the neck while the braced torso stays planted.
     const eyes = faceMark(actor, frame, phase);
     const neck = h * (eyes.y - 0.915);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(-h, neck, 2 * h, 2 * h);
-    ctx.clip();
-    sprite(frame, 0, 0, size, exposure);
-    ctx.restore();
-    ctx.translate(eyes.x * h, neck);
-    ctx.rotate(dir * 0.67 * motion.tilt);
-    ctx.translate(-eyes.x * h, -neck);
-    ctx.beginPath();
-    ctx.rect(-h, -2 * h, 2 * h, 2 * h + neck + 2);
-    ctx.clip();
+    g.save();
+    g.beginPath();
+    g.rect(-h, neck, 2 * h, 2 * h);
+    g.clip();
+    sprite(frame, 0, 0, size, exposure * shade, g);
+    g.restore();
+    g.translate(eyes.x * h, neck);
+    g.rotate(dir * 0.67 * motion.tilt);
+    g.translate(-eyes.x * h, -neck);
+    g.beginPath();
+    g.rect(-h, -2 * h, 2 * h, 2 * h + neck + 2);
+    g.clip();
   }
-  sprite(frame, 0, 0, size, exposure);
+  sprite(frame, 0, 0, size, exposure * shade, g);
   if (motion.turnBack > 0 && motion.rear) {
     const head = castFrame(actor, 0, true);
     const mark = faceMark(actor, head, 0);
-    ctx.save();
+    g.save();
     const headSize = h * 0.18;
-    ctx.translate(dir * h * 0.053, -h * 0.895);
-    ctx.rotate(dir * 0.43);
-    ctx.scale(Math.max(0.02, motion.turnBack), 1);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, headSize * 0.41, headSize * 0.56, 0, 0, Math.PI * 2);
-    ctx.clip();
+    g.translate(dir * h * 0.053, -h * 0.895);
+    g.rotate(dir * 0.43);
+    g.scale(Math.max(0.02, motion.turnBack), 1);
+    g.beginPath();
+    g.ellipse(0, 0, headSize * 0.41, headSize * 0.56, 0, 0, Math.PI * 2);
+    g.clip();
     const [img, sx, sy, w, sh] = head;
-    ctx.drawImage(
+    g.drawImage(
       img,
       sx + w / 2 + mark.x * sh - sh * 0.09,
       sy + Math.max(0, mark.y - 0.087) * sh,
@@ -173,23 +172,23 @@ function drawLocal(actor, clock, motion, pose, pass, left, peek) {
       headSize,
       headSize,
     );
-    ctx.restore();
+    g.restore();
   }
   if (ghost && !motion.rear) {
     // Reflected pinpoints stay readable on the small retro grid.
     const eyes = faceMark(actor, frame, phase);
-    ctx.fillStyle = "#fff4d6";
-    ctx.shadowColor = "#ffedbb";
-    ctx.shadowBlur = 4;
+    g.fillStyle = "#fff4d6";
+    g.shadowColor = "#ffedbb";
+    g.shadowBlur = 4;
     for (const side of [-1, 1]) {
       const cx = h * (side * 0.021 + eyes.x);
       const cy = h * (eyes.y - 1 - step - 0.009 * side);
-      ctx.beginPath();
-      ctx.arc(cx, cy, Math.max(1.25, h * 0.006), 0, Math.PI * 2);
-      ctx.fill();
+      g.beginPath();
+      g.arc(cx, cy, Math.max(1.25, h * 0.006), 0, Math.PI * 2);
+      g.fill();
     }
   }
-  ctx.restore();
+  g.restore();
 }
 function castPortrait(g, actor, size) {
   const frame = castFrame(actor, 0, true);

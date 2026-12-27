@@ -350,8 +350,7 @@ function makeElevator(metal, atlas, cover, model) {
   const label = ["KURODA", "ASAHI", "MIKADO", "MINATO", "HOSHIKAWA"][model];
   // Both the fixed keys and the live switch use the same turned metal,
   // recessed bezel and engraved markings at different physical sizes.
-  function drawKey(g, x, y, n) {
-    const active = n === 1;
+  function drawKey(g, x, y, n, active = false) {
     const [low, mid, high] = [
       ["#4b4034", "#a99d85", "#e5daca"],
       ["#384049", "#9fadb4", "#e9eeee"],
@@ -413,6 +412,35 @@ function makeElevator(metal, atlas, cover, model) {
     g.scale(size / 34, size / 34);
     drawKey(g, 0, 0, null);
     g.restore();
+  }
+  function paintDestinations(canvas, layout, keys) {
+    const { numbers, next } = keys;
+    const [, , w, h] = layout.destinations;
+    canvas.width = w * 3;
+    canvas.height = h * 3;
+    canvas.setAttribute(
+      "aria-label",
+      next == null ? "Tiba di lobi" : "Tujuan berikutnya, lantai " + next,
+    );
+    const g = canvas.getContext("2d");
+    g.scale(3, 3);
+    const rows = Math.ceil(numbers.length / 2);
+    const pitch = h / rows;
+    const scale = layout.tall ? 1.13 : Math.min(1, pitch / 37);
+    numbers.forEach((n, i) => {
+      const on = n === next;
+      g.save();
+      g.translate(
+        layout.tall ? w / 2 : w / 2 + (i % 2 ? 22 : -22),
+        pitch * (0.5 + Math.floor(i / 2)),
+      );
+      g.scale(scale, scale);
+      g.shadowColor = on ? "#ff6700" : "#000";
+      g.shadowBlur = on ? 25 : 9;
+      g.shadowOffsetY = on ? 0 : 4;
+      drawKey(g, 0, 0, n, on);
+      g.restore();
+    });
   }
   // The camera faces the front wall from the back of the car. The service
   // post stays vertical while the handrails recede towards the opening.
@@ -684,19 +712,11 @@ function makeElevator(metal, atlas, cover, model) {
         field("#b8a9895d", panel - 22, 29 + i * 4, 44, 2.4);
         field("#080809", panel - 22, 29 + i * 4, 44, 1.7);
       }
-      [50, 40, 30, 20, 10, 5, 2, 1].forEach((n, i) => {
-        g.save();
-        g.shadowColor = n === 1 ? "#ff6700" : "#000";
-        g.shadowBlur = n === 1 ? 13 : 5;
-        g.shadowOffsetY = n === 1 ? 0 : 3;
-        drawKey(g, panel + (i % 2 ? 22 : -22), 166 + 42 * Math.floor(i / 2), n);
-        g.restore();
-      });
-      detail(g, 1577, 474, 47, 56, panel - 21, 421, 42, 50);
+      detail(g, 1577, 474, 47, 56, panel - 12, 461, 24, 29);
       g.fillStyle = "#b6aa93";
       g.font = "11px Mono";
       g.textAlign = "center";
-      g.fillText("定員 13 名", panel, 494);
+      g.fillText("定員 13 名", panel, 505);
     }
     inset(...layout.readout);
   }
@@ -726,6 +746,7 @@ function makeElevator(metal, atlas, cover, model) {
     surround,
     label,
     paintClose,
+    paintDestinations,
     light(g, time, reduced, aspect) {
       g.save();
       g.translate(480, 0);

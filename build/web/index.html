@@ -345,7 +345,17 @@ form button {
   height: 100% !important;
   object-fit: fill;
 }
-#cab.breach :is(#shell, #close, #count, #cabSite, #readout, .tools) {
+#cab.breach
+  :is(
+    #shell,
+    #close,
+    #count,
+    #cabSite,
+    #readout,
+    #destinations,
+    #boarding,
+    .tools
+  ) {
   visibility: hidden;
 }
 #cab button {
@@ -463,7 +473,24 @@ form button {
     0 0 calc(12 * var(--u)) #ff6200bd;
   filter: sepia(1) saturate(2.5) hue-rotate(-13deg) brightness(1.06);
 }
+#destinations,
+#boarding {
+  pointer-events: none;
+}
+#destinations {
+  filter: brightness(calc(1 - var(--dip, 0)));
+}
+#boarding {
+  z-index: 4;
+  filter: saturate(0.63) brightness(0.96) drop-shadow(0 1px 7px #09080ab0);
+  inset: 0 0 auto;
+  width: 100%;
+  image-rendering: pixelated;
+}
 #hint {
+  z-index: 5;
+  pointer-events: none;
+  opacity: calc(1 - var(--outage, 0));
   display: grid;
   place-items: center;
   text-align: center;
@@ -736,8 +763,11 @@ form button {
   pointer-events: none;
   background: #000;
 }
-#cab :is(#close, #readout, #count, .tools) {
+#cab :is(#close, #readout) {
   z-index: 3;
+}
+#cab :is(#count, .tools) {
+  z-index: 5;
 }
 
 #reel {
@@ -911,6 +941,7 @@ form button {
             aria-hidden="true"
           ></canvas>
         </div>
+        <canvas id="destinations" role="img"></canvas>
         <span id="count" aria-label="Penumpang di dalam lift">
           <svg viewBox="0 0 24 30" aria-hidden="true">
             <circle cx="12" cy="4.4" r="3.6" fill="currentColor" />
@@ -923,6 +954,7 @@ form button {
         <button id="close" disabled aria-label="Tutup pintu lift">
           <canvas id="key" width="192" height="192" aria-hidden="true"></canvas>
         </button>
+        <canvas id="boarding" aria-hidden="true"></canvas>
         <div id="hint" role="status"></div>
       </div>
     </div>
@@ -1983,6 +2015,27 @@ const fx = (() => {
           play(4110, 2560, 0.16, 0.012, 0.78, false, master, 0.027);
         } else play(1820, 1470, 3.71, 0.045, 0.12, true, master, 0.81);
       }
+    },
+    board(side, chair, running) {
+      if (!ac || muted) return;
+      // A dry contact on the metal sill followed by a softer footfall
+      // (or the second axle) beside the listener, out of the hall echo.
+      const near = inHall(side * 0.2, 0.025);
+      const inside = inHall(side * 0.8, 0.01);
+      const delay = chair ? 0.48 : running ? 0.23 : 0.38;
+      play(156, 52, 0.19, 0.14, 0, false, near);
+      play(1950, 420, 0.13, 0.115, 0.01, true, near);
+      play(116, 49, 0.21, 0.14, delay, false, inside);
+      play(
+        chair ? 530 : 1240,
+        230,
+        chair ? 0.48 : 0.23,
+        0.09,
+        delay,
+        true,
+        inside,
+        0.028,
+      );
     },
     wheel(distance, lane) {
       if (!ac || muted) return;
@@ -3239,8 +3292,7 @@ function makeElevator(metal, atlas, cover, model) {
   const label = ["KURODA", "ASAHI", "MIKADO", "MINATO", "HOSHIKAWA"][model];
   // Both the fixed keys and the live switch use the same turned metal,
   // recessed bezel and engraved markings at different physical sizes.
-  function drawKey(g, x, y, n) {
-    const active = n === 1;
+  function drawKey(g, x, y, n, active = false) {
     const [low, mid, high] = [
       ["#4b4034", "#a99d85", "#e5daca"],
       ["#384049", "#9fadb4", "#e9eeee"],
@@ -3302,6 +3354,35 @@ function makeElevator(metal, atlas, cover, model) {
     g.scale(size / 34, size / 34);
     drawKey(g, 0, 0, null);
     g.restore();
+  }
+  function paintDestinations(canvas, layout, keys) {
+    const { numbers, next } = keys;
+    const [, , w, h] = layout.destinations;
+    canvas.width = w * 3;
+    canvas.height = h * 3;
+    canvas.setAttribute(
+      "aria-label",
+      next == null ? "Tiba di lobi" : "Tujuan berikutnya, lantai " + next,
+    );
+    const g = canvas.getContext("2d");
+    g.scale(3, 3);
+    const rows = Math.ceil(numbers.length / 2);
+    const pitch = h / rows;
+    const scale = layout.tall ? 1.13 : Math.min(1, pitch / 37);
+    numbers.forEach((n, i) => {
+      const on = n === next;
+      g.save();
+      g.translate(
+        layout.tall ? w / 2 : w / 2 + (i % 2 ? 22 : -22),
+        pitch * (0.5 + Math.floor(i / 2)),
+      );
+      g.scale(scale, scale);
+      g.shadowColor = on ? "#ff6700" : "#000";
+      g.shadowBlur = on ? 25 : 9;
+      g.shadowOffsetY = on ? 0 : 4;
+      drawKey(g, 0, 0, n, on);
+      g.restore();
+    });
   }
   // The camera faces the front wall from the back of the car. The service
   // post stays vertical while the handrails recede towards the opening.
@@ -3573,19 +3654,11 @@ function makeElevator(metal, atlas, cover, model) {
         field("#b8a9895d", panel - 22, 29 + i * 4, 44, 2.4);
         field("#080809", panel - 22, 29 + i * 4, 44, 1.7);
       }
-      [50, 40, 30, 20, 10, 5, 2, 1].forEach((n, i) => {
-        g.save();
-        g.shadowColor = n === 1 ? "#ff6700" : "#000";
-        g.shadowBlur = n === 1 ? 13 : 5;
-        g.shadowOffsetY = n === 1 ? 0 : 3;
-        drawKey(g, panel + (i % 2 ? 22 : -22), 166 + 42 * Math.floor(i / 2), n);
-        g.restore();
-      });
-      detail(g, 1577, 474, 47, 56, panel - 21, 421, 42, 50);
+      detail(g, 1577, 474, 47, 56, panel - 12, 461, 24, 29);
       g.fillStyle = "#b6aa93";
       g.font = "11px Mono";
       g.textAlign = "center";
-      g.fillText("定員 13 名", panel, 494);
+      g.fillText("定員 13 名", panel, 505);
     }
     inset(...layout.readout);
   }
@@ -3615,6 +3688,7 @@ function makeElevator(metal, atlas, cover, model) {
     surround,
     label,
     paintClose,
+    paintDestinations,
     light(g, time, reduced, aspect) {
       g.save();
       g.translate(480, 0);
@@ -4288,8 +4362,35 @@ function hingedLeaf(entry, swing) {
     thickness: 3 + 5 * Math.cos(angle),
   };
 }
+// Continue toward the player on the same sight line after the threshold.
+// Begin a curved turn only after the first step inside. Perspective, rather
+// than a fixed horizontal offset, carries the shoulder past the camera.
+function boardingPose(actor, age) {
+  const duration = actor.chair ? 1.15 : actor.panic ? 0.67 : 0.98;
+  if (actor.kind !== "H" || age < 0 || age >= duration) return null;
+  const u = age / duration;
+  const side = Math.sign(actor.lane) || -1;
+  const turn = easeEntry((u - 0.16) / 0.84);
+  const zoom = 1 / (1 - 0.89 * u);
+  return {
+    side,
+    zoom,
+    offset: side * turn * 260,
+    yaw: 1 - 0.23 * turn,
+    lean: actor.chair ? 0 : side * 0.085 * Math.sin(turn * Math.PI),
+    light: 1 - 0.81 * easeEntry((u - 0.09) / 0.72),
+    opacity: 1 - easeEntry((u - 0.85) / 0.15),
+  };
+}
+
 if (typeof module !== "undefined")
-  module.exports = { entrancePose, roomBounds, standingProjection, hingedLeaf };
+  module.exports = {
+    boardingPose,
+    entrancePose,
+    roomBounds,
+    standingProjection,
+    hingedLeaf,
+  };
 
 function polygon(g, fill, ...coords) {
   g.fillStyle = fill;
@@ -5515,7 +5616,7 @@ function cabinLayout(width, height) {
   const counterSpace = tall ? w / 2 - 72 : center - vw / 2 - 3;
   const meter = Math.min(unit, counterSpace / 106);
   const keySize = Math.max(64, 44 / scale);
-  const displayX = tall ? w / 2 + 12 : panel;
+  const displayX = tall ? w / 2 - 14 : panel;
   const displayY = tall ? bottom + 9 : 103;
   return {
     tall,
@@ -5527,13 +5628,16 @@ function cabinLayout(width, height) {
     panel,
     left,
     view: [center - vw / 2, 0, vw, vh],
-    readout: rect(displayX, displayY, tall ? 108 : 96, tall ? 38 : 52),
-    cabSite: rect(displayX, displayY - (tall ? 32 : 40), 100, 16),
+    readout: rect(displayX, displayY, tall ? 85 : 96, tall ? 38 : 52),
+    cabSite: rect(displayX, displayY - (tall ? 32 : 40), tall ? 90 : 100, 16),
+    destinations: tall
+      ? rect(w / 2 + 58, bottom, 51, 51)
+      : rect(panel, 248, 98, 232),
     count: [16 * meter, h - 44 * meter, 88 * meter, 32 * meter],
     meter,
     close: tall
       ? rect(w / 2 + 120, bottom, 68, 68)
-      : rect(panel, 362, keySize, keySize),
+      : rect(panel, 415, keySize, keySize),
     tools: [edge, edge, 91 * unit, 44 * unit],
     unit,
     hint: rect(
@@ -5546,7 +5650,18 @@ function cabinLayout(width, height) {
     aspect: (vw * 540) / (vh * 600),
   };
 }
-if (typeof module !== "undefined") module.exports = { cabinLayout };
+// Keep the installed keys fixed throughout a run. At the lobby there is
+// no further call. Compact panels show one numbered key in the same place.
+function floorPanel(stops, index, tall) {
+  const next = stops[index + 1]?.floor ?? null;
+  return {
+    next,
+    numbers: tall
+      ? [next ?? stops[index].floor]
+      : stops.map((stop) => stop.floor),
+  };
+}
+if (typeof module !== "undefined") module.exports = { cabinLayout, floorPanel };
 
 function fitCabin(cab, elevator) {
   const { clientWidth: width, clientHeight: height } = cab;
@@ -5561,6 +5676,7 @@ function fitCabin(cab, elevator) {
     "view",
     "cabSite",
     "readout",
+    "destinations",
     "count",
     "close",
     "tools",
@@ -6656,7 +6772,7 @@ function castFrame(actor, phase, ghost = false, rear = false) {
   ];
 }
 
-function drawLocal(actor, clock, motion, pose, pass, left, peek) {
+function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const ghost =
     actor.kind === "G" || (actor.kind === "M" && clock >= actor.reveal);
   const distance =
@@ -6664,7 +6780,7 @@ function drawLocal(actor, clock, motion, pose, pass, left, peek) {
     (motion.distance != null ? motion.distance / Gait.speed : left);
   const { height, feet } = standingProjection(distance, pose);
   const scale = chapters[chapter].height[actor.role];
-  const h = height * scale * (1 + pass * 0.48);
+  const h = height * scale;
   const dir = actor.lane || 1;
   const phase = motion.still
     ? 0
@@ -6676,56 +6792,55 @@ function drawLocal(actor, clock, motion, pose, pass, left, peek) {
   const x =
     480 +
     height * (actor.lane * (pose?.out ?? 1) * 0.235 + stride * shift * 0.014) +
-    dir * smooth(pass) * 414 +
     peek;
-  const y = feet + pass * height * 0.36;
+  const y = feet;
   const step = 0.014 * stride * Math.sin(phase * Math.PI);
   const light = (0.38 + 0.68 * clamp(height / 340)) * (pose?.light ?? 1);
   if (motion.hidden) return;
   const frame = castFrame(actor, phase, ghost && !motion.rear, motion.rear);
   if (motion.rear && chapter !== 0 && chapter !== 3)
     frame[5] = Math.floor(phase / 2) % 2 === 1;
-  ctx.save();
-  ctx.translate(x, y);
+  g.save();
+  g.translate(x, y);
   const lurch = motion.running
     ? 0.066 * dir + 0.038 * shift
     : ghost
       ? 0.053 * dir + 0.017 * shift
       : 0.008 * stride * shift;
-  ctx.rotate(lurch);
+  g.rotate(lurch);
   const size = h * (1 + step);
   const exposure = light * (ghost ? 1.18 : 1);
   if (motion.tilt) {
     // Pivot the head about the neck while the braced torso stays planted.
     const eyes = faceMark(actor, frame, phase);
     const neck = h * (eyes.y - 0.915);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(-h, neck, 2 * h, 2 * h);
-    ctx.clip();
-    sprite(frame, 0, 0, size, exposure);
-    ctx.restore();
-    ctx.translate(eyes.x * h, neck);
-    ctx.rotate(dir * 0.67 * motion.tilt);
-    ctx.translate(-eyes.x * h, -neck);
-    ctx.beginPath();
-    ctx.rect(-h, -2 * h, 2 * h, 2 * h + neck + 2);
-    ctx.clip();
+    g.save();
+    g.beginPath();
+    g.rect(-h, neck, 2 * h, 2 * h);
+    g.clip();
+    sprite(frame, 0, 0, size, exposure * shade, g);
+    g.restore();
+    g.translate(eyes.x * h, neck);
+    g.rotate(dir * 0.67 * motion.tilt);
+    g.translate(-eyes.x * h, -neck);
+    g.beginPath();
+    g.rect(-h, -2 * h, 2 * h, 2 * h + neck + 2);
+    g.clip();
   }
-  sprite(frame, 0, 0, size, exposure);
+  sprite(frame, 0, 0, size, exposure * shade, g);
   if (motion.turnBack > 0 && motion.rear) {
     const head = castFrame(actor, 0, true);
     const mark = faceMark(actor, head, 0);
-    ctx.save();
+    g.save();
     const headSize = h * 0.18;
-    ctx.translate(dir * h * 0.053, -h * 0.895);
-    ctx.rotate(dir * 0.43);
-    ctx.scale(Math.max(0.02, motion.turnBack), 1);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, headSize * 0.41, headSize * 0.56, 0, 0, Math.PI * 2);
-    ctx.clip();
+    g.translate(dir * h * 0.053, -h * 0.895);
+    g.rotate(dir * 0.43);
+    g.scale(Math.max(0.02, motion.turnBack), 1);
+    g.beginPath();
+    g.ellipse(0, 0, headSize * 0.41, headSize * 0.56, 0, 0, Math.PI * 2);
+    g.clip();
     const [img, sx, sy, w, sh] = head;
-    ctx.drawImage(
+    g.drawImage(
       img,
       sx + w / 2 + mark.x * sh - sh * 0.09,
       sy + Math.max(0, mark.y - 0.087) * sh,
@@ -6736,23 +6851,23 @@ function drawLocal(actor, clock, motion, pose, pass, left, peek) {
       headSize,
       headSize,
     );
-    ctx.restore();
+    g.restore();
   }
   if (ghost && !motion.rear) {
     // Reflected pinpoints stay readable on the small retro grid.
     const eyes = faceMark(actor, frame, phase);
-    ctx.fillStyle = "#fff4d6";
-    ctx.shadowColor = "#ffedbb";
-    ctx.shadowBlur = 4;
+    g.fillStyle = "#fff4d6";
+    g.shadowColor = "#ffedbb";
+    g.shadowBlur = 4;
     for (const side of [-1, 1]) {
       const cx = h * (side * 0.021 + eyes.x);
       const cy = h * (eyes.y - 1 - step - 0.009 * side);
-      ctx.beginPath();
-      ctx.arc(cx, cy, Math.max(1.25, h * 0.006), 0, Math.PI * 2);
-      ctx.fill();
+      g.beginPath();
+      g.arc(cx, cy, Math.max(1.25, h * 0.006), 0, Math.PI * 2);
+      g.fill();
     }
   }
-  ctx.restore();
+  g.restore();
 }
 function castPortrait(g, actor, size) {
   const frame = castFrame(actor, 0, true);
@@ -6978,6 +7093,13 @@ function resizeCabin() {
   if (next.aspect !== layout?.aspect)
     present = makeDisplay(el("view"), scene, next.aspect);
   layout = next;
+  if (stops && state !== "menu") showDestination();
+  const front = el("boarding");
+  front.width = Math.ceil((360 * layout.w) / layout.view[3]);
+  // Let an entering passenger occlude the sill as well as the doorposts.
+  const cabinHeight = layout.h - layout.bar;
+  front.height = Math.round((360 * cabinHeight) / layout.view[3]);
+  front.style.height = cabinHeight * layout.scale + "px";
 }
 new ResizeObserver(resizeCabin).observe(cab);
 const closeButton = el("close");
@@ -7137,6 +7259,14 @@ function showFloor(floor) {
   el("floor").textContent = label;
   drawIndicator(label);
 }
+function showDestination() {
+  if (!layout) return;
+  elevator.paintDestinations(
+    el("destinations"),
+    layout,
+    floorPanel(stops, index, layout.tall),
+  );
+}
 function arrive() {
   stop = stops[index];
   npcRate = stop.rate ?? chapters[chapter].rate;
@@ -7151,6 +7281,7 @@ function arrive() {
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
   showFloor(stop.floor);
+  showDestination();
   el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
   closeButton.disabled = true;
@@ -7415,6 +7546,7 @@ function update(dt) {
           return;
         }
         passengers.push(a);
+        fx.board(Math.sign(a.lane) || -1, a.chair, a.panic);
         el("aboard").textContent = digits(passengers.length);
         if (!reduced)
           el("count").animate(
@@ -7472,33 +7604,33 @@ function human(skin, phase, back) {
     mirror,
   ];
 }
-function sprite(rect, x, base, height, light) {
+function sprite(rect, x, base, height, light, g = ctx) {
   const [img, sx, sy, sw, sh, flip] = rect;
   const w = (height * sw) / sh;
-  ctx.save();
-  ctx.translate(Math.round(x), Math.round(base));
-  if (flip) ctx.scale(-1, 1);
-  if (base < 540) {
+  g.save();
+  g.translate(Math.round(x), Math.round(base));
+  if (flip) g.scale(-1, 1);
+  if (g === ctx && base < 540) {
     // Elliptical contact shadow and a fading reflection on wet tile.
-    ctx.save();
-    ctx.translate(0, -height * 0.024);
-    ctx.scale(w * 0.61, height * 0.062);
-    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.save();
+    g.translate(0, -height * 0.024);
+    g.scale(w * 0.61, height * 0.062);
+    const shadow = g.createRadialGradient(0, 0, 0, 0, 0, 1);
     shadow.addColorStop(0, "#000b");
     shadow.addColorStop(1, "#0000");
-    ctx.fillStyle = shadow;
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
-    ctx.save();
-    ctx.globalAlpha *= 0.13;
-    ctx.translate(0, -height * 0.04);
-    ctx.scale(1, -0.85);
-    ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
-    ctx.restore();
+    g.fillStyle = shadow;
+    g.fillRect(-1, -1, 2, 2);
+    g.restore();
+    g.save();
+    g.globalAlpha *= 0.13;
+    g.translate(0, -height * 0.04);
+    g.scale(1, -0.85);
+    g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+    g.restore();
   }
-  ctx.filter = "brightness(" + light.toFixed(2) + ")";
-  ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
-  ctx.restore();
+  g.filter = "brightness(" + light.toFixed(2) + ")";
+  g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+  g.restore();
 }
 function ghostLight(distance, left) {
   return (
@@ -7513,10 +7645,13 @@ function actorSpace() {
   ctx.scale(k, 1);
   ctx.translate(-480, 0);
 }
+function projectLane(actor) {
+  const lane = (actor.lane ?? 0) * Math.min(1, layout.aspect * 1.42);
+  return lane === actor.lane ? actor : { ...actor, lane };
+}
 function person(actor, time = t * npcRate) {
   ctx.save();
-  const lane = (actor.lane ?? 0) * Math.min(1, layout.aspect * 1.42);
-  drawPerson(lane === actor.lane ? actor : { ...actor, lane }, actor, time);
+  drawPerson(projectLane(actor), actor, time);
   ctx.restore();
 }
 function drawPerson(a, actor, time) {
@@ -7530,8 +7665,7 @@ function drawPerson(a, actor, time) {
   const sealedAt = (shut + seal) * npcRate;
   const outside = blocked(actor) && time >= sealedAt;
   const left = outside ? Math.max(a.at - time, 0.04) : a.at - time;
-  const pass = clamp(-left / 0.48);
-  if (pass >= 1) return;
+  if (left < 0) return;
   let clock = outside ? Math.min(time, a.at - 0.04) : time;
   if (a.act && a.act.launch == null && outageAge < 0.58)
     clock = Math.min(clock, a.act.start - 0.001);
@@ -7541,7 +7675,7 @@ function drawPerson(a, actor, time) {
     motion.phase = a.form === "doll" ? 0 : 1;
     motion.still = true;
   }
-  if (pose && !pose.ceiling && !pass) {
+  if (pose && !pose.ceiling) {
     if (!pose.visible) return;
     ctx.save();
     // Hide the part of the body still inside the room behind the near jamb.
@@ -7553,9 +7687,8 @@ function drawPerson(a, actor, time) {
     actorSpace();
     const peek =
       outside && !a.lane ? smooth((time - sealedAt) / 0.28) * pose.out : 0;
-    if (a.role != null)
-      drawLocal(a, clock, motion, pose, pass, left, peek * 92);
-    else if (a.kind === "H") drawResident(a, motion, left, pass, pose);
+    if (a.role != null) drawLocal(a, clock, motion, pose, left, peek * 92);
+    else if (a.kind === "H") drawResident(a, motion, left, pose);
     else if (a.form === "doll") drawVisitor(a, clock, motion, peek * 92, pose);
     else {
       // Preserve the acceleration of a charge while fitting the same
@@ -7579,7 +7712,7 @@ function drawPerson(a, actor, time) {
   actorSpace();
   if (a.role != null) {
     const peek = outside && !a.lane ? smooth((time - sealedAt) / 0.28) * 92 : 0;
-    drawLocal(a, clock, motion, null, pass, left, peek);
+    drawLocal(a, clock, motion, null, left, peek);
     return;
   }
   if (motion.sprite && (motion.ghost || clock >= a.pauseAt)) {
@@ -7598,7 +7731,7 @@ function drawPerson(a, actor, time) {
     renderGhost(ctx, m, lane * 0.245 + Math.sign(lane) * peek, distance, light);
     return;
   }
-  drawResident(a, motion, left, pass);
+  drawResident(a, motion, left);
 }
 // Five frames per resident: glance, twist, knee up, foot strike, passing.
 // Crop to the same head and floor lines as the original walk cycle.
@@ -7643,17 +7776,13 @@ function drawFall(a, motion, x, feet, h, light) {
   sprite(rect, 0, 0, rect[4] * scale, light * (1 - 0.065 * lean));
   ctx.restore();
 }
-function drawResident(a, motion, left, pass, pose) {
+function drawResident(a, motion, left, pose, g = ctx, shade = 1) {
   const approach = motion.left ?? left;
-  const { height, feet } = standingProjection(approach, pose, a.skin);
-  const h = height * (1 + pass * 0.52);
+  const { height: h, feet } = standingProjection(approach, pose, a.skin);
   const { phase } = motion;
   const gait = Math.sin((phase * Math.PI) / 2);
   const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
-  const x =
-    480 +
-    h * (lane * (pose?.out ?? 1) * 0.235 + 0.012 * gait) +
-    Math.sign(lane) * smooth(pass) * 404;
+  const x = 480 + h * (lane * (pose?.out ?? 1) * 0.235 + 0.012 * gait);
   const light =
     (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(approach * 5));
   if (motion.fall) return drawFall(a, motion, x, feet, h, light);
@@ -7671,9 +7800,10 @@ function drawResident(a, motion, left, pass, pose) {
     sprite(
       rect,
       x + h * shift,
-      feet + (h - height) * 0.76,
+      feet,
       (h * (1 - dip) * rect[4]) / frame[4],
-      light,
+      light * shade,
+      g,
     );
     return;
   }
@@ -7681,13 +7811,14 @@ function drawResident(a, motion, left, pass, pose) {
   // the original aspect ratio and pin the soles to the projected floor.
   const padding = [0.033, 0.019, 0.04, 0.013][a.skin];
   const frameHeight = h / [0.956, 0.968, 0.942, 0.981][a.skin];
-  const base = feet + (h - height) * 0.76 + frameHeight * padding;
+  const base = feet + frameHeight * padding;
   sprite(
     human(a.skin, phase, false),
     x,
     base,
     frameHeight,
-    light * (pose?.light ?? 1),
+    light * (pose?.light ?? 1) * shade,
+    g,
   );
 }
 function lobby() {
@@ -7788,10 +7919,50 @@ function landing(floor) {
     ctx.fillRect(elevator.jamb, 0, elevator.width, 540);
   }
 }
+// The cab is wider than the corridor canvas. Only passengers who actually
+// crossed the threshold can occlude the jambs and cabin walls.
+function drawBoarding() {
+  const canvas = el("boarding");
+  const g = canvas.getContext("2d");
+  if (state !== "visit" && state !== "travel") {
+    if (!canvas.hidden) canvas.hidden = true;
+    return;
+  }
+  let painted = false;
+  // Closing can finish mid-stride. Carry the same clock into travel.
+  const elapsed = state === "travel" ? shut + closing + t : t;
+  const unit = 360 / 540;
+  for (let i = stop.actors.length - 1; i >= 0; i--) {
+    const actor = stop.actors[i];
+    const pose = boardingPose(actor, elapsed - actor.at / npcRate);
+    if (!pose || blocked(actor)) continue;
+    if (!painted) g.clearRect(0, 0, canvas.width, canvas.height);
+    painted = true;
+    const clock = elapsed * npcRate;
+    const motion = Gait.walk(actor, clock);
+    const a = projectLane(actor);
+    const anchor = 480 + a.lane * 552 * 0.235;
+    g.save();
+    g.globalAlpha = pose.opacity;
+    g.translate((canvas.width * layout.center) / layout.w, 281 * unit);
+    g.scale(unit * pose.zoom, unit * pose.zoom);
+    g.translate(anchor - 480 + pose.offset, 0);
+    g.rotate(pose.lean);
+    g.scale(pose.yaw, 1);
+    g.translate(-anchor, -281);
+    if (a.role != null) drawLocal(a, clock, motion, null, 0, 0, g, pose.light);
+    else drawResident(a, motion, 0, null, g, pose.light);
+    g.restore();
+  }
+  const hide = !painted;
+  if (canvas.hidden !== hide) canvas.hidden = hide;
+}
+
 function draw() {
   if (state === "memory") return memoryScene();
   renderScene();
   present();
+  drawBoarding();
 }
 function renderScene() {
   if (state === "caught") {
@@ -7915,13 +8086,6 @@ function renderScene() {
     ctx.restore();
   }
   if (hit) cabinAftershock(ctx, hit);
-  // Once through the threshold, a passenger passes in front of the doors.
-  if (state === "visit")
-    for (const a of stop.actors) {
-      if (a.kind === "H" && t * npcRate >= a.at && !blocked(a)) {
-        person(a);
-      }
-    }
   ctx.restore();
 }
 function frame(now) {

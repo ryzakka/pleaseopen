@@ -416,6 +416,27 @@ const fx = (() => {
         } else play(1820, 1470, 3.71, 0.045, 0.12, true, master, 0.81);
       }
     },
+    board(side, chair, running) {
+      if (!ac || muted) return;
+      // A dry contact on the metal sill followed by a softer footfall
+      // (or the second axle) beside the listener, out of the hall echo.
+      const near = inHall(side * 0.2, 0.025);
+      const inside = inHall(side * 0.8, 0.01);
+      const delay = chair ? 0.48 : running ? 0.23 : 0.38;
+      play(156, 52, 0.19, 0.14, 0, false, near);
+      play(1950, 420, 0.13, 0.115, 0.01, true, near);
+      play(116, 49, 0.21, 0.14, delay, false, inside);
+      play(
+        chair ? 530 : 1240,
+        230,
+        chair ? 0.48 : 0.23,
+        0.09,
+        delay,
+        true,
+        inside,
+        0.028,
+      );
+    },
     wheel(distance, lane) {
       if (!ac || muted) return;
       const { gain, pan, echo } = stepMix(distance, lane, false);

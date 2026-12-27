@@ -68,9 +68,11 @@ Di kiri atas layar ada ikon suara dan layar penuh. Ikon orang di kiri bawah
 menunjukkan jumlah penumpang dari 13 orang yang bisa diselamatkan per bab.
 
 Nama gedung tertera di atas indikator lantai. Di layar lebar, panel kanan
-memuat indikator, deretan tombol lantai dan tombol tutup. Angka 1 menyala
-sebagai tujuan. Di layar sempit, indikator dan tombol tutup berada di bawah
-pintu. Gunakan tombol bulat dengan dua segitiga yang saling berhadapan.
+memuat nomor pemberhentian yang dipilih secara acak untuk perjalanan ini.
+Tombol jingga menunjukkan tujuan berikutnya. Angkanya tetap menyala saat
+lift melewati lantai lain dan padam di lobi. Di layar sempit, satu tombol
+angka menunjukkan tujuan di sebelah indikator lantai saat ini. Pemain cukup
+menekan tombol bulat dengan dua segitiga yang saling berhadapan.
 
 | Lokasi | Pintu dan lampu | Dinding dan ornamen | Suara |
 | --- | --- | --- | --- |

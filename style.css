@@ -334,7 +334,17 @@ form button {
   height: 100% !important;
   object-fit: fill;
 }
-#cab.breach :is(#shell, #close, #count, #cabSite, #readout, .tools) {
+#cab.breach
+  :is(
+    #shell,
+    #close,
+    #count,
+    #cabSite,
+    #readout,
+    #destinations,
+    #boarding,
+    .tools
+  ) {
   visibility: hidden;
 }
 #cab button {
@@ -452,7 +462,24 @@ form button {
     0 0 calc(12 * var(--u)) #ff6200bd;
   filter: sepia(1) saturate(2.5) hue-rotate(-13deg) brightness(1.06);
 }
+#destinations,
+#boarding {
+  pointer-events: none;
+}
+#destinations {
+  filter: brightness(calc(1 - var(--dip, 0)));
+}
+#boarding {
+  z-index: 4;
+  filter: saturate(0.63) brightness(0.96) drop-shadow(0 1px 7px #09080ab0);
+  inset: 0 0 auto;
+  width: 100%;
+  image-rendering: pixelated;
+}
 #hint {
+  z-index: 5;
+  pointer-events: none;
+  opacity: calc(1 - var(--outage, 0));
   display: grid;
   place-items: center;
   text-align: center;
@@ -725,8 +752,11 @@ form button {
   pointer-events: none;
   background: #000;
 }
-#cab :is(#close, #readout, #count, .tools) {
+#cab :is(#close, #readout) {
   z-index: 3;
+}
+#cab :is(#count, .tools) {
+  z-index: 5;
 }
 
 #reel {

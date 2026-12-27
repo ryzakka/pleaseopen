@@ -13,6 +13,13 @@ function resizeCabin() {
   if (next.aspect !== layout?.aspect)
     present = makeDisplay(el("view"), scene, next.aspect);
   layout = next;
+  if (stops && state !== "menu") showDestination();
+  const front = el("boarding");
+  front.width = Math.ceil((360 * layout.w) / layout.view[3]);
+  // Let an entering passenger occlude the sill as well as the doorposts.
+  const cabinHeight = layout.h - layout.bar;
+  front.height = Math.round((360 * cabinHeight) / layout.view[3]);
+  front.style.height = cabinHeight * layout.scale + "px";
 }
 new ResizeObserver(resizeCabin).observe(cab);
 const closeButton = el("close");
@@ -172,6 +179,14 @@ function showFloor(floor) {
   el("floor").textContent = label;
   drawIndicator(label);
 }
+function showDestination() {
+  if (!layout) return;
+  elevator.paintDestinations(
+    el("destinations"),
+    layout,
+    floorPanel(stops, index, layout.tall),
+  );
+}
 function arrive() {
   stop = stops[index];
   npcRate = stop.rate ?? chapters[chapter].rate;
@@ -186,6 +201,7 @@ function arrive() {
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
   showFloor(stop.floor);
+  showDestination();
   el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
   closeButton.disabled = true;
@@ -450,6 +466,7 @@ function update(dt) {
           return;
         }
         passengers.push(a);
+        fx.board(Math.sign(a.lane) || -1, a.chair, a.panic);
         el("aboard").textContent = digits(passengers.length);
         if (!reduced)
           el("count").animate(
@@ -507,33 +524,33 @@ function human(skin, phase, back) {
     mirror,
   ];
 }
-function sprite(rect, x, base, height, light) {
+function sprite(rect, x, base, height, light, g = ctx) {
   const [img, sx, sy, sw, sh, flip] = rect;
   const w = (height * sw) / sh;
-  ctx.save();
-  ctx.translate(Math.round(x), Math.round(base));
-  if (flip) ctx.scale(-1, 1);
-  if (base < 540) {
+  g.save();
+  g.translate(Math.round(x), Math.round(base));
+  if (flip) g.scale(-1, 1);
+  if (g === ctx && base < 540) {
     // Elliptical contact shadow and a fading reflection on wet tile.
-    ctx.save();
-    ctx.translate(0, -height * 0.024);
-    ctx.scale(w * 0.61, height * 0.062);
-    const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.save();
+    g.translate(0, -height * 0.024);
+    g.scale(w * 0.61, height * 0.062);
+    const shadow = g.createRadialGradient(0, 0, 0, 0, 0, 1);
     shadow.addColorStop(0, "#000b");
     shadow.addColorStop(1, "#0000");
-    ctx.fillStyle = shadow;
-    ctx.fillRect(-1, -1, 2, 2);
-    ctx.restore();
-    ctx.save();
-    ctx.globalAlpha *= 0.13;
-    ctx.translate(0, -height * 0.04);
-    ctx.scale(1, -0.85);
-    ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
-    ctx.restore();
+    g.fillStyle = shadow;
+    g.fillRect(-1, -1, 2, 2);
+    g.restore();
+    g.save();
+    g.globalAlpha *= 0.13;
+    g.translate(0, -height * 0.04);
+    g.scale(1, -0.85);
+    g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+    g.restore();
   }
-  ctx.filter = "brightness(" + light.toFixed(2) + ")";
-  ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
-  ctx.restore();
+  g.filter = "brightness(" + light.toFixed(2) + ")";
+  g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+  g.restore();
 }
 function ghostLight(distance, left) {
   return (
@@ -548,10 +565,13 @@ function actorSpace() {
   ctx.scale(k, 1);
   ctx.translate(-480, 0);
 }
+function projectLane(actor) {
+  const lane = (actor.lane ?? 0) * Math.min(1, layout.aspect * 1.42);
+  return lane === actor.lane ? actor : { ...actor, lane };
+}
 function person(actor, time = t * npcRate) {
   ctx.save();
-  const lane = (actor.lane ?? 0) * Math.min(1, layout.aspect * 1.42);
-  drawPerson(lane === actor.lane ? actor : { ...actor, lane }, actor, time);
+  drawPerson(projectLane(actor), actor, time);
   ctx.restore();
 }
 function drawPerson(a, actor, time) {
@@ -565,8 +585,7 @@ function drawPerson(a, actor, time) {
   const sealedAt = (shut + seal) * npcRate;
   const outside = blocked(actor) && time >= sealedAt;
   const left = outside ? Math.max(a.at - time, 0.04) : a.at - time;
-  const pass = clamp(-left / 0.48);
-  if (pass >= 1) return;
+  if (left < 0) return;
   let clock = outside ? Math.min(time, a.at - 0.04) : time;
   if (a.act && a.act.launch == null && outageAge < 0.58)
     clock = Math.min(clock, a.act.start - 0.001);
@@ -576,7 +595,7 @@ function drawPerson(a, actor, time) {
     motion.phase = a.form === "doll" ? 0 : 1;
     motion.still = true;
   }
-  if (pose && !pose.ceiling && !pass) {
+  if (pose && !pose.ceiling) {
     if (!pose.visible) return;
     ctx.save();
     // Hide the part of the body still inside the room behind the near jamb.
@@ -588,9 +607,8 @@ function drawPerson(a, actor, time) {
     actorSpace();
     const peek =
       outside && !a.lane ? smooth((time - sealedAt) / 0.28) * pose.out : 0;
-    if (a.role != null)
-      drawLocal(a, clock, motion, pose, pass, left, peek * 92);
-    else if (a.kind === "H") drawResident(a, motion, left, pass, pose);
+    if (a.role != null) drawLocal(a, clock, motion, pose, left, peek * 92);
+    else if (a.kind === "H") drawResident(a, motion, left, pose);
     else if (a.form === "doll") drawVisitor(a, clock, motion, peek * 92, pose);
     else {
       // Preserve the acceleration of a charge while fitting the same
@@ -614,7 +632,7 @@ function drawPerson(a, actor, time) {
   actorSpace();
   if (a.role != null) {
     const peek = outside && !a.lane ? smooth((time - sealedAt) / 0.28) * 92 : 0;
-    drawLocal(a, clock, motion, null, pass, left, peek);
+    drawLocal(a, clock, motion, null, left, peek);
     return;
   }
   if (motion.sprite && (motion.ghost || clock >= a.pauseAt)) {
@@ -633,7 +651,7 @@ function drawPerson(a, actor, time) {
     renderGhost(ctx, m, lane * 0.245 + Math.sign(lane) * peek, distance, light);
     return;
   }
-  drawResident(a, motion, left, pass);
+  drawResident(a, motion, left);
 }
 // Five frames per resident: glance, twist, knee up, foot strike, passing.
 // Crop to the same head and floor lines as the original walk cycle.
@@ -678,17 +696,13 @@ function drawFall(a, motion, x, feet, h, light) {
   sprite(rect, 0, 0, rect[4] * scale, light * (1 - 0.065 * lean));
   ctx.restore();
 }
-function drawResident(a, motion, left, pass, pose) {
+function drawResident(a, motion, left, pose, g = ctx, shade = 1) {
   const approach = motion.left ?? left;
-  const { height, feet } = standingProjection(approach, pose, a.skin);
-  const h = height * (1 + pass * 0.52);
+  const { height: h, feet } = standingProjection(approach, pose, a.skin);
   const { phase } = motion;
   const gait = Math.sin((phase * Math.PI) / 2);
   const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
-  const x =
-    480 +
-    h * (lane * (pose?.out ?? 1) * 0.235 + 0.012 * gait) +
-    Math.sign(lane) * smooth(pass) * 404;
+  const x = 480 + h * (lane * (pose?.out ?? 1) * 0.235 + 0.012 * gait);
   const light =
     (0.18 + 0.81 * clamp(h / 350)) * (0.93 + 0.1 * Math.cos(approach * 5));
   if (motion.fall) return drawFall(a, motion, x, feet, h, light);
@@ -706,9 +720,10 @@ function drawResident(a, motion, left, pass, pose) {
     sprite(
       rect,
       x + h * shift,
-      feet + (h - height) * 0.76,
+      feet,
       (h * (1 - dip) * rect[4]) / frame[4],
-      light,
+      light * shade,
+      g,
     );
     return;
   }
@@ -716,13 +731,14 @@ function drawResident(a, motion, left, pass, pose) {
   // the original aspect ratio and pin the soles to the projected floor.
   const padding = [0.033, 0.019, 0.04, 0.013][a.skin];
   const frameHeight = h / [0.956, 0.968, 0.942, 0.981][a.skin];
-  const base = feet + (h - height) * 0.76 + frameHeight * padding;
+  const base = feet + frameHeight * padding;
   sprite(
     human(a.skin, phase, false),
     x,
     base,
     frameHeight,
-    light * (pose?.light ?? 1),
+    light * (pose?.light ?? 1) * shade,
+    g,
   );
 }
 function lobby() {
@@ -823,10 +839,50 @@ function landing(floor) {
     ctx.fillRect(elevator.jamb, 0, elevator.width, 540);
   }
 }
+// The cab is wider than the corridor canvas. Only passengers who actually
+// crossed the threshold can occlude the jambs and cabin walls.
+function drawBoarding() {
+  const canvas = el("boarding");
+  const g = canvas.getContext("2d");
+  if (state !== "visit" && state !== "travel") {
+    if (!canvas.hidden) canvas.hidden = true;
+    return;
+  }
+  let painted = false;
+  // Closing can finish mid-stride. Carry the same clock into travel.
+  const elapsed = state === "travel" ? shut + closing + t : t;
+  const unit = 360 / 540;
+  for (let i = stop.actors.length - 1; i >= 0; i--) {
+    const actor = stop.actors[i];
+    const pose = boardingPose(actor, elapsed - actor.at / npcRate);
+    if (!pose || blocked(actor)) continue;
+    if (!painted) g.clearRect(0, 0, canvas.width, canvas.height);
+    painted = true;
+    const clock = elapsed * npcRate;
+    const motion = Gait.walk(actor, clock);
+    const a = projectLane(actor);
+    const anchor = 480 + a.lane * 552 * 0.235;
+    g.save();
+    g.globalAlpha = pose.opacity;
+    g.translate((canvas.width * layout.center) / layout.w, 281 * unit);
+    g.scale(unit * pose.zoom, unit * pose.zoom);
+    g.translate(anchor - 480 + pose.offset, 0);
+    g.rotate(pose.lean);
+    g.scale(pose.yaw, 1);
+    g.translate(-anchor, -281);
+    if (a.role != null) drawLocal(a, clock, motion, null, 0, 0, g, pose.light);
+    else drawResident(a, motion, 0, null, g, pose.light);
+    g.restore();
+  }
+  const hide = !painted;
+  if (canvas.hidden !== hide) canvas.hidden = hide;
+}
+
 function draw() {
   if (state === "memory") return memoryScene();
   renderScene();
   present();
+  drawBoarding();
 }
 function renderScene() {
   if (state === "caught") {
@@ -950,13 +1006,6 @@ function renderScene() {
     ctx.restore();
   }
   if (hit) cabinAftershock(ctx, hit);
-  // Once through the threshold, a passenger passes in front of the doors.
-  if (state === "visit")
-    for (const a of stop.actors) {
-      if (a.kind === "H" && t * npcRate >= a.at && !blocked(a)) {
-        person(a);
-      }
-    }
   ctx.restore();
 }
 function frame(now) {
