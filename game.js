@@ -161,6 +161,8 @@ let stops,
   impact,
   departure,
   strikeHistory,
+  ride,
+  boardingAt,
   haunting,
   hold,
   lastFrame;
@@ -174,6 +176,10 @@ function start() {
   el("game").hidden = false;
   cab.append(tools);
   cab.dataset.chapter = chapter;
+  cab.classList.toggle("lift", chapter < 6);
+  ride = null;
+  cab.style.removeProperty("--shift");
+  cab.style.removeProperty("--spill");
   for (const key of ["view","count","close"]) {
     const tag = key === "count" ? "aboard" : key;
     el(key).setAttribute("aria-label", (chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
@@ -249,6 +255,8 @@ function arrive() {
   impact = null;
   departure = null;
   hold = 0;
+  boardingAt = -Infinity;
+  cab.style.removeProperty("--spill");
   cab.style.removeProperty("--dip");
   outageAge = 0;
   cab.style.removeProperty("--outage");
@@ -408,7 +416,9 @@ function leaveLanding() {
     else fx.busRide(travel, stop.ride);
     return;
   }
-  travel = hold + rideDuration(stop.floor - stops[index + 1].floor);
+  ride = rideProfile(chapter, stop.floor, stops[index + 1].floor,
+    passengers.length / chapters[chapter].target);
+  travel = hold + ride.duration;
   if (haunting?.index === index)
     haunting = startHaunting(
       haunting,
@@ -417,9 +427,10 @@ function leaveLanding() {
       travel - hold,
       (shut + seal) * npcRate,
     );
-  if (!hold) fx.motor(travel);
+  if (!hold || t >= hold) fx.motor(ride);
 }
 function boardPassenger(a) {
+  boardingAt = a.at / npcRate;
   passengers.push(a);
   fx.board(Math.sign(a.lane) || -1, a.chair, a.panic);
   el("aboard").textContent = digits(passengers.length);
@@ -475,7 +486,8 @@ function update(dt) {
       t * npcRate >= departure.soundAt
     )
       fx.drag(departure.side);
-    if (prev < hold && t >= hold) fx.motor(travel - hold);
+    if (prev < hold && t >= hold) fx.motor(ride);
+    if (prev < hold + ride.brake && t >= hold + ride.brake) fx.brake();
     if (
       haunting?.index === index &&
       prev < hold + haunting.start &&
@@ -488,7 +500,7 @@ function update(dt) {
       showFloor(number);
       if (number !== floor && !reduced)
         el("led").animate([{ opacity: 0.05 }, { opacity: 1 }], 310);
-      fx.rail(number !== floor);
+      fx.rail(number !== floor, ride.seams[stop.floor - floor - 1]);
     }
     if (t >= travel) {
       index++;
@@ -1152,30 +1164,37 @@ function renderScene() {
     cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0)));
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
+  const doorTime = moving ? 1 + t / closing : progress;
   const motion = cabMotion(
-    moving ? Math.max(0, t - hold) : t,
+    moving ? t - hold : t,
     moving,
-    moving ? travel - hold : travel,
-    moving ? 1 + t / closing : progress,
+    ride?.duration ?? 0,
+    doorTime,
     reduced,
+    ride,
   );
   ctx.save();
   // A small overscan keeps the canvas covered at the extremes of sway.
   if (!reduced) {
     const scale = 1.021 + Math.abs(hit?.flex ?? 0) * 1.6;
-    motion.x *= elevator.sway;
-    motion.y *= elevator.sway;
-    motion.roll *= elevator.sway;
-    ctx.translate(
-      480 + motion.x + (hit?.x ?? shock?.x ?? 0),
-      270 + motion.y + (hit?.y ?? shock?.y ?? 0),
-    );
-    ctx.rotate(motion.roll + (hit?.roll ?? 0));
+    // Suspension affects every fitting together. A smaller secondary
+    // movement stays in the door guides. The HUD and touch targets don't move.
+    const scalePx = layout.scale * elevator.sway;
+    const loadAge = (moving ? shut + closing + t : t) - boardingAt;
+    const sink = recoil(loadAge, 19, 7) * 1.48;
+    const dx = hit?.x ?? shock?.x ?? 0;
+    const dy = hit?.y ?? shock?.y ?? 0;
+    const shift = (value) => Math.round(Math.max(-7, Math.min(7, value)) * scalePx);
+    const x = shift(motion.x + dx * .31);
+    const y = shift(motion.y * 1.46 + sink + dy * .31);
+    const offset = x || y ? x + "px " + y + "px" : "none";
+    if (cab.style.getPropertyValue("--shift") !== offset) cab.style.setProperty("--shift", offset);
+    ctx.translate(480 + motion.x * .43 + dx, 270 + motion.y * .32 + dy);
+    ctx.rotate(motion.roll * elevator.sway + (hit?.roll ?? 0));
     ctx.scale(scale, scale);
     ctx.translate(-480, -270);
   }
-  // The frame and controls live on the fixed shell. Overscan the
-  // sliding track with a dark gasket at the extremes of camera sway.
+  // A dark gasket covers the outer edges of the sliding track.
   ctx.fillStyle = "#090807";
   ctx.fillRect(141, 0, 39, 540);
   ctx.fillRect(780, 0, 39, 540);
@@ -1201,13 +1220,22 @@ function renderScene() {
       : 0;
   const apparition = moving && hauntingFrame(haunting, index, t - hold);
   const jam = !moving && t >= opening && (stop.odd || snare);
-  elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, jam);
+  const play = moving ? motion.y * elevator.sway * .001 : 0;
+  elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, jam, play);
   if (snare?.kind === "hook") drawChain(snare, t);
   if (apparition?.kind === "reflection") cabinShadow(ctx, apparition);
   ctx.restore();
-  elevator.light(ctx, t, reduced, layout.aspect);
-  if (moving && !reduced)
-    elevator.shaftLight(ctx, position, stop.floor, stops[index + 1].floor);
+  // The short pendant trails the car, pivoting at the lintel.
+  const pendulum = reduced ? 0 : elevator.sway * (
+    .065 * recoil(doorTime - .9, 12, 4) +
+    (ride ? .078 * recoil((moving ? t - hold : t + ride.duration) - ride.brake, 10, 4) : 0)
+  );
+  elevator.light(ctx, t, reduced, layout.aspect, pendulum);
+  if (moving && !reduced) {
+    const spill = elevator.shaftLight(ctx, position, stop.floor, stops[index + 1].floor);
+    if (spill) cab.style.setProperty("--spill", spill);
+    else cab.style.removeProperty("--spill");
+  }
   if (dim > 0) {
     // Darken the fluorescent tube and its spill most. Leave silhouettes
     // and the CLOSE control readable at the low point of the dip.

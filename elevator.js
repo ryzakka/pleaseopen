@@ -43,27 +43,70 @@ function panelMotion(progress, side, reduced) {
   return 1;
 }
 
-// A short, damped suspension response. Keep interaction targets stationary.
-function cabMotion(time, moving, duration, doorTime, reduced) {
+// Each rail seam sits halfway between floors, where the indicator changes.
+// Invert rideProgress so a skipped animation frame cannot move a knock.
+function rideProfile(model, from, to, load = 0) {
+  const floors = from - to;
+  const duration = rideDuration(floors);
+  const ramp = rideRamp(duration);
+  const coast = duration - ramp;
+  const mass = Math.min(1, Math.max(0, load));
+  const pitch = [13, 18, 15, 14, 16, 10.5][model] / (1 + mass * 0.13);
+  const seams = Array.from({ length: floors }, (_, i) => {
+    const d = (i + 0.5) / floors;
+    const near = Math.min(d, 1 - d) * coast;
+    const offset = near < ramp / 2 ? Math.sqrt(2 * near * ramp) : near + ramp / 2;
+    const floor = from - i - 1;
+    // Wear belongs to the rail, so a rough joint stays on the same floor.
+    const wear = Math.sin((floor + 3) * 17.71 + model * 6.63);
+    return {
+      at: d <= 0.5 ? offset : duration - offset,
+      strength: (0.91 + 0.32 * wear) * (1 - 0.16 * mass),
+      side: floor % 2 ? 1 : -1,
+    };
+  });
+  return { duration, ramp, coast, mass, pitch, seams, brake: duration - 0.17 };
+}
+
+function recoil(age, frequency, damping = 7) {
+  return age < 0 || age >= 1.1 ? 0 : Math.sin(age * frequency) * Math.exp(-age * damping);
+}
+
+// Offsets in cabin units. Carry the latch into travel, and the brake
+// spring into arrival. Neither response restarts at a change of state.
+function cabMotion(time, moving, duration, doorTime, reduced, ride) {
   if (reduced) return { x: 0, y: 0, roll: 0 };
-  const kick = (age, rate) =>
-    age < 0 || age > 0.7 ? 0 : Math.sin(age * rate) * Math.exp(-age * 8);
-  let x = 0,
-    y = 0;
-  if (moving) {
-    const load = Math.min(1, time * 5, Math.max(0, duration - time) * 5);
-    x = load * (0.8 * Math.sin(time * 22) + 0.4 * Math.sin(time * 61));
-    y =
-      load * (1.05 * Math.sin(time * 34) + 0.5 * Math.cos(time * 72)) +
-      4 * kick(time, 24) -
-      3 * kick(time - duration + 0.2, 25);
-  } else {
-    // Door engagement, rollers and the final impact.
-    y = -3.7 * kick(time, 25) + 1.45 * kick(doorTime - 0.31, 55);
-    x = 1.7 * kick(doorTime, 45) + 1.1 * kick(doorTime - 0.57, 49);
+  const pitch = ride?.pitch ?? 14;
+  const mass = ride?.mass ?? 0;
+  const latch = recoil(doorTime - 0.9, 44, 11);
+  const roller = recoil(doorTime - 0.31, 47, 14) - recoil(doorTime - 0.57, 47, 14);
+  let x = 2.15 * latch + 1.17 * roller + 1.45 * recoil(doorTime, 34, 10);
+  let y = 1.03 * latch + 0.62 * roller;
+  const age = moving ? time : time + duration;
+  if (moving && time >= 0 && time < duration) {
+    const load = Math.min(1, time / 0.38, (duration - time) / 0.4);
+    const travel = rideProgress(time, duration);
+    const rail = travel * (ride?.seams.length ?? 3);
+    // The floor falls away, then the traveller's weight returns at braking.
+    const thrust = recoil(time, pitch, 4.9) - recoil(time - (ride?.coast ?? duration - 0.92), pitch, 5.3);
+    y += (4.5 + mass * 0.62) * thrust;
+    x += load * (1.14 * Math.sin(rail * 5.7) + 0.36 * Math.sin(time * pitch * 2.3));
+    y += load * (0.47 * Math.sin(rail * 19.2) + 0.31 * Math.sin(time * 38));
+    // Only the last joint and its predecessor can still be ringing.
+    for (let i = Math.floor(rail - 0.5); i >= 0; i--) {
+      const seam = ride?.seams[i];
+      if (!seam || time - seam.at > 0.6) break;
+      const hit = recoil(time - seam.at, 36, 10) * seam.strength;
+      x += seam.side * hit;
+      y += 2.4 * hit;
+    }
   }
-  const hit = kick(doorTime - 0.9, 46);
-  return { x: x + 3.1 * hit, y: y + 1.3 * hit, roll: (x + hit) * 0.00085 };
+  if (ride) {
+    const lock = age - ride.brake;
+    y -= (3.65 + 0.5 * mass) * recoil(lock, pitch * 1.65, 6.7);
+    x -= 0.88 * recoil(lock, pitch, 6);
+  }
+  return { x, y, roll: x * 0.00093 };
 }
 // A failing fluorescent tube fades, briefly tries to relight, then recovers.
 function lampDip(time, at, reduced) {
@@ -153,9 +196,12 @@ function panePath(g, glass, pad) {
 function rideDuration(floors) {
   return 1.35 + 0.62 * floors;
 }
+function rideRamp(duration) {
+  return Math.min(0.92, duration / 2);
+}
 function rideProgress(elapsed, duration) {
   const t = Math.max(0, Math.min(elapsed, duration));
-  const ramp = Math.min(0.92, duration / 2);
+  const ramp = rideRamp(duration);
   const coast = duration - ramp;
   if (t < ramp) return (t * t) / (2 * ramp * coast);
   if (t > coast) return 1 - (duration - t) ** 2 / (2 * ramp * coast);
@@ -165,6 +211,7 @@ if (typeof module !== "undefined")
   module.exports = {
     panelMotion,
     cabMotion,
+    rideProfile,
     lampDip,
     rideProgress,
     rideDuration,
@@ -512,10 +559,17 @@ function makeElevator(metal, atlas, cover, model) {
     } = layout;
     const hi = lo + width;
     const density = Math.min(2, Math.max(1.5, layout.scale));
-    screen.width = Math.round(w * density);
-    screen.height = Math.round(h * density);
+    // Leave a dark steel lip outside the viewport for suspension travel.
+    const lip = 12;
+    const pad = lip * layout.scale;
+    screen.width = Math.round((w + lip*2) * density);
+    screen.height = Math.round((h + lip*2) * density);
+    screen.style.inset = -pad + "px";
+    screen.style.width = screen.style.height = "calc(100% + " + (pad*2) + "px)";
     const g = screen.getContext("2d");
-    g.scale(screen.width / w, screen.height / h);
+    g.scale(screen.width / (w + lip*2), screen.height / (h + lip*2));
+    g.translate(lip, lip);
+    steel(-lip, -lip, w + lip * 2, h + lip * 2, .86);
 
     function field(fill, x, y, bw, bh) {
       g.fillStyle = fill;
@@ -838,16 +892,17 @@ function makeElevator(metal, atlas, cover, model) {
     surround,
     paintClose,
     paintDestinations,
-    light(g, time, reduced, aspect) {
+    light(g, time, reduced, aspect, swayAngle) {
       g.save();
       g.translate(480, 0);
       g.scale(0.86 / aspect, 0.86);
+      g.rotate(swayAngle);
       g.translate(-480, 0);
       g.globalAlpha = reduced ? 0.92 : 0.93 + 0.04 * Math.sin(time * 4 + model);
       g.drawImage(bulb.canvas, 330, 0);
       g.restore();
     },
-    doors(g, progress, shutting, reduced, hit, drop, apparition, jam) {
+    doors(g, progress, shutting, reduced, hit, drop, apparition, jam, play) {
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {
@@ -860,7 +915,9 @@ function makeElevator(metal, atlas, cover, model) {
         g.fillRect(edge, 0, -side * 16, 540);
         // Keep the seal fixed while the struck panel bows toward the cab.
         g.save();
+        // Both panels stay latched. Only the outer rollers have play.
         g.translate(edge, 210);
+        if (play && !hit) g.transform(1, play * (side < 0 ? .7 : 1), 0, 1, 0, 0);
         if (hit) {
           const flex = hit.flex * (side === hit.side ? 1 : 0.24);
           g.scale(1 + Math.abs(flex), 1 + Math.abs(flex) * 0.78);
@@ -898,6 +955,10 @@ function makeElevator(metal, atlas, cover, model) {
       g.fillStyle = spill;
       g.fillRect(366, y - 238, 476, 476);
       g.restore();
+      // The same passing lamp brushes the panel and rail on the right.
+      const color = floor % 3 === 0 ? "177,211,209" : "255,120,54";
+      return "radial-gradient(ellipse 47% 32% at 69% " + (y/5.4).toFixed(1) +
+        "%, rgba(" + color + "," + (.115*strength).toFixed(3) + "),transparent)";
     },
     descend(g, position, from, destination, landing, reduced) {
       // Keep the floor markers but suppress scrolling for reduced motion.

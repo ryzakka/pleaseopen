@@ -315,6 +315,18 @@ form button {
 #cab > * {
   position: absolute;
 }
+/* Keep the floating interface and the actual CLOSE hit box anchored. */
+#cab.lift:not(.breach) :is(#shell, #view, #boarding, #readout, #cabSite, #destinations, #key) {
+  translate: var(--shift, none);
+}
+#cab.lift:not(.breach)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--spill, none);
+  pointer-events: none;
+}
 #shell,
 #view {
   display: block;

@@ -326,6 +326,18 @@ form button {
 #cab > * {
   position: absolute;
 }
+/* Keep the floating interface and the actual CLOSE hit box anchored. */
+#cab.lift:not(.breach) :is(#shell, #view, #boarding, #readout, #cabSite, #destinations, #key) {
+  translate: var(--shift, none);
+}
+#cab.lift:not(.breach)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--spill, none);
+  pointer-events: none;
+}
 #shell,
 #view {
   display: block;
@@ -4806,46 +4818,68 @@ const fx = (() => {
       play(86, 28, 2.62, 0.25, 0.08);
       knock(1.18, 0.083);
     },
-    rail(stuck) {
+    rail(stuck, seam) {
+      if (!ac || muted) return;
       if (stuck) {
         knock(0, 0.18);
         knock(0.095, 0.125);
       }
-      const { type, drive } = voice;
-      if (type === "inverter" || type === "pneumatic")
-        play(drive * 6, drive * 6, 0.105, 0.029);
-      else knock(0, 0.078);
-      play(drive * 5, 145, 0.24, 0.105, 0.045, true);
+      const { type, drive, joint } = voice;
+      const gain = seam?.strength ?? 1;
+      const target = ac.createStereoPanner();
+      target.pan.value = (seam?.side ?? 0) * 0.32;
+      target.connect(master);
+      if (type === "inverter" || type === "pneumatic") play(drive * 6, drive * 6, 0.105, 0.029);
+      else knock(0, 0.092 * gain, target);
+      play(drive * 5, 145, 0.24, 0.105 * gain, 0.045, true, target);
+      if (!seam) return;
+      // Upper and lower guide rollers pass over the same splice.
+      play(drive * 1.6, drive * 0.7, 0.32, 0.101 * gain, 0, false, target, 0.004);
+      play(1430, 178, 0.21, 0.132 * gain, joint * 0.17, true, target);
+      if (type === "hoist") play(863, 598, 0.32, 0.04 * gain, 0.08, false, target);
+      if (type === "chain") play(1820, 860, 0.21, 0.11 * gain, 0.09, true, target);
     },
-    motor(duration) {
-      sample("motor", 0.34, master, { limit: duration - 0.18 });
-      const { drive, joint, type } = voice;
+    motor({ duration, ramp, coast, mass }) {
+      if (!ac || muted) return;
+      sample("motor", 0.29, master, { limit: duration - 0.18 });
+      const { drive, type } = voice;
       const worn = type === "chain" || type === "wood" || type === "hoist";
+      const now = ac.currentTime;
+      // The winding note follows the same acceleration and braking ramps
+      // as the shaft. Sustain it across long descents past the short sample.
+      const peak = drive * (1.19 - 0.08 * mass);
+      for (const harmonic of [1, 2.03]) {
+        const motor = ac.createOscillator();
+        const amp = level(0);
+        const gain = (harmonic === 1 ? 0.086 : 0.029) * (1 + 0.18 * mass);
+        motor.frequency.setValueAtTime(peak * harmonic * 0.54, now);
+        motor.frequency.linearRampToValueAtTime(peak * harmonic, now + ramp);
+        motor.frequency.setValueAtTime(peak * harmonic, now + coast);
+        motor.frequency.linearRampToValueAtTime(peak * harmonic * 0.47, now + duration);
+        amp.gain.setValueAtTime(0, now);
+        amp.gain.linearRampToValueAtTime(gain, now + 0.32);
+        amp.gain.linearRampToValueAtTime(gain * 0.82, now + coast);
+        amp.gain.linearRampToValueAtTime(0, now + duration);
+        motor.connect(amp).connect(master);
+        motor.start(now);
+        track(motor, amp.gain, now + duration);
+      }
+      play(drive * 1.4, drive * 0.56, 0.39, worn ? 0.16 : 0.1);
+      play(drive * 3.5, 110, duration, 0.19, 0, true);
       if (worn || type === "brass") {
-        creak(
-          0.12,
-          Math.min(1.46, duration * 0.73),
-          type === "wood" ? 0.74 : 0.46,
-          worn ? 0.14 : 0.07,
-        );
+        creak(0.12, Math.min(1.46, duration * 0.73), type === "wood" ? 0.74 : 0.46, worn ? 0.14 : 0.07);
         creak(duration - 0.54, 0.59, random(0.85, 1.23), 0.093);
       } else {
-        play(drive * 1.4, drive * 3.2, 1.64, 0.05, 0.02, false, master, 0.42);
-        play(drive * 3.2, drive * 1.2, 0.86, 0.046, duration - 0.75);
+        play(drive * 1.4, drive * 3.2, ramp, 0.05, 0.02, false, master, 0.42);
+        play(drive * 3.2, drive * 1.2, ramp, 0.046, coast);
       }
-      play(drive, drive * 0.59, duration, 0.18);
-      play(drive * 3.5, 110, duration, 0.22, 0, true);
-      for (let i = 0.26; i < duration - 0.17; i += joint) {
-        play(drive * 1.5, drive, 0.46, worn ? 0.072 : 0.045, i);
-        play(drive * 4.7, 155, 0.39, 0.089, i, true);
-        if (type === "hoist") {
-          play(863, 598, 0.32, 0.037, i + 0.08);
-          play(2840, 325, 0.19, 0.072, i + 0.11, true);
-        }
-        if (type === "chain") play(1820, 860, 0.21, 0.072, i + 0.09, true);
-      }
-      play(260, drive * 12, 0.39, 0.13, duration - 0.24, true);
-      knock(duration - 0.17, worn ? 0.22 : 0.145);
+    },
+    brake() {
+      const { drive, type } = voice;
+      const worn = type === "chain" || type === "wood" || type === "hoist";
+      play(260, drive * 12, 0.34, 0.125, 0, true);
+      knock(0, worn ? 0.22 : 0.145);
+      if (worn) knock(0.084, 0.093);
     },
     rattle() {
       play(3120, 170, 0.76, 0.32, 0, true);
@@ -6382,27 +6416,70 @@ function panelMotion(progress, side, reduced) {
   return 1;
 }
 
-// A short, damped suspension response. Keep interaction targets stationary.
-function cabMotion(time, moving, duration, doorTime, reduced) {
+// Each rail seam sits halfway between floors, where the indicator changes.
+// Invert rideProgress so a skipped animation frame cannot move a knock.
+function rideProfile(model, from, to, load = 0) {
+  const floors = from - to;
+  const duration = rideDuration(floors);
+  const ramp = rideRamp(duration);
+  const coast = duration - ramp;
+  const mass = Math.min(1, Math.max(0, load));
+  const pitch = [13, 18, 15, 14, 16, 10.5][model] / (1 + mass * 0.13);
+  const seams = Array.from({ length: floors }, (_, i) => {
+    const d = (i + 0.5) / floors;
+    const near = Math.min(d, 1 - d) * coast;
+    const offset = near < ramp / 2 ? Math.sqrt(2 * near * ramp) : near + ramp / 2;
+    const floor = from - i - 1;
+    // Wear belongs to the rail, so a rough joint stays on the same floor.
+    const wear = Math.sin((floor + 3) * 17.71 + model * 6.63);
+    return {
+      at: d <= 0.5 ? offset : duration - offset,
+      strength: (0.91 + 0.32 * wear) * (1 - 0.16 * mass),
+      side: floor % 2 ? 1 : -1,
+    };
+  });
+  return { duration, ramp, coast, mass, pitch, seams, brake: duration - 0.17 };
+}
+
+function recoil(age, frequency, damping = 7) {
+  return age < 0 || age >= 1.1 ? 0 : Math.sin(age * frequency) * Math.exp(-age * damping);
+}
+
+// Offsets in cabin units. Carry the latch into travel, and the brake
+// spring into arrival. Neither response restarts at a change of state.
+function cabMotion(time, moving, duration, doorTime, reduced, ride) {
   if (reduced) return { x: 0, y: 0, roll: 0 };
-  const kick = (age, rate) =>
-    age < 0 || age > 0.7 ? 0 : Math.sin(age * rate) * Math.exp(-age * 8);
-  let x = 0,
-    y = 0;
-  if (moving) {
-    const load = Math.min(1, time * 5, Math.max(0, duration - time) * 5);
-    x = load * (0.8 * Math.sin(time * 22) + 0.4 * Math.sin(time * 61));
-    y =
-      load * (1.05 * Math.sin(time * 34) + 0.5 * Math.cos(time * 72)) +
-      4 * kick(time, 24) -
-      3 * kick(time - duration + 0.2, 25);
-  } else {
-    // Door engagement, rollers and the final impact.
-    y = -3.7 * kick(time, 25) + 1.45 * kick(doorTime - 0.31, 55);
-    x = 1.7 * kick(doorTime, 45) + 1.1 * kick(doorTime - 0.57, 49);
+  const pitch = ride?.pitch ?? 14;
+  const mass = ride?.mass ?? 0;
+  const latch = recoil(doorTime - 0.9, 44, 11);
+  const roller = recoil(doorTime - 0.31, 47, 14) - recoil(doorTime - 0.57, 47, 14);
+  let x = 2.15 * latch + 1.17 * roller + 1.45 * recoil(doorTime, 34, 10);
+  let y = 1.03 * latch + 0.62 * roller;
+  const age = moving ? time : time + duration;
+  if (moving && time >= 0 && time < duration) {
+    const load = Math.min(1, time / 0.38, (duration - time) / 0.4);
+    const travel = rideProgress(time, duration);
+    const rail = travel * (ride?.seams.length ?? 3);
+    // The floor falls away, then the traveller's weight returns at braking.
+    const thrust = recoil(time, pitch, 4.9) - recoil(time - (ride?.coast ?? duration - 0.92), pitch, 5.3);
+    y += (4.5 + mass * 0.62) * thrust;
+    x += load * (1.14 * Math.sin(rail * 5.7) + 0.36 * Math.sin(time * pitch * 2.3));
+    y += load * (0.47 * Math.sin(rail * 19.2) + 0.31 * Math.sin(time * 38));
+    // Only the last joint and its predecessor can still be ringing.
+    for (let i = Math.floor(rail - 0.5); i >= 0; i--) {
+      const seam = ride?.seams[i];
+      if (!seam || time - seam.at > 0.6) break;
+      const hit = recoil(time - seam.at, 36, 10) * seam.strength;
+      x += seam.side * hit;
+      y += 2.4 * hit;
+    }
   }
-  const hit = kick(doorTime - 0.9, 46);
-  return { x: x + 3.1 * hit, y: y + 1.3 * hit, roll: (x + hit) * 0.00085 };
+  if (ride) {
+    const lock = age - ride.brake;
+    y -= (3.65 + 0.5 * mass) * recoil(lock, pitch * 1.65, 6.7);
+    x -= 0.88 * recoil(lock, pitch, 6);
+  }
+  return { x, y, roll: x * 0.00093 };
 }
 // A failing fluorescent tube fades, briefly tries to relight, then recovers.
 function lampDip(time, at, reduced) {
@@ -6492,9 +6569,12 @@ function panePath(g, glass, pad) {
 function rideDuration(floors) {
   return 1.35 + 0.62 * floors;
 }
+function rideRamp(duration) {
+  return Math.min(0.92, duration / 2);
+}
 function rideProgress(elapsed, duration) {
   const t = Math.max(0, Math.min(elapsed, duration));
-  const ramp = Math.min(0.92, duration / 2);
+  const ramp = rideRamp(duration);
   const coast = duration - ramp;
   if (t < ramp) return (t * t) / (2 * ramp * coast);
   if (t > coast) return 1 - (duration - t) ** 2 / (2 * ramp * coast);
@@ -6504,6 +6584,7 @@ if (typeof module !== "undefined")
   module.exports = {
     panelMotion,
     cabMotion,
+    rideProfile,
     lampDip,
     rideProgress,
     rideDuration,
@@ -6851,10 +6932,17 @@ function makeElevator(metal, atlas, cover, model) {
     } = layout;
     const hi = lo + width;
     const density = Math.min(2, Math.max(1.5, layout.scale));
-    screen.width = Math.round(w * density);
-    screen.height = Math.round(h * density);
+    // Leave a dark steel lip outside the viewport for suspension travel.
+    const lip = 12;
+    const pad = lip * layout.scale;
+    screen.width = Math.round((w + lip*2) * density);
+    screen.height = Math.round((h + lip*2) * density);
+    screen.style.inset = -pad + "px";
+    screen.style.width = screen.style.height = "calc(100% + " + (pad*2) + "px)";
     const g = screen.getContext("2d");
-    g.scale(screen.width / w, screen.height / h);
+    g.scale(screen.width / (w + lip*2), screen.height / (h + lip*2));
+    g.translate(lip, lip);
+    steel(-lip, -lip, w + lip * 2, h + lip * 2, .86);
 
     function field(fill, x, y, bw, bh) {
       g.fillStyle = fill;
@@ -7177,16 +7265,17 @@ function makeElevator(metal, atlas, cover, model) {
     surround,
     paintClose,
     paintDestinations,
-    light(g, time, reduced, aspect) {
+    light(g, time, reduced, aspect, swayAngle) {
       g.save();
       g.translate(480, 0);
       g.scale(0.86 / aspect, 0.86);
+      g.rotate(swayAngle);
       g.translate(-480, 0);
       g.globalAlpha = reduced ? 0.92 : 0.93 + 0.04 * Math.sin(time * 4 + model);
       g.drawImage(bulb.canvas, 330, 0);
       g.restore();
     },
-    doors(g, progress, shutting, reduced, hit, drop, apparition, jam) {
+    doors(g, progress, shutting, reduced, hit, drop, apparition, jam, play) {
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {
@@ -7199,7 +7288,9 @@ function makeElevator(metal, atlas, cover, model) {
         g.fillRect(edge, 0, -side * 16, 540);
         // Keep the seal fixed while the struck panel bows toward the cab.
         g.save();
+        // Both panels stay latched. Only the outer rollers have play.
         g.translate(edge, 210);
+        if (play && !hit) g.transform(1, play * (side < 0 ? .7 : 1), 0, 1, 0, 0);
         if (hit) {
           const flex = hit.flex * (side === hit.side ? 1 : 0.24);
           g.scale(1 + Math.abs(flex), 1 + Math.abs(flex) * 0.78);
@@ -7237,6 +7328,10 @@ function makeElevator(metal, atlas, cover, model) {
       g.fillStyle = spill;
       g.fillRect(366, y - 238, 476, 476);
       g.restore();
+      // The same passing lamp brushes the panel and rail on the right.
+      const color = floor % 3 === 0 ? "177,211,209" : "255,120,54";
+      return "radial-gradient(ellipse 47% 32% at 69% " + (y/5.4).toFixed(1) +
+        "%, rgba(" + color + "," + (.115*strength).toFixed(3) + "),transparent)";
     },
     descend(g, position, from, destination, landing, reduced) {
       // Keep the floor markers but suppress scrolling for reduced motion.
@@ -15631,6 +15726,8 @@ let stops,
   impact,
   departure,
   strikeHistory,
+  ride,
+  boardingAt,
   haunting,
   hold,
   lastFrame;
@@ -15644,6 +15741,10 @@ function start() {
   el("game").hidden = false;
   cab.append(tools);
   cab.dataset.chapter = chapter;
+  cab.classList.toggle("lift", chapter < 6);
+  ride = null;
+  cab.style.removeProperty("--shift");
+  cab.style.removeProperty("--spill");
   for (const key of ["view","count","close"]) {
     const tag = key === "count" ? "aboard" : key;
     el(key).setAttribute("aria-label", (chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
@@ -15719,6 +15820,8 @@ function arrive() {
   impact = null;
   departure = null;
   hold = 0;
+  boardingAt = -Infinity;
+  cab.style.removeProperty("--spill");
   cab.style.removeProperty("--dip");
   outageAge = 0;
   cab.style.removeProperty("--outage");
@@ -15878,7 +15981,9 @@ function leaveLanding() {
     else fx.busRide(travel, stop.ride);
     return;
   }
-  travel = hold + rideDuration(stop.floor - stops[index + 1].floor);
+  ride = rideProfile(chapter, stop.floor, stops[index + 1].floor,
+    passengers.length / chapters[chapter].target);
+  travel = hold + ride.duration;
   if (haunting?.index === index)
     haunting = startHaunting(
       haunting,
@@ -15887,9 +15992,10 @@ function leaveLanding() {
       travel - hold,
       (shut + seal) * npcRate,
     );
-  if (!hold) fx.motor(travel);
+  if (!hold || t >= hold) fx.motor(ride);
 }
 function boardPassenger(a) {
+  boardingAt = a.at / npcRate;
   passengers.push(a);
   fx.board(Math.sign(a.lane) || -1, a.chair, a.panic);
   el("aboard").textContent = digits(passengers.length);
@@ -15945,7 +16051,8 @@ function update(dt) {
       t * npcRate >= departure.soundAt
     )
       fx.drag(departure.side);
-    if (prev < hold && t >= hold) fx.motor(travel - hold);
+    if (prev < hold && t >= hold) fx.motor(ride);
+    if (prev < hold + ride.brake && t >= hold + ride.brake) fx.brake();
     if (
       haunting?.index === index &&
       prev < hold + haunting.start &&
@@ -15958,7 +16065,7 @@ function update(dt) {
       showFloor(number);
       if (number !== floor && !reduced)
         el("led").animate([{ opacity: 0.05 }, { opacity: 1 }], 310);
-      fx.rail(number !== floor);
+      fx.rail(number !== floor, ride.seams[stop.floor - floor - 1]);
     }
     if (t >= travel) {
       index++;
@@ -16622,30 +16729,37 @@ function renderScene() {
     cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0)));
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
+  const doorTime = moving ? 1 + t / closing : progress;
   const motion = cabMotion(
-    moving ? Math.max(0, t - hold) : t,
+    moving ? t - hold : t,
     moving,
-    moving ? travel - hold : travel,
-    moving ? 1 + t / closing : progress,
+    ride?.duration ?? 0,
+    doorTime,
     reduced,
+    ride,
   );
   ctx.save();
   // A small overscan keeps the canvas covered at the extremes of sway.
   if (!reduced) {
     const scale = 1.021 + Math.abs(hit?.flex ?? 0) * 1.6;
-    motion.x *= elevator.sway;
-    motion.y *= elevator.sway;
-    motion.roll *= elevator.sway;
-    ctx.translate(
-      480 + motion.x + (hit?.x ?? shock?.x ?? 0),
-      270 + motion.y + (hit?.y ?? shock?.y ?? 0),
-    );
-    ctx.rotate(motion.roll + (hit?.roll ?? 0));
+    // Suspension affects every fitting together. A smaller secondary
+    // movement stays in the door guides. The HUD and touch targets don't move.
+    const scalePx = layout.scale * elevator.sway;
+    const loadAge = (moving ? shut + closing + t : t) - boardingAt;
+    const sink = recoil(loadAge, 19, 7) * 1.48;
+    const dx = hit?.x ?? shock?.x ?? 0;
+    const dy = hit?.y ?? shock?.y ?? 0;
+    const shift = (value) => Math.round(Math.max(-7, Math.min(7, value)) * scalePx);
+    const x = shift(motion.x + dx * .31);
+    const y = shift(motion.y * 1.46 + sink + dy * .31);
+    const offset = x || y ? x + "px " + y + "px" : "none";
+    if (cab.style.getPropertyValue("--shift") !== offset) cab.style.setProperty("--shift", offset);
+    ctx.translate(480 + motion.x * .43 + dx, 270 + motion.y * .32 + dy);
+    ctx.rotate(motion.roll * elevator.sway + (hit?.roll ?? 0));
     ctx.scale(scale, scale);
     ctx.translate(-480, -270);
   }
-  // The frame and controls live on the fixed shell. Overscan the
-  // sliding track with a dark gasket at the extremes of camera sway.
+  // A dark gasket covers the outer edges of the sliding track.
   ctx.fillStyle = "#090807";
   ctx.fillRect(141, 0, 39, 540);
   ctx.fillRect(780, 0, 39, 540);
@@ -16671,13 +16785,22 @@ function renderScene() {
       : 0;
   const apparition = moving && hauntingFrame(haunting, index, t - hold);
   const jam = !moving && t >= opening && (stop.odd || snare);
-  elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, jam);
+  const play = moving ? motion.y * elevator.sway * .001 : 0;
+  elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, jam, play);
   if (snare?.kind === "hook") drawChain(snare, t);
   if (apparition?.kind === "reflection") cabinShadow(ctx, apparition);
   ctx.restore();
-  elevator.light(ctx, t, reduced, layout.aspect);
-  if (moving && !reduced)
-    elevator.shaftLight(ctx, position, stop.floor, stops[index + 1].floor);
+  // The short pendant trails the car, pivoting at the lintel.
+  const pendulum = reduced ? 0 : elevator.sway * (
+    .065 * recoil(doorTime - .9, 12, 4) +
+    (ride ? .078 * recoil((moving ? t - hold : t + ride.duration) - ride.brake, 10, 4) : 0)
+  );
+  elevator.light(ctx, t, reduced, layout.aspect, pendulum);
+  if (moving && !reduced) {
+    const spill = elevator.shaftLight(ctx, position, stop.floor, stops[index + 1].floor);
+    if (spill) cab.style.setProperty("--spill", spill);
+    else cab.style.removeProperty("--spill");
+  }
   if (dim > 0) {
     // Darken the fluorescent tube and its spill most. Leave silhouettes
     // and the CLOSE control readable at the low point of the dip.

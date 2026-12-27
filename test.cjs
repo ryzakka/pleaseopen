@@ -3466,3 +3466,47 @@ test("Hunters rotate, keep two stops apart and avoid other scripted encounters",
     assert.equal(new Set(chosen.map(i => stops[i].actors[1].hunt.kind)).size, chosen.length);
   }
 });
+
+test("The guide rollers cross every joint on the indicator tick, including one-floor trips", () => {
+  const { rideProfile } = require("./elevator.js");
+  for (let n = 1; n <= 49; n++) {
+    const leg = rideProfile(n % 6, 50, 50 - n, 0.5);
+    assert.equal(leg.duration, rideDuration(n));
+    assert.equal(leg.seams.length, n);
+    assert.ok(leg.ramp <= leg.coast && leg.coast < leg.brake && leg.brake < leg.duration);
+    for (const [i, seam] of leg.seams.entries()) {
+      assert.ok(seam.at > 0 && seam.at < leg.brake);
+      assert.ok(Math.abs(n * rideProgress(seam.at, leg.duration) - i - 0.5) < 1e-9);
+      assert.ok(seam.strength > 0 && seam.strength < 1.3);
+      if (i) assert.equal(seam.side, -leg.seams[i-1].side);
+    }
+  }
+});
+
+test("Cabin load changes suspension, not timing, and the brake settles into the next landing", () => {
+  const { rideProfile } = require("./elevator.js");
+  const still = { x: 0, y: 0, roll: 0 };
+  for (let building = 0; building < 6; building++) {
+    const empty = rideProfile(building, 50, 45);
+    const full = rideProfile(building, 50, 45, 1);
+    assert.ok(full.pitch < empty.pitch);
+    assert.equal(full.duration, empty.duration);
+    assert.equal(full.seams[0].at, empty.seams[0].at);
+    assert.ok(full.seams[0].strength < empty.seams[0].strength);
+    for (const leg of [empty, full, rideProfile(building, 2, 1)]) {
+      const d = leg.duration;
+      const at = (s) => cabMotion(s, true, d, 1+s/closing, false, leg);
+      assert.deepEqual(cabMotion(-.12, true, d, 3, false, leg), still);
+      assert.deepEqual(at(0), cabMotion(2, false, 0, 1, false));
+      assert.ok(at(.09).y > 1);
+      assert.ok(at(leg.brake + .06).y < -1);
+      assert.deepEqual(at(d), cabMotion(0, false, d, 0, false, leg));
+      assert.deepEqual(cabMotion(2, false, d, 2/opening, false, leg), still);
+      for (let s = 0; s < d; s += .017) {
+        const m = at(s);
+        assert.ok(Math.abs(m.x) < 4 && Math.abs(m.y) < 5 && Math.abs(m.roll) < .004);
+        assert.deepEqual(cabMotion(s, true, d, 1+s/closing, true, leg), still);
+      }
+    }
+  }
+});

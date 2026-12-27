@@ -1368,46 +1368,68 @@ const fx = (() => {
       play(86, 28, 2.62, 0.25, 0.08);
       knock(1.18, 0.083);
     },
-    rail(stuck) {
+    rail(stuck, seam) {
+      if (!ac || muted) return;
       if (stuck) {
         knock(0, 0.18);
         knock(0.095, 0.125);
       }
-      const { type, drive } = voice;
-      if (type === "inverter" || type === "pneumatic")
-        play(drive * 6, drive * 6, 0.105, 0.029);
-      else knock(0, 0.078);
-      play(drive * 5, 145, 0.24, 0.105, 0.045, true);
+      const { type, drive, joint } = voice;
+      const gain = seam?.strength ?? 1;
+      const target = ac.createStereoPanner();
+      target.pan.value = (seam?.side ?? 0) * 0.32;
+      target.connect(master);
+      if (type === "inverter" || type === "pneumatic") play(drive * 6, drive * 6, 0.105, 0.029);
+      else knock(0, 0.092 * gain, target);
+      play(drive * 5, 145, 0.24, 0.105 * gain, 0.045, true, target);
+      if (!seam) return;
+      // Upper and lower guide rollers pass over the same splice.
+      play(drive * 1.6, drive * 0.7, 0.32, 0.101 * gain, 0, false, target, 0.004);
+      play(1430, 178, 0.21, 0.132 * gain, joint * 0.17, true, target);
+      if (type === "hoist") play(863, 598, 0.32, 0.04 * gain, 0.08, false, target);
+      if (type === "chain") play(1820, 860, 0.21, 0.11 * gain, 0.09, true, target);
     },
-    motor(duration) {
-      sample("motor", 0.34, master, { limit: duration - 0.18 });
-      const { drive, joint, type } = voice;
+    motor({ duration, ramp, coast, mass }) {
+      if (!ac || muted) return;
+      sample("motor", 0.29, master, { limit: duration - 0.18 });
+      const { drive, type } = voice;
       const worn = type === "chain" || type === "wood" || type === "hoist";
+      const now = ac.currentTime;
+      // The winding note follows the same acceleration and braking ramps
+      // as the shaft. Sustain it across long descents past the short sample.
+      const peak = drive * (1.19 - 0.08 * mass);
+      for (const harmonic of [1, 2.03]) {
+        const motor = ac.createOscillator();
+        const amp = level(0);
+        const gain = (harmonic === 1 ? 0.086 : 0.029) * (1 + 0.18 * mass);
+        motor.frequency.setValueAtTime(peak * harmonic * 0.54, now);
+        motor.frequency.linearRampToValueAtTime(peak * harmonic, now + ramp);
+        motor.frequency.setValueAtTime(peak * harmonic, now + coast);
+        motor.frequency.linearRampToValueAtTime(peak * harmonic * 0.47, now + duration);
+        amp.gain.setValueAtTime(0, now);
+        amp.gain.linearRampToValueAtTime(gain, now + 0.32);
+        amp.gain.linearRampToValueAtTime(gain * 0.82, now + coast);
+        amp.gain.linearRampToValueAtTime(0, now + duration);
+        motor.connect(amp).connect(master);
+        motor.start(now);
+        track(motor, amp.gain, now + duration);
+      }
+      play(drive * 1.4, drive * 0.56, 0.39, worn ? 0.16 : 0.1);
+      play(drive * 3.5, 110, duration, 0.19, 0, true);
       if (worn || type === "brass") {
-        creak(
-          0.12,
-          Math.min(1.46, duration * 0.73),
-          type === "wood" ? 0.74 : 0.46,
-          worn ? 0.14 : 0.07,
-        );
+        creak(0.12, Math.min(1.46, duration * 0.73), type === "wood" ? 0.74 : 0.46, worn ? 0.14 : 0.07);
         creak(duration - 0.54, 0.59, random(0.85, 1.23), 0.093);
       } else {
-        play(drive * 1.4, drive * 3.2, 1.64, 0.05, 0.02, false, master, 0.42);
-        play(drive * 3.2, drive * 1.2, 0.86, 0.046, duration - 0.75);
+        play(drive * 1.4, drive * 3.2, ramp, 0.05, 0.02, false, master, 0.42);
+        play(drive * 3.2, drive * 1.2, ramp, 0.046, coast);
       }
-      play(drive, drive * 0.59, duration, 0.18);
-      play(drive * 3.5, 110, duration, 0.22, 0, true);
-      for (let i = 0.26; i < duration - 0.17; i += joint) {
-        play(drive * 1.5, drive, 0.46, worn ? 0.072 : 0.045, i);
-        play(drive * 4.7, 155, 0.39, 0.089, i, true);
-        if (type === "hoist") {
-          play(863, 598, 0.32, 0.037, i + 0.08);
-          play(2840, 325, 0.19, 0.072, i + 0.11, true);
-        }
-        if (type === "chain") play(1820, 860, 0.21, 0.072, i + 0.09, true);
-      }
-      play(260, drive * 12, 0.39, 0.13, duration - 0.24, true);
-      knock(duration - 0.17, worn ? 0.22 : 0.145);
+    },
+    brake() {
+      const { drive, type } = voice;
+      const worn = type === "chain" || type === "wood" || type === "hoist";
+      play(260, drive * 12, 0.34, 0.125, 0, true);
+      knock(0, worn ? 0.22 : 0.145);
+      if (worn) knock(0.084, 0.093);
     },
     rattle() {
       play(3120, 170, 0.76, 0.32, 0, true);

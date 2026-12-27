@@ -254,6 +254,20 @@ menekan tombol dengan dua segitiga yang saling berhadapan.
 | Hoshikawa | Kaca bersekat, cahaya kekuningan | Panel kayu dan jadwal sekolah | Ketukan kayu dan bel sekolah |
 | Kurogane | Kaca berpelindung baja, lampu kuning | Baja hijau kusam, garis bahaya dan tombol persegi | Derek, kait baja dan sirene akhir sif |
 
+### Gerak dan suara kabin
+
+Kabin sedikit turun saat penumpang melangkah masuk. Setelah pintu mengunci,
+tarikan motor dan getaran sambungan rel terasa sampai ke panel. Bunyi roda
+bertepatan dengan perpindahan angka lantai. Cahaya lampu di poros menyapu
+sisi kanan kabin. Saat merapat ke tujuan, rem menahan lift dan lampu kecil di
+atas pintu berayun sebentar.
+
+Kabin yang penuh mengayun lebih lambat. Getaran lebih kuat di Kuroda dan
+Kurogane, lebih lembut di Asahi dan Minato. Area ketuk tombol, penghitung
+penumpang, dan ikon mengambang tetap di tempat. Aktifkan **kurangi gerakan**
+di perangkat sebelum memuat gim untuk menonaktifkan guncangan dan sapuan
+cahaya. Waktu tempuh dan waktu menutup pintu tetap sama.
+
 ### Gangguan saat lift turun
 
 Mulai pemberhentian ketiga, lift bisa mengalami satu gangguan selama pintu
