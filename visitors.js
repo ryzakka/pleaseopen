@@ -311,6 +311,13 @@ function grinFrame(a, m, frame) {
   return [visitorLayer, 0, 0, w, h + margin, flip];
 }
 function visitorScare(actor, z, shake) {
+  if (actor.cast === siteId) {
+    const side = art.siteFaces.width/2;
+    const size = 615 + z*206;
+    ctx.drawImage(art.siteFaces,(actor.role%2)*side+4,(actor.role>>1)*side+4,
+      side-8,side-8,480+shake-size/2,270-size*.44,size,size);
+    return true;
+  }
   if (actor.hunt) {
     const rise = actor.hunt.kind === "swing" ? -1 : actor.hunt.kind === "scuttle" ? 1 : 0;
     const drift = actor.hunt.reduced ? 0 : (1-z);

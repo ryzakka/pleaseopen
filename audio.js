@@ -11,6 +11,11 @@ function stepMix(distance, lane, running) {
 
 // The building itself, audible behind the footsteps. The parameters are
 // filter sweep endpoints in Hz, nominal gain and decay in seconds.
+const siteTones = {
+  gust: [480, 88, .108, 6],
+  rig: [660, 210, .085, 5],
+  rebar: [515, 140, .091, 6],
+};
 const roomTones = {
   furnace: [220, 66, 0.14, 8],
   steam: [2600, 740, 0.09, 5],
@@ -501,7 +506,7 @@ const fx = (() => {
     },
     building(chapter) {
       cut();
-      voice = chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
+      voice = chapter === 9 ? {type:"cage", buzz:832, flutter:5.7, hum:.82, drive:47, joint:.66, bell:392} : chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
       if (!ac) return;
       // Retune the shared lamp even if the player switches chapters on mute.
       const now = ac.currentTime;
@@ -670,12 +675,30 @@ const fx = (() => {
         play(tone, tone * 2.4, 0.13, 0.069, 0.01, false, source, 0.004);
       }
     },
+    siteReveal(role, lane) {
+      if (!ac || muted) return;
+      const out = inHall(lane * .45, .31);
+      if (role === 2) {
+        // The arc strikes in three short bursts with the welder's sparks.
+        for (const d of [0,.08,.18]) play(4800, 930, .12, .11, d, true, out);
+      } else if (role === 3) creak(0,.67,1.34,.106);
+      else if (role === 0) {
+        knock(0, .18, out);
+        play(788,520,.44,.06,.01,false,out);
+      } else this.unmask(lane);
+    },
     wing(name, side) {
       if (!ac || muted) return;
       const source = inHall(side * 0.44, 0.38);
-      const [hz, end, gain, seconds] = roomTones[name];
+      const [hz, end, gain, seconds] = roomTones[name] ?? siteTones[name];
       play(hz, end, seconds, gain, 0.08, true, source, 0.85);
-      if (name === "press") {
+      if (name === "rig" || name === "rebar") {
+        const pitch = name === "rig" ? 698 : 940;
+        for (const d of [.22,.43,1.6]) {
+          play(pitch,pitch*.96,.92,.033,d,false,source,.005);
+          play(2340,340,.14,.084,d,true,source);
+        }
+      } else if (name === "press") {
         for (const delay of [0.72, 2.6, 4.48]) {
           play(146, 41, 0.55, 0.17, delay, false, source, 0.005);
           play(1390, 220, 0.42, 0.14, delay, true, source, 0.009);
@@ -999,7 +1022,7 @@ const fx = (() => {
         open ? 0.19 : 0.13,
       );
       if (!open) cut("signal");
-      sample(open ? "slide" : "return", 0.37, master, { limit: duration });
+      if (type !== "cage") sample(open ? "slide" : "return", 0.37, master, { limit: duration });
       const end = duration * 0.9;
       play(
         open ? drive : drive * 1.8,
@@ -1008,6 +1031,16 @@ const fx = (() => {
         0.115,
       );
       switch (type) {
+        case "cage":
+          knock(.018,.19);
+          for (const f of [.1,.23,.32,.39,.46,.53,.61,.71,.84]) {
+            play(1710,471,.091,.084,duration*f,true);
+            play(381,345,.14,.045,duration*f);
+          }
+          creak(.045, duration*.79, open ? .89 : .61, .12);
+          knock(duration*.92,.28);
+          play(126,37,.31,.158,duration*.92);
+          break;
         case "hoist":
           // Two latches take up the weight before the steel gate rolls.
           knock(0.02, 0.14);
@@ -1410,7 +1443,7 @@ const fx = (() => {
       if (!ac || muted) return;
       sample("motor", 0.29, master, { limit: duration - 0.18 });
       const { drive, type } = voice;
-      const worn = type === "chain" || type === "wood" || type === "hoist";
+      const worn = type === "chain" || type === "wood" || type === "hoist" || type === "cage";
       const now = ac.currentTime;
       // The winding note follows the same acceleration and braking ramps
       // as the shaft. Sustain it across long descents past the short sample.
@@ -1443,7 +1476,7 @@ const fx = (() => {
     },
     brake() {
       const { drive, type } = voice;
-      const worn = type === "chain" || type === "wood" || type === "hoist";
+      const worn = type === "chain" || type === "wood" || type === "hoist" || type === "cage";
       play(260, drive * 12, 0.34, 0.125, 0, true);
       knock(0, worn ? 0.22 : 0.145);
       if (worn) knock(0.084, 0.093);

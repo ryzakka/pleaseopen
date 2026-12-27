@@ -4,11 +4,16 @@ const liftTargets = typeof module === "undefined" ? rescueTargets : require("./r
 // Scene IDs are stable keys into art, NPC, audio and legacy save tables.
 // Only the campaign determines the chapter numbers on screen.
 const shopId = 8;
-const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, 5];
+const siteId = 9;
+const isLift = id => id < 6 || id === siteId;
+const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId];
 const chapterNumber = id => campaign.indexOf(id) + 1;
 const following = id => campaign[chapterNumber(id)];
 const milestones = { 6: 20, 7: 25 };
-const targets = [...liftTargets, 24];
+// Keep the seven saved rescue scores in place. Rail and shop have their
+// own records, so the next rescue slot belongs to the construction site.
+const scoreSlot = id => id === siteId ? 7 : id < 7 ? id : -1;
+const targets = [...liftTargets, 24, 26];
 const rescueTotal = targets.reduce((sum, n) => sum+n, 0);
 const chapterSettings = [
   { hour: "23.46", height: [0.94, 1, 0.71, 1], rate: 0.72, tone: "#542006" },
@@ -20,10 +25,11 @@ const chapterSettings = [
   { hour: "03.17", height: [0.96, 0.97, 1, 0.98, 1.03, 0.91, 0.94, 1.02], rate: 1, tone: "#211919" },
   { hour: "04.12", height: [0.96, 0.94, 1.03, 0.95], rate: 1 },
   { hour: "00.00", height: [1,1,1,1,1,1], rate: 1 },
+  { hour: "04.53", height: [1.01,.95,1.04,.98], rate: 1.08, tone: "#68351e" },
 ];
 const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
 function chapterList(pack) {
-  return chapterSettings.map((settings, i) => ({ ...settings, target:targets[i], ...pack.chapters[i] }));
+  return chapterSettings.map((settings, i) => ({ ...settings, target:targets[scoreSlot(i)], ...pack.chapters[i] }));
 }
 let chapters = chapterList(storyPacks.id);
 
@@ -84,6 +90,7 @@ const eastDoors = [
   ],
 ];
 function locationTile(chapter, hall) {
+  if (chapter === siteId) return ["site", hall];
   if (chapter === 7) return ["platforms", hall];
   if (chapter === 6) return ["city", hall];
   if (chapter === 5) return ["factory", hall];
@@ -331,7 +338,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
 
 if (typeof module !== "undefined")
   module.exports = {
-    chapters, targets, campaign, chapterNumber, following, milestones,
+    chapters, targets, scoreSlot, campaign, chapterNumber, following, milestones,
     fitRoomDoor,
     dressRoute,
     locationTile,
@@ -363,7 +370,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
     if (valid(saved.store, 18)) store = saved.store;
   } else {
     const scores = read(old), last = read(old + ".latest");
-    if (Array.isArray(scores) && scores.length <= targets.length &&
+    if (Array.isArray(scores) && scores.length <= 7 &&
         scores.every((n,i) => valid(n, Math.max(15, targets[i])))) {
       scores.forEach((n, i) => {
         best[i] = Math.min(n, targets[i]);
@@ -376,7 +383,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
   function record(id) {
     if (id === 6) return Math.max(bus.best, best[6] ?? 0);
     if (id === 7) return rail.best;
-    return id === shopId ? store : best[id];
+    return id === shopId ? store : best[scoreSlot(id)];
   }
   function cleared(id) {
     return milestones[id] ? record(id) >= milestones[id] : record(id) != null;
@@ -393,9 +400,10 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
   return {
     best, latest, record, cleared, available,
     unlocked: () => campaign.find(id => available(id) && !cleared(id)) ?? campaign.at(-1),
-    complete(i, n) {
-      if (!available(i) || !valid(n, i === shopId ? 18 : targets[i])) return;
-      if (i === shopId) store = Math.max(n, store ?? 0);
+    complete(id, n) {
+      const i = scoreSlot(id);
+      if (!available(id) || !valid(n, id === shopId ? 18 : targets[i])) return;
+      if (id === shopId) store = Math.max(n, store ?? 0);
       else {
         best[i] = Math.max(n, best[i] ?? 0);
         latest[i] = n;

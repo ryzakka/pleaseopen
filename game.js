@@ -8,7 +8,7 @@ const tools = document.querySelector(".tools");
 let layout, present;
 function resizeCabin() {
   if (el("game").hidden || !elevator) return;
-  if (chapter >= 6) return fitBus();
+  if (!isLift(chapter)) return fitBus();
   const next = fitCabin(cab, elevator);
   if (!next) return;
   if (next.aspect !== layout?.aspect)
@@ -71,6 +71,7 @@ Promise.all([
   lettering,
   ...[
     "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
+    "site", "cast9", "siteFaces", "tower",
     "lift",
     "cover",
     "placesA",
@@ -176,7 +177,7 @@ function start() {
   el("game").hidden = false;
   cab.append(tools);
   cab.dataset.chapter = chapter;
-  cab.classList.toggle("lift", chapter < 6);
+  cab.classList.toggle("lift", isLift(chapter));
   ride = null;
   cab.style.removeProperty("--shift");
   cab.style.removeProperty("--spill");
@@ -184,9 +185,9 @@ function start() {
     const tag = key === "count" ? "aboard" : key;
     el(key).setAttribute("aria-label", (chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
   }
-  el("railOpen").hidden = chapter < 7;
+  el("railOpen").hidden = chapter !== 7 && chapter !== shopId;
   el("railOpen").setAttribute("aria-label", chapter === shopId ? words.shop.open : words.rail.open);
-  if (chapter >= 6) {
+  if (!isLift(chapter)) {
     elevator = { model: chapter };
     if (chapter === shopId) shopKeys();
     else if (chapter === 7) railKeys();
@@ -206,7 +207,7 @@ function start() {
     requestAnimationFrame(frame);
     return;
   }
-  stops = chapter >= 6 ? startBus() : directRoute(
+  stops = chapter === siteId ? freightRoute(reduced) : !isLift(chapter) ? startBus() : directRoute(
     dressRoute(route(chapter), chapter, shuffled),
     chapter,
     seal,
@@ -214,10 +215,10 @@ function start() {
     Math.random,
     lastScare,
   );
-  el("capacity").textContent = chapter >= 6 ? "" : "/" + chapters[chapter].target;
-  el("pauseBus").hidden = chapter < 6;
+  el("capacity").textContent = !isLift(chapter) ? "" : "/" + chapters[chapter].target;
+  el("pauseBus").hidden = isLift(chapter);
   el("pauseBus").setAttribute("aria-label", words.bus.pause);
-  if (chapter < 6) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
+  if (isLift(chapter) && chapter !== siteId) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
   haunting = chapter >= 6 ? null : planHaunting(stops, reduced);
 
   planSnares(stops, chapter, reduced, haunting);
@@ -237,10 +238,10 @@ function start() {
 function showFloor(floor) {
   const label = digits(floor);
   el("floor").textContent = label;
-  if (chapter < 6) drawIndicator(label);
+  if (isLift(chapter)) drawIndicator(label);
 }
 function showDestination() {
-  if (!layout || chapter >= 6) return;
+  if (!layout || !isLift(chapter)) return;
   elevator.paintDestinations(
     el("destinations"),
     layout,
@@ -264,12 +265,12 @@ function arrive() {
   t = 0;
   shut = Infinity;
   state = stop.terminal || stop.floor === 1 ? "exit" : "visit";
-  if (chapter >= 6) busArrive();
+  if (!isLift(chapter)) busArrive();
   else showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
   if (stop.odd) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
   showDestination();
-  el("aboard").textContent = digits(chapter >= 6 ? busRun.total : passengers.length);
+  el("aboard").textContent = digits(!isLift(chapter) ? busRun.total : passengers.length);
   el("cab").classList.remove("breach");
   closeButton.disabled = true;
   closeButton.classList.remove("pushed");
@@ -323,7 +324,7 @@ function closeLift() {
   }
   shut = t;
   closeButton.classList.add("pushed");
-  if (chapter >= 6) {
+  if (!isLift(chapter)) {
     const ghost = stop.actors.find(a => a.kind !== "H");
     stop.grip = stop.hand && ghost && ghost.at - shut <= 1.65 && blocked(ghost);
     closeButton.disabled = true;
@@ -350,7 +351,7 @@ function closeLift() {
   fx.door(false);
 }
 function finish(lost) {
-  if (chapter >= 6) return endBus(lost);
+  if (!isLift(chapter)) return endBus(lost);
   state = "result";
   const c = chapters[chapter];
   const landing = stop.odd ? words.odd : stop.name ?? words.floor(digits(stop.floor));
@@ -410,7 +411,7 @@ function leaveLanding() {
   state = "travel";
   // Preserve fractional frame time so the hit never runs backwards.
   t -= shut + closing;
-  if (chapter >= 6) {
+  if (!isLift(chapter)) {
     travel = stop.duration;
     if (chapter === 7) fx.railRide(travel);
     else fx.busRide(travel, stop.ride);
@@ -469,7 +470,7 @@ function update(dt) {
     outageAge = next.elapsed;
     t = next.time;
   } else t += dt;
-  if (chapter >= 6 && state !== "caught") return busUpdate(prev);
+  if (!isLift(chapter) && state !== "caught") return busUpdate(prev);
   if (
     impact &&
     (state === "visit" || state === "travel") &&
@@ -539,7 +540,7 @@ function update(dt) {
       fx.anomaly(event.kind, stop.side);
     }
     if (!reduced && !isFinite(shut)) {
-      const paper = (stop.hall === 1 && stop.ambience !== "furnace") || stop.ambience === "paper";
+      const paper = (chapter !== siteId && stop.hall === 1 && stop.ambience !== "furnace") || stop.ambience === "paper";
       const beat = paper ? 1 : stop.hall;
       if (
         (paper ||
@@ -596,7 +597,8 @@ function update(dt) {
         !a.hunt && !a.omen && !a.mask && (!a.act || a.act.kind === "chase") &&
         a.reveal > before && a.reveal <= now && now < sealedAt
       ) {
-        if (a.approach || a.act) fx.unmask(a.lane);
+        if (chapter === siteId) fx.siteReveal(a.role, a.lane);
+        else if (a.approach || a.act) fx.unmask(a.lane);
         else if (a.form === "neck") fx.snap();
         else if (a.form === "guard") fx.drop();
         else if (a.seat || a.form === "grin") fx.unmask(a.lane);
@@ -703,7 +705,7 @@ function human(skin, phase, back) {
   ];
 }
 function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
-  if (chapter >= 6 && light < 1 && !("filter" in CanvasRenderingContext2D.prototype))
+  if (!isLift(chapter) && light < 1 && !("filter" in CanvasRenderingContext2D.prototype))
     rect = shadeRider(rect, light);
   const [img, sx, sy, sw, sh, flip] = rect;
   const w = (height * sw) / sh;
@@ -726,7 +728,7 @@ function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
     if (reflection) drawFalseReflection(g, reflection, rect, height);
     else {
       g.globalAlpha *= 0.13;
-      if (chapter >= 6) g.filter = "brightness(" + light.toFixed(2) + ")";
+      if (!isLift(chapter)) g.filter = "brightness(" + light.toFixed(2) + ")";
       g.scale(1, -0.85);
       g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
     }
@@ -759,7 +761,7 @@ function person(actor, time = t * npcRate) {
   ctx.restore();
 }
 function drawPerson(a, actor, time) {
-  if (impact?.actor === actor && time >= a.at) return;
+  if (chapter !== siteId && impact?.actor === actor && time >= a.at) return;
   const stopAt =
     departure?.type === "watch" && departure.actor === actor
       ? departure.stopAt
@@ -1093,7 +1095,7 @@ function drawBoarding() {
 function draw() {
   if (chapter === shopId) { renderShop(); present(); return; }
   if (state === "memory") return memoryScene();
-  if (chapter >= 6) {
+  if (!isLift(chapter)) {
     if (state === "caught") {
       renderScene();
       const width = Math.min(960, 540 * busFrame.width / busFrame.height);
@@ -1334,7 +1336,7 @@ function goHome() {
 }
 const busPause = el("busPause");
 el("pauseBus").onclick = () => {
-  if (chapter < 6 || !["visit", "travel", "exit", "platform"].includes(state)) return;
+  if (isLift(chapter) || !["visit", "travel", "exit", "platform"].includes(state)) return;
   el("pauseTitle").textContent = words.bus.pause;
   busPause.querySelector(".kicker").textContent = chapters[chapter].site;
   el("busStats").textContent = chapter === shopId ? shopStats() : busStats();
@@ -1379,7 +1381,7 @@ document.addEventListener("keydown", (e) => {
     if (!e.repeat) pressForest(e.code === "ArrowLeft");
     return;
   }
-  if (chapter >= 6 && e.code === "KeyP" && !e.repeat) el("pauseBus").click();
+  if (!isLift(chapter) && e.code === "KeyP" && !e.repeat) el("pauseBus").click();
   if (state === "memory") {
     if (e.code === "Escape") endMemory();
     return;

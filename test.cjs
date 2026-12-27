@@ -1348,7 +1348,7 @@ test("Story progress unlocks in order, remembers personal bests and keeps the tr
   progress.complete(2, 15);
   progress.complete(6, 13);
   assert.equal(progress.unlocked(), 6);
-  assert.equal(progress.best.length, 7);
+  assert.equal(progress.best.length, 8);
 });
 
 test("Each chapter has a distinct cabin and long windows inside each sliding door", () => {
@@ -1490,7 +1490,7 @@ test("All three endings use the latest completed runs, including zero survivors"
     const log = progressLog();
     assert.ok(log.available(5));
     assert.equal(log.unlocked(), 8);
-    assert.deepEqual(log.latest, [...previous,null,null]);
+    assert.deepEqual(log.latest, [...previous,null,null,null]);
     log.complete(8, 0);
     assert.equal(storyEnding(log.latest), null);
     assert.equal(storyEnding([13, 13, 13, 13]), null);
@@ -1498,6 +1498,8 @@ test("All three endings use the latest completed runs, including zero survivors"
     assert.equal(progressLog().unlocked(), 6);
     assert.equal(storyEnding(log.latest), null);
     log.complete(6, 24);
+    assert.equal(storyEnding(log.latest), null);
+    log.complete(9, 26);
     assert.equal(storyEnding(log.latest).title, "True Ending");
     log.complete(0, 12);
     assert.equal(storyEnding(progressLog().latest).title, "Normal Ending");
@@ -1507,7 +1509,8 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(2, 2);
     log.complete(5, 11);
     log.complete(6, 12);
-    assert.equal(storyEnding(log.latest).total, 62);
+    log.complete(9, 13);
+    assert.equal(storyEnding(log.latest).total, 75);
     assert.equal(storyEnding(log.latest).title, "Normal Ending");
     log.complete(2, 1);
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
@@ -1971,7 +1974,7 @@ test("All three languages cover every menu, control and story field", () => {
         continue;
       }
       assert.ok(site.waiting && site.outside && site.outside!==site.waiting);
-      assert.ok(pack.capacity(targets[i]).includes(String(targets[i])));
+      assert.ok(pack.capacity(allChapters[i].target).includes(String(allChapters[i].target)));
     }
     pack.chapters.forEach((c, i) => assert.equal(c.roles.length, allChapters[i].height.length));
     assert.match(pack.record(7, 11), /7.*11/);
@@ -1983,10 +1986,10 @@ test("Translation preserves the three endings, rescue thresholds and film frames
   for (const pack of Object.values(languages)) {
     assert.equal(storyEnding([13, 13, 13, 13], pack), null);
     for (const [counts, index] of [
-      [[13, 13, 12, 11, 0, 0, 12], 0],
-      [[13, 13, 13, 11, 0, 0, 12], 1],
-      [[13, 13, 15, 17, 20, 22, 23], 1],
-      [[13, 13, 15, 17, 20, 22, 24], 2],
+      [[13, 13, 12, 11, 0, 0, 12, 13], 0],
+      [[13, 13, 13, 11, 0, 0, 12, 13], 1],
+      [[13, 13, 15, 17, 20, 22, 23, 26], 1],
+      [[13, 13, 15, 17, 20, 22, 24, 26], 2],
     ]) {
       const ending = storyEnding(counts, pack);
       assert.equal(ending.index, index);
@@ -2978,7 +2981,7 @@ test("Every rail passenger can board before the first pursuer, even deep into su
 test("Train records do not change a completed story or the Kisaragi high score", () => {
   const old = global.localStorage;
   const { busRecord } = require("./bus.js");
-  const data = new Map([["pleaseopen.chapters.1", JSON.stringify(targets)]]);
+  const data = new Map([["pleaseopen.chapters.1", JSON.stringify(targets.slice(0,7))]]);
   global.localStorage = { getItem: k => data.get(k), setItem: (k,v) => data.set(k,v) };
   try {
     const bus = busRecord(), train = busRecord("pleaseopen.rail.1");
@@ -2988,10 +2991,13 @@ test("Train records do not change a completed story or the Kisaragi high score",
     assert.equal(busRecord().best, 8);
     assert.equal(busRecord("pleaseopen.rail.1").best, 72);
     const log = progressLog();
+    assert.deepEqual(log.latest, [...targets.slice(0,7),null]);
+    log.complete(9, 26);
+    log.complete(7, 25);
     log.complete(7, 72);
     assert.equal(log.available(7), true);
     assert.deepEqual(log.latest, targets);
-    assert.equal(storyEnding(log.latest).total, 124);
+    assert.equal(storyEnding(log.latest).total, 150);
   } finally {
     if (old) global.localStorage = old;
     else delete global.localStorage;
@@ -3095,12 +3101,12 @@ test("Forest close-ups match the selected spirit and reduced motion adds two sec
   }
 });
 
-test("The nine chapters retain stable scene IDs, with bus and rail milestones in order", () => {
+test("The ten chapters retain stable scene IDs, with bus and rail milestones in order", () => {
   const { busRecord } = require("./bus.js");
   const { campaign, following, chapterNumber, milestones } = require("./story.js");
   assert.deepEqual(campaign.map(id=>allChapters[id].name),[
     "Apartemen Tua","Apartemen Baru","Minimarket","Pusat Perbelanjaan","Bus Terakhir",
-    "Sekolah","KRL Malam","Rumah Sakit","Pabrik Industri"
+    "Sekolah","KRL Malam","Rumah Sakit","Pabrik Industri","Proyek Terbengkalai"
   ]);
   assert.deepEqual(milestones,{6:20,7:25});
   const bus=busRecord(), train=busRecord("pleaseopen.rail.1");
@@ -3546,4 +3552,69 @@ test("Please Open is fully revealed before the small Ryzakka signature", () => {
     assert.ok(openingPose(1.4, reduced).signature > 0);
     assert.deepEqual(openingPose(1.8, reduced), { gap: 1, inscription: 1, signature: 1 });
   }
+});
+
+const { freightRoute, freightGap } = require("./freight.js");
+test("Kasumi spreads all 26 workers over 30–32 calls and leaves time after every reveal", () => {
+  const lengths = new Set();
+  for (let i=0; i<180; i++) {
+    const reduced = i%2===0;
+    const route = freightRoute(reduced);
+    lengths.add(route.length-1);
+    assert.equal(route[0].floor,50);
+    assert.equal(route.at(-1).floor,1);
+    assert.equal(route.at(-1).hall,3);
+    assert.equal(new Set(route.map(s=>s.hall)).size,9);
+    const people = route.flatMap(s=>s.actors).filter(a=>a.kind==="H");
+    assert.equal(people.length,allChapters[9].target);
+    assert.equal(people.length,26);
+    assert.equal(new Set(people.map(a=>a.role)).size,4);
+    for (const [j, s] of route.slice(0,-1).entries()) {
+      assert.ok(s.floor>route[j+1].floor);
+      assert.notEqual(s.hall,route[j+1].hall);
+      assert.deepEqual(locationTile(9,s.hall),["site",s.hall]);
+      assert.ok(s.actors.length);
+      if (reduced) assert.equal(s.dimAt,undefined);
+      const last=s.actors.at(-1);
+      assert.ok(s.actors.slice(0,-1).every(a=>a.kind==="H"));
+      if (last.kind!=="M") continue;
+      const ready = Math.max(opening, last.reveal/s.rate, (s.actors.at(-2)?.at ?? 0)/s.rate);
+      assert.ok(last.at/s.rate - seal - ready >= (reduced ? 1.18 : .76));
+      assert.equal(Gait.walk(last,last.reveal-.01).ghost,false);
+      assert.equal(Gait.walk(last,last.at).ghost,true);
+      assert.equal(Gait.walk(last,last.at).left,0);
+    }
+  }
+  assert.deepEqual([...lengths].sort(),[30,31,32]);
+});
+test("Freight leaves meet at rest and retract on opposite guides", () => {
+  for (const reduced of [false,true]) {
+    for (let i=0; i<=100; i++) {
+      const gap=freightGap(i/100,true,reduced);
+      assert.ok(gap>=0 && gap<=1);
+      assert.ok(Math.abs(1-gap-freightGap(i/100,false,reduced))<1e-6);
+    }
+    assert.equal(freightGap(0,false,reduced),0);
+    assert.ok(freightGap(1,true,reduced)<1e-6);
+    assert.ok(freightGap(seal/closing,true,reduced)<.3);
+  }
+});
+test("A nine-chapter save opens Kasumi without mixing its score with train or shop records",()=>{
+  const old=global.localStorage;
+  let save=JSON.stringify({best:targets.slice(0,7),latest:targets.slice(0,7),store:15});
+  global.localStorage={getItem:()=>save,setItem:(_,value)=>save=value};
+  try {
+    const read=()=>progressLog({best:28},{best:33});
+    const log=read();
+    assert.equal(log.unlocked(),9);
+    assert.equal(log.record(9),null);
+    assert.equal(storyEnding(log.latest),null);
+    log.complete(9,26);
+    log.complete(7,2);
+    log.complete(9,27);
+    assert.equal(read().record(7),33);
+    assert.equal(read().record(8),15);
+    assert.equal(read().record(9),26);
+    assert.equal(storyEnding(read().latest).total,150);
+  } finally {if(old)global.localStorage=old;else delete global.localStorage;}
 });

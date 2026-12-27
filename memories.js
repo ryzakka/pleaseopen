@@ -21,7 +21,7 @@ function chapterShots(c, missedFloors, aboard, pack) {
       (level.name ?? pack.floor(String(level.floor).padStart(2, "0"))) +
       "   ·   " +
       pack.left(people.length),
-    line: c === 6 ? pack.voices[c] : pack.voices[(i + c) % 6],
+    line: c === 6 || (c === 9 && !i) ? pack.voices[c] : pack.voices[(i + c) % 6],
     duration: missedFloors.length > 3 ? 2.1 : 3.5,
   }));
   shots.push({
@@ -173,6 +173,13 @@ function memoryScene() {
         g.fillStyle = "#b6c5d72a";
         g.fillRect(grainAt(i, 17) * 960, y, 2, 3 + i % 7);
       }
+    } else if (chapter === siteId) {
+      // The last view of the crew is through the same closing cage.
+      g.save();
+      g.scale(960/600,480/540);
+      g.translate(-180,0);
+      elevator.doors(g, (move-.28)/.72, true, reduced, null, 0, null, null, 0);
+      g.restore();
     } else {
       // The last strip of light narrows as the lift closes.
       const edge = 121 + 360 * smooth((move - 0.28) / 0.72);
@@ -188,7 +195,7 @@ function memoryScene() {
       }
     }
   } else {
-    const tile = chapter === 6 ? 7 : shot.lobby ? 5 : shot.exterior === 5 ? 6 : shot.exterior;
+    const tile = chapter === 6 ? 7 : shot.lobby ? 5 : shot.exterior === siteId ? 8 : shot.exterior === 5 ? 6 : shot.exterior;
     refugeScene(g, tile, shot, move);
   }
   const vignette = g.createRadialGradient(480, 207, 97, 480, 207, 535);
@@ -209,6 +216,7 @@ const thresholds = [
   [495, 341],
   [480, 360], // Kurogane gate
   [480, 376], // Kisaragi terminal
+  [480, 413], // Kasumi hoist
 ];
 function passengerFrame(actor, phase, back) {
   if (actor.role != null) return castFrame(actor, phase, false, back);
@@ -232,6 +240,7 @@ const runFrames = [
   [[152,4,224,439],[545,4,224,439],[1012,4,212,439],[1414,4,214,439],[151,446,224,441],[547,446,229,441],[1003,446,226,441],[1412,446,221,441]],
 ];
 function escapeFrame(actor, phase) {
+  if ((actor.cast ?? chapter) === siteId) return castFrame(actor, phase);
   if (actor.cast === 6) return riderFrame(actor, phase, false, false, true);
   if (actor.chair || actor.role == null)
     return passengerFrame(actor, phase, false);
@@ -248,7 +257,8 @@ function refugeScene(g, tile, shot, move, age = t) {
   g.translate(480, 265);
   g.scale(zoom, zoom);
   g.translate(-480, -265);
-  if (tile === 7) {
+  if (tile === 8) g.drawImage(art.tower, 0, 0, 960, 480);
+  else if (tile === 7) {
     const strip = art.road.height / 4;
     g.drawImage(art.road,art.road.width*0.25,3*strip+2,art.road.width*0.5,strip-4,0,0,960,480);
   } else if (tile === 6) g.drawImage(art.yard, 0, 0, 960, 480);

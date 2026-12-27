@@ -51,7 +51,7 @@ function rideProfile(model, from, to, load = 0) {
   const ramp = rideRamp(duration);
   const coast = duration - ramp;
   const mass = Math.min(1, Math.max(0, load));
-  const pitch = [13, 18, 15, 14, 16, 10.5][model] / (1 + mass * 0.13);
+  const pitch = (model === 9 ? 9.7 : [13, 18, 15, 14, 16, 10.5][model]) / (1 + mass * 0.13);
   const seams = Array.from({ length: floors }, (_, i) => {
     const d = (i + 0.5) / floors;
     const near = Math.min(d, 1 - d) * coast;
@@ -221,8 +221,13 @@ if (typeof module !== "undefined")
 
 // The doors and shaft are cached separately. Only the world behind the glass
 // moves vertically, and each window moves with its own sliding panel.
-function makeElevator(metal, atlas, cover, model) {
-  const { glass, lamp, wash, sway } = cabinModels[model];
+function makeElevator(metal, atlas, cover, id) {
+  // The works cage uses the industrial control housing with its own gate.
+  const freight = id === siteId;
+  const model = freight ? 5 : id;
+  const { glass, lamp, wash, sway } = freight
+    ? {glass:null, lamp:"#ffd192", wash:"#92351e", sway:1.48}
+    : cabinModels[model];
   const detail = (g, sx, sy, sw, sh, x, y, w, h) =>
     g.drawImage(cover, sx, sy, sw, sh, x, y, w, h);
   function patina(g, x, y, w, h) {
@@ -451,7 +456,7 @@ function makeElevator(metal, atlas, cover, model) {
   // Both the fixed keys and the live switch use the same turned metal,
   // recessed bezel and engraved markings at different physical sizes.
   function drawKey(g, x, y, n, active = false) {
-    const [low, mid, high] = [
+    const [low, mid, high] = freight ? ["#5b2418","#cf7542","#ffd99b"] : [
       ["#4b4034", "#a99d85", "#e5daca"],
       ["#384049", "#9fadb4", "#e9eeee"],
       ["#503b25", "#c49d59", "#ede0b9"],
@@ -497,7 +502,7 @@ function makeElevator(metal, atlas, cover, model) {
       g.fillText(String(n), 0, 4);
     } else {
       const symbol = new Path2D(
-        "M-8 -6L-1.7 0L-8 6Z M8 -6L1.7 0L8 6Z M-.7 -6H.7V6H-.7Z",
+        freight ? "M-6 -8L0 -1.7L6 -8Z M-6 8L0 1.7L6 8Z M-6 -.7H6V.7H-6Z" : "M-8 -6L-1.7 0L-8 6Z M8 -6L1.7 0L8 6Z M-.7 -6H.7V6H-.7Z",
       );
       g.shadowColor = "#ffefd6a6";
       g.shadowOffsetY = 1;
@@ -677,6 +682,13 @@ function makeElevator(metal, atlas, cover, model) {
         h,
       );
       if (model === 5) {
+        if (freight) {
+          field("#711f0f69", 0, 0, wallSpan + 50, h);
+          for (let y=3; y<h; y+=18) {
+            field("#0606066b", 0, y, wallSpan + 50, 2);
+            field("#bea17744", 0, y+2, wallSpan + 50, 1);
+          }
+        }
         for (let rib = 26; rib < wallSpan + 36; rib += 54) {
           field(grad(g, rib, 0, 13, 0, ["#050609ab", "#94816644", "#000b"]), rib, 0, 13, h);
           for (const y of [47, 275, 511]) bolt(g, rib + 6, y);
@@ -787,11 +799,16 @@ function makeElevator(metal, atlas, cover, model) {
         g.textAlign = "center";
         g.fillStyle = "#401b0e";
         g.font = "bold 12px Japanese";
-        g.fillText("安全第一", 0, -22);
-        field("#24352c", -6, -13, 12, 32);
-        field("#24352c", -16, -3, 32, 12);
+        g.fillText(freight ? "積載制限" : "安全第一", 0, -22);
+        if (freight) {
+          g.font = "bold 14px Mono";
+          g.fillText("2.5 t", 0, 7);
+        } else {
+          field("#24352c", -6, -13, 12, 32);
+          field("#24352c", -16, -3, 32, 12);
+        }
         g.font = "bold 10px Mono";
-        g.fillText("K-03", 0, 34);
+        g.fillText(freight ? "KSM-10" : "K-03", 0, 34);
         g.restore();
         return;
       }
@@ -863,11 +880,12 @@ function makeElevator(metal, atlas, cover, model) {
       g.fillStyle = "#b6aa93";
       g.font = "11px Mono, Japanese";
       g.textAlign = "center";
-      g.fillText(words.capacity(chapters[model].target), panel, 505, 99);
+      g.fillText(words.capacity(chapters[id].target), panel, 505, 99);
     }
     inset(...layout.readout);
   }
-  const panels = [panel(0), panel(1)],
+  const gate = freight && makeFreightGate(metal, surface, grad, bolt, caution);
+  const panels = freight ? null : [panel(0), panel(1)],
     walls = [shaft(false), shaft(true)];
   // The red service light in the cover hangs just behind the lintel.
   const bulb = surface(300, 132);
@@ -884,7 +902,7 @@ function makeElevator(metal, atlas, cover, model) {
   detail(bulb, 1191, 165, 31, 40, 136, 0, 28, 33);
   bulb.restore();
   return {
-    model,
+    model: id,
     glass,
     sway,
     jamb,
@@ -904,6 +922,7 @@ function makeElevator(metal, atlas, cover, model) {
       g.restore();
     },
     doors(g, progress, shutting, reduced, hit, drop, apparition, jam, play) {
+      if (gate) return gate(g, progress, shutting, reduced, hit, play);
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {
@@ -1005,6 +1024,16 @@ function makeElevator(metal, atlas, cover, model) {
           g.clip();
           landing(floor);
         } else {
+          if (freight) {
+            // The cage passes open, unstaffed decks between scheduled calls.
+            const tile = [1,5,7][floor%3];
+            g.drawImage(art.site, ...tileRect(art.site,"site",tile), jamb,0,600,540);
+            g.fillStyle="#05050ab5";
+            g.fillRect(jamb,0,600,540);
+            caution(g,jamb,362,600,18);
+            g.fillStyle="#1c1410";
+            g.fillRect(jamb+104,162,132,78);
+          }
           g.font = "bold 50px Mono, monospace";
           g.fillStyle = "#d1c69e";
           g.textAlign = "center";

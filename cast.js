@@ -39,7 +39,11 @@ const faceMarks = [
   ],
 ];
 function faceMark(actor, frame, phase) {
-  const pair = faceMarks[actor.cast ?? chapter][actor.role],
+  const source = actor.cast ?? chapter;
+  const pair = source === siteId ? [
+    [828,49,1010,48], [813,403,1019,405],
+    [827,769,1011,769], [811,1125,1015,1123],
+  ][actor.role] : faceMarks[source][actor.role],
     i = Math.floor(phase) & 2;
   return {
     x: (pair[i] - frame[1] - frame[3] / 2) / frame[4],
@@ -53,6 +57,13 @@ function castFrame(actor, phase, ghost = false, rear = false) {
   if (source === 6) return riderFrame(actor, phase, ghost, rear);
   const r = actor.role;
   const beat = Math.floor(phase) & 3;
+  if (source === siteId) {
+    const col = rear ? 3 : ghost ? 4 + (beat >> 1) : [0,1,2,1][beat];
+    const x = [104,286,464,642,827,1004][col];
+    const y = [6,366,720,1089][r];
+    const sole = [355,716,1082,1443][r];
+    return [art.cast9, x-81, y, 162, sole-y, rear && beat>=2];
+  }
   const split = source === 0 || source === 3;
   let img = art["cast" + source],
     cols = 6,
@@ -173,6 +184,30 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   g.save();
   if (motion.cover) g.globalAlpha *= 1 - 0.78 * motion.cover;
   g.translate(x, y);
+  if (actor.cast === siteId && actor.role === 3 && ghost && !reduced) {
+    // The snagged harness jerks taut, swings, then releases the worker.
+    const age = Math.max(0,clock-actor.reveal);
+    if (age < .92) {
+      const load = Math.sin(Math.PI*age/.92);
+      g.translate(h*.078*Math.sin(age*8)*load,-h*.31*load);
+      g.rotate(-.17*load);
+      g.save();
+      g.globalAlpha *= Math.min(1,load*5);
+      for (const side of [-1,1]) {
+        g.beginPath();
+        g.moveTo(side*h*.103,-h*.7);
+        g.lineTo(side*h*.03,-h*1.07);
+        g.lineTo(side*h*.03,-900);
+        g.lineWidth=Math.max(1,h*.013);
+        g.strokeStyle="#16100b";
+        g.stroke();
+        g.lineWidth=Math.max(.6,h*.005);
+        g.strokeStyle="#997450";
+        g.stroke();
+      }
+      g.restore();
+    }
+  }
   const lurch = motion.running
     ? 0.066 * dir + 0.038 * shift
     : ghost
@@ -226,7 +261,9 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
     );
     g.restore();
   }
-  if (ghost && !turn && !motion.rear && !motion.cover) {
+  if (ghost && actor.cast === siteId && !motion.rear) {
+    accidentTrace(g, actor, frame, phase, size, clock);
+  } else if (ghost && !turn && !motion.rear && !motion.cover) {
     // Reflected pinpoints stay readable on the small retro grid.
     const eyes = faceMark(actor, frame, phase);
     g.fillStyle = "#fff4d6";

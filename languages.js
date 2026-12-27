@@ -4,7 +4,7 @@ const languages = {
   id: {
     tower: "Menara Sunyi",
     language: "Bahasa",
-    tagline: "Sembilan bab. Satu malam.\nAntar yang masih hidup pulang.",
+    tagline: "Sepuluh bab. Satu malam.\nAntar yang masih hidup pulang.",
     headphones: "Gunakan headphone untuk pengalaman terbaik",
     start: "Mulai bermain",
     resume: "Lanjutkan",
@@ -61,7 +61,7 @@ const languages = {
     empty: "Lift kosong",
     breach: (n) => "Hantu masuk ke lift. Ada " + n + " penumpang di dalam saat pintu gagal menutup.",
     score: (n, missed) => n + " orang selamat. " + missed + " orang tertinggal.",
-    total: (n, final, max = 124) => (final ? "Total tujuh bab" : "Total") + " · " + n + " / " + max + " selamat.",
+    total: (n, final, max = 150) => (final ? "Total evakuasi" : "Total") + " · " + n + " / " + max + " selamat.",
     left: (n) => "Tertinggal " + n,
     lobby: "Lobi",
     everyone: "Semua sudah di luar.",
@@ -133,6 +133,7 @@ const languages = {
       "“Aku masih di halte tadi.”",
       "“Masih ada yang menunggu di peron.”",
       "Pagi tiba. Masih ada yang menunggu di balik pintu.",
+      "“Lampu di helmku masih menyala. Kalian bisa melihatnya?”",
     ],
     chapters: [
       {
@@ -222,6 +223,16 @@ const languages = {
         panel: "AONE",
       },
       {"name": "Minimarket", "site": "Minazuki · B1", "intro": "Pintu mal terkunci. Ada yang mengetuk dari lorong. Lindungi mereka yang masih hidup sampai pukul 06.00.", "warning": "Ketuk ▲ sampai ¼. Periksa kaki dan bayangan. ▲ lagi untuk menerima, ▼ untuk menolak. Jika pintu tertahan, ketuk ▼ cepat.", "outside": "Pagi tiba. Mereka keluar bersama.", "waiting": "Pagi tiba. Masih ada yang menunggu di balik pintu.", "roles": ["Kasir", "Karyawan", "Nenek", "Satpam", "Petugas kebersihan", "Kurir"], "panel": "MINAZUKI"},
+      {
+        name: "Proyek Terbengkalai",
+        site: "Menara Kasumi",
+        intro: "Pekerjaan berhenti setelah perancah runtuh. Menjelang fajar, radio mandor memanggil 26 pekerja untuk turun.",
+        outside: "Di balik pagar proyek, mandor menghitung lagi. Kali ini semua helm ada di sana.",
+        waiting: "Mereka menunggu di bawah perancah. Dari atas, terdengar ketukan pada besi.",
+        warning: "Perhatikan helm, tali pengaman, dan topeng las. Tutup kisi sebelum sosok itu mencapai lift.",
+        roles: ["Mandor", "Juru ukur", "Juru las", "Pemasang perancah"],
+        panel: "KASUMI",
+      },
     ],
     endings: [
       {
@@ -244,7 +255,7 @@ const languages = {
   en: {
     tower: "The Silent Tower",
     language: "Language",
-    tagline: "Nine chapters. One night.\nGet the living home.",
+    tagline: "Ten chapters. One night.\nGet the living home.",
     headphones: "Headphones recommended",
     start: "Start game",
     resume: "Continue",
@@ -301,7 +312,7 @@ const languages = {
     empty: "Empty elevator",
     breach: (n) => "A ghost got in. The doors failed to close with " + n + (n === 1 ? " passenger" : " passengers") + " inside.",
     score: (n, missed) => n + " saved. " + missed + " left behind.",
-    total: (n, final, max = 124) => (final ? "All seven chapters" : "Total") + " · " + n + " / " + max + " saved.",
+    total: (n, final, max = 150) => (final ? "Evacuation total" : "Total") + " · " + n + " / " + max + " saved.",
     left: (n) => "Left behind " + n,
     lobby: "Lobby",
     everyone: "Everyone made it outside.",
@@ -373,6 +384,7 @@ const languages = {
       "“I'm still at that stop.”",
       "“Someone is still waiting on the platform.”",
       "Someone is still waiting outside.",
+      "“My headlamp is still on. Can you see it?”",
     ],
     chapters: [
       {
@@ -462,6 +474,16 @@ const languages = {
         panel: "AONE",
       },
       {"name": "Minimarket", "site": "Minazuki · B1", "intro": "The mall is locked. Someone is knocking from the arcade. Shelter the living until 06:00.", "warning": "Tap ▲ up to ¼. Check feet and shadows. ▲ again lets them in. ▼ turns them away. Tap ▼ quickly if the gate jams.", "outside": "At dawn everyone leaves together.", "waiting": "Someone is still waiting outside.", "roles": ["Cashier", "Office worker", "Grandmother", "Guard", "Cleaner", "Courier"], "panel": "MINAZUKI"},
+      {
+        name: "Abandoned High-Rise",
+        site: "Kasumi Tower",
+        intro: "The scaffold collapse shut the site down. Just before dawn the foreman called 26 workers down over the radio.",
+        outside: "Beyond the fence the foreman counts the helmets again. Everyone is here.",
+        waiting: "They wait under the scaffolding. A tapping sound travels down the steel.",
+        warning: "Watch the helmets, harnesses and welding masks. Close the cage before a ghost reaches the hoist.",
+        roles: ["Foreman", "Surveyor", "Welder", "Scaffolder"],
+        panel: "KASUMI",
+      },
     ],
     endings: [
       {
@@ -484,7 +506,7 @@ const languages = {
   ja: {
     tower: "静寂の塔",
     language: "言語",
-    tagline: "九つの章。一つの夜。\n生きている人を家に届けろ。",
+    tagline: "十の章。一つの夜。\n生きている人を家に届けろ。",
     headphones: "ヘッドホンでのプレイを推奨します",
     start: "ゲーム開始",
     resume: "続きから",
@@ -541,7 +563,7 @@ const languages = {
     empty: "誰もいない",
     breach: (n) => "扉が閉まりきる前に幽霊が乗り込んだ。乗客は" + n + "人だった。",
     score: (n, missed) => n + "人が生還。" + missed + "人が取り残された。",
-    total: (n, final, max = 124) => (final ? "全七章の生還者" : "生還者の合計") + " · " + n + " / " + max + "人",
+    total: (n, final, max = 150) => (final ? "全救出記録" : "生還者の合計") + " · " + n + " / " + max + "人",
     left: (n) => "取り残された人 " + n + "人",
     lobby: "ロビー",
     everyone: "全員が外に出た。",
@@ -613,6 +635,7 @@ const languages = {
       "「まだバス停で待ってるよ。」",
       "「まだホームで誰かが待っている。」",
       "外ではまだ誰かが待っている。",
+      "「まだライトがついてるよ。見える？」",
     ],
     chapters: [
       {
@@ -702,6 +725,16 @@ const languages = {
         panel: "AONE",
       },
       {"name": "閉店後", "site": "みなづき地下店", "intro": "地下街は封鎖された。シャッターの向こうから音がする。朝六時まで生きている人を守れ。", "warning": "▲で四分の一まで開けて足元を見る。もう一度▲で中に入れる。▼で断る。挟まれたら▼を連打。", "outside": "夜が明けた。皆で外へ出た。", "waiting": "外ではまだ誰かが待っている。", "roles": ["店員", "会社員", "老婦人", "警備員", "清掃員", "配達員"], "panel": "MINAZUKI"},
+      {
+        name: "廃工事現場",
+        site: "霞タワー",
+        intro: "足場の崩落で工事は止まった。明け方、無線から職長の声がした。「二十六人、全員降りろ」",
+        outside: "工事柵の外で職長がヘルメットを数え直す。今度は全員そろっている。",
+        waiting: "足場の下で待ち続ける。上の階から鉄を叩く音がする。",
+        warning: "ヘルメット、安全帯、溶接面に注意。幽霊が荷物用リフトに着く前に扉を閉めろ。",
+        roles: ["職長", "測量士", "溶接工", "鳶職人"],
+        panel: "KASUMI",
+      },
     ],
     endings: [
       {

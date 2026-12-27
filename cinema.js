@@ -10,6 +10,7 @@ const districts = [
   ["黒鉄町", "Kurogane-cho", "5-13-2"],
   ["青根村", "Aone-mura", "1-2-8"],
   ["水無月通", "Minazuki-dori", "2-4-3"],
+  ["霞埠頭", "Kasumi-futo", "4-9-1"],
 ];
 function streetAddress(n) {
   const [area, roman, block] = districts[n];
@@ -23,6 +24,10 @@ if (typeof module !== "undefined") module.exports = { streetAddress };
 
 // The same 3:2 negatives are used in the selector, strip and opening shot.
 function streetPhoto(g, n) {
+  if (n === siteId) {
+    const img = art.tower, w = img.height * g.canvas.width / g.canvas.height;
+    return g.drawImage(img, (img.width-w)/2, 0, w, img.height, 0, 0, g.canvas.width, g.canvas.height);
+  }
   if (n === shopId) return shopPhoto(g, false);
   const sheet = n === 7 ? art.railLine : n < 4 ? art.placesA : art.placesB;
   printTile(g, sheet, n === 7 ? 0 : n % 4);
@@ -34,7 +39,7 @@ function printTile(g, sheet, n) {
 }
 function hallPhoto(g, n) {
   if (n === shopId) return shopPhoto(g, true);
-  const [sheet, tile] = locationTile(n, [0, 1, 2, 0, 1, 1, 0, 0][n]);
+  const [sheet, tile] = locationTile(n, [0, 1, 2, 0, 1, 1, 0, 0, null, 7][n]);
   const image = art[sheet];
   const [x, y, w, h] = tileRect(image, sheet, tile);
   const height = w * g.canvas.height / g.canvas.width;
@@ -83,7 +88,7 @@ function setPrint(canvas, n, tutorial) {
   const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電"][n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = "一二三四五六七八九"[tutorial ? n : chapterNumber(n)-1];
+  seal.textContent = "一二三四五六七八九十"[tutorial ? n : chapterNumber(n)-1];
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
   printStill(canvas, n, tutorial);
@@ -164,8 +169,8 @@ function chapterCard(n) {
   el("enter").textContent = !ready ? words.loading : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))
-    : logbook.best[n] == null ? words.capacity(c.target) + "  /  50 → 01"
-    : words.record(logbook.latest[n], logbook.best[n], c.target);
+    : logbook.record(n) == null ? words.capacity(c.target) + "  /  50 → 01"
+    : words.record(logbook.latest[scoreSlot(n)], logbook.record(n), c.target);
   setPrint(el("photo"), n, false);
   filmstrip(false, n);
   if (!el("story").open) {
@@ -216,7 +221,7 @@ function showOpening() {
   const c = chapters[chapter];
   const dialog = el("prologue");
   fx.init();
-  fx.memory(0, chapter === 5 ? 6 : chapter >= 6 ? 7 : chapter);
+  fx.memory(0, chapter === siteId ? 8 : chapter === 5 ? 6 : chapter >= 6 ? 7 : chapter);
   printStill(el("outside"), chapter);
   printStill(el("inside"), chapter, false, true);
   const rain = el("rain");
@@ -257,6 +262,7 @@ function lastPortrait(actor, location, faces) {
   const cast = actor.cast ?? location;
   if (actor.mask) return ["masks", actor.role, 1, 4, 2];
   if (actor.forest) return ["lostFaces", 3, actor.role, 4, 3];
+  if (cast === 9) return ["siteFaces", actor.role % 2, actor.role >> 1, 2, 2];
   if (cast === 7) return ["railGhosts", actor.role % 2, actor.role >> 1, 2, 2];
   if (cast === 6) {
     const column = faces.indexOf(actor.face);
@@ -324,7 +330,7 @@ function lastPassenger(g, actor) {
 // epilogue must never replace the ghost, the score or the surviving cast.
 function prepareResult(lost, landing) {
   const c = chapters[chapter];
-  const bus = chapter >= 6;
+  const bus = !isLift(chapter);
   const status = lost ? "lost" : bus ? "stopped" : !missed ? "saved"
     : passengers.length ? "arrived" : "empty";
   el("result").dataset.end = status;
@@ -350,7 +356,7 @@ function prepareResult(lost, landing) {
   else {
     // Recompose the same evacuation for a taller print, with the first
     // runners still in frame even when the player skipped the film.
-    const tile = missed ? 5 : chapter === 5 ? 6 : chapter;
+    const tile = missed ? 5 : chapter === siteId ? 8 : chapter === 5 ? 6 : chapter;
     const cast = missed ? { lobby: passengers } : { crowd: passengers };
     g.scale(1.25, 1.25);
     g.translate(-100, 0);

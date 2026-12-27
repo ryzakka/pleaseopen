@@ -413,7 +413,7 @@ form button {
   width: 100%;
   height: 100%;
 }
-#cab[data-chapter="5"] #led {
+#cab:is([data-chapter="5"],[data-chapter="9"]) #led {
   filter: hue-rotate(17deg) saturate(1.25);
 }
 #count {
@@ -456,7 +456,7 @@ form button {
     0 0 1px 1px #807968;
   pointer-events: none;
 }
-#cab[data-chapter="5"] :is(#close, #key) {
+#cab:is([data-chapter="5"],[data-chapter="9"]) :is(#close, #key) {
   border-radius: 13%;
 }
 #close:disabled {
@@ -1030,7 +1030,7 @@ form button {
 .filmstrip {
   position:relative;
   display:grid;
-  grid-template-columns: repeat(9,minmax(0,1fr));
+  grid-template-columns: repeat(10,minmax(0,1fr));
   flex:none;
   gap:clamp(6px,.8vw,20px);
   padding:clamp(12px,1.7dvh,25px) 0;

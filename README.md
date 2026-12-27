@@ -38,7 +38,7 @@ Waktu permainan baru berjalan setelah prolog selesai. **Coba lagi**
 langsung memulai ulang permainan. Jika pengaturan kurangi gerakan aktif,
 prolog menampilkan foto diam tanpa hujan dan pergantian gambar.
 
-## Sembilan bab di kota Yomi
+## Sepuluh bab di kota Yomi
 
 Pilih **Mulai bermain**,
 baca petunjuk bab, lalu tekan **Masuk lift**, **Mulai jaga**, **Naik bus**, atau **Naik KRL**. Setiap gedung dengan lift memiliki delapan lorong
@@ -56,6 +56,7 @@ memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 | 07 | KRL Malam, Jalur Aone | Perempuan berkimono, petani, kepala stasiun dan warga desa |
 | 08 | Rumah Sakit, Bangsal Minato | Dokter, perawat, pasien kecelakaan dan operasi, kakek dan nenek berkursi roda |
 | 09 | Pabrik Industri, Pabrik Baja Kurogane | Operator tungku, teknisi mesin, juru las dan mandor |
+| 10 | Proyek Terbengkalai, Menara Kasumi | Mandor, juru ukur, juru las dan pemasang perancah |
 
 Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
@@ -65,7 +66,7 @@ kemajuan hanya bertahan hingga halaman dimuat ulang.
 
 ## Hentian dan akhir bab
 
-Jumlah penumpang tetap di enam bab lift. Gim mengacak lantai tujuan dan
+Jumlah penumpang tetap di tujuh bab lift. Gim mengacak lantai tujuan dan
 membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
 50 sampai sebelum lobi. Lantai 00 di sekolah dan rumah sakit, jika muncul, menambah satu
 hentian. Bab 04 dan 09 masing-masing punya satu hentian tambahan di Lantai Janggal.
@@ -78,6 +79,7 @@ hentian. Bab 04 dan 09 masing-masing punya satu hentian tambahan di Lantai Jangg
 | Rumah sakit | 17 | 18–19 | 4 |
 | Sekolah | 20 | 21–23 | 5 |
 | Pabrik industri | 22 | 25–27 | 6 |
+| Proyek terbengkalai | 26 | 30–32 | Penyamar dengan empat jenis penampakan |
 | Bus terakhir | 24 di putaran pertama, lalu bebas | 28–31, lalu 19–26 per putaran | Satu Halte Janggal per putaran dan tipuan acak |
 | KRL malam | Bebas | 8 desa, 2–3 Stasiun Janggal dan 1 stasiun akhir | Gangguan pintu, kelistrikan, dan penampakan di kaca |
 
@@ -94,16 +96,24 @@ lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan dari menu jeda
 menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
-Akhir cerita dihitung dari hasil **terakhir yang selesai** dari enam lift dan terminal pertama bus. Rekor
+Akhir cerita dihitung dari hasil **terakhir yang selesai** dari tujuh lift dan terminal pertama bus. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah mencapai terminal bus,
 ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru.
 
 | Total selamat | Indonesia | English | 日本語 |
 | --- | --- | --- | --- |
-| 0–61 | Akhir buruk | Bad Ending | バッドエンド |
-| 62–123 | Akhir biasa | Normal Ending | ノーマルエンド |
-| 124 | Akhir sejati | True Ending | トゥルーエンド |
+| 0–74 | Akhir buruk | Bad Ending | バッドエンド |
+| 75–149 | Akhir biasa | Normal Ending | ノーマルエンド |
+| 150 | Akhir sejati | True Ending | トゥルーエンド |
+
+## Bab 10 · Menara Kasumi
+
+Capai lobi Pabrik Industri untuk membuka proyek yang terbengkalai. Pintu
+kisi lift barang bergerak ke atas dan bawah saat tombol ditekan. Tunggu
+pekerja melintasi ambang dan perhatikan siapa yang menyusul. Wajah yang
+menghilang di bawah helm, jejak hitam di pipi, percikan dari topeng las
+dan jerat tali di dada menandai korban kecelakaan yang kembali.
 
 ## Bab 03 · Minimarket Minazuki
 
@@ -523,6 +533,7 @@ setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
+- `freight.js` mengatur rute Menara Kasumi, pintu kisi, cuaca, dan penanda hantu pekerja.
 - `shop.js` mengatur waktu, pengunjung, risiko mengintip dan mekanisme pintu gulung. `shopview.js` menampilkan toko, celah pintu, sosok dan adegan fajar.
 - `forest.js` mengatur Stasiun Janggal dengan tiga peron di `lostPlatform.webp`, pose tubuh di `lostSpirits.webp` dan ekspresi di `lostFaces.webp`.
 - `rail.js` mengatur rute, sinyal, pintu geser, pemandangan dan penumpang KRL. Asetnya ada di `carriage.webp`, `villagers.webp`, `platforms.webp`, `railGhosts.webp` dan `railLine.webp`.
