@@ -176,7 +176,6 @@ function pressAgainstGlass(g, f, drop) {
   if (!f.actor || drop > 220) return;
   const { actor, age, type } = f;
   const roof = type === "roof";
-  const index = ["neck", "guard", "doll", "teke"].indexOf(actor.form);
   g.save();
   paneClip(g);
   g.translate(0, -drop);
@@ -188,6 +187,12 @@ function pressAgainstGlass(g, f, drop) {
   g.translate(0, center + (roof ? -1 : 1) * (8 * recoil + age * 9));
   g.rotate((roof ? Math.PI : 0) + 0.055 * recoil * f.side);
   g.scale(size, size);
+  glassPortrait(g, actor);
+  g.restore();
+}
+function glassPortrait(g, actor) {
+  const index = ["neck", "guard", "doll", "teke"].indexOf(actor.form);
+  g.save();
   g.fillStyle = "#050505";
   g.fillRect(-160, -390, 320, 840);
   if (actor.role != null) {

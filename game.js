@@ -133,6 +133,7 @@ let stops,
   impact,
   departure,
   strikeHistory,
+  haunting,
   hold,
   lastFrame;
 function start() {
@@ -162,6 +163,7 @@ function start() {
     seal,
     reduced,
   );
+  haunting = planHaunting(stops, reduced);
   cab.dataset.chapter = chapter;
 
   fx.building(chapter);
@@ -329,6 +331,12 @@ function update(dt) {
     )
       fx.drag(departure.side);
     if (prev < hold && t >= hold) fx.motor(travel - hold);
+    if (
+      haunting?.index === index &&
+      prev < hold + haunting.start &&
+      t >= hold + haunting.start
+    )
+      fx.haunt(haunting.kind, haunting.side);
     const floor = Math.round(positionAt(t));
     if (floor !== Math.round(positionAt(prev))) {
       showFloor(floor);
@@ -495,6 +503,14 @@ function update(dt) {
       // Preserve fractional frame time so the hit never runs backwards.
       t -= shut + closing;
       travel = hold + rideDuration(stop.floor - stops[index + 1].floor);
+      if (haunting?.index === index)
+        haunting = startHaunting(
+          haunting,
+          departure,
+          impact,
+          travel - hold,
+          (shut + seal) * npcRate,
+        );
       if (!hold) fx.motor(travel);
     }
     if (index > 0 && !isFinite(shut)) {
@@ -825,6 +841,7 @@ function landing(floor) {
       ctx.restore();
     }
   } else {
+    if (!leaving && haunting?.echo === index) distantFollower(ctx, haunting, t);
     if (visitor) room(ctx, image, visitor.entry, entrancePose(visitor, time));
     const drag =
       level === stop && departure?.type === "drag" && time >= departure.start;
@@ -1006,7 +1023,9 @@ function renderScene() {
       ? (stop.floor - (reduced ? Math.round(position) : position)) *
         elevator.storey
       : 0;
-  elevator.doors(ctx, progress, shutting, reduced, hit, drop);
+  const apparition = moving && hauntingFrame(haunting, index, t - hold);
+  elevator.doors(ctx, progress, shutting, reduced, hit, drop, apparition);
+  if (apparition?.kind === "reflection") cabinShadow(ctx, apparition);
   ctx.restore();
   elevator.light(ctx, t, reduced, layout.aspect);
   if (moving && !reduced)

@@ -754,7 +754,7 @@ function makeElevator(metal, atlas, cover, model) {
       g.drawImage(bulb.canvas, 330, 0);
       g.restore();
     },
-    doors(g, progress, shutting, reduced, hit, drop) {
+    doors(g, progress, shutting, reduced, hit, drop, apparition) {
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {
@@ -774,6 +774,7 @@ function makeElevator(metal, atlas, cover, model) {
         }
         g.translate(side * 127, -210);
         if (hit && side === hit.side) pressAgainstGlass(g, hit, drop);
+        if (apparition?.side === side) hauntedPane(g, apparition);
         g.drawImage(
           panels[side < 0 ? 0 : 1],
           side < 0 ? -173 : -127,

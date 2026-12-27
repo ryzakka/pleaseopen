@@ -1905,3 +1905,83 @@ test("Translation preserves the three endings, rescue thresholds and film frames
     }
   }
 });
+
+const { planHaunting, startHaunting, hauntingFrame } = require("./haunting.js");
+
+function hauntingRoute() {
+  return [50, 46, 41, 37, 33, 28, 22, 14, 8, 1].map((floor, i) => ({
+    floor,
+    actors: i === 9 ? [] : [i === 3 || i === 6
+      ? { kind: "G", role: 1, lane: -1 }
+      : { kind: "H" }],
+  }));
+}
+
+test("Cabin events share one rare draw, skip tutorials and respect reduced motion", () => {
+  const stops = hauntingRoute();
+  const before = structuredClone(stops);
+  const counts = { reflection: 0, follower: 0, none: 0 };
+  for (let i = 0; i < 100; i++) {
+    const plan = planHaunting(stops, false, () => i / 100);
+    counts[plan?.kind ?? "none"]++;
+    if (!plan) continue;
+    assert.ok(plan.index >= 2 && plan.index < stops.length - 2);
+    const s = stops[plan.index];
+    if (plan.kind === "reflection") assert.ok(s.actors.every((a) => a.kind === "H"));
+    else assert.equal(plan.actor, s.actors[0]);
+  }
+  assert.deepEqual(counts, { reflection: 18, follower: 18, none: 64 });
+  assert.equal(planHaunting(stops, true, () => 0), null);
+  assert.deepEqual(stops, before);
+});
+
+test("The visitor on the pane is the blocked ghost and can only return on a threatening floor", () => {
+  const stops = hauntingRoute();
+  const follow = () => planHaunting(stops, false, () => 0.2);
+  const plan = follow();
+  assert.equal(plan.index, 3);
+  assert.equal(plan.actor, stops[3].actors[0]);
+  assert.equal(plan.side, -1);
+  assert.equal(plan.echo, 6);
+  stops[6].actors = [{ kind: "H" }];
+  assert.equal(follow().echo, null);
+  stops[4].incident = { kind: "blackout" };
+  assert.equal(follow(), null);
+  delete stops[4].incident;
+  for (const field of ["trail", "seat", "act", "trip", "grab"]) {
+    stops[3].actors[0][field] = {};
+    assert.equal(follow(), null);
+    delete stops[3].actors[0][field];
+  }
+  stops[4].floor = 35;
+  assert.equal(follow(), null);
+});
+
+test("Strikes, abductions, faults, breaches and unrevealed mimics cancel the entire haunting", () => {
+  const plan = planHaunting(hauntingRoute(), false, () => 0.25);
+  for (const type of ["strike", "drag", "breach"])
+    assert.equal(startHaunting(plan, { type }, null, 4, 3), null);
+  const leave = { type: "leave" };
+  assert.equal(startHaunting(plan, leave, { type: "short" }, 4, 3), null);
+  assert.equal(startHaunting(plan, leave, null, rideDuration(2), 3), null);
+  const mimic = { ...plan, actor: { kind: "M", reveal: 3.1 } };
+  assert.equal(startHaunting(mimic, leave, null, 4, 3), null);
+  assert.ok(startHaunting(mimic, leave, null, 4, 3.2));
+});
+
+test("A haunting fits in the closed-door ride and cannot leak into another stop", () => {
+  for (const roll of [0, 0.2]) {
+    const plan = planHaunting(hauntingRoute(), false, () => roll);
+    const i = plan.index;
+    assert.equal(hauntingFrame(plan, i, 1), null);
+    for (const floors of [3, 4, 9, 22]) {
+      const duration = rideDuration(floors);
+      const event = startHaunting({ ...plan, offset: 1 }, { type: "watch" }, null, duration, 4);
+      assert.ok(event.start >= 0.6);
+      assert.equal(hauntingFrame(event, i, event.start - 0.01), null);
+      assert.equal(hauntingFrame(event, i, event.start + 1).kind, plan.kind);
+      assert.equal(hauntingFrame(event, i + 1, event.start + 1), null);
+      assert.equal(hauntingFrame(event, i, duration - 0.4), null);
+    }
+  }
+});

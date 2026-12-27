@@ -812,6 +812,33 @@ const fx = (() => {
         play(480, 1650, 0.88, 0.155, 0.22, true, target, 0.21);
       }
     },
+    haunt(kind, side) {
+      if (!ac || muted) return;
+      // Dry, close sounds bypass the hall reverb on the far side of the doors.
+      const ear = ac.createStereoPanner();
+      ear.pan.value = side * (kind === "reflection" ? 0.82 : 0.45);
+      ear.connect(master);
+      if (kind === "reflection") {
+        // Inhale, pause, then a rough exhale beside the listener.
+        play(580, 1980, 0.64, 0.19, 0, true, ear, 0.26);
+        play(920, 2800, 0.44, 0.1, 0.19, true, ear, 0.15);
+        play(1410, 340, 1.12, 0.29, 0.63, true, ear, 0.32);
+        play(690, 232, 0.83, 0.21, 0.78, true, ear, 0.17);
+        ear.pan.setTargetAtTime(side * 0.22, ac.currentTime + 1.17, 0.3);
+        for (const d of [1.24, 1.32, 1.47]) {
+          play(2900, 650, 0.4, 0.095, d, true, ear, 0.06);
+          play(1640, 970, 0.29, 0.018, d, false, ear, 0.04);
+        }
+      } else {
+        // Fingers catch the frame, then skid down the glass after the head.
+        knock(0.26, 0.24, ear);
+        knock(0.32, 0.12, ear);
+        play(128, 36, 0.54, 0.28, 0.46, false, ear);
+        creak(1.27, 0.61, 1.47, 0.19, ear);
+        play(2540, 410, 0.74, 0.24, 1.26, true, ear, 0.18);
+        play(670, 145, 0.45, 0.13, 1.56, true, ear);
+      }
+    },
     rail() {
       const { type, drive } = voice;
       if (type === "inverter" || type === "pneumatic")

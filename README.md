@@ -91,6 +91,26 @@ menekan tombol bulat dengan dua segitiga yang saling berhadapan.
 | Minato | Kaca bersudut bundar, neon kehijauan | Cat hijau dan tanda palang merah | Desis pneumatik dan dua bunyi pendek |
 | Hoshikawa | Kaca bersekat, cahaya kekuningan | Panel kayu dan jadwal sekolah | Ketukan kayu dan bel sekolah |
 
+### Gangguan saat lift turun
+
+Mulai pemberhentian ketiga, lift bisa mengalami satu gangguan selama pintu
+tertutup. Di awal setiap perjalanan satu bab, gim mengundi satu kali.
+Peluang awalnya 18% untuk pantulan, 18% untuk hantu pengikut, dan 64%
+tanpa keduanya. Jika tidak ada ruas yang cocok atau gangguan batal, gim
+tidak mengundi ulang.
+
+- Setelah meninggalkan lantai berisi manusia, ada napas di dekat telinga,
+  wajah samar di kaca, lalu gesekan kuku dan bayangan di pintu.
+- Jika pintu berhasil menghalangi hantu, sosok yang sama bisa mencengkeram
+  kaca dari luar dan merosot saat lift melaju. Kadang ia terlihat lagi jauh
+  di ujung lorong dua sampai empat pemberhentian kemudian, hanya di lantai
+  yang sudah memiliki ancaman terbuka.
+
+Keduanya hanya muncul pada perjalanan turun minimal tiga lantai, sebelum
+ruas terakhir ke lobi. Benturan pintu, korsleting, atau penumpang yang
+terseret membatalkan gangguan. Kedua kejadian tidak mengubah waktu tempuh,
+jumlah penumpang, atau hasil permainan. Mode kurangi gerakan melewatinya.
+
 ## Cara bermain
 
 Lift turun dari lantai 50 ke lobi di lantai 1. Tunggu manusia masuk dan penghitung
@@ -186,6 +206,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `retro.js` menampilkan adegan pada kisi setinggi 360 piksel yang mengikuti lebar bukaan dengan warna 15-bit, dithering, dan indikator lantai tujuh segmen.
 - `cabin.js` menata pintu dan panel sesuai area aman layar. Pada layar sempit, kontrol berada di bawah pintu.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
+- `haunting.js` memilih gangguan selama lift turun dan menggambar sosok di kaca serta kemunculannya kembali di lorong.
 - `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.
 - `abduction.js` menggambar perlawanan saat kaki dicengkeram dan penumpang yang terseret di balik kaca.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
