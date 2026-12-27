@@ -4,7 +4,7 @@ const languages = {
   id: {
     tower: "Menara Sunyi",
     language: "Bahasa",
-    tagline: "Lima gedung. Satu lift.\nAntar yang masih hidup sampai ke lobi.",
+    tagline: "Enam gedung. Satu lift.\nAntar yang masih hidup sampai ke lobi.",
     headphones: "Gunakan headphone untuk pengalaman terbaik",
     start: "Mulai bermain",
     resume: "Lanjutkan",
@@ -51,7 +51,7 @@ const languages = {
     empty: "Lift kosong",
     breach: (n) => "Hantu masuk ke lift. Ada " + n + " penumpang di dalam saat pintu gagal menutup.",
     score: (n, missed) => n + " orang selamat. " + missed + " orang tertinggal.",
-    total: (n, final, max = 78) => (final ? "Total lima bab" : "Total") + " · " + n + " / " + max + " selamat.",
+    total: (n, final, max = 100) => (final ? "Total enam bab" : "Total") + " · " + n + " / " + max + " selamat.",
     left: (n) => "Tertinggal " + n,
     lobby: "Lobi",
     everyone: "Semua sudah di luar.",
@@ -63,6 +63,7 @@ const languages = {
       "“Aku dengar lift itu turun.”",
       "“Tadi pintunya terbuka sebentar.”",
       "“Kupikir kita pulang bersama.”",
+      "“Kalian masih bisa dengar aku?”",
     ],
     chapters: [
       {
@@ -115,12 +116,22 @@ const languages = {
         roles: ["Siswi", "Siswa", "Guru kelas", "Penjaga sekolah"],
         panel: "HOSHIKAWA",
       },
+      {
+        name: "Pabrik Industri",
+        site: "Pabrik Baja Kurogane",
+        intro: "Sirene akhir sif berbunyi. Mesin pres yang disegel sejak kecelakaan itu mulai bekerja lagi.",
+        outside: "Sirene akhirnya diam. Dua puluh dua pekerja menyambut fajar di halaman pabrik.",
+        waiting: "Jam absen di lobi terus berdetak. Masih ada kartu yang belum dicap pulang.",
+        warning: "Di antara dentuman mesin, perhatikan wajah di balik bahu pekerja.",
+        roles: ["Operator tungku", "Teknisi mesin", "Juru las", "Mandor"],
+        panel: "KUROGANE",
+      },
     ],
     endings: [
       {
         title: "Akhir buruk",
         voice: "Banyak jendela masih menyala.",
-        last: "Di lima gedung, tombol panggil masih berkedip.",
+        last: "Di enam gedung, tombol panggil masih berkedip.",
       },
       {
         title: "Akhir biasa",
@@ -137,7 +148,7 @@ const languages = {
   en: {
     tower: "The Silent Tower",
     language: "Language",
-    tagline: "Five buildings. One elevator.\nGet the living to the lobby.",
+    tagline: "Six buildings. One elevator.\nGet the living to the lobby.",
     headphones: "Headphones recommended",
     start: "Start game",
     resume: "Continue",
@@ -184,7 +195,7 @@ const languages = {
     empty: "Empty elevator",
     breach: (n) => "A ghost got in. The doors failed to close with " + n + (n === 1 ? " passenger" : " passengers") + " inside.",
     score: (n, missed) => n + " saved. " + missed + " left behind.",
-    total: (n, final, max = 78) => (final ? "All five chapters" : "Total") + " · " + n + " / " + max + " saved.",
+    total: (n, final, max = 100) => (final ? "All six chapters" : "Total") + " · " + n + " / " + max + " saved.",
     left: (n) => "Left behind " + n,
     lobby: "Lobby",
     everyone: "Everyone made it outside.",
@@ -196,6 +207,7 @@ const languages = {
       "“I heard the elevator going down.”",
       "“The doors were open for a moment.”",
       "“I thought we were going home together.”",
+      "“Can you still hear me?”",
     ],
     chapters: [
       {
@@ -248,6 +260,16 @@ const languages = {
         roles: ["Schoolgirl", "Schoolboy", "Homeroom teacher", "School caretaker"],
         panel: "HOSHIKAWA",
       },
+      {
+        name: "Industrial Plant",
+        site: "Kurogane Steelworks",
+        intro: "The shift siren sounds. The press, sealed off since the accident, starts up again.",
+        outside: "The siren falls silent. All twenty-two workers greet the dawn in the yard.",
+        waiting: "The time clock ticks on in the lobby. Some cards are still missing a stamp.",
+        warning: "Between the blows of the press, watch for a face behind a worker’s shoulder.",
+        roles: ["Furnace operator", "Machinist", "Welder", "Foreman"],
+        panel: "KUROGANE",
+      },
     ],
     endings: [
       {
@@ -270,7 +292,7 @@ const languages = {
   ja: {
     tower: "静寂の塔",
     language: "言語",
-    tagline: "五つの建物。ひとつのエレベーター。\n生きている人をロビーまで送り届けろ。",
+    tagline: "六つの建物。ひとつのエレベーター。\n生きている人をロビーまで送り届けろ。",
     headphones: "ヘッドホンでのプレイを推奨します",
     start: "ゲーム開始",
     resume: "続きから",
@@ -317,7 +339,7 @@ const languages = {
     empty: "誰もいない",
     breach: (n) => "扉が閉まりきる前に幽霊が乗り込んだ。乗客は" + n + "人だった。",
     score: (n, missed) => n + "人が生還。" + missed + "人が取り残された。",
-    total: (n, final, max = 78) => (final ? "全五章の生還者" : "生還者の合計") + " · " + n + " / " + max + "人",
+    total: (n, final, max = 100) => (final ? "全六章の生還者" : "生還者の合計") + " · " + n + " / " + max + "人",
     left: (n) => "取り残された人 " + n + "人",
     lobby: "ロビー",
     everyone: "全員が外に出た。",
@@ -329,6 +351,7 @@ const languages = {
       "「下りていく音が聞こえた」",
       "「さっき、少しだけ扉が開いたのに」",
       "「一緒に帰ると思ってた」",
+      "「まだ、聞こえますか？」",
     ],
     chapters: [
       {
@@ -380,6 +403,16 @@ const languages = {
         warning: "床をはってくる生徒に注意。ここではどこよりも速く近づいてくる。",
         roles: ["女子生徒", "男子生徒", "担任教師", "用務員"],
         panel: "星川",
+      },
+      {
+        name: "工場",
+        site: "黒鉄製鉄所",
+        intro: "終業のサイレンが鳴る。事故以来、封鎖されていたプレス機がまた動き出した。",
+        outside: "サイレンがやんだ。中庭で二十二人全員が夜明けを迎えた。",
+        waiting: "ロビーで時計が時を刻む。退勤の打刻がないカードが残っている。",
+        warning: "機械の音に気を取られるな。作業員の肩越しに顔がのぞく。",
+        roles: ["炉の作業員", "機械工", "溶接工", "班長"],
+        panel: "黒鉄",
       },
     ],
     endings: [

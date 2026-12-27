@@ -109,14 +109,14 @@ function planGrab(stop, length = Math.random(), margin = Math.random()) {
 // Reserve a solo encounter after the introductory sequence.
 // Pick the identity first so room entrances cannot skew the coin toss.
 function planSeat(chapter, random = Math.random) {
-  const chance = [0, 0, 0.25, 0.45, 0.65][chapter];
+  const chance = [0, 0, 0.25, 0.45, 0.65, 0.72][chapter];
   if (!chance || random() >= chance) return null;
   const kind = random() < 0.5 ? "H" : "M";
   const attack = kind === "H" ? null : random() < 0.5 ? "leap" : "crawl";
   const turn = opening + 1.5 + random() * 2.5;
   const face = turn + 1.1;
   // Plan in real seconds. Only the final approach is a sprint or jump.
-  const decision = [1.3, 1, 0.8][chapter - 2];
+  const decision = [1.3, 1, 0.8, 0.76][chapter - 2];
   const at = face + (attack ? decision + seal : 2.2);
   const launch = at - (attack === "crawl" ? 0.95 : attack ? 0.68 : 1.05);
   return {
@@ -134,7 +134,7 @@ function planSeat(chapter, random = Math.random) {
 // One approach clock drives the wet marks, their sound and the actual
 // crossing. The last contact is just outside the sill.
 function footprintGhost(chapter, random = Math.random) {
-  const chance = [0.2, 0.25, 0.3, 0.35, 0.4][chapter];
+  const chance = [0.2, 0.25, 0.3, 0.35, 0.4, 0.46][chapter];
   if (!chance || random() >= chance) return null;
   let side = random() < 0.5 ? -1 : 1;
   let at = opening + 0.12;
@@ -153,7 +153,7 @@ function footprintGhost(chapter, random = Math.random) {
   return { kind: "G", form: "footprints", lane: 0, trail, at };
 }
 
-const rescueTargets = [13, 13, 15, 17, 20];
+const rescueTargets = [13, 13, 15, 17, 20, 22];
 
 // Keep the first four calls familiar. Split groups before dealing rooms
 // and timing their arrivals. Leave space for an optional unlisted floor
@@ -165,7 +165,8 @@ function laterCalls(chapter) {
     for (let i = 0; i < extra; i++)
       calls.push(i === 0 || Math.random() < 0.73 ? "HG" : "H");
     if (chapter >= 3) calls.push("G");
-    const split = Math.floor(Math.random() * (chapter === 4 ? 3 : 2));
+    if (chapter === 5) calls.push("G", "G");
+    const split = Math.floor(Math.random() * (chapter >= 4 ? 3 : 2));
     for (let i = 0; i < split; i++) {
       const group = calls.indexOf(i === 0 ? "HHG" : "HH");
       calls[group] = calls[group].slice(1);

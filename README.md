@@ -27,6 +27,7 @@ memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 | 03 | Pusat Perbelanjaan, Pasaraya Mikado | Pramuniaga, kasir, pembeli, petugas keamanan |
 | 04 | Rumah Sakit, Bangsal Minato | Dokter, perawat, pasien kecelakaan dan operasi, kakek dan nenek berkursi roda |
 | 05 | Sekolah, SMP Hoshikawa | Murid, guru dan penjaga sekolah |
+| 06 | Pabrik Industri, Pabrik Baja Kurogane | Operator tungku, teknisi mesin, juru las dan mandor |
 
 Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
@@ -47,6 +48,7 @@ membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
 | Pusat perbelanjaan | 15 | 15–16 | 3 |
 | Rumah sakit | 17 | 18–19 | 4 |
 | Sekolah | 20 | 21–23 | 5 |
+| Pabrik industri | 22 | 25–27 | 6 |
 
 Jika ada yang tertinggal, kamera kembali ke lantai masing-masing lalu
 memperlihatkan para penyintas yang menunggu di lobi. Jika tak seorang pun
@@ -54,16 +56,16 @@ berhasil naik, lobi tetap kosong. Jika semua selamat, para penumpang keluar
 dari gedung bersama. Tekan **Lewati** atau Escape untuk melanjutkan.
 Hasil sudah tersimpan saat adegan dimulai.
 
-Akhir cerita dihitung dari hasil **terakhir yang selesai** di kelima bab. Rekor
+Akhir cerita dihitung dari hasil **terakhir yang selesai** di keenam bab. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah semua bab terbuka
 dan selesai, ulangi satu bab lalu pilih **Lihat akhir** untuk melihat hasil baru.
 
 | Total selamat | Indonesia | English | 日本語 |
 | --- | --- | --- | --- |
-| 0–38 | Akhir buruk | Bad Ending | バッドエンド |
-| 39–77 | Akhir biasa | Normal Ending | ノーマルエンド |
-| 78 | Akhir sejati | True Ending | トゥルーエンド |
+| 0–49 | Akhir buruk | Bad Ending | バッドエンド |
+| 50–99 | Akhir biasa | Normal Ending | ノーマルエンド |
+| 100 | Akhir sejati | True Ending | トゥルーエンド |
 
 ## Lorong dan listrik
 
@@ -71,15 +73,19 @@ Setiap perjalanan menampilkan kedelapan lorong dan berakhir di lobi khas gedung 
 Dua lorong memiliki pintu kamar yang bisa terbuka dari kiri atau kanan. Lorong dan
 warna lampu berganti tiap kali lift berhenti. Suara mengikuti ruang yang terlihat,
 dari hujan di balkon dan putaran mesin cuci sampai dengung mesin arkade.
+Di Kurogane, bunga api melayang di sisi tungku dan uap keluar dari pipa.
+Lampu meredup mengikuti tiga hantaman mesin pres di jalur perakitan.
+Pemain yang sudah menyelesaikan sekolah bisa langsung memilih bab 06
+dengan simpanan lama di peramban yang sama.
 
-Peluang pemadaman meningkat dari 44% ke 64% sepanjang lima bab. Maksimal sekali
+Peluang pemadaman meningkat dari 44% ke 69% sepanjang enam bab. Maksimal sekali
 per perjalanan, lampu berkedip lalu mati total selama 1,2 detik. Saat padam,
 undian memilih suasana tenang (40%), hantu berlari (30%), manusia berlari (20%),
 atau hantu yang hanya menatap (10%). Bila tidak ada pertemuan yang sesuai, lorong
 tetap tenang. Langkah lari bisa berasal dari manusia atau hantu. Tidak ada NPC
 yang melewati pintu selama jeda jika pemain tidak menutup pintu. Sesudah lampu
 pulih, waktu minimum untuk menekan tombol tutup saat hantu menerjang adalah 2,5 / 2,2 /
-1,9 / 1,6 / 1,3 detik dari bab 01 sampai 05. Waktu penyegelan dihitung terpisah.
+1,9 / 1,6 / 1,3 / 1,16 detik dari bab 01 sampai 06. Waktu penyegelan dihitung terpisah.
 Aktifkan pengaturan kurangi gerakan di perangkat sebelum memuat gim untuk melewati
 pemadaman dan kedipan. Bayangan, sorot merah atau ketukan berbalas dapat muncul
 di satu lantai lain. Kedua kejadian dipisahkan sedikitnya dua pemberhentian biasa
@@ -95,7 +101,7 @@ memuat nomor pemberhentian yang dipilih secara acak untuk perjalanan ini.
 Tombol jingga menunjukkan tujuan berikutnya. Angkanya tetap menyala saat
 lift melewati lantai lain dan padam di lobi. Di layar sempit, satu tombol
 angka menunjukkan tujuan di sebelah indikator lantai saat ini. Pemain cukup
-menekan tombol bulat dengan dua segitiga yang saling berhadapan.
+menekan tombol dengan dua segitiga yang saling berhadapan.
 
 | Lokasi | Pintu dan lampu | Dinding dan ornamen | Suara |
 | --- | --- | --- | --- |
@@ -104,12 +110,13 @@ menekan tombol bulat dengan dua segitiga yang saling berhadapan.
 | Mikado | Kaca melengkung di atas, cahaya hangat | Pelapis bermotif dan poster bunga | Lonceng bersahut |
 | Minato | Kaca bersudut bundar, neon kehijauan | Cat hijau dan tanda palang merah | Desis pneumatik dan dua bunyi pendek |
 | Hoshikawa | Kaca bersekat, cahaya kekuningan | Panel kayu dan jadwal sekolah | Ketukan kayu dan bel sekolah |
+| Kurogane | Kaca berpelindung baja, lampu kuning | Baja hijau kusam, garis bahaya dan tombol persegi | Derek, kait baja dan sirene akhir sif |
 
 ### Gangguan saat lift turun
 
 Mulai pemberhentian ketiga, lift bisa mengalami satu gangguan selama pintu
 tertutup. Di awal setiap perjalanan satu bab, gim mengundi satu kali.
-Peluang awalnya 24%, 30%, 36%, 46%, dan 56% sesuai urutan bab.
+Peluang awalnya 24%, 30%, 36%, 46%, 56%, dan 64% sesuai urutan bab.
 Pantulan dan hantu pengikut sama mungkin terpilih. Jika tidak ada ruas yang cocok atau gangguan batal, gim
 tidak mengundi ulang.
 
@@ -127,12 +134,12 @@ jumlah penumpang, atau hasil permainan. Mode kurangi gerakan melewatinya.
 
 ### Lantai yang tidak ada
 
-Di bab 03–05, indikator bisa mengulang satu angka tiga kali saat lift terus
+Di bab 03–06, indikator bisa mengulang satu angka tiga kali saat lift terus
 turun, lalu menampilkan **00**. Tombol tujuan tetap menyala. Di balik pintu
 ada lorong dari lantai 50 dengan lampu padam dan sosok diam di ujungnya.
 Tidak ada penumpang di sini. Tekan tutup untuk melanjutkan ke tujuan semula.
 
-Peluang awal per perjalanan adalah 14%, 19%, dan 24% sesuai urutan bab.
+Peluang awal per perjalanan adalah 14%, 19%, 24%, dan 32% sesuai urutan bab.
 Gim menyisipkan paling banyak satu pemberhentian, hanya jika ada jarak
 minimal empat lantai di antara dua pemberhentian yang sesuai. Mode kurangi
 gerakan melewati kejadian ini.
@@ -169,10 +176,10 @@ Untuk ketiga pola ini, kamu punya sedikitnya 0,76 detik untuk menekan tombol set
 penumpang yang dikejar masuk, pembuntut terlihat jelas, atau hantu muncul
 kembali untuk terakhir kalinya. Waktu motor menutup pintu sudah diperhitungkan.
 
-Di bab 03–05, sesekali hantu juga bisa berjalan rapat di belakang penumpang
+Di bab 03–06, sesekali hantu juga bisa berjalan rapat di belakang penumpang
 terakhir lalu menerobos dari sisi bahunya. Tekan tutup saat penghitung naik.
 Setelah penumpang masuk, waktu untuk menekan tombol tinggal **0,80 detik**
-di bab 03, **0,68 detik** di bab 04, dan **0,56 detik** di bab 05. Serangan
+di bab 03, **0,68 detik** di bab 04, dan **0,56 detik** di bab 05 dan 06. Serangan
 ini muncul paling banyak sekali per perjalanan. Jika ada pembuntut yang
 tersembunyi di belakang penumpang, kedua kejadian itu berjarak sedikitnya
 empat hentian.
@@ -182,17 +189,17 @@ gelap dan samar bisa muncul bergantian. Langkahnya makin cepat dan dekat. Tutup 
 sebelum jejak mencapai lift. Sosoknya hanya terlihat saat berhasil masuk,
 lalu permainan berakhir. Hantu ini bisa muncul sekali setelah empat perhentian
 pertama, menggantikan pertemuan dua hantu tanpa mengurangi jumlah calon penumpang.
-Peluangnya per perjalanan adalah 20%, 25%, 30%, 35%, dan 40% dari bab 01
-sampai 05. Lampu tetap menyala selama pertemuan ini.
+Peluangnya per perjalanan adalah 20%, 25%, 30%, 35%, 40%, dan 46% dari bab 01
+sampai 06. Lampu tetap menyala selama pertemuan ini.
 
 Mulai bab 03, kadang ada satu sosok duduk memeluk lutut tepat di depan lift,
 membelakangimu. Peluang per perjalanan adalah 25% di Pasaraya Mikado, 45% di
-Bangsal Minato, dan 65% di SMP Hoshikawa. Kamu bisa langsung menutup pintu,
+Bangsal Minato, 65% di SMP Hoshikawa, dan 72% di Pabrik Baja Kurogane. Kamu bisa langsung menutup pintu,
 tetapi ada peluang 50% sosok itu manusia. Jika tertinggal, ia muncul di adegan
 kenangan. Jika menunggu, amati wajahnya saat ia menoleh. Manusia akan bangkit
 dan masuk. Hantu akan melompat ke arahmu atau merangkak cepat, dengan peluang
 yang sama. Sejak wajah hantu terlihat, waktu untuk menekan tombol tutup adalah
-1,3 detik di bab 03, 1 detik di bab 04, dan 0,8 detik di bab 05. Waktu penyegelan
+1,3 detik di bab 03, 1 detik di bab 04, 0,8 detik di bab 05, dan 0,76 detik di bab 06. Waktu penyegelan
 pintu sudah diperhitungkan. Kejutan khusus lain tetap bisa muncul di lantai yang berjauhan.
 
 Mulai bab ketiga, lebih banyak hantu bisa menyamar. Waktu penutupan pintu tetap.
@@ -232,14 +239,14 @@ setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
-- `memories.js` menampilkan akhir bab dan epilog dengan latar di `assets/refuge.webp`, pose lari di `assets/escape.webp`, serta penumpang yang tercatat selama perjalanan.
+- `memories.js` menampilkan akhir bab dan epilog dengan latar di `assets/refuge.webp` dan `assets/yard.webp`, pose lari di `assets/escape.webp` dan `assets/rush.webp`, serta penumpang yang tercatat selama perjalanan.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.
 - `languages.js` memuat teks untuk ketiga bahasa. Saat menambah aksara Jepang,
   perbarui juga subset Noto Serif CJK JP Regular di `assets/japanese.woff`
   agar huruf baru tersedia luring. Lisensinya ada di `assets/mincho-LICENSE.txt`.
 - `footprints.js` menggambar jejak basah berdasarkan jadwal langkah di `route.js`.
-- `seated.js` memakai 16 pose tubuh utuh per karakter dari `seat2.webp`, `seat3.webp`, dan `seat4.webp` untuk gerakan menoleh, bangkit, menerkam, dan merangkak.
+- `seated.js` memakai 16 pose tubuh utuh per karakter dari `seat2.webp`, `seat3.webp`, `seat4.webp`, dan `seat5.webp` untuk gerakan menoleh, bangkit, menerkam, dan merangkak.
 - `cast.js` memilih pose manusia dan hantu, termasuk penumpang berkursi roda.
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
 - `ambience.js` mengatur animasi lorong dan hujan di luar lobi serta waktu efek suara lingkungan.

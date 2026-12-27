@@ -12,6 +12,10 @@ function stepMix(distance, lane, running) {
 // The building itself, audible behind the footsteps. The parameters are
 // filter sweep endpoints in Hz, nominal gain and decay in seconds.
 const roomTones = {
+  furnace: [220, 66, 0.14, 8],
+  steam: [2600, 740, 0.09, 5],
+  lathe: [780, 266, 0.078, 6],
+  press: [198, 84, 0.092, 6],
   pipe: [370, 124, 0.085, 5],
   bath: [1840, 450, 0.058, 6],
   boiler: [191, 72, 0.14, 7],
@@ -82,6 +86,15 @@ const liftSounds = [
     drive: 58,
     joint: 0.39,
     bell: 728,
+  },
+  {
+    type: "hoist",
+    buzz: 1060,
+    flutter: 4.1,
+    hum: 0.96,
+    drive: 54,
+    joint: 0.52,
+    bell: 466,
   },
 ];
 if (typeof module !== "undefined")
@@ -343,7 +356,12 @@ const fx = (() => {
       else if (chapter === 3)
         for (const delay of [0.79, 1.79])
           play(950, 948, 0.19, 0.092, delay, false, target);
-      else
+      else if (chapter === 5) {
+        // Shift siren winding down in the yard.
+        for (const hz of [282, 289, 564])
+          play(hz, hz * 0.56, 3.6, 0.048, 0.19, false, target, 0.6);
+        knock(0.38, 0.14, target);
+      } else
         for (const hz of [732, 744, 1517])
           play(hz, hz * 0.996, 2.7, 0.067, 0.5, false, target);
     },
@@ -475,7 +493,19 @@ const fx = (() => {
       const source = inHall(side * 0.44, 0.38);
       const [hz, end, gain, seconds] = roomTones[name];
       play(hz, end, seconds, gain, 0.08, true, source, 0.85);
-      if (name === "rain") {
+      if (name === "press") {
+        for (const delay of [0.72, 2.6, 4.48]) {
+          play(146, 41, 0.55, 0.17, delay, false, source, 0.005);
+          play(1390, 220, 0.42, 0.14, delay, true, source, 0.009);
+          play(630, 603, 1.1, 0.032, delay + 0.04, false, source);
+        }
+      } else if (name === "steam") {
+        play(4150, 940, 1.8, 0.16, 0.63, true, source, 0.13);
+      } else if (name === "lathe" || name === "furnace") {
+        const motor = name === "lathe" ? 213 : 72;
+        for (const pitch of [motor, motor + 2.8])
+          play(pitch, pitch * 0.94, 5.6, 0.035, 0.23, false, source, 0.64);
+      } else if (name === "rain") {
         for (let i = 0; i < 15; i++)
           play(
             random(2100, 5100),
@@ -618,6 +648,16 @@ const fx = (() => {
         0.115,
       );
       switch (type) {
+        case "hoist":
+          // Two latches take up the weight before the steel gate rolls.
+          knock(0.02, 0.14);
+          knock(0.113, 0.09);
+          play(720, 212, duration, 0.18, 0.08, true, master, 0.1);
+          creak(0.16, duration * 0.68, open ? 0.59 : 0.71, 0.091);
+          play(123, 43, 0.52, 0.17, end);
+          knock(end, 0.24);
+          play(963, 938, 0.43, 0.032, end + 0.03);
+          break;
         case "chain":
           creak(0.19, 0.56, 0.68, 0.13);
           creak(
@@ -865,7 +905,7 @@ const fx = (() => {
     },
     motor(duration) {
       const { drive, joint, type } = voice;
-      const worn = type === "chain" || type === "wood";
+      const worn = type === "chain" || type === "wood" || type === "hoist";
       if (worn || type === "brass") {
         creak(
           0.12,
@@ -883,6 +923,10 @@ const fx = (() => {
       for (let i = 0.26; i < duration - 0.17; i += joint) {
         play(drive * 1.5, drive, 0.46, worn ? 0.072 : 0.045, i);
         play(drive * 4.7, 155, 0.39, 0.089, i, true);
+        if (type === "hoist") {
+          play(863, 598, 0.32, 0.037, i + 0.08);
+          play(2840, 325, 0.19, 0.072, i + 0.11, true);
+        }
         if (type === "chain") play(1820, 860, 0.21, 0.072, i + 0.09, true);
       }
       play(260, drive * 12, 0.39, 0.13, duration - 0.24, true);

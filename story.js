@@ -8,6 +8,7 @@ const chapterSettings = [
   { hour: "00.51", height: [0.96, 1, 0.95, 1.04], rate: 0.8, tone: "#492739" },
   { hour: "01.27", height: [1.02, 0.96, 0.96, 0.92, 0.73, 0.71], rate: 0.84, tone: "#123a33" },
   { hour: "02.03", height: [0.9, 0.94, 0.98, 1], rate: 0.88, tone: "#272430" },
+  { hour: "02.44", height: [1.03, 0.95, 1.01, 0.99], rate: 0.91, tone: "#493014" },
 ];
 const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
 function chapterList(pack) {
@@ -37,6 +38,10 @@ const doorways = [
     [31, 119, 26, 92, 534, 454],
     [124, 158, 129, 153, 428, 391],
   ],
+  [
+    [34, 136, 55, 133, 539, 480],
+    [32, 99, 64, 126, 533, 468],
+  ],
 ];
 
 // The second set of usable doors is on the east wing sheet. Coordinates
@@ -62,8 +67,13 @@ const eastDoors = [
     [17, 164, 6, 105, 531, 417],
     [19, 144, 9, 116, 530, 428],
   ],
+  [
+    [36, 119, 60, 128, 538, 478],
+    [28, 110, 60, 131, 539, 476],
+  ],
 ];
 function locationTile(chapter, hall) {
+  if (chapter === 5) return ["factory", hall];
   if (hall === 3)
     return [
       ["infirmary", 6],
@@ -145,6 +155,7 @@ const wings = [
     "timber",
     "paper",
   ],
+  ["relay", "furnace", "lathe", null, "steam", "garage", "locker", "pipe", "press"],
 ];
 function planLandings(stops, chapter, shuffle, random = Math.random) {
   const floors = stops.slice(0, -1);
@@ -287,7 +298,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
         !a.grab
       );
     });
-  for (const a of shuffle(candidates).slice(0, [0, 0, 1, 2, 3][chapter])) {
+  for (const a of shuffle(candidates).slice(0, [0, 0, 1, 2, 3, 4][chapter])) {
     a.kind = "M";
     a.form = "mimic";
     a.reveal = a.at - 1.65;

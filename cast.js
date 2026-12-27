@@ -31,6 +31,12 @@ const faceMarks = [
     [794, 767, 979, 763],
     [797, 1133, 979, 1136],
   ],
+  [
+    [799, 49, 987, 44],
+    [808, 402, 996, 401],
+    [800, 770, 993, 769],
+    [807, 1123, 1002, 1124],
+  ],
 ];
 function faceMark(actor, frame, phase) {
   const pair = faceMarks[chapter][actor.role],
@@ -70,6 +76,7 @@ function castFrame(actor, phase, ghost = false, rear = false) {
       [0, 373, 734, 1088, 1448],
       [0, 385, 768, 1152, 1536],
       [0, 363, 725, 1088, 1448],
+      [0, 365, 722, 1085, 1448],
     ][chapter];
     col = ghost
       ? 4 + (beat >> 1)

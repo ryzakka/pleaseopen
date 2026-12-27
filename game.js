@@ -97,9 +97,14 @@ Promise.all([
     "cast2",
     "cast3",
     "cast4",
+    "cast5",
+    "factory",
+    "yard",
+    "rush",
     "seat2",
     "seat3",
     "seat4",
+    "seat5",
     "shades",
     "chairs",
   ].map(async (key) => {
@@ -380,7 +385,7 @@ function update(dt) {
       fx.anomaly(event.kind, stop.side);
     }
     if (!reduced && !isFinite(shut)) {
-      const paper = stop.hall === 1 || stop.ambience === "paper";
+      const paper = (stop.hall === 1 && stop.ambience !== "furnace") || stop.ambience === "paper";
       const beat = paper ? 1 : stop.hall;
       if (
         (paper ||
@@ -1078,7 +1083,7 @@ function chapterCard(n) {
   selected = n;
   const c = chapters[n];
   el("chapterNo").textContent =
-    words.chapter(digits(n + 1)).toUpperCase() + " / 05   ·   " + c.hour;
+    words.chapter(digits(n + 1)).toUpperCase() + " / " + digits(chapters.length) + "   ·   " + c.hour;
   el("chapterName").textContent = c.name;
   el("site").textContent = c.site;
   el("chapterText").textContent = c.intro;
@@ -1086,7 +1091,7 @@ function chapterCard(n) {
   const canvas = el("photo"),
     g = canvas.getContext("2d");
   if (ready) {
-    const [sheet, tile] = locationTile(n, n === 2 ? 2 : 0);
+    const [sheet, tile] = locationTile(n, n === 5 ? 1 : n === 2 ? 2 : 0);
     const img = art[sheet],
       w = img.width / 3;
     g.drawImage(

@@ -235,7 +235,37 @@ const atmosphere = (() => {
     if (level.incident) incident(g, level, time);
     const beat = hallBeat(hall, floor, time);
     if (level.chapter === 0 && hall === 1) fixture(g, time, floor);
-    if (hall === 1 || ambience === "paper") {
+    if (ambience === "furnace") {
+      const flux = 0.28 + 0.08 * Math.sin(time * 8) + 0.06 * Math.sin(time * 15);
+      pool(g, 246, 279, 176, 138, "#ff5811", flux);
+      pool(g, 275, 479, 76, 142, "#fe671e", flux * 0.78);
+      g.save();
+      g.fillStyle = "#ffb259";
+      for (let i = 0; i < 22; i++) {
+        const age = (i * 0.37 + time * (0.6 + (i % 4) * 0.17)) % 1;
+        g.globalAlpha = 0.72 * Math.sin(Math.PI * age);
+        g.fillRect(212 + (i * 17) % 74 + 36 * age,
+          292 - age * (53 + (i % 5) * 9), 1.3, 2.6);
+      }
+      g.restore();
+    } else if (ambience === "steam") {
+      const valve = Math.exp(-(((time - 1.37) / 0.7) ** 2));
+      for (let i = 0; i < 8; i++) {
+        const age = (time * 0.76 + i * 0.125) % 1;
+        pool(g, 663 - 118 * age, 112 - 82 * age, 18 + 68 * age, 14 + 45 * age,
+          "#c7d6d7", (0.06 + 0.14 * valve) * Math.sin(age * Math.PI));
+      }
+    } else if (ambience === "press") {
+      // The lamp dips on the same three strokes as the press in the audio.
+      const stroke = time - 0.72;
+      if (stroke >= 0 && stroke < 5.4) {
+        g.save();
+        g.globalAlpha = 0.22 * Math.exp(-9 * (stroke % 1.88));
+        g.fillStyle = "#07070b";
+        g.fillRect(180, 0, 600, 540);
+        g.restore();
+      }
+    } else if (hall === 1 || ambience === "paper") {
       paper(g, hallBeat(1, floor, time), level.side);
     } else if (["pipe", "bath", "boiler", "laundry"].includes(ambience))
       leak(g, hall, beat);

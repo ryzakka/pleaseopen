@@ -400,6 +400,9 @@ form button {
   width: 100%;
   height: 100%;
 }
+#cab[data-chapter="5"] #led {
+  filter: hue-rotate(17deg) saturate(1.25);
+}
 #count {
   display: flex;
   align-items: center;
@@ -439,6 +442,9 @@ form button {
     0 2px 5px #000c,
     0 0 1px 1px #807968;
   pointer-events: none;
+}
+#cab[data-chapter="5"] :is(#close, #key) {
+  border-radius: 13%;
 }
 #close:disabled {
   cursor: default;
@@ -657,7 +663,7 @@ form button {
   flex-wrap: wrap;
 }
 #chapters button {
-  width: 36px;
+  width: min(36px, calc((94vw - 80px) / 6));
   height: 36px;
   font: 14px Mono;
   color: #d7c8a3;

@@ -161,7 +161,7 @@ function memoryScene() {
       g.fillRect(x, 0, side * 490, 480);
     }
   } else {
-    const tile = shot.lobby ? 5 : shot.exterior;
+    const tile = shot.lobby ? 5 : shot.exterior === 5 ? 6 : shot.exterior;
     refugeScene(g, tile, shot, move);
   }
   const vignette = g.createRadialGradient(480, 207, 97, 480, 207, 535);
@@ -180,6 +180,7 @@ const thresholds = [
   [497, 327],
   [494, 316],
   [495, 341],
+  [480, 360], // Kurogane gate in yard.webp
 ];
 function passengerFrame(actor, phase, back) {
   if (actor.role != null) return castFrame(actor, phase, false, back);
@@ -200,13 +201,14 @@ const runFrames = [
   [[36,585,104,265],[166,594,97,256],[301,582,113,268],[436,593,111,258],[581,588,102,262],[712,597,97,254],[846,583,112,268],[981,592,110,259]],
   [[27,866,119,257],[162,876,110,249],[314,865,98,257],[445,878,89,247],[576,866,113,258],[711,880,105,246],[856,882,100,242],[987,885,94,241]],
   [[34,1146,103,252],[166,1154,99,244],[303,1142,109,256],[439,1146,103,253],[581,1147,102,251],[711,1150,99,248],[845,1144,114,254],[977,1149,111,250]],
+  [[152,4,224,439],[545,4,224,439],[1012,4,212,439],[1414,4,214,439],[151,446,224,441],[547,446,229,441],[1003,446,226,441],[1412,446,221,441]],
 ];
 function escapeFrame(actor, phase) {
   if (actor.chair || actor.role == null)
     return passengerFrame(actor, phase, false);
   const step = Math.floor(phase) % 4;
   const rect = runFrames[chapter][actor.role * 2 + (step % 2)];
-  return [art.escape, ...rect, step >= 2];
+  return [chapter === 5 ? art.rush : art.escape, ...rect, step >= 2];
 }
 
 function refugeScene(g, tile, shot, move) {
@@ -220,7 +222,8 @@ function refugeScene(g, tile, shot, move) {
   g.translate(480, 265);
   g.scale(zoom, zoom);
   g.translate(-480, -265);
-  g.drawImage(
+  if (tile === 6) g.drawImage(art.yard, 0, 0, 960, 480);
+  else g.drawImage(
     img,
     (tile % 2) * w + 3,
     Math.floor(tile / 2) * h + 3,
@@ -297,7 +300,7 @@ function refugeScene(g, tile, shot, move) {
   // Lit dust inside, rain in the streets and falling petals at the school.
   if (reduced) return;
   for (let i = 0; i < 82; i++) {
-    const drift = tile >= 4;
+    const drift = tile === 4 || tile === 5;
     const y =
       (grainAt(i, 7) * 480 + time * (drift ? 14 : 278) * (1 + grainAt(i, 1))) %
       480;

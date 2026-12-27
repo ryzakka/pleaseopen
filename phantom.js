@@ -1,7 +1,7 @@
 // A single unlisted stop between two real calls. Use a physical floor for
 // shaft geometry only. The cab repeats one number for three rail joints.
 function insertPhantom(stops, chapter, reduced, random = Math.random) {
-  if (chapter < 2 || reduced || random() >= [0, 0, 0.14, 0.19, 0.24][chapter])
+  if (chapter < 2 || reduced || random() >= [0, 0, 0.14, 0.19, 0.24, 0.32][chapter])
     return;
   const clear = (s) =>
     !s.incident &&
@@ -38,16 +38,22 @@ function phantomHall(level) {
   ctx.save();
   ctx.translate(480, 0);
   ctx.scale(zoom, 1);
-  ctx.drawImage(
+  // On floor 00 the same foundry door opens onto a dead, mirrored line.
+  if (level.chapter === 5) {
+    ctx.scale(-1, 1);
+    ctx.filter = "grayscale(1) brightness(.48) contrast(1.3)";
+    ctx.drawImage(art.factory, ...tileRect(art.factory, "factory", level.hall),
+      -300, 0, 600, 540);
+  } else ctx.drawImage(
     art.void, tile * col + 2, tile * row + 2,
     tile - 4, tile - 4, -300, 0, 600, 540,
   );
   ctx.restore();
   // Place the silhouette on the reflected pool of light in each corridor.
-  const x = 480 + zoom * [[33, 7, 16], [2, 7, 24]][row][col];
+  const x = 480 + zoom * [[33, 7, 16, 0], [2, 7, 24, 0]][row][col];
   ctx.save();
   actorSpace();
-  const pose = castFrame({ role: [1, 3, 1][col] }, 0, true);
+  const pose = castFrame({ role: [1, 3, 1, 2][col] }, 0, true);
   sprite(pose, 480 + (x - 480) * layout.aspect, 313, 102, 0.38);
   ctx.restore();
 }

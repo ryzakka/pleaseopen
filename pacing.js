@@ -1,12 +1,12 @@
 // Real seconds to decide after the lights are fully back. The time the
 // motor takes to seal the doorway is added separately.
-const reaction = [2.5, 2.2, 1.9, 1.6, 1.3];
+const reaction = [2.5, 2.2, 1.9, 1.6, 1.3, 1.16];
 function floorPace(chapter, floor) {
   const tier =
     floor >= 40 ? 0 : floor >= 30 ? 1 : floor >= 20 ? 2 : floor >= 10 ? 3 : 4;
   return {
     tier,
-    rate: [0.67, 0.72, 0.77, 0.82, 0.87][chapter] + tier * 0.032,
+    rate: [0.67, 0.72, 0.77, 0.82, 0.87, 0.9][chapter] + tier * 0.032,
     margin: reaction[chapter] + (4 - tier) * 0.09,
   };
 }
@@ -72,7 +72,7 @@ function stagePursuit(s, kind, chapter, seal) {
   const a = s.actors.at(-1);
   const lead = s.actors.at(-2);
   const rate = s.rate;
-  const windowSeconds = 1.32 - 0.14 * chapter + (4 - s.tier) * 0.055;
+  const windowSeconds = Math.max(0.76, 1.32 - 0.14 * chapter) + (4 - s.tier) * 0.055;
   const crossing = lead?.at ?? 0;
   let start, launch;
   if (kind === "shadow") {
@@ -119,7 +119,7 @@ function stageTrick(s, a, kind, seal) {
 function stageTail(s, chapter, seal) {
   const a = s.actors.at(-1);
   const lead = s.actors.at(-2);
-  const windowSeconds = [0, 0, 0.8, 0.68, 0.56][chapter];
+  const windowSeconds = [0, 0, 0.8, 0.68, 0.56, 0.56][chapter];
   delete a.pauseAt;
   a.tail = { lead, rate: s.rate };
   a.lane = -(Math.sign(lead.lane) || -1) * 0.74;
@@ -144,6 +144,7 @@ function scheduleScares(rooms, chapter, seal, reduced, random, previous) {
     roll < 0.7 ? 2 : 3,
     roll < 0.6 ? 3 : 4,
     roll < 0.5 ? 4 : 5,
+    roll < 0.44 ? 5 : 6,
   ][chapter];
   if (!target) return;
 
@@ -365,7 +366,7 @@ function directRoute(
         ),
     );
     const s = pick(doors);
-    if (s && random() < (chapter === 4 ? 0.85 : 0.45)) {
+    if (s && random() < (chapter >= 4 ? 0.85 : 0.45)) {
       const actor = s.actors.find(
         (a) => a.kind === "G" && a.entry?.type === "door",
       );

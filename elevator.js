@@ -68,7 +68,7 @@ function lampDip(time, at, reduced) {
     (1 - ramp(0.78, 1.52))
   );
 }
-// The same service lift recurs in all five buildings. The cover supplies
+// The same service lift recurs in all buildings. The cover supplies
 // the rusty glass rims and warning lamp. The fittings and upholstery
 // change with the location.
 const doorGlass = { width: 174, height: 367, top: 18, inset: 11 };
@@ -102,6 +102,12 @@ const cabinModels = [
     lamp: "#eab688",
     wash: "#6b3420",
     sway: 1.12,
+  },
+  {
+    glass: { ...doorGlass, width: 180, height: 372, shape: "guarded" },
+    lamp: "#ffba64",
+    wash: "#405449",
+    sway: 1.27,
   },
 ];
 function panePath(g, glass, pad) {
@@ -164,7 +170,7 @@ function makeElevator(metal, atlas, cover, model) {
   function patina(g, x, y, w, h) {
     g.save();
     g.globalCompositeOperation = "color";
-    g.globalAlpha = [0.13, 0.28, 0.22, 0.29, 0.18][model];
+    g.globalAlpha = [0.13, 0.28, 0.22, 0.29, 0.18, 0.48][model];
     g.fillStyle = wash;
     g.fillRect(x, y, w, h);
     g.restore();
@@ -196,6 +202,28 @@ function makeElevator(metal, atlas, cover, model) {
     g.fill();
     g.fillStyle = "#100f0d";
     g.fillRect(x - 2, y, 4, 1);
+  }
+  // Stencilled safety paint, weathered with the door's steel grain.
+  function caution(g, x, y, w, h) {
+    g.save();
+    g.beginPath();
+    g.rect(x, y, w, h);
+    g.clip();
+    g.fillStyle = "#121312";
+    g.fillRect(x, y, w, h);
+    g.fillStyle = "#ce8d28";
+    for (let i = -h; i < w + h; i += h * 1.44) {
+      g.beginPath();
+      g.moveTo(x + i, y);
+      g.lineTo(x + i + h * 0.69, y);
+      g.lineTo(x + i - h * 0.03, y + h);
+      g.lineTo(x + i - h * 0.72, y + h);
+      g.fill();
+    }
+    g.globalCompositeOperation = "hard-light";
+    g.globalAlpha = 0.61;
+    g.drawImage(metal, 405, 517, 388, 90, x, y, w, h);
+    g.restore();
   }
   function panel(side) {
     const g = surface(panelWidth, 540);
@@ -245,6 +273,15 @@ function makeElevator(metal, atlas, cover, model) {
     g.fillRect(0, 0, 300, 540);
     g.restore();
     patina(g, 0, 0, 300, 540);
+    if (model === 5) {
+      caution(g, 9, 417, 282, 36);
+      for (const x of [19, 281])
+        for (const y of [403, 466, 517]) bolt(g, x, y);
+      for (const y of [478, 491, 504]) {
+        g.fillStyle = grad(g, 0, y, 0, 7, ["#070708", "#161914", "#52504a"]);
+        g.fillRect(46, y, 208, 7);
+      }
+    }
     g.translate(center, 0);
     panePath(g, glass, inset);
     g.clip();
@@ -267,6 +304,12 @@ function makeElevator(metal, atlas, cover, model) {
     g.fillRect(0, 0, w, h);
     g.fillStyle = "#ebe2c533";
     g.fillRect(inset + 4, inset, 1.5, h);
+    if (glass.shape === "guarded") {
+      for (const y of [94, 265]) {
+        g.fillStyle = grad(g, 0, y, 0, 8, ["#090a09", "#8f8568", "#262621", "#080908"]);
+        g.fillRect(0, y, w, 8);
+      }
+    }
     if (model === 4) detail(g, xs[1], 549, 85, 10, 0, 100, w, 6);
     return g.canvas;
   }
@@ -356,12 +399,14 @@ function makeElevator(metal, atlas, cover, model) {
       ["#503b25", "#c49d59", "#ede0b9"],
       ["#36463f", "#a0ada3", "#e0e6d8"],
       ["#443c36", "#a29a89", "#d9cfbc"],
+      ["#373625", "#ac9a66", "#e6cb85"],
     ][model];
     g.save();
     g.translate(x, y);
     function disc(r, color) {
       g.beginPath();
-      g.arc(0, 0, r, 0, Math.PI * 2);
+      if (model === 5) g.roundRect(-r, -r, 2 * r, 2 * r, r * 0.26);
+      else g.arc(0, 0, r, 0, Math.PI * 2);
       g.fillStyle = color;
       g.fill();
     }
@@ -525,7 +570,7 @@ function makeElevator(metal, atlas, cover, model) {
       const wallSpan = Math.max(span - corner, 1);
       g.drawImage(
         atlas,
-        model * 144 * k,
+        (model === 5 ? 3 : model) * 144 * k,
         362 * k,
         144 * k,
         352 * k,
@@ -566,6 +611,13 @@ function makeElevator(metal, atlas, cover, model) {
         16,
         h,
       );
+      if (model === 5) {
+        for (let rib = 26; rib < wallSpan + 36; rib += 54) {
+          field(grad(g, rib, 0, 13, 0, ["#050609ab", "#94816644", "#000b"]), rib, 0, 13, h);
+          for (const y of [47, 275, 511]) bolt(g, rib + 6, y);
+        }
+        caution(g, 13, 297, wallSpan + 50, 24);
+      }
       rail(wallSpan + 50);
       g.restore();
       // Inner wall, deep reveal and polished runner on the sliding track.
@@ -601,6 +653,15 @@ function makeElevator(metal, atlas, cover, model) {
         edge,
         h,
       );
+      if (model === 5) {
+        for (const y of [54, height - 139]) {
+          g.save();
+          g.translate(edge - 2, y);
+          g.rotate(Math.PI / 2);
+          caution(g, 0, 0, 82, Math.max(7, edge - 5));
+          g.restore();
+        }
+      }
       field("#d4c9ac80", 2, 0, 1.3, h);
       field("#887f6e57", edge - 2, 0, 1, h);
       g.restore();
@@ -650,6 +711,25 @@ function makeElevator(metal, atlas, cover, model) {
       11,
     );
     function posting(cx, cy, width) {
+      if (model === 5) {
+        g.save();
+        g.translate(cx, cy);
+        g.rotate(-0.028);
+        plate(-39, -56, 78, 112);
+        field("#cfb472bb", -35, -52, 70, 104);
+        caution(g, -35, -52, 70, 10);
+        caution(g, -35, 42, 70, 10);
+        g.textAlign = "center";
+        g.fillStyle = "#401b0e";
+        g.font = "bold 12px Japanese";
+        g.fillText("安全第一", 0, -22);
+        field("#24352c", -6, -13, 12, 32);
+        field("#24352c", -16, -3, 32, 12);
+        g.font = "bold 10px Mono";
+        g.fillText("K-03", 0, 34);
+        g.restore();
+        return;
+      }
       const cuts = [
         [24, 102, 97, 143],
         [49, 154, 70, 95],
@@ -704,6 +784,7 @@ function makeElevator(metal, atlas, cover, model) {
       // counter at the opposite corner has no faceplate or recess.
       steel(0, h - bar, w, bar, 0.76);
       plate(w / 2 - 66, h - bar + 3, 234, bar - 5);
+      if (model === 5) caution(g, 0, h - bar + 2, w / 2 - 71, 8);
     } else {
       speaker(left, 122, 60);
       posting(left, 236, model === 2 ? 64 : 75);

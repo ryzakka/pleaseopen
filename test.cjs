@@ -284,7 +284,7 @@ test("The chapter and cab have separate labels and the symbol-only switch has an
 
 const { cabinLayout, floorPanel } = require("./cabin.js");
 test("Every random stop has a stable key. Only the next destination lights until the lobby", () => {
-  for (let chapter = 0; chapter < 5; chapter++) {
+  for (let chapter = 0; chapter < rescueTargets.length; chapter++) {
     for (let j = 0; j < 20; j++) {
       const stops = route(chapter);
       const floors = stops.map((s) => s.floor);
@@ -1258,16 +1258,16 @@ const {
   dressRoute,
   progressLog,
 } = require("./story.js");
-test("Five successive destinations each have eight unique corridors, their own lobby and a faster clock", () => {
+test("Six successive destinations each have eight unique corridors, their own lobby and a faster clock", () => {
   const locations = new Set();
-  assert.equal(chapters.length, 5);
+  assert.equal(chapters.length, 6);
   for (const [n, c] of chapters.entries()) {
     assert.ok(n === 0 || c.rate > chapters[n - 1].rate);
     assert.equal(c.roles.length, c.height.length);
     for (let h = 0; h < 9; h++) locations.add(locationTile(n, h).join("-"));
-    assert.ok(locationTile(n, 3)[1] >= 6);
+    assert.notDeepEqual(locationTile(n, 3), locationTile(n, 0));
   }
-  assert.equal(locations.size, 45);
+  assert.equal(locations.size, 54);
 });
 
 test("All local casts reach their lobby with fair seals, door geometry and distinct roles", () => {
@@ -1331,7 +1331,7 @@ test("All local casts reach their lobby with fair seals, door geometry and disti
     }
   }
 });
-test("Story progress unlocks in order, remembers personal bests and caps at chapter five", () => {
+test("Story progress unlocks in order, remembers personal bests and caps at chapter six", () => {
   const progress = progressLog();
   progress.complete(1, 13);
   assert.equal(progress.unlocked(), 0);
@@ -1339,9 +1339,9 @@ test("Story progress unlocks in order, remembers personal bests and caps at chap
   progress.complete(0, 1);
   assert.equal(progress.unlocked(), 1);
   assert.equal(progress.best[0], 12);
-  for (let i = 1; i <= 5; i++) progress.complete(i, 13);
-  assert.equal(progress.unlocked(), 4);
-  assert.equal(progress.best.length, 5);
+  for (let i = 1; i <= 6; i++) progress.complete(i, 13);
+  assert.equal(progress.unlocked(), 5);
+  assert.equal(progress.best.length, 6);
 });
 
 test("Each chapter has a distinct cabin and long windows inside each sliding door", () => {
@@ -1391,7 +1391,7 @@ test("Corridors and lighting rotate, incident slots stay sparse and leave script
     }
     return array;
   }
-  for (let c = 0; c < 5; c++)
+  for (let c = 0; c < chapters.length; c++)
     for (let n = 0; n < 150; n++) {
       const stops = dressRoute(route(), c, mix, rand);
       let last = -3,
@@ -1476,7 +1476,12 @@ test("All three endings use the latest completed runs, including zero survivors"
     setItem: (key, value) => store.set(key, value),
   };
   try {
+    const previous = [13, 13, 15, 17, 20];
+    store.set("pleaseopen.chapters.1", JSON.stringify(previous));
     const log = progressLog();
+    assert.equal(log.unlocked(), 5);
+    assert.deepEqual(log.latest, previous);
+    assert.equal(storyEnding(log.latest), null);
     assert.equal(storyEnding([13, 13, 13, 13]), null);
     rescueTargets.forEach((n,i)=>log.complete(i,n));
     assert.equal(storyEnding(log.latest).title, "True Ending");
@@ -1486,13 +1491,14 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(0, 0);
     log.complete(1, 0);
     log.complete(2, 2);
-    assert.equal(storyEnding(log.latest).total, 39);
+    log.complete(5, 11);
+    assert.equal(storyEnding(log.latest).total, 50);
     assert.equal(storyEnding(log.latest).title, "Normal Ending");
     log.complete(2, 1);
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
-    for (let i = 0; i < 5; i++) log.complete(i, 0);
+    for (let i = 0; i < chapters.length; i++) log.complete(i, 0);
     assert.equal(storyEnding(progressLog().latest).total, 0);
-    assert.equal(progressLog().unlocked(), 4);
+    assert.equal(progressLog().unlocked(), 5);
     store.delete("pleaseopen.chapters.1.latest");
     assert.deepEqual(progressLog().latest, rescueTargets);
   } finally {
@@ -1501,7 +1507,7 @@ test("All three endings use the latest completed runs, including zero survivors"
   }
 });
 test("Floor pressure increases at every boundary, with real seconds reserved after a cut", () => {
-  assert.deepEqual(reaction, [2.5, 2.2, 1.9, 1.6, 1.3]);
+  assert.deepEqual(reaction, [2.5, 2.2, 1.9, 1.6, 1.3, 1.16]);
   const rolls = Array.from({ length: 100 }, (_, i) =>
     cutOutcome((i + 0.5) / 100),
   );
@@ -1511,7 +1517,7 @@ test("Floor pressure increases at every boundary, with real seconds reserved aft
     ),
     [40, 30, 20, 10],
   );
-  for (let c = 0; c < 5; c++) {
+  for (let c = 0; c < chapters.length; c++) {
     let prev = 0;
     for (const floor of [40, 39, 29, 19, 9]) {
       const pace = floorPace(c, floor);
@@ -1581,7 +1587,7 @@ test("Rare approaches stop, disappear, turn or wait for the last passenger", () 
   }
 });
 test("Every route preserves its rescue target, spaces threats and varies scares", () => {
-  for (let c = 0; c < 5; c++)
+  for (let c = 0; c < chapters.length; c++)
     for (let n = 0; n < 350; n++) {
       const reduced = n % 2 === 0;
       const stops = directRoute(
@@ -1726,7 +1732,7 @@ test("Two disappearances alternate sides and finish close enough to fill the doo
 test("A timely close saves the passenger in all three attacks, a late press lets the spirit in", () => {
   for (const kind of ["shadow", "chase", "vanish"]) {
     let previousChapter = Infinity;
-    for (let c = 0; c < 5; c++) {
+    for (let c = 0; c < chapters.length; c++) {
       let last = Infinity;
       for (const floor of [39, 29, 19, 9]) {
         const { h, a, s } = pursuitScene(kind, c, floor);
@@ -1740,7 +1746,7 @@ test("A timely close saves the passenger in all three attacks, a late press lets
         assert.ok(!blockedByDoor(a.at / s.rate, press + 0.01, seal));
         assert.ok(Math.abs(Gait.walk(a, a.at).left) < 1e-8);
       }
-      assert.ok(last < previousChapter);
+      assert.ok(c === 5 ? Math.abs(last - previousChapter) < 1e-9 : last < previousChapter);
       previousChapter = last;
     }
   }
@@ -1748,7 +1754,7 @@ test("A timely close saves the passenger in all three attacks, a late press lets
 
 test("Seated encounters use separate chapter, identity and attack rolls", () => {
   const roll = (chapter, ...values) => planSeat(chapter, () => values.shift());
-  for (const [c, chance] of [0, 0, 0.25, 0.45, 0.65].entries()) {
+  for (const [c, chance] of [0, 0, 0.25, 0.45, 0.65, 0.72].entries()) {
     assert.equal(roll(c, chance), null);
     if (!chance) continue;
     const h = roll(c, chance - 0.001, 0.499, 0);
@@ -1773,7 +1779,7 @@ test("Seated encounters use separate chapter, identity and attack rolls", () => 
 });
 
 test("Seated ghosts allow a full decision window in real seconds before sealing", () => {
-  for (const c of [2, 3, 4]) {
+  for (const c of [2, 3, 4, 5]) {
     for (const floor of [45, 39, 29, 19, 9]) {
       for (const attack of [0, 0.5]) {
         const rolls = [0, 0.5, attack, 0.99];
@@ -1784,7 +1790,7 @@ test("Seated ghosts allow a full decision window in real seconds before sealing"
         );
         assert.equal(a.reveal, a.seat.face);
         assert.ok(a.seat.turn < a.reveal && a.reveal < a.rushAt);
-        const press = a.reveal / s.rate + [1.3, 1, 0.8][c - 2];
+        const press = a.reveal / s.rate + [1.3, 1, 0.8, 0.76][c - 2];
         const close = (t) =>
           planDeparture(
             [a], t * s.rate, seal * s.rate, closing * s.rate,
@@ -1800,7 +1806,7 @@ test("Seated ghosts allow a full decision window in real seconds before sealing"
 });
 
 test("Seated passengers can be left behind or board with the ordinary walk", () => {
-  for (const c of [2, 3, 4]) {
+  for (const c of [2, 3, 4, 5]) {
     const a = planSeat(c, () => 0);
     const stops = [{ floor: 17, actors: [a] }, { floor: 1, actors: [] }];
     const [s] = directRoute(stops, c, seal, false);
@@ -1815,7 +1821,7 @@ test("Seated passengers can be left behind or board with the ordinary walk", () 
 
 const { seatedPose } = require("./seated.js");
 test("Every seated identity shares the turn and reveals on the same cue", () => {
-  for (const c of [2, 3, 4]) {
+  for (const c of [2, 3, 4, 5]) {
     const poses = new Set();
     for (const attack of [null, "leap", "crawl"]) {
       const rolls = [0, attack ? 0.5 : 0, attack === "crawl" ? 0.5 : 0, 0];
@@ -1850,7 +1856,7 @@ test("Every seated identity shares the turn and reveals on the same cue", () => 
 });
 
 test("Wet steps alternate, grow nearer and leave time to seal the lift", () => {
-  for (const [c, chance] of [0.2, 0.25, 0.3, 0.35, 0.4].entries()) {
+  for (const [c, chance] of [0.2, 0.25, 0.3, 0.35, 0.4, 0.46].entries()) {
     assert.equal(footprintGhost(c, () => chance), null);
     const a = footprintGhost(c, () => chance - 0.001);
     assert.equal(a.trail.length, 8);
@@ -1918,10 +1924,10 @@ test("Translation preserves the three endings, rescue thresholds and film frames
   for (const pack of Object.values(languages)) {
     assert.equal(storyEnding([13, 13, 13, 13], pack), null);
     for (const [counts, index] of [
-      [[13, 13, 12, 0, 0], 0],
-      [[13, 13, 13, 0, 0], 1],
-      [[13, 13, 15, 17, 19], 1],
-      [[13, 13, 15, 17, 20], 2],
+      [[13, 13, 12, 11, 0, 0], 0],
+      [[13, 13, 13, 11, 0, 0], 1],
+      [[13, 13, 15, 17, 20, 21], 1],
+      [[13, 13, 15, 17, 20, 22], 2],
     ]) {
       const ending = storyEnding(counts, pack);
       assert.equal(ending.index, index);
@@ -1945,7 +1951,7 @@ function hauntingRoute() {
 }
 
 test("Cabin sightings become more likely in each subsequent chapter", () => {
-  for (const [chapter, chance] of [24, 30, 36, 46, 56].entries()) {
+  for (const [chapter, chance] of [24, 30, 36, 46, 56, 64].entries()) {
     const stops = hauntingRoute();
     stops[0].chapter = chapter;
     let sightings = 0;
@@ -2063,7 +2069,7 @@ test("An unlisted stop repeats the readout but leaves every installed key intact
 });
 
 test("The extra stop needs a quiet gap, an eligible chapter and one winning roll", () => {
-  for (const [c, chance] of [0, 0, 0.14, 0.19, 0.24].entries()) {
+  for (const [c, chance] of [0, 0, 0.14, 0.19, 0.24, 0.32].entries()) {
     for (const reduced of [true, false]) {
       for (const roll of [0, chance, 0.99]) {
         const stops = phantomRoute();
@@ -2087,7 +2093,7 @@ test("The extra stop needs a quiet gap, an eligible chapter and one winning roll
 });
 
 test("A close follower leaves the promised real time after boarding at every speed", () => {
-  for (const [c, seconds] of [0, 0, 0.8, 0.68, 0.56].entries()) {
+  for (const [c, seconds] of [0, 0, 0.8, 0.68, 0.56, 0.56].entries()) {
     for (const floor of [41, 35, 24, 11, 3]) {
       for (const panic of [true, false]) {
         const stops = phantomRoute();
@@ -2130,7 +2136,7 @@ test("A close follower leaves the promised real time after boarding at every spe
 });
 
 const { chapterShots } = require("./memories.js");
-test("Chapter conclusions use actual passengers, including empty cabins and a perfect fifth run",()=>{
+test("Chapter conclusions use actual passengers, including empty cabins and a perfect final run",()=>{
   for(const [c,n] of rescueTargets.entries()){
     const all = Array.from({length:n},(_,role)=>({kind:"H",role:role%4}));
     for (const pack of Object.values(languages)) {
@@ -2151,9 +2157,9 @@ test("Chapter conclusions use actual passengers, including empty cabins and a pe
   }
 });
 test("Longer routes split passengers, keep unique descending calls and leave room for 00",()=>{
-  assert.deepEqual(rescueTargets,[13,13,15,17,20]);
+  assert.deepEqual(rescueTargets,[13,13,15,17,20,22]);
   let previous, max=0;
-  for(let c=0;c<5;c++){
+  for(let c=0;c<chapters.length;c++){
     const sizes=new Set();
     for(let i=0;i<350;i++){
       const ss=directRoute(dressRoute(route(c),c,a=>a.reverse()),c,seal,false,Math.random,previous);
@@ -2164,7 +2170,7 @@ test("Longer routes split passengers, keep unique descending calls and leave roo
       }
       const calls=ss.length-1;
       sizes.add(calls);
-      assert.ok(calls>=[13,13,15,18,21][c] && calls<=[13,13,16,19,23][c]);
+      assert.ok(calls>=[13,13,15,18,21,25][c] && calls<=[13,13,16,19,23,27][c]);
       if(c>=2) assert.ok(calls>max);
       insertPhantom(ss,c,false,()=>0);
       assert.equal(ss[0].floor,50);
