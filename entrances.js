@@ -201,8 +201,11 @@ function swingingDoor(g, image, e, pose) {
       shade.addColorStop(0, "#090503c9");
       shade.addColorStop(1, "#28160f9c");
       polygon(g, shade, far, top, x, y, x, base, far, bottom);
+      if (e.hinged) {
+        polygon(g, "#12171a99", far, top, x, y, x, base, far, bottom);
+      }
       // Recessed wood panels and the lit rim of the reverse face.
-      for (const [v1, v2] of [
+      for (const [v1, v2] of e.hinged ? [] : [
         [0.075, 0.48],
         [0.62, 0.93],
       ]) {
@@ -332,7 +335,7 @@ function room(g, image, entry, pose) {
     sill + 3,
   );
   g.restore();
-  if (entry.wood) swingingDoor(g, image, entry, pose);
+  if (entry.wood || entry.hinged) swingingDoor(g, image, entry, pose);
   else slidingDoor(g, image, entry, pose);
   if (entry.type === "hand" && pose.age < 1.26) reachFromRoom(g, far, pose.age);
   g.restore();

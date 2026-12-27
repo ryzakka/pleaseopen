@@ -349,7 +349,31 @@ const Gait = (() => {
       strides: 0,
     };
   }
+  function slowWorker(bait, time) {
+    const age = time - bait.cross;
+    const turn = ease((age + 0.08) / 0.49);
+    const left = bait.lead - Math.min(0, age) * 0.51 + Math.max(0, age) ** 2 * 1.54;
+    return {
+      left,
+      rear: age > 0.19,
+      lane: bait.lane * (0.32 + 0.65 * ease((age + 0.93) / 0.95) + turn * 0.38),
+      phase: time * 2.7 + Math.max(0, age) * 4.4,
+    };
+  }
   function walk(a, time) {
+    if (a.pass) {
+      const { launch, cross, lead } = a.pass;
+      const run = Math.max(0, time - launch);
+      const u = Math.max(0, (time - cross) / (a.at - cross));
+      const left = time < cross
+        ? lead + (cross - time) + 1.45 * (cross - launch - run)
+        : lead * (1 - u * (0.62 + 0.38 * u));
+      return {
+        left, running: run > 0, sprite: true, strides: 0,
+        phase: 5.2 * time + 3.4 * run,
+        lane: a.lane * (0.27 + 0.59 * ease(run / (cross - launch))) * (1 - ease(u)),
+      };
+    }
     if (a.approach) return cautious(a, time);
     if (a.tail) return tailPassenger(a, time);
     if (a.seat) {
@@ -606,6 +630,6 @@ const Gait = (() => {
     });
     return { pelvis, chest, head, limbs, lean, angle: a };
   }
-  return { walk, step, upright, crawler, speed };
+  return { walk, slowWorker, step, upright, crawler, speed };
 })();
 if (typeof module !== "undefined") module.exports = Gait;

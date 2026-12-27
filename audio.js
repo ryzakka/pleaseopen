@@ -887,6 +887,49 @@ const fx = (() => {
         play(670, 145, 0.45, 0.13, 1.56, true, ear);
       }
     },
+    steelSlam(side, hit) {
+      if (!ac || muted) return;
+      const ear = inHall(side * 0.85, 0.58);
+      play(138 + 12 * side, 38, 0.32, 0.32, 0, false, ear, 0.003);
+      play(1630 + 120 * hit, 195, 0.21, 0.41, 0, true, ear, 0.003);
+      play(522 + 49 * side, 462, 0.37, 0.07, 0.014, false, ear);
+      knock(0.04, 0.13, ear);
+    },
+    hinge() {
+      if (!ac || muted) return;
+      const ear = inHall(-0.8, 0.58);
+      creak(0, 0.87, 0.51, 0.21, ear);
+      play(1170, 410, 1.31, 0.085, 0.08, false, ear, 0.14);
+      creak(0.88, 0.71, 0.32, 0.12, ear);
+    },
+    whisk(side) {
+      if (!ac || muted) return;
+      const ear = inHall(-0.91 * side, 0.33);
+      ear.pan.linearRampToValueAtTime(0.91 * side, ac.currentTime + 0.29);
+      play(340, 2350, 0.33, 0.35, 0, true, ear, 0.09);
+      play(155, 44, 0.35, 0.19, 0.01, false, ear);
+    },
+    jamClick(engaged) {
+      if (!ac || muted) return;
+      knock(0, 0.12);
+      if (!engaged) play(96, 46, 0.19, 0.13, 0.02, true);
+    },
+    dragGate(duration, tooth) {
+      if (!ac || muted) return;
+      const pitch = 0.82 - 0.06 * tooth;
+      creak(0, duration, pitch, 0.29);
+      play(1680, 130, duration, 0.32, 0, true);
+      play(198 * pitch, 58, duration, 0.15);
+      knock(duration * 0.45, 0.18);
+      knock(duration * 0.94, 0.27);
+    },
+    latch() {
+      if (!ac) return;
+      passage.gain.setTargetAtTime(0.035, ac.currentTime, 0.048);
+      play(129, 32, 0.42, 0.31);
+      knock(0, 0.33);
+      knock(0.115, 0.15);
+    },
     lostFloor() {
       creak(0.1, 1.83, 0.43, 0.17);
       play(86, 28, 2.62, 0.25, 0.08);

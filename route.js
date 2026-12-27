@@ -1,5 +1,5 @@
 // The doors and motor use real seconds. Actor cues, motion and deadlines
-// share one slower clock from the instant the doors begin opening.
+// share one clock from the instant the doors begin opening.
 let npcRate = 0.8;
 const opening = 0.94;
 const closing = 0.78;
@@ -148,7 +148,8 @@ function footprintGhost(chapter, random = Math.random) {
       size: 0.14 + 1.03 * depth,
     });
     side *= -1;
-    at += 0.46 - 0.02 * i;
+    // Preserve enough warning after the fifth print on the fastest floors.
+    at += 0.46 - 0.02 * i + (chapter === 5 ? 0.045 : 0);
   }
   return { kind: "G", form: "footprints", lane: 0, trail, at };
 }

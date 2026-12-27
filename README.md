@@ -39,7 +39,8 @@ kemajuan hanya bertahan hingga halaman dimuat ulang.
 
 Jumlah penumpang tetap untuk tiap bab. Gim mengacak lantai tujuan dan
 membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
-50 sampai sebelum lobi. Lantai 00, jika muncul, menambah satu hentian.
+50 sampai sebelum lobi. Lantai 00 di bab 03–05, jika muncul, menambah satu
+hentian. Bab 06 selalu punya satu hentian tambahan di Lantai Janggal.
 
 | Bab | Penumpang | Hentian biasa | Maksimal serangan khusus |
 | --- | ---: | ---: | ---: |
@@ -134,21 +135,41 @@ jumlah penumpang, atau hasil permainan. Mode kurangi gerakan melewatinya.
 
 ### Lantai yang tidak ada
 
-Di bab 03–06, indikator bisa mengulang satu angka tiga kali saat lift terus
+Di bab 03–05, indikator bisa mengulang satu angka tiga kali saat lift terus
 turun, lalu menampilkan **00**. Tombol tujuan tetap menyala. Di balik pintu
 ada lorong dari lantai 50 dengan lampu padam dan sosok diam di ujungnya.
 Tidak ada penumpang di sini. Tekan tutup untuk melanjutkan ke tujuan semula.
 
-Peluang awal per perjalanan adalah 14%, 19%, 24%, dan 32% sesuai urutan bab.
+Peluang awal per perjalanan adalah 14%, 19%, dan 24% sesuai urutan bab.
 Gim menyisipkan paling banyak satu pemberhentian, hanya jika ada jarak
 minimal empat lantai di antara dua pemberhentian yang sesuai. Mode kurangi
 gerakan melewati kejadian ini.
+
+### Lantai Janggal
+
+Sekali dalam perjalanan di Pabrik Baja Kurogane, lift berhenti di antara
+dua tujuan secara acak. Indikator menunjukkan **--** dan tombol tujuan
+tetap menyala. Tidak ada penumpang di sini.
+
+Pintu baja di kiri dan kanan lorong membanting bergantian. Sesudah hening,
+satu pintu berderit pelan sampai berhenti. Listrik padam dan terdengar
+langkah kaki. Saat lampu kembali menyala, angka di panel berubah acak
+dan bayangan melintas empat kali. Dengarkan langkah yang makin cepat
+atau amati jejak basah yang mendekati ambang lift.
+
+Tombol semula macet. Saat petunjuk muncul, ketuk tombol tutup atau tekan
+spasi **tujuh kali**. Menahan tombol hanya dihitung sekali. Tiap ketukan
+menggerakkan pintu sebagian. Ketukan cepat bisa diantrekan, tetapi mekanisme
+pintu perlu sekitar 2,8 detik untuk menutup rapat. Jika jejak mencapai lift
+lebih dahulu, sosok itu masuk dan permainan berakhir. Jika berhasil,
+lift kembali menuju lantai biasa. Mode kurangi gerakan meredam perubahan
+cahaya dan gerakan, menahan angka di **--**, serta memberi waktu tambahan.
 
 ## Cara bermain
 
 Lift turun dari lantai 50 ke lobi di lantai 1. Tunggu manusia masuk dan penghitung
 penumpang bertambah. Ketuk **tombol tutup** atau tekan **spasi** untuk menutup pintu sebelum
-hantu masuk. Pintu perlu 0,56 detik sampai celahnya cukup sempit untuk menghalangi
+hantu masuk. Di lantai biasa, pintu perlu 0,56 detik sampai celahnya cukup sempit untuk menghalangi
 siapa pun. Orang yang tertinggal mengurangi jumlah yang selamat. Satu hantu yang
 lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
 Kecepatan naik di setiap bab serta saat mencapai lantai 39, 29, 19, dan 9.
@@ -205,6 +226,12 @@ pintu sudah diperhitungkan. Kejutan khusus lain tetap bisa muncul di lantai yang
 
 ### Sif terakhir di Kurogane
 
+Pekerja dan hantu berjalan lebih cepat di pabrik. Sesekali, seorang
+pekerja yang berjalan lambat menjadi umpan. Hantu di belakangnya akan
+menyalip dan berlari ke arah lift. Begitu pekerja itu berbalik, segera
+tutup pintu. Kamu bisa menjemput pekerja yang sama di lantai lebih bawah
+dan tetap menyelamatkan 22 orang.
+
 Setelah penumpang pertama, urutan tiga hentian berikutnya ikut diacak di
 bab 06. Semua sosok yang mendekati pintu memakai seragam pekerja. Mereka
 bisa berlari, bangkit dari lantai, atau keluar dari pintu yang sama.
@@ -217,7 +244,7 @@ Pada jarak dekat, setiap jenis pekerja punya perubahan wajah dan bunyi
 khas jika berhasil menerobos. Mode kurangi gerakan memakai transisi lembut.
 Di lima gedung sebelumnya, wujud asli masih terlihat di lorong. Makin jauh
 perjalanan, makin sering sosok pengejar menyamar dan makin cepat langkah
-terakhirnya. Waktu yang dibutuhkan pintu untuk menutup tetap sama.
+terakhirnya. Waktu penutupan di lantai biasa tetap sama.
 
 ### Penyamaran di lorong
 
@@ -298,6 +325,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.
 - `abduction.js` menggambar perlawanan saat kaki dicengkeram dan penumpang yang terseret di balik kaca.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
+- `odd.js` mengatur urutan kejadian di Lantai Janggal, ketukan, gerak pintu dan waktu serangan.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.
 - `actors.js` memproyeksikan bagian tubuh hantu bertekstur ke layar dengan memperhitungkan kedalaman.

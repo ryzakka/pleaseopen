@@ -2105,7 +2105,7 @@ test("An unlisted stop repeats the readout but leaves every installed key intact
 });
 
 test("The extra stop needs a quiet gap, an eligible chapter and one winning roll", () => {
-  for (const [c, chance] of [0, 0, 0.14, 0.19, 0.24, 0.32].entries()) {
+  for (const [c, chance] of [0, 0, 0.14, 0.19, 0.24].entries()) {
     for (const reduced of [true, false]) {
       for (const roll of [0, chance, 0.99]) {
         const stops = phantomRoute();
@@ -2209,6 +2209,8 @@ test("Longer routes split passengers, keep unique descending calls and leave roo
       assert.ok(calls>=[13,13,15,18,21,25][c] && calls<=[13,13,16,19,23,27][c]);
       if(c>=2) assert.ok(calls>max);
       insertPhantom(ss,c,false,()=>0);
+      assert.equal(ss.filter(s=>s.odd).length, Number(c===5));
+      if(c!==5) assert.ok(!ss.some(s=>s.bait));
       assert.equal(ss[0].floor,50);
       assert.equal(ss.at(-1).floor,1);
       assert.equal(ss.flatMap(s=>s.actors).filter(a=>a.kind==="H").length,rescueTargets[c]);
@@ -2427,5 +2429,100 @@ test("Final strides get faster by chapter without moving the deadline or skippin
     const start = a.stride.start;
     assert.ok(Math.abs(Gait.walk(a, start).phase - Gait.walk(a, start - 0.001).phase) < 0.01);
     for (let i = 1; i <= 500; i++) assert.ok(left(i / 100) < left((i - 1) / 100));
+  }
+});
+
+const {
+  oddEvent, oddTiming, tapRatchet, ratchetPosition, oddOutcome, oddSwing,
+} = require("./odd.js");
+
+test("Only the factory always gets an unlisted landing, with no change to the keys or manifest", () => {
+  for (const reduced of [true, false]) {
+    for (const roll of [0, 0.39, 0.99]) {
+      const stops = phantomRoute();
+      const original = stops.slice();
+      insertPhantom(stops, 5, reduced, () => roll);
+      const landing = stops[4];
+      assert.ok(landing.odd && landing.phantom);
+      assert.equal(travelNumber(landing.floor, landing), "--");
+      assert.deepEqual(landing.actors, []);
+      assert.deepEqual(stops.filter(s => !s.odd), original);
+      for (const tall of [true, false]) {
+        assert.deepEqual(floorPanel(stops, 4, tall), floorPanel(original, 3, tall));
+      }
+    }
+  }
+});
+
+test("A jam rejects early presses, holds each partial closure and buffers seven separate taps", () => {
+  for (const reduced of [true, false]) {
+    const event = oddEvent(reduced);
+    const start = oddTiming.release;
+    for (let i = 0; i < 10; i++) tapRatchet(event, start - 0.1);
+    assert.equal(event.strokes.length, 0);
+    tapRatchet(event, start);
+    const partial = ratchetPosition(event, start + 0.5, reduced);
+    assert.ok(partial > 0 && partial < 0.2);
+    assert.equal(ratchetPosition(event, start + 1, reduced), partial);
+    for (let i = 1; i < 6; i++) tapRatchet(event, start + 1);
+    assert.equal(oddOutcome(event, event.deadline), "caught");
+    assert.ok(ratchetPosition(event, event.deadline, reduced) < 1);
+    for (let i = 0; i < 5; i++) tapRatchet(event, start + 1.2);
+    assert.equal(event.strokes.length, 7);
+    assert.ok(event.end < event.deadline);
+    assert.equal(oddOutcome(event, event.end - 0.01), "jam");
+    assert.equal(ratchetPosition(event, event.end, reduced), 1);
+    assert.equal(oddOutcome(event, event.deadline + 0.5), "sealed");
+    const late = oddEvent(reduced);
+    for (let i = 0; i < 7; i++) tapRatchet(late, late.deadline - 1);
+    assert.equal(oddOutcome(late, late.end), "caught");
+  }
+});
+
+test("The factory goes quiet before the failing hinge, blackout, shadow passes and accelerating prints", () => {
+  for (const side of [-1, 1]) {
+    assert.ok(oddSwing(1.6 + side * 0.1, side, false) > 0);
+    assert.equal(oddSwing(3.6, side, false), 0);
+    assert.equal(oddSwing(5.7, side, false), oddSwing(oddTiming.cut, side, false));
+  }
+  assert.ok(oddSwing(4.5, -1, false) > oddSwing(5.7, -1, false));
+  assert.ok(oddTiming.cut < oddTiming.light && oddTiming.light < oddTiming.passes[0]);
+  const { trail, deadline } = oddEvent(false);
+  assert.ok(oddTiming.passes.at(-1) < trail[0].at);
+  assert.ok(oddEvent(true).deadline > deadline);
+  let interval = Infinity;
+  for (let i = 1; i < trail.length; i++) {
+    const mark = trail[i], prev = trail[i - 1];
+    assert.ok(mark.at - prev.at < interval);
+    assert.ok(mark.at > prev.at && mark.at < deadline);
+    assert.ok(mark.distance < prev.distance && mark.y > prev.y);
+    assert.equal(mark.side, -prev.side);
+    interval = mark.at - prev.at;
+  }
+});
+
+test("The slow worker is overtaken, turns back and stays rescuable exactly once below", () => {
+  for (const reduced of [true, false]) {
+    for (const roll of [0.5, 0.9]) {
+      const rooms = [50, 45, 35, 30, 27, 25, 24, 20, 1].map((floor, i) => ({
+        floor, actors: floor === 1 ? [] : [{ kind: i === 1 ? "G" : "H", role: i === 1 ? 2 : 1, at: 5 }],
+      }));
+      directRoute(rooms, 5, seal, reduced, () => roll);
+      const { bait, rate, actors: [ghost] } = rooms[1];
+      if (roll === 0.9) {
+        assert.ok(!bait);
+        continue;
+      }
+      const { cross, worker } = bait;
+      assert.equal(worker.kind, "H");
+      assert.equal(rooms.slice(3).flatMap(s => s.actors).filter(n => n === worker).length, 1);
+      const gap = time => Gait.walk(ghost, time).left - Gait.slowWorker(bait, time).left;
+      assert.ok(gap(cross - 0.5) > 0);
+      assert.equal(gap(cross), 0);
+      assert.ok(gap(cross + 0.5) < 0);
+      assert.ok(Gait.slowWorker(bait, cross + 0.5).rear);
+      assert.equal(Gait.walk(ghost, ghost.at).left, 0);
+      assert.ok((ghost.at - cross) / rate - seal > 1);
+    }
   }
 });

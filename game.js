@@ -218,7 +218,7 @@ function arrive() {
   t = 0;
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
-  showFloor(stop.phantom ? 0 : stop.floor);
+  showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
   if (stop.phantom) fx.lostFloor();
   showDestination();
   el("aboard").textContent = digits(passengers.length);
@@ -229,6 +229,14 @@ function arrive() {
 }
 function closeLift() {
   if (state !== "visit" || t < opening || isFinite(shut)) return;
+  if (stop.odd) {
+    if (t < stop.odd.deadline && stop.odd.strokes.length < ratchet.length) {
+      const engaged = tapRatchet(stop.odd, t);
+      fx.jamClick(engaged);
+      if (stop.odd.strokes.length === ratchet.length) closeButton.disabled = true;
+    }
+    return;
+  }
   shut = t;
   closeButton.classList.add("pushed");
   departure = planDeparture(
@@ -255,7 +263,7 @@ function finish(lost) {
   el("where").textContent = [
     words.chapter(digits(chapter + 1)),
     c.name,
-    words.floor(digits(stop.floor)),
+    stop.odd ? words.odd : words.floor(digits(stop.floor)),
   ].join("  /  ").toUpperCase();
   el("outcome").textContent = lost
     ? words.lost
@@ -301,6 +309,34 @@ function blocked(a) {
 }
 function lobbyTime(time) {
   return (time - opening) * npcRate;
+}
+function catchPlayer(a) {
+  impact = null;
+  killer = a;
+  state = "caught";
+  el("cab").classList.add("breach");
+  t = 0;
+  closeButton.disabled = true;
+  el("hint").textContent = "";
+  fx.alarm(a.mask ? a.role : null);
+}
+function leaveLanding() {
+  const people = stop.actors.filter((a) => a.kind === "H" && blocked(a));
+  if (people.length) missedFloors.push({ level: stop, people });
+  missed += people.length;
+  state = "travel";
+  // Preserve fractional frame time so the hit never runs backwards.
+  t -= shut + closing;
+  travel = hold + rideDuration(stop.floor - stops[index + 1].floor);
+  if (haunting?.index === index)
+    haunting = startHaunting(
+      haunting,
+      departure,
+      impact,
+      travel - hold,
+      (shut + seal) * npcRate,
+    );
+  if (!hold) fx.motor(travel);
 }
 function update(dt) {
   if (state === "memory") return advanceMemory(dt);
@@ -352,7 +388,7 @@ function update(dt) {
     if (floor !== Math.round(positionAt(prev))) {
       const number = travelNumber(floor, stops[index + 1]);
       showFloor(number);
-      if (number !== floor)
+      if (number !== floor && !reduced)
         el("led").animate([{ opacity: 0.05 }, { opacity: 1 }], 310);
       fx.rail(number !== floor);
     }
@@ -376,6 +412,7 @@ function update(dt) {
   } else if (state === "caught") {
     if (t > 1.65) finish(true);
   } else if (state === "visit") {
+    if (stop.odd) return updateOdd(stop.odd, prev, t);
     if (t >= opening && prev < opening) closeButton.disabled = false;
     if (
       !isFinite(shut) &&
@@ -402,6 +439,12 @@ function update(dt) {
       sealedAt = (shut + seal) * npcRate;
     if (!reduced && !isFinite(shut) && before < stop.dimAt && now >= stop.dimAt)
       fx.dimLamp();
+    if (stop.bait && now < sealedAt) {
+      const slow = Gait.slowWorker(stop.bait, now);
+      if (Math.floor(slow.phase / 2) !== Math.floor(Gait.slowWorker(stop.bait, before).phase / 2))
+        fx.step(slow.left, slow.lane, slow.rear);
+      if (before < stop.bait.cross && now >= stop.bait.cross) fx.gasp(slow.lane);
+    }
     for (const a of stop.actors) {
       if (a.watchAt != null && now >= a.watchAt) continue;
       if (a.seat && before < a.seat.turn && now >= a.seat.turn && now < sealedAt)
@@ -492,14 +535,7 @@ function update(dt) {
       }
       if (before < a.at && now >= a.at && !blocked(a)) {
         if (a.kind !== "H") {
-          impact = null;
-          killer = a;
-          state = "caught";
-          el("cab").classList.add("breach");
-          t = 0;
-          closeButton.disabled = true;
-          el("hint").textContent = "";
-          fx.alarm(a.mask ? a.role : null);
+          catchPlayer(a);
           return;
         }
         passengers.push(a);
@@ -515,24 +551,7 @@ function update(dt) {
           );
       }
     }
-    if (t >= shut + closing) {
-      const people = stop.actors.filter((a) => a.kind === "H" && blocked(a));
-      if (people.length) missedFloors.push({ level: stop, people });
-      missed += people.length;
-      state = "travel";
-      // Preserve fractional frame time so the hit never runs backwards.
-      t -= shut + closing;
-      travel = hold + rideDuration(stop.floor - stops[index + 1].floor);
-      if (haunting?.index === index)
-        haunting = startHaunting(
-          haunting,
-          departure,
-          impact,
-          travel - hold,
-          (shut + seal) * npcRate,
-        );
-      if (!hold) fx.motor(travel);
-    }
+    if (t >= shut + closing) leaveLanding();
     if (index > 0 && !isFinite(shut)) {
       const plea = stop.actors.some((a) => {
         const call = a.approach?.call;
@@ -824,9 +843,20 @@ function lobby() {
     ctx.globalAlpha = 1;
   });
 }
+function drawBait(bait, time) {
+  const pose = Gait.slowWorker(bait, time);
+  ctx.save();
+  actorSpace();
+  ctx.globalAlpha *= 1 - smooth((time - bait.cross - 0.75) / 0.88);
+  const actor = projectLane({ ...bait.worker, lane: pose.lane });
+  drawLocal(actor, time, pose, null, pose.left, 0);
+  ctx.restore();
+}
 function landing(floor) {
   const leaving = state === "travel";
   const level = floor === stop.floor ? stop : stops[index + 1];
+  if (level.odd)
+    return oddHall(level, leaving ? (level === stop ? level.odd.end : 0) : t);
   if (level.phantom) return phantomHall(level);
   const hall = level.hall;
   const time =
@@ -871,6 +901,7 @@ function landing(floor) {
   } else {
     if (!leaving && haunting?.echo === index) distantFollower(ctx, haunting, t);
     if (visitor) room(ctx, image, visitor.entry, entrancePose(visitor, time));
+    if (level.bait && time >= level.bait.cross) drawBait(level.bait, time);
     const drag =
       level === stop && departure?.type === "drag" && time >= departure.start;
     for (let k = level.actors.length - 1; k >= 0; k--) {
@@ -884,6 +915,7 @@ function landing(floor) {
       drawAbduction(ctx, departure, time - departure.start);
       ctx.restore();
     }
+    if (level.bait && time < level.bait.cross) drawBait(level.bait, time);
     const blink = level.actors.find((a) => a.act?.kind === "blink")?.act;
     if (blink && !reduced) {
       const f = (time - blink.start) / (blink.launch - blink.start);
@@ -1052,7 +1084,8 @@ function renderScene() {
         elevator.storey
       : 0;
   const apparition = moving && hauntingFrame(haunting, index, t - hold);
-  elevator.doors(ctx, progress, shutting, reduced, hit, drop, apparition);
+  const jam = !moving && t >= opening && stop.odd;
+  elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, jam);
   if (apparition?.kind === "reflection") cabinShadow(ctx, apparition);
   ctx.restore();
   elevator.light(ctx, t, reduced, layout.aspect);

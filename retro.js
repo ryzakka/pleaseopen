@@ -75,7 +75,7 @@ function drawIndicator(value) {
   g.fillRect(73, 16, 175, 81);
   // Fine unlit traces remain visible beside the orange filament.
   for (let i = 0; i < 2; i++) {
-    const mask = segmentMasks[value[i]];
+    const mask = value[i] === "-" ? 64 : segmentMasks[value[i]];
     g.save();
     g.translate(108 + 55 * i, 25);
     g.transform(1, 0, -0.052, 1, 0, 0);

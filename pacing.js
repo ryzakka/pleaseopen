@@ -6,7 +6,7 @@ function floorPace(chapter, floor) {
     floor >= 40 ? 0 : floor >= 30 ? 1 : floor >= 20 ? 2 : floor >= 10 ? 3 : 4;
   return {
     tier,
-    rate: [0.67, 0.72, 0.77, 0.82, 0.87, 0.9][chapter] + tier * 0.032,
+    rate: [0.67, 0.72, 0.77, 0.82, 0.87, 1.06][chapter] + tier * 0.032,
     margin: reaction[chapter] + (4 - tier) * 0.09,
   };
 }
@@ -482,6 +482,36 @@ function planFinalStrides(rooms, chapter, seal, reduced, random) {
   }
 }
 
+// A worker seen on the stairs will make their real boarding attempt below.
+// Keep that existing passenger in the manifest exactly once.
+function planOvertake(rooms, reduced, random) {
+  const pairs = [];
+  for (const [i, s] of rooms.entries()) {
+    const [a] = s.actors;
+    if (i < 1 || s.actors.length !== 1 || !a?.stride || s.incident ||
+        a.falseReflection || s.dimAt != null) continue;
+    const available = (n) => n.kind === "H" && n.role !== a.role &&
+      !n.approach && !n.seat && !n.trip && !n.panic;
+    const later = rooms.slice(i + 2).find(({ actors }) => actors.some(available));
+    if (later) pairs.push([s, later.actors.find(available)]);
+  }
+  if (!pairs.length || random() >= 0.82) return;
+  const [s, worker] = pairs[Math.floor(random() * pairs.length)];
+  const [a] = s.actors;
+  const side = random() < 0.5 ? -1 : 1;
+  const cross = 2.76 + 0.24 * random();
+  const lead = 2.15;
+  const launch = cross - 1.18;
+  s.bait = { worker, lane: side, cross, lead };
+  a.pass = { cross, launch, lead };
+  a.lane = -side;
+  a.at = cross + s.rate * (reduced ? 2.04 : 1.74);
+  a.rushAt = launch;
+  a.mask.cue = cross - 0.26 * s.rate;
+  a.reveal = a.mask.cue;
+  delete a.stride;
+}
+
 // Resolve an echo on arrival, using only people who actually boarded.
 // A costume shared by two people at the current stop would spoil the trick.
 function borrowFace(stop, passengers) {
@@ -534,6 +564,11 @@ function directRoute(
       continue;
     }
     const urgent = s.actors.find((a) => a.panic);
+    // Faster factory time still leaves a reaction window after the fake fall.
+    if (chapter === 5 && urgent?.kind === "M") {
+      const delay = Math.max(0, urgent.reveal + (seal + 0.79) * s.rate - urgent.at);
+      for (const n of s.actors) n.at += delay;
+    }
     if (urgent && !urgent.trip && (urgent.form === "grin" || random() < 0.34))
       urgent.plea = true;
     if (chapter === 3)
@@ -545,6 +580,8 @@ function directRoute(
         }
     const a = s.actors.find((a) => a.kind !== "H");
     const h = s.actors.findLast((a) => a.kind === "H");
+    if (chapter === 5 && h && a && a.watchAt == null)
+      a.at = Math.max(a.at, h.at + (seal + 0.56) * s.rate);
     if (
       !a ||
       s.actors.some((n) => n.trip || n.grab || n.panic || n.entry) ||
@@ -644,6 +681,7 @@ function directRoute(
   }
   planApproaches(rooms, chapter, seal, reduced, random);
   planFinalStrides(rooms, chapter, seal, reduced, random);
+  if (chapter === 5) planOvertake(rooms, reduced, random);
   return stops;
 }
 if (typeof module !== "undefined")

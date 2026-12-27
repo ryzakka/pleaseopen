@@ -836,11 +836,12 @@ function makeElevator(metal, atlas, cover, model) {
       g.drawImage(bulb.canvas, 330, 0);
       g.restore();
     },
-    doors(g, progress, shutting, reduced, hit, drop, apparition) {
+    doors(g, progress, shutting, reduced, hit, drop, apparition, jam) {
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {
-        const fraction = panelMotion(progress, side, reduced);
+        const fraction = jam ? ratchetPosition(jam, progress, reduced, side)
+          : panelMotion(progress, side, reduced);
         const gap = (panelWidth - 17) * (shutting ? 1 - fraction : fraction);
 
         const edge = 480 + side * gap;

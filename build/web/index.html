@@ -1171,6 +1171,9 @@ const languages = {
     capacity: n => "Muatan " + n + " orang",
     plea: "“Tolong… tunggu!”",
     wait: "Tunggu penumpang masuk.",
+    odd: "Lantai Janggal",
+    jam: "Pintu macet.",
+    pump: "Ketuk tombol tutup berulang kali!",
     descend: "Ketuk tombol tutup untuk turun.",
     chapter: (n) => "Bab " + n,
     floor: (n) => "Lt " + n,
@@ -1315,6 +1318,9 @@ const languages = {
     capacity: n => "Capacity " + n,
     plea: "“Please… wait!”",
     wait: "Wait for passengers to board.",
+    odd: "The Unlisted Floor",
+    jam: "Door jammed.",
+    pump: "Keep tapping the close button!",
     descend: "Tap close to go down.",
     chapter: (n) => "Chapter " + n,
     floor: (n) => "Floor " + n,
@@ -1459,6 +1465,9 @@ const languages = {
     capacity: n => "定員 " + n + " 名",
     plea: "「お願い…待って！」",
     wait: "乗客が乗るまで待とう。",
+    odd: "消えた階",
+    jam: "扉が閉まらない。",
+    pump: "「閉」を押して。また押して！",
     descend: "「閉」を押して下の階へ。",
     chapter: (n) => "第" + n + "章",
     floor: (n) => n + "階",
@@ -1569,7 +1578,7 @@ const languages = {
 if (typeof module !== "undefined") module.exports = languages;
 </script>
     <script>// The doors and motor use real seconds. Actor cues, motion and deadlines
-// share one slower clock from the instant the doors begin opening.
+// share one clock from the instant the doors begin opening.
 let npcRate = 0.8;
 const opening = 0.94;
 const closing = 0.78;
@@ -1718,7 +1727,8 @@ function footprintGhost(chapter, random = Math.random) {
       size: 0.14 + 1.03 * depth,
     });
     side *= -1;
-    at += 0.46 - 0.02 * i;
+    // Preserve enough warning after the fifth print on the fastest floors.
+    at += 0.46 - 0.02 * i + (chapter === 5 ? 0.045 : 0);
   }
   return { kind: "G", form: "footprints", lane: 0, trail, at };
 }
@@ -2013,7 +2023,7 @@ function floorPace(chapter, floor) {
     floor >= 40 ? 0 : floor >= 30 ? 1 : floor >= 20 ? 2 : floor >= 10 ? 3 : 4;
   return {
     tier,
-    rate: [0.67, 0.72, 0.77, 0.82, 0.87, 0.9][chapter] + tier * 0.032,
+    rate: [0.67, 0.72, 0.77, 0.82, 0.87, 1.06][chapter] + tier * 0.032,
     margin: reaction[chapter] + (4 - tier) * 0.09,
   };
 }
@@ -2489,6 +2499,36 @@ function planFinalStrides(rooms, chapter, seal, reduced, random) {
   }
 }
 
+// A worker seen on the stairs will make their real boarding attempt below.
+// Keep that existing passenger in the manifest exactly once.
+function planOvertake(rooms, reduced, random) {
+  const pairs = [];
+  for (const [i, s] of rooms.entries()) {
+    const [a] = s.actors;
+    if (i < 1 || s.actors.length !== 1 || !a?.stride || s.incident ||
+        a.falseReflection || s.dimAt != null) continue;
+    const available = (n) => n.kind === "H" && n.role !== a.role &&
+      !n.approach && !n.seat && !n.trip && !n.panic;
+    const later = rooms.slice(i + 2).find(({ actors }) => actors.some(available));
+    if (later) pairs.push([s, later.actors.find(available)]);
+  }
+  if (!pairs.length || random() >= 0.82) return;
+  const [s, worker] = pairs[Math.floor(random() * pairs.length)];
+  const [a] = s.actors;
+  const side = random() < 0.5 ? -1 : 1;
+  const cross = 2.76 + 0.24 * random();
+  const lead = 2.15;
+  const launch = cross - 1.18;
+  s.bait = { worker, lane: side, cross, lead };
+  a.pass = { cross, launch, lead };
+  a.lane = -side;
+  a.at = cross + s.rate * (reduced ? 2.04 : 1.74);
+  a.rushAt = launch;
+  a.mask.cue = cross - 0.26 * s.rate;
+  a.reveal = a.mask.cue;
+  delete a.stride;
+}
+
 // Resolve an echo on arrival, using only people who actually boarded.
 // A costume shared by two people at the current stop would spoil the trick.
 function borrowFace(stop, passengers) {
@@ -2541,6 +2581,11 @@ function directRoute(
       continue;
     }
     const urgent = s.actors.find((a) => a.panic);
+    // Faster factory time still leaves a reaction window after the fake fall.
+    if (chapter === 5 && urgent?.kind === "M") {
+      const delay = Math.max(0, urgent.reveal + (seal + 0.79) * s.rate - urgent.at);
+      for (const n of s.actors) n.at += delay;
+    }
     if (urgent && !urgent.trip && (urgent.form === "grin" || random() < 0.34))
       urgent.plea = true;
     if (chapter === 3)
@@ -2552,6 +2597,8 @@ function directRoute(
         }
     const a = s.actors.find((a) => a.kind !== "H");
     const h = s.actors.findLast((a) => a.kind === "H");
+    if (chapter === 5 && h && a && a.watchAt == null)
+      a.at = Math.max(a.at, h.at + (seal + 0.56) * s.rate);
     if (
       !a ||
       s.actors.some((n) => n.trip || n.grab || n.panic || n.entry) ||
@@ -2651,6 +2698,7 @@ function directRoute(
   }
   planApproaches(rooms, chapter, seal, reduced, random);
   planFinalStrides(rooms, chapter, seal, reduced, random);
+  if (chapter === 5) planOvertake(rooms, reduced, random);
   return stops;
 }
 if (typeof module !== "undefined")
@@ -3557,6 +3605,49 @@ const fx = (() => {
         play(670, 145, 0.45, 0.13, 1.56, true, ear);
       }
     },
+    steelSlam(side, hit) {
+      if (!ac || muted) return;
+      const ear = inHall(side * 0.85, 0.58);
+      play(138 + 12 * side, 38, 0.32, 0.32, 0, false, ear, 0.003);
+      play(1630 + 120 * hit, 195, 0.21, 0.41, 0, true, ear, 0.003);
+      play(522 + 49 * side, 462, 0.37, 0.07, 0.014, false, ear);
+      knock(0.04, 0.13, ear);
+    },
+    hinge() {
+      if (!ac || muted) return;
+      const ear = inHall(-0.8, 0.58);
+      creak(0, 0.87, 0.51, 0.21, ear);
+      play(1170, 410, 1.31, 0.085, 0.08, false, ear, 0.14);
+      creak(0.88, 0.71, 0.32, 0.12, ear);
+    },
+    whisk(side) {
+      if (!ac || muted) return;
+      const ear = inHall(-0.91 * side, 0.33);
+      ear.pan.linearRampToValueAtTime(0.91 * side, ac.currentTime + 0.29);
+      play(340, 2350, 0.33, 0.35, 0, true, ear, 0.09);
+      play(155, 44, 0.35, 0.19, 0.01, false, ear);
+    },
+    jamClick(engaged) {
+      if (!ac || muted) return;
+      knock(0, 0.12);
+      if (!engaged) play(96, 46, 0.19, 0.13, 0.02, true);
+    },
+    dragGate(duration, tooth) {
+      if (!ac || muted) return;
+      const pitch = 0.82 - 0.06 * tooth;
+      creak(0, duration, pitch, 0.29);
+      play(1680, 130, duration, 0.32, 0, true);
+      play(198 * pitch, 58, duration, 0.15);
+      knock(duration * 0.45, 0.18);
+      knock(duration * 0.94, 0.27);
+    },
+    latch() {
+      if (!ac) return;
+      passage.gain.setTargetAtTime(0.035, ac.currentTime, 0.048);
+      play(129, 32, 0.42, 0.31);
+      knock(0, 0.33);
+      knock(0.115, 0.15);
+    },
     lostFloor() {
       creak(0.1, 1.83, 0.43, 0.17);
       play(86, 28, 2.62, 0.25, 0.08);
@@ -4125,36 +4216,259 @@ function cabinAftershock(g, f) {
   g.restore();
 }
 </script>
+    <script>// Lantai Janggal runs on real seconds, independent of the factory's NPC rate.
+// The trip motor must not start until the seventh tooth actually seats.
+const oddTiming = {
+  slam: 1.08, period: 0.49, loose: 3.95, cut: 5.84, light: 7.62,
+  passes: [8.04, 8.54, 8.99, 9.41], release: 9.42, run: 10.16,
+};
+const ratchet = [
+  [0.12, 0.42], [0.29, 0.35], [0.39, 0.46], [0.57, 0.34],
+  [0.69, 0.39], [0.83, 0.43], [1, 0.41],
+];
+
+function oddEvent(reduced, random = Math.random) {
+  const slow = reduced ? 1.26 : 1;
+  const trail = [];
+  let time = oddTiming.run;
+  for (let i = 0; i < 14; i++) {
+    const depth = 1 / (1 + (13 - i) * 0.245);
+    trail.push({
+      at: time,
+      side: i % 2 ? 1 : -1,
+      y: 239 + depth * 252,
+      size: 0.08 + 1.1 * depth,
+      distance: (13 - i) * 0.47,
+    });
+    time += (0.37 - 0.014 * i) * slow;
+  }
+  return {
+    trail,
+    deadline: time + 0.13,
+    digits: Array.from({ length: 37 }, () => Math.floor(random() * 100)),
+    strokes: [],
+    lastTap: -Infinity,
+    end: Infinity,
+    figure: { kind: "G", role: 2, skin: 2, lane: 0, mask: { tell: "extra", cue: 0, rate: 1 } },
+  };
+}
+
+function tapRatchet(event, now) {
+  if (now >= event.deadline || event.strokes.length === ratchet.length) return;
+  event.lastTap = now;
+  if (now < oddTiming.release) return;
+  // Buffer fast taps. Each one buys exactly one stroke, never an instant seal.
+  const i = event.strokes.length;
+  const start = Math.max(now, event.strokes.at(-1)?.end ?? 0);
+  const [to, duration] = ratchet[i];
+  const end = start + duration;
+  event.strokes.push({ start, end, from: ratchet[i - 1]?.[0] ?? 0, to });
+  if (i + 1 === ratchet.length) event.end = end;
+  return true;
+}
+
+function ratchetPosition(event, now, reduced, side = 0) {
+  let at = 0;
+  for (const { start, end, from, to } of event.strokes) {
+    if (now < start) break;
+    if (now >= end) {
+      at = to;
+      continue;
+    }
+    const u = (now - start) / (end - start);
+    const drag = u * u * (3 - 2 * u);
+    if (reduced) return from + (to - from) * drag;
+    // Uneven guides. Take up slack, slip back at mid-stroke, then bite.
+    const slip = Math.sin(Math.PI * u) *
+      (0.11 * Math.sin(13 * u + side * 0.4) + 0.033 * Math.sin(41 * u));
+    return from + (to - from) * Math.min(0.995, Math.max(0, drag + slip));
+  }
+  return at;
+}
+
+function oddOutcome(event, now) {
+  if (now >= event.end && event.end <= event.deadline) return "sealed";
+  if (now >= event.deadline) return "caught";
+  return "jam";
+}
+
+function oddSwing(time, side, reduced) {
+  const { slam, period, loose } = oddTiming;
+  const beat = (time - slam - (side > 0 ? 0.21 : 0)) / period;
+  if (beat >= 0 && beat < 4) {
+    const f = beat % 1;
+    return (reduced ? 0.24 : 0.78) * Math.sin(Math.PI * f ** 1.45) ** 2;
+  }
+  if (side > 0 || time < loose) return 0;
+  const u = Math.min(1, (time - loose) / 1.68);
+  return (reduced ? 0.19 : 0.52) * (1 - Math.cos(10 * u - 3 * u * u)) *
+    (1 - u) * 0.66 + 0.16 * u;
+}
+
+if (typeof module !== "undefined")
+  module.exports = { oddEvent, oddTiming, tapRatchet, ratchetPosition, oddOutcome, oddSwing };
+
+function updateOdd(event, prev, now) {
+  const { slam, period, loose, cut, light, passes, release } = oddTiming;
+  const through = Math.min(now, event.end, event.deadline);
+  const crossed = (at) => prev < at && through >= at;
+  for (const side of [-1, 1])
+    for (let i = 1; i <= 4; i++)
+      if (crossed(slam + i * period + (side > 0 ? 0.21 : 0)))
+        fx.steelSlam(side, i);
+  if (crossed(loose)) fx.hinge();
+  if (crossed(cut)) fx.powerCut();
+  for (const [i, at] of [6.33, 6.95, 7.5].entries())
+    if (crossed(at)) fx.step(2.3 - 0.48 * i, i - 1);
+  for (const [i, at] of passes.entries())
+    if (crossed(at)) fx.whisk(i % 2 ? -1 : 1);
+  for (const mark of event.trail)
+    if (crossed(mark.at)) fx.wetStep(mark.distance, mark.side);
+  for (const [i, stroke] of event.strokes.entries()) {
+    if (!stroke.sounded && through >= stroke.start) {
+      stroke.sounded = true;
+      fx.dragGate(stroke.end - stroke.start, i);
+    }
+  }
+
+  const black = smooth((now - cut) / 0.27) * (1 - smooth((now - light) / 0.22));
+  cab.style.setProperty("--outage", String(black * (reduced ? 0.62 : 1)));
+  const code = now < light || reduced ? "--" :
+    event.digits[Math.floor((now - light) / 0.19) % event.digits.length];
+  if (event.shown !== code) {
+    showFloor(code);
+    event.shown = code;
+  }
+  const attempts = event.strokes.length;
+  closeButton.disabled = now < opening || attempts === ratchet.length;
+  closeButton.classList.toggle("pushed", now - event.lastTap < 0.105);
+  const label = now < 2.85 ? words.odd :
+    now < release ? (now - event.lastTap < 0.85 ? words.jam : "") :
+    attempts === ratchet.length ? "" : words.pump;
+  if (el("hint").textContent !== label) el("hint").textContent = label;
+
+  const outcome = oddOutcome(event, now);
+  if (outcome === "jam") return;
+  closeButton.disabled = true;
+  el("hint").textContent = "";
+  cab.style.removeProperty("--outage");
+  if (outcome === "caught") {
+    catchPlayer(event.figure);
+    return;
+  }
+  showFloor("--");
+  fx.latch();
+  shut = event.end - closing;
+  departure = { type: "leave", hold: 0 };
+  leaveLanding();
+}
+
+// The red service lamp lights two real hinged panels in the Kurogane atlas.
+function oddHall(level, time) {
+  const event = level.odd;
+  ctx.save();
+  ctx.translate(480, 0);
+  ctx.scale(Math.min(1 / layout.aspect, 1.1), 1);
+  ctx.translate(-480, 0);
+  ctx.drawImage(art.factory, ...tileRect(art.factory, "factory", 7), 180, 0, 600, 540);
+  for (const side of [-1, 1]) {
+    const swing = oddSwing(time, side, reduced);
+    if (swing > 0)
+      room(ctx, art.factory, {
+        bounds: eastDoors[5][Number(side > 0)], side, sheet: "factory",
+        tile: 7, hinged: true,
+      }, { swing });
+  }
+  const dark = ctx.createRadialGradient(480, 396, 16, 480, 380, 400);
+  dark.addColorStop(0, "#05081118");
+  dark.addColorStop(0.55, "#08060f69");
+  dark.addColorStop(1, "#030307bc");
+  ctx.fillStyle = dark;
+  ctx.fillRect(180, 0, 600, 540);
+  const red = ctx.createRadialGradient(622, 84, 3, 622, 84, 235);
+  red.addColorStop(0, "#ff43197a");
+  red.addColorStop(1, "#90120400");
+  ctx.fillStyle = red;
+  ctx.fillRect(380, 0, 400, 320);
+  ctx.restore();
+  ctx.save();
+  actorSpace();
+  for (const [i, at] of oddTiming.passes.entries()) {
+    const u = (time - at) / (0.37 - i * 0.028);
+    if (u >= 0 && u < 1) crossingShade(event.figure, i, u);
+  }
+  drawFootprints(ctx, event.trail, time);
+  ctx.restore();
+}
+
+function crossingShade(figure, i, u) {
+  const side = i % 2 ? -1 : 1;
+  const height = 210 + 32 * i;
+  const [img, x, y, w, h] = escapeFrame(figure, u * 7);
+  const width = height * w / h;
+  for (let j = reduced ? 0 : 3; j >= 0; j--) {
+    const age = u - j * 0.068;
+    if (age < 0) continue;
+    ctx.save();
+    const offset = reduced ? (age < 0.5 ? -125 : 125) : (age - 0.5) * 439;
+    ctx.translate(480 + side * offset * layout.aspect, 282 + height * 0.64);
+    ctx.globalAlpha = (j ? 0.16 : 0.96) * Math.sin(Math.PI * u) ** 0.45;
+    ctx.scale(side, 1);
+    ctx.rotate(reduced ? 0 : 0.26);
+    ctx.filter = "brightness(0.085)";
+    ctx.drawImage(img, x, y, w, h, -width / 2, -height, width, height);
+    ctx.scale(1, -0.69);
+    ctx.globalAlpha *= 0.34;
+    ctx.drawImage(img, x, y, w, h, -width / 2, -height, width, height);
+    ctx.restore();
+  }
+}
+</script>
     <script>// A single unlisted stop between two real calls. Use a physical floor for
-// shaft geometry only. The cab repeats one number for three rail joints.
+// shaft geometry only. The factory stops at -- instead of the usual 00.
+const makeOddStop = typeof module === "undefined" ? oddEvent : require("./odd.js").oddEvent;
 function insertPhantom(stops, chapter, reduced, random = Math.random) {
-  if (chapter < 2 || reduced || random() >= [0, 0, 0.14, 0.19, 0.24, 0.32][chapter])
+  const factory = chapter === 5;
+  if (!factory && (chapter < 2 || reduced || random() >= [0, 0, 0.14, 0.19, 0.24][chapter]))
     return;
   const clear = (s) =>
     !s.incident &&
     !s.actors.some(
       (a) => a.falseReflection || a.tail || a.act || a.seat || a.trail || a.trip || a.grab,
     );
-  const gaps = [];
+  const gaps = [], spare = [];
   for (let i = 3; i < stops.length - 2; i++) {
     const from = stops[i], to = stops[i + 1];
-    if (from.floor - to.floor < 4 || !clear(from) || !clear(to)) continue;
+    if (factory) {
+      if (from.floor - to.floor < 2) continue;
+      spare.push(i);
+      if (i < 5 || i >= stops.length - 4 || from.bait || to.bait) continue;
+    } else if (from.floor - to.floor < 4) continue;
+    if (!clear(from) || !clear(to)) continue;
     gaps.push(i);
+  }
+  if (!gaps.length) gaps.push(...spare);
+  // Even a packed run with all its gaps near the ends needs one factory stop.
+  if (factory && !gaps.length) {
+    for (let i = 0; i < stops.length - 1; i++)
+      if (stops[i].floor - stops[i + 1].floor >= 2) gaps.push(i);
   }
   if (!gaps.length) return;
   const i = gaps[Math.floor(random() * gaps.length)];
-  const high = stops[i].floor - 3, low = stops[i + 1].floor + 1;
+  const high = stops[i].floor - (factory ? 1 : 3), low = stops[i + 1].floor + 1;
   const floor = low + Math.floor(random() * (high - low + 1));
   stops.splice(i + 1, 0, {
     floor,
     chapter,
-    hall: stops[0].hall,
+    hall: factory ? 7 : stops[0].hall,
+    odd: factory ? makeOddStop(reduced, random) : null,
     phantom: true,
     actors: [],
   });
 }
 
 function travelNumber(floor, destination) {
+  if (destination.odd) return floor === destination.floor ? "--" : floor;
   return destination.phantom ? Math.max(floor, destination.floor + 2) : floor;
 }
 
@@ -4165,22 +4479,16 @@ function phantomHall(level) {
   ctx.save();
   ctx.translate(480, 0);
   ctx.scale(zoom, 1);
-  // On floor 00 the same foundry door opens onto a dead, mirrored line.
-  if (level.chapter === 5) {
-    ctx.scale(-1, 1);
-    ctx.filter = "grayscale(1) brightness(.48) contrast(1.3)";
-    ctx.drawImage(art.factory, ...tileRect(art.factory, "factory", level.hall),
-      -300, 0, 600, 540);
-  } else ctx.drawImage(
+  ctx.drawImage(
     art.void, tile * col + 2, tile * row + 2,
     tile - 4, tile - 4, -300, 0, 600, 540,
   );
   ctx.restore();
   // Place the silhouette on the reflected pool of light in each corridor.
-  const x = 480 + zoom * [[33, 7, 16, 0], [2, 7, 24, 0]][row][col];
+  const x = 480 + zoom * [[33, 7, 16, 0], [2, 7, 24]][row][col];
   ctx.save();
   actorSpace();
-  const pose = castFrame({ role: [1, 3, 1, 2][col] }, 0, level.chapter !== 5);
+  const pose = castFrame({ role: [1, 3, 1][col] }, 0, true);
   sprite(pose, 480 + (x - 480) * layout.aspect, 313, 102, 0.38);
   ctx.restore();
 }
@@ -4198,7 +4506,7 @@ function planHaunting(stops, reduced, random = Math.random) {
   if (roll >= chance) return null;
   const inside = roll < chance/2;
   const quiet = (s) =>
-    !s.phantom &&
+    !s.phantom && !s.bait &&
     !s.incident &&
     !s.actors.some(
       (a) => a.falseReflection || a.tail || a.act || a.trip || a.grab || a.seat || a.trail,
@@ -5219,11 +5527,12 @@ function makeElevator(metal, atlas, cover, model) {
       g.drawImage(bulb.canvas, 330, 0);
       g.restore();
     },
-    doors(g, progress, shutting, reduced, hit, drop, apparition) {
+    doors(g, progress, shutting, reduced, hit, drop, apparition, jam) {
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {
-        const fraction = panelMotion(progress, side, reduced);
+        const fraction = jam ? ratchetPosition(jam, progress, reduced, side)
+          : panelMotion(progress, side, reduced);
         const gap = (panelWidth - 17) * (shutting ? 1 - fraction : fraction);
 
         const edge = 480 + side * gap;
@@ -5674,7 +5983,31 @@ const Gait = (() => {
       strides: 0,
     };
   }
+  function slowWorker(bait, time) {
+    const age = time - bait.cross;
+    const turn = ease((age + 0.08) / 0.49);
+    const left = bait.lead - Math.min(0, age) * 0.51 + Math.max(0, age) ** 2 * 1.54;
+    return {
+      left,
+      rear: age > 0.19,
+      lane: bait.lane * (0.32 + 0.65 * ease((age + 0.93) / 0.95) + turn * 0.38),
+      phase: time * 2.7 + Math.max(0, age) * 4.4,
+    };
+  }
   function walk(a, time) {
+    if (a.pass) {
+      const { launch, cross, lead } = a.pass;
+      const run = Math.max(0, time - launch);
+      const u = Math.max(0, (time - cross) / (a.at - cross));
+      const left = time < cross
+        ? lead + (cross - time) + 1.45 * (cross - launch - run)
+        : lead * (1 - u * (0.62 + 0.38 * u));
+      return {
+        left, running: run > 0, sprite: true, strides: 0,
+        phase: 5.2 * time + 3.4 * run,
+        lane: a.lane * (0.27 + 0.59 * ease(run / (cross - launch))) * (1 - ease(u)),
+      };
+    }
     if (a.approach) return cautious(a, time);
     if (a.tail) return tailPassenger(a, time);
     if (a.seat) {
@@ -5931,7 +6264,7 @@ const Gait = (() => {
     });
     return { pelvis, chest, head, limbs, lean, angle: a };
   }
-  return { walk, step, upright, crawler, speed };
+  return { walk, slowWorker, step, upright, crawler, speed };
 })();
 if (typeof module !== "undefined") module.exports = Gait;
 </script>
@@ -6138,8 +6471,11 @@ function swingingDoor(g, image, e, pose) {
       shade.addColorStop(0, "#090503c9");
       shade.addColorStop(1, "#28160f9c");
       polygon(g, shade, far, top, x, y, x, base, far, bottom);
+      if (e.hinged) {
+        polygon(g, "#12171a99", far, top, x, y, x, base, far, bottom);
+      }
       // Recessed wood panels and the lit rim of the reverse face.
-      for (const [v1, v2] of [
+      for (const [v1, v2] of e.hinged ? [] : [
         [0.075, 0.48],
         [0.62, 0.93],
       ]) {
@@ -6269,7 +6605,7 @@ function room(g, image, entry, pose) {
     sill + 3,
   );
   g.restore();
-  if (entry.wood) swingingDoor(g, image, entry, pose);
+  if (entry.wood || entry.hinged) swingingDoor(g, image, entry, pose);
   else slidingDoor(g, image, entry, pose);
   if (entry.type === "hand" && pose.age < 1.26) reachFromRoom(g, far, pose.age);
   g.restore();
@@ -7230,7 +7566,7 @@ function drawIndicator(value) {
   g.fillRect(73, 16, 175, 81);
   // Fine unlit traces remain visible beside the orange filament.
   for (let i = 0; i < 2; i++) {
-    const mask = segmentMasks[value[i]];
+    const mask = value[i] === "-" ? 64 : segmentMasks[value[i]];
     g.save();
     g.translate(108 + 55 * i, 25);
     g.transform(1, 0, -0.052, 1, 0, 0);
@@ -9495,7 +9831,7 @@ function arrive() {
   t = 0;
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
-  showFloor(stop.phantom ? 0 : stop.floor);
+  showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
   if (stop.phantom) fx.lostFloor();
   showDestination();
   el("aboard").textContent = digits(passengers.length);
@@ -9506,6 +9842,14 @@ function arrive() {
 }
 function closeLift() {
   if (state !== "visit" || t < opening || isFinite(shut)) return;
+  if (stop.odd) {
+    if (t < stop.odd.deadline && stop.odd.strokes.length < ratchet.length) {
+      const engaged = tapRatchet(stop.odd, t);
+      fx.jamClick(engaged);
+      if (stop.odd.strokes.length === ratchet.length) closeButton.disabled = true;
+    }
+    return;
+  }
   shut = t;
   closeButton.classList.add("pushed");
   departure = planDeparture(
@@ -9532,7 +9876,7 @@ function finish(lost) {
   el("where").textContent = [
     words.chapter(digits(chapter + 1)),
     c.name,
-    words.floor(digits(stop.floor)),
+    stop.odd ? words.odd : words.floor(digits(stop.floor)),
   ].join("  /  ").toUpperCase();
   el("outcome").textContent = lost
     ? words.lost
@@ -9578,6 +9922,34 @@ function blocked(a) {
 }
 function lobbyTime(time) {
   return (time - opening) * npcRate;
+}
+function catchPlayer(a) {
+  impact = null;
+  killer = a;
+  state = "caught";
+  el("cab").classList.add("breach");
+  t = 0;
+  closeButton.disabled = true;
+  el("hint").textContent = "";
+  fx.alarm(a.mask ? a.role : null);
+}
+function leaveLanding() {
+  const people = stop.actors.filter((a) => a.kind === "H" && blocked(a));
+  if (people.length) missedFloors.push({ level: stop, people });
+  missed += people.length;
+  state = "travel";
+  // Preserve fractional frame time so the hit never runs backwards.
+  t -= shut + closing;
+  travel = hold + rideDuration(stop.floor - stops[index + 1].floor);
+  if (haunting?.index === index)
+    haunting = startHaunting(
+      haunting,
+      departure,
+      impact,
+      travel - hold,
+      (shut + seal) * npcRate,
+    );
+  if (!hold) fx.motor(travel);
 }
 function update(dt) {
   if (state === "memory") return advanceMemory(dt);
@@ -9629,7 +10001,7 @@ function update(dt) {
     if (floor !== Math.round(positionAt(prev))) {
       const number = travelNumber(floor, stops[index + 1]);
       showFloor(number);
-      if (number !== floor)
+      if (number !== floor && !reduced)
         el("led").animate([{ opacity: 0.05 }, { opacity: 1 }], 310);
       fx.rail(number !== floor);
     }
@@ -9653,6 +10025,7 @@ function update(dt) {
   } else if (state === "caught") {
     if (t > 1.65) finish(true);
   } else if (state === "visit") {
+    if (stop.odd) return updateOdd(stop.odd, prev, t);
     if (t >= opening && prev < opening) closeButton.disabled = false;
     if (
       !isFinite(shut) &&
@@ -9679,6 +10052,12 @@ function update(dt) {
       sealedAt = (shut + seal) * npcRate;
     if (!reduced && !isFinite(shut) && before < stop.dimAt && now >= stop.dimAt)
       fx.dimLamp();
+    if (stop.bait && now < sealedAt) {
+      const slow = Gait.slowWorker(stop.bait, now);
+      if (Math.floor(slow.phase / 2) !== Math.floor(Gait.slowWorker(stop.bait, before).phase / 2))
+        fx.step(slow.left, slow.lane, slow.rear);
+      if (before < stop.bait.cross && now >= stop.bait.cross) fx.gasp(slow.lane);
+    }
     for (const a of stop.actors) {
       if (a.watchAt != null && now >= a.watchAt) continue;
       if (a.seat && before < a.seat.turn && now >= a.seat.turn && now < sealedAt)
@@ -9769,14 +10148,7 @@ function update(dt) {
       }
       if (before < a.at && now >= a.at && !blocked(a)) {
         if (a.kind !== "H") {
-          impact = null;
-          killer = a;
-          state = "caught";
-          el("cab").classList.add("breach");
-          t = 0;
-          closeButton.disabled = true;
-          el("hint").textContent = "";
-          fx.alarm(a.mask ? a.role : null);
+          catchPlayer(a);
           return;
         }
         passengers.push(a);
@@ -9792,24 +10164,7 @@ function update(dt) {
           );
       }
     }
-    if (t >= shut + closing) {
-      const people = stop.actors.filter((a) => a.kind === "H" && blocked(a));
-      if (people.length) missedFloors.push({ level: stop, people });
-      missed += people.length;
-      state = "travel";
-      // Preserve fractional frame time so the hit never runs backwards.
-      t -= shut + closing;
-      travel = hold + rideDuration(stop.floor - stops[index + 1].floor);
-      if (haunting?.index === index)
-        haunting = startHaunting(
-          haunting,
-          departure,
-          impact,
-          travel - hold,
-          (shut + seal) * npcRate,
-        );
-      if (!hold) fx.motor(travel);
-    }
+    if (t >= shut + closing) leaveLanding();
     if (index > 0 && !isFinite(shut)) {
       const plea = stop.actors.some((a) => {
         const call = a.approach?.call;
@@ -10101,9 +10456,20 @@ function lobby() {
     ctx.globalAlpha = 1;
   });
 }
+function drawBait(bait, time) {
+  const pose = Gait.slowWorker(bait, time);
+  ctx.save();
+  actorSpace();
+  ctx.globalAlpha *= 1 - smooth((time - bait.cross - 0.75) / 0.88);
+  const actor = projectLane({ ...bait.worker, lane: pose.lane });
+  drawLocal(actor, time, pose, null, pose.left, 0);
+  ctx.restore();
+}
 function landing(floor) {
   const leaving = state === "travel";
   const level = floor === stop.floor ? stop : stops[index + 1];
+  if (level.odd)
+    return oddHall(level, leaving ? (level === stop ? level.odd.end : 0) : t);
   if (level.phantom) return phantomHall(level);
   const hall = level.hall;
   const time =
@@ -10148,6 +10514,7 @@ function landing(floor) {
   } else {
     if (!leaving && haunting?.echo === index) distantFollower(ctx, haunting, t);
     if (visitor) room(ctx, image, visitor.entry, entrancePose(visitor, time));
+    if (level.bait && time >= level.bait.cross) drawBait(level.bait, time);
     const drag =
       level === stop && departure?.type === "drag" && time >= departure.start;
     for (let k = level.actors.length - 1; k >= 0; k--) {
@@ -10161,6 +10528,7 @@ function landing(floor) {
       drawAbduction(ctx, departure, time - departure.start);
       ctx.restore();
     }
+    if (level.bait && time < level.bait.cross) drawBait(level.bait, time);
     const blink = level.actors.find((a) => a.act?.kind === "blink")?.act;
     if (blink && !reduced) {
       const f = (time - blink.start) / (blink.launch - blink.start);
@@ -10329,7 +10697,8 @@ function renderScene() {
         elevator.storey
       : 0;
   const apparition = moving && hauntingFrame(haunting, index, t - hold);
-  elevator.doors(ctx, progress, shutting, reduced, hit, drop, apparition);
+  const jam = !moving && t >= opening && stop.odd;
+  elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, jam);
   if (apparition?.kind === "reflection") cabinShadow(ctx, apparition);
   ctx.restore();
   elevator.light(ctx, t, reduced, layout.aspect);
