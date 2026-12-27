@@ -131,7 +131,8 @@ function drawFalseReflection(g, actor, frame, h) {
 
 function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const ghost =
-    actor.kind === "G" || (actor.kind === "M" && (motion.ghost || clock >= actor.reveal));
+    !actor.mask && (actor.kind === "G" ||
+      (actor.kind === "M" && (motion.ghost || clock >= actor.reveal)));
   const distance =
     motion.left ??
     (motion.distance != null ? motion.distance / Gait.speed : left);
@@ -141,7 +142,9 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const dir = actor.lane || 1;
   const phase = motion.still
     ? 0
-    : motion.ghost && !motion.sprite
+    : motion.running && actor.panic && chapter === 5
+      ? motion.phase + motion.strides * 2
+      : motion.ghost && !motion.sprite && !actor.mask
       ? motion.phase * 4
       : motion.phase;
   const shift = Math.sin((phase * Math.PI) / 2);
@@ -154,7 +157,12 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const step = 0.014 * stride * Math.sin(phase * Math.PI);
   const light = (0.38 + 0.68 * clamp(height / 340)) * (pose?.light ?? 1);
   if (motion.hidden) return;
-  const frame = castFrame(actor, phase, ghost && !motion.rear, motion.rear);
+  if (chapter === 5 && motion.fall)
+    return workerFall(actor, clock, motion, x, feet, h, light);
+  const sprint = chapter === 5 && motion.running && !motion.rear;
+  const body = sprint ? escapeFrame(actor, phase)
+    : castFrame(actor, phase, ghost && !motion.rear, motion.rear);
+  const frame = chapter === 5 ? workerFrame(actor, clock, motion, body) : body;
   if (motion.rear && chapter !== 0 && chapter !== 3)
     frame[5] = Math.floor(phase / 2) % 2 === 1;
   g.save();
@@ -166,9 +174,9 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
       ? 0.053 * dir + 0.017 * shift
       : 0.008 * stride * shift;
   g.rotate(lurch);
-  const size = h * (1 + step);
-  const exposure = light * (ghost ? 1.18 : 1);
-  if (motion.tilt) {
+  const size = h * (1 + step) * (sprint ? 0.94 : 1);
+  const exposure = light * (ghost ? 1.18 : sprint ? 0.8 : 1);
+  if (motion.tilt && !actor.mask) {
     // Pivot the head about the neck while the braced torso stays planted.
     const eyes = faceMark(actor, frame, phase);
     const neck = h * (eyes.y - 0.915);
@@ -185,9 +193,9 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
     g.rect(-h, -2 * h, 2 * h, 2 * h + neck + 2);
     g.clip();
   }
-  const reflection = actor.falseReflection && !ghost ? actor : null;
+  const reflection = actor.falseReflection && clock < actor.reveal ? actor : null;
   sprite(frame, 0, 0, size, exposure * shade, g, reflection);
-  if (motion.turnBack > 0 && motion.rear) {
+  if (motion.turnBack > 0 && motion.rear && !actor.mask) {
     const head = castFrame(actor, 0, true);
     const mark = faceMark(actor, head, 0);
     g.save();

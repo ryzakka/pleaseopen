@@ -190,7 +190,8 @@ sebelum jejak mencapai lift. Sosoknya hanya terlihat saat berhasil masuk,
 lalu permainan berakhir. Hantu ini bisa muncul sekali setelah empat perhentian
 pertama, menggantikan pertemuan dua hantu tanpa mengurangi jumlah calon penumpang.
 Peluangnya per perjalanan adalah 20%, 25%, 30%, 35%, 40%, dan 46% dari bab 01
-sampai 06. Lampu tetap menyala selama pertemuan ini.
+sampai 06. Di pabrik, jejak itu muncul bersama sosok pekerja.
+Lampu tetap menyala selama pertemuan ini.
 
 Mulai bab 03, kadang ada satu sosok duduk memeluk lutut tepat di depan lift,
 membelakangimu. Peluang per perjalanan adalah 25% di Pasaraya Mikado, 45% di
@@ -198,9 +199,25 @@ Bangsal Minato, 65% di SMP Hoshikawa, dan 72% di Pabrik Baja Kurogane. Kamu bisa
 tetapi ada peluang 50% sosok itu manusia. Jika tertinggal, ia muncul di adegan
 kenangan. Jika menunggu, amati wajahnya saat ia menoleh. Manusia akan bangkit
 dan masuk. Hantu akan melompat ke arahmu atau merangkak cepat, dengan peluang
-yang sama. Sejak wajah hantu terlihat, waktu untuk menekan tombol tutup adalah
+yang sama. Di pabrik, teknisi yang duduk akan bangkit seperti biasa dan bisa langsung berlari. Sejak wajah hantu terlihat, waktu untuk menekan tombol tutup adalah
 1,3 detik di bab 03, 1 detik di bab 04, 0,8 detik di bab 05, dan 0,76 detik di bab 06. Waktu penyegelan
 pintu sudah diperhitungkan. Kejutan khusus lain tetap bisa muncul di lantai yang berjauhan.
+
+### Sif terakhir di Kurogane
+
+Setelah penumpang pertama, urutan tiga hentian berikutnya ikut diacak di
+bab 06. Semua sosok yang mendekati pintu memakai seragam pekerja. Mereka
+bisa berlari, bangkit dari lantai, atau keluar dari pintu yang sama.
+Perhatikan senyum yang melebar atau tertarik sebelah, mata berkabut,
+air mata hitam, garis yang membelah wajah, atau sepasang mata tambahan.
+Keenam tanda diacak tanpa pengulangan sampai semuanya terpakai. Urutan
+berikutnya selalu dimulai dengan tanda yang berbeda.
+
+Pada jarak dekat, setiap jenis pekerja punya perubahan wajah dan bunyi
+khas jika berhasil menerobos. Mode kurangi gerakan memakai transisi lembut.
+Di lima gedung sebelumnya, wujud asli masih terlihat di lorong. Makin jauh
+perjalanan, makin sering sosok pengejar menyamar dan makin cepat langkah
+terakhirnya. Waktu yang dibutuhkan pintu untuk menutup tetap sama.
 
 ### Penyamaran di lorong
 
@@ -225,7 +242,7 @@ pada tiga gerakan ini. Mode kurangi gerakan melewati perubahan sesaat dan
 memberi tambahan 0,28 detik. Dalam pengejaran, sosok kedua juga bisa tampak
 seperti orang yang ikut melarikan diri sampai menjelang penumpang pertama naik.
 
-Mulai bab ketiga, lebih banyak hantu bisa menyamar. Waktu penutupan pintu tetap.
+Mulai bab kedua, lebih banyak hantu bisa menyamar. Waktu penutupan pintu tetap.
 Lift berakselerasi perlahan dan mengerem sebelum berhenti. Perjalanan empat
 lantai memakan waktu 3,83 detik di luar waktu pintu dan jeda kejadian.
 Dari dua jendela panjang, kamu bisa melihat nomor lantai dan lampu di poros lift.
@@ -237,7 +254,7 @@ boneka dan Teke-Teke berseragam sekolah juga hantu.
 Perhatikan pintu kamar dan langit-langit. Pada dua atau tiga perhentian acak,
 manusia keluar dari balik pintu geser atau pintu kayu. Hantu juga bisa muncul
 dari kedua jenis kamar. Waspadai tangan yang menjulur dari celah pintu dan
-sosok yang merangkak di langit-langit.
+sosok yang merangkak di langit-langit di lima gedung pertama.
 Pada satu atau dua perhentian acak, penumpang paling belakang bisa menoleh
 ke arah hantu, menarik napas, lalu berlari ke lift. Orang lain tetap berjalan
 seperti biasa meski diikuti hantu. Tunggu angka penumpang bertambah sebelum menutup pintu.

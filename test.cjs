@@ -1629,7 +1629,9 @@ test("Every route preserves its rescue target, spaces threats and varies scares"
         assert.ok(!s.incident && s.dimAt == null);
         const [a] = s.actors;
         assert.equal(a.kind, "G");
-        assert.ok(a.role == null && !a.act && !a.entry && !a.seat);
+        if (c === 5) assert.ok(a.mask && a.role != null);
+        else assert.equal(a.role, undefined);
+        assert.ok(!a.act && !a.entry && !a.seat);
       }
       const seats = stops.filter((s) => s.actors[0]?.seat);
       for (const s of seats) {
@@ -2375,5 +2377,55 @@ test("The reflection fits above the sill before the ordinary walk gives way to a
       assert.ok(blockedByDoor(a.at / s.rate, latest - 0.01, seal));
       assert.ok(!blockedByDoor(a.at / s.rate, latest + 0.01, seal));
     }
+  }
+});
+
+test("Kurogane deals six facial cues without repeats and keeps all workers rescuable", () => {
+  for (let n = 0; n < 240; n++) {
+    const stops = directRoute(dressRoute(route(5), 5, cards => cards.reverse()), 5, seal, !!(n % 2));
+    const signs = [];
+    for (const s of stops) {
+      for (const a of s.actors) {
+        assert.ok(Number.isInteger(a.role) && a.role >= 0 && a.role < 4);
+        if (a.kind === "H") {
+          assert.ok(!a.mask && !a.stride);
+          continue;
+        }
+        const { cue, tell, rate } = a.mask;
+        assert.ok(!a.crawl && (!a.entry || a.entry.type === "door"));
+        assert.ok(!a.trip || a.role === 1);
+        assert.equal(rate, s.rate);
+        assert.notEqual(tell, signs.at(-1));
+        signs.push(tell);
+        if (a.watchAt != null) assert.ok(cue <= a.watchAt);
+        const visible = Math.max(cue, a.entry?.emerge ?? 0, a.act?.launch ?? 0);
+        assert.ok((a.at - visible) / rate >= seal + 0.76 - 1e-8);
+        const press = Math.max(visible, s.actors.findLast(p => p.kind === "H")?.at ?? 0);
+        assert.ok(blockedByDoor(a.at, press + 0.54 * rate, seal * rate));
+      }
+    }
+    for (let i = 0; i < signs.length; i += 6) {
+      const hand = signs.slice(i, i + 6);
+      assert.equal(new Set(hand).size, hand.length);
+    }
+  }
+});
+
+test("Final strides get faster by chapter without moving the deadline or skipping a footfall", () => {
+  let speed = 0;
+  for (let c = 0; c < 6; c++) {
+    const a = { kind: "M", skin: 1, role: 0, form: "mimic", at: 5, lane: 0 };
+    const s = { floor: 21, actors: [a] };
+    directRoute([s, { floor: 1, actors: [] }], c, seal, false, () => 0.99);
+    assert.equal(a.at, 5);
+    const left = t => Gait.walk(a, t).left ?? a.at - t;
+    const last = left(a.at - 0.01) / 0.01 * s.rate;
+    assert.ok(last > speed);
+    speed = last;
+    assert.equal(left(a.at), 0);
+    if (!c) continue;
+    const start = a.stride.start;
+    assert.ok(Math.abs(Gait.walk(a, start).phase - Gait.walk(a, start - 0.001).phase) < 0.01);
+    for (let i = 1; i <= 500; i++) assert.ok(left(i / 100) < left((i - 1) / 100));
   }
 });

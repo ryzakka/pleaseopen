@@ -936,7 +936,15 @@ const fx = (() => {
       play(3120, 170, 0.76, 0.32, 0, true);
       play(174, 53, 0.9, 0.21);
     },
-    alarm() {
+    alarm(worker) {
+      if (worker != null) {
+        // Metal tearing, a valve squeal, relay clicks or a deep press.
+        const hz = [850, 1640, 3200, 260][worker];
+        play(hz, hz / 5, 0.64, 0.48, 0.2, true);
+        play(118, 28, 0.79, 0.33, 0.29);
+        if (worker === 2)
+          for (let i = 0; i < 5; i++) play(2700, 460, 0.08, 0.24, 0.21 + i * 0.074, true);
+      }
       if (ac) passage.gain.setTargetAtTime(0.035, ac.currentTime, 0.025);
       play(4300, 200, 2.6, 0.76, 0, true);
       play(97, 32, 2, 0.58);

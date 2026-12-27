@@ -413,6 +413,75 @@ function planApproaches(rooms, chapter, seal, reduced, random) {
   }
 }
 
+// Keep all boarding and seal deadlines. On later nights the last strides
+// accelerate more sharply, even when there is no scripted chase.
+function planFinalStrides(rooms, chapter, seal, reduced, random) {
+  const tells = ["smile", "milky", "seam", "tears", "crooked", "extra"];
+  let deck = [], last;
+  for (const s of rooms) {
+    for (const a of s.actors) {
+      if (chapter === 5) {
+        // The seated woman and the kneeling runner use the machinist poses.
+        if (a.trip) a.role = 1;
+        if (a.role == null) {
+          const free = [0, 1, 2, 3].filter(
+            (role) => !s.actors.some((n) => n.role === role),
+          );
+          a.role = free[Math.floor(random() * free.length)];
+        }
+      }
+      if (a.kind === "H") continue;
+      // Teach players to wait for a face even during a pursuit. In the
+      // first five buildings the full silhouette still changes in the hall.
+      if (
+        chapter > 0 && chapter < 5 && a.kind === "G" && a.role != null &&
+        (a.act?.launch != null || a.tail) && random() < 0.19 * chapter
+      ) {
+        a.kind = "M";
+        a.form = "mimic";
+        a.reveal = a.tail
+          ? a.tail.lead.at - 0.24 * s.rate
+          : Math.min(a.act.start, a.act.launch - 0.26 * s.rate);
+      }
+      if (chapter === 5) {
+        // No silhouette, ceiling crawl or claw can identify a shift worker.
+        if (a.entry?.type === "ceiling") delete a.entry;
+        if (a.entry?.type === "hand") a.entry.type = "door";
+        a.crawl = false;
+        if (!a.panic) a.form = "worker";
+        if (!deck.length) deck = tells.slice();
+        let i = Math.floor(random() * deck.length);
+        if (deck[i] === last) i = (i + 1) % deck.length;
+        last = deck.splice(i, 1)[0];
+
+        // The expression persists through boarding. A watcher freezes with
+        // the clue already visible. Short pursuits show it before the sprint.
+        const warning = 1.46 - s.tier * 0.09 + random() * 0.45;
+        let cue = a.at - (seal + warning + (reduced ? 0.22 : 0)) * s.rate;
+        if (a.act) cue = a.act.launch == null
+          ? a.act.start
+          : a.act.launch - 0.24 * s.rate;
+        if (a.tail) cue = a.tail.lead.at - 0.28 * s.rate;
+        if (a.kind === "M") cue = Math.min(cue, a.reveal);
+        if (a.seat || a.panic || a.falseReflection) cue = a.reveal;
+        if (a.watchAt != null && a.act?.kind !== "stare")
+          cue = Math.min(cue, a.watchAt - 0.48 * s.rate);
+        a.mask = { tell: last, cue, rate: s.rate };
+      }
+      if (
+        !chapter || a.role == null || a.act || a.approach || a.tail ||
+        a.seat || a.trail || a.entry || a.grab || a.panic || a.watchAt != null ||
+        (!a.mask && (a.rushAt != null || a.form === "neck"))
+      ) continue;
+      const start = a.mask?.cue ?? Math.max(a.reveal || 0, a.at - 2 * s.rate);
+      a.stride = {
+        start,
+        boost: (0.13 * chapter + (a.rushAt != null ? 0.36 : 0)) * (reduced ? 0.72 : 1),
+      };
+    }
+  }
+}
+
 // Resolve an echo on arrival, using only people who actually boarded.
 // A costume shared by two people at the current stop would spoil the trick.
 function borrowFace(stop, passengers) {
@@ -574,6 +643,7 @@ function directRoute(
     }
   }
   planApproaches(rooms, chapter, seal, reduced, random);
+  planFinalStrides(rooms, chapter, seal, reduced, random);
   return stops;
 }
 if (typeof module !== "undefined")

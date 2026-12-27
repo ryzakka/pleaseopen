@@ -195,7 +195,10 @@ function glassPortrait(g, actor) {
   g.save();
   g.fillStyle = "#050505";
   g.fillRect(-160, -390, 320, 840);
-  if (actor.role != null) {
+  if (actor.mask) {
+    g.translate(0, 24);
+    workerPortrait(g, actor.role, false, 304);
+  } else if (actor.role != null) {
     g.filter = "brightness(1.24)";
     castPortrait(g, actor, 1290);
   } else if (actor.form === "grin") {

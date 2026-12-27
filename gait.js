@@ -357,10 +357,10 @@ const Gait = (() => {
       const elapsed = Math.max(0, time - a.seat.launch);
       const progress = elapsed / (a.at - a.seat.launch);
       return {
-        phase: a.kind === "H" ? progress * 6 : 0,
+        phase: a.mask ? progress * 8 : a.kind === "H" ? progress * 6 : 0,
         left: Math.max(0, 0.9 * (1 - progress)),
-        running: !!a.crawl,
-        strides: progress * 4,
+        running: !!a.crawl || !!a.mask,
+        strides: a.mask ? 0 : progress * 4,
       };
     }
     if (a.act) return special(a, time);
@@ -372,9 +372,24 @@ const Gait = (() => {
         left: (a.at - time) * (a.slow ?? 1),
       };
     if (a.panic) return flee(a, time);
+    if (a.stride && (a.kind === "G" || time >= Math.min(a.reveal, a.stride.start))) {
+      // The added distance is zero at either end. Its derivative starts
+      // at zero, so no step or phase jumps on the frame the smile appears.
+      const { start, boost } = a.stride;
+      const u = Math.max(0, (time - start) / (a.at - start));
+      const left = (a.at - time) * (1 + boost * u * u);
+      return {
+        left,
+        phase: (a.at - left + a.skin * 0.07) * 5.2,
+        running: boost * u > 0.44,
+        strides: 0,
+        sprite: true,
+        ghost: a.kind === "G" || time >= a.reveal,
+      };
+    }
     if (a.form === "neck" || a.form === "guard") return disguise(a, time);
     // Humans and unrevealed mimics use the original four-frame walk cycle.
-    if (a.kind === "H" || time < a.reveal)
+    if (a.mask || a.kind === "H" || time < a.reveal)
       return { ghost: false, phase: (time + a.skin * 0.07) * 5.2 };
 
     const { crawl } = a;

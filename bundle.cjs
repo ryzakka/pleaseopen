@@ -51,6 +51,7 @@ const images = Object.fromEntries(
     "cast3",
     "cast4",
     "cast5",
+    "masks",
     "factory",
     "yard",
     "rush",

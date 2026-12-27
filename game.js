@@ -98,6 +98,7 @@ Promise.all([
     "cast3",
     "cast4",
     "cast5",
+    "masks",
     "factory",
     "yard",
     "rush",
@@ -421,14 +422,14 @@ function update(dt) {
         if (a.act.kind === "blink") fx.dimLamp();
       }
       if (
-        a.act?.kind === "brake" &&
+        !a.mask && a.act?.kind === "brake" &&
         before < a.act.start + 0.46 &&
         now >= a.act.start + 0.46 &&
         now < sealedAt
       )
         fx.snap();
       if (
-        (!a.act || a.act.kind === "chase") &&
+        !a.mask && (!a.act || a.act.kind === "chase") &&
         a.reveal > before && a.reveal <= now && now < sealedAt
       ) {
         if (a.approach || a.act) fx.unmask(a.lane);
@@ -460,7 +461,7 @@ function update(dt) {
             a.trip.grab,
           );
         const rushAt = a.form === "grin" && a.trip ? a.trip.end : a.rushAt;
-        if (before < rushAt && now >= rushAt) {
+        if (!a.mask && before < rushAt && now >= rushAt) {
           if (a.act?.kind === "vanish") fx.unmask(a.lane);
           else if (a.kind !== "M" || now >= a.reveal) fx.rush();
         }
@@ -485,7 +486,7 @@ function update(dt) {
               distance,
               lane,
               m.running || now >= a.rushAt,
-              a.form === "teke" || a.seat?.attack === "crawl",
+              a.form === "teke" || (!a.mask && a.seat?.attack === "crawl"),
             );
         }
       }
@@ -498,7 +499,7 @@ function update(dt) {
           t = 0;
           closeButton.disabled = true;
           el("hint").textContent = "";
-          fx.alarm();
+          fx.alarm(a.mask ? a.role : null);
           return;
         }
         passengers.push(a);
@@ -639,11 +640,13 @@ function drawPerson(a, actor, time) {
   if (a.act && a.act.launch == null && outageAge < 0.58)
     clock = Math.min(clock, a.act.start - 0.001);
   if (a.trail) {
+    ctx.save();
     actorSpace();
     drawFootprints(ctx, a.trail, Math.min(clock, sealedAt));
-    return;
+    ctx.restore();
+    if (!a.mask) return;
   }
-  if (a.seat && (a.kind !== "H" || clock < a.seat.launch)) {
+  if (a.seat && ((!a.mask && a.kind !== "H") || clock < a.seat.launch)) {
     actorSpace();
     drawSeated(a, clock);
     return;
@@ -895,7 +898,7 @@ function landing(floor) {
       !reduced &&
       !leaving &&
       level.actors.some(
-        (a) => a.reveal > 0 && time >= a.reveal && time - a.reveal < 0.08,
+        (a) => !a.mask && a.reveal > 0 && time >= a.reveal && time - a.reveal < 0.08,
       );
     ctx.fillStyle = flicker ? "#02020662" : "#08050e0b";
     ctx.fillRect(elevator.jamb, 0, elevator.width, 540);

@@ -155,7 +155,7 @@ function footprintGhost(chapter, random = Math.random) {
 
 const rescueTargets = [13, 13, 15, 17, 20, 22];
 
-// Keep the first four calls familiar. Split groups before dealing rooms
+// Keep the first four calls familiar until the factory. Split groups before dealing rooms
 // and timing their arrivals. Leave space for an optional unlisted floor
 // between the ranges of successive chapters.
 function laterCalls(chapter) {
@@ -180,9 +180,7 @@ function route(chapter) {
   // H = human, G = apparition, M = disguised apparition.
   const encounters = [
     "H",
-    "G",
-    "HH",
-    "HG",
+    ...(chapter === 5 ? shuffled(["G", "HH", "HG"]) : ["G", "HH", "HG"]),
     ...laterCalls(chapter),
   ];
   if (chapter != null) {

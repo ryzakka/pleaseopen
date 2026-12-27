@@ -312,6 +312,10 @@ function grinFrame(a, m, frame) {
 }
 function visitorScare(actor, z, shake) {
   const { form, skin } = actor;
+  if (actor.mask) {
+    factoryScare(ctx, actor, t, shake);
+    return true;
+  }
   if (actor.role != null) {
     ctx.save();
     ctx.translate(480 + shake, 202);

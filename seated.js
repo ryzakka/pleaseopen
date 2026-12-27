@@ -24,7 +24,7 @@ function seatedPose(a, time) {
     return look < 0.28 ? 1 : look < 0.66 ? 2 : 3;
   }
   const pivot = (time - face) / (launch - face);
-  if (!attack) return pivot < 0.25 ? 4 : pivot < 0.5 ? 5 : pivot < 0.76 ? 6 : 7;
+  if (!attack || a.mask) return pivot < 0.25 ? 4 : pivot < 0.5 ? 5 : pivot < 0.76 ? 6 : 7;
   if (pivot < 0.42) return 8;
   if (pivot < 0.72) return 9;
   if (time < launch) return 10;
@@ -36,9 +36,10 @@ function seatedPose(a, time) {
 }
 
 function drawSeated(a, time) {
-  const { face, launch, attack } = a.seat;
+  const { face, launch } = a.seat;
+  const attack = !a.mask && a.seat.attack;
   const pose = seatedPose(a, time);
-  const frame = seatedFrame(chapter, pose);
+  const frame = workerFrame(a, time, {}, seatedFrame(chapter, pose));
   const scale = chapters[chapter].height[a.role];
   const pivot = clamp((time - face) / (launch - face));
   const advance = clamp((time - launch) / (a.at - launch));

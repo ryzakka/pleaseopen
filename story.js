@@ -298,7 +298,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
         !a.grab
       );
     });
-  for (const a of shuffle(candidates).slice(0, [0, 0, 1, 2, 3, 4][chapter])) {
+  for (const a of shuffle(candidates).slice(0, [0, 1, 2, 3, 5, 6][chapter])) {
     a.kind = "M";
     a.form = "mimic";
     a.reveal = a.at - 1.65;

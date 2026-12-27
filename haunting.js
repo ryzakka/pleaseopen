@@ -181,7 +181,7 @@ function distantFollower(g, plan, time) {
   const fade = smooth((time - 0.33) / 0.35) * (1 - smooth((time - 1.29) / 0.59));
   const crawling = actor.role == null && actor.form === "teke";
   const pose = actor.role != null
-    ? castFrame(actor, 0, true)
+    ? castFrame(actor, 0, !actor.mask)
     : crawling
       ? [art.visitors, 0, 610, 384, 414]
       : dollFrame(0, true);

@@ -53,7 +53,7 @@ function phantomHall(level) {
   const x = 480 + zoom * [[33, 7, 16, 0], [2, 7, 24, 0]][row][col];
   ctx.save();
   actorSpace();
-  const pose = castFrame({ role: [1, 3, 1, 2][col] }, 0, true);
+  const pose = castFrame({ role: [1, 3, 1, 2][col] }, 0, level.chapter !== 5);
   sprite(pose, 480 + (x - 480) * layout.aspect, 313, 102, 0.38);
   ctx.restore();
 }
