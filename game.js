@@ -135,6 +135,7 @@ Promise.all([
   .then(() => {
     renderGhost = makeGhostRenderer(art.ghosts);
     ready = true;
+    mountFoyer();
     if (el("story").open) chapterCard(selected);
     if (el("help").open) guidePage(lessonIndex);
   })

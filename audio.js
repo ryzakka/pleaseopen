@@ -154,7 +154,7 @@ const fx = (() => {
   // Missed cues stay synthetic. Never replay them from a load callback.
   const bank = typeof window !== "undefined" && window.AudioContext
     ? fetch("assets/foley.wav").then(r => r.arrayBuffer()).catch(() => null) : null;
-  let recordings, foot = 0;
+  let foyerMix, recordings, foot = 0;
   const active = new Map();
   function track(src, gain, end, group) {
     active.set(src, { group, gain, end });
@@ -390,6 +390,58 @@ const fx = (() => {
       if (master)
         master.gain.setTargetAtTime(muted ? 0 : 0.64, ac.currentTime, 0.007);
       return muted;
+    },
+    // Route menu cues separately. Disconnect even scheduled knocks on exit,
+    // without cutting the first sound of the chapter that just opened.
+    foyerRoom(visible) {
+      if (foyerMix) {
+        foyerMix.disconnect();
+        foyerMix = null;
+      }
+      if (visible) init();
+      if (!ac) return;
+      const now = ac.currentTime;
+      if (visible) {
+        cut();
+        foyerMix = level(.74);
+        foyerMix.connect(master);
+        tube.frequency.setTargetAtTime(1180, now, .12);
+        flutter.frequency.setTargetAtTime(2.9, now, .12);
+        humGain.gain.setTargetAtTime(.42, now, .12);
+      } else if (state === "menu" && !el("prologue").open) {
+        humGain.gain.setTargetAtTime(0, now, .04);
+      }
+    },
+    foyerCue(name, side) {
+      if (!foyerMix || ac.state !== "running") return;
+      if (name === "hum" || name === "quiet")
+        humGain.gain.setTargetAtTime(name==="quiet" ? 0 : .42, ac.currentTime, .07);
+      if (muted) return;
+      const ear = ac.createStereoPanner();
+      ear.pan.value = side * .28;
+      ear.connect(foyerMix);
+      if (name==="slide" || name==="scrape") {
+        const duration = name==="slide" ? 1.48 : .48;
+        creak(0,duration,.78,.071,ear);
+        play(630,190,duration,.097,0,true,ear,.15);
+      } else if (name==="reply" || name==="glass") {
+        knock(0,.115,ear);
+        if (name==="reply") knock(.43,.079,ear);
+      } else if (name==="motor") {
+        play(74,41,4.83,.16,0,false,ear,.55);
+        play(169,92,4.5,.12,.13,true,ear,.37);
+        creak(2.4,1,.52,.041,ear);
+      } else if (name==="break") {
+        play(1670,3900,.21,.16,0,true,ear);
+        for(let i=0;i<5;i++)play(2800+i*331,2200,.117,.024,.5+i*.069,false,ear);
+      } else if (name==="turn") creak(0,.26,1.64,.086,ear);
+      else if (name==="relay") play(1850,290,.14,.11,0,true,ear);
+      else if (name==="slam" || name==="stop" || name==="catch") {
+        const loud = name==="slam";
+        knock(0,loud ? .29 : .116,ear);
+        play(329,80,loud ? .73 : .36,loud ? .21 : .092,0,true,ear);
+        if(loud)knock(.09,.16,ear);
+      }
     },
     roll(seconds, up, level) {
       if (!ac) return;

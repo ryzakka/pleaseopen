@@ -54,26 +54,21 @@ main,
   inset: 0;
 }
 .art {
-  background:
-    linear-gradient(90deg, #05040733, transparent 54%),
-    var(--cover) 70% 45% / cover;
-  animation: flicker 11s infinite;
+  isolation: isolate;
+  background: var(--cover) 70% 45% / cover;
+  overflow: hidden;
 }
-@keyframes flicker {
-  0%,
-  94%,
-  95%,
-  97%,
-  100% {
-    filter: brightness(1);
-  }
-  45% {
-    filter: brightness(0.86);
-  }
-  94.6%,
-  96% {
-    filter: brightness(0.58);
-  }
+#foyer {
+  position: absolute;
+  pointer-events: none;
+}
+.art:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(90deg, #05040733, transparent 54%);
 }
 svg {
   width: 1.2em;
@@ -527,6 +522,7 @@ form button {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 2;
     background: linear-gradient(transparent 24%, #07050788 42%, #050506 68%);
   }
   .intro {
@@ -586,11 +582,6 @@ form button {
   .tools {
     height: 31px;
     top: 3vh;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .art {
-    animation: none;
   }
 }
 #busPause .buttons {

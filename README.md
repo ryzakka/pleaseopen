@@ -15,6 +15,14 @@ Ketuk layar atau tekan Spasi, Enter, atau Esc untuk melewati pembuka dan
 kredit setelah epilog. Suara pembuka mengikuti izin putar otomatis peramban.
 Pengaturan kurangi gerak menonaktifkan kilasan dan pantulan sosok.
 
+## Lift di beranda
+
+Saat beranda dibiarkan terbuka, perhatikan celah pintu, kaca berkisi, dan
+indikator lantai. Kejadian diacak dan dipisahkan jeda. Ketuk sosok, tombol
+panggil, atau lampu merah untuk mencoba memancing reaksi. Lift kadang diam.
+Waktu berhenti selama tab tersembunyi atau pemain membuka dialog dan bab.
+Suara mengikuti pengaturan gim dan izin putar otomatis peramban.
+
 ## Bahasa
 
 Di kanan bawah menu utama, pilih **Indonesia**, **English**, atau **日本語**

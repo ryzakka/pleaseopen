@@ -3821,3 +3821,71 @@ test("Share cards are readable without scripts and point at the published JPEG",
     assert.ok(fs.statSync(require.resolve("./assets/"+icon)).size);
   }
 });
+
+const {foyerSchedule,foyerBounds,foyerTarget,foyerScenes,foyerPose}=require("./foyer.js");
+test("Title hauntings leave quiet intervals, rotate scenes and allow at most one late visitor",()=>{
+  const minor=new Set(["blink","fingers","shade","liftHead"]);
+  const major=new Set(["doors","face","palm","eyes","tilt","floors"]);
+  for (const value of [.08,.42,.95]) {
+    const plan=foyerSchedule(()=>value);
+    let last,ended=0,visits=0;
+    const small=[],large=[];
+    for (let i=1;i<=12000;i++) {
+      const event=plan.tick(.1,()=>{});
+      if (!event && last) ended=i;
+      if (event && !last) {
+        assert.ok(i-ended>=99);
+        if (minor.has(event.name)) small.push(event.name);
+        if (major.has(event.name)) large.push(event.name);
+        if (event.name==="outside") {assert.ok(i>=1150);visits++;}
+      }
+      last=event;
+    }
+    assert.equal(visits,value<.32?1:0);
+    for (const [list,expected] of [[small,minor],[large,major]]) {
+      assert.deepEqual(new Set(list.slice(0,expected.size)),expected);
+      assert.ok(list.every((v,i)=>!i||v!==list[i-1]));
+    }
+  }
+});
+test("The hidden taps can be silent, have a cooldown, and interrupt cleanly",()=>{
+  const silent=foyerSchedule(()=>.07);
+  assert.ok(!silent.tap());
+  assert.equal(silent.tick(.1,()=>{}),null);
+  const events=foyerSchedule(()=>.95), sounds=[];
+  assert.ok(events.tap());
+  for(let i=0;i<80;i++){
+    const current=events.tick(.05,cue=>sounds.push(cue));
+    assert.equal(current.name,"slam");
+    assert.ok(!events.tap());
+  }
+  assert.deepEqual(sounds,["scrape","slam","slide"]);
+  events.interrupt();
+  assert.ok(!events.tick(.1,()=>assert.fail()));
+  assert.ok(!events.tap());
+});
+test("The cover uses the original crop, with touch targets on phones and desktop",()=>{
+  const wide=foyerBounds(1672,941,false);
+  assert.deepEqual(wide,{left:852,top:0,width:820,height:941});
+  for(const [w,h] of [[320,568],[390,844],[768,1024],[1366,768],[1916,872]]){
+    const box=foyerBounds(w,h,w/h<=1.2);
+    for(const [x,y] of [[350,281],[355,187]]) {
+      assert.ok(foyerTarget(x,y));
+      assert.ok(box.left+box.width*x/820>0 && box.left+box.width*x/820<w);
+      assert.ok(box.top+box.height*y/941>0 && box.top+box.height*y/941<h);
+    }
+  }
+  assert.ok(foyerTarget(748,465));
+  assert.ok(!foyerTarget(550,305));
+});
+test("Doors trap fingers, reopen empty, then restore the figure. Every scene resets",()=>{
+  const frame=age=>foyerPose({name:"doors",age,side:1},false);
+  assert.equal(frame(1.9).grip,1);
+  assert.ok(frame(1.9).slide>90 && frame(1.9).slide<106);
+  assert.ok(frame(5).hide && !frame(5).slide);
+  assert.ok(frame(6.8).outage>.95);
+  for (const reduced of [true,false]) {
+    for (const [name,[age]] of Object.entries(foyerScenes))
+      assert.deepEqual(foyerPose({name,age,side:1},reduced),foyerPose(null,reduced),name);
+  }
+});
