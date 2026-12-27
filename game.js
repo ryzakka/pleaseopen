@@ -990,6 +990,8 @@ function landing(floor) {
     elevator.width,
     540,
   );
+  if (chapter === 5 && (hall === 1 || hall === 3))
+    makerPlate(ctx, 480, hall === 1 ? 87 : 113, 42, "stencil");
   const depthShade = ctx.createRadialGradient(480, 267, 10, 480, 267, 360);
   depthShade.addColorStop(0, "#04030ad1");
   depthShade.addColorStop(0.55, "#07050c62");
@@ -1351,6 +1353,13 @@ el("endBus").onclick = () => {
   else endBus(false);
 };
 document.addEventListener("keydown", (e) => {
+  if (el("studio").open) {
+    if (["Enter","Space","Escape"].includes(e.code)) {
+      e.preventDefault();
+      if (!e.repeat) dismissStudio();
+    }
+    return;
+  }
   if (el("prologue").open) {
     if (e.code === "Space" || e.code === "Enter") {
       e.preventDefault();
@@ -1445,6 +1454,7 @@ try {
   initialLanguage = localStorage.getItem(languageKey) || "id";
 } catch {}
 applyLanguage(initialLanguage);
+openStudio();
 el("language").onchange = (event) => {
   const code = event.target.value;
   applyLanguage(code);

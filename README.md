@@ -5,6 +5,13 @@ Simpan `textures.js` di sebelahnya atau buat satu berkas mandiri dengan `node bu
 Untuk menjalankan kode sumber, gunakan `python3 -m http.server 4173` di folder ini
 dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
+## Ryzakka
+
+Pembuka studio berdurasi 3,6 detik dan hanya diputar saat halaman dimuat.
+Ketuk layar atau tekan Spasi, Enter, atau Esc untuk melewati pembuka dan
+kredit setelah epilog. Suara pembuka mengikuti izin putar otomatis peramban.
+Pengaturan kurangi gerak menonaktifkan kilasan dan pantulan sosok.
+
 ## Bahasa
 
 Di kanan bawah menu utama, pilih **Indonesia**, **English**, atau **日本語**

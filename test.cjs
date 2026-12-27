@@ -3510,3 +3510,26 @@ test("Cabin load changes suspension, not timing, and the brake settles into the 
     }
   }
 });
+
+const { studioExposure } = require("./studio.js");
+test("Ryzakka fades into and out of both cards", () => {
+  for (const closing of [true, false]) {
+    const opacity = t => studioExposure(t, closing, false, false).opacity;
+    assert.equal(opacity(0), 0);
+    assert.ok(opacity(.4) > 0 && opacity(.4) < 1);
+    assert.equal(opacity(1), 1);
+    assert.ok(opacity(3.3) > 0 && opacity(3.3) < 1);
+    assert.equal(opacity(3.6), 0);
+  }
+});
+test("Only a selected opening can show the figure during the brief splice", () => {
+  for (const t of [1.99, 2.3]) {
+    assert.equal(studioExposure(t, false, true, false).silhouette, false);
+  }
+  assert.equal(studioExposure(2.12, false, true, false).silhouette, true);
+  assert.equal(studioExposure(2.12, false, false, false).silhouette, false);
+  for (const [closing, reduced] of [[true, false], [false, true]]) {
+    assert.deepEqual(studioExposure(2.08, closing, true, reduced),
+      { opacity: 1, splice: false, silhouette: false });
+  }
+});

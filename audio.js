@@ -145,7 +145,7 @@ const fx = (() => {
     muted = false;
   const random = (min, max) => min + (max - min) * Math.random();
 
-  // Start loading on the title screen. Decode once on the first gesture.
+  // Load the bank on the title screen and decode when audio initializes.
   // Missed cues stay synthetic. Never replay them from a load callback.
   const bank = typeof window !== "undefined" && window.AudioContext
     ? fetch("assets/foley.wav").then(r => r.arrayBuffer()).catch(() => null) : null;
@@ -585,6 +585,23 @@ const fx = (() => {
       play(148, 67, 0.12, 0.085, 0, false, pan, 0.005);
       play(1380, 420, 0.26, 0.076, 0.02, true, pan);
       play(2560, 840, 0.18, 0.045, 0.09, true, pan);
+    },
+    studio(cue) {
+      // A suspended context may be waiting for a browser gesture. Never
+      // queue an opening stinger that would fire during the first chapter.
+      if (!ac || muted || ac.state !== "running") return;
+      if (cue === "bell") {
+        if (!sample("chime", 0.22)) {
+          play(855, 853, 1.8, 0.079);
+          play(1730, 1726, 1.14, 0.028);
+        }
+      } else if (cue === "splice") {
+        play(2730, 180, 0.19, 0.112, 0, true);
+        play(130, 48, 0.29, 0.065);
+      } else {
+        play(102, 99, 2.54, 0.041, 0, false, master, .38);
+        play(1240, 1070, 2.5, 0.04, 0, true, master, .47);
+      }
     },
     memory(count, tile) {
       if (!ac || muted) return;

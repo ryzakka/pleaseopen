@@ -697,6 +697,7 @@ function renderShop() {
     g.fillRect(0, H - gap, W, H * 0.036);
   }
   g.drawImage(img, 366, 162, 940, 663, 0, -gap, W, H);
+  makerPlate(g, W * .82, H * .75 - gap, Math.min(W * .13, 76), "paper");
   shopGrip(g, v, W, H, gap);
   g.restore();
   shopLight(g, v, x, y, W, H, gap);

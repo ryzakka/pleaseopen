@@ -11,7 +11,7 @@
     <link rel="icon" href="assets/icon.svg" />
     <link rel="stylesheet" href="style.css" />
   </head>
-  <body>
+  <body class="booting">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
         <symbol id="sound" viewBox="0 0 24 24">
@@ -67,6 +67,10 @@
       </section>
       <div class="foot">
         <svg><use href="#phones" /></svg><span data-text="headphones"></span>
+      </div>
+      <div class="developer">
+        <span data-text="developer"></span>
+        <img id="wordmark" src="assets/ryzakka.svg" alt="Ryzakka" />
       </div>
       <label class="language">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -242,6 +246,13 @@
         <footer><span id="lastSite"></span><i></i><time id="lastHour"></time></footer>
       </div>
     </dialog>
+    <dialog id="studio" autofocus aria-label="Ryzakka">
+      <div id="studioFilm">
+        <span id="created" data-text="created"></span>
+        <canvas id="signature" width="1540" height="304" aria-label="Ryzakka"></canvas>
+      </div>
+      <button id="studioSkip" data-text="skip"></button>
+    </dialog>
     <script src="languages.js"></script>
     <script src="route.js"></script>
     <script src="pacing.js"></script>
@@ -275,6 +286,7 @@
     <script src="shop.js"></script>
     <script src="shopview.js"></script>
     <script src="cinema.js"></script>
+    <script src="studio.js"></script>
     <script src="game.js"></script>
   </body>
 </html>

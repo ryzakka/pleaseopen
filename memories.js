@@ -53,6 +53,7 @@ function playMemory(ending, replay = false) {
       line: ending.voice + " " + ending.last,
       duration: 5,
     });
+    montage.push({ credit: true, duration: studioDuration });
   }
   state = "memory";
   closeButton.disabled = true;
@@ -67,6 +68,7 @@ function playMemory(ending, replay = false) {
 }
 function beginShot() {
   const shot = montage[shotIndex];
+  if (shot.credit) return showStudioCredit();
   slate("reelChapter", words.chapter(digits(chapterNumber(chapter))), chapters[chapter].hour.replace(".", ":"));
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
@@ -91,6 +93,7 @@ function advanceMemory(dt) {
 }
 function endMemory() {
   if (state !== "memory") return;
+  if (el("studio").open) el("studio").close();
   el("reel").hidden = true;
   el("cab").hidden = false;
   state = "result";
@@ -98,6 +101,7 @@ function endMemory() {
 }
 let filmCanvas, exposeFilm;
 function memoryScene() {
+  if (montage[shotIndex].credit) return drawStudio(t, true, false);
   if (!filmCanvas) {
     filmCanvas = document.createElement("canvas");
     filmCanvas.width = 960;

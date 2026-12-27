@@ -2,6 +2,8 @@
 // are independent of the selected language.
 const languages = {
   id: {
+    developer: "Dikembangkan oleh",
+    created: "Karya",
     tower: "Menara Sunyi",
     language: "Bahasa",
     tagline: "Sembilan bab. Satu malam.\nAntar yang masih hidup pulang.",
@@ -242,6 +244,8 @@ const languages = {
     ],
   },
   en: {
+    developer: "Developed by",
+    created: "Created by",
     tower: "The Silent Tower",
     language: "Language",
     tagline: "Nine chapters. One night.\nGet the living home.",
@@ -482,6 +486,8 @@ const languages = {
     ],
   },
   ja: {
+    developer: "開発",
+    created: "制作",
     tower: "静寂の塔",
     language: "言語",
     tagline: "九つの章。一つの夜。\n生きている人を家に届けろ。",

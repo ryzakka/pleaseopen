@@ -106,6 +106,7 @@ const html = read("index.html")
     () => "<style>" + css + "</style>",
   )
   .replace("assets/icon.svg", data("assets/icon.svg"))
+  .replace("assets/ryzakka.svg", data("assets/ryzakka.svg"))
   .replace(
     /<script src="(\w+\.js)"><\/script>/g,
     (_, name) =>

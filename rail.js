@@ -279,6 +279,7 @@ function renderRail() {
   const closed = moving || state === "platform" ? 1 :
     isFinite(shut) ? smooth((t - shut) / closing) : 1 - smooth(t / opening);
   ctx.drawImage(art.carriage,0,0,960,540);
+  makerPlate(ctx, 326, 71, 39);
   ctx.fillStyle="#050c12" + (moving && stop.ride === "tunnel" ? "91" : "4b");
   ctx.fillRect(0,0,960,540);
   ctx.save();

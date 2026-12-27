@@ -853,6 +853,7 @@ function makeElevator(metal, atlas, cover, model) {
     } else {
       speaker(left, 122, 60);
       posting(left, 236, model === 2 ? 64 : 75);
+      makerPlate(g, left, 319, 51);
       plate(panel - 56, 12, 112, 510);
       for (let i = 0; i < 4; i++) {
         field("#b8a9895d", panel - 22, 29 + i * 4, 44, 2.4);
@@ -933,6 +934,12 @@ function makeElevator(metal, atlas, cover, model) {
           panelWidth,
           540,
         );
+        if (layout.tall && side < 0) {
+          g.save();
+          g.scale(1 / layout.aspect, 1);
+          makerPlate(g, 0, model === 5 ? 405 : 439, model === 5 ? 34 : 47);
+          g.restore();
+        }
         if (hit) panelDamage(g, hit, side);
         g.restore();
       }

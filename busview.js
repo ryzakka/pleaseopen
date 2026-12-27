@@ -274,6 +274,7 @@ function busDoors(closed, time) {
         ctx.fillStyle = "#8e8a78";
         ctx.fillRect(2, y, 71, 1);
       }
+      if (side < 0 && !i) makerPlate(ctx, 38, 338, 43, "brass");
       ctx.fillStyle = "#646256";
       ctx.fillRect(2, 0, 2, 360);
       ctx.fillRect(68, 0, 2, 360);
