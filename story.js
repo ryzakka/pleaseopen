@@ -441,7 +441,7 @@ function storyEnding(counts) {
     total,
     voice:
       "Dari dalam tas terdengar suara adikku. “Kak, mereka masih di atas.”",
-    last: "Saat pintu terbuka, aku berdiri di lorong. Dari dalam lift, seseorang menekan CLOSE.",
+    last: "Saat pintu terbuka, aku berdiri di lorong. Dari dalam lift, seseorang menekan tombol tutup.",
   };
 }
 if (typeof module !== "undefined") module.exports.storyEnding = storyEnding;

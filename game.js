@@ -141,8 +141,11 @@ function start() {
   el("menu").hidden = true;
   el("game").hidden = false;
   cab.append(tools);
-  if (elevator?.model !== chapter)
+  if (elevator?.model !== chapter) {
     elevator = makeElevator(art.lift, art.interiors, art.cover, chapter);
+    el("siteName").textContent = elevator.label;
+    elevator.paintClose(el("key"));
+  }
   resizeCabin();
   npcRate = chapters[chapter].rate;
   stops = directRoute(
@@ -479,7 +482,7 @@ function update(dt) {
       el("hint").textContent =
         now < stop.actors[0].at
           ? "Tunggu penumpang masuk."
-          : "Ketuk CLOSE untuk turun.";
+          : "Ketuk tombol tutup untuk turun.";
     }
   }
 }

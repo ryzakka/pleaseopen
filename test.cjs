@@ -264,11 +264,28 @@ test("The floor display has a distinct seven-segment pattern for every digit", (
   );
 });
 
+test("The chapter and cab have separate labels and the symbol-only switch has an accessible name", () => {
+  const html = require("node:fs").readFileSync(
+    require.resolve("./index.html"),
+    "utf8",
+  );
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ["site", "cabSite", "siteName"]) assert.ok(ids.includes(id));
+  const button = html.match(
+    /<button\b[^>]*id="close"[^>]*>([\s\S]*?)<\/button>/,
+  );
+  assert.match(button[0], /aria-label="Tutup pintu lift"/);
+  assert.equal(button[1].replace(/<[^>]+>/g, "").trim(), "");
+});
+
 const { cabinLayout } = require("./cabin.js");
 test("The full doorway and separate controls fit phones, tablets and desktops", () => {
   for (const [width, height] of [
     [320, 480],
     [612, 872],
+    [400, 310],
+    [360, 270],
     [1916, 872],
     [360, 800],
     [320, 568],
@@ -282,7 +299,19 @@ test("The full doorway and separate controls fit phones, tablets and desktops", 
     [2560, 1080],
   ]) {
     const l = cabinLayout(width, height);
-    const ui = [l.tools, l.readout, l.count, l.close, l.hint];
+    const ui = [l.tools, l.readout, l.cabSite, l.count, l.close, l.hint];
+    assert.ok(l.tools[0] * l.scale <= 15 && l.tools[1] * l.scale <= 15);
+    assert.ok(l.tools[3] * l.scale >= 43.99);
+    assert.ok(
+      l.count[0] * l.scale <= 24 &&
+        (l.h - l.count[1] - l.count[3]) * l.scale <= 18,
+    );
+    assert.equal(
+      l.cabSite[0] + l.cabSite[2] / 2,
+      l.readout[0] + l.readout[2] / 2,
+    );
+    assert.ok(l.cabSite[1] + l.cabSite[3] <= l.readout[1]);
+    assert.equal(l.close[2], l.close[3]);
     const [vx, vy, vw, vh] = l.view;
     assert.ok(vw / vh <= 0.77, "door is taller than it is wide");
     assert.ok(
@@ -293,7 +322,9 @@ test("The full doorway and separate controls fit phones, tablets and desktops", 
     if (l.tall) {
       for (const control of [l.readout, l.count, l.close])
         assert.ok(control[1] >= vy + vh);
-      assert.ok(l.readout[0] < l.count[0] && l.count[0] < l.close[0]);
+      assert.ok(
+        l.count[0] + l.count[2] < l.readout[0] && l.readout[0] < l.close[0],
+      );
     } else {
       for (const control of [l.readout, l.close])
         assert.ok(control[0] > vx + vw);
@@ -315,7 +346,7 @@ test("The full doorway and separate controls fit phones, tablets and desktops", 
         assert.ok(x + w <= u || u + a <= x || y + h <= v || v + b <= y);
       }
     }
-    assert.ok(l.close[3] * l.scale >= 44);
+    assert.ok(l.close[3] * l.scale >= 44 - 1e-6);
   }
 });
 

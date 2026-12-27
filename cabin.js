@@ -13,7 +13,15 @@ function cabinLayout(width, height) {
   const left = center - vw / 2 - 66;
   const bottom = h - bar / 2;
   const rect = (cx, cy, bw, bh) => [cx - bw / 2, cy - bh / 2, bw, bh];
-  const keyHeight = Math.max(61, 44 / scale);
+  // Floating icons use screen-sized hit targets even in short landscape.
+  const unit = Math.min(1.45, Math.max(1, scale)) / scale;
+  const edge = (tall ? 6 : 10) * unit;
+  // Fit the counter to the space left of the console or the doorway.
+  const counterSpace = tall ? w / 2 - 72 : center - vw / 2 - 3;
+  const meter = Math.min(unit, counterSpace / 106);
+  const keySize = Math.max(64, 44 / scale);
+  const displayX = tall ? w / 2 + 12 : panel;
+  const displayY = tall ? bottom + 9 : 103;
   return {
     tall,
     scale,
@@ -24,14 +32,15 @@ function cabinLayout(width, height) {
     panel,
     left,
     view: [center - vw / 2, 0, vw, vh],
-    readout: tall
-      ? rect(w / 2 - 125, bottom, 99, 46)
-      : rect(panel, 103, 96, 52),
-    count: tall ? rect(w / 2 - 27, bottom, 91, 42) : rect(left, 408, 92, 41),
+    readout: rect(displayX, displayY, tall ? 108 : 96, tall ? 38 : 52),
+    cabSite: rect(displayX, displayY - (tall ? 32 : 40), 100, 16),
+    count: [16 * meter, h - 44 * meter, 88 * meter, 32 * meter],
+    meter,
     close: tall
-      ? rect(w / 2 + 109, bottom, 138, 57)
-      : rect(panel, 365, 102, keyHeight),
-    tools: tall ? rect(w - 53, 26, 90, 38) : rect(left, 45, 92, 39),
+      ? rect(w / 2 + 120, bottom, 68, 68)
+      : rect(panel, 362, keySize, keySize),
+    tools: [edge, edge, 91 * unit, 44 * unit],
+    unit,
     hint: rect(
       center,
       vh - (tall ? 33 : 36),
@@ -51,7 +60,17 @@ function fitCabin(cab, elevator) {
   const { scale, tall } = layout;
   cab.classList.toggle("portrait", tall);
   cab.style.setProperty("--u", scale + "px");
-  for (const key of ["view", "readout", "count", "close", "tools", "hint"]) {
+  cab.style.setProperty("--meter", layout.meter * scale + "px");
+  cab.style.setProperty("--hud", layout.unit * scale + "px");
+  for (const key of [
+    "view",
+    "cabSite",
+    "readout",
+    "count",
+    "close",
+    "tools",
+    "hint",
+  ]) {
     const elem = cab.querySelector(key === "tools" ? ".tools" : "#" + key);
     const [x, y, w, h] = layout[key];
     Object.assign(elem.style, {

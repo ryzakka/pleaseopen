@@ -55,7 +55,7 @@ undian memilih suasana tenang (40%), hantu berlari (30%), manusia berlari (20%),
 atau hantu yang hanya menatap (10%). Bila tidak ada pertemuan yang sesuai, lorong
 tetap tenang. Langkah lari bisa berasal dari manusia atau hantu. Tidak ada NPC
 yang melewati pintu selama jeda jika pemain tidak menutup pintu. Sesudah lampu
-pulih, waktu minimum untuk menekan CLOSE saat hantu menerjang adalah 2,5 / 2,2 /
+pulih, waktu minimum untuk menekan tombol tutup saat hantu menerjang adalah 2,5 / 2,2 /
 1,9 / 1,6 / 1,3 detik dari bab 01 sampai 05. Waktu penyegelan dihitung terpisah.
 Aktifkan pengaturan kurangi gerakan di perangkat sebelum memuat gim untuk melewati
 pemadaman dan kedipan. Bayangan, sorot merah atau ketukan berbalas dapat muncul
@@ -64,12 +64,13 @@ dan tidak muncul pada dua pemberhentian pertama atau di lobi.
 
 ## Kabin lift 03
 
-Pintu baja berlapis kaca bening memakai ambang beralur dengan lampu merah.
-Di layar lebar, pegangan tangan mengikuti perspektif dinding. Indikator jingga,
-deretan tombol lantai dan **CLOSE** berada di panel kanan. Angka 1 menyala
-sebagai tujuan. Pemain hanya perlu menekan **CLOSE** untuk melanjutkan.
-Di layar sempit, indikator, jumlah penumpang dan **CLOSE** berjajar di bawah pintu.
-Ikon orang menunjukkan jumlah penumpang dari 13 yang bisa diselamatkan per bab.
+Di kiri atas layar ada ikon suara dan layar penuh. Ikon orang di kiri bawah
+menunjukkan jumlah penumpang dari 13 orang yang bisa diselamatkan per bab.
+
+Nama gedung tertera di atas indikator lantai. Di layar lebar, panel kanan
+memuat indikator, deretan tombol lantai dan tombol tutup. Angka 1 menyala
+sebagai tujuan. Di layar sempit, indikator dan tombol tutup berada di bawah
+pintu. Gunakan tombol bulat dengan dua segitiga yang saling berhadapan.
 
 | Lokasi | Pintu dan lampu | Dinding dan ornamen | Suara |
 | --- | --- | --- | --- |
@@ -82,7 +83,7 @@ Ikon orang menunjukkan jumlah penumpang dari 13 yang bisa diselamatkan per bab.
 ## Cara bermain
 
 Lift turun dari lantai 50 ke lobi di lantai 1. Tunggu manusia masuk dan penghitung
-penumpang bertambah. Ketuk **CLOSE** atau tekan **spasi** untuk menutup pintu sebelum
+penumpang bertambah. Ketuk **tombol tutup** atau tekan **spasi** untuk menutup pintu sebelum
 hantu masuk. Pintu perlu 0,56 detik sampai celahnya cukup sempit untuk menghalangi
 siapa pun. Orang yang tertinggal mengurangi jumlah yang selamat. Satu hantu yang
 lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
@@ -118,8 +119,8 @@ saat orang terjatuh maupun di lantai lain. Mode kurangi gerakan menonaktifkan re
 Sesekali hantu juga meniru orang yang panik. Peluangnya naik dari 12% ke 28% per perjalanan,
 maksimal sekali. Pada 35% kemunculan tersebut, penyamar ini juga jatuh.
 Wajahnya berubah saat ia mengangkat kepala, lalu ia berlari ke lift. Tekan
-**CLOSE** segera setelah ia mulai berubah. Hanya satu orang atau hantu yang bisa jatuh tiap perjalanan.
-Ada hantu yang berhenti menatap di depan lift sampai kamu menekan **CLOSE**.
+**tombol tutup** segera setelah ia mulai berubah. Hanya satu orang atau hantu yang bisa jatuh tiap perjalanan.
+Ada hantu yang berhenti menatap di depan lift sampai kamu menekan **tombol tutup**.
 Benturan, jejak tangan, atau cakaran bisa muncul paling banyak dua kali dalam
 satu perjalanan, dengan jeda setidaknya satu pertemuan hantu.
 Jika ada manusia tertinggal di lantai yang sama dengan hantu, lihat melalui kaca

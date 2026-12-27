@@ -88,6 +88,9 @@
           height="270"
           aria-label="Pemandangan dari dalam lift"
         ></canvas>
+        <svg id="cabSite" viewBox="0 0 100 16">
+          <text id="siteName" x="51" y="12" text-anchor="middle"></text>
+        </svg>
         <div id="readout">
           <span id="floor">50</span
           ><canvas
@@ -107,10 +110,7 @@
           ><span id="aboard">00</span><span class="capacity">/13</span></span
         >
         <button id="close" disabled aria-label="Tutup pintu lift">
-          <span class="push"
-            ><span class="key" aria-hidden="true"></span>
-            <span>CLOSE</span></span
-          >
+          <canvas id="key" width="192" height="192" aria-hidden="true"></canvas>
         </button>
         <div id="hint" role="status"></div>
       </div>
@@ -154,14 +154,14 @@
           manusia masuk sampai penghitung penumpang bertambah.
         </li>
         <li>
-          Ketuk <b>CLOSE</b> sebelum hantu masuk. Pintu butuh waktu untuk
-          menutup. Perhatikan mata, leher, dan cara berjalan. Waspadai sosok
-          yang berubah wujud. Perempuan pembawa boneka dan murid yang merayap
-          juga hantu.
+          Ketuk <b>tombol tutup</b> bergambar dua segitiga yang saling
+          berhadapan sebelum hantu masuk. Pintu butuh waktu untuk menutup.
+          Perhatikan mata, leher, dan cara berjalan. Waspadai sosok yang berubah
+          wujud. Perempuan pembawa boneka dan murid yang merayap juga hantu.
         </li>
         <li>
-          Jika lorong sudah kosong, tetap ketuk <b>CLOSE</b> untuk turun. Kamu
-          juga bisa menekan spasi.
+          Jika lorong sudah kosong, tetap ketuk <b>tombol tutup</b> untuk turun.
+          Kamu juga bisa menekan spasi.
         </li>
       </ol>
       <p>
