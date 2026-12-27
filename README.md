@@ -353,6 +353,25 @@ lebih dahulu, ia masuk dan permainan berakhir. Jika berhasil,
 lift kembali menuju lantai biasa. Mode kurangi gerakan meredam perubahan
 cahaya dan gerakan, menahan angka di **--**, serta memberi waktu tambahan.
 
+### Lantai Janggal di Menara Kasumi
+
+Di Bab 10, lift barang bisa tersangkut **dua atau tiga kali** di antara
+hentian biasa. Saat rem gagal, lift jatuh 3–5 lantai sebelum pengaman
+mencengkeram rel. Lantai yang dilalui kosong. Seluruh 26 pekerja tetap
+bisa diselamatkan. Pada kesempatan lain listrik bisa padam atau beban
+penyeimbang terjun di samping kisi.
+
+Saat indikator menunjukkan **--**, perhatikan tepi kisi. Ada yang memanjat
+dari bawah, berayun terbalik atau menyergap dari samping. Gangguan dan
+arah serangan diacak terpisah. Masing-masing hanya muncul sekali dalam
+satu perjalanan. Ada sedikitnya empat hentian biasa di antaranya.
+
+Tunggu petunjuk, lalu ketuk tombol tutup atau tekan spasi **8–11 kali**.
+Angka di layar menunjukkan sisa ketukan. Tiap ketukan menarik kisi satu
+takik. Pengunci perlu waktu untuk mencapai takik terakhir. Jika berhasil,
+lift melanjutkan perjalanan ke tujuan yang masih menyala. Mode kurangi
+gerakan meredam pemadaman, meniadakan guncangan dan menambah waktu 1,65 detik.
+
 ## Serangan satpam di lift
 
 Mulai hentian kelima, satpam bisa muncul secara acak dalam dua kejadian.
@@ -562,6 +581,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `omens.js` memilih dan menggambar enam penampakan khusus sekolah, rumah sakit dan pabrik.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
 - `snare.js` mengatur serangan satpam, rantai, dan waktu ketukan pada hentian lift biasa.
+- `snag.js` mengatur pengaman lift barang, ketukan, dan sosok pada kisi di Bab 10.
 - `odd.js` mengatur urutan kejadian di Lantai Janggal, ketukan, gerak pintu dan waktu serangan.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.

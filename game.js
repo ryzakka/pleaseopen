@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   ...[
     "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
-    "site", "cast9", "siteFaces", "tower",
+    "climbers", "site", "cast9", "siteFaces", "tower",
     "lift",
     "cover",
     "placesA",
@@ -207,7 +207,7 @@ function start() {
     requestAnimationFrame(frame);
     return;
   }
-  stops = chapter === siteId ? freightRoute(reduced) : !isLift(chapter) ? startBus() : directRoute(
+  stops = chapter === siteId ? freightRoute(reduced, Math.random, previousOdd(chapter)) : !isLift(chapter) ? startBus() : directRoute(
     dressRoute(route(chapter), chapter, shuffled),
     chapter,
     seal,
@@ -285,6 +285,10 @@ function arrive() {
 function closeLift() {
   if (chapter === shopId) return pressShop(false);
   if (busPause.open) return;
+  if (state === "travel" && stop.snag) {
+    if (pumpCage(stop.snag, t-hold)) fx.jamClick(true);
+    return;
+  }
   if (state === "visit" && stop.forest) return pressForest(false);
   if (chapter === 7 && state === "exit" && !isFinite(shut) && railTerminalReady()) {
     shut = t;
@@ -354,7 +358,7 @@ function finish(lost) {
   if (!isLift(chapter)) return endBus(lost);
   state = "result";
   const c = chapters[chapter];
-  const landing = stop.odd ? words.odd : stop.name ?? words.floor(digits(stop.floor));
+  const landing = stop.odd || (lost && killer?.snag) ? words.odd : stop.name ?? words.floor(digits(stop.floor));
   prepareResult(lost, lost ? landing : words.lobby);
   el("summary").textContent = lost
     ? words.breach(passengers.length)
@@ -379,6 +383,7 @@ function finish(lost) {
   showResult();
 }
 function positionAt(time) {
+  if (stop.snag) return snagPosition(stop.snag, time-hold);
   const next = stops[index + 1].floor;
   return (
     stop.floor + (next - stop.floor) * rideProgress(time - hold, travel - hold)
@@ -419,6 +424,12 @@ function leaveLanding() {
   }
   ride = rideProfile(chapter, stop.floor, stops[index + 1].floor,
     passengers.length / chapters[chapter].target);
+  if (stop.snag) {
+    // Finish any attack on the departing landing before the hoist slips.
+    hold = Math.max(.32, hold);
+    travel = Infinity;
+    return;
+  }
   travel = hold + ride.duration;
   if (haunting?.index === index)
     haunting = startHaunting(
@@ -487,6 +498,8 @@ function update(dt) {
       t * npcRate >= departure.soundAt
     )
       fx.drag(departure.side);
+    if (stop.snag && t >= hold)
+      return updateSnag(stop.snag, prev-hold, t-hold);
     if (prev < hold && t >= hold) fx.motor(ride);
     if (prev < hold + ride.brake && t >= hold + ride.brake) fx.brake();
     if (
@@ -1153,9 +1166,10 @@ function renderScene() {
     cab.style.setProperty("--outage", String(dim));
   }
   const moving = state === "travel";
+  const snag = moving && stop.snag && t >= hold ? snagFrame(stop.snag,t-hold,reduced) : null;
   const hit = impact && impactFrame(impact, impactAge(), reduced);
   const snare = !moving && !stop.snare?.abandoned && stop.snare;
-  const shock = snare && !reduced ? snareShock(snare, t) : null;
+  const shock = snag || (snare && !reduced ? snareShock(snare, t) : null);
   const dim = shock ? shock.dim :
     stop.dimAt < shut * npcRate
       ? lampDip(
@@ -1169,7 +1183,7 @@ function renderScene() {
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
   const doorTime = moving ? 1 + t / closing : progress;
-  const motion = cabMotion(
+  const motion = snag ? {x:0,y:0,roll:snag.roll} : cabMotion(
     moving ? t - hold : t,
     moving,
     ride?.duration ?? 0,
@@ -1223,9 +1237,11 @@ function renderScene() {
         elevator.storey
       : 0;
   const apparition = moving && hauntingFrame(haunting, index, t - hold);
+  if (snag) drawSnag(ctx,stop.snag,snag,layout.aspect,reduced);
   const jam = !moving && t >= opening && (stop.odd || snare);
   const play = moving ? motion.y * elevator.sway * .001 : 0;
-  elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, jam, play);
+  elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, snag || jam, play);
+  if (snag) drawGrip(ctx,stop.snag,snag,layout.aspect,true);
   if (snare?.kind === "hook") drawChain(snare, t);
   if (apparition?.kind === "reflection") cabinShadow(ctx, apparition);
   ctx.restore();
@@ -1234,7 +1250,11 @@ function renderScene() {
     .065 * recoil(doorTime - .9, 12, 4) +
     (ride ? .078 * recoil((moving ? t - hold : t + ride.duration) - ride.brake, 10, 4) : 0)
   );
-  elevator.light(ctx, t, reduced, layout.aspect, pendulum);
+  elevator.light(ctx, t, reduced, layout.aspect, snag ? snag.roll*6 : pendulum);
+  if (snag && snag.blackout) {
+    ctx.fillStyle = "rgba(2,3,6,"+snag.blackout+")";
+    ctx.fillRect(-24,-24,1008,588);
+  }
   if (moving && !reduced) {
     const spill = elevator.shaftLight(ctx, position, stop.floor, stops[index + 1].floor);
     if (spill) cab.style.setProperty("--spill", spill);
@@ -1317,6 +1337,11 @@ el("skipIntro").onclick = finishOpening;
 el("prologue").oncancel = finishOpening;
 el("railOpen").onclick = () => chapter === shopId ? pressShop(true) : openRailDoors();
 closeButton.onclick = closeLift;
+// Space is handled on keydown. A focused button can also emit a synthetic
+// click on keyup after a touch, buying an extra tooth on the safety catch.
+closeButton.onkeyup = event => {
+  if (event.code === "Space") event.preventDefault();
+};
 el("retry").onclick = start;
 el("home").onclick = () => el("result").close();
 el("result").onclose = () => {

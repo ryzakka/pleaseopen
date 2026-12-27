@@ -3618,3 +3618,84 @@ test("A nine-chapter save opens Kasumi without mixing its score with train or sh
     assert.equal(storyEnding(read().latest).total,150);
   } finally {if(old)global.localStorage=old;else delete global.localStorage;}
 });
+
+const {pumpCage,snagOutcome,snagPosition,snagFrame} = require("./snag.js");
+test("Kasumi mixes faults and attacks independently without skipping calls or repeating the last visit", () => {
+  let seed=13, last;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  const pairs=new Set(), sizes=new Set();
+  for (let run=0;run<200;run++) {
+    const route=freightRoute(false,random,last);
+    const events=route.filter(s=>s.snag).map(s=>s.snag);
+    sizes.add(events.length);
+    assert.notEqual(events[0].fault,last?.first);
+    assert.notEqual(events[0].attack,last?.attack);
+    assert.ok(events.some(s=>s.fault==="fall"));
+    assert.ok(events.some(s=>s.attack==="climb"));
+    for (const key of ["fault","attack","figure"])
+      assert.equal(new Set(events.map(s=>key==="figure"?s.figure.role:s[key])).size,events.length);
+    let prev= -1;
+    for (const [i,level] of route.entries()) {
+      const s=level.snag;
+      if (!s) continue;
+      pairs.add(s.fault+"-"+s.attack);
+      assert.ok(i-prev>=5);
+      prev=i;
+      assert.equal(s.from,level.floor);
+      assert.equal(s.to,route[i+1].floor);
+      if (s.fault==="fall") assert.ok(s.from-s.caughtAt>=3 && s.from-s.caughtAt<6);
+      assert.equal(snagPosition(s,0),s.from);
+      assert.equal(snagPosition(s,s.jam),s.caughtAt);
+      for (let t=0;t<s.deadline;t+=.05) {
+        const p=snagPosition(s,t);
+        assert.ok(p<=s.from && p>s.to);
+      }
+      s.restart=s.deadline+1;
+      s.duration=2;
+      assert.equal(snagPosition(s,s.restart+s.duration),s.to);
+    }
+    last={first:events.at(-1).fault,attack:events.at(-1).attack};
+  }
+  assert.equal(pairs.size,9);
+  assert.deepEqual([...sizes].sort(),[2,3]);
+});
+
+test("The freight pawl buffers individual taps and the final tooth must land before breach",()=>{
+  for (const reduced of [false,true]) {
+    for (const {snag:s} of freightRoute(reduced,()=>.12).filter(level=>level.snag)) {
+      assert.equal(pumpCage(s,s.release-.01),false);
+      assert.equal(snagFrame(s,0,reduced).aperture,0);
+      assert.ok(snagFrame(s,s.release,reduced).aperture>.2);
+      assert.ok(s.needed>=8 && s.needed<=11);
+      const late=structuredClone(s);
+      for (let i=0;i<s.needed;i++) {
+        assert.ok(pumpCage(s,s.release+.65+i*.29));
+        assert.ok(pumpCage(late,late.deadline-.06));
+      }
+      assert.equal(pumpCage(s,s.release+3.7),false);
+      assert.ok(s.end < s.deadline);
+      assert.equal(snagOutcome(s,s.end-.01),"jam");
+      assert.equal(snagOutcome(s,s.end+.08),"sealed");
+      assert.equal(snagOutcome(late,late.deadline+.08),"caught");
+      assert.equal(snagOutcome(late,late.end),"caught");
+      assert.equal(snagFrame(s,s.end,reduced).aperture,0);
+      assert.equal(snagFrame(s,s.end+.7,reduced).fade,0);
+      assert.ok(s.strokes.every((stroke,i)=>!i || stroke.start>=s.strokes[i-1].end));
+    }
+  }
+});
+
+test("Reduced motion keeps the same Kasumi route and extends the tap window without shaking",()=>{
+  const map=reduced=>freightRoute(reduced,()=>0).filter(x=>x.snag).map(x=>x.snag);
+  const normal=map(false);
+  for (const [i,s] of map(true).entries()) {
+    assert.equal(s.from,normal[i].from);
+    assert.equal(s.to,normal[i].to);
+    assert.ok(s.deadline>normal[i].deadline+1.5);
+    for(let t=0;t<s.deadline;t+=.06) {
+      const f=snagFrame(s,t,true);
+      assert.ok(!f.x && !f.y && !f.roll);
+      assert.ok(f.blackout<.3 && f.aperture>=0 && f.aperture<.5);
+    }
+  }
+});

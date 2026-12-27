@@ -922,7 +922,7 @@ function makeElevator(metal, atlas, cover, id) {
       g.restore();
     },
     doors(g, progress, shutting, reduced, hit, drop, apparition, jam, play) {
-      if (gate) return gate(g, progress, shutting, reduced, hit, play);
+      if (gate) return gate(g, progress, shutting, reduced, hit, play, jam?.aperture);
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {

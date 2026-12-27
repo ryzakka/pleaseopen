@@ -675,6 +675,33 @@ const fx = (() => {
         play(tone, tone * 2.4, 0.13, 0.069, 0.01, false, source, 0.004);
       }
     },
+    hoistFault(fault, span, side) {
+      if (!ac || muted) return;
+      const rail = inHall(.64*side,.18);
+      play(56,86,span,.145,0,false,master,.31);
+      if (fault==="fall") {
+        // Winding drum accelerates until the safety dogs bite.
+        play(164,1830,span-.37,.145,.37,true,rail,.78);
+        play(69,410,span-.56,.097,.56,false,master,.66);
+        for (let i=0;i<10;i++) {
+          const beat=span*(1-Math.pow(1-i/10,1.7));
+          play(1960,403,.12,.115,beat,true,rail);
+        }
+      } else if (fault==="counterweight") {
+        creak(.05,span*.69,.5,.14,rail);
+        knock(span*.74,.24,rail);
+        play(520,63,span*.25,.13,span*.74);
+      } else {
+        play(1370,64,.31,.15,span-.47,true);
+        knock(span-.44,.13);
+      }
+    },
+    hoistTooth(i) {
+      if (!ac || muted) return;
+      play(3300,260,.135,.165,0,true);
+      play(181+i*8,83,.13,.086);
+      knock(.11,.11);
+    },
     siteReveal(role, lane) {
       if (!ac || muted) return;
       const out = inHall(lane * .45, .31);

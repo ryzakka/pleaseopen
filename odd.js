@@ -69,7 +69,7 @@ function previousOdd(chapter) {
   catch { return null; }
 }
 function rememberOdd(chapter, event) {
-  const last = { first: event.scenes[0].kind, attack: event.attack };
+  const last = { first: event.fault ?? event.scenes[0].kind, attack: event.attack };
   lastOdd[chapter] = last;
   try { localStorage.setItem("pleaseopen.odd." + chapter, JSON.stringify(last)); }
   catch { /* Memory only. */ }

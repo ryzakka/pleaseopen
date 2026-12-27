@@ -1,6 +1,6 @@
 // Kasumi's crews have their own arrival schedule. All cue times below are in
 // actor seconds. Convert the real reaction window only once, at scheduling.
-function freightRoute(reduced, random = Math.random) {
+function freightRoute(reduced, random = Math.random, previous) {
   function mix(deck) {
     for (let i = deck.length - 1; i > 0; --i) {
       const n = Math.floor(random() * (i + 1));
@@ -22,8 +22,25 @@ function freightRoute(reduced, random = Math.random) {
   const workers = cycle([0,1,2,3]), spirits = cycle([0,1,2,3]);
   const wind = ["rebar","gust","rig","rain","gust","gust","timber","rig","pipe"];
   const count = 30 + Math.floor(random() * 3);
-  const floors = mix(Array.from({length:48}, (_,i) => i+2))
-    .slice(0,count-1).sort((a,b)=>b-a);
+  // Reserve empty decks before assigning people. Even a free fall must
+  // stop short of the next scheduled landing, including on a packed run.
+  const slots = [4 + Math.floor(random()*5), count-8 + Math.floor(random()*5)];
+  if (random() < .43) slots.splice(1,0,13 + Math.floor(random()*4));
+  function incidents(pool, last) {
+    const choices = mix(pool.slice());
+    if (choices[0] === last) choices.push(choices.shift());
+    if (choices[2] === pool[0] && slots.length === 2)
+      [choices[1],choices[2]] = [choices[2],choices[1]];
+    return choices;
+  }
+  const faults = incidents(["fall","counterweight","cut"],previous?.first);
+  const attacks = incidents(["climb","swing","rush"],previous?.attack);
+  const roles = mix([0,1,3]);
+  const drop = 3 + Math.floor(random()*3);
+  const falling = slots[faults.indexOf("fall")];
+  const floors = mix(Array.from({length:48-drop}, (_,i) => i+2))
+    .slice(0,count-1).sort((a,b)=>b-a)
+    .map((floor,i)=>i<falling ? floor+drop : floor);
   floors.unshift(50);
   // Split 26 people across calls. Interleave empty crew slots (ghosts alone)
   // with occupied floors so the last few stops never become predictable.
@@ -77,6 +94,21 @@ function freightRoute(reduced, random = Math.random) {
     return level;
   });
   route.push({floor:1, hall:3, chapter:9, actors:[], ambience:"rain", side:1});
+  slots.forEach((i,n)=>{
+    const level = route[i];
+    const fault = faults[n], attack = attacks[n];
+    const role = roles[n], side = random()<.5 ? -1 : 1;
+    const jam = fault==="fall" ? 2.08 : fault==="cut" ? 1.36 : 1.81;
+    const release = jam + 1.88 + random()*.8;
+    const window = 4.85 - n*.38 + (reduced ? 1.65 : 0);
+    const caughtAt = level.floor - (fault==="fall" ? drop : 0) - .42;
+    level.snag = {
+      fault, attack, side, jam, release, caughtAt, deadline:release+window,
+      from:level.floor, to:route[i+1].floor,
+      figure:{kind:"M",cast:9,form:"accident",role,skin:role,lane:0,snag:true},
+      needed:8+n+Math.floor(random()*2), strokes:[], end:Infinity, restart:Infinity, lastTap:-Infinity,
+    };
+  });
   return route;
 }
 
@@ -144,8 +176,8 @@ function makeFreightGate(metal, surface, grad, bolt, caution) {
     return g.canvas;
   }
   const upper=leaf(true), lower=leaf(false);
-  return (g,progress,shutting,reduced,hit,play)=>{
-    const gap = freightGap(progress,shutting,reduced)*266;
+  return (g,progress,shutting,reduced,hit,play,aperture)=>{
+    const gap = (aperture ?? freightGap(progress,shutting,reduced))*266;
     const jitter = reduced ? 0 : play*390 + (hit?.y ?? 0)*.38;
     g.save();
     g.translate(180,jitter);
