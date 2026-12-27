@@ -68,7 +68,7 @@ hentian. Bab 03 dan 06 masing-masing punya satu hentian tambahan di Lantai Jangg
 | Sekolah | 20 | 21–23 | 5 |
 | Pabrik industri | 22 | 25–27 | 6 |
 | Bus terakhir | 24 di putaran pertama, lalu bebas | 28–31, lalu 19–26 per putaran | Satu Halte Janggal per putaran dan tipuan acak |
-| KRL malam | Bebas | 8 desa dan 1 stasiun akhir | Pengejar, penyamaran dan pantulan di kaca |
+| KRL malam | Bebas | 8 desa, 2–3 Stasiun Janggal dan 1 stasiun akhir | Gangguan pintu, kelistrikan, dan penampakan di kaca |
 
 Jika ada yang tertinggal, kamera kembali ke lantai masing-masing lalu
 memperlihatkan para penyintas yang menunggu di lobi. Jika tak seorang pun
@@ -155,6 +155,29 @@ Setiap putaran melewati delapan desa dalam urutan acak, kemudian Kamisato.
 Jarak waktu antara penumpang dan pengejar menyusut seiring bertambahnya
 jumlah stasiun. Rekor jumlah penumpang yang naik disimpan secara terpisah
 di `pleaseopen.rail.1`. Hasil bab 08 tidak mengubah epilog bab 01–07.
+
+### Stasiun Janggal
+
+Di antara stasiun desa, KRL mengerem mendadak dua atau tiga kali per
+putaran. Ada setidaknya dua stasiun biasa di antara dua peron tak dikenal.
+Peron tambahan tidak mengurangi jumlah penumpang. Di sini, pintu terbuka
+sendiri. Tunggu sampai salah satu tombol menyala.
+
+- **Tekanan bocor.** Ketuk jingga terus. Jika terhenti selama 0,85 detik,
+  pintu mulai bergeser terbuka lagi.
+- **Listrik padam.** Ketuk hijau lima kali untuk memulihkan daya, lalu
+  jingga untuk menutup pintu.
+- **Relai terganggu.** Ikuti tiga atau empat rangkaian ketukan. Tombol
+  yang harus ditekan berganti setiap kali angka turun ke nol.
+
+Tombol **←** mewakili hijau dan **→** atau **Spasi** mewakili jingga.
+Menahan tombol tidak dihitung berulang kali. Indikator di atas pintu
+menunjukkan sisa ketukan, tahap dan waktu. Ketukan terakhir harus diterima
+sebelum waktu habis. Pilihan kurangi gerakan memberi tambahan dua detik.
+
+Latar peron, sosok, penampakan awal dan kerusakan diacak secara terpisah.
+Setelah pintu rapat, kereta melanjutkan rute semula. Jika gagal, foto
+di layar akhir menampilkan sosok yang masuk.
 
 ## Lorong dan listrik
 
@@ -424,6 +447,7 @@ setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
+- `forest.js` mengatur Stasiun Janggal dengan tiga peron di `lostPlatform.webp`, pose tubuh di `lostSpirits.webp` dan ekspresi di `lostFaces.webp`.
 - `rail.js` mengatur rute, sinyal, pintu geser, pemandangan dan penumpang KRL. Asetnya ada di `carriage.webp`, `villagers.webp`, `platforms.webp`, `railGhosts.webp` dan `railLine.webp`.
 - `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta aset khusus bus di `ridersA.webp`, `ridersB.webp`, `nightA.webp`, `nightB.webp`, `rising.webp`, `pursuit.webp` dan `straps.webp`.
 - `cinema.js` menampilkan panduan, pemilihan bab dan prolog dengan potret malam di `placesA.webp` dan `placesB.webp`.

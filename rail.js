@@ -64,6 +64,7 @@ function railRoute(reduced, offset = 0, random = Math.random) {
 if (typeof module !== "undefined") module.exports = { railRoute, platforms };
 
 function openRailDoors() {
+  if (state === "visit" && stop.forest) return pressForest(true);
   if (chapter !== 7 || state !== "platform" || busPause.open) return;
   el("railOpen").disabled = true;
   state = stop.terminal ? "exit" : "visit";
@@ -142,6 +143,7 @@ function railQueue(level, age) {
 }
 
 function railPlatform(level, dx, age, clock) {
+  if (level.forest) return forestPlatform(level.forest, dx, age, state === "visit");
   ctx.save();
   ctx.translate(dx, 0);
   const hall = level.hall;
@@ -174,7 +176,7 @@ function railPlatform(level, dx, age, clock) {
 }
 
 function railLandscape(moving, u, elapsed) {
-  const distance = smooth(u);
+  const distance = smooth(stop.ride === "brake" ? u / 0.89 : u);
   const travelX = reduced ? 0 : distance * 3072;
   const road = stop.road;
   const far = 480 - (travelX * 0.26 % 768);
@@ -208,10 +210,10 @@ function railLandscape(moving, u, elapsed) {
       ctx.globalAlpha = 1;
     }
   } else {
-    if (travelX < 700) railPlatform(stop, -travelX, elapsed, elapsed);
-    if (travelX > 2372) railPlatform(stops[index+1], 3072 - travelX, 0, 0);
+    if (travelX < (stop.forest ? 1100 : 700)) railPlatform(stop, -travelX, elapsed, elapsed);
+    if (travelX > (stops[index+1].forest ? 1972 : 2372)) railPlatform(stops[index+1], 3072 - travelX, 0, 0);
   }
-  if (moving && stop.ride) {
+  if (moving && stop.ride && stop.ride !== "brake") {
     ctx.save();
     const show = smooth((u - 0.26) / 0.12) * smooth((0.76 - u) / 0.13);
     if (stop.ride === "crossing") {
@@ -229,11 +231,12 @@ function railLandscape(moving, u, elapsed) {
   }
 }
 
-function railDoors(closed) {
+function railDoors(closed, forest) {
   // The steel doors retract into pockets between the doorway and seats.
   for (const side of [-1,1]) {
     ctx.save();
-    ctx.translate(480 + 159 * (1 - closed) * side, 100);
+    const position = forest ? forestClosure(forest,t,side,reduced) : closed;
+    ctx.translate(480 + 159 * (1 - position) * side, 100);
     ctx.scale(side,1);
     const metal = ctx.createLinearGradient(0,0,7,375);
     for (const [p,color] of [[0,"#30332d"],[0.11,"#898778"],[0.57,"#4c524d"],[0.7,"#62655b"],[1,"#272b28"]])
@@ -290,8 +293,10 @@ function renderRail() {
   ctx.beginPath();
   ctx.rect(321,100,318,380);
   ctx.clip();
-  railDoors(closed);
+  const forest = !moving && stop.forest;
+  railDoors(closed, forest);
   ctx.restore();
+  if (forest) forestCabin(forest, t);
   const level = moving ? stops[index+1] : stop;
   ctx.save();
   ctx.textAlign="center";
@@ -299,7 +304,12 @@ function renderRail() {
   ctx.shadowBlur=6;
   ctx.font="bold 18px Mono";
   ctx.fillStyle="#ffc378";
-  ctx.fillText(digits(level.number) + "  " + level.name, moving ? 492 : 480,79,174);
+  if (forest) forestSign(forest,t);
+  else {
+    const name = level.forest ? (u < 0.5 ? stops[index+2].name : "???") : level.name;
+    const number = level.forest && u >= 0.5 ? "--" : digits(level.number);
+    ctx.fillText(number + "  " + name, moving ? 492 : 480,79,174);
+  }
   if (moving) ctx.fill(new Path2D("M380 66L391 73L380 80Z"));
   ctx.restore();
 
@@ -310,9 +320,15 @@ function renderRail() {
   g.fillStyle="#0c0c0a";
   g.fillRect(0,0,w,h);
   g.save();
-  g.translate(w/2,h/2+shake*1.6*Math.sin(t*24));
+  let jolt = 0;
+  if (!reduced) {
+    if (moving && stop.ride === "brake") jolt = 6 * Math.exp(-Math.abs(u-0.86)*21);
+    if (forest) jolt = 6 * Math.exp(-Math.abs(t-forest.release+0.52)*12)
+      + 2 * Math.exp(-(t-forest.last)*13);
+  }
+  g.translate(w/2 + jolt*Math.sin(t*49),h/2+shake*1.6*Math.sin(t*24)+jolt*Math.cos(t*55));
   g.rotate(shake*Math.sin(t*6)*0.005);
-  g.scale(1.012,1.012);
+  g.scale(1.012+jolt*0.004,1.012+jolt*0.004);
   g.translate(x-w/2,y-h/2);
   if (h>540) {
     g.drawImage(art.carriage,670,0,332,86,-x,-y,w,y+1);

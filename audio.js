@@ -644,9 +644,54 @@ const fx = (() => {
       play(1327,720,0.72,0.04,duration-0.79,false,master,0.17);
       play(4160,215,0.66,0.23,duration-0.7,true);
     },
+    forestOmen(omen, side) {
+      if (!ac || muted) return;
+      const ear = inHall(-0.8*side,0.66);
+      if (omen === "train") {
+        ear.pan.linearRampToValueAtTime(0.8*side,ac.currentTime+1.9);
+        play(180,69,1.98,0.3,0,true,ear,0.49);
+        play(571,316,1.53,0.085,0.12,false,ear,0.3);
+        for (let i=0;i<6;i++) knock(0.19+i*0.23,0.15,ear);
+      } else if (omen === "glass") {
+        for (const d of [0,0.18,0.89,1.17,1.3]) {
+          knock(d,0.15,ear);
+          play(1890,310,0.18,0.19,d,true,ear);
+        }
+      } else if (omen === "march") {
+        for (let i=0;i<5;i++) {
+          play(96,51,0.22,0.18,i*0.33);
+          play(1430,280,0.24,0.2,i*0.33,true,ear);
+        }
+      } else this.powerCut();
+      play(491,1290,2.6,0.15,0.1,true,ear,0.52);
+      play(182,58,1.22,0.19,1.62);
+    },
+    railPulse(green, change) {
+      if (!ac || muted) return;
+      knock(0,0.125);
+      play(green ? 703 : 342,green ? 912 : 126,0.11,0.068);
+      play(green ? 2830 : 1370,270,0.165,0.16,0.018,true);
+      if (change) {
+        knock(0.1,0.23);
+        play(153,54,0.39,0.18);
+      }
+    },
+    railPanic(p, side) {
+      if (!ac || muted) return;
+      const ear = inHall(side*(1-p)*0.67,0.38);
+      // Two pulse sounds under the approaching scrape of wet soles.
+      play(76,35,0.18,0.14+p*0.11);
+      play(65,42,0.14,0.11,0.12);
+      play(680+1230*p,152,0.24,0.11+p*0.2,0,true,ear);
+    },
     railSign(event) {
       if (!ac || muted) return;
-      if (event === "crossing") {
+      if (event === "brake") {
+        play(1662,864,1.45,0.065,0.34,false,master,0.37);
+        play(2610,630,1.55,0.27,0.28,true,master,0.58);
+        knock(1.73,0.36);
+        knock(1.88,0.23);
+      } else if (event === "crossing") {
         for (let i=0;i<4;i++) {
           play(967,951,0.31,0.061,i*0.37);
           play(1956,1880,0.19,0.021,i*0.37);

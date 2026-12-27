@@ -33,7 +33,7 @@ const images = Object.fromEntries(
     "lastBus",
     "city",
     "coach",
-    "platforms", "carriage", "villagers", "railGhosts", "railLine",
+    "platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces",
     "nightA",
     "nightB",
     "ridersA",
@@ -89,7 +89,7 @@ const licenses = ["anton", "mincho", "ibm-plex-mono"]
 let textureScript = "";
 if (pages) {
   const bank = {};
-  for (const k of ["platforms", "carriage", "villagers", "railGhosts", "railLine", "placesA", "placesB"]) {
+  for (const k of ["platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces", "placesA", "placesB"]) {
     bank[k] = images[k];
     delete images[k];
   }

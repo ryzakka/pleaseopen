@@ -315,7 +315,7 @@ const busScore = busRecord();
 const railScore = busRecord("pleaseopen.rail.1");
 let busRun;
 function nextCircuit(offset) {
-  return chapter === 7 ? railRoute(reduced, offset)
+  return chapter === 7 ? forestCalls(railRoute(reduced, offset), busRun.history, reduced)
     : busRoute(reduced, previousOdd(6), Math.random, offset, busRun.history);
 }
 function startBus() {
@@ -389,6 +389,7 @@ function busUpdate(prev) {
     }
     return;
   }
+  if (stop.forest) return updateForest(stop.forest, prev, t);
   if (stop.odd) return updateOdd(stop.odd, prev, t);
   if (t >= opening && !isFinite(shut)) closeButton.disabled = false;
   for (const a of stop.actors) {
@@ -427,7 +428,8 @@ function busStats() {
 
 function endBus(lost) {
   state = "result";
-  prepareResult(lost, stop.odd ? words.bus.odd : stop.name);
+  delete cab.dataset.signal;
+  prepareResult(lost, stop.forest ? words.rail.unknown : stop.odd ? words.bus.odd : stop.name);
   el("summary").textContent = busStats();
   const record = busRun.total > busRun.previous;
   el("clue").hidden = !lost && !record;

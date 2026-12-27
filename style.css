@@ -1295,3 +1295,14 @@ form button {
 }
 #cab[data-chapter="7"].portrait #hint {bottom:21%;width:95%!important}
 #cab[data-chapter="7"].portrait {--switch:clamp(54px,16vw,82px);--panel-right:8%}
+
+/* Keep the live train switch readable through a power cut. */
+#cab[data-signal] #hint {
+  color:#ffcc91;
+  font-weight:bold;
+  background:linear-gradient(90deg,transparent,#100a07f5 13% 87%,transparent);
+}
+#cab[data-signal="green"] #hint {color:#c3ffbe}
+#cab[data-signal="green"] #openKey {box-shadow:0 0 0 3px #baff9c,0 0 24px #7bef59}
+#cab[data-signal="orange"] #close:enabled #key {box-shadow:0 0 0 3px #ffbc73,0 0 24px #ff7500}
+#cab[data-signal] button:disabled :is(#key,#openKey) {filter:brightness(.38)}

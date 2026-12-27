@@ -2983,3 +2983,100 @@ test("Train records do not change a completed story or the Kisaragi high score",
     else delete global.localStorage;
   }
 });
+
+const { forestCalls, forestEvent, forestStep, forestCue, forestTap, forestClosure } = require("./forest.js");
+
+test("The forest adds two or three spaced calls while keeping all nine stations and their passengers", () => {
+  const history = {};
+  let offset = 0, seed = 101;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const counts = new Set(), combos = new Set();
+  let previous;
+  for (let lap = 0; lap < 180; lap++) {
+    const stops = railRoute(false, offset, random);
+    const passengers = stops.map(s => s.actors);
+    const circuit = forestCalls(stops, history, false, random);
+    assert.deepEqual(circuit.filter(s => !s.forest).map(s => s.actors), passengers);
+    assert.ok(circuit.at(-1).terminal && !circuit.at(-2).forest);
+    const extras = circuit.length - stops.length;
+    assert.ok(extras === 2 || extras === 3);
+    counts.add(extras);
+    for (const [i,s] of circuit.entries()) {
+      assert.equal(s.number, offset + i + 1);
+      if (!s.forest) continue;
+      assert.ok(i >= 2 && !circuit[i-2].forest && !circuit[i-1].forest);
+      assert.equal(circuit[i-1].ride, "brake");
+      assert.equal(s.actors.length, 0);
+      assert.ok(!s.terminal && !s.odd);
+      const e = s.forest;
+      for (const key of ["hall","role","omen","fault"]) assert.notEqual(e[key], previous?.[key]);
+      combos.add([e.hall,e.role,e.fault,e.omen].join());
+      previous = e;
+    }
+    offset += circuit.length;
+  }
+  assert.deepEqual(counts, new Set([2,3]));
+  assert.ok(combos.size > 80);
+});
+
+test("Switch cues reject the wrong key, change at the correct count and seal both leaves", () => {
+  for (const fault of ["relay","pressure","power"]) {
+    for (const reduced of [true,false]) {
+      for (const roll of [0.17,0.97]) {
+        const e = forestEvent({role:0,side:1,fault},1,reduced,()=>roll);
+        let time = e.release;
+        assert.equal(forestStep(e,time-0.01),"warning");
+        assert.equal(forestTap(e,time-0.01,forestCue(e).green),false);
+        assert.equal(forestClosure(e,0,1,reduced),1);
+        assert.ok(forestClosure(e,time,1,reduced) > forestClosure(e,time,-1,reduced));
+        for (const [i,count] of e.groups.entries()) {
+          time += 0.36;
+          for (let left = count; left; left--) {
+            const cue = forestCue(e);
+            assert.deepEqual(cue, {i,left,green: (e.groups.length-i)%2===0});
+            assert.equal(forestTap(e,time,!cue.green),false);
+            assert.equal(forestTap(e,time,cue.green),true);
+            time += 0.245;
+          }
+        }
+        assert.equal(e.taps,e.total);
+        assert.equal(forestCue(e),null);
+        assert.ok(e.last < e.deadline);
+        assert.equal(forestStep(e,e.last),"sealing");
+        assert.equal(forestTap(e,e.last,false),false);
+        assert.equal(forestStep(e,e.end+.01),"safe");
+        for (const side of [-1,1]) assert.equal(forestClosure(e,e.end+.01,side,reduced),1);
+      }
+    }
+  }
+});
+
+test("Leaking air rolls back only stalled pressure taps and cannot undo a winning press", () => {
+  const make = fault => forestEvent({role:1,fault},0,false,()=>0.7);
+  for (const fault of ["pressure","power","relay"]) {
+    const e = make(fault);
+    for (let i=0;i<5;i++) forestTap(e,e.release+i*0.2,forestCue(e).green);
+    forestStep(e,e.last+0.79);
+    assert.equal(e.taps,5);
+    forestStep(e,e.last+1.6);
+    assert.equal(e.taps,fault==="pressure"?3:5);
+    assert.equal(forestTap(e,e.deadline,false),false);
+    assert.equal(forestStep(e,e.deadline),"caught");
+    const win = make(fault);
+    for (let i=0;i<win.total;i++)
+      assert.ok(forestTap(win,win.deadline-0.001,forestCue(win).green));
+    assert.equal(forestStep(win,win.deadline),"sealing");
+    assert.equal(forestStep(win,win.deadline+2),"safe");
+  }
+});
+
+test("Forest close-ups match the selected spirit and reduced motion adds two seconds", () => {
+  const { lastPortrait } = require("./cinema.js");
+  for (const role of [0,1,2]) {
+    const spec = {role, fault:"relay", side:-1};
+    const e = forestEvent(spec,0.6,false,()=>0.3);
+    const gentle = forestEvent(spec,0.6,true,()=>0.3);
+    assert.equal(gentle.deadline,e.deadline+2);
+    assert.deepEqual(lastPortrait(e.figure,7),["lostFaces",3,role,4,3]);
+  }
+});

@@ -243,6 +243,7 @@ function finishOpening() {
 function lastPortrait(actor, location, faces) {
   const cast = actor.cast ?? location;
   if (actor.mask) return ["masks", actor.role, 1, 4, 2];
+  if (actor.forest) return ["lostFaces", 3, actor.role, 4, 3];
   if (cast === 7) return ["railGhosts", actor.role % 2, actor.role >> 1, 2, 2];
   if (cast === 6) {
     const column = faces.indexOf(actor.face);
@@ -262,10 +263,14 @@ function lastPassenger(g, actor) {
   const [name, col, row, cols, rows] = lastPortrait(actor, chapter, nightFaces);
   const w = g.canvas.width, h = g.canvas.height;
   // Darken the actual hall or stop around the portrait.
-  const [sheet, tile] = locationTile(chapter, stop.hall);
-  const street = art[sheet];
-  const [x, y, tw, th] = tileRect(street, sheet, tile);
-  g.drawImage(street, x, y + th / 6, tw, th * 2 / 3, 0, 0, w, h);
+  if (stop.forest) {
+    g.drawImage(art.lostPlatform, 321, 418 * stop.hall + 5, 612, 408, 0, 0, w, h);
+  } else {
+    const [sheet, tile] = locationTile(chapter, stop.hall);
+    const street = art[sheet];
+    const [x, y, tw, th] = tileRect(street, sheet, tile);
+    g.drawImage(street, x, y + th / 6, tw, th * 2 / 3, 0, 0, w, h);
+  }
   g.fillStyle = "#120506a8";
   g.fillRect(0, 0, w, h);
 
