@@ -39,14 +39,14 @@ const doorways = [
   ],
   [
     [9, 122, 117, 167, 498, 418],
-    [4, 82, 88, 139, 519, 435],
+    [8, 108, 83, 150, 510, 426],
   ],
   [
     [74, 137, 74, 126, 449, 399],
-    [96, 130, 86, 128, 445, 400],
+    [91, 120, 93, 122, 438, 414],
   ],
   [
-    [31, 119, 26, 92, 534, 454],
+    [111, 184, 106, 166, 483, 396],
     [124, 158, 129, 153, 428, 391],
   ],
   [
@@ -223,6 +223,21 @@ function planLandings(stops, chapter, shuffle, random = Math.random) {
     };
 }
 
+function fitRoomDoor(entry, chapter, hall) {
+  const east = hall === 7;
+  // On the main wing one side may be occupied by a trolley, wheelchair
+  // or windows. Keep the landing art and send the actor through a real door.
+  if (!east && (chapter === 2 || chapter === 3)) entry.side = 1;
+  if (!east && chapter === 4) entry.side = -1;
+  const [sheet, tile] = locationTile(chapter, hall);
+  entry.sheet = sheet;
+  entry.tile = tile;
+  entry.bounds = (east ? eastDoors : doorways)[chapter][Number(entry.side > 0)];
+  entry.shutter = chapter === 2 && !east;
+  entry.wood = chapter === 1 || chapter === 4 || (chapter === 0 && east);
+  entry.hinged = !entry.shutter && chapter !== 4 && !(chapter === 0 && east);
+}
+
 // Shuffle whole sets before drawing repeats. Do not give a wheelchair
 // to a runner, or let a changed costume interrupt an existing stunt.
 function dressRoute(stops, chapter, shuffle, random = Math.random) {
@@ -247,12 +262,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
     s.chapter = chapter;
     const entry = s.actors.find((a) => a.entry?.start != null)?.entry;
     if (entry) {
-      const [sheet, tile] = locationTile(chapter, s.hall);
-      entry.bounds = (s.hall === 7 ? eastDoors : doorways)[chapter][
-        Number(entry.side > 0)
-      ];
-      entry.tile = tile;
-      entry.sheet = sheet;
+      fitRoomDoor(entry, chapter, s.hall);
     }
     let previous;
     for (const a of s.actors) {
@@ -322,6 +332,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
 if (typeof module !== "undefined")
   module.exports = {
     chapters, targets, campaign, chapterNumber, following, milestones,
+    fitRoomDoor,
     dressRoute,
     locationTile,
     doorways,

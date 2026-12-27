@@ -211,7 +211,9 @@ di layar akhir menampilkan sosok yang masuk.
 ## Lorong dan listrik
 
 Setiap perjalanan lift menampilkan kedelapan lorong dan berakhir di lobi khas gedung itu.
-Dua lorong memiliki pintu kamar yang bisa terbuka dari kiri atau kanan. Lorong dan
+Dua lorong memiliki pintu samping. NPC melangkah keluar dari ambang pintu,
+lalu berbelok ke arah lift. Pintu kelas bergeser, pintu servis berayun dan
+pintu kios di lorong utama pusat perbelanjaan menggulung ke atas. Lorong dan
 warna lampu berganti tiap kali lift berhenti. Suara mengikuti ruang yang terlihat,
 dari hujan di balkon dan putaran mesin cuci sampai dengung mesin arkade.
 Di Kurogane, bunga api melayang di sisi tungku dan uap keluar dari pipa.
@@ -414,6 +416,17 @@ Di lima lift sebelumnya, wujud asli masih terlihat di lorong. Makin jauh
 perjalanan, makin sering sosok pengejar menyamar dan makin cepat langkah
 terakhirnya. Waktu penutupan di lantai biasa tetap sama.
 
+### Pertemuan khusus di tiga gedung
+
+Di sekolah, perhatikan guru yang membaca buku absen dan murid yang membungkuk
+terlalu lama. Di rumah sakit, dengarkan bunyi monitor atau ketukan alat bantu
+jalan. Di pabrik, perhatikan pelindung wajah tukang las dan oli di wajah montir.
+
+Masing-masing gedung bisa menampilkan sampai dua pertemuan ini per perjalanan.
+Ada sedikitnya dua hentian lain di antaranya. Pengunjung yang berhenti
+sesaat bisa langsung menerjang. Waktu tiba di lift dan jumlah orang yang bisa
+diselamatkan tetap mengikuti rute semula.
+
 ### Penyamaran di lorong
 
 Manusia dan hantu bisa berhenti untuk meminta tolong, mundur selangkah,
@@ -447,8 +460,8 @@ Di beberapa lantai, hantu berlari ke arah lift. Waspadai pegawai yang kepalanya
 tertekuk dan satpam yang berhenti sebelum berlari. Perempuan yang menggendong
 boneka dan Teke-Teke berseragam sekolah juga hantu.
 Perhatikan pintu kamar dan langit-langit. Pada dua atau tiga perhentian acak,
-manusia keluar dari balik pintu geser atau pintu kayu. Hantu juga bisa muncul
-dari kedua jenis kamar. Waspadai tangan yang menjulur dari celah pintu dan
+manusia keluar dari ruangan di sisi lorong. Hantu juga bisa muncul
+dari pintu yang sama. Waspadai tangan yang menjulur dari celah pintu dan
 sosok yang merangkak di langit-langit di lima lift sebelumnya.
 Pada satu atau dua perhentian acak, penumpang paling belakang bisa menoleh
 ke arah hantu, menarik napas, lalu berlari ke lift. Orang lain tetap berjalan
@@ -498,6 +511,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `haunting.js` memilih gangguan selama lift turun dan menggambar sosok di kaca serta kemunculannya kembali di lorong.
 - `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.
 - `abduction.js` menggambar perlawanan saat kaki dicengkeram dan penumpang yang terseret di balik kaca.
+- `omens.js` memilih dan menggambar enam penampakan khusus sekolah, rumah sakit dan pabrik.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
 - `snare.js` mengatur serangan satpam, rantai, dan waktu ketukan pada hentian lift biasa.
 - `odd.js` mengatur urutan kejadian di Lantai Janggal, ketukan, gerak pintu dan waktu serangan.

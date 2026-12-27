@@ -361,6 +361,19 @@ const Gait = (() => {
     };
   }
   function walk(a, time) {
+    if (a.omen) {
+      const {pause, cue, launch, rate, name} = a.omen;
+      const run = Math.max(0,time-launch);
+      const u = Math.min(1,run/(a.at-launch));
+      const slow = name==="walker" ? 0.51 : 0.83;
+      const depth = name==="bow" ? 2.4 : name==="oil" ? 2.22 : 1.98;
+      const left = Math.max(0,pause-time)*slow + depth*(1-chargeProgress(u,0,1));
+      return {
+        left, phase:Math.min(pause,time)*slow*5.2 + run*8.4/rate,
+        running:time>=launch, still:time>=pause && time<launch,
+        strides:0, sprite:true, ghost:time>=cue,
+      };
+    }
     if (a.pass) {
       const { launch, cross, lead } = a.pass;
       const run = Math.max(0, time - launch);

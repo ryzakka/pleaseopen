@@ -26,7 +26,18 @@ function panelMotion(progress, side, reduced) {
     const [end, b] = doorTrack[i];
     if (u <= end) {
       const [start, a] = doorTrack[i - 1];
-      return a + ((b - a) * (u - start)) / (end - start);
+      // Join the roller segments with continuous velocity. At a reversal
+      // the drive comes to rest before the rubber stop pushes it back.
+      const tangent = (k) => {
+        if (!k || k === doorTrack.length - 1) return 0;
+        const [x,y] = doorTrack[k];
+        const [x0,y0] = doorTrack[k-1], [x1,y1] = doorTrack[k+1];
+        const left = (y-y0)/(x-x0), right = (y1-y)/(x1-x);
+        return left*right <= 0 ? 0 : 2*left*right/(left+right);
+      };
+      const f = (u-start)/(end-start);
+      return a + (b-a)*f*f*(3-2*f) +
+        (end-start)*f*(1-f)*((1-f)*tangent(i-1)-f*tangent(i));
     }
   }
   return 1;

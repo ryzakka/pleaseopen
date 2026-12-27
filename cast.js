@@ -132,6 +132,7 @@ function drawFalseReflection(g, actor, frame, h) {
 }
 
 function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
+  if (actor.omen) return drawOmen(g, actor, clock, motion, peek);
   const ghost =
     !actor.mask && (actor.kind === "G" ||
       (actor.kind === "M" && (motion.ghost || clock >= actor.reveal)));
@@ -164,7 +165,8 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const sprint = chapter === 5 && motion.running && !motion.rear;
   const body = sprint ? escapeFrame(actor, phase)
     : castFrame(actor, phase, ghost && !motion.rear, motion.rear);
-  const frame = chapter === 5 ? workerFrame(actor, clock, motion, body) : body;
+  const turn = doorStride(actor,pose);
+  const frame = turn ?? (chapter === 5 ? workerFrame(actor, clock, motion, body) : body);
   if (motion.rear && chapter !== 0 && chapter !== 3)
     frame[5] = Math.floor(phase / 2) % 2 === 1;
   g.save();
@@ -176,7 +178,8 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
       ? 0.053 * dir + 0.017 * shift
       : 0.008 * stride * shift;
   g.rotate(lurch);
-  const size = h * (1 + step) * (sprint ? 0.94 : 1);
+  // A small transfer of weight through the knee during each side step.
+  const size = h * (1 + step) * (turn ? 0.964 : sprint ? 0.94 : 1);
   const exposure = light * (ghost ? 1.18 : sprint ? 0.8 : 1);
   if (motion.tilt && !actor.mask) {
     // Pivot the head about the neck while the braced torso stays planted.
@@ -222,7 +225,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
     );
     g.restore();
   }
-  if (ghost && !motion.rear && !motion.cover) {
+  if (ghost && !turn && !motion.rear && !motion.cover) {
     // Reflected pinpoints stay readable on the small retro grid.
     const eyes = faceMark(actor, frame, phase);
     g.fillStyle = "#fff4d6";

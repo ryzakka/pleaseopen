@@ -433,22 +433,60 @@ const fx = (() => {
         this.powerCut();
       } else if(name==="dawn")sample("shrine",.24);
     },
-    roomDoor(side, wood, scratching) {
+    omen(name, moment, lane) {
+      if (!ac || muted) return;
+      const source=inHall(lane*0.72,0.44);
+      if (moment==="launch") {
+        this.rush();
+        return;
+      }
+      const cue=moment==="cue";
+      if(name==="mask") {
+        // A short monitor pulse, then a ragged inhalation.
+        if(cue) play(380,1630,.5,.13,0,true,source,.18);
+        else play(978,971,.16,.047,0,false,source);
+      } else if(name==="walker") {
+        knock(0,.13,source); knock(.09,.08,source);
+        creak(.02,.31,cue?1.42:.66,.091,source);
+      } else if(name==="register") {
+        if(cue) {knock(0,.22,source);play(1800,380,.16,.12,0,true,source);}
+        else play(3000,1300,.31,.09,0,true,source,.12);
+      } else if(name==="bow") {
+        if(cue) this.snap();
+        else for(const hz of [638,955])play(hz,hz,.68,.048,0,false,source);
+      } else if(name==="visor") {
+        if(cue) for(const t of [0,.08,.14])play(3600,780,.12,.092,t,true,source);
+        else { knock(0,.135,source);creak(.04,.28,1.17,.085,source); }
+      } else {
+        if(cue)play(137,31,.56,.17,0,false,source);
+        else creak(0,.39,.48,.096,source);
+      }
+    },
+    roomDoor(entry) {
+      const {side,wood,shutter,hinged}=entry;
+      const scratching=entry.type==="hand";
       if (!ac || muted) return;
       const source = inHall(side * 0.82, 0.52);
       knock(0, 0.14, source);
-      if (wood) {
+      const span = (entry.emerge-entry.start)/npcRate;
+      if (scratching) {
+        for (const f of [0.65,0.72,0.79]) play(2600,530,.16,.095,f*span,true,source);
+      }
+      if (shutter) {
+        for(let n=1;n<=6;n++)knock(span*n/6,.058,source);
+        play(390,1110,span,.17,0,true,source);
+      } else if (!hinged) {
+        play(940,370,span,.16,0,true,source);
+        knock(span,.11,source);
+      } else if (wood) {
         if (!sample("wood", 0.38, source))
           creak(0.035, 0.52, 1.64, 0.18, source);
-        if (scratching)
-          for (const d of [0.44, 0.51, 0.59])
-            play(2600, 530, 0.18, 0.125, d / npcRate, true, source);
-        creak(0.73 / npcRate, 0.45, 1.27, 0.17, source);
-        knock(1.16 / npcRate, 0.12, source);
+        creak(0.55 * span, 0.45 * span, 1.27, 0.17, source);
+        knock(span, 0.12, source);
       } else {
         play(290, 1240, 1.1, 0.27, 0.02, true, source, 0.23);
         creak(0.09, 0.68, 0.76, 0.115, source);
-        knock(0.94 / npcRate, 0.165, source);
+        knock(span, 0.165, source);
       }
     },
     overhead(distance, lane) {

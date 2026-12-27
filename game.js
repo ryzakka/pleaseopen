@@ -70,7 +70,7 @@ let loadFailed = false,
 Promise.all([
   lettering,
   ...[
-    "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
+    "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
     "lift",
     "cover",
     "placesA",
@@ -215,6 +215,7 @@ function start() {
   haunting = chapter >= 6 ? null : planHaunting(stops, reduced);
 
   planSnares(stops, chapter, reduced, haunting);
+  planOmens(stops, chapter, seal, reduced, haunting);
   fx.building(chapter);
   index = 0;
   passengers = [];
@@ -548,12 +549,18 @@ function update(dt) {
     }
     for (const a of stop.actors) {
       if (a.watchAt != null && now >= a.watchAt) continue;
+      if (a.omen && now < sealedAt) {
+        for (const moment of ["pause","cue","launch"]) {
+          if (before < a.omen[moment] && now >= a.omen[moment])
+            fx.omen(a.omen.name, moment, a.lane);
+        }
+      }
       if (a.seat && before < a.seat.turn && now >= a.seat.turn && now < sealedAt)
         fx.gasp(a.lane);
       const entry = a.entry;
       if (entry?.start != null && now < sealedAt) {
         if (before < entry.start && now >= entry.start)
-          fx.roomDoor(entry.side, entry.wood, entry.type === "hand");
+          fx.roomDoor(entry);
         if (now < entry.emerge) continue;
       }
       if (
@@ -573,7 +580,7 @@ function update(dt) {
       )
         fx.snap();
       if (
-        !a.mask && (!a.act || a.act.kind === "chase") &&
+        !a.omen && !a.mask && (!a.act || a.act.kind === "chase") &&
         a.reveal > before && a.reveal <= now && now < sealedAt
       ) {
         if (a.approach || a.act) fx.unmask(a.lane);
@@ -605,7 +612,7 @@ function update(dt) {
             a.trip.grab,
           );
         const rushAt = a.form === "grin" && a.trip ? a.trip.end : a.rushAt;
-        if (!a.mask && before < rushAt && now >= rushAt) {
+        if (!a.omen && !a.mask && before < rushAt && now >= rushAt) {
           if (a.act?.kind === "vanish") fx.unmask(a.lane);
           else if (a.kind !== "M" || now >= a.reveal) fx.rush();
         }
@@ -615,7 +622,7 @@ function update(dt) {
           !(a.act && a.act.launch == null && now <= a.act.start + 0.001)
         ) {
           const m = Gait.walk(a, now);
-          if (m.hidden || m.cover === 1) continue;
+          if (m.still || m.hidden || m.cover === 1) continue;
           const distance =
             m.left ??
             (m.distance != null ? m.distance / Gait.speed : a.at - now);
@@ -774,11 +781,8 @@ function drawPerson(a, actor, time) {
   if (pose && !pose.ceiling) {
     if (!pose.visible) return;
     ctx.save();
-    // Hide the part of the body still inside the room behind the near jamb.
-    const edge = pose.near * (1 - smooth((pose.elapsed - 0.42) / 0.32));
-    ctx.beginPath();
-    ctx.rect(a.entry.side > 0 ? 180 : 180 + edge, 0, 600 - edge, 540);
-    ctx.clip();
+    clipRoomStep(ctx,a.entry,pose);
+    ctx.globalAlpha *= smooth(pose.elapsed / 0.22);
     ctx.translate(pose.offset, 0);
     actorSpace();
     const peek =

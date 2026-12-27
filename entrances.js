@@ -25,30 +25,34 @@ function entrancePose(a, time) {
   const age = time - e.start;
   const elapsed = time - e.emerge;
   const [near, far, lintel, top, sill, bottom] = roomBounds(e);
-  const out = easeEntry(elapsed / 1.78);
-  // A short tug on the latch, a pause, then a heavier swing and a small
-  // rebound against the stop. Both residents and ghosts move the same door.
-  const open = e.wood
-    ? 0.32 * easeEntry((age - 0.065) / 0.4) +
-      0.68 * easeEntry((age - 0.63) / 0.56)
-    : 0.11 * easeEntry((age - 0.06) / 0.2) +
-      0.89 * easeEntry((age - 0.27) / 0.68);
-  const rebound = age - (e.wood ? 1.19 : 0.95);
-  const swing =
-    open -
-    (rebound > 0 ? 0.039 * Math.sin(Math.PI * easeEntry(rebound / 0.28)) : 0);
-  const across = easeEntry(elapsed / 0.67);
-  const local = near - 37 + (far - near + 47) * across;
+  // Work in the time available between latch and first step. A change
+  // of door style must never leave a visitor walking through a moving panel.
+  const duration = e.emerge - e.start;
+  const u = age / duration;
+  const catchAt = e.wood ? 0.25 : 0.14;
+  const open = catchAt * easeEntry((u - 0.045) / 0.3) + (1 - catchAt) * easeEntry((u - 0.35) / 0.65);
+  const rebound = Math.sin(Math.PI * easeEntry((age - duration) / 0.31));
+  const swing = open - 0.022 * rebound;
+  // Traverse the sill once, turning on the second planted step. The lane
+  // takes over gradually as the visitor faces the player.
+  const across = Math.min(1, Math.max(0, elapsed / 1.56));
+  const out = across === 1 ? 1 : across * (1.15 + across * (0.7 - 0.85 * across));
+  const local = near - 32;
   return {
     age,
     swing,
     elapsed,
     near,
+    far,
+    lintel,
+    top,
+    sill,
+    bottom,
     out,
     visible: elapsed >= 0,
     offset: e.side * (300 - local) * (1 - out),
     lane: a.lane * out + e.side * (1 - out),
-    light: 0.34 + 0.66 * easeEntry(elapsed / 0.75),
+    light: 0.22 + 0.78 * easeEntry(elapsed / 0.97),
     // Project the actor from the midpoint of the room threshold.
     doorwayHeight: (sill - lintel + (bottom - top)) / 2,
     threshold: (sill + bottom) / 2,
@@ -67,12 +71,9 @@ function standingProjection(left, pose, skin) {
   if (pose && !pose.ceiling) {
     const start = pose.doorwayHeight * 0.82;
     const u = pose.fraction;
-    const travel = u * (0.3 + 0.7 * u);
+    const travel = u * (0.13 + 0.87 * u);
     height = 1 / ((1 - travel) / start + travel / atLift);
-    feet =
-      281 +
-      0.76 * height +
-      (pose.threshold - 281 - 0.76 * start) * (1 - easeEntry(u));
+    feet = 281 + 0.76 * height + (pose.threshold - 281 - 0.76 * start) * (1 - easeEntry(u));
   }
   return { height: height * stature, feet };
 }
@@ -81,15 +82,12 @@ function standingProjection(left, pose, skin) {
 // its free edge. The face passes edge-on and reveals its reverse side.
 function hingedLeaf(entry, swing) {
   const [near, far, lintel, top, sill, bottom] = roomBounds(entry);
-  const angle = swing * 1.39;
+  const angle = swing * (entry.hinged ? 1.19 : 1.39);
   const depth = (sill - lintel) / (bottom - top);
   const scale = 1 / (1 - (1 - 1 / depth) * Math.cos(angle));
   const nearWeight = (scale - 1) / (depth - 1);
   return {
-    x:
-      far +
-      (near - far) * nearWeight +
-      (bottom - top) * 0.415 * Math.sin(angle) * scale,
+    x: far + (near - far) * nearWeight + (bottom - top) * 0.415 * Math.sin(angle) * scale,
     y: top + (lintel - top) * nearWeight,
     base: bottom + (sill - bottom) * nearWeight,
     scale,
@@ -151,12 +149,13 @@ function panelFace(g, image, e, a, b, u0, u1, depthRatio) {
       y = a.y + (b.y - a.y) * t;
     const h = a.base + (b.base - a.base) * t - y;
     const sourceX = e.side > 0 ? 600 - sx : sx;
+    const lift = a.raised ?? 0;
     g.drawImage(
       image,
       tx + (sourceX * tw) / 600,
-      ty + (sy * th) / 540,
+      ty + ((sy + lift * (sill + (bottom - sill) * u - sy)) * th) / 540,
       1,
-      ((sill + (bottom - sill) * u - sy) * th) / 540,
+      ((sill + (bottom - sill) * u - sy) * th * (1 - lift)) / 540,
       Math.floor(x),
       y,
       1.35,
@@ -186,41 +185,49 @@ function swingingDoor(g, image, e, pose) {
   const dir = span > 0 ? 1 : -1;
   if (Math.abs(span) > 1) {
     // The reverse face has no number plate or painted handle.
-    panelFace(
-      g,
-      image,
-      e,
-      hinge,
-      end,
-      span > 0 ? 0.68 : 1,
-      span > 0 ? 0.34 : 0,
-      end.scale,
-    );
+    panelFace(g, image, e, hinge, end, span > 0 ? 0.68 : 1, span > 0 ? 0.34 : 0, end.scale);
     if (span > 0) {
       const shade = g.createLinearGradient(far, 0, x, 0);
       shade.addColorStop(0, "#090503c9");
       shade.addColorStop(1, "#28160f9c");
       polygon(g, shade, far, top, x, y, x, base, far, bottom);
-      if (e.hinged) {
-        polygon(g, "#12171a99", far, top, x, y, x, base, far, bottom);
+      if (!e.wood) {
+        polygon(g, "#12171a76", far, top, x, y, x, base, far, bottom);
+        if (span > 16) {
+          // The pressed steel grille follows the angle of the leaf.
+          for (let i = 0; i < 6; i++) {
+            const v = 0.76 + 0.016 * i;
+            const left = top + (bottom - top) * v,
+              right = y + (base - y) * v;
+            const start = left + (right - left) * 0.22,
+              end = left + (right - left) * 0.78;
+            polygon(
+              g,
+              "#070807c9",
+              far + span * 0.22,
+              start,
+              far + span * 0.78,
+              end,
+              far + span * 0.78,
+              end + 2,
+              far + span * 0.22,
+              start + 2,
+            );
+          }
+        }
       }
       // Recessed wood panels and the lit rim of the reverse face.
-      for (const [v1, v2] of e.hinged ? [] : [
-        [0.075, 0.48],
-        [0.62, 0.93],
-      ]) {
+      for (const [v1, v2] of !e.wood
+        ? []
+        : [
+            [0.075, 0.48],
+            [0.62, 0.93],
+          ]) {
         const pt = (u, v) => [
           far + span * u,
           top + (y - top) * u + ((bottom - top) * (1 - u) + (base - y) * u) * v,
         ];
-        polygon(
-          g,
-          "#130b09a0",
-          ...pt(0.12, v1),
-          ...pt(0.88, v1),
-          ...pt(0.88, v2),
-          ...pt(0.12, v2),
-        );
+        polygon(g, "#130b09a0", ...pt(0.12, v1), ...pt(0.88, v1), ...pt(0.88, v2), ...pt(0.12, v2));
         polygon(
           g,
           "#81533b66",
@@ -264,21 +271,21 @@ function slidingDoor(g, image, e, pose) {
     const fixed = side < 0 ? 0 : 1;
     const slide = pose.swing * (side < 0 ? 0.94 : 0.9);
     const end = point(seam + (fixed - seam) * slide);
-    panelFace(
-      g,
-      image,
-      e,
-      point(fixed),
-      end,
-      fixed + (seam - fixed) * slide,
-      seam,
-      1,
-    );
+    panelFace(g, image, e, point(fixed), end, fixed + (seam - fixed) * slide, seam, 1);
     g.fillStyle = "#151411";
     g.fillRect(end.x - 2, end.y, 4, end.base - end.y);
     g.fillStyle = "#777167";
     g.fillRect(end.x + side, end.y, 1.4, end.base - end.y);
   }
+}
+function shopfrontDoor(g, image, e, pose) {
+  const [near, far, lintel, top, sill, bottom] = roomBounds(e);
+  const raised = 0.95 * pose.swing;
+  const left = { x: near, y: lintel, base: sill - (sill - lintel) * raised, raised };
+  const right = { x: far, y: top, base: bottom - (bottom - top) * raised };
+  panelFace(g, image, e, left, right, 0, 1, 1);
+  polygon(g, "#171518", near, left.base - 6, far, right.base - 5, far, right.base + 1, near, left.base + 2);
+  polygon(g, "#796756", near, left.base - 6, far, right.base - 5, far, right.base - 4, near, left.base - 4);
 }
 function room(g, image, entry, pose) {
   if (pose.swing <= 0) return;
@@ -288,6 +295,7 @@ function room(g, image, entry, pose) {
   g.save();
   g.translate(right ? 780 : 180, 0);
   if (right) g.scale(-1, 1);
+  g.globalAlpha *= easeEntry(pose.swing / 0.08);
   g.save();
   polygon(g, "#060505", near, lintel, far, top, far, bottom, near, sill);
   g.clip();
@@ -297,57 +305,72 @@ function room(g, image, entry, pose) {
   inside.addColorStop(1, "#070608");
   g.fillStyle = inside;
   g.fillRect(near, 0, width, 540);
-  g.fillStyle = "#09070991";
-  g.fillRect(near, 318, width, 92);
-  g.fillRect(near + width * 0.35, 0, 4, 405);
-  polygon(g, "#05040697", near, sill, near, 401, far, bottom - 18, far, bottom);
+  // A recessed return wall and a slice of the same building beyond
+  // the opening. The threshold stays locked to the original tile seams.
+  const depth = bottom - top;
+  const [sx, sy, sw, sh] = tileRect(image, entry.sheet, entry.tile);
+  g.save();
+  g.globalAlpha *= 0.32;
+  g.drawImage(
+    image,
+    sx + sw * 0.27,
+    sy + sh * 0.16,
+    sw * 0.25,
+    sh * 0.82,
+    near,
+    top - depth * 0.11,
+    width,
+    depth * 1.17,
+  );
+  g.restore();
+  const shade = g.createLinearGradient(near, 0, far, 0);
+  shade.addColorStop(0, "#030207ee");
+  shade.addColorStop(0.27, "#03020777");
+  shade.addColorStop(0.92, "#0a0808a1");
+  g.fillStyle = shade;
+  g.fillRect(near, 0, width, 540);
+  polygon(g, "#07060899", near, sill, near, bottom - 23, far, bottom - 18, far, bottom);
   g.fillStyle = "#120e0d";
   g.fillRect(near, 0, 5, 540);
   g.fillRect(far - 5, 0, 5, 540);
   g.restore();
   g.save();
-  g.globalAlpha = pose.swing;
+  g.globalAlpha *= pose.swing;
   const spill = g.createRadialGradient(far, bottom, 0, far, bottom, 160);
   spill.addColorStop(0, entry.wood ? "#ab643447" : "#a4bcb73b");
   spill.addColorStop(1, "#00000000");
-  polygon(
-    g,
-    spill,
-    near,
-    sill,
-    far,
-    bottom,
-    far + 182,
-    bottom + 18,
-    near + 120,
-    sill + 36,
-  );
-  polygon(
-    g,
-    "#74655a",
-    near,
-    sill,
-    far,
-    bottom,
-    far,
-    bottom + 2,
-    near,
-    sill + 3,
-  );
+  polygon(g, spill, near, sill, far, bottom, far + 182, bottom + 18, near + 120, sill + 36);
+  polygon(g, "#74655a", near, sill, far, bottom, far, bottom + 2, near, sill + 3);
   g.restore();
-  if (entry.wood || entry.hinged) swingingDoor(g, image, entry, pose);
+  if (entry.shutter) shopfrontDoor(g, image, entry, pose);
+  else if (entry.hinged) swingingDoor(g, image, entry, pose);
   else slidingDoor(g, image, entry, pose);
-  if (entry.type === "hand" && pose.age < 1.26) reachFromRoom(g, far, pose.age);
+  if (entry.type === "hand") {
+    // Fingers can only reach through a clear opening.
+    const progress = pose.age / (entry.emerge - entry.start);
+    if (progress > 0.35 && progress < 1.2) {
+      g.save();
+      g.globalAlpha *= easeEntry((pose.swing - (entry.shutter ? 0.6 : 0.22)) / 0.25);
+      reachFromRoom(
+        g,
+        near + width * 0.48,
+        (progress - 0.35) * 1.2 + 0.24,
+        (sill + bottom + lintel + top) / 4,
+        (bottom - top) / 334,
+      );
+      g.restore();
+    }
+  }
   g.restore();
 }
 
 // A bent elbow pushes through the gap. Each finger hooks back in sequence.
-function reachFromRoom(g, edge, age) {
-  const extend =
-    smooth((age - 0.24) / 0.44) * (1 - smooth((age - 0.95) / 0.29));
+function reachFromRoom(g, edge, age, middle, size) {
+  const extend = smooth((age - 0.24) / 0.44) * (1 - smooth((age - 0.95) / 0.29));
   if (extend <= 0) return;
   g.save();
-  g.translate(edge, 284);
+  g.translate(edge, middle);
+  g.scale(size, size);
   g.beginPath();
   g.rect(-18, -90, 180, 200);
   g.clip();
@@ -361,9 +384,7 @@ function reachFromRoom(g, edge, age) {
   g.fillStyle = skin;
   g.strokeStyle = "#181213";
   g.lineWidth = 2;
-  const arm = new Path2D(
-    "M-22 -9 Q10 -18 26 -11 L59 -5 Q74 -16 84 -10 L88 9 Q80 15 60 7 Q24 21 -22 20Z",
-  );
+  const arm = new Path2D("M-22 -9 Q10 -18 26 -11 L59 -5 Q74 -16 84 -10 L88 9 Q80 15 60 7 Q24 21 -22 20Z");
   g.stroke(arm);
   g.fill(arm);
   g.save();
@@ -406,4 +427,142 @@ function reachFromRoom(g, edge, age) {
   g.fillStyle = shade;
   g.fill(arm);
   g.restore();
+}
+
+// Each pair advances from a profile planted foot to the opposite heel
+// and a three-quarter view. The atlas faces right. Mirror only at the right jamb.
+const roomSteps = [
+  [
+    [
+      [29, 10, 216, 412],
+      [321, 11, 155, 419],
+    ],
+    [
+      [14, 441, 232, 393],
+      [334, 443, 132, 390],
+    ],
+    [
+      [20, 832, 194, 342],
+      [315, 834, 145, 340],
+    ],
+    [
+      [32, 1173, 177, 275],
+      [306, 1174, 198, 274],
+    ],
+  ],
+  [
+    [
+      [574, 14, 230, 412],
+      [878, 15, 150, 415],
+    ],
+    [
+      [570, 441, 226, 385],
+      [864, 440, 146, 389],
+    ],
+    [
+      [560, 823, 219, 359],
+      [877, 827, 126, 356],
+    ],
+    [
+      [600, 1176, 171, 272],
+      [864, 1176, 129, 272],
+    ],
+  ],
+  [
+    [
+      [41, 10, 213, 421],
+      [333, 11, 174, 423],
+    ],
+    [
+      [39, 442, 221, 392],
+      [327, 443, 171, 391],
+    ],
+    [
+      [31, 836, 208, 355],
+      [315, 836, 187, 352],
+    ],
+    [
+      [59, 1185, 163, 263],
+      [306, 1188, 198, 260],
+    ],
+  ],
+  [
+    [
+      [580, 12, 202, 423],
+      [842, 12, 205, 423],
+    ],
+    [
+      [577, 444, 207, 389],
+      [860, 445, 183, 388],
+    ],
+    [
+      [583, 838, 192, 352],
+      [876, 836, 155, 355],
+    ],
+    [
+      [599, 1186, 162, 262],
+      [883, 1187, 140, 261],
+    ],
+  ],
+  [
+    [
+      [49, 8, 202, 389],
+      [332, 9, 139, 391],
+    ],
+    [
+      [50, 405, 201, 385],
+      [328, 405, 156, 387],
+    ],
+    [
+      [68, 787, 177, 353],
+      [343, 791, 121, 353],
+    ],
+    [
+      [63, 1142, 187, 306],
+      [323, 1143, 147, 305],
+    ],
+  ],
+  [
+    [
+      [583, 6, 198, 392],
+      [864, 6, 121, 395],
+    ],
+    [
+      [580, 407, 201, 380],
+      [870, 408, 122, 381],
+    ],
+    [
+      [579, 787, 203, 357],
+      [862, 787, 129, 356],
+    ],
+    [
+      [594, 1142, 169, 306],
+      [856, 1142, 135, 306],
+    ],
+  ],
+];
+function doorStride(actor, pose) {
+  if (!pose || pose.ceiling || pose.elapsed >= 0.94 || actor.role == null) return null;
+  const rect = roomSteps[chapter][actor.role][Number(pose.elapsed >= 0.57)];
+  return [art["turn" + Math.floor(chapter / 2)], ...rect, actor.entry.side > 0];
+}
+function clipRoomStep(g, entry, pose) {
+  // This is in landing space, before the aspect correction of the actor.
+  // The near wall remains fixed as the back foot clears the threshold.
+  const { near, far, lintel, top, sill, bottom, elapsed } = pose;
+  const free = easeEntry((elapsed - 0.56) / 0.47);
+  const edge = (near + 4) * (1 - free);
+  const apron = easeEntry((elapsed - 0.08) / 0.58);
+  const x = (local) => (entry.side > 0 ? 780 - local : 180 + local);
+  g.beginPath();
+  g.moveTo(x(edge), lintel * (1 - free));
+  g.lineTo(x(far), top * (1 - free));
+  g.lineTo(x(far + 1), 0);
+  g.lineTo(x(600), 0);
+  g.lineTo(x(600), 540);
+  g.lineTo(x(far + 1), 540);
+  g.lineTo(x(far), bottom + apron * (540 - bottom));
+  g.lineTo(x(edge), sill + apron * (540 - sill));
+  g.closePath();
+  g.clip();
 }

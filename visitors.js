@@ -311,6 +311,13 @@ function grinFrame(a, m, frame) {
   return [visitorLayer, 0, 0, w, h + margin, flip];
 }
 function visitorScare(actor, z, shake) {
+  if (actor.omen) {
+    const {chapter, row} = actor.omen;
+    const size = 628 + 276 * z;
+    ctx.drawImage(art.omenFaces, (chapter-3)*512+2, row*512+2, 508, 508,
+      480 + shake - size/2, 270 - size*0.47, size, size);
+    return true;
+  }
   const { form, skin } = actor;
   if (actor.role != null) {
     ctx.save();

@@ -3871,22 +3871,60 @@ const fx = (() => {
         this.powerCut();
       } else if(name==="dawn")sample("shrine",.24);
     },
-    roomDoor(side, wood, scratching) {
+    omen(name, moment, lane) {
+      if (!ac || muted) return;
+      const source=inHall(lane*0.72,0.44);
+      if (moment==="launch") {
+        this.rush();
+        return;
+      }
+      const cue=moment==="cue";
+      if(name==="mask") {
+        // A short monitor pulse, then a ragged inhalation.
+        if(cue) play(380,1630,.5,.13,0,true,source,.18);
+        else play(978,971,.16,.047,0,false,source);
+      } else if(name==="walker") {
+        knock(0,.13,source); knock(.09,.08,source);
+        creak(.02,.31,cue?1.42:.66,.091,source);
+      } else if(name==="register") {
+        if(cue) {knock(0,.22,source);play(1800,380,.16,.12,0,true,source);}
+        else play(3000,1300,.31,.09,0,true,source,.12);
+      } else if(name==="bow") {
+        if(cue) this.snap();
+        else for(const hz of [638,955])play(hz,hz,.68,.048,0,false,source);
+      } else if(name==="visor") {
+        if(cue) for(const t of [0,.08,.14])play(3600,780,.12,.092,t,true,source);
+        else { knock(0,.135,source);creak(.04,.28,1.17,.085,source); }
+      } else {
+        if(cue)play(137,31,.56,.17,0,false,source);
+        else creak(0,.39,.48,.096,source);
+      }
+    },
+    roomDoor(entry) {
+      const {side,wood,shutter,hinged}=entry;
+      const scratching=entry.type==="hand";
       if (!ac || muted) return;
       const source = inHall(side * 0.82, 0.52);
       knock(0, 0.14, source);
-      if (wood) {
+      const span = (entry.emerge-entry.start)/npcRate;
+      if (scratching) {
+        for (const f of [0.65,0.72,0.79]) play(2600,530,.16,.095,f*span,true,source);
+      }
+      if (shutter) {
+        for(let n=1;n<=6;n++)knock(span*n/6,.058,source);
+        play(390,1110,span,.17,0,true,source);
+      } else if (!hinged) {
+        play(940,370,span,.16,0,true,source);
+        knock(span,.11,source);
+      } else if (wood) {
         if (!sample("wood", 0.38, source))
           creak(0.035, 0.52, 1.64, 0.18, source);
-        if (scratching)
-          for (const d of [0.44, 0.51, 0.59])
-            play(2600, 530, 0.18, 0.125, d / npcRate, true, source);
-        creak(0.73 / npcRate, 0.45, 1.27, 0.17, source);
-        knock(1.16 / npcRate, 0.12, source);
+        creak(0.55 * span, 0.45 * span, 1.27, 0.17, source);
+        knock(span, 0.12, source);
       } else {
         play(290, 1240, 1.1, 0.27, 0.02, true, source, 0.23);
         creak(0.09, 0.68, 0.76, 0.115, source);
-        knock(0.94 / npcRate, 0.165, source);
+        knock(span, 0.165, source);
       }
     },
     overhead(distance, lane) {
@@ -6310,7 +6348,18 @@ function panelMotion(progress, side, reduced) {
     const [end, b] = doorTrack[i];
     if (u <= end) {
       const [start, a] = doorTrack[i - 1];
-      return a + ((b - a) * (u - start)) / (end - start);
+      // Join the roller segments with continuous velocity. At a reversal
+      // the drive comes to rest before the rubber stop pushes it back.
+      const tangent = (k) => {
+        if (!k || k === doorTrack.length - 1) return 0;
+        const [x,y] = doorTrack[k];
+        const [x0,y0] = doorTrack[k-1], [x1,y1] = doorTrack[k+1];
+        const left = (y-y0)/(x-x0), right = (y1-y)/(x1-x);
+        return left*right <= 0 ? 0 : 2*left*right/(left+right);
+      };
+      const f = (u-start)/(end-start);
+      return a + (b-a)*f*f*(3-2*f) +
+        (end-start)*f*(1-f)*((1-f)*tangent(i-1)-f*tangent(i));
     }
   }
   return 1;
@@ -7588,6 +7637,19 @@ const Gait = (() => {
     };
   }
   function walk(a, time) {
+    if (a.omen) {
+      const {pause, cue, launch, rate, name} = a.omen;
+      const run = Math.max(0,time-launch);
+      const u = Math.min(1,run/(a.at-launch));
+      const slow = name==="walker" ? 0.51 : 0.83;
+      const depth = name==="bow" ? 2.4 : name==="oil" ? 2.22 : 1.98;
+      const left = Math.max(0,pause-time)*slow + depth*(1-chargeProgress(u,0,1));
+      return {
+        left, phase:Math.min(pause,time)*slow*5.2 + run*8.4/rate,
+        running:time>=launch, still:time>=pause && time<launch,
+        strides:0, sprite:true, ghost:time>=cue,
+      };
+    }
     if (a.pass) {
       const { launch, cross, lead } = a.pass;
       const run = Math.max(0, time - launch);
@@ -7861,6 +7923,210 @@ const Gait = (() => {
 })();
 if (typeof module !== "undefined") module.exports = Gait;
 </script>
+    <script>// Give an existing pursuer a local performance after the other incidents
+// have been dealt. No rescue slots or door deadlines are moved.
+const localSpirits = {
+  3: [
+    { name: "mask", role: 1 },
+    { name: "walker", role: 2 },
+  ],
+  4: [
+    { name: "register", role: 2 },
+    { name: "bow", role: 1 },
+  ],
+  5: [
+    { name: "visor", role: 2 },
+    { name: "oil", role: 0 },
+  ],
+};
+
+function planOmens(stops, chapter, seal, reduced, haunting, random = Math.random) {
+  const pair = localSpirits[chapter];
+  if (!pair) return;
+  const candidates = [];
+  for (let i = 2; i < stops.length - 1; i++) {
+    const s = stops[i];
+    if (
+      s.odd ||
+      s.phantom ||
+      s.snare ||
+      s.scare ||
+      s.bait ||
+      s.incident ||
+      (haunting && (i === haunting.index || i === haunting.echo))
+    )
+      continue;
+    if (
+      s.actors.some(
+        (a) =>
+          a.act ||
+          a.panic ||
+          a.grab ||
+          a.tail ||
+          a.trail ||
+          a.seat ||
+          a.approach ||
+          a.falseReflection ||
+          a.watchAt != null,
+      )
+    )
+      continue;
+    const actor = s.actors.find((a) => a.kind !== "H");
+    if (!actor || actor.entry || actor.role == null) continue;
+    const last = s.actors.findLast((a) => a.kind === "H");
+    const rate = s.rate;
+    const warning = seal + [1.44, 1.31, 1.19][chapter - 3] + (reduced ? 0.34 : 0) + 0.055 * (4 - s.tier);
+    const cue = actor.at - warning * rate;
+    if (cue < 1.53 * rate || (last && actor.at - last.at < (seal + 0.8) * rate)) continue;
+    candidates.push({ i, actor, rate, cue });
+  }
+  let row = random() < 0.5 ? 0 : 1;
+  const count = random() < 0.65 ? 2 : 1;
+  for (let n = 0; n < count && candidates.length; n++) {
+    const { i, actor, rate, cue } = candidates[Math.floor(random() * candidates.length)];
+    const spirit = pair[row];
+    const windup = (0.49 + random() * 0.23) * rate;
+    const launch = cue + windup;
+    actor.omen = { ...spirit, chapter, row, cue, pause: cue - 0.47 * rate, launch, rate };
+    actor.role = spirit.role;
+    actor.kind = "M";
+    actor.reveal = cue;
+    actor.rushAt = launch;
+    actor.form = "mimic";
+    actor.crawl = false;
+    if (actor.mask) actor.mask.cue = cue;
+    delete actor.stride;
+    row = 1 - row;
+    for (let k = candidates.length - 1; k >= 0; k--)
+      if (Math.abs(candidates[k].i - i) < 3) candidates.splice(k, 1);
+  }
+}
+if (typeof module !== "undefined") module.exports = { planOmens };
+
+const omenFrames = [
+  [
+    [175, 3, 119, 390],
+    [547, 2, 135, 391],
+    [913, 2, 149, 391],
+    [1295, 2, 178, 392],
+    [1645, 2, 251, 392],
+    [139, 410, 178, 377],
+    [517, 406, 182, 378],
+    [861, 404, 252, 386],
+    [1222, 413, 285, 373],
+    [1605, 408, 335, 378],
+  ],
+  [
+    [184, 7, 123, 398],
+    [560, 9, 133, 396],
+    [930, 8, 137, 399],
+    [1274, 20, 177, 389],
+    [1674, 18, 173, 393],
+    [186, 411, 116, 376],
+    [558, 476, 130, 310],
+    [922, 456, 142, 332],
+    [1266, 450, 183, 337],
+    [1642, 447, 237, 341],
+  ],
+  [
+    [85, 11, 197, 495],
+    [381, 8, 200, 497],
+    [655, 5, 203, 497],
+    [917, 25, 263, 481],
+    [1242, 22, 242, 485],
+    [84, 524, 194, 489],
+    [378, 539, 189, 475],
+    [649, 536, 197, 477],
+    [899, 555, 243, 459],
+    [1219, 548, 267, 470],
+  ],
+];
+// Sill contact is at the feet even when a figure bows or drops its walker.
+// The last two columns alternate on the same beat as the running sounds.
+function omenFrame(omen, frame) {
+  return [art["omen" + omen.chapter], ...omenFrames[omen.chapter - 3][5 * omen.row + frame]];
+}
+function drawOmen(g, actor, clock, motion, peek) {
+  const o = actor.omen;
+  const { height, feet } = standingProjection(motion.left, null);
+  const size = height * chapters[o.chapter].height[actor.role];
+  const windup = smooth((clock - o.pause) / (o.cue - o.pause));
+  const launch = smooth((clock - o.launch) / (o.rate * 0.18));
+  const run = Math.max(0, (clock - o.launch) / o.rate);
+  const beat = Math.floor(motion.phase / 2) % 2;
+  const frame = motion.running
+    ? 3 + beat
+    : clock >= o.cue
+      ? 2
+      : windup > 0.37 || (o.name === "walker" && !motion.still && beat)
+        ? 1
+        : 0;
+  const low = o.name === "bow" && frame > 0;
+  const ratio = low ? [1, 0.79, 0.86, 0.9, 0.92][frame] : frame >= 3 ? 0.965 : 1;
+  const foot = Math.sin((Math.PI * motion.phase) / 2);
+  const step = motion.still ? 0 : foot * (motion.running ? 0.018 : 0.009);
+  const lean = o.name === "oil" ? -0.08 * windup : o.name === "bow" ? 0 : 0.016 * foot;
+  const u = clamp((clock - o.launch) / (actor.at - o.launch));
+  const skid = o.name === "oil" && !reduced ? 0.137 * Math.sin(u * Math.PI * 3) * Math.sin(u * Math.PI) : 0;
+  const x = 480 + height * (actor.lane * 0.235 + step + skid) + peek;
+  const light = 0.46 + 0.64 * clamp(height / 340);
+  g.save();
+  g.translate(x, feet);
+  if (o.name === "register" && clock >= o.cue && u < 0.66) {
+    // Two classmates stand up in the spill of light behind the teacher.
+    for (const side of [-1, 1]) {
+      g.save();
+      const rise = smooth((clock - o.cue) / (0.28 * o.rate));
+      g.globalAlpha *= 0.72 * rise * (1 - smooth(u / 0.66));
+      sprite(
+        castFrame({ role: side < 0 ? 0 : 1 }, 0, true),
+        side * size * 0.34,
+        -size * 0.13,
+        size * (0.42 + 0.32 * rise),
+        0.49,
+        g,
+      );
+      g.restore();
+    }
+  }
+  if (!reduced) g.rotate(lean + launch * 0.027 * Math.sin(run * 13));
+  if (clock >= o.cue && !reduced) {
+    // A fault local to the figure. Never obscure another passenger.
+    const flash = (clock - o.cue) / o.rate;
+    if (flash < 0.32) {
+      const glow = g.createRadialGradient(0, -size * 0.7, 0, 0, -size * 0.7, size * 0.71);
+      const color = o.chapter === 3 ? "#a1d3d2" : o.chapter === 4 ? "#bbaa84" : "#f67336";
+      glow.addColorStop(0, color + "64");
+      glow.addColorStop(1, color + "00");
+      g.fillStyle = glow;
+      g.globalAlpha *= 1 - smooth(flash / 0.32);
+      g.fillRect(-size, -size * 1.5, 2 * size, size * 1.5);
+      g.globalAlpha = 1;
+    }
+  }
+  // The walker shuffles slowly
+  // between contacts instead of changing to the unassisted patient art.
+  const walking = clock < o.pause && o.name !== "walker";
+  const rect = walking ? castFrame(actor, motion.phase) : omenFrame(o, frame);
+  const bob = motion.still ? 0 : 0.012 * Math.sin(motion.phase * Math.PI);
+  sprite(rect, 0, 0, size * (ratio + bob), light * (clock < o.cue ? 1 : 1.24), g);
+  if (o.name === "visor" && !reduced && clock >= o.cue && clock < o.launch) {
+    const time = (clock - o.cue) / o.rate;
+    g.lineWidth = 1.6;
+    for (let i = 0; i < 18; i++) {
+      const p = (time - grainAt(31, i) * 0.2) / 0.41;
+      if (p < 0 || p > 1) continue;
+      const dx = (grainAt(47, i) - 0.5) * 0.94,
+        dy = grainAt(13, i) * 0.41 - 0.26;
+      g.strokeStyle = "rgba(255,170,69," + (1 - p) + ")";
+      g.beginPath();
+      for (const z of [p, p + 0.055]) g.lineTo(size * dx * z, size * (-0.82 + dy * z + 0.82 * z * z));
+      g.stroke();
+    }
+  }
+  g.restore();
+}
+</script>
     <script>// Geometry of the near and far jambs in the 600 × 540 corridor.
 // Both walls use local X increasing from the outer edge towards the lift axis.
 function roomBounds(entry) {
@@ -7888,30 +8154,34 @@ function entrancePose(a, time) {
   const age = time - e.start;
   const elapsed = time - e.emerge;
   const [near, far, lintel, top, sill, bottom] = roomBounds(e);
-  const out = easeEntry(elapsed / 1.78);
-  // A short tug on the latch, a pause, then a heavier swing and a small
-  // rebound against the stop. Both residents and ghosts move the same door.
-  const open = e.wood
-    ? 0.32 * easeEntry((age - 0.065) / 0.4) +
-      0.68 * easeEntry((age - 0.63) / 0.56)
-    : 0.11 * easeEntry((age - 0.06) / 0.2) +
-      0.89 * easeEntry((age - 0.27) / 0.68);
-  const rebound = age - (e.wood ? 1.19 : 0.95);
-  const swing =
-    open -
-    (rebound > 0 ? 0.039 * Math.sin(Math.PI * easeEntry(rebound / 0.28)) : 0);
-  const across = easeEntry(elapsed / 0.67);
-  const local = near - 37 + (far - near + 47) * across;
+  // Work in the time available between latch and first step. A change
+  // of door style must never leave a visitor walking through a moving panel.
+  const duration = e.emerge - e.start;
+  const u = age / duration;
+  const catchAt = e.wood ? 0.25 : 0.14;
+  const open = catchAt * easeEntry((u - 0.045) / 0.3) + (1 - catchAt) * easeEntry((u - 0.35) / 0.65);
+  const rebound = Math.sin(Math.PI * easeEntry((age - duration) / 0.31));
+  const swing = open - 0.022 * rebound;
+  // Traverse the sill once, turning on the second planted step. The lane
+  // takes over gradually as the visitor faces the player.
+  const across = Math.min(1, Math.max(0, elapsed / 1.56));
+  const out = across === 1 ? 1 : across * (1.15 + across * (0.7 - 0.85 * across));
+  const local = near - 32;
   return {
     age,
     swing,
     elapsed,
     near,
+    far,
+    lintel,
+    top,
+    sill,
+    bottom,
     out,
     visible: elapsed >= 0,
     offset: e.side * (300 - local) * (1 - out),
     lane: a.lane * out + e.side * (1 - out),
-    light: 0.34 + 0.66 * easeEntry(elapsed / 0.75),
+    light: 0.22 + 0.78 * easeEntry(elapsed / 0.97),
     // Project the actor from the midpoint of the room threshold.
     doorwayHeight: (sill - lintel + (bottom - top)) / 2,
     threshold: (sill + bottom) / 2,
@@ -7930,12 +8200,9 @@ function standingProjection(left, pose, skin) {
   if (pose && !pose.ceiling) {
     const start = pose.doorwayHeight * 0.82;
     const u = pose.fraction;
-    const travel = u * (0.3 + 0.7 * u);
+    const travel = u * (0.13 + 0.87 * u);
     height = 1 / ((1 - travel) / start + travel / atLift);
-    feet =
-      281 +
-      0.76 * height +
-      (pose.threshold - 281 - 0.76 * start) * (1 - easeEntry(u));
+    feet = 281 + 0.76 * height + (pose.threshold - 281 - 0.76 * start) * (1 - easeEntry(u));
   }
   return { height: height * stature, feet };
 }
@@ -7944,15 +8211,12 @@ function standingProjection(left, pose, skin) {
 // its free edge. The face passes edge-on and reveals its reverse side.
 function hingedLeaf(entry, swing) {
   const [near, far, lintel, top, sill, bottom] = roomBounds(entry);
-  const angle = swing * 1.39;
+  const angle = swing * (entry.hinged ? 1.19 : 1.39);
   const depth = (sill - lintel) / (bottom - top);
   const scale = 1 / (1 - (1 - 1 / depth) * Math.cos(angle));
   const nearWeight = (scale - 1) / (depth - 1);
   return {
-    x:
-      far +
-      (near - far) * nearWeight +
-      (bottom - top) * 0.415 * Math.sin(angle) * scale,
+    x: far + (near - far) * nearWeight + (bottom - top) * 0.415 * Math.sin(angle) * scale,
     y: top + (lintel - top) * nearWeight,
     base: bottom + (sill - bottom) * nearWeight,
     scale,
@@ -8014,12 +8278,13 @@ function panelFace(g, image, e, a, b, u0, u1, depthRatio) {
       y = a.y + (b.y - a.y) * t;
     const h = a.base + (b.base - a.base) * t - y;
     const sourceX = e.side > 0 ? 600 - sx : sx;
+    const lift = a.raised ?? 0;
     g.drawImage(
       image,
       tx + (sourceX * tw) / 600,
-      ty + (sy * th) / 540,
+      ty + ((sy + lift * (sill + (bottom - sill) * u - sy)) * th) / 540,
       1,
-      ((sill + (bottom - sill) * u - sy) * th) / 540,
+      ((sill + (bottom - sill) * u - sy) * th * (1 - lift)) / 540,
       Math.floor(x),
       y,
       1.35,
@@ -8049,41 +8314,49 @@ function swingingDoor(g, image, e, pose) {
   const dir = span > 0 ? 1 : -1;
   if (Math.abs(span) > 1) {
     // The reverse face has no number plate or painted handle.
-    panelFace(
-      g,
-      image,
-      e,
-      hinge,
-      end,
-      span > 0 ? 0.68 : 1,
-      span > 0 ? 0.34 : 0,
-      end.scale,
-    );
+    panelFace(g, image, e, hinge, end, span > 0 ? 0.68 : 1, span > 0 ? 0.34 : 0, end.scale);
     if (span > 0) {
       const shade = g.createLinearGradient(far, 0, x, 0);
       shade.addColorStop(0, "#090503c9");
       shade.addColorStop(1, "#28160f9c");
       polygon(g, shade, far, top, x, y, x, base, far, bottom);
-      if (e.hinged) {
-        polygon(g, "#12171a99", far, top, x, y, x, base, far, bottom);
+      if (!e.wood) {
+        polygon(g, "#12171a76", far, top, x, y, x, base, far, bottom);
+        if (span > 16) {
+          // The pressed steel grille follows the angle of the leaf.
+          for (let i = 0; i < 6; i++) {
+            const v = 0.76 + 0.016 * i;
+            const left = top + (bottom - top) * v,
+              right = y + (base - y) * v;
+            const start = left + (right - left) * 0.22,
+              end = left + (right - left) * 0.78;
+            polygon(
+              g,
+              "#070807c9",
+              far + span * 0.22,
+              start,
+              far + span * 0.78,
+              end,
+              far + span * 0.78,
+              end + 2,
+              far + span * 0.22,
+              start + 2,
+            );
+          }
+        }
       }
       // Recessed wood panels and the lit rim of the reverse face.
-      for (const [v1, v2] of e.hinged ? [] : [
-        [0.075, 0.48],
-        [0.62, 0.93],
-      ]) {
+      for (const [v1, v2] of !e.wood
+        ? []
+        : [
+            [0.075, 0.48],
+            [0.62, 0.93],
+          ]) {
         const pt = (u, v) => [
           far + span * u,
           top + (y - top) * u + ((bottom - top) * (1 - u) + (base - y) * u) * v,
         ];
-        polygon(
-          g,
-          "#130b09a0",
-          ...pt(0.12, v1),
-          ...pt(0.88, v1),
-          ...pt(0.88, v2),
-          ...pt(0.12, v2),
-        );
+        polygon(g, "#130b09a0", ...pt(0.12, v1), ...pt(0.88, v1), ...pt(0.88, v2), ...pt(0.12, v2));
         polygon(
           g,
           "#81533b66",
@@ -8127,21 +8400,21 @@ function slidingDoor(g, image, e, pose) {
     const fixed = side < 0 ? 0 : 1;
     const slide = pose.swing * (side < 0 ? 0.94 : 0.9);
     const end = point(seam + (fixed - seam) * slide);
-    panelFace(
-      g,
-      image,
-      e,
-      point(fixed),
-      end,
-      fixed + (seam - fixed) * slide,
-      seam,
-      1,
-    );
+    panelFace(g, image, e, point(fixed), end, fixed + (seam - fixed) * slide, seam, 1);
     g.fillStyle = "#151411";
     g.fillRect(end.x - 2, end.y, 4, end.base - end.y);
     g.fillStyle = "#777167";
     g.fillRect(end.x + side, end.y, 1.4, end.base - end.y);
   }
+}
+function shopfrontDoor(g, image, e, pose) {
+  const [near, far, lintel, top, sill, bottom] = roomBounds(e);
+  const raised = 0.95 * pose.swing;
+  const left = { x: near, y: lintel, base: sill - (sill - lintel) * raised, raised };
+  const right = { x: far, y: top, base: bottom - (bottom - top) * raised };
+  panelFace(g, image, e, left, right, 0, 1, 1);
+  polygon(g, "#171518", near, left.base - 6, far, right.base - 5, far, right.base + 1, near, left.base + 2);
+  polygon(g, "#796756", near, left.base - 6, far, right.base - 5, far, right.base - 4, near, left.base - 4);
 }
 function room(g, image, entry, pose) {
   if (pose.swing <= 0) return;
@@ -8151,6 +8424,7 @@ function room(g, image, entry, pose) {
   g.save();
   g.translate(right ? 780 : 180, 0);
   if (right) g.scale(-1, 1);
+  g.globalAlpha *= easeEntry(pose.swing / 0.08);
   g.save();
   polygon(g, "#060505", near, lintel, far, top, far, bottom, near, sill);
   g.clip();
@@ -8160,57 +8434,72 @@ function room(g, image, entry, pose) {
   inside.addColorStop(1, "#070608");
   g.fillStyle = inside;
   g.fillRect(near, 0, width, 540);
-  g.fillStyle = "#09070991";
-  g.fillRect(near, 318, width, 92);
-  g.fillRect(near + width * 0.35, 0, 4, 405);
-  polygon(g, "#05040697", near, sill, near, 401, far, bottom - 18, far, bottom);
+  // A recessed return wall and a slice of the same building beyond
+  // the opening. The threshold stays locked to the original tile seams.
+  const depth = bottom - top;
+  const [sx, sy, sw, sh] = tileRect(image, entry.sheet, entry.tile);
+  g.save();
+  g.globalAlpha *= 0.32;
+  g.drawImage(
+    image,
+    sx + sw * 0.27,
+    sy + sh * 0.16,
+    sw * 0.25,
+    sh * 0.82,
+    near,
+    top - depth * 0.11,
+    width,
+    depth * 1.17,
+  );
+  g.restore();
+  const shade = g.createLinearGradient(near, 0, far, 0);
+  shade.addColorStop(0, "#030207ee");
+  shade.addColorStop(0.27, "#03020777");
+  shade.addColorStop(0.92, "#0a0808a1");
+  g.fillStyle = shade;
+  g.fillRect(near, 0, width, 540);
+  polygon(g, "#07060899", near, sill, near, bottom - 23, far, bottom - 18, far, bottom);
   g.fillStyle = "#120e0d";
   g.fillRect(near, 0, 5, 540);
   g.fillRect(far - 5, 0, 5, 540);
   g.restore();
   g.save();
-  g.globalAlpha = pose.swing;
+  g.globalAlpha *= pose.swing;
   const spill = g.createRadialGradient(far, bottom, 0, far, bottom, 160);
   spill.addColorStop(0, entry.wood ? "#ab643447" : "#a4bcb73b");
   spill.addColorStop(1, "#00000000");
-  polygon(
-    g,
-    spill,
-    near,
-    sill,
-    far,
-    bottom,
-    far + 182,
-    bottom + 18,
-    near + 120,
-    sill + 36,
-  );
-  polygon(
-    g,
-    "#74655a",
-    near,
-    sill,
-    far,
-    bottom,
-    far,
-    bottom + 2,
-    near,
-    sill + 3,
-  );
+  polygon(g, spill, near, sill, far, bottom, far + 182, bottom + 18, near + 120, sill + 36);
+  polygon(g, "#74655a", near, sill, far, bottom, far, bottom + 2, near, sill + 3);
   g.restore();
-  if (entry.wood || entry.hinged) swingingDoor(g, image, entry, pose);
+  if (entry.shutter) shopfrontDoor(g, image, entry, pose);
+  else if (entry.hinged) swingingDoor(g, image, entry, pose);
   else slidingDoor(g, image, entry, pose);
-  if (entry.type === "hand" && pose.age < 1.26) reachFromRoom(g, far, pose.age);
+  if (entry.type === "hand") {
+    // Fingers can only reach through a clear opening.
+    const progress = pose.age / (entry.emerge - entry.start);
+    if (progress > 0.35 && progress < 1.2) {
+      g.save();
+      g.globalAlpha *= easeEntry((pose.swing - (entry.shutter ? 0.6 : 0.22)) / 0.25);
+      reachFromRoom(
+        g,
+        near + width * 0.48,
+        (progress - 0.35) * 1.2 + 0.24,
+        (sill + bottom + lintel + top) / 4,
+        (bottom - top) / 334,
+      );
+      g.restore();
+    }
+  }
   g.restore();
 }
 
 // A bent elbow pushes through the gap. Each finger hooks back in sequence.
-function reachFromRoom(g, edge, age) {
-  const extend =
-    smooth((age - 0.24) / 0.44) * (1 - smooth((age - 0.95) / 0.29));
+function reachFromRoom(g, edge, age, middle, size) {
+  const extend = smooth((age - 0.24) / 0.44) * (1 - smooth((age - 0.95) / 0.29));
   if (extend <= 0) return;
   g.save();
-  g.translate(edge, 284);
+  g.translate(edge, middle);
+  g.scale(size, size);
   g.beginPath();
   g.rect(-18, -90, 180, 200);
   g.clip();
@@ -8224,9 +8513,7 @@ function reachFromRoom(g, edge, age) {
   g.fillStyle = skin;
   g.strokeStyle = "#181213";
   g.lineWidth = 2;
-  const arm = new Path2D(
-    "M-22 -9 Q10 -18 26 -11 L59 -5 Q74 -16 84 -10 L88 9 Q80 15 60 7 Q24 21 -22 20Z",
-  );
+  const arm = new Path2D("M-22 -9 Q10 -18 26 -11 L59 -5 Q74 -16 84 -10 L88 9 Q80 15 60 7 Q24 21 -22 20Z");
   g.stroke(arm);
   g.fill(arm);
   g.save();
@@ -8269,6 +8556,144 @@ function reachFromRoom(g, edge, age) {
   g.fillStyle = shade;
   g.fill(arm);
   g.restore();
+}
+
+// Each pair advances from a profile planted foot to the opposite heel
+// and a three-quarter view. The atlas faces right. Mirror only at the right jamb.
+const roomSteps = [
+  [
+    [
+      [29, 10, 216, 412],
+      [321, 11, 155, 419],
+    ],
+    [
+      [14, 441, 232, 393],
+      [334, 443, 132, 390],
+    ],
+    [
+      [20, 832, 194, 342],
+      [315, 834, 145, 340],
+    ],
+    [
+      [32, 1173, 177, 275],
+      [306, 1174, 198, 274],
+    ],
+  ],
+  [
+    [
+      [574, 14, 230, 412],
+      [878, 15, 150, 415],
+    ],
+    [
+      [570, 441, 226, 385],
+      [864, 440, 146, 389],
+    ],
+    [
+      [560, 823, 219, 359],
+      [877, 827, 126, 356],
+    ],
+    [
+      [600, 1176, 171, 272],
+      [864, 1176, 129, 272],
+    ],
+  ],
+  [
+    [
+      [41, 10, 213, 421],
+      [333, 11, 174, 423],
+    ],
+    [
+      [39, 442, 221, 392],
+      [327, 443, 171, 391],
+    ],
+    [
+      [31, 836, 208, 355],
+      [315, 836, 187, 352],
+    ],
+    [
+      [59, 1185, 163, 263],
+      [306, 1188, 198, 260],
+    ],
+  ],
+  [
+    [
+      [580, 12, 202, 423],
+      [842, 12, 205, 423],
+    ],
+    [
+      [577, 444, 207, 389],
+      [860, 445, 183, 388],
+    ],
+    [
+      [583, 838, 192, 352],
+      [876, 836, 155, 355],
+    ],
+    [
+      [599, 1186, 162, 262],
+      [883, 1187, 140, 261],
+    ],
+  ],
+  [
+    [
+      [49, 8, 202, 389],
+      [332, 9, 139, 391],
+    ],
+    [
+      [50, 405, 201, 385],
+      [328, 405, 156, 387],
+    ],
+    [
+      [68, 787, 177, 353],
+      [343, 791, 121, 353],
+    ],
+    [
+      [63, 1142, 187, 306],
+      [323, 1143, 147, 305],
+    ],
+  ],
+  [
+    [
+      [583, 6, 198, 392],
+      [864, 6, 121, 395],
+    ],
+    [
+      [580, 407, 201, 380],
+      [870, 408, 122, 381],
+    ],
+    [
+      [579, 787, 203, 357],
+      [862, 787, 129, 356],
+    ],
+    [
+      [594, 1142, 169, 306],
+      [856, 1142, 135, 306],
+    ],
+  ],
+];
+function doorStride(actor, pose) {
+  if (!pose || pose.ceiling || pose.elapsed >= 0.94 || actor.role == null) return null;
+  const rect = roomSteps[chapter][actor.role][Number(pose.elapsed >= 0.57)];
+  return [art["turn" + Math.floor(chapter / 2)], ...rect, actor.entry.side > 0];
+}
+function clipRoomStep(g, entry, pose) {
+  // This is in landing space, before the aspect correction of the actor.
+  // The near wall remains fixed as the back foot clears the threshold.
+  const { near, far, lintel, top, sill, bottom, elapsed } = pose;
+  const free = easeEntry((elapsed - 0.56) / 0.47);
+  const edge = (near + 4) * (1 - free);
+  const apron = easeEntry((elapsed - 0.08) / 0.58);
+  const x = (local) => (entry.side > 0 ? 780 - local : 180 + local);
+  g.beginPath();
+  g.moveTo(x(edge), lintel * (1 - free));
+  g.lineTo(x(far), top * (1 - free));
+  g.lineTo(x(far + 1), 0);
+  g.lineTo(x(600), 0);
+  g.lineTo(x(600), 540);
+  g.lineTo(x(far + 1), 540);
+  g.lineTo(x(far), bottom + apron * (540 - bottom));
+  g.lineTo(x(edge), sill + apron * (540 - sill));
+  g.closePath();
+  g.clip();
 }
 </script>
     <script>// Each ghost is drawn as a set of rounded, textured cross sections
@@ -9031,6 +9456,13 @@ function grinFrame(a, m, frame) {
   return [visitorLayer, 0, 0, w, h + margin, flip];
 }
 function visitorScare(actor, z, shake) {
+  if (actor.omen) {
+    const {chapter, row} = actor.omen;
+    const size = 628 + 276 * z;
+    ctx.drawImage(art.omenFaces, (chapter-3)*512+2, row*512+2, 508, 508,
+      480 + shake - size/2, 270 - size*0.47, size, size);
+    return true;
+  }
   const { form, skin } = actor;
   if (actor.role != null) {
     ctx.save();
@@ -9922,14 +10354,14 @@ const doorways = [
   ],
   [
     [9, 122, 117, 167, 498, 418],
-    [4, 82, 88, 139, 519, 435],
+    [8, 108, 83, 150, 510, 426],
   ],
   [
     [74, 137, 74, 126, 449, 399],
-    [96, 130, 86, 128, 445, 400],
+    [91, 120, 93, 122, 438, 414],
   ],
   [
-    [31, 119, 26, 92, 534, 454],
+    [111, 184, 106, 166, 483, 396],
     [124, 158, 129, 153, 428, 391],
   ],
   [
@@ -10106,6 +10538,21 @@ function planLandings(stops, chapter, shuffle, random = Math.random) {
     };
 }
 
+function fitRoomDoor(entry, chapter, hall) {
+  const east = hall === 7;
+  // On the main wing one side may be occupied by a trolley, wheelchair
+  // or windows. Keep the landing art and send the actor through a real door.
+  if (!east && (chapter === 2 || chapter === 3)) entry.side = 1;
+  if (!east && chapter === 4) entry.side = -1;
+  const [sheet, tile] = locationTile(chapter, hall);
+  entry.sheet = sheet;
+  entry.tile = tile;
+  entry.bounds = (east ? eastDoors : doorways)[chapter][Number(entry.side > 0)];
+  entry.shutter = chapter === 2 && !east;
+  entry.wood = chapter === 1 || chapter === 4 || (chapter === 0 && east);
+  entry.hinged = !entry.shutter && chapter !== 4 && !(chapter === 0 && east);
+}
+
 // Shuffle whole sets before drawing repeats. Do not give a wheelchair
 // to a runner, or let a changed costume interrupt an existing stunt.
 function dressRoute(stops, chapter, shuffle, random = Math.random) {
@@ -10130,12 +10577,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
     s.chapter = chapter;
     const entry = s.actors.find((a) => a.entry?.start != null)?.entry;
     if (entry) {
-      const [sheet, tile] = locationTile(chapter, s.hall);
-      entry.bounds = (s.hall === 7 ? eastDoors : doorways)[chapter][
-        Number(entry.side > 0)
-      ];
-      entry.tile = tile;
-      entry.sheet = sheet;
+      fitRoomDoor(entry, chapter, s.hall);
     }
     let previous;
     for (const a of s.actors) {
@@ -10205,6 +10647,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
 if (typeof module !== "undefined")
   module.exports = {
     chapters, targets, campaign, chapterNumber, following, milestones,
+    fitRoomDoor,
     dressRoute,
     locationTile,
     doorways,
@@ -10425,6 +10868,7 @@ function drawFalseReflection(g, actor, frame, h) {
 }
 
 function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
+  if (actor.omen) return drawOmen(g, actor, clock, motion, peek);
   const ghost =
     !actor.mask && (actor.kind === "G" ||
       (actor.kind === "M" && (motion.ghost || clock >= actor.reveal)));
@@ -10457,7 +10901,8 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const sprint = chapter === 5 && motion.running && !motion.rear;
   const body = sprint ? escapeFrame(actor, phase)
     : castFrame(actor, phase, ghost && !motion.rear, motion.rear);
-  const frame = chapter === 5 ? workerFrame(actor, clock, motion, body) : body;
+  const turn = doorStride(actor,pose);
+  const frame = turn ?? (chapter === 5 ? workerFrame(actor, clock, motion, body) : body);
   if (motion.rear && chapter !== 0 && chapter !== 3)
     frame[5] = Math.floor(phase / 2) % 2 === 1;
   g.save();
@@ -10469,7 +10914,8 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
       ? 0.053 * dir + 0.017 * shift
       : 0.008 * stride * shift;
   g.rotate(lurch);
-  const size = h * (1 + step) * (sprint ? 0.94 : 1);
+  // A small transfer of weight through the knee during each side step.
+  const size = h * (1 + step) * (turn ? 0.964 : sprint ? 0.94 : 1);
   const exposure = light * (ghost ? 1.18 : sprint ? 0.8 : 1);
   if (motion.tilt && !actor.mask) {
     // Pivot the head about the neck while the braced torso stays planted.
@@ -10515,7 +10961,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
     );
     g.restore();
   }
-  if (ghost && !motion.rear && !motion.cover) {
+  if (ghost && !turn && !motion.rear && !motion.cover) {
     // Reflected pinpoints stay readable on the small retro grid.
     const eyes = faceMark(actor, frame, phase);
     g.fillStyle = "#fff4d6";
@@ -14561,6 +15007,7 @@ function finishOpening() {
 // Match the order of visitorScare: a disguised resident's final role
 // takes priority over the approach animation, including borrowed faces.
 function lastPortrait(actor, location, faces) {
+  if (actor.omen) return ["omenFaces", actor.omen.chapter - 3, actor.omen.row, 3, 2];
   const cast = actor.cast ?? location;
   if (actor.mask) return ["masks", actor.role, 1, 4, 2];
   if (actor.forest) return ["lostFaces", 3, actor.role, 4, 3];
@@ -14742,7 +15189,7 @@ let loadFailed = false,
 Promise.all([
   lettering,
   ...[
-    "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
+    "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
     "lift",
     "cover",
     "placesA",
@@ -14887,6 +15334,7 @@ function start() {
   haunting = chapter >= 6 ? null : planHaunting(stops, reduced);
 
   planSnares(stops, chapter, reduced, haunting);
+  planOmens(stops, chapter, seal, reduced, haunting);
   fx.building(chapter);
   index = 0;
   passengers = [];
@@ -15220,12 +15668,18 @@ function update(dt) {
     }
     for (const a of stop.actors) {
       if (a.watchAt != null && now >= a.watchAt) continue;
+      if (a.omen && now < sealedAt) {
+        for (const moment of ["pause","cue","launch"]) {
+          if (before < a.omen[moment] && now >= a.omen[moment])
+            fx.omen(a.omen.name, moment, a.lane);
+        }
+      }
       if (a.seat && before < a.seat.turn && now >= a.seat.turn && now < sealedAt)
         fx.gasp(a.lane);
       const entry = a.entry;
       if (entry?.start != null && now < sealedAt) {
         if (before < entry.start && now >= entry.start)
-          fx.roomDoor(entry.side, entry.wood, entry.type === "hand");
+          fx.roomDoor(entry);
         if (now < entry.emerge) continue;
       }
       if (
@@ -15245,7 +15699,7 @@ function update(dt) {
       )
         fx.snap();
       if (
-        !a.mask && (!a.act || a.act.kind === "chase") &&
+        !a.omen && !a.mask && (!a.act || a.act.kind === "chase") &&
         a.reveal > before && a.reveal <= now && now < sealedAt
       ) {
         if (a.approach || a.act) fx.unmask(a.lane);
@@ -15277,7 +15731,7 @@ function update(dt) {
             a.trip.grab,
           );
         const rushAt = a.form === "grin" && a.trip ? a.trip.end : a.rushAt;
-        if (!a.mask && before < rushAt && now >= rushAt) {
+        if (!a.omen && !a.mask && before < rushAt && now >= rushAt) {
           if (a.act?.kind === "vanish") fx.unmask(a.lane);
           else if (a.kind !== "M" || now >= a.reveal) fx.rush();
         }
@@ -15287,7 +15741,7 @@ function update(dt) {
           !(a.act && a.act.launch == null && now <= a.act.start + 0.001)
         ) {
           const m = Gait.walk(a, now);
-          if (m.hidden || m.cover === 1) continue;
+          if (m.still || m.hidden || m.cover === 1) continue;
           const distance =
             m.left ??
             (m.distance != null ? m.distance / Gait.speed : a.at - now);
@@ -15446,11 +15900,8 @@ function drawPerson(a, actor, time) {
   if (pose && !pose.ceiling) {
     if (!pose.visible) return;
     ctx.save();
-    // Hide the part of the body still inside the room behind the near jamb.
-    const edge = pose.near * (1 - smooth((pose.elapsed - 0.42) / 0.32));
-    ctx.beginPath();
-    ctx.rect(a.entry.side > 0 ? 180 : 180 + edge, 0, 600 - edge, 540);
-    ctx.clip();
+    clipRoomStep(ctx,a.entry,pose);
+    ctx.globalAlpha *= smooth(pose.elapsed / 0.22);
     ctx.translate(pose.offset, 0);
     actorSpace();
     const peek =

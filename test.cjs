@@ -3343,3 +3343,60 @@ test("A jammed gate keeps the visitor down through the last tap and release",()=
   assert.equal(shopMotion(v).pose,6);
   assert.equal(shopMotion(v).press,0);
 });
+
+test("Room exits use clear wall panels and finish the lateral turn before boarding", () => {
+  const {fitRoomDoor} = require("./story.js");
+  for (let c=0; c<6; c++) for(const hall of [0,7]) for(const side of [-1,1]) {
+    const entry = {side,start:1,emerge:2};
+    fitRoomDoor(entry,c,hall);
+    if(hall===0 && (c===2 || c===3)) assert.equal(entry.side,1);
+    if(hall===0 && c===4) assert.equal(entry.side,-1);
+    if(hall===7) assert.equal(entry.side,side);
+    assert.equal(entry.shutter,c===2 && hall===0);
+    assert.equal(entry.hinged, c!==4 && !(c===0 && hall===7) && !entry.shutter);
+    const actor={entry,lane:side,at:4.46};
+    let distance=Infinity;
+    for(let f=0; f<=246; f++) {
+      const p=entrancePose(actor,entry.emerge+f/100);
+      assert.ok(p.swing>=.97 && p.swing<=1);
+      assert.ok(Math.abs(p.offset)<=distance);
+      assert.ok(p.out>=0 && p.out<=1);
+      distance=Math.abs(p.offset);
+    }
+    assert.equal(distance,0);
+  }
+});
+
+test("Local apparitions leave safe floors, existing incidents and rescue deadlines intact",()=>{
+  const {planOmens}=require("./omens.js");
+  const {lastPortrait}=require("./cinema.js");
+  const names=new Set();
+  for(let c=0; c<=8; c++) for(const reduced of [true,false]) {
+    const floors=Array.from({length:14},(_,i)=>({
+      floor:50-3*i,rate:1.04,tier:3,actors:[{kind:"G",skin:1,role:0,lane:0,at:5}]
+    }));
+    floors[2].actors[0].kind="H";
+    floors[3].incident={kind:"blackout"};
+    floors[4].snare={};
+    floors[5].actors[0].entry={type:"door"};
+    floors[6].actors[0].panic={};
+    const original=structuredClone(floors);
+    planOmens(floors,c,seal,reduced,{index:7,echo:8},()=>0);
+    const selected=floors.flatMap((s,i)=>s.actors[0].omen?[i]:[]);
+    const enabled=[3,4,5].includes(c);
+    assert.deepEqual(selected,enabled?[9,12]:[]);
+    for(const [i,s] of floors.entries()){
+      if(!selected.includes(i)){assert.deepEqual(s,original[i]);continue;}
+      const a=s.actors[0], o=a.omen;
+      names.add(o.name);
+      assert.equal(a.at,original[i].actors[0].at);
+      assert.ok((a.at-o.cue)/s.rate-seal>=1.18);
+      assert.ok(o.pause<o.cue && o.cue<o.launch && o.launch<a.at);
+      assert.equal(Gait.walk(a,o.pause).left,Gait.walk(a,o.cue).left);
+      assert.equal(Gait.walk(a,o.launch).running,true);
+      assert.equal(Gait.walk(a,a.at).left,0);
+      assert.deepEqual(lastPortrait(a,c),["omenFaces",c-3,o.row,3,2]);
+    }
+  }
+  assert.deepEqual(names,new Set(["mask","walker","register","bow","visor","oil"]));
+});
