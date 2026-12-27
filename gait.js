@@ -384,7 +384,48 @@ const Gait = (() => {
       running:time>=launch, sprite:true, age, end, beats:beats+stagger,
       windup:ease((time-cue)/(launch-cue))};
   }
+  // Kasumi. Keep spatial depth separate from the time left to shut the
+  // cage. A pursuer can get right up to a worker without passing through.
+  function siteMotion(a, time) {
+    const ghost = time >= a.reveal;
+    const remaining = Math.max(0,a.at-time);
+    if (a.crutch) {
+      const walk = Math.min(time,a.reveal ?? time);
+      const start = walk / a.pace * 1.33;
+      if (!ghost) return {
+        ghost, phase:start*4, left:(a.kind==="H" ? remaining : a.reveal-time+2.42)*.73,
+      };
+      // Flight, then a broken rhythm of short and long hops. Feet land at
+      // integer contacts, including the very last one at the threshold.
+      const u = Math.max(0,Math.min(1,(time-a.rushAt)/(a.at-a.rushAt)));
+      const beats = Math.round((a.at-a.rushAt)/a.pace*1.83);
+      const beat = beats*u*(.72+.28*u);
+      const hop = beat+.095*Math.sin(Math.PI*beat);
+      const distance = (Math.floor(hop)+ease(cycle(hop)))/beats;
+      return {ghost, sprite:true, phase:hop*4, hop, left:2.42*.73*(1-distance),
+        still:time<a.rushAt};
+    }
+    if (a.form==="runner") {
+      const run = Math.max(0,(time-a.rushAt)/a.pace);
+      const duration = (a.at-a.rushAt)/a.pace;
+      const u = Math.max(0,1-run/duration);
+      // Close the initial distance in a burst. Brake behind the last
+      // worker so there is no overtaking, then lunge into the gap.
+      const tail = a.tail == null ? 0 : Math.max(0,a.tail-time);
+      const left = a.tail == null ?
+        Math.max(0,a.rushAt-time)+Math.min(remaining,a.at-a.rushAt)*2.24 :
+        tail + .51*Math.min(1,remaining/(a.at-a.tail)) + 3.6*u*u;
+      return {ghost, sprite:true, running:run>0, strides:0, left,
+        phase:Math.min(time,a.rushAt)*5 + run*10.8};
+    }
+    const age = (time-a.reveal)/a.pace;
+    const u = Math.max(0,Math.min(1,(time-a.reveal)/(a.at-a.reveal)));
+    return {ghost, sprite:true, running:age>.18, strides:0,
+      left:Math.max(0,a.reveal-time)+.57*(1-u)*(1+.62*u*u),
+      phase:(Math.min(time,a.reveal)+a.skin*.07)*5.2 + Math.max(0,age)*7.7};
+  }
   function walk(a, time) {
+    if (a.cast===9 && (a.crutch || a.portrait!=null)) return siteMotion(a,time);
     if (a.hunt) return huntMotion(a,time);
     if (a.omen) {
       const {pause, cue, launch, rate, name} = a.omen;
@@ -495,6 +536,7 @@ const Gait = (() => {
   }
   function step(a, time) {
     const m = walk(a, time);
+    if (m.hop!=null) return Math.floor(m.hop);
     if (a.hunt) return m.contact;
     if (m.fall)
       return (

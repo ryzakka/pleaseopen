@@ -3672,7 +3672,13 @@ test("Kasumi spreads all 26 workers over 30–32 calls and leaves time after eve
       assert.ok(s.actors.slice(0,-1).every(a=>a.kind==="H"));
       if (last.kind!=="M") continue;
       const ready = Math.max(opening, last.reveal/s.rate, (s.actors.at(-2)?.at ?? 0)/s.rate);
-      assert.ok(last.at/s.rate - seal - ready >= (reduced ? 1.18 : .76));
+      const window = last.at/s.rate - seal - ready;
+      const chase = s.actors.length>1;
+      const disguise = ["split","fold"].includes(last.form);
+      if (chase || disguise) {
+        assert.ok(window >= (reduced ? 1.17 : .35));
+        assert.ok(window <= (reduced ? 1.45 : .63));
+      } else assert.ok(window >= (reduced ? 1.18 : .76));
       assert.equal(Gait.walk(last,last.reveal-.01).ghost,false);
       assert.equal(Gait.walk(last,last.at).ghost,true);
       assert.equal(Gait.walk(last,last.at).left,0);
@@ -3887,5 +3893,77 @@ test("Doors trap fingers, reopen empty, then restore the figure. Every scene res
   for (const reduced of [true,false]) {
     for (const [name,[age]] of Object.entries(foyerScenes))
       assert.deepEqual(foyerPose({name,age,side:1},reduced),foyerPose(null,reduced),name);
+  }
+});
+
+test("Kasumi pairs keep a short positive lead, and late disguises hold up to the threshold",()=>{
+  const {lastPortrait} = require("./cinema.js");
+  let seed=67;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  for (let i=0;i<120;i++) {
+    const route=freightRoute(!!(i%2),random);
+    const forms=new Set();
+    for (const s of route) {
+      const ghost=s.actors.at(-1);
+      if (ghost?.kind!=="M") continue;
+      forms.add(ghost.form);
+      const human=s.actors.at(-2);
+      if (human) {
+        // A player who waits to see the count change and reacts within
+        // 330 ms can still take the entire crew.
+        const shut=human.at+.33*s.rate;
+        assert.ok(ghost.at>shut+seal*s.rate);
+        assert.ok(!s.wedge);
+      }
+      if (ghost.portrait==null) continue;
+      assert.deepEqual(lastPortrait(ghost,9),["rescueFaces",ghost.portrait%2,ghost.portrait>>1,2,2]);
+      if (["fold","split"].includes(ghost.form)) {
+        assert.ok(Gait.walk(ghost,ghost.reveal).left<.6);
+        assert.ok(!ghost.falseReflection);
+        if (human) assert.ok(Math.abs(ghost.reveal-human.at)<1e-8);
+      }
+      let last=Infinity;
+      for (let now=.01;now<ghost.at;now+=.07) {
+        const m=Gait.walk(ghost,now);
+        assert.ok(m.left<=last && m.left>=0);
+        if (human && now<human.at) assert.ok(m.left>human.at-now);
+        last=m.left;
+      }
+    }
+    assert.deepEqual(forms,new Set(["throw","accident","runner","fold","split"]));
+  }
+});
+
+test("Kasumi crutch bluff shares gait, leaves two isolated jams, and demands sustained taps",()=>{
+  for (const reduced of [false,true]) for(let i=0;i<60;i++) {
+    const route=freightRoute(reduced);
+    const safe=route.filter(s=>s.actors[0]?.crutch && !s.wedge);
+    assert.ok(safe.length===2 || safe.length===3);
+    const jams=route.filter(s=>s.wedge);
+    assert.equal(jams.length,2);
+    assert.ok(route.indexOf(jams[1])-route.indexOf(jams[0])>=3);
+    for (const s of jams) {
+      assert.equal(s.actors.length,1);
+      assert.ok(!s.snag && !s.dimAt);
+      const a=s.actors[0], w=s.wedge;
+      assert.equal(a.at,s.rate*w.deadline);
+      assert.ok(w.needed>=21 && w.needed<=24);
+      const worker={...a,kind:"H",at:a.reveal+2.42,reveal:undefined};
+      for(let t=0;t<a.reveal;t+=.1) {
+        const m=Gait.walk(a,t), h=Gait.walk(worker,t);
+        assert.ok(Math.abs(m.left-h.left)<1e-8);
+        assert.equal(m.phase,h.phase);
+        assert.equal(m.ghost,false);
+      }
+      assert.equal(pumpCage(w,w.release-.01),false);
+      const late=structuredClone(w);
+      for(let j=0;j<w.needed;j++){
+        assert.ok(pumpCage(w,w.release+.5+j*(reduced?.36:.25)));
+        pumpCage(late,w.release+.5+j*(reduced?.43:.30));
+      }
+      assert.ok(w.end-w.release>=5);
+      assert.equal(snagOutcome(w,w.deadline),"sealed");
+      assert.equal(snagOutcome(late,w.deadline),"caught");
+    }
   }
 });

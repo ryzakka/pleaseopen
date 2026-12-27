@@ -58,6 +58,8 @@ function castFrame(actor, phase, ghost = false, rear = false) {
   const r = actor.role;
   const beat = Math.floor(phase) & 3;
   if (source === siteId) {
+    if (actor.crutch) return crutchFrame(phase,ghost,rear);
+    if (actor.form==="runner") return runnerFrame(phase);
     const col = rear ? 3 : ghost ? 4 + (beat >> 1) : [0,1,2,1][beat];
     const x = [104,286,464,642,827,1004][col];
     const y = [6,366,720,1089][r];
@@ -172,6 +174,8 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const step = 0.014 * stride * Math.sin(phase * Math.PI);
   const light = (0.38 + 0.68 * clamp(height / 340)) * (pose?.light ?? 1);
   if (motion.hidden) return;
+  if (actor.cast===siteId && (actor.crutch || actor.portrait!=null))
+    return drawCasualty(g,actor,clock,motion,x,y,h,light*shade);
   if (chapter === 5 && motion.fall)
     return workerFall(actor, clock, motion, x, feet, h, light);
   const sprint = chapter === 5 && motion.running && !motion.rear;
@@ -280,6 +284,10 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   g.restore();
 }
 function castPortrait(g, actor, size) {
+  if (actor.form==="runner") {
+    const [img,x,y,w,h] = runnerFrame(0);
+    return g.drawImage(img,x,y,w,h,-size*.24,-size*.062,size*.48,size*.84);
+  }
   if (actor.cast === 6) return riderPortrait(g, actor, size);
   const frame = castFrame(actor, 0, true);
   const [img, sx, sy, w, h] = frame;

@@ -50,6 +50,14 @@ function freightRoute(reduced, random = Math.random, previous) {
     ...Array(count-26+pairs).fill(0),
   ]);
   people.unshift(1);
+  // Keep the throwing attack separate from rescues and shaft incidents.
+  // Choose opposite ends of the vacant deck list, with at least two between.
+  const vacant = people.flatMap((n,i)=>!n && !slots.includes(i) ? [i] : []);
+  const span = Math.floor((vacant.length-2)/2);
+  const throws = [vacant[Math.floor(random()*span)], vacant.at(-1-Math.floor(random()*span))];
+  const singles = mix(people.flatMap((n,i)=>i && n===1 && !slots.includes(i) ? [i] : []));
+  const injured = singles.slice(0,2 + Math.floor(random()*2));
+  const hazard = cycle(["split","fold","runner","accident","accident"]);
   let lastDanger = -2, lastDip = -3;
   const route = floors.map((floor,i) => {
     const hall = deck(), side = random()<.5 ? -1 : 1;
@@ -67,27 +75,53 @@ function freightRoute(reduced, random = Math.random, previous) {
       level.actors.push({kind:"H", cast:9, role, skin:role, at:arrival,
         lane: crew===1 ? side*.24 : side*(n ? -.72 : .72)});
     }
-    if (i && (!crew || i-lastDanger >= 3 || random() < .28 + progress*.32)) {
-      const role = spirits();
+    const armed = throws.includes(i);
+    if (armed || injured.includes(i)) {
+      // Same approach, clothes and crutch cadence on either side of the bluff.
+      const approach = 5.4 + random()*.6;
+      const worker = {kind:"H", cast:9, role:0, skin:0, lane:side*.29, at:approach,
+        crutch:true, pace:rate};
+      if (armed) {
+        const launch = (approach-2.42)/rate;
+        const release = launch+.48;
+        const needed = 21 + Math.min(2,Math.floor(progress*3)) + Math.floor(random()*2);
+        const deadline = release + needed/(reduced ? 2.65 : 3.92) + .48;
+        level.wedge = {launch,release,deadline,needed,strokes:[],end:Infinity,lastTap:-Infinity};
+        Object.assign(worker,{kind:"M",form:"throw",portrait:1,reveal:launch*rate,
+          at:deadline*rate,rushAt:release*rate});
+        lastDanger = i;
+      }
+      level.actors = [worker];
+    } else if (i && (!crew || i-lastDanger >= 3 || random() < .37 + progress*.4)) {
+      const form = hazard();
       const lead = level.actors.at(-1);
-      const margin = (reduced ? .42 : 0) + 1.14 - progress*.37;
-      // Even a pursuer hidden behind the last hard hat leaves time to seal.
-      const at = arrival + (lead ? rate*(.56 + margin + random()*.68) : 0);
-      const reveal = Math.max(rate*1.46, at - rate*(.56 + margin + random()*.85));
-      const hidden = lead && random() < .32;
-      const ghost = {
-        kind:"M", cast:9, form:"accident", role, skin:role, at, reveal,
-        lane:hidden ? lead.lane : lead ? -Math.sign(lead.lane)*.79 : side*.18,
-        stride:{start:reveal, boost:[.96,.42,1.26,.73][role]},
-      };
-      if (role === 2 || role === 0) ghost.rushAt = reveal + .28;
-      // Never put two identical helmets in exactly the same lane.
-      if (lead?.role === role && hidden) ghost.lane = -Math.sign(lead.lane)*.79;
-      if (!hidden && random() < .24) ghost.falseReflection = true;
+      const role = form==="accident" ? spirits() : form==="fold" ? 1 : 0;
+      // Time is measured from the last safe boarding, not the door command.
+      const extra = reduced ? .82 : 0;
+      const gap = 1.045 - progress*.13 + extra + random()*.14;
+      const at = lead ? arrival + rate*gap : arrival;
+      const hidden = lead && random() < .51;
+      const lane = hidden ? lead.lane : lead ? -Math.sign(lead.lane)*.81 : side*.23;
+      const ghost = {kind:"M", cast:9, form, role, skin:role, at, lane, pace:rate};
+      if (form==="accident") {
+        ghost.reveal = Math.max(rate*1.46, at-rate*(1.35+extra+random()*.63));
+        ghost.stride = {start:ghost.reveal, boost:[.96,.42,1.26,.73][role]};
+        if (role===2 || role===0) ghost.rushAt = ghost.reveal+.22;
+        if (!hidden && random()<.24) ghost.falseReflection = true;
+      } else if (form==="runner") {
+        ghost.portrait = 0;
+        ghost.reveal = .01;
+        ghost.rushAt = at-rate*(1.94+random()*.46+extra);
+        ghost.tail = lead?.at;
+      } else {
+        ghost.portrait = form==="split" ? 2 : 3;
+        ghost.reveal = at-rate*(lead ? gap : .99+random()*.18+extra);
+        ghost.rushAt = ghost.reveal + .18*rate;
+      }
       level.actors.push(ghost);
       lastDanger = i;
     }
-    if (!reduced && i >= 2 && i-lastDip >= 3 && random()<.28) {
+    if (!reduced && !armed && i >= 2 && i-lastDip >= 3 && random()<.28) {
       level.dimAt = rate * (1.2 + random()*.35);
       lastDip = i;
     }
@@ -267,5 +301,211 @@ function accidentTrace(g, actor, frame, phase, size, clock) {
       g.fill();
     }
   }
+  g.restore();
+}
+
+// The same worker appears at the landing, crossing into the cab, and at
+// the evacuation. Only the third pose has let go of the crutch.
+function crutchFrame(phase, ghost, rear) {
+  const column = rear ? 3 : ghost ? 2 : (Math.floor(phase/2)&1);
+  return [art.rescue, [241,676,1117,1564][column]-127, 0, 254, 437];
+}
+function runnerFrame(phase) {
+  const beat = Math.floor(phase)&3;
+  return [art.rescue,[228,666,1107,1551][beat]-116,465,232,[404,416,407,416][beat]];
+}
+
+function drawCasualty(g,a,clock,m,x,y,h,light) {
+  const age = (clock-a.reveal)/a.pace;
+  const wave = Math.sin(m.phase*Math.PI/2);
+  g.save();
+  // The surveyor doubles over into the opening even on a narrow phone.
+  if (a.form==="fold" && m.ghost)
+    x -= smooth(age/.24)*(x-480+h*.19);
+  g.translate(x,y);
+  if (a.crutch) {
+    const p = (m.hop ?? m.phase/4)%1;
+    const lift = m.ghost ? 4*p*(1-p) : 0;
+    const lean = m.ghost ? .065*Math.sin(Math.PI*m.hop) : .024*wave;
+    if (m.ghost) {
+      g.fillStyle="#0907067d";
+      g.beginPath();
+      g.ellipse(0,-h*.015,h*.165,h*.036,0,0,Math.PI*2);
+      g.fill();
+    }
+    g.translate(0,-h*lift*.095);
+    g.rotate(lean);
+    const bend = m.ghost ? .065*(1-lift)**3 : .015*wave;
+    const size=h*(1-bend);
+    const frame = crutchFrame(m.phase,m.ghost,false);
+    if (m.ghost) {
+      // Rotate the forearm about the shoulder, keeping the other hand
+      // extended toward the gate. Cut out the resting position first.
+      g.save();
+      g.scale(size/437,size/437);
+      g.filter="brightness("+light+")";
+      const arm = new Path2D("M-127 -437 H-51 V-324 L-75 -278 H-127Z");
+      const rest = new Path2D(arm);
+      rest.rect(-127,-437,254,437);
+      g.save();
+      g.clip(rest,"evenodd");
+      g.drawImage(frame[0],frame[1],0,254,437,-127,-437,254,437);
+      g.restore();
+      g.translate(-51,-324);
+      g.rotate(-.25*wave);
+      g.translate(51,324);
+      g.clip(arm);
+      g.drawImage(frame[0],frame[1],0,254,437,-127,-437,254,437);
+      g.restore();
+    } else sprite(frame,0,0,size,light,g);
+    if (m.ghost) {
+      g.fillStyle="#fff2d5";
+      for (const eye of [-1,1]) g.fillRect(size*(.004+eye*.026),-size*.906,size*.013,size*.008);
+    }
+  } else if (a.form==="runner") {
+    g.rotate(.044*wave);
+    sprite(runnerFrame(m.phase),0,0,h*(.844+.018*wave*wave),light,g);
+  } else {
+    const frame = castFrame(a,m.phase);
+    const size = h*(1+.014*Math.sin(m.phase*Math.PI));
+    g.rotate(.008*wave);
+    if (m.ghost && a.form==="fold") {
+      drawFold(g,frame,size,light,age,wave);
+    } else {
+      sprite(frame,0,0,size,light,g);
+      if (m.ghost) drawSplit(g,size,age);
+    }
+  }
+  g.restore();
+}
+
+// Split the helmet's shadow down the centre. The two halves slide apart,
+// uncovering an iris and two rows of teeth from the actual loss portrait.
+function drawSplit(g,size,age) {
+  const open = smooth(age/.17);
+  const jaw = smooth((age-.08)/.22);
+  g.save();
+  g.scale(size/349,size/349);
+  g.translate(2,-304);
+  g.globalAlpha *= open;
+  g.beginPath();
+  g.ellipse(0,5,20+open*7,23+jaw*9,0,0,2*Math.PI);
+  g.clip();
+  g.filter="brightness(1.6)";
+  const gap = open*(7+2*Math.sin(age*18));
+  for (const d of [-1,1])
+    g.drawImage(art.rescueFaces,d<0?102:305,93+512,106,303,
+      d<0?-gap-20:gap,-18,20,53);
+  g.drawImage(art.rescueFaces,214,598,90,330,-gap,-18,2*gap,43+14*jaw);
+  g.fillStyle="#e8ddc2";
+  g.fillRect(-1,-3,2,2.5);
+  g.restore();
+}
+
+function drawFold(g,frame,size,light,age,wave) {
+  const [img,x,y,w,h] = frame;
+  const bend = smooth(age/.205);
+  const snap = smooth((age-.09)/.15);
+  g.save();
+  g.scale(size/h,size/h);
+  g.filter="brightness("+light+")";
+  // Hips stay above the planted leg. Fold at the belt, then at the neck.
+  g.translate(0,-174);
+  g.drawImage(img,x+34,y+h-185,w-68,185,34-w/2,-11,w-68,185);
+  g.rotate(bend*(1.04+.12*wave));
+  g.drawImage(img,x,y+55,w,h-55-151,-w/2,55+174-h,w,h-55-151);
+  g.translate(0,174+60-h);
+  g.rotate(snap*(1.62+.15*wave));
+  g.drawImage(img,x,y,w,68,-w/2,-60,w,68);
+  g.globalAlpha *= snap;
+  g.fillStyle="#120a0a";
+  g.beginPath();
+  g.ellipse(0,-10,8,5+4*wave,0,0,Math.PI*2);
+  g.fill();
+  g.fillStyle="#fff2d8";
+  for (const eye of [-1,1]) g.fillRect(eye*7-2,-24,5,4);
+  g.restore();
+}
+
+// This jam runs on the landing clock in real seconds, independent of the
+// floor's NPC speed. Share the cage pawl's buffered input and seal deadline.
+function updateWedge(s,prev,now) {
+  if (prev<s.launch) fx.throwCrutch();
+  if (prev<s.release && now>=s.release) fx.chain(true);
+  for (const [i,step] of s.strokes.entries())
+    if (prev<=step.start && now>step.start) fx.hoistTooth(i%5);
+  const left = s.needed-s.strokes.length;
+  closeButton.disabled = now<s.release || !left;
+  closeButton.classList.toggle("pushed",now-s.lastTap<.085);
+  el("hint").textContent = now<s.release ? words.jam : left ? words.strain(left) : "";
+  if (snagOutcome(s,now)==="sealed") {
+    // The final stroke already closed the gate. Only the latch remains.
+    shut = s.end-seal;
+    departure = {type:"leave",hold:0};
+    fx.latch();
+  }
+}
+function wedgeFrame(s,now,reduced) {
+  const flight = clamp((now-s.launch)/(s.release-s.launch));
+  let teeth=0, kick=0;
+  for (const step of s.strokes) {
+    const u = clamp((now-step.start)/(step.end-step.start));
+    teeth += smooth(u);
+    if (!reduced) kick += Math.sin(Math.PI*u);
+  }
+  const crush = clamp(teeth/s.needed);
+  const snap = smooth(teeth-s.needed+1);
+  const age = Math.max(0,now-s.release);
+  const strike = reduced ? 0 : Math.sin(age*35)*Math.exp(-7*age);
+  return {flight,crush,snap,age, kick,
+    aperture:(1-.41*smooth(flight)-.285*crush+.016*kick)*(1-snap),
+    x:4*strike,y:7*strike-1.7*kick,dim:Math.abs(strike)+kick*.17};
+}
+
+function drawWedge(g,f,side,aspect) {
+  if (f.snap>=1) return;
+  const {flight:p,crush,age,kick,snap}=f;
+  const dx = side*(139-23*crush);
+  const from = (side*15+27)/aspect;
+  const x = 480+from*(1-p)+dx*p;
+  const y = 270+90*(1-p)-107*4*p*(1-p)+snap*175;
+  // Both rubber stops bear against a moving rail. The rod tips as the
+  // gap narrows, then drops clear the moment the final tooth lets go.
+  const gap = (.59-.285*crush+.016*kick)*532;
+  const length = 117*(1-p)+330*p;
+  const angle = side*(Math.acos(gap/330)*p+snap*1.4);
+  g.save();
+  g.translate(x,y);
+  g.rotate(angle+(reduced ? 0 : Math.PI*2*(p-1)));
+  g.scale(Math.min(1.35,1/aspect),1);
+  g.shadowBlur=6;
+  g.shadowColor="#060403";
+  g.shadowOffsetX=3;
+  const steel=g.createLinearGradient(-8,0,8,0);
+  ["#211a14","#857565","#d1c4ac","#675f56","#211c17"].forEach((c,i)=>steel.addColorStop(i/4,c));
+  g.fillStyle=steel;
+  g.fillRect(-8,-length/2,16,length);
+  g.shadowBlur=0;
+  g.shadowOffsetX=0;
+  for (const end of [-1,1]) {
+    g.save();
+    g.translate(0,end*length/2);
+    g.fillStyle="#1c1511";
+    g.fillRect(-13,-10,26,20);
+    g.fillStyle="#766957";
+    g.fillRect(-12,-8,24,3);
+    if (!reduced && p===1 && age<.34) {
+      g.fillStyle="#ffd897";
+      g.globalAlpha=1-age/.34;
+      for(let i=0;i<14;i++)
+        g.fillRect((grainAt(i,2)-.5)*age*480,age*(410*age-145*grainAt(i,8)),2,4);
+    }
+    g.restore();
+  }
+  g.fillStyle="#27231e";
+  g.fillRect(-10,-length*.27,20,47);
+  for(let i=0;i<6;i++) g.fillRect(-2,20+9*i,4,4);
+  g.fillStyle="#b9975e";
+  for(let i=0;i<3;i++) g.fillRect(-10,-length*.27+4+i*6,20,3);
   g.restore();
 }

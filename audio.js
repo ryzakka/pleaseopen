@@ -786,6 +786,18 @@ const fx = (() => {
       play(181+i*8,83,.13,.086);
       knock(.11,.11);
     },
+    crutchPlant(distance,lane) {
+      if (!ac || muted) return;
+      const out = inHall(lane*.45,.32);
+      const gain = .13/(1+distance);
+      play(2600,620,.09,gain,0,true,out);
+      play(840,710,.17,gain*.65,.012,false,out);
+    },
+    throwCrutch() {
+      if (!ac || muted) return;
+      play(280,2650,.45,.19,0,true,master,.2);
+      play(1450,440,.34,.094,.12);
+    },
     siteReveal(role, lane) {
       if (!ac || muted) return;
       const out = inHall(lane * .45, .31);

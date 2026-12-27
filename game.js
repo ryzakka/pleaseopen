@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   ...[
     "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
-    "climbers", "site", "cast9", "siteFaces", "tower",
+    "climbers", "site", "cast9", "siteFaces", "rescue", "rescueFaces", "tower",
     "lift",
     "cover",
     "placesA",
@@ -299,6 +299,10 @@ function closeLift() {
     return;
   }
   if (state !== "visit" || t < opening || isFinite(shut)) return;
+  if (stop.wedge && t>=stop.wedge.launch) {
+    if (pumpCage(stop.wedge,t)) fx.jamClick(true);
+    return;
+  }
   if (stop.snare) {
     const s = stop.snare;
     if (s.kind === "grab" && t < s.contact) {
@@ -564,6 +568,8 @@ function update(dt) {
       )
         fx.draft(beat, stop.floor);
     }
+    const wedge = stop.wedge && t>=stop.wedge.launch && !isFinite(shut);
+    if (wedge) updateWedge(stop.wedge,prev,t);
     const before = prev * npcRate,
       now = t * npcRate,
       sealedAt = (shut + seal) * npcRate;
@@ -611,7 +617,9 @@ function update(dt) {
         !a.hunt && !a.omen && !a.mask && (!a.act || a.act.kind === "chase") &&
         a.reveal > before && a.reveal <= now && now < sealedAt
       ) {
-        if (chapter === siteId) fx.siteReveal(a.role, a.lane);
+        if (a.form==="fold") fx.snap();
+        else if (a.form==="split") fx.unmask(a.lane);
+        else if (chapter === siteId) fx.siteReveal(a.role, a.lane);
         else if (a.approach || a.act) fx.unmask(a.lane);
         else if (a.form === "neck") fx.snap();
         else if (a.form === "guard") fx.drop();
@@ -659,7 +667,9 @@ function update(dt) {
           const lane = pose
             ? Math.max(-1, Math.min(1, pose.lane))
             : (m.lane ?? a.lane);
-          if (a.hunt && m.ghost) fx.huntStep(a.hunt.kind, m);
+          if (a.crutch && !m.ghost && Math.floor(m.phase/2)%2===1)
+            fx.crutchPlant(distance,lane);
+          else if (a.hunt && m.ghost) fx.huntStep(a.hunt.kind, m);
           else if (a.chair) fx.wheel(distance, lane);
           else if (pose?.ceiling) fx.overhead(distance, lane);
           else
@@ -680,7 +690,7 @@ function update(dt) {
       }
     }
     if (t >= shut + closing) leaveLanding();
-    if (index > 0 && !isFinite(shut)) {
+    if (!wedge && index > 0 && !isFinite(shut)) {
       const plea = stop.actors.some((a) => {
         const call = a.approach?.call;
         if (call != null)
@@ -1170,7 +1180,9 @@ function renderScene() {
   const snag = moving && stop.snag && t >= hold ? snagFrame(stop.snag,t-hold,reduced) : null;
   const hit = impact && impactFrame(impact, impactAge(), reduced);
   const snare = !moving && !stop.snare?.abandoned && stop.snare;
-  const shock = snag || (snare && !reduced ? snareShock(snare, t) : null);
+  const wedge = !moving && stop.wedge && t>=stop.wedge.launch &&
+    (shut===Infinity || stop.wedge.end<Infinity) && wedgeFrame(stop.wedge,t,reduced);
+  const shock = snag || wedge || (snare && !reduced ? snareShock(snare, t) : null);
   const dim = shock ? shock.dim :
     stop.dimAt < shut * npcRate
       ? lampDip(
@@ -1239,9 +1251,10 @@ function renderScene() {
       : 0;
   const apparition = moving && hauntingFrame(haunting, index, t - hold);
   if (snag) drawSnag(ctx,stop.snag,snag,layout.aspect,reduced);
-  const jam = !moving && t >= opening && (stop.odd || snare);
+  const jam = wedge || (!moving && t >= opening && (stop.odd || snare));
   const play = moving ? motion.y * elevator.sway * .001 : 0;
   elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, snag || jam, play);
+  if (wedge) drawWedge(ctx,wedge,stop.side,layout.aspect);
   if (snag) drawGrip(ctx,stop.snag,snag,layout.aspect,true);
   if (snare?.kind === "hook") drawChain(snare, t);
   if (apparition?.kind === "reflection") cabinShadow(ctx, apparition);

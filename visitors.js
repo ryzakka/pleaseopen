@@ -312,9 +312,11 @@ function grinFrame(a, m, frame) {
 }
 function visitorScare(actor, z, shake) {
   if (actor.cast === siteId) {
-    const side = art.siteFaces.width/2;
+    const tile = actor.portrait ?? actor.role;
+    const image = actor.portrait==null ? art.siteFaces : art.rescueFaces;
+    const side = image.width/2;
     const size = 615 + z*206;
-    ctx.drawImage(art.siteFaces,(actor.role%2)*side+4,(actor.role>>1)*side+4,
+    ctx.drawImage(image,(tile%2)*side+4,(tile>>1)*side+4,
       side-8,side-8,480+shake-size/2,270-size*.44,size,size);
     return true;
   }
