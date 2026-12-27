@@ -415,7 +415,13 @@ const fx = (() => {
       else if(name==="away") {
         for(let i=0;i<3;i++)knock(i*.22,.14-.04*i,ear);
       } else if(name==="in")this.step(.5,side);
-      else if(name==="drip")play(1280,550,.14,.038,0,false,ear);
+      else if(name==="palm") {
+        play(160,55,.12,.082,0,false,ear);
+        play(780,210,.095,.074,0,true,ear);
+      } else if(name==="drag") {
+        play(820,170,.34,.068,0,true,ear,.07);
+        play(136,60,.14,.063,.32,false,ear);
+      } else if(name==="drip")play(1280,550,.14,.038,0,false,ear);
       else if(name==="grab") {this.jamClick(true);creak(0,.65,.71,.14);}
       else if(name==="beat")play(72,40,.29,.18);
       else if(name==="announce") {

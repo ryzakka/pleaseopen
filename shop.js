@@ -139,6 +139,12 @@ function shopInput(v, up) {
   }
   return true;
 }
+function shopPace(v) {
+  return v.ghost ? 0.18 : 0.225;
+}
+function shopAttacker(v) {
+  return v.double && v.breach ? (v.role + 1) % 6 : v.role;
+}
 function shopTick(v, dt, cue = () => {}) {
   if (v.result) return v.result;
   const before = v.age;
@@ -171,6 +177,11 @@ function shopTick(v, dt, cue = () => {}) {
         cue("plead");
       }
       if (v.double && v.exposure - dt < 2.65 && v.exposure >= 2.65) cue("away");
+    }
+    if (Number.isFinite(v.noticed)) {
+      const pace = shopPace(v);
+      if (crossed(v.noticed + 1.5 * pace)) cue("palm");
+      if (crossed(v.noticed + 3.5 * pace)) cue("drag");
     }
     // A closed shutter cannot run out the night. The first knock waits
     // for input. Later a visitor leaves, or pries up an unattended gate.
@@ -223,17 +234,38 @@ function shopTick(v, dt, cue = () => {}) {
   }
   return v.result;
 }
+// Pose is measured along a single sequence, from upright (0) to prone (6).
+// The fourth press must pick up exactly where the visitor was in that sequence.
+function shopMotion(v) {
+  const admitted = v.phase === "admit";
+  const dt = v.age - v.phaseAt;
+  const pace = shopPace(v);
+  const elapsed = (admitted ? v.phaseAt : v.age) - v.noticed;
+  const bend = Math.max(0, Math.min(6, elapsed / pace));
+  const ready = Math.max(0, elapsed - pace * 6);
+  const walk = admitted && !v.breach ? Math.max(0, (dt - 0.62) / 1.41) : 0;
+  const rush = admitted && v.breach ? Math.min(1, dt / 0.85) : 0;
+  const press = v.required ? 1 - v.taps / v.required : 0;
+  const rise = admitted && !v.breach ? Math.min(1, Math.max(0, (dt - 0.09) / 0.72)) : 0;
+  let pose = bend * (1 - rise);
+  if (v.required) {
+    // A trapped hand can still be pulled back as the shutter seals.
+    const grip = v.phase === "fight" && !v.alarm ? Math.min(1, dt / 0.48) : 1;
+    pose += (6 - pose) * grip;
+  } else if (rush) pose += (6 - pose) * Math.min(1, rush * 2.3);
+  return { pose, ready, walk, rush, press };
+}
 function shopTime(v) {
   const spent = v.phase === "rest" ? 0.99 : Math.min(0.93, v.age / 12);
   const m = Math.floor(v.minute + v.span * spent);
   return [Math.floor(m / 60), m % 60].map((n) => String(n).padStart(2, "0")).join(":");
 }
 if (typeof module !== "undefined")
-  module.exports = { shopNight, shopVisit, shopInput, shopTick, shopTime, shopCan, shutterStops };
+  module.exports = { shopNight, shopVisit, shopInput, shopTick, shopTime, shopCan, shopMotion, shutterStops };
 
 let shift, visitor;
 function startShop() {
-  shift = { queue: shopNight(), index: 0, saved: 0, missed: 0 };
+  shift = { queue: shopNight(), seconds: 0, index: 0, saved: 0, missed: 0 };
   cab.style.removeProperty("--outage");
   state = "visit";
   t = 0;
@@ -298,6 +330,7 @@ function updateShop(dt) {
     if (t > (state === "caught" ? 1.65 : 3.75)) finishShop(state === "caught" ? "lost" : "dawn");
     return;
   }
+  shift.seconds += dt;
   const result = shopTick(visitor, dt, (name) => {
     if (name === "lower") fx.roll(0.84, false, 0);
     else if (name === "latch") fx.latch();
@@ -311,7 +344,7 @@ function updateShop(dt) {
     state = "caught";
     t = 0;
     cab.classList.add("breach");
-    fx.alarm(null, visitor.role % 3);
+    fx.alarm(null, shopAttacker(visitor) % 3);
   } else if (result) {
     if (result === "missed") {
       shift.missed++;

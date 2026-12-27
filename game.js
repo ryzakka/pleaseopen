@@ -70,7 +70,7 @@ let loadFailed = false,
 Promise.all([
   lettering,
   ...[
-    "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff",
+    "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
     "lift",
     "cover",
     "placesA",

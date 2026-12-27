@@ -3295,3 +3295,51 @@ test("A full shift is winnable at modest tap speed with and without reduced moti
     assert.equal(saved,18);
   }
 });
+
+const {shopMotion} = require("./shop.js");
+test("A rescue resumes at the current kneeling or crawling pose, then rises before crossing",()=>{
+  for(const delay of [0,.28,.8,1.48,2.7]){
+    const v=waitingShop({ghost:false,attention:1.32});
+    for(let i=0;i<3;i++){shopInput(v,true);waitShop(v,.3);}
+    waitShop(v,.52+delay);
+    const prior=shopMotion(v);
+    assert.ok(prior.pose>0);
+    assert.ok(shopInput(v,true));
+    assert.deepEqual(shopMotion(v),prior);
+    waitShop(v,.46);
+    assert.ok(shopMotion(v).pose<prior.pose);
+    waitShop(v,.5);
+    assert.equal(shopMotion(v).pose,0);
+    assert.ok(shopMotion(v).walk>0);
+  }
+});
+test("A visitor lowers onto hands before reaching under the gate, with one contact and scrape",()=>{
+  for(const ghost of [false,true]){
+    const v=waitingShop({ghost,attention:.5});
+    const cues=[];
+    shopInput(v,true);
+    let last=0;
+    for(let n=0;n<48;n++){
+      waitShop(v,.05,c=>cues.push(c));
+      const pose=shopMotion(v).pose;
+      assert.ok(pose>=last && pose<=6);
+      last=pose;
+    }
+    assert.equal(last,6);
+    assert.deepEqual(cues,["plead","palm","drag"]);
+    assert.ok(shopMotion(v).ready>0);
+  }
+});
+test("A jammed gate keeps the visitor down through the last tap and release",()=>{
+  const v=waitingShop({ghost:true,trick:"grip",attention:7});
+  shopInput(v,true);waitShop(v,.35);
+  shopInput(v,false);waitShop(v,.6);
+  assert.equal(shopMotion(v).pose,6);
+  while(v.phase==="fight"){
+    assert.ok(shopInput(v,false));
+    waitShop(v,.14);
+  }
+  assert.equal(v.phase,"seal");
+  assert.equal(shopMotion(v).pose,6);
+  assert.equal(shopMotion(v).press,0);
+});

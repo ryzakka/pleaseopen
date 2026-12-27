@@ -107,8 +107,10 @@ bisa pergi atau memaksa masuk jika tak ditanggapi.
 - Ketuk **▼**, panah bawah atau spasi untuk menurunkan satu tingkat. Pintu
   yang tertutup rapat mengakhiri pertemuan. Jika tersangkut, ketuk berkali-kali.
 - Perhatikan kaki melayang, sendi tertekuk, gerakan tambahan dan tetesan yang
-  naik. Siapa pun bisa merunduk saat diperhatikan. Jika ada dua sosok,
-  tunggu sampai sosok di belakang benar-benar menjauh sebelum menerima orang.
+  naik. Orang maupun hantu bisa berlutut, merangkak, lalu menjulurkan
+  tangan ke bawah pintu. Amati sepatu sebelum wajah mereka muncul.
+  Jika ada dua sosok, tunggu sampai sosok di belakang benar-benar menjauh
+  sebelum menerima orang.
 - Dua kali dalam satu giliran, pengumuman jam tutup dan langkah serentak
   mendahului pintu yang terangkat sendiri. Ketuk **▼** hingga terkunci.
 - Satu hantu masuk mengakhiri permainan. Bertahan hingga fajar membuka

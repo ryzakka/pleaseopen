@@ -26,7 +26,7 @@ const output = process.argv[2] || "Please-Open.html";
 const pages = path.resolve(output) === path.join(__dirname, "build/web/index.html");
 const images = Object.fromEntries(
   [
-    "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff",
+    "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
     "lift",
     "cover",
     "placesA",
@@ -91,7 +91,7 @@ const licenses = ["anton", "mincho", "ibm-plex-mono", "mei"]
 let textureScript = "";
 if (pages) {
   const bank = { foley: data("assets/foley.wav") };
-  for (const k of ["shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces", "placesA", "placesB"]) {
+  for (const k of ["shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5", "platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces", "placesA", "placesB"]) {
     bank[k] = images[k];
     delete images[k];
   }
