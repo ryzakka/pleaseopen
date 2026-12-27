@@ -31,11 +31,12 @@ function drawCaptor(g, a, p, age) {
   g.rotate(-0.17);
   g.filter = "brightness(" + (0.8 - 0.4 * p.retreat) + ")";
   if (a.role != null) {
-    if (a.mask) {
+    if (a.mask || a.hunt) {
       g.beginPath();
       g.ellipse(0, 9, 46, 62, 0, 0, Math.PI * 2);
       g.clip();
-      workerPortrait(g, a.role, false, 133);
+      if (a.hunt) drawHuntFace(g, a, 0, 9, 133);
+      else workerPortrait(g, a.role, false, 133);
     } else castPortrait(g, a, 680);
   } else if (a.form === "guard" || a.form === "neck") {
     const [img, x, y, w, h] = transformFace(a, a.reveal + 0.22, 1);

@@ -1086,6 +1086,22 @@ const fx = (() => {
       play(cutoff, 510, 0.18, gain, 0.024, true, target, 0.009);
       play(570, 1270, 0.09, gain * 0.18, 0.12, false, target);
     },
+    huntStep(kind, m) {
+      if (!ac || muted) return;
+      if (kind === "limp") return this.step(m.left, m.lane, m.running, m.beats % 2 < 1);
+      const { gain, cutoff, pan, echo } = stepMix(m.left, m.lane, m.running);
+      const target = inHall(pan, echo);
+      if (kind === "swing") {
+        knock(0, gain * .75, target);
+        const pitch = m.contact % 2 ? 1230 : 940;
+        play(pitch, pitch * .92, .26, gain * .23, 0, false, target, .003);
+        play(cutoff, 580, .15, gain, .006, true, target);
+      } else {
+        play(201, 74, .12, gain * .84, 0, false, target, .003);
+        play(cutoff, 340, .094, gain * 1.32, 0, true, target, .002);
+        play(530, cutoff, .14, gain * .55, .036, true, target);
+      }
+    },
     step(distance, lane, running = false, scrape = false) {
       if (!ac || muted) return;
       const { gain, cutoff, pan, echo } = stepMix(distance, lane, running);

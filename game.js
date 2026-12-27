@@ -70,7 +70,7 @@ let loadFailed = false,
 Promise.all([
   lettering,
   ...[
-    "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
+    "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
     "lift",
     "cover",
     "placesA",
@@ -216,6 +216,7 @@ function start() {
 
   planSnares(stops, chapter, reduced, haunting);
   planOmens(stops, chapter, seal, reduced, haunting);
+  planHunts(stops, chapter, seal, reduced, haunting);
   fx.building(chapter);
   index = 0;
   passengers = [];
@@ -580,7 +581,7 @@ function update(dt) {
       )
         fx.snap();
       if (
-        !a.omen && !a.mask && (!a.act || a.act.kind === "chase") &&
+        !a.hunt && !a.omen && !a.mask && (!a.act || a.act.kind === "chase") &&
         a.reveal > before && a.reveal <= now && now < sealedAt
       ) {
         if (a.approach || a.act) fx.unmask(a.lane);
@@ -630,7 +631,8 @@ function update(dt) {
           const lane = pose
             ? Math.max(-1, Math.min(1, pose.lane))
             : (m.lane ?? a.lane);
-          if (a.chair) fx.wheel(distance, lane);
+          if (a.hunt && m.ghost) fx.huntStep(a.hunt.kind, m);
+          else if (a.chair) fx.wheel(distance, lane);
           else if (pose?.ceiling) fx.overhead(distance, lane);
           else
             fx.step(

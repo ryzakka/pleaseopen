@@ -3400,3 +3400,69 @@ test("Local apparitions leave safe floors, existing incidents and rescue deadlin
   }
   assert.deepEqual(names,new Set(["mask","walker","register","bow","visor","oil"]));
 });
+
+test("Overhead, crawling and limping hunters close on the passenger without crossing early", () => {
+  const { stageHunt } = require("./hunters.js");
+  const { lastPortrait } = require("./cinema.js");
+  const { floorPace } = require("./pacing.js");
+  const motions = ["swing", "scuttle", "limp"];
+  for (const chapter of [2, 4, 3, 5]) {
+    for (const reduced of [false, true]) {
+      for (const [row, kind] of motions.entries()) {
+        const s = { chapter, ...floorPace(chapter, 6) };
+        const lead = { kind: "H", lane: -1, skin: 2, at: 4 * s.rate };
+        const a = { kind: "G", lane: 0, skin: 3, at: 5 * s.rate, tail: { lead } };
+        s.actors = [lead, a];
+        stageHunt(s, kind, seal, reduced, () => 0.5);
+        const { cue, launch, crossing } = a.hunt;
+        assert.equal(crossing, lead.at);
+        assert.ok(cue >= opening * s.rate && cue < launch && launch < crossing);
+        assert.ok((a.at - crossing) / s.rate - seal >= (reduced ? 1.14 : 0.78));
+        assert.equal(Gait.walk(a, cue - 0.01).ghost, false);
+        assert.equal(Gait.walk(a, launch).running, true);
+        assert.equal(a.tail, undefined);
+        let distance = Infinity;
+        for (let t = 0; t < a.at; t += 1 / 60) {
+          const m = Gait.walk(a, t);
+          assert.ok(m.left <= distance && m.left > Math.max(0, crossing - t));
+          assert.ok(Number.isFinite(m.lane));
+          assert.equal(Gait.step(a, t), Math.floor(m.phase / 2));
+          distance = m.left;
+        }
+        assert.equal(Gait.walk(a, a.at).left, 0);
+        assert.equal(Gait.walk(a, a.at).lane, 0);
+        assert.deepEqual(lastPortrait(a, chapter), ["huntFaces", chapter - 2, row, 4, 3]);
+        const hit = planImpact(s.actors, a.at - 0.8, seal * s.rate, closing * s.rate);
+        assert.equal(hit.type, ["roof", "claw", "ram"][row]);
+      }
+    }
+  }
+});
+
+test("Hunters rotate, keep two stops apart and avoid other scripted encounters", () => {
+  const { planHunts } = require("./hunters.js");
+  for (let chapter = 0; chapter <= 8; chapter++) {
+    const stops = Array.from({ length: 16 }, () => ({
+      chapter, rate: 1, tier: 4, actors: [
+        { kind: "H", at: 4, lane: 1 },
+        { kind: "G", at: 6, lane: -1 },
+      ],
+    }));
+    stops[2].actors.pop();
+    stops[3].snare = {};
+    stops[4].actors[1].entry = {};
+    stops[5].actors[0].trip = {};
+    stops[6].actors[1].omen = {};
+    stops[7].actors[1].falseReflection = true;
+    stops[10].odd = {};
+    const original = structuredClone(stops);
+    planHunts(stops, chapter, seal, false, { index: 8, echo: 9 }, () => 0);
+    const chosen = stops.flatMap((s, i) => s.actors.at(-1).hunt ? [i] : []);
+    assert.deepEqual(chosen, [2,3,4,5].includes(chapter) ? [11,14] : []);
+    for (const [i,s] of stops.entries()) {
+      if (!chosen.includes(i)) assert.deepEqual(s, original[i]);
+      else assert.deepEqual(s.actors[0], original[i].actors[0]);
+    }
+    assert.equal(new Set(chosen.map(i => stops[i].actors[1].hunt.kind)).size, chosen.length);
+  }
+});

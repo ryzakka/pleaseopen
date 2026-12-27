@@ -311,6 +311,16 @@ function grinFrame(a, m, frame) {
   return [visitorLayer, 0, 0, w, h + margin, flip];
 }
 function visitorScare(actor, z, shake) {
+  if (actor.hunt) {
+    const rise = actor.hunt.kind === "swing" ? -1 : actor.hunt.kind === "scuttle" ? 1 : 0;
+    const drift = actor.hunt.reduced ? 0 : (1-z);
+    ctx.save();
+    ctx.translate(480 + shake, 270 + rise * 112 * drift);
+    ctx.rotate((rise || -1) * .21 * drift);
+    drawHuntFace(ctx, actor, 0, 0, 622 + 258 * z);
+    ctx.restore();
+    return true;
+  }
   if (actor.omen) {
     const {chapter, row} = actor.omen;
     const size = 628 + 276 * z;

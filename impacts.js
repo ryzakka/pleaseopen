@@ -13,7 +13,7 @@ function planImpact(actors, shut, seal, closing, random = Math.random) {
   const running = actor.rushAt != null;
   if (delay > (running ? 1.9 : 1.68)) return null;
   let type;
-  if (actor.entry?.type === "ceiling") type = "roof";
+  if (actor.hunt?.kind === "swing" || actor.entry?.type === "ceiling") type = "roof";
   else if (actor.crawl || actor.form === "wraith") type = "claw";
   else if (actor.form === "guard" || running) type = "ram";
   else if (actor.form === "doll") type = "print";
@@ -195,7 +195,8 @@ function glassPortrait(g, actor) {
   g.save();
   g.fillStyle = "#050505";
   g.fillRect(-160, -390, 320, 840);
-  if (actor.mask) {
+  if (actor.hunt) drawHuntFace(g, actor, 0, 0, 326);
+  else if (actor.mask) {
     g.translate(0, 24);
     workerPortrait(g, actor.role, false, 304);
   } else if (actor.role != null) {

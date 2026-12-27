@@ -368,6 +368,18 @@ Untuk ketiga pola ini, kamu punya sedikitnya 0,76 detik untuk menekan tombol set
 penumpang yang dikejar masuk, pembuntut terlihat jelas, atau hantu muncul
 kembali untuk terakhir kalinya. Waktu motor menutup pintu sudah diperhitungkan.
 
+Di pusat perbelanjaan, sekolah, rumah sakit, dan pabrik, perhatikan juga
+langit-langit dan lantai. Ada sosok yang berayun di rel lalu melepas pegangan,
+merayap cepat dengan kedua tangan, atau menyeret kaki sebelum berlari.
+Bunyi logam, tepukan telapak, dan langkah timpang mengikuti gerakan mereka.
+Kostum dan potret tiap pengejar berbeda di setiap gedung.
+
+Jika ada lantai yang cocok, gim memilih hingga dua pengejar per perjalanan.
+Keduanya memakai gerakan berbeda dan berjarak sedikitnya dua hentian biasa
+atau khusus. Jika mereka mengejar seseorang, pemain punya sedikitnya 0,78 detik
+setelah orang terakhir masuk untuk mengetuk tombol. Mode kurangi gerakan
+memberi tambahan 0,36 detik.
+
 Di empat lift terakhir, sesekali hantu juga bisa berjalan rapat di belakang penumpang
 terakhir lalu menerobos dari sisi bahunya. Tekan tutup saat penghitung naik.
 Setelah penumpang masuk, waktu untuk menekan tombol tinggal **0,80 detik**
@@ -511,6 +523,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `haunting.js` memilih gangguan selama lift turun dan menggambar sosok di kaca serta kemunculannya kembali di lorong.
 - `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.
 - `abduction.js` menggambar perlawanan saat kaki dicengkeram dan penumpang yang terseret di balik kaca.
+- `hunters.js` memilih pola kejar dan menggambar dua belas sosok. `gait.js` mengatur jarak dan waktu kontak untuk animasi serta suara.
 - `omens.js` memilih dan menggambar enam penampakan khusus sekolah, rumah sakit dan pabrik.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
 - `snare.js` mengatur serangan satpam, rantai, dan waktu ketukan pada hentian lift biasa.

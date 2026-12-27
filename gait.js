@@ -360,7 +360,32 @@ const Gait = (() => {
       phase: time * 2.7 + Math.max(0, age) * 4.4,
     };
   }
+  // Close the gap to the last passenger, including their pause to look
+  // back. Once they cross the sill, finish the dash on the same clock.
+  function huntMotion(a, time) {
+    const {kind, lead, side, cue, launch, crossing, rate, reduced} = a.hunt;
+    const age = (time - launch) / rate;
+    const run = Math.max(0, age);
+    const chase = ease((time - launch) / (crossing - launch));
+    const end = Math.max(0, Math.min(1, (time-crossing)/(a.at-crossing)));
+    const remaining = time >= crossing ? 0 :
+      lead ? (walk(lead,time).left ?? lead.at-time) : crossing-time;
+    const gap = kind === "swing" ? 1.02 : kind === "scuttle" ? 0.86 : 0.96;
+    const left = Math.max(0,remaining) + mix(2.44,gap,chase)*(1-end*(.74+.26*end));
+    // One contact per grip, palm or foot. The weak foot lands late.
+    const cadence = kind === "swing" ? 2.85 : kind === "scuttle" ? 4.9 : 4.35;
+    const beats = run*cadence;
+    const stagger = kind === "limp" ? .22*(Math.cos(Math.PI*beats)-1) : 0;
+    const hitch = kind === "limp" ? Math.min(1,Math.max(0,1+age*.98)) : 0;
+    const phase = time < cue ? time*5.2 : 2*(Math.ceil(cue*2.6)+beats+stagger+hitch);
+    const sway = reduced ? 0 : Math.sin(beats*Math.PI)*.065;
+    const lane = side*(.76+.24*chase+sway)*(1-ease(end));
+    return {left, lane, phase, contact:Math.floor(phase/2), ghost:time>=cue,
+      running:time>=launch, sprite:true, age, end, beats:beats+stagger,
+      windup:ease((time-cue)/(launch-cue))};
+  }
   function walk(a, time) {
+    if (a.hunt) return huntMotion(a,time);
     if (a.omen) {
       const {pause, cue, launch, rate, name} = a.omen;
       const run = Math.max(0,time-launch);
@@ -470,6 +495,7 @@ const Gait = (() => {
   }
   function step(a, time) {
     const m = walk(a, time);
+    if (a.hunt) return m.contact;
     if (m.fall)
       return (
         Math.floor(m.phase / 2) +

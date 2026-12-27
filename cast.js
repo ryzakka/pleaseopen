@@ -132,6 +132,7 @@ function drawFalseReflection(g, actor, frame, h) {
 }
 
 function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
+  if (actor.hunt) return drawHunt(g, actor, motion, peek);
   if (actor.omen) return drawOmen(g, actor, clock, motion, peek);
   const ghost =
     !actor.mask && (actor.kind === "G" ||
