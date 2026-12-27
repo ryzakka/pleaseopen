@@ -311,16 +311,6 @@ function grinFrame(a, m, frame) {
   return [visitorLayer, 0, 0, w, h + margin, flip];
 }
 function visitorScare(actor, z, shake) {
-  if (actor.trail) {
-    const scale = 1.02 + 0.26 * z;
-    ctx.save();
-    ctx.translate(480 + shake, 220);
-    ctx.scale(scale, scale);
-    ctx.filter = "brightness(0.84) contrast(1.06) saturate(0.78)";
-    ctx.drawImage(art.drowned, -490, -220, 960, 540);
-    ctx.restore();
-    return true;
-  }
   const { form, skin } = actor;
   if (actor.role != null) {
     ctx.save();
@@ -338,21 +328,28 @@ function visitorScare(actor, z, shake) {
     ctx.restore();
     return true;
   }
-  const i = ["neck", "guard", "doll", "teke"].indexOf(form);
+  // The wet-footprint portrait is a single frame at the same scale as
+  // one cell in the original 2x2 sheet. Keep the impact camera shared.
+  const drowned = form === "footprints";
+  const sheet = drowned ? art.drowned : art.scares;
+  const grid = drowned ? 1 : 2;
+  const i = drowned ? 0 : ["neck", "guard", "doll", "teke"].indexOf(form);
   if (i < 0) return false;
-  const w = Math.floor(art.scares.width / 2),
-    h = Math.floor(art.scares.height / 2);
+  const w = Math.floor(sheet.width / grid),
+    h = Math.floor(sheet.height / grid);
+  // In the narrow crop, center the tilted gaze so both eyes survive the shake.
+  const focusX = drowned && layout.tall ? 504 : 480;
   const scale = 1.04 + 0.21 * z;
   ctx.save();
   ctx.translate(480 + shake, 270);
   ctx.scale(scale, scale);
   ctx.drawImage(
-    art.scares,
-    (i % 2) * w + 2,
-    Math.floor(i / 2) * h + 2,
+    sheet,
+    (i % grid) * w + 2,
+    Math.floor(i / grid) * h + 2,
     w - 4,
     h - 4,
-    -480,
+    -focusX,
     -270,
     960,
     540,
