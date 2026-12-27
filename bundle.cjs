@@ -43,6 +43,7 @@ const images = Object.fromEntries(
     "infirmary",
     "east",
     "wards",
+    "void",
     "cast0",
     "cast1",
     "cast2",

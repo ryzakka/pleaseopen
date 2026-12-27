@@ -288,7 +288,29 @@ const Gait = (() => {
       strides: 0,
     };
   }
+  // Follow the passenger's footfalls, then break past the opposite
+  // shoulder as they turn into the cab. Reach the sill exactly at a.at.
+  function tailPassenger(a, time) {
+    const { lead, rate } = a.tail;
+    const age = (time - lead.at) / rate;
+    const sprint = Math.max(0, (time - lead.at) / (a.at - lead.at));
+    const emerge = ease((age + 0.42) / 0.48);
+    const behind =
+      age >= 0 ? 0 : lead.panic ? flee(lead, time).left : lead.at - time;
+    const left = behind + 0.68 * (1 - sprint * (0.5 + 0.5 * sprint));
+    const lane = mix(lead.lane * 0.89, a.lane, emerge) * (1 - ease(sprint));
+    return {
+      left,
+      lane,
+      phase: 60 - left * 5.2 + sprint * 5,
+      sprite: true,
+      ghost: time >= a.reveal,
+      running: age >= 0,
+      strides: 0,
+    };
+  }
   function walk(a, time) {
+    if (a.tail) return tailPassenger(a, time);
     if (a.seat) {
       // No footfalls while seated or airborne. The crawl has four contacts.
       const elapsed = Math.max(0, time - a.seat.launch);

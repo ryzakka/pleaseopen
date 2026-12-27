@@ -111,6 +111,18 @@ ruas terakhir ke lobi. Benturan pintu, korsleting, atau penumpang yang
 terseret membatalkan gangguan. Kedua kejadian tidak mengubah waktu tempuh,
 jumlah penumpang, atau hasil permainan. Mode kurangi gerakan melewatinya.
 
+### Lantai yang tidak ada
+
+Di bab 03–05, indikator bisa mengulang satu angka tiga kali saat lift terus
+turun, lalu menampilkan **00**. Tombol tujuan tetap menyala. Di balik pintu
+ada lorong dari lantai 50 dengan lampu padam dan sosok diam di ujungnya.
+Tidak ada penumpang di sini. Tekan tutup untuk melanjutkan ke tujuan semula.
+
+Peluang awal per perjalanan adalah 14%, 19%, dan 24% sesuai urutan bab.
+Gim menyisipkan paling banyak satu pemberhentian, hanya jika ada jarak
+minimal empat lantai di antara dua pemberhentian yang sesuai. Mode kurangi
+gerakan melewati kejadian ini.
+
 ## Cara bermain
 
 Lift turun dari lantai 50 ke lobi di lantai 1. Tunggu manusia masuk dan penghitung
@@ -132,9 +144,16 @@ pola serangan jarak dekat.
 - Hantu menghilang dua kali. Setiap kali muncul, ia berpindah sisi dan makin dekat.
   Mode kurangi gerakan menonaktifkan pola ini.
 
-Di lantai tersulit, kamu masih punya 0,76 detik untuk menekan tombol setelah
+Untuk ketiga pola ini, kamu punya sedikitnya 0,76 detik untuk menekan tombol setelah
 penumpang yang dikejar masuk, pembuntut terlihat jelas, atau hantu muncul
 kembali untuk terakhir kalinya. Waktu motor menutup pintu sudah diperhitungkan.
+
+Di bab 03–05, sesekali hantu juga bisa berjalan rapat di belakang penumpang
+terakhir lalu menerobos dari sisi bahunya. Tekan tutup saat penghitung naik.
+Setelah penumpang masuk, waktu untuk menekan tombol tinggal **0,80 detik**
+di bab 03, **0,68 detik** di bab 04, dan **0,56 detik** di bab 05. Serangan
+ini muncul paling banyak sekali di bab 03 dan dua kali di masing-masing
+bab selanjutnya, selalu di pemberhentian yang tidak berurutan.
 
 Perhatikan lantai lorong yang terlihat kosong. Delapan jejak kaki basah yang
 gelap dan samar bisa muncul bergantian. Langkahnya makin cepat dan dekat. Tutup pintu

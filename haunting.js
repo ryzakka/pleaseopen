@@ -8,8 +8,9 @@ function planHaunting(stops, reduced, random = Math.random) {
   if (roll >= 0.36) return null;
   const inside = roll < 0.18;
   const quiet = (s) =>
+    !s.phantom &&
     !s.incident &&
-    !s.actors.some((a) => a.act || a.trip || a.grab || a.seat || a.trail);
+    !s.actors.some((a) => a.tail || a.act || a.trip || a.grab || a.seat || a.trail);
   const choices = [];
   for (let i = 2; i < stops.length - 2; i++) {
     const s = stops[i];

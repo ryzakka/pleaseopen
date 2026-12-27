@@ -114,6 +114,48 @@ function stageTrick(s, a, kind, seal) {
   }
 }
 
+// Keep a close pursuit separate from staged scares. The last passenger
+// still arrives on their original clock, even when they break into a run.
+function tightenQueues(rooms, chapter, seal, pick) {
+  const windowSeconds = [0, 0, 0.8, 0.68, 0.56][chapter];
+  let options = rooms.filter((s, i) => {
+    const a = s.actors.at(-1);
+    const lead = s.actors.at(-2);
+    return (
+      i >= 3 &&
+      !s.incident &&
+      lead?.kind === "H" &&
+      !lead.entry &&
+      a.kind !== "H" &&
+      !a.entry &&
+      !a.panic &&
+      a.watchAt == null &&
+      !s.actors.some(
+        (n) => n.act || n.seat || n.trail || n.trip || n.grab || n.chair,
+      )
+    );
+  });
+  const limit = chapter === 2 ? 1 : 2;
+  for (let n = 0; n < limit && options.length; n++) {
+    const s = pick(options);
+    const a = s.actors.at(-1);
+    const lead = s.actors.at(-2);
+    delete s.dimAt;
+    delete a.pauseAt;
+    a.tail = { lead, rate: s.rate };
+    a.lane = -(Math.sign(lead.lane) || -1) * 0.74;
+    a.rushAt = lead.at;
+    a.at = lead.at + (seal + windowSeconds) * s.rate;
+    if (a.kind === "M") {
+      a.form = "mimic";
+      a.reveal = lead.at - 0.24 * s.rate;
+    }
+    options = options.filter(
+      (other) => Math.abs(rooms.indexOf(other) - rooms.indexOf(s)) > 1,
+    );
+  }
+}
+
 // Apply this after assigning costumes. An incident never takes a person
 // away, changes the order of a queue, or interrupts a fall or room entrance.
 function directRoute(stops, chapter, seal, reduced, random = Math.random) {
@@ -276,6 +318,7 @@ function directRoute(stops, chapter, seal, reduced, random = Math.random) {
       actor.reveal = actor.at - (seal + 1.34 - 0.09 * s.tier) * s.rate;
     }
   }
+  if (chapter >= 2) tightenQueues(rooms, chapter, seal, pick);
   return stops;
 }
 if (typeof module !== "undefined")

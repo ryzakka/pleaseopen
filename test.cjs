@@ -1590,6 +1590,18 @@ test("Every directed route keeps thirteen rescuable humans and a sparse scare bu
       let people = 0,
         cuts = 0,
         tricks = 0;
+      const tails = stops.filter((s) => s.actors.at(-1)?.tail);
+      assert.ok(tails.length <= [0, 0, 1, 2, 2][c]);
+      if (tails.length === 2)
+        assert.ok(stops.indexOf(tails[1]) - stops.indexOf(tails[0]) > 1);
+      for (const s of tails) {
+        const a = s.actors.at(-1);
+        assert.ok(!s.incident && s.dimAt == null);
+        assert.equal(a.tail.lead, s.actors.at(-2));
+        assert.equal(a.tail.lead.kind, "H");
+        assert.ok(!a.act && !a.entry && !a.grab && !a.trail && !a.seat);
+        assert.ok(Number.isFinite(Gait.walk(a, a.rushAt).left));
+      }
       const trails = stops.filter((s) => s.actors[0]?.trail);
       assert.ok(trails.length <= 1);
       for (const s of trails) {
@@ -1982,6 +1994,108 @@ test("A haunting fits in the closed-door ride and cannot leak into another stop"
       assert.equal(hauntingFrame(event, i, event.start + 1).kind, plan.kind);
       assert.equal(hauntingFrame(event, i + 1, event.start + 1), null);
       assert.equal(hauntingFrame(event, i, duration - 0.4), null);
+    }
+  }
+});
+
+const { insertPhantom, travelNumber } = require("./phantom.js");
+
+function phantomRoute() {
+  return [50, 49, 48, 12, 6, 1].map((floor) => ({
+    floor,
+    hall: floor === 50 ? 7 : 2,
+    actors: floor === 1 ? [] : [{ kind: "H", at: 4 }],
+  }));
+}
+
+test("An unlisted stop repeats the readout but leaves every installed key intact", () => {
+  const stops = phantomRoute();
+  const original = stops.slice();
+  insertPhantom(stops, 2, false, () => 0);
+  const phantom = stops[4];
+  assert.ok(phantom.phantom);
+  assert.equal(phantom.hall, original[0].hall);
+  assert.equal(phantom.floor, 7);
+  assert.deepEqual(phantom.actors, []);
+  assert.deepEqual(stops.filter((s) => !s.phantom), original);
+  assert.deepEqual(
+    [12, 11, 10, 9, 8, 7].map((floor) => travelNumber(floor, phantom)),
+    [12, 11, 10, 9, 9, 9],
+  );
+  assert.equal(travelNumber(6, stops[5]), 6);
+  for (const tall of [true, false]) {
+    const panel = floorPanel(original, 3, tall);
+    assert.deepEqual(floorPanel(stops, 3, tall), panel);
+    assert.deepEqual(floorPanel(stops, 4, tall), panel);
+    assert.deepEqual(floorPanel(stops, 5, tall), floorPanel(original, 4, tall));
+  }
+  // Make the preceding segment too short to host a separate haunting.
+  stops[2].floor = 13;
+  assert.equal(planHaunting(stops, false, () => 0), null);
+  assert.equal(planDeparture([], 1, seal, closing, {}).type, "leave");
+});
+
+test("The extra stop needs a quiet gap, an eligible chapter and one winning roll", () => {
+  for (const [c, chance] of [0, 0, 0.14, 0.19, 0.24].entries()) {
+    for (const reduced of [true, false]) {
+      for (const roll of [0, chance, 0.99]) {
+        const stops = phantomRoute();
+        insertPhantom(stops, c, reduced, () => roll);
+        assert.equal(stops.length, !reduced && roll < chance ? 7 : 6);
+      }
+    }
+  }
+  for (const conflict of [
+    { floor: 9 },
+    { incident: { kind: "blackout" } },
+    { actors: [{ tail: {} }] },
+    { actors: [{ trail: {} }] },
+    { actors: [{ seat: {} }] },
+  ]) {
+    const stops = phantomRoute();
+    Object.assign(stops[3], conflict);
+    insertPhantom(stops, 4, false, () => 0);
+    assert.equal(stops.length, 6);
+  }
+});
+
+test("A close follower leaves the promised real time after boarding at every speed", () => {
+  for (const [c, seconds] of [0, 0, 0.8, 0.68, 0.56].entries()) {
+    for (const floor of [41, 35, 24, 11, 3]) {
+      for (const panic of [true, false]) {
+        const stops = phantomRoute();
+        const s = stops[3];
+        s.floor = floor;
+        stops[4].floor = 2;
+        const [h] = s.actors;
+        h.lane = 1;
+        h.skin = 0;
+        if (panic) startPanic(h);
+        const a = { kind: "M", role: 1, at: 7, lane: -1, form: "mimic" };
+        s.actors.push(a);
+        const boarding = h.at;
+        directRoute(stops, c, seal, false, () => 0.999);
+        assert.equal(h.at, boarding);
+        if (c < 2) {
+          assert.ok(!a.tail);
+          continue;
+        }
+        assert.equal(a.rushAt, boarding);
+        const press = boarding / s.rate + seconds;
+        const close = (when) => planDeparture(
+          s.actors, when * s.rate, seal * s.rate, closing * s.rate,
+          { hits: 0, lastHit: false }, () => 0.99,
+        );
+        assert.equal(close(press - 0.01).type, "watch");
+        assert.equal(close(press).type, "watch");
+        assert.equal(close(press + 0.01).type, "breach");
+        assert.ok(!blockedByDoor(h.at / s.rate, press, seal));
+        const crossing = Gait.walk(a, boarding);
+        assert.ok(crossing.ghost && crossing.running && crossing.lane < 0);
+        assert.ok(crossing.left > 0 && crossing.left < 0.8);
+        assert.equal(Gait.walk(a, a.at).left, 0);
+        assert.ok(Number.isFinite(Gait.step(a, boarding)));
+      }
     }
   }
 });

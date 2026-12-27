@@ -90,6 +90,7 @@ Promise.all([
     "infirmary",
     "east",
     "wards",
+    "void",
     "cast0",
     "cast1",
     "cast2",
@@ -163,6 +164,7 @@ function start() {
     seal,
     reduced,
   );
+  insertPhantom(stops, chapter, reduced);
   haunting = planHaunting(stops, reduced);
   cab.dataset.chapter = chapter;
 
@@ -203,7 +205,8 @@ function arrive() {
   t = 0;
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
-  showFloor(stop.floor);
+  showFloor(stop.phantom ? 0 : stop.floor);
+  if (stop.phantom) fx.lostFloor();
   showDestination();
   el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
@@ -226,7 +229,8 @@ function closeLift() {
   if (stop.actors.some((a) => a.kind !== "H")) {
     strikeHistory.lastHit = !!impact;
     if (impact) strikeHistory.hits++;
-  } else if (index > 0) impact = shaftFault(closing);
+  } else if (index > 0 && !stop.phantom && !stops[index + 1].phantom)
+    impact = shaftFault(closing);
   hold = departure.hold / npcRate;
   closeButton.disabled = true;
   el("hint").textContent = "";
@@ -339,8 +343,11 @@ function update(dt) {
       fx.haunt(haunting.kind, haunting.side);
     const floor = Math.round(positionAt(t));
     if (floor !== Math.round(positionAt(prev))) {
-      showFloor(floor);
-      fx.rail();
+      const number = travelNumber(floor, stops[index + 1]);
+      showFloor(number);
+      if (number !== floor)
+        el("led").animate([{ opacity: 0.05 }, { opacity: 1 }], 310);
+      fx.rail(number !== floor);
     }
     if (t >= travel) {
       index++;
@@ -800,6 +807,7 @@ function lobby() {
 function landing(floor) {
   const leaving = state === "travel";
   const level = floor === stop.floor ? stop : stops[index + 1];
+  if (level.phantom) return phantomHall(level);
   const hall = level.hall;
   const time =
     npcRate * (leaving ? (level === stop ? shut + closing + t : 0) : t);
@@ -1013,7 +1021,7 @@ function renderScene() {
       ctx,
       position,
       stop.floor,
-      stops[index + 1].floor,
+      stops[index + 1],
       landing,
       reduced,
     );

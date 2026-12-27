@@ -57,12 +57,13 @@ function cabinLayout(width, height) {
 // Keep the installed keys fixed throughout a run. At the lobby there is
 // no further call. Compact panels show one numbered key in the same place.
 function floorPanel(stops, index, tall) {
-  const next = stops[index + 1]?.floor ?? null;
+  const call = stops[index + 1];
+  const next = (call?.phantom ? stops[index + 2] : call)?.floor ?? null;
   return {
     next,
     numbers: tall
       ? [next ?? stops[index].floor]
-      : stops.map((stop) => stop.floor),
+      : stops.filter((stop) => !stop.phantom).map((stop) => stop.floor),
   };
 }
 if (typeof module !== "undefined") module.exports = { cabinLayout, floorPanel };

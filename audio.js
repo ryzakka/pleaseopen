@@ -839,7 +839,16 @@ const fx = (() => {
         play(670, 145, 0.45, 0.13, 1.56, true, ear);
       }
     },
-    rail() {
+    lostFloor() {
+      creak(0.1, 1.83, 0.43, 0.17);
+      play(86, 28, 2.62, 0.25, 0.08);
+      knock(1.18, 0.083);
+    },
+    rail(stuck) {
+      if (stuck) {
+        knock(0, 0.18);
+        knock(0.095, 0.125);
+      }
       const { type, drive } = voice;
       if (type === "inverter" || type === "pneumatic")
         play(drive * 6, drive * 6, 0.105, 0.029);

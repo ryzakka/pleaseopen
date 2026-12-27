@@ -805,7 +805,7 @@ function makeElevator(metal, atlas, cover, model) {
       g.fillRect(366, y - 238, 476, 476);
       g.restore();
     },
-    descend(g, position, from, to, landing, reduced) {
+    descend(g, position, from, destination, landing, reduced) {
       // Keep the floor markers but suppress scrolling for reduced motion.
       if (reduced) position = Math.round(position);
       // At most two levels intersect the viewport at once.
@@ -825,7 +825,7 @@ function makeElevator(metal, atlas, cover, model) {
           panelWidth * 2,
           storey,
         );
-        if (floor === from || floor === to) {
+        if (floor === from || floor === destination.floor) {
           // Keep wet-tile reflections inside the landing as its sill
           // slides past the full length of the glass.
           g.fillStyle = grad(g, 0, 540, 0, 24, [
@@ -847,7 +847,7 @@ function makeElevator(metal, atlas, cover, model) {
           g.fillStyle = "#d1c69e";
           g.textAlign = "center";
           g.fillText(
-            String(floor).padStart(2, "0"),
+            String(travelNumber(floor, destination)).padStart(2, "0"),
             480 - panelWidth * 0.43,
             219,
           );
