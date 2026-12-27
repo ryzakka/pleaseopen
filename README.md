@@ -4,6 +4,15 @@ Gim horor satu tombol untuk browser modern. Buka `build/web/index.html` untuk be
 Untuk menjalankan kode sumber, gunakan `python3 -m http.server 4173` di folder ini
 dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
+## Bahasa
+
+Di kanan bawah menu utama, pilih **Indonesia**, **English**, atau **日本語**
+lewat ikon globe. Bahasa awal adalah Indonesia. Pilihan ini berlaku untuk
+menu, panduan, panel lift, petunjuk, takarir, hasil, dan semua akhir cerita.
+Logo *Please Open* dan papan di dalam ilustrasi tetap seperti aslinya.
+Bahasa disimpan di `pleaseopen.language`, terpisah dari progres dan rekor.
+Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
+
 ## Cerita lift 03
 
 Kamu mengikuti jejak Sora, adik yang hilang tujuh tahun lalu. Pilih **Mulai cerita**,
@@ -36,11 +45,11 @@ terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah semua bab terbuka
 dan selesai, ulangi satu bab lalu pilih **Lihat akhir** untuk melihat hasil baru.
 
-| Total selamat | Akhir |
-| --- | --- |
-| 0–32 | Bad Ending |
-| 33–64 | Normal Ending |
-| 65 | True Ending |
+| Total selamat | Indonesia | English | 日本語 |
+| --- | --- | --- | --- |
+| 0–32 | Akhir buruk | Bad Ending | バッドエンド |
+| 33–64 | Akhir biasa | Normal Ending | ノーマルエンド |
+| 65 | Akhir sejati | True Ending | トゥルーエンド |
 
 ## Lorong dan listrik
 
@@ -165,6 +174,9 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `memories.js` menampilkan adegan peralihan dan epilog.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.
+- `languages.js` memuat teks untuk ketiga bahasa. Saat menambah aksara Jepang,
+  perbarui juga subset Noto Serif CJK JP Regular di `assets/japanese.woff`
+  agar huruf baru tersedia luring. Lisensinya ada di `assets/mincho-LICENSE.txt`.
 - `footprints.js` menggambar jejak basah berdasarkan jadwal langkah di `route.js`.
 - `seated.js` memakai 16 pose tubuh utuh per karakter dari `seat2.webp`, `seat3.webp`, dan `seat4.webp` untuk gerakan menoleh, bangkit, menerkam, dan merangkak.
 - `cast.js` memilih pose manusia dan hantu, termasuk penumpang berkursi roda.

@@ -1,89 +1,17 @@
 // Each destination has its own cast. The service elevator is the one
 // constant: its counter rolls back to 50 even in a low-rise school.
-const chapters = [
-  {
-    name: "Apartemen Tua",
-    site: "Paviliun Kuroda",
-    hour: "23.46",
-    intro:
-      "Di antara kotak surat berkarat ada tas biru milik adikmu, Sora. Sudah tujuh tahun ia hilang. Dari interkom lift 03 terdengar suaranya. “Kak, antar mereka turun dulu.”",
-    clue: "Di saku tas ada kunci unit 1204. Nomornya sama dengan rumah lama kalian, tetapi alamatnya di seberang rel.",
-    warning:
-      "Perhatikan wajah mereka. Mata putih dan kepala yang terkulai menandakan hantu.",
-    roles: [
-      "Ibu penghuni",
-      "Pemilik penginapan",
-      "Anak bertopi kuning",
-      "Satpam malam",
-    ],
-    height: [0.94, 1, 0.71, 1],
-    rate: 0.72,
-    tone: "#542006",
-  },
-  {
-    name: "Apartemen Baru",
-    site: "Menara Asahi",
-    hour: "00.13",
-    intro:
-      "Kunci itu membuka unit 1204. Air menetes dari plafon. Di dinding yang mengelupas, seseorang menandai tinggi badan Sora setiap tahun sejak ia hilang.",
-    clue: "Di bawah tanda terakhir ada struk pembelian sepatu sekolah. Waktunya besok pagi. Tokonya sudah bertahun-tahun tutup.",
-    warning:
-      "Kurir dan penghuni bisa tampak wajar sampai mereka berhenti di depan lift.",
-    roles: ["Pegawai kantor", "Kurir", "Teknisi gedung", "Mahasiswi"],
-    height: [0.97, 1.01, 1.04, 0.96],
-    rate: 0.76,
-    tone: "#18303b",
-  },
-  {
-    name: "Pusat Perbelanjaan",
-    site: "Pasaraya Mikado",
-    hour: "00.51",
-    intro:
-      "Mesin kasir masih mencetak struk. Di antara gulungan kertas, suara Sora memanggil dari pengeras suara. “Sepatuku tertinggal di ruang ganti.”",
-    clue: "Di dalam sepatu kiri ada gelang pasien atas nama Sora. Di baliknya tertulis nomor ranjang 03.",
-    warning:
-      "Di antara pegawai dan pembeli, ada yang pura-pura ikut menyelamatkan diri. Jika ada yang duduk membelakangimu, perhatikan wajahnya saat menoleh.",
-    roles: ["Pramuniaga", "Kasir", "Pembeli", "Petugas keamanan"],
-    height: [0.96, 1, 0.95, 1.04],
-    rate: 0.8,
-    tone: "#492739",
-  },
-  {
-    name: "Rumah Sakit",
-    site: "Bangsal Minato",
-    hour: "01.27",
-    intro:
-      "Ranjang 03 kosong. Rekaman terakhir di meja perawat menyebutkan kecelakaan bus sekolah. Sora sempat sadar dan meminta seseorang menjemput teman-temannya.",
-    clue: "Seorang perawat meninggalkan daftar hadir kelas 2-B. Ada satu baris yang belum ditandai pulang.",
-    warning:
-      "Dengarkan roda kursi pasien. Periksa wajah di balik masker sebelum menutup pintu.",
-    roles: [
-      "Dokter jaga",
-      "Perawat",
-      "Korban kecelakaan",
-      "Pasien operasi",
-      "Kakek berkursi roda",
-      "Nenek berkursi roda",
-    ],
-    height: [1.02, 0.96, 0.96, 0.92, 0.73, 0.71],
-    rate: 0.84,
-    tone: "#123a33",
-  },
-  {
-    name: "Sekolah",
-    site: "SMP Hoshikawa",
-    hour: "02.03",
-    intro:
-      "Sekolah ini hanya tiga lantai. Angka di lift tetap 50. Dari kelas 2-B terdengar suara Sora memanggil nama satu per satu. Sekarang giliranmu menjawab.",
-    clue: "Bel terakhir berbunyi. Sora menyahut dari balik pintu gerbang. “Hadir, Kak.” Angka 50 padam. Saat fajar, untuk pertama kalinya, lift 03 berhenti di lantai satu.",
-    warning:
-      "Waspadai murid yang merayap. Mereka mendekat paling cepat di sini.",
-    roles: ["Siswi", "Siswa", "Guru kelas", "Penjaga sekolah"],
-    height: [0.9, 0.94, 0.98, 1],
-    rate: 0.88,
-    tone: "#272430",
-  },
+const chapterSettings = [
+  { hour: "23.46", height: [0.94, 1, 0.71, 1], rate: 0.72, tone: "#542006" },
+  { hour: "00.13", height: [0.97, 1.01, 1.04, 0.96], rate: 0.76, tone: "#18303b" },
+  { hour: "00.51", height: [0.96, 1, 0.95, 1.04], rate: 0.8, tone: "#492739" },
+  { hour: "01.27", height: [1.02, 0.96, 0.96, 0.92, 0.73, 0.71], rate: 0.84, tone: "#123a33" },
+  { hour: "02.03", height: [0.9, 0.94, 0.98, 1], rate: 0.88, tone: "#272430" },
 ];
+const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
+function chapterList(pack) {
+  return chapterSettings.map((settings, i) => ({ ...settings, ...pack.chapters[i] }));
+}
+let chapters = chapterList(storyPacks.id);
 
 // Left and right door corners, in inward-facing wall coordinates.
 const doorways = [
@@ -417,36 +345,15 @@ function progressLog() {
 }
 if (typeof module !== "undefined") module.exports.progressLog = progressLog;
 
-function storyEnding(counts) {
-  if (counts.length !== 5) return null;
+function storyEnding(counts, pack = storyPacks.en) {
+  if (counts.length !== chapters.length) return null;
   const total = counts.reduce((sum, n) => sum + n, 0);
-  if (total === 65)
-    return {
-      title: "True Ending",
-      time: "05.14",
-      tile: 6,
-      total,
-      voice: "“Hadir, Kak.” Di balik gerbang, Sora melambaikan tangan.",
-      last: "Tujuh tahun aku menjaga tempatnya di meja makan. Pagi ini, Sora menarik kursinya sendiri.",
-    };
-  if (total >= 33)
-    return {
-      title: "Normal Ending",
-      time: "05.13",
-      tile: 5,
-      total,
-      voice:
-        "Di gerbang hanya ada tas biru. Dari interkom terdengar suara Sora.",
-      last: "“Kak, pulanglah dulu. Aku masih menunggu mereka.”",
-    };
+  const index = total === 65 ? 2 : total >= 33 ? 1 : 0;
   return {
-    title: "Bad Ending",
-    time: "23.46",
-    tile: 4,
+    ...pack.endings[index],
+    time: ["23.46", "05.13", "05.14"][index],
+    tile: 4 + index,
     total,
-    voice:
-      "Dari dalam tas terdengar suara adikku. “Kak, mereka masih di atas.”",
-    last: "Saat pintu terbuka, aku berdiri di lorong. Dari dalam lift, seseorang menekan tombol tutup.",
   };
 }
 if (typeof module !== "undefined") module.exports.storyEnding = storyEnding;

@@ -1854,3 +1854,54 @@ test("Wet steps alternate, grow nearer and leave time to seal the lift", () => {
     }
   }
 });
+
+const languages = require("./languages.js");
+test("All three languages cover every menu, control and story field", () => {
+  const html = require("node:fs").readFileSync(require.resolve("./index.html"), "utf8");
+  const keys = [...html.matchAll(/data-(?:text|label)="(\w+)"/g)].map((m) => m[1]);
+  const options = [...html.matchAll(/<option value="(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(options, ["id", "en", "ja"]);
+  function check(value, reference, path) {
+    assert.equal(typeof value, typeof reference, path);
+    if (typeof value === "object") {
+      assert.deepEqual(Object.keys(value).sort(), Object.keys(reference).sort(), path);
+      for (const key of Object.keys(reference))
+        check(value[key], reference[key], path + "." + key);
+    } else {
+      const line = typeof value === "function" ? value(1, 2) : value;
+      assert.ok(line.trim(), path);
+      assert.doesNotMatch(line, /undefined|NaN/, path);
+      assert.equal(line.split("**").length % 2, 1, path);
+    }
+  }
+  for (const code of options) {
+    const pack = languages[code];
+    check(pack, languages.id, code);
+    for (const key of keys) assert.equal(typeof pack[key], "string", key);
+    assert.equal(pack.chapters.length, chapters.length);
+    assert.equal(pack.voices.length, chapters.length);
+    assert.equal(pack.found.length, chapters.length - 1);
+    pack.chapters.forEach((c, i) => assert.equal(c.roles.length, chapters[i].height.length));
+    assert.match(pack.record(7, 11), /7.*11/);
+    assert.match(pack.destination(42), /42/);
+  }
+});
+
+test("Translation preserves the three endings, rescue thresholds and film frames", () => {
+  for (const pack of Object.values(languages)) {
+    assert.equal(storyEnding([13, 13, 13, 13], pack), null);
+    for (const [counts, index] of [
+      [[13, 13, 6, 0, 0], 0],
+      [[13, 13, 7, 0, 0], 1],
+      [[13, 13, 13, 13, 12], 1],
+      [[13, 13, 13, 13, 13], 2],
+    ]) {
+      const ending = storyEnding(counts, pack);
+      assert.equal(ending.tile, 4 + index);
+      assert.equal(ending.time, ["23.46", "05.13", "05.14"][index]);
+      assert.equal(ending.title, pack.endings[index].title);
+      assert.equal(ending.voice, pack.endings[index].voice);
+      assert.equal(ending.last, pack.endings[index].last);
+    }
+  }
+});

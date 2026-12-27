@@ -347,7 +347,6 @@ function makeElevator(metal, atlas, cover, model) {
     g.drawImage(metal, 435, 0, 390, 940, 0, 0, 500, storey);
     return g.canvas;
   }
-  const label = ["KURODA", "ASAHI", "MIKADO", "MINATO", "HOSHIKAWA"][model];
   // Both the fixed keys and the live switch use the same turned metal,
   // recessed bezel and engraved markings at different physical sizes.
   function drawKey(g, x, y, n, active = false) {
@@ -420,7 +419,7 @@ function makeElevator(metal, atlas, cover, model) {
     canvas.height = h * 3;
     canvas.setAttribute(
       "aria-label",
-      next == null ? "Tiba di lobi" : "Tujuan berikutnya, lantai " + next,
+      next == null ? words.arrived : words.destination(next),
     );
     const g = canvas.getContext("2d");
     g.scale(3, 3);
@@ -714,9 +713,9 @@ function makeElevator(metal, atlas, cover, model) {
       }
       detail(g, 1577, 474, 47, 56, panel - 12, 461, 24, 29);
       g.fillStyle = "#b6aa93";
-      g.font = "11px Mono";
+      g.font = "11px Mono, Japanese";
       g.textAlign = "center";
-      g.fillText("定員 13 名", panel, 505);
+      g.fillText(words.capacity, panel, 505, 99);
     }
     inset(...layout.readout);
   }
@@ -744,7 +743,6 @@ function makeElevator(metal, atlas, cover, model) {
     storey,
     width: panelWidth * 2,
     surround,
-    label,
     paintClose,
     paintDestinations,
     light(g, time, reduced, aspect) {

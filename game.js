@@ -114,10 +114,7 @@ Promise.all([
   })
   .catch(() => {
     loadFailed = true;
-    el("loading").textContent =
-      location.protocol === "file:"
-        ? "Untuk bermain luring, buka build/web/index.html."
-        : "Aset gagal dimuat. Muat ulang halaman.";
+    updateLoading();
   });
 
 let chapter = 0;
@@ -143,7 +140,7 @@ function start() {
   fx.init();
   if (!ready) {
     pendingStart = true;
-    el("loading").textContent = "Memuat lift…";
+    updateLoading();
     return;
   }
   if (state !== "menu" && state !== "result") return;
@@ -154,9 +151,9 @@ function start() {
   cab.append(tools);
   if (elevator?.model !== chapter) {
     elevator = makeElevator(art.lift, art.interiors, art.cover, chapter);
-    el("siteName").textContent = elevator.label;
     elevator.paintClose(el("key"));
   }
+  el("siteName").textContent = chapters[chapter].panel;
   resizeCabin();
   npcRate = chapters[chapter].rate;
   stops = directRoute(
@@ -236,45 +233,40 @@ function closeLift() {
 function finish(lost) {
   state = "result";
   const c = chapters[chapter];
-  el("where").textContent =
-    "BAB " +
-    digits(chapter + 1) +
-    "  /  " +
-    c.name.toUpperCase() +
-    "  /  LT " +
-    digits(stop.floor);
+  el("where").textContent = [
+    words.chapter(digits(chapter + 1)),
+    c.name,
+    words.floor(digits(stop.floor)),
+  ].join("  /  ").toUpperCase();
   el("outcome").textContent = lost
-    ? "Game over"
+    ? words.lost
     : !missed
-      ? "Semua selamat"
+      ? words.saved
       : passengers.length
-        ? "Tiba di lobi"
-        : "Lift kosong";
+        ? words.arrived
+        : words.empty;
   el("summary").textContent = lost
-    ? "Hantu masuk ke lift. " +
-      passengers.length +
-      " penumpang ada di dalam saat pintu gagal menutup."
-    : passengers.length + " orang selamat. " + missed + " orang tertinggal.";
+    ? words.breach(passengers.length)
+    : words.score(passengers.length, missed);
   const next = !lost && chapter < chapters.length - 1;
   el("next").hidden = !next;
-  el("epilogue").hidden = !next || !storyEnding(logbook.latest);
+  el("epilogue").hidden = !next || !storyEnding(logbook.latest, words);
   el("retry").classList.toggle("primary", !next);
-  el("retry").textContent = lost ? "Coba lagi" : "Ulangi bab";
+  el("retry").textContent = lost ? words.retry : words.replay;
   el("clue").hidden = lost;
   if (!lost) {
     logbook.complete(chapter, passengers.length);
     menuLabel();
-    const ending = storyEnding(logbook.latest);
+    const ending = storyEnding(logbook.latest, words);
     el("clue").textContent = c.clue;
     if (!next && ending) {
       el("outcome").textContent = ending.title;
-      el("summary").textContent +=
-        " Total lima bab · " + ending.total + " / 65 selamat.";
+      el("summary").textContent += " " + words.total(ending.total, true);
       el("clue").textContent = ending.voice + " " + ending.last;
     } else {
       const total = logbook.latest.reduce((n, v) => n + v, 0);
-      el("summary").textContent += " Total · " + total + " / 65 selamat.";
-      if (ending) el("summary").textContent += " " + ending.title + ".";
+      el("summary").textContent += " " + words.total(total, false);
+      if (ending) el("summary").textContent += " " + ending.title;
     }
     playMemory(!next ? ending : null);
     return;
@@ -510,13 +502,13 @@ function update(dt) {
         (a) =>
           a.plea && now > a.panic.notice + 0.18 && now < a.panic.notice + 1.21,
       );
-      el("hint").textContent = plea ? "“Tolong… tunggu!”" : "";
+      el("hint").textContent = plea ? words.plea : "";
     }
     if (index === 0 && !isFinite(shut)) {
       el("hint").textContent =
         now < stop.actors[0].at
-          ? "Tunggu penumpang masuk."
-          : "Ketuk tombol tutup untuk turun.";
+          ? words.wait
+          : words.descend;
     }
   }
 }
@@ -1049,17 +1041,17 @@ let selected = logbook.unlocked();
 function menuLabel() {
   el("start").textContent =
     logbook.best.length === chapters.length
-      ? "Pilih bab"
+      ? words.select
       : logbook.best.length
-        ? "Lanjutkan"
-        : "Mulai cerita";
+        ? words.resume
+        : words.start;
 }
 function chapterCard(n) {
   if (n < 0 || n > logbook.unlocked()) return;
   selected = n;
   const c = chapters[n];
   el("chapterNo").textContent =
-    "BAB " + digits(n + 1) + " / 05   ·   " + c.hour;
+    words.chapter(digits(n + 1)).toUpperCase() + " / 05   ·   " + c.hour;
   el("chapterName").textContent = c.name;
   el("site").textContent = c.site;
   el("chapterText").textContent = c.intro;
@@ -1099,11 +1091,10 @@ function chapterCard(n) {
   });
   el("record").textContent =
     logbook.best[n] == null
-      ? "LIFT 03   /   50 → 01"
-      : "Selamat " + logbook.latest[n] + "/13 · Rekor " + logbook.best[n];
+      ? words.lift.toUpperCase() + "   /   50 → 01"
+      : words.record(logbook.latest[n], logbook.best[n]);
   if (!el("story").open) el("story").showModal();
 }
-menuLabel();
 el("start").onclick = () => chapterCard(logbook.unlocked());
 el("enter").onclick = () => {
   chapter = selected;
@@ -1118,7 +1109,7 @@ el("next").onclick = () => {
 
 el("skip").onclick = endMemory;
 el("epilogue").onclick = () => {
-  const ending = storyEnding(logbook.latest);
+  const ending = storyEnding(logbook.latest, words);
   if (!ending) return;
   el("result").close();
   playMemory(ending, true);
@@ -1157,20 +1148,69 @@ function tool(id, icon, label) {
   btn.title = label;
   btn.setAttribute("aria-label", label);
 }
-el("audio").onclick = () =>
-  fx.toggle()
-    ? tool("audio", "silent", "Aktifkan suara")
-    : tool("audio", "sound", "Matikan suara");
+let muted = false;
+function updateTools() {
+  if (muted) tool("audio", "silent", words.unmute);
+  else tool("audio", "sound", words.mute);
+  if (document.fullscreenElement) tool("full", "shrink", words.exitFullscreen);
+  else tool("full", "expand", words.fullscreen);
+}
+el("audio").onclick = () => {
+  muted = fx.toggle();
+  updateTools();
+};
 if (!document.fullscreenEnabled) el("full").hidden = true;
 el("full").onclick = () =>
   document.fullscreenElement
     ? document.exitFullscreen()
     : document.documentElement.requestFullscreen();
-document.onfullscreenchange = () =>
-  document.fullscreenElement
-    ? tool("full", "shrink", "Keluar layar penuh")
-    : tool("full", "expand", "Layar penuh");
+document.onfullscreenchange = updateTools;
 document.onvisibilitychange = () => {
   if (document.hidden) fx.pause();
   else if (state !== "menu") fx.init();
+};
+
+const languageKey = "pleaseopen.language";
+let words;
+function updateLoading() {
+  el("loading").textContent = loadFailed
+    ? location.protocol === "file:" ? words.offline : words.error
+    : pendingStart && !ready ? words.loading : "";
+}
+
+// The picker lives on the title screen. Refresh the labels in place so
+// switching languages also works with storage disabled or a slow connection.
+function applyLanguage(code) {
+  if (!Object.hasOwn(languages, code)) code = "id";
+  words = languages[code];
+  chapters = chapterList(words);
+  el("language").value = code;
+  document.documentElement.lang = code;
+  document.title = "Please Open — " + words.tower;
+  for (const node of document.querySelectorAll("[data-text]")) {
+    const parts = words[node.dataset.text].split("**");
+    node.replaceChildren(...parts.map((part, i) => {
+      if (i % 2 === 0) return part;
+      const bold = document.createElement("b");
+      bold.textContent = part;
+      return bold;
+    }));
+  }
+  for (const node of document.querySelectorAll("[data-label]"))
+    node.setAttribute("aria-label", words[node.dataset.label]);
+  menuLabel();
+  updateLoading();
+  updateTools();
+}
+let initialLanguage = "id";
+try {
+  initialLanguage = localStorage.getItem(languageKey) || "id";
+} catch {}
+applyLanguage(initialLanguage);
+el("language").onchange = (event) => {
+  const code = event.target.value;
+  applyLanguage(code);
+  try {
+    localStorage.setItem(languageKey, code);
+  } catch {}
 };

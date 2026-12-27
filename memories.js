@@ -2,39 +2,20 @@
 // departure. No invented victims, even after a completely clean rescue.
 function memorialShots(chapter, missedFloors, ending) {
   const site = chapters[chapter];
-  const voices = [
-    "“Masih ada tempat untuk satu orang lagi?”",
-    "“Tunggu… aku sudah sampai.”",
-    "“Aku dengar lift itu turun.”",
-    "“Tadi pintunya terbuka sebentar.”",
-    "“Kupikir kita pulang bersama.”",
-  ];
-  const found = [
-    "Di saku tas Sora, ada kunci rumah lama kita. Nomor 1204.",
-    "Struk itu bertanggal besok. Sora masih memakai ukuran sepatu yang sama.",
-    "Gelang pasien itu terselip di sepatu kiri. Ranjang 03.",
-    "Pada daftar hadir kelas 2-B, satu nama belum dicoret.",
-  ];
+  const { voices, found } = words;
   const shots = missedFloors.map(({ level, people }, i) => ({
     level,
     people,
-    tag:
-      site.site +
-      "   /   LT " +
-      digits(level.floor) +
-      "   ·   TERTINGGAL " +
-      digits(people.length),
+    tag: site.site + "   /   " + words.floor(digits(level.floor)) +
+      "   ·   " + words.left(digits(people.length)),
     line: voices[(i + chapter) % voices.length],
     duration: missedFloors.length > 3 ? 2.15 : 3.45,
   }));
   if (!shots.length)
     shots.push({
       tile: 7,
-      tag: site.site + "   /   LOBI",
-      line:
-        chapter === 4
-          ? "Untuk pertama kalinya, tak ada yang memanggil dari atas."
-          : "“Kak, semuanya sudah turun.”",
+      tag: site.site + "   /   " + words.lobby,
+      line: chapter === 4 ? words.silence : words.everyone,
       duration: 3.5,
     });
   if (!ending)
@@ -47,8 +28,8 @@ function memorialShots(chapter, missedFloors, ending) {
   else {
     shots.push({
       tile: 3,
-      tag: "KELAS 2-B   /   DAFTAR HADIR",
-      line: "Kubaca nama terakhir sekali lagi. “Sora?”",
+      tag: words.roll,
+      line: words.sora,
       duration: 3.4,
     });
     shots.push({
@@ -59,7 +40,7 @@ function memorialShots(chapter, missedFloors, ending) {
     });
     shots.push({
       tile: ending.tile,
-      tag: digits(ending.total) + " / 65    ·    SELAMAT",
+      tag: digits(ending.total) + " / 65    ·    " + words.survivors,
       line: ending.last,
       duration: 4.8,
     });

@@ -839,3 +839,108 @@ form button {
     font-size: clamp(13px, 3.6dvh, 17px);
   }
 }
+
+/* A small subset of Noto Serif CJK JP keeps the offline edition readable. */
+@font-face {
+  font-family: Japanese;
+  src: url(assets/japanese.woff);
+  unicode-range: U+3000-9FFF, U+FF00-FFEF;
+}
+.brand {
+  text-transform: uppercase;
+}
+.intro p {
+  white-space: pre-line;
+}
+.language {
+  position: absolute;
+  bottom: max(3.8dvh, env(safe-area-inset-bottom));
+  right: 4vw;
+  display: flex;
+  align-items: center;
+  color: #cdc2ad;
+  background: #090809c9;
+}
+.language svg {
+  position: absolute;
+  left: 0.72em;
+  color: #c79272;
+  pointer-events: none;
+}
+.language::after {
+  content: "";
+  position: absolute;
+  right: 1em;
+  width: 0.36em;
+  height: 0.36em;
+  transform: translateY(-2px) rotate(45deg);
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  pointer-events: none;
+}
+#language {
+  color-scheme: dark;
+  appearance: none;
+  background: none;
+  border: 1px solid #b1a48a69;
+  border-radius: 0;
+  padding: 0 2.4rem 0 2.6rem;
+  min-height: 44px;
+  font: clamp(13px, 1vw, 17px) Mono, Japanese, monospace;
+  color: inherit;
+  cursor: pointer;
+}
+#language:is(:focus-visible, :hover) {
+  border-color: #e7ba85;
+  color: #fff6dd;
+}
+#language option {
+  color: var(--white);
+  background: #171312;
+}
+:root:lang(ja),
+:lang(ja):is(.brand, dialog p, ol, #reelSite, #skip, #hint, #cabSite) {
+  font-family: Mono, Japanese, serif;
+  line-break: strict;
+}
+:lang(ja):is(button, h2, #subtitle) {
+  font-family: Mincho, Japanese, serif;
+}
+:lang(ja):is(#result button, #story button) {
+  white-space: nowrap;
+}
+#result .buttons button {
+  flex-basis: 7em;
+  height: auto;
+  padding-block: 0.6em;
+}
+@media (max-width: 600px) {
+  .foot {
+    right: calc(4vw + 148px);
+    bottom: calc(max(3.8dvh, env(safe-area-inset-bottom)) + 22px);
+    transform: translateY(50%);
+    line-height: 1.5;
+    font-size: 10px;
+  }
+  .foot svg {
+    flex-shrink: 0;
+  }
+  #language {
+    padding: 0 1.9rem 0 2rem;
+  }
+  .language svg {
+    width: 1em;
+    left: 0.55em;
+  }
+  .language::after {
+    right: 0.78em;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .language {
+    bottom: 2dvh;
+  }
+  #language {
+    min-height: 36px;
+  }
+}

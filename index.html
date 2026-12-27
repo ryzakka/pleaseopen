@@ -44,7 +44,7 @@
             fill="currentColor"
             stroke="none"
           /></svg
-        >MENARA SUNYI
+        ><span data-text="tower"></span>
       </div>
       <section class="intro">
         <h1 aria-label="Please Open">
@@ -56,24 +56,33 @@
           ></canvas>
           <span lang="ja" aria-hidden="true">開けてください</span>
         </h1>
-        <p>
-          Lima gedung. Satu lift.<br />Antar yang masih hidup sampai ke lobi.
-        </p>
+        <p data-text="tagline"></p>
         <div class="buttons">
-          <button class="primary" id="start">Mulai Main</button>
-          <button id="guide">Cara Main</button>
+          <button class="primary" id="start">Mulai cerita</button>
+          <button id="guide" data-text="guide"></button>
         </div>
         <div id="loading" role="status"></div>
       </section>
       <div class="foot">
-        <svg><use href="#phones" /></svg>Gunakan headphone untuk pengalaman
-        terbaik
+        <svg><use href="#phones" /></svg><span data-text="headphones"></span>
       </div>
+      <label class="language">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <ellipse cx="12" cy="12" rx="4" ry="9" />
+          <path d="M3 12h18" />
+        </svg>
+        <select id="language" data-label="language">
+          <option value="id" lang="id">Indonesia</option>
+          <option value="en" lang="en">English</option>
+          <option value="ja" lang="ja">日本語</option>
+        </select>
+      </label>
     </main>
     <div id="game" hidden>
-      <section id="reel" aria-label="Kenangan perjalanan" hidden>
+      <section id="reel" data-label="memories" aria-label="Kenangan perjalanan" hidden>
         <header>
-          <span id="reelSite"></span><button id="skip">Lewati ›</button>
+          <span id="reelSite"></span><button id="skip" data-text="skip"></button>
         </header>
         <div id="still">
           <canvas id="film" width="960" height="480"></canvas>
@@ -83,7 +92,7 @@
       <div id="cab">
         <canvas id="shell" aria-hidden="true"></canvas>
         <canvas
-          id="view"
+          id="view" data-label="view"
           width="480"
           height="270"
           aria-label="Pemandangan dari dalam lift"
@@ -101,7 +110,7 @@
           ></canvas>
         </div>
         <canvas id="destinations" role="img"></canvas>
-        <span id="count" aria-label="Penumpang di dalam lift">
+        <span id="count" data-label="aboard" aria-label="Penumpang di dalam lift">
           <svg viewBox="0 0 24 30" aria-hidden="true">
             <circle cx="12" cy="4.4" r="3.6" fill="currentColor" />
             <path
@@ -110,7 +119,7 @@
             /></svg
           ><span id="aboard">00</span><span class="capacity">/13</span></span
         >
-        <button id="close" disabled aria-label="Tutup pintu lift">
+        <button id="close" data-label="close" disabled aria-label="Tutup pintu lift">
           <canvas id="key" width="192" height="192" aria-hidden="true"></canvas>
         </button>
         <canvas id="boarding" aria-hidden="true"></canvas>
@@ -135,50 +144,26 @@
       <p id="chapterText"></p>
       <p id="warning"></p>
       <div class="chapterLine">
-        <nav id="chapters" aria-label="Pilih bab"></nav>
+        <nav id="chapters" data-label="select" aria-label="Pilih bab"></nav>
         <span id="record"></span>
       </div>
       <div class="buttons">
-        <button id="enter" class="primary" autofocus>Masuk lift</button
-        ><button id="back">Menu</button>
+        <button id="enter" class="primary" autofocus data-text="enter"></button
+        ><button id="back" data-text="menu"></button>
       </div>
     </dialog>
-    <dialog id="help">
-      <div class="kicker">MENARA SUNYI &nbsp; / &nbsp; LIFT 03</div>
-      <h2 tabindex="-1" autofocus>Cara main</h2>
-      <p>
-        Setiap bab dimulai di lantai 50. Capai lobi untuk membuka bab
-        berikutnya. Pintu terbuka sendiri di setiap pemberhentian.
-      </p>
+    <dialog id="help" aria-labelledby="helpHeading">
+      <div class="kicker" data-text="helpTitle"></div>
+      <h2 id="helpHeading" tabindex="-1" autofocus data-text="guide"></h2>
+      <p data-text="helpIntro"></p>
       <ol>
-        <li>
-          Manusia dan hantu bisa keluar dari kamar. Amati sosoknya. Tunggu
-          manusia masuk sampai penghitung penumpang bertambah.
-        </li>
-        <li>
-          Ketuk <b>tombol tutup</b> bergambar dua segitiga yang saling
-          berhadapan sebelum hantu masuk. Pintu butuh waktu untuk menutup.
-          Perhatikan mata, leher, dan cara berjalan. Waspadai sosok yang berubah
-          wujud. Perempuan pembawa boneka dan murid yang merayap juga hantu.
-        </li>
-        <li>
-          Waspadai jejak kaki basah yang mendekat tanpa sosok.
-          Jika lorong sudah kosong, tetap ketuk <b>tombol tutup</b> untuk turun.
-          Kamu juga bisa menekan spasi.
-        </li>
+        <li data-text="observe"></li>
+        <li data-text="closeTip"></li>
+        <li data-text="trailTip"></li>
       </ol>
-      <p>
-        Orang yang tertinggal tidak ikut selamat. Satu hantu masuk dan permainan
-        berakhir. Mulai bab 03, sosok yang duduk membelakangi lift bisa
-        menoleh lalu menerkam. Perhatikan mata dan wajahnya. Jumlah
-        yang selamat dari hasil terakhir tiap bab menentukan akhir cerita.
-        Ulangi bab mana pun untuk mengubah nasib Sora.
-      </p>
-      <p>
-        Lampu bisa berkedip dan padam. Aktifkan pengaturan kurangi gerakan di
-        perangkat sebelum memuat gim untuk melewati efek ini.
-      </p>
-      <form method="dialog"><button class="primary">Mengerti</button></form>
+      <p data-text="survival"></p>
+      <p data-text="motion"></p>
+      <form method="dialog"><button class="primary" data-text="ok"></button></form>
     </dialog>
     <dialog id="result">
       <div id="where" class="kicker"></div>
@@ -186,11 +171,12 @@
       <p id="summary"></p>
       <p id="clue" hidden></p>
       <div class="buttons">
-        <button class="primary" id="next" hidden>Bab berikutnya</button
-        ><button id="epilogue" hidden>Lihat akhir</button
-        ><button id="retry">Main lagi</button><button id="home">Menu</button>
+        <button class="primary" id="next" hidden data-text="next"></button
+        ><button id="epilogue" hidden data-text="epilogue"></button
+        ><button id="retry">Main lagi</button><button id="home" data-text="menu"></button>
       </div>
     </dialog>
+    <script src="languages.js"></script>
     <script src="route.js"></script>
     <script src="pacing.js"></script>
     <script src="audio.js"></script>
