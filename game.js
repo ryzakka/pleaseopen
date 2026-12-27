@@ -94,6 +94,9 @@ Promise.all([
     "cast2",
     "cast3",
     "cast4",
+    "seat2",
+    "seat3",
+    "seat4",
     "shades",
     "chairs",
   ].map(async (key) => {
@@ -386,6 +389,8 @@ function update(dt) {
       fx.dimLamp();
     for (const a of stop.actors) {
       if (a.watchAt != null && now >= a.watchAt) continue;
+      if (a.seat && before < a.seat.turn && now >= a.seat.turn && now < sealedAt)
+        fx.gasp(a.lane);
       const entry = a.entry;
       if (entry?.start != null && now < sealedAt) {
         if (before < entry.start && now >= entry.start)
@@ -411,7 +416,7 @@ function update(dt) {
       if (!a.act && a.reveal > before && a.reveal <= now && now < sealedAt) {
         if (a.form === "neck") fx.snap();
         else if (a.form === "guard") fx.drop();
-        else if (a.form === "grin") fx.unmask(a.lane);
+        else if (a.seat || a.form === "grin") fx.unmask(a.lane);
         else fx.rattle();
       }
       if (now < a.at && now < sealedAt) {
@@ -455,7 +460,7 @@ function update(dt) {
               distance,
               lane,
               m.running || now >= a.rushAt,
-              a.form === "teke",
+              a.form === "teke" || a.seat?.attack === "crawl",
             );
         }
       }
@@ -595,6 +600,11 @@ function drawPerson(a, actor, time) {
   let clock = outside ? Math.min(time, a.at - 0.04) : time;
   if (a.act && a.act.launch == null && outageAge < 0.58)
     clock = Math.min(clock, a.act.start - 0.001);
+  if (a.seat && (a.kind !== "H" || clock < a.seat.launch)) {
+    actorSpace();
+    drawSeated(a, clock);
+    return;
+  }
   const pose = entrancePose(a, clock);
   const motion = Gait.walk(a, clock);
   if (motion.lane != null) a = projectLane({ ...a, lane: motion.lane });

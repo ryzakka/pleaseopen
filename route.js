@@ -106,6 +106,31 @@ function planGrab(stop, length = Math.random(), margin = Math.random()) {
   if (ghost.rushAt != null) ghost.rushAt = runner.at;
 }
 
+// Reserve a solo encounter after the introductory sequence.
+// Pick the identity first so room entrances cannot skew the coin toss.
+function planSeat(chapter, random = Math.random) {
+  const chance = [0, 0, 0.25, 0.45, 0.65][chapter];
+  if (!chance || random() >= chance) return null;
+  const kind = random() < 0.5 ? "H" : "M";
+  const attack = kind === "H" ? null : random() < 0.5 ? "leap" : "crawl";
+  const turn = opening + 1.5 + random() * 2.5;
+  const face = turn + 1.1;
+  // Plan in real seconds. Only the final approach is a sprint or jump.
+  const decision = [1.3, 1, 0.8][chapter - 2];
+  const at = face + (attack ? decision + seal : 2.2);
+  const launch = at - (attack === "crawl" ? 0.95 : attack ? 0.68 : 1.05);
+  return {
+    kind,
+    lane: 0,
+    skin: 0,
+    at,
+    seat: { attack, turn, face, launch },
+    crawl: attack === "crawl",
+    reveal: attack ? face : 0,
+    rushAt: attack ? launch : undefined,
+  };
+}
+
 function route(chapter) {
   // H = human, G = apparition, M = disguised apparition.
   const encounters = [
@@ -129,9 +154,16 @@ function route(chapter) {
       [encounters[j], encounters[k]] = [encounters[k], encounters[j]];
     }
   }
+  const seat = planSeat(chapter);
+  const seatIndex = seat
+    ? shuffled(encounters.flatMap((pattern, i) =>
+        i >= 4 && pattern === seat.kind ? [i] : [],
+      ))[0]
+    : -1;
   // Deal each new visitor into a lead position so it cannot be hidden
-  // behind another ghost. Keep one ordinary mimic and both old silhouettes.
-  const disguises = shuffled(["neck", "guard"]);
+  // behind another ghost. Keep an ordinary mimic in the mixed encounter.
+  // Reserve the neck spirit as a possible watcher if both dolls are unavailable.
+  const disguises = seat?.kind === "M" ? ["neck"] : shuffled(["neck", "guard"]);
   const visitors = shuffled([
     "doll",
     "teke",
@@ -140,7 +172,8 @@ function route(chapter) {
     "wraith",
     "crawler",
   ]);
-  const leads = encounters.map((pattern) => {
+  const leads = encounters.map((pattern, i) => {
+    if (i === seatIndex) return;
     if (pattern === "MG") return "mimic";
     if (pattern.includes("M")) return disguises.pop();
     if (pattern.includes("G")) return visitors.pop();
@@ -163,7 +196,9 @@ function route(chapter) {
   // Pick a resident on two or three landings. Keep the tutorial clear
   // and reserve the entrance for the ghost on staged room encounters.
   const eligible = encounters.flatMap((pattern, i) =>
-    i && pattern.includes("H") && !pattern.includes("G") ? [i] : [],
+    i && i !== seatIndex && pattern.includes("H") && !pattern.includes("G")
+      ? [i]
+      : [],
   );
   const residents = new Map();
   const doors = shuffled([true, false]);
@@ -188,6 +223,8 @@ function route(chapter) {
     .map((pattern, i) => {
       if (i >= 3)
         halls.push((halls[i - 1] + 1 + Math.floor(Math.random() * 2)) % 3);
+      if (i === seatIndex)
+        return { floor: stops[i], hall: halls[i], actors: [seat] };
       const difficulty = i / (encounters.length - 1);
       const skins = shuffled([0, 1, 2, 3]);
       const lead = leads[i];
@@ -323,7 +360,9 @@ function route(chapter) {
   planTrip(runners[0], tripRoll, mimicStop);
   if (tripRoll < 0.08) planGrab(runners[0]);
   // Light failures are also possible on unremarkable landings.
-  const lamps = journey.slice(1, -1).filter((s) => s.dimAt == null);
+  const lamps = journey.slice(1, -1).filter(
+    (s) => s.dimAt == null && !s.actors[0].seat,
+  );
   for (const stop of shuffled(lamps).slice(0, 2))
     stop.dimAt = 1.06 + Math.random() * 1.08;
   return journey;
@@ -331,6 +370,7 @@ function route(chapter) {
 if (typeof module !== "undefined")
   module.exports = {
     route,
+    planSeat,
     npcRate,
     seal,
     closing,

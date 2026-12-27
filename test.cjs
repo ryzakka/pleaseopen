@@ -1,5 +1,6 @@
 const {
   route,
+  planSeat,
   npcRate,
   seal,
   closing,
@@ -1588,6 +1589,16 @@ test("Every directed route keeps thirteen rescuable humans and a sparse scare bu
       let people = 0,
         cuts = 0,
         tricks = 0;
+      const seats = stops.filter((s) => s.actors[0]?.seat);
+      for (const s of seats) {
+        assert.ok(c >= 2 && stops.indexOf(s) >= 4);
+        assert.equal(s.actors.length, 1);
+        const [a] = s.actors;
+        assert.equal(a.role, c === 3 ? 3 : 1);
+        assert.ok(!a.entry && !a.act && !a.panic && !a.watchAt);
+        assert.ok(!s.incident && s.dimAt == null);
+        assert.ok(Number.isFinite(a.at));
+      }
       for (const s of stops) {
         if (s.incident?.kind === "blackout") cuts++;
         let last = 0,
@@ -1622,7 +1633,7 @@ test("Every directed route keeps thirteen rescuable humans and a sparse scare bu
         }
       }
       assert.equal(people, 13);
-      assert.ok(cuts <= 1 && tricks <= 1);
+      assert.ok(cuts <= 1 && tricks + seats.length <= 1);
     }
 });
 
@@ -1698,5 +1709,108 @@ test("A timely close saves the passenger in all three attacks, a late press lets
       assert.ok(last < previousChapter);
       previousChapter = last;
     }
+  }
+});
+
+test("Seated encounters use separate chapter, identity and attack rolls", () => {
+  const roll = (chapter, ...values) => planSeat(chapter, () => values.shift());
+  for (const [c, chance] of [0, 0, 0.25, 0.45, 0.65].entries()) {
+    assert.equal(roll(c, chance), null);
+    if (!chance) continue;
+    const h = roll(c, chance - 0.001, 0.499, 0);
+    const leap = roll(c, 0, 0.5, 0.499, 0);
+    const crawl = roll(c, 0, 0.999, 0.5, 0);
+    assert.equal(h.kind, "H");
+    assert.equal(h.seat.attack, null);
+    assert.equal(leap.kind, "M");
+    assert.equal(leap.seat.attack, "leap");
+    assert.equal(crawl.kind, "M");
+    assert.equal(crawl.seat.attack, "crawl");
+    for (const a of [h, leap, crawl]) {
+      assert.equal(a.seat.turn, 0.94 + 1.5);
+      assert.equal(a.seat.face, h.seat.turn + 1.1);
+      assert.equal(Gait.step(a, a.seat.launch), Gait.step(a, 0));
+      assert.ok(blockedByDoor(a.at, 0.94, seal));
+    }
+    assert.equal(Gait.step(leap, leap.at), 0);
+    assert.equal(Gait.step(crawl, crawl.at), 4);
+    assert.ok(Gait.step(h, h.at) > 0);
+  }
+});
+
+test("Seated ghosts allow a full decision window in real seconds before sealing", () => {
+  for (const c of [2, 3, 4]) {
+    for (const floor of [45, 39, 29, 19, 9]) {
+      for (const attack of [0, 0.5]) {
+        const rolls = [0, 0.5, attack, 0.99];
+        const a = planSeat(c, () => rolls.shift());
+        const [s] = directRoute(
+          [{ floor, actors: [a] }, { floor: 1, actors: [] }],
+          c, seal, false,
+        );
+        assert.equal(a.reveal, a.seat.face);
+        assert.ok(a.seat.turn < a.reveal && a.reveal < a.rushAt);
+        const press = a.reveal / s.rate + [1.3, 1, 0.8][c - 2];
+        const close = (t) =>
+          planDeparture(
+            [a], t * s.rate, seal * s.rate, closing * s.rate,
+            { hits: 0, lastHit: false }, () => 0,
+          );
+        assert.equal(close(0.94).type, "leave");
+        assert.equal(close(press).type, "strike");
+        assert.equal(close(press).hit.type, a.crawl ? "claw" : "ram");
+        assert.equal(close(press + 0.001).type, "breach");
+      }
+    }
+  }
+});
+
+test("Seated passengers can be left behind or board with the ordinary walk", () => {
+  for (const c of [2, 3, 4]) {
+    const a = planSeat(c, () => 0);
+    const stops = [{ floor: 17, actors: [a] }, { floor: 1, actors: [] }];
+    const [s] = directRoute(stops, c, seal, false);
+    assert.ok(blockedByDoor(a.at, 0.94 * s.rate, seal * s.rate));
+    assert.ok(!blockedByDoor(a.at, a.at, seal * s.rate));
+    assert.equal(boardingPose(a, -0.01), null);
+    assert.equal(boardingPose(a, 0).opacity, 1);
+    assert.equal(Gait.walk(a, a.at).left, 0);
+    assert.equal(Gait.walk(a, a.seat.launch).left, 0.9);
+  }
+});
+
+const { seatedPose } = require("./seated.js");
+test("Every seated identity shares the turn and reveals on the same cue", () => {
+  for (const c of [2, 3, 4]) {
+    const poses = new Set();
+    for (const attack of [null, "leap", "crawl"]) {
+      const rolls = [0, attack ? 0.5 : 0, attack === "crawl" ? 0.5 : 0, 0];
+      const a = planSeat(c, () => rolls.shift());
+      const { turn, face, launch } = a.seat;
+      const sample = (time) => {
+        const pose = seatedPose(a, time);
+        poses.add(pose);
+        return pose;
+      };
+      assert.deepEqual(
+        [0, turn, (turn + face) / 2, face - 1e-6].map(sample),
+        [0, 1, 2, 3],
+      );
+      assert.equal(sample(face), attack ? 8 : 4);
+      for (let i = 1; i < 100; i++) {
+        const pose = sample(face + ((launch - face) * i) / 100);
+        assert.ok(attack ? pose >= 8 && pose <= 10 : pose >= 4 && pose <= 7);
+      }
+      if (attack) {
+        const sequence = Array.from({ length: 8 }, (_, i) =>
+          sample(launch + ((a.at - launch) * (i + 0.5)) / 8),
+        );
+        assert.deepEqual(
+          sequence,
+          a.crawl ? [12, 13, 14, 15, 12, 13, 14, 15] : Array(8).fill(11),
+        );
+      }
+    }
+    assert.equal(poses.size, 16);
   }
 });

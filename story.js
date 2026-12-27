@@ -42,7 +42,7 @@ const chapters = [
       "Mesin kasir masih mencetak struk. Di antara gulungan kertas, suara Sora memanggil dari pengeras suara. “Sepatuku tertinggal di ruang ganti.”",
     clue: "Di dalam sepatu kiri ada gelang pasien atas nama Sora. Di baliknya tertulis nomor ranjang 03.",
     warning:
-      "Di antara pegawai dan pembeli, ada yang pura-pura ikut menyelamatkan diri.",
+      "Di antara pegawai dan pembeli, ada yang pura-pura ikut menyelamatkan diri. Jika ada yang duduk membelakangimu, perhatikan wajahnya saat menoleh.",
     roles: ["Pramuniaga", "Kasir", "Pembeli", "Petugas keamanan"],
     height: [0.96, 1, 0.95, 1.04],
     rate: 0.8,
@@ -253,7 +253,7 @@ function planLandings(stops, chapter, shuffle, random = Math.random) {
       .filter(
         (s) =>
           s.dimAt == null &&
-          !s.actors.some((a) => a.entry || a.trip || a.panic || a.grab),
+          !s.actors.some((a) => a.seat || a.entry || a.trip || a.panic || a.grab),
       ),
   );
   const outage = random() < 0.44 + chapter * 0.05 ? eligible.shift() : null;
@@ -302,6 +302,11 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
     }
     let previous;
     for (const a of s.actors) {
+      // The same cashier, patient or student can be either identity.
+      if (a.seat) {
+        a.role = chapter === 3 ? 3 : 1;
+        continue;
+      }
       if (a.panic || a.grab || a.entry?.type === "ceiling") continue;
       if (a.kind === "H") {
         const seated =

@@ -121,6 +121,20 @@ function directRoute(stops, chapter, seal, reduced, random = Math.random) {
   const pick = (xs) => xs[Math.floor(random() * xs.length)];
   for (const s of stops) {
     Object.assign(s, floorPace(chapter, s.floor));
+    if (s.actors[0]?.seat) {
+      // Convert the close encounter to the NPC clock without shortening
+      // the reaction window or the real time required to seal the doors.
+      const a = s.actors[0];
+      a.at *= s.rate;
+      a.seat.turn *= s.rate;
+      a.seat.face *= s.rate;
+      a.seat.launch *= s.rate;
+      if (a.kind !== "H") {
+        a.reveal = a.seat.face;
+        a.rushAt = a.seat.launch;
+      }
+      continue;
+    }
     const urgent = s.actors.find((a) => a.panic);
     if (urgent && !urgent.trip && (urgent.form === "grin" || random() < 0.34))
       urgent.plea = true;
@@ -163,7 +177,7 @@ function directRoute(stops, chapter, seal, reduced, random = Math.random) {
         (s, i) =>
           i >= 2 &&
           !s.actors.some(
-            (a) => a.entry || a.panic || a.grab || a.chair || a.trip,
+            (a) => a.seat || a.entry || a.panic || a.grab || a.chair || a.trip,
           ) &&
           (outcome === "runner"
             ? s.actors[0].kind === "H"
@@ -197,7 +211,8 @@ function directRoute(stops, chapter, seal, reduced, random = Math.random) {
   }
   // Only one extra scare per journey, and never in consecutive encounters
   // with another incident. A failed lottery simply leaves an ordinary hall.
-  if (random() < 0.69 + chapter * 0.07) {
+  const seated = rooms.some((s) => s.actors[0].seat);
+  if (!seated && random() < 0.69 + chapter * 0.07) {
     const candidates = rooms.filter((s, i) => {
       const a = s.actors.at(-1);
       return (

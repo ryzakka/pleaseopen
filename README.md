@@ -107,6 +107,16 @@ Di lantai tersulit, kamu masih punya 0,76 detik untuk menekan tombol setelah
 penumpang yang dikejar masuk, pembuntut terlihat jelas, atau hantu muncul
 kembali untuk terakhir kalinya. Waktu motor menutup pintu sudah diperhitungkan.
 
+Mulai bab 03, kadang ada satu sosok duduk memeluk lutut tepat di depan lift,
+membelakangimu. Peluang per perjalanan adalah 25% di Pasaraya Mikado, 45% di
+Bangsal Minato, dan 65% di SMP Hoshikawa. Kamu bisa langsung menutup pintu,
+tetapi ada peluang 50% sosok itu manusia. Jika tertinggal, ia muncul di adegan
+kenangan. Jika menunggu, amati wajahnya saat ia menoleh. Manusia akan bangkit
+dan masuk. Hantu akan melompat ke arahmu atau merangkak cepat, dengan peluang
+yang sama. Sejak wajah hantu terlihat, waktu untuk menekan tombol tutup adalah
+1,3 detik di bab 03, 1 detik di bab 04, dan 0,8 detik di bab 05. Waktu penyegelan
+pintu sudah diperhitungkan. Pertemuan ini menggantikan kejutan khusus lain.
+
 Mulai bab ketiga, lebih banyak hantu bisa menyamar. Waktu penutupan pintu tetap.
 Lift berakselerasi perlahan dan mengerem sebelum berhenti. Perjalanan empat
 lantai memakan waktu 3,83 detik di luar waktu pintu dan jeda kejadian.
@@ -147,6 +157,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `memories.js` menampilkan adegan peralihan dan epilog.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.
+- `seated.js` memakai 16 pose tubuh utuh per karakter dari `seat2.webp`, `seat3.webp`, dan `seat4.webp` untuk gerakan menoleh, bangkit, menerkam, dan merangkak.
 - `cast.js` memilih pose manusia dan hantu, termasuk penumpang berkursi roda.
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.
 - `ambience.js` mengatur animasi lorong dan hujan di luar lobi serta waktu efek suara lingkungan.

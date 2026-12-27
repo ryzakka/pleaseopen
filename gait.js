@@ -289,6 +289,17 @@ const Gait = (() => {
     };
   }
   function walk(a, time) {
+    if (a.seat) {
+      // No footfalls while seated or airborne. The crawl has four contacts.
+      const elapsed = Math.max(0, time - a.seat.launch);
+      const progress = elapsed / (a.at - a.seat.launch);
+      return {
+        phase: a.kind === "H" ? progress * 6 : 0,
+        left: Math.max(0, 0.9 * (1 - progress)),
+        running: !!a.crawl,
+        strides: progress * 4,
+      };
+    }
     if (a.act) return special(a, time);
     if (a.grab) return pursuit(a, time);
     if (a.chair)
