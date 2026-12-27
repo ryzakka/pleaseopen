@@ -204,6 +204,7 @@ function showDestination() {
 }
 function arrive() {
   stop = stops[index];
+  borrowFace(stop, passengers);
   if (stop.scare) lastScare = stop.scare;
   npcRate = stop.rate ?? chapters[chapter].rate;
   impact = null;
@@ -426,8 +427,12 @@ function update(dt) {
         now < sealedAt
       )
         fx.snap();
-      if (!a.act && a.reveal > before && a.reveal <= now && now < sealedAt) {
-        if (a.form === "neck") fx.snap();
+      if (
+        (!a.act || a.act.kind === "chase") &&
+        a.reveal > before && a.reveal <= now && now < sealedAt
+      ) {
+        if (a.approach || a.act) fx.unmask(a.lane);
+        else if (a.form === "neck") fx.snap();
         else if (a.form === "guard") fx.drop();
         else if (a.seat || a.form === "grin") fx.unmask(a.lane);
         else fx.rattle();
@@ -438,6 +443,8 @@ function update(dt) {
           if (step.at > before) fx.wetStep(step.distance, step.side);
         }
       } else if (now < a.at && now < sealedAt) {
+        const call = a.approach?.call;
+        if (before < call && now >= call) fx.plea(a.lane);
         if (
           a.panic &&
           before < a.panic.notice + 0.18 &&
@@ -455,7 +462,7 @@ function update(dt) {
         const rushAt = a.form === "grin" && a.trip ? a.trip.end : a.rushAt;
         if (before < rushAt && now >= rushAt) {
           if (a.act?.kind === "vanish") fx.unmask(a.lane);
-          else fx.rush();
+          else if (a.kind !== "M" || now >= a.reveal) fx.rush();
         }
         if (
           Gait.step(a, now) !== Gait.step(a, before) &&
@@ -526,10 +533,12 @@ function update(dt) {
       if (!hold) fx.motor(travel);
     }
     if (index > 0 && !isFinite(shut)) {
-      const plea = stop.actors.some(
-        (a) =>
-          a.plea && now > a.panic.notice + 0.18 && now < a.panic.notice + 1.21,
-      );
+      const plea = stop.actors.some((a) => {
+        const call = a.approach?.call;
+        if (call != null)
+          return now >= call && now < call + 1.03 * npcRate && now < (a.reveal || a.at);
+        return a.plea && now > a.panic.notice + 0.18 && now < a.panic.notice + 1.21;
+      });
       el("hint").textContent = plea ? words.plea : "";
     }
     if (index === 0 && !isFinite(shut)) {

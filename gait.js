@@ -227,7 +227,7 @@ const Gait = (() => {
       phase,
       strides: 0,
       sprite: true,
-      ghost: true,
+      ghost: a.kind !== "M" || time >= a.reveal,
     };
   }
 
@@ -309,7 +309,48 @@ const Gait = (() => {
       strides: 0,
     };
   }
+  // A single distance curve drives scale, heel strikes and footstep sound.
+  // Hesitation adds distance upstream, never steals time from boarding.
+  function cautious(a, time) {
+    const { gesture, start, duration, rate, side, slip } = a.approach;
+    const running = time >= a.rushAt;
+    const progress = running ? (time - a.rushAt) / (a.at - a.rushAt) : 0;
+    const until = Math.max(0, a.at - time) * (1 + 0.74 * progress ** 2);
+    const age = a.at - until - start;
+    const u = Math.min(1, Math.max(0, age / duration));
+    let lane = a.lane;
+    let left = until;
+    if (gesture === "sidestep") {
+      // Give way to something in the corridor and return to the same lane.
+      lane += side * 0.66 * ease(u) * (1 - ease((age - duration) / rate));
+    } else {
+      const recoil = gesture === "recoil";
+      const halt = recoil ? 0.74 : 0.62;
+      const resume = (pause) => Math.max(0, u - pause) / (1 - pause);
+      // Brake across the first fifth of the gesture and ease back to
+      // walking speed. The heels stay planted during the pause.
+      const brake = Math.min(1, u / 0.2);
+      const advance =
+        0.1 * brake * (2 - brake) + 0.5 * (1 - halt) * resume(halt) ** 2;
+      const back = recoil ? 0.35 * rate * ease((u - 0.2) / 0.5) : 0;
+      const catchUp = ease((age - duration) / (a.at - start - duration));
+      left += (duration * (u - advance) + back) * (1 - catchUp);
+    }
+    const revealed = a.kind === "M" && time >= a.reveal;
+    const phase = (Math.max(a.at, time) + a.skin * 0.07 - left) * 5.2;
+    const slipped = time >= slip && time < slip + 0.26 * rate;
+    return {
+      phase,
+      lane,
+      left,
+      sprite: true,
+      ghost: revealed || slipped,
+      running,
+      strides: 0,
+    };
+  }
   function walk(a, time) {
+    if (a.approach) return cautious(a, time);
     if (a.tail) return tailPassenger(a, time);
     if (a.seat) {
       // No footfalls while seated or airborne. The crawl has four contacts.

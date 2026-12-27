@@ -72,7 +72,8 @@ function stagePursuit(s, kind, chapter, seal) {
   const a = s.actors.at(-1);
   const lead = s.actors.at(-2);
   const rate = s.rate;
-  const windowSeconds = Math.max(0.76, 1.32 - 0.14 * chapter) + (4 - s.tier) * 0.055;
+  const windowSeconds =
+    Math.max(0.76, 1.32 - 0.14 * chapter) + (4 - s.tier) * 0.055;
   const crossing = lead?.at ?? 0;
   let start, launch;
   if (kind === "shadow") {
@@ -239,6 +240,165 @@ function scheduleScares(rooms, chapter, seal, reduced, random, previous) {
   }
 }
 
+// Body language belongs to both identities. Pick it separately from the
+// reveal, so a pause, a sidestep or a plea is never proof of a haunting.
+function stageApproach(s, actor, gesture, chapter, seal, reduced, random) {
+  const rate = s.rate;
+  const fake = actor.kind !== "H";
+  if (fake) {
+    // Give the last passenger room to board. In a pair of ghosts,
+    // shift the pursuer by exactly the same delay as its decoy.
+    const lead = s.actors.findLast((a) => a.kind === "H");
+    const follower = s.actors[s.actors.indexOf(actor) + 1];
+    const clearance = lead ? lead.at + 0.46 * rate : 1.85 * rate;
+    const margin =
+      [1.38, 1.21, 1.08, 0.95, 0.86, 0.8][chapter] +
+      random() * 0.32 +
+      (reduced ? 0.28 : 0);
+    const window = (seal + margin) * rate;
+    const delay = Math.max(0, clearance + window - actor.at);
+    actor.at += delay;
+    if (follower) follower.at += delay;
+    actor.kind = "M";
+    actor.form = "mimic";
+    actor.reveal = actor.at - window;
+    delete actor.pauseAt;
+    delete actor.rushAt;
+  }
+
+  const start = Math.max(
+    1.14 * rate,
+    actor.at - (3.16 + random() * 0.42) * rate,
+  );
+  const duration = Math.min(
+    (0.8 + random() * 0.34) * rate,
+    (actor.at - start) * 0.45,
+  );
+  const approach = {
+    gesture,
+    start,
+    duration,
+    rate,
+    side: actor.lane ? -Math.sign(actor.lane) : random() < 0.5 ? -1 : 1,
+  };
+  if (gesture === "plead") approach.call = start + 0.09 * rate;
+  actor.approach = approach;
+  if (!fake) return;
+
+  // An occasional early slip, followed by a convincing recovery. The
+  // full warning is always permanent and ample even if this cue is missed.
+  if (
+    !reduced &&
+    chapter >= 2 &&
+    actor.reveal - start > 1.12 * rate &&
+    random() < 0.34
+  ) {
+    approach.slip = actor.reveal - (0.88 + 0.18 * random()) * rate;
+  }
+  if (gesture !== "plead" && random() < 0.58)
+    actor.rushAt = actor.reveal + 0.23 * rate;
+}
+
+function planApproaches(rooms, chapter, seal, reduced, random) {
+  const people = [],
+    spirits = [],
+    pursuits = [];
+  const gestures = ["plead", "recoil", "sidestep"];
+  const pick = (list) => list.splice(Math.floor(random() * list.length), 1)[0];
+  for (let i = 3; i < rooms.length; i++) {
+    const s = rooms[i];
+    if (s.scare === "chase") pursuits.push(s);
+    if (
+      s.scare ||
+      s.incident ||
+      s.actors.some(
+        (a) =>
+          a.seat ||
+          a.grab ||
+          a.trail ||
+          a.trip ||
+          a.panic ||
+          a.act ||
+          a.tail ||
+          a.chair ||
+          a.entry ||
+          a.watchAt != null,
+      )
+    )
+      continue;
+    const a = s.actors.find((n) => n.kind !== "H") ?? s.actors.at(-1);
+    if (!a || a.role == null) continue;
+    if (a.kind === "H") people.push({ s, a, i });
+    else if (!a.crawl && (a.kind === "M" || a.rushAt == null))
+      spirits.push({ s, a, i });
+  }
+
+  // Draw separate quotas. A real passenger can make the same
+  // gesture earlier OR later, and some journeys contain only one identity.
+  const chosen = [];
+  let echo,
+    slipped = false;
+  function deal(pool, count) {
+    const available = gestures.slice();
+    while (pool.length && available.length && count > 0) {
+      const { s, a, i } = pick(pool);
+      if (chosen.some((j) => Math.abs(j - i) < 2)) continue;
+      const match =
+        echo && i < echo.index && a.kind === "H"
+          ? available.indexOf(echo.gesture)
+          : -1;
+      const gesture =
+        match >= 0 ? available.splice(match, 1)[0] : pick(available);
+      stageApproach(s, a, gesture, chapter, seal, reduced, random);
+      if (slipped) delete a.approach.slip;
+      else if (a.approach.slip != null) slipped = true;
+      if (!echo && a.kind === "M" && chapter >= 2 && random() < 0.48) {
+        a.approach.borrow = true;
+        echo = { index: i, gesture };
+      }
+      delete s.dimAt;
+      chosen.push(i);
+      count--;
+    }
+  }
+  const budget = [0.48, 0.76, 1.24, 1.68, 2.14, 2.6][chapter];
+  deal(spirits, Math.floor(budget + random()));
+  deal(people, 1 + Number(random() < 0.32 + chapter * 0.08));
+
+  // A pursuit can look like two people fleeing together. Keep the
+  // existing pursuit deadline and expose the pursuer before boarding.
+  if (pursuits.length && chapter >= 2 && random() < 0.14 + 0.1 * chapter) {
+    const s = pursuits[0];
+    const a = s.actors.at(-1);
+    a.kind = "M";
+    a.form = "mimic";
+    a.reveal = a.act.launch - (0.22 + random() * 0.3) * s.rate;
+  }
+}
+
+// Resolve an echo on arrival, using only people who actually boarded.
+// A costume shared by two people at the current stop would spoil the trick.
+function borrowFace(stop, passengers) {
+  const a = stop.actors.find((n) => n.approach?.borrow);
+  if (!a) return;
+  const candidates = passengers
+    .slice(-6)
+    .reverse()
+    .filter(
+      (p) =>
+        p.role != null &&
+        !p.chair &&
+        !stop.actors.some((n) => n !== a && n.role === p.role),
+    );
+  const source =
+    candidates.find((p) => p.approach?.gesture === a.approach.gesture) ??
+    candidates[0];
+  if (source) {
+    a.role = source.role;
+    a.skin = source.skin;
+  }
+}
+
 // Apply this after assigning costumes. An incident never takes a person
 // away, changes the order of a queue, or interrupts a fall or room entrance.
 function directRoute(
@@ -375,6 +535,7 @@ function directRoute(
       actor.reveal = actor.at - (seal + 1.34 - 0.09 * s.tier) * s.rate;
     }
   }
+  planApproaches(rooms, chapter, seal, reduced, random);
   return stops;
 }
 if (typeof module !== "undefined")
@@ -385,6 +546,8 @@ if (typeof module !== "undefined")
     directRoute,
     scareFamily,
     stageTail,
+    stageApproach,
+    borrowFace,
     stageTrick,
     stagePursuit,
     stageCut,

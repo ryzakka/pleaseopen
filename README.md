@@ -202,6 +202,22 @@ yang sama. Sejak wajah hantu terlihat, waktu untuk menekan tombol tutup adalah
 1,3 detik di bab 03, 1 detik di bab 04, 0,8 detik di bab 05, dan 0,76 detik di bab 06. Waktu penyegelan
 pintu sudah diperhitungkan. Kejutan khusus lain tetap bisa muncul di lantai yang berjauhan.
 
+### Penyamaran di lorong
+
+Manusia dan hantu bisa berhenti untuk meminta tolong, mundur selangkah,
+atau menepi seolah menghindari sesuatu. Gerakan, suara, dan teks permohonan
+mereka sama. Amati wajah setiap orang sampai ia benar-benar masuk.
+Gim mengacak gerakan ini mulai hentian keempat. Setiap gerakan bisa muncul
+sekali pada manusia dan sekali pada hantu dalam satu perjalanan.
+
+Mulai bab 03, seorang penyamar kadang meniru wajah penumpang yang sudah
+naik. Wujud aslinya bisa terlihat sesaat lalu kembali normal. Pada perubahan
+terakhir, wujud hantu bertahan sampai pintu ditutup atau ia masuk. Pemain
+punya sedikitnya 0,8 detik untuk menekan tombol sesudah perubahan terakhir
+pada tiga gerakan ini. Mode kurangi gerakan melewati perubahan sesaat dan
+memberi tambahan 0,28 detik. Dalam pengejaran, sosok kedua juga bisa tampak
+seperti orang yang ikut melarikan diri sampai menjelang penumpang pertama naik.
+
 Mulai bab ketiga, lebih banyak hantu bisa menyamar. Waktu penutupan pintu tetap.
 Lift berakselerasi perlahan dan mengerem sebelum berhenti. Perjalanan empat
 lantai memakan waktu 3,83 detik di luar waktu pintu dan jeda kejadian.
@@ -227,7 +243,7 @@ lalu berlari lagi. Jika pintu tertutup saat ia masih dicengkeram, ia terseret
 menjauh. Jika ia berhasil lepas, tunggu sampai ia masuk sebelum menutup pintu.
 Lampu bisa meredup perlahan
 saat orang terjatuh maupun di lantai lain. Mode kurangi gerakan menonaktifkan redupan.
-Sesekali hantu juga meniru orang yang panik. Peluangnya naik dari 12% ke 28% per perjalanan,
+Sesekali hantu juga meniru orang yang panik. Peluangnya naik dari 12% ke 32% per perjalanan,
 maksimal sekali. Pada 35% kemunculan tersebut, penyamar ini juga jatuh.
 Wajahnya berubah saat ia mengangkat kepala, lalu ia berlari ke lift. Tekan
 **tombol tutup** segera setelah ia mulai berubah. Hanya satu orang atau hantu yang bisa jatuh tiap perjalanan.

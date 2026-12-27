@@ -1466,6 +1466,8 @@ const {
   stageCut,
   stageTrick,
   stagePursuit,
+  stageApproach,
+  borrowFace,
   reaction,
 } = require("./pacing.js");
 test("All three endings use the latest completed runs, including zero survivors", () => {
@@ -1663,6 +1665,28 @@ test("Every route preserves its rescue target, spaces threats and varies scares"
         }
       }
       assert.equal(people, rescueTargets[c]);
+      const gestures = new Set();
+      let slipped = 0, borrowed = 0, lastGesture = -2;
+      for (const [i, s] of stops.entries()) {
+        for (const a of s.actors) {
+          if (!a.approach) continue;
+          assert.ok(i >= 3 && i - lastGesture > 1);
+          assert.ok(!s.incident && !s.scare && s.dimAt == null);
+          assert.ok(!a.panic && !a.act && !a.seat && !a.entry && a.role != null);
+          const key = a.kind + a.approach.gesture;
+          assert.ok(!gestures.has(key));
+          gestures.add(key);
+          lastGesture = i;
+          if (a.approach.slip != null) {
+            assert.ok(!reduced && c >= 2 && ++slipped <= 1);
+          }
+          if (a.approach.borrow) assert.ok(c >= 2 && ++borrowed <= 1);
+          if (a.kind === "M") {
+            assert.ok((a.at - a.reveal) / s.rate - seal >= 0.8 - 1e-9);
+            assert.ok(s.actors.every(n => n.kind !== "H" || n.at < a.reveal));
+          }
+        }
+      }
       const specials = stops.filter(s => s.scare);
       assert.equal(specials.length,tricks+tails.length);
       assert.ok(cuts<=1 && specials.length <= c+1);
@@ -2184,4 +2208,117 @@ test("Longer routes split passengers, keep unique descending calls and leave roo
     if(c>=2) assert.ok(sizes.size>1);
     max=Math.max(...sizes)+Number(c>=2);
   }
+});
+
+test("A hesitant passenger and a mimic have identical movement and footsteps before the reveal", () => {
+  for (const gesture of ["plead", "recoil", "sidestep"]) {
+    for (const [chapter] of chapters.entries()) {
+      const rate = floorPace(chapter, 12).rate;
+      const person = { kind: "H", lane: 0, skin: 1, role: 1, at: 6 };
+      const ghost = { ...person, kind: "G" };
+      for (const a of [person, ghost])
+        stageApproach(
+          { actors: [a], rate },
+          a,
+          gesture,
+          chapter,
+          seal,
+          false,
+          () => 0.65,
+        );
+      assert.equal(person.at, 6);
+      assert.equal(ghost.kind, "M");
+      assert.equal(ghost.approach.call, person.approach.call);
+      const { start, duration, call } = person.approach;
+      assert.equal(call != null, gesture === "plead");
+      const pose = (u) => Gait.walk(person, start + duration * u);
+      if (gesture === "recoil") assert.ok(pose(0.69).left > pose(0.22).left);
+      if (gesture === "sidestep") assert.ok(Math.abs(pose(1).lane) > 0.5);
+      if (gesture === "plead")
+        assert.ok(Math.abs(pose(0.58).left - pose(0.21).left) < 1e-8);
+      for (let time = 0; time < ghost.reveal; time += 0.03) {
+        assert.deepEqual(Gait.walk(ghost, time), Gait.walk(person, time));
+        assert.equal(Gait.step(ghost, time), Gait.step(person, time));
+      }
+      assert.equal(Gait.walk(ghost, ghost.reveal).ghost, true);
+      assert.equal(Gait.walk(person, ghost.reveal).ghost, false);
+      for (const a of [person, ghost]) {
+        assert.equal(Gait.walk(a, a.at).left, 0);
+        assert.equal(Gait.walk(a, a.at).lane, a.lane);
+      }
+    }
+  }
+});
+
+test("A slip can recover, then the final reveal keeps the full closing window", () => {
+  for (const reduced of [false, true]) {
+    for (const [chapter] of chapters.entries()) {
+      const rate = floorPace(chapter, 4).rate;
+      const h = { kind: "H", at: 4.2 };
+      const a = { kind: "G", skin: 2, lane: 1, at: 5.6 };
+      stageApproach(
+        { actors: [h, a], rate },
+        a,
+        "recoil",
+        chapter,
+        seal,
+        reduced,
+        () => 0,
+      );
+      const { slip } = a.approach;
+      if (reduced || chapter < 2) assert.equal(slip, undefined);
+      else {
+        assert.ok(Gait.walk(a, slip + 0.1 * rate).ghost);
+        assert.ok(!Gait.walk(a, slip + 0.35 * rate).ghost);
+      }
+      assert.ok(a.reveal >= h.at + 0.46 * rate - 1e-9);
+      assert.ok(
+        (a.at - a.reveal) / rate - seal >= (reduced ? 1.08 : 0.8) - 1e-9,
+      );
+      for (let t = a.reveal; t <= a.at; t += 0.01) {
+        const m = Gait.walk(a, t);
+        assert.ok(m.ghost && Number.isFinite(m.phase) && m.left >= 0);
+      }
+      const press = a.at - seal * rate;
+      assert.ok(!blockedByDoor(h.at, press, seal * rate));
+      assert.ok(blockedByDoor(a.at, press, seal * rate));
+      assert.ok(!blockedByDoor(a.at, press + 0.01, seal * rate));
+    }
+  }
+});
+
+test("Borrow a rescued face with matching body language without altering the passenger or queue", () => {
+  const ghost = {
+    role: 1,
+    skin: 1,
+    kind: "M",
+    at: 5,
+    approach: { borrow: true, gesture: "plead" },
+  };
+  const s = { actors: [{ kind: "H", role: 3, at: 3 }, ghost] };
+  const saved = [
+    { kind: "H", role: 0, skin: 2, approach: { gesture: "plead" } },
+    { kind: "H", role: 2, skin: 0 },
+    { kind: "H", role: 3, skin: 1 },
+    { kind: "H", role: 5, chair: true },
+  ];
+  const before = structuredClone(saved);
+  borrowFace(s, []);
+  assert.equal(ghost.role, 1);
+  borrowFace(s, saved);
+  assert.deepEqual(
+    [ghost.role, ghost.skin, ghost.at, ghost.kind],
+    [0, 2, 5, "M"],
+  );
+  assert.deepEqual(saved, before);
+});
+
+test("A masked pursuer can run behind the passenger until just before boarding", () => {
+  const { h, a, s } = pursuitScene("chase", 5, 6);
+  a.kind = "M";
+  a.reveal = a.act.launch - 0.29 * s.rate;
+  assert.ok(!Gait.walk(a, a.reveal - 0.001).ghost);
+  assert.ok(Gait.walk(a, a.reveal).ghost);
+  assert.ok(a.reveal < h.at);
+  assert.ok((a.at - h.at) / s.rate - seal >= 0.76 - 1e-9);
 });

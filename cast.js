@@ -102,7 +102,7 @@ function castFrame(actor, phase, ghost = false, rear = false) {
 
 function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const ghost =
-    actor.kind === "G" || (actor.kind === "M" && clock >= actor.reveal);
+    actor.kind === "G" || (actor.kind === "M" && (motion.ghost || clock >= actor.reveal));
   const distance =
     motion.left ??
     (motion.distance != null ? motion.distance / Gait.speed : left);
