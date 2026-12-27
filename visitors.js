@@ -312,15 +312,19 @@ function grinFrame(a, m, frame) {
 }
 function visitorScare(actor, z, shake) {
   const { form, skin } = actor;
-  if (actor.mask) {
-    factoryScare(ctx, actor, t, shake);
-    return true;
-  }
   if (actor.role != null) {
     ctx.save();
-    ctx.translate(480 + shake, 202);
-    ctx.filter = "brightness(1.32) contrast(1.22)";
-    castPortrait(ctx, actor, 2950 + z * 1670);
+    if (actor.oddAttack === "ceiling") {
+      ctx.translate(960, 540);
+      ctx.rotate(Math.PI);
+    }
+    if (actor.mask) factoryScare(ctx, actor, t, shake);
+    else {
+      ctx.translate(480 + shake, 202);
+      ctx.filter = "brightness(1.32) contrast(1.22)";
+      const zoom = actor.oddAttack && layout.tall ? 1880 + z * 630 : 2950 + z * 1670;
+      castPortrait(ctx, actor, zoom);
+    }
     ctx.restore();
     return true;
   }

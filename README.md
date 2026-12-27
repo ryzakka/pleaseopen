@@ -39,8 +39,8 @@ kemajuan hanya bertahan hingga halaman dimuat ulang.
 
 Jumlah penumpang tetap untuk tiap bab. Gim mengacak lantai tujuan dan
 membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
-50 sampai sebelum lobi. Lantai 00 di bab 03–05, jika muncul, menambah satu
-hentian. Bab 06 selalu punya satu hentian tambahan di Lantai Janggal.
+50 sampai sebelum lobi. Lantai 00 di bab 04–05, jika muncul, menambah satu
+hentian. Bab 03 dan 06 masing-masing punya satu hentian tambahan di Lantai Janggal.
 
 | Bab | Penumpang | Hentian biasa | Maksimal serangan khusus |
 | --- | ---: | ---: | ---: |
@@ -135,33 +135,46 @@ jumlah penumpang, atau hasil permainan. Mode kurangi gerakan melewatinya.
 
 ### Lantai yang tidak ada
 
-Di bab 03–05, indikator bisa mengulang satu angka tiga kali saat lift terus
+Di bab 04–05, indikator bisa mengulang satu angka tiga kali saat lift terus
 turun, lalu menampilkan **00**. Tombol tujuan tetap menyala. Di balik pintu
 ada lorong dari lantai 50 dengan lampu padam dan sosok diam di ujungnya.
 Tidak ada penumpang di sini. Tekan tutup untuk melanjutkan ke tujuan semula.
 
-Peluang awal per perjalanan adalah 14%, 19%, dan 24% sesuai urutan bab.
+Peluang awal per perjalanan adalah 19% di bab 04 dan 24% di bab 05.
 Gim menyisipkan paling banyak satu pemberhentian, hanya jika ada jarak
 minimal empat lantai di antara dua pemberhentian yang sesuai. Mode kurangi
 gerakan melewati kejadian ini.
 
 ### Lantai Janggal
 
-Sekali dalam perjalanan di Pabrik Baja Kurogane, lift berhenti di antara
-dua tujuan secara acak. Indikator menunjukkan **--** dan tombol tujuan
-tetap menyala. Tidak ada penumpang di sini.
+Di Pasaraya Mikado dan Pabrik Baja Kurogane, lift berhenti sekali di antara
+dua tujuan yang dipilih secara acak. Indikator menunjukkan **--** dan
+tombol tujuan tetap menyala. Tidak ada penumpang yang perlu dijemput di sini.
 
-Pintu baja di kiri dan kanan lorong membanting bergantian. Sesudah hening,
-satu pintu berderit pelan sampai berhenti. Listrik padam dan terdengar
-langkah kaki. Saat lampu kembali menyala, angka di panel berubah acak
-dan bayangan melintas empat kali. Dengarkan langkah yang makin cepat
-atau amati jejak basah yang mendekati ambang lift.
+Setiap kunjungan merangkai tiga atau empat kejadian dalam urutan acak.
+Lampu bisa padam di awal, di tengah, atau menjelang serangan. Pintu di
+lorong bisa membanting bergantian atau berayun pelan. Bayangan bisa
+melintas dari kedua sisi. Jejak kaki kadang justru menjauh dari lift.
+
+- Di **Mikado**, setiap bunyi pemindai kasir membuat satu sosok berbalik.
+  Di kesempatan lain, pintu gulung toko turun lalu menyingkap sosok yang
+  sudah berdiri di depan lift.
+- Di **Kurogane**, sirene dan lampu darurat memperlihatkan para pekerja
+  yang berubah menjadi bayangan. Kadang pipa menyemburkan uap yang
+  menyamarkan sosok di lorong.
+
+Serangan terakhir bisa berupa jejak basah yang mendekat, pelari yang
+hilang timbul, atau sosok terbalik yang bergerak di langit-langit.
+Di bab 03, serangan berlangsung sekitar 1,2 detik lebih lama daripada di
+bab 06. Gim menyimpan pembuka dan serangan terakhir per bab di peramban
+agar keduanya berganti saat bermain lagi. Jika penyimpanan diblokir,
+riwayat ini bertahan sampai halaman dimuat ulang.
 
 Tombol semula macet. Saat petunjuk muncul, ketuk tombol tutup atau tekan
 spasi **tujuh kali**. Menahan tombol hanya dihitung sekali. Tiap ketukan
 menggerakkan pintu sebagian. Ketukan cepat bisa diantrekan, tetapi mekanisme
-pintu perlu sekitar 2,8 detik untuk menutup rapat. Jika jejak mencapai lift
-lebih dahulu, sosok itu masuk dan permainan berakhir. Jika berhasil,
+pintu perlu sekitar 2,8 detik untuk menutup rapat. Jika sosok mencapai lift
+lebih dahulu, ia masuk dan permainan berakhir. Jika berhasil,
 lift kembali menuju lantai biasa. Mode kurangi gerakan meredam perubahan
 cahaya dan gerakan, menahan angka di **--**, serta memberi waktu tambahan.
 

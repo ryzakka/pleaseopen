@@ -2080,7 +2080,7 @@ function phantomRoute() {
 test("An unlisted stop repeats the readout but leaves every installed key intact", () => {
   const stops = phantomRoute();
   const original = stops.slice();
-  insertPhantom(stops, 2, false, () => 0);
+  insertPhantom(stops, 3, false, () => 0);
   const phantom = stops[4];
   assert.ok(phantom.phantom);
   assert.equal(phantom.hall, original[0].hall);
@@ -2105,7 +2105,7 @@ test("An unlisted stop repeats the readout but leaves every installed key intact
 });
 
 test("The extra stop needs a quiet gap, an eligible chapter and one winning roll", () => {
-  for (const [c, chance] of [0, 0, 0.14, 0.19, 0.24].entries()) {
+  for (const [c, chance] of [[0, 0], [1, 0], [3, 0.19], [4, 0.24]]) {
     for (const reduced of [true, false]) {
       for (const roll of [0, chance, 0.99]) {
         const stops = phantomRoute();
@@ -2209,7 +2209,7 @@ test("Longer routes split passengers, keep unique descending calls and leave roo
       assert.ok(calls>=[13,13,15,18,21,25][c] && calls<=[13,13,16,19,23,27][c]);
       if(c>=2) assert.ok(calls>max);
       insertPhantom(ss,c,false,()=>0);
-      assert.equal(ss.filter(s=>s.odd).length, Number(c===5));
+      assert.equal(ss.filter(s=>s.odd).length, Number(c===2 || c===5));
       if(c!==5) assert.ok(!ss.some(s=>s.bait));
       assert.equal(ss[0].floor,50);
       assert.equal(ss.at(-1).floor,1);
@@ -2433,15 +2433,15 @@ test("Final strides get faster by chapter without moving the deadline or skippin
 });
 
 const {
-  oddEvent, oddTiming, tapRatchet, ratchetPosition, oddOutcome, oddSwing,
+  oddEvent, tapRatchet, ratchetPosition, oddOutcome, oddSwing,
 } = require("./odd.js");
 
-test("Only the factory always gets an unlisted landing, with no change to the keys or manifest", () => {
-  for (const reduced of [true, false]) {
+test("The factory and mall always get an unlisted landing, with no change to the keys or manifest", () => {
+  for (const c of [2, 5]) for (const reduced of [true, false]) {
     for (const roll of [0, 0.39, 0.99]) {
       const stops = phantomRoute();
       const original = stops.slice();
-      insertPhantom(stops, 5, reduced, () => roll);
+      insertPhantom(stops, c, reduced, () => roll);
       const landing = stops[4];
       assert.ok(landing.odd && landing.phantom);
       assert.equal(travelNumber(landing.floor, landing), "--");
@@ -2455,9 +2455,9 @@ test("Only the factory always gets an unlisted landing, with no change to the ke
 });
 
 test("A jam rejects early presses, holds each partial closure and buffers seven separate taps", () => {
-  for (const reduced of [true, false]) {
-    const event = oddEvent(reduced);
-    const start = oddTiming.release;
+  for (const c of [2, 5]) for (const reduced of [true, false]) {
+    const event = oddEvent(c, reduced);
+    const start = event.release;
     for (let i = 0; i < 10; i++) tapRatchet(event, start - 0.1);
     assert.equal(event.strokes.length, 0);
     tapRatchet(event, start);
@@ -2473,23 +2473,65 @@ test("A jam rejects early presses, holds each partial closure and buffers seven 
     assert.equal(oddOutcome(event, event.end - 0.01), "jam");
     assert.equal(ratchetPosition(event, event.end, reduced), 1);
     assert.equal(oddOutcome(event, event.deadline + 0.5), "sealed");
-    const late = oddEvent(reduced);
+    const late = oddEvent(c, reduced);
     for (let i = 0; i < 7; i++) tapRatchet(late, late.deadline - 1);
     assert.equal(oddOutcome(late, late.end), "caught");
   }
 });
 
-test("The factory goes quiet before the failing hinge, blackout, shadow passes and accelerating prints", () => {
-  for (const side of [-1, 1]) {
-    assert.ok(oddSwing(1.6 + side * 0.1, side, false) > 0);
-    assert.equal(oddSwing(3.6, side, false), 0);
-    assert.equal(oddSwing(5.7, side, false), oddSwing(oddTiming.cut, side, false));
+test("Unlisted scenes are distinct, local to each building and vary across retries", () => {
+  let seed = 21;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const c of [2, 5]) {
+    const local = c === 2 ? ["checkout", "shutter"] : ["steam", "siren"];
+    const openings = new Set(), attacks = new Set(), patterns = new Set();
+    let previous;
+    for (let i = 0; i < 1000; i++) {
+      const event = oddEvent(c, i % 2 === 0, random, previous);
+      const { attack, scenes, release, run, figure, hall } = event;
+      const order = scenes.map(s => s.kind);
+      const first = order[0];
+      assert.notEqual(first, previous?.first);
+      assert.notEqual(attack, previous?.attack);
+      assert.equal(new Set(order).size, order.length);
+      assert.ok(order.length === 3 || order.length === 4);
+      assert.ok(order.includes("cut"));
+      assert.equal(order.filter(kind => local.includes(kind)).length, 1);
+      assert.equal(!!figure.mask, c === 5);
+      if (order.includes("slam") || order.includes("hinge")) assert.equal(hall, 7);
+      let end = 0.94;
+      for (const scene of scenes) {
+        assert.ok(end < scene.start && scene.start < scene.end);
+        end = scene.end;
+      }
+      assert.ok(end < release && event.light < release && release < run);
+      assert.equal(run, event.trail[0].at);
+      assert.ok(event.deadline - release > (c === 2 ? 5.7 : 4.45));
+      previous = { first, attack };
+      openings.add(first);
+      attacks.add(attack);
+      patterns.add(order.join(","));
+    }
+    assert.deepEqual(openings, new Set([...local, "cut", "slam", "hinge", "crossing", "retreat"]));
+    assert.deepEqual(attacks, new Set(["prints", "ceiling", "blink"]));
+    assert.ok(patterns.size > 100);
   }
-  assert.ok(oddSwing(4.5, -1, false) > oddSwing(5.7, -1, false));
-  assert.ok(oddTiming.cut < oddTiming.light && oddTiming.light < oddTiming.passes[0]);
-  const { trail, deadline } = oddEvent(false);
-  assert.ok(oddTiming.passes.at(-1) < trail[0].at);
-  assert.ok(oddEvent(true).deadline > deadline);
+});
+
+test("Metal panels settle, then each attack accelerates with extra time at the mall", () => {
+  for (const side of [-1, 1]) {
+    const slam = { kind: "slam", side };
+    const hinge = { kind: "hinge", side };
+    assert.ok(oddSwing(slam, 0.3, side, false) > 0.7);
+    assert.equal(oddSwing(slam, 0.1, -side, false), 0);
+    assert.equal(oddSwing(slam, 2.2, side, false), 0);
+    assert.ok(oddSwing(hinge, 0.6, side, false) > oddSwing(hinge, 1.3, side, false));
+    assert.equal(oddSwing(hinge, 1.7, side, false), 0);
+  }
+  const { trail, deadline } = oddEvent(5, false, () => 0.5);
+  assert.ok(oddEvent(5, true, () => 0.5).deadline > deadline);
+  const mall = oddEvent(2, false, () => 0.5);
+  assert.ok(mall.deadline - mall.run > deadline - trail[0].at + 1);
   let interval = Infinity;
   for (let i = 1; i < trail.length; i++) {
     const mark = trail[i], prev = trail[i - 1];

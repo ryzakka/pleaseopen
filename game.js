@@ -175,7 +175,7 @@ function start() {
     lastScare,
   );
   el("capacity").textContent = "/" + chapters[chapter].target;
-  insertPhantom(stops, chapter, reduced);
+  insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
   haunting = planHaunting(stops, reduced);
   cab.dataset.chapter = chapter;
 
@@ -219,6 +219,7 @@ function arrive() {
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
   showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
+  if (stop.odd) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
   showDestination();
   el("aboard").textContent = digits(passengers.length);

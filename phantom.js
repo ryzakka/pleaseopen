@@ -1,9 +1,9 @@
 // A single unlisted stop between two real calls. Use a physical floor for
-// shaft geometry only. The factory stops at -- instead of the usual 00.
+// shaft geometry only. The mall and factory stop at -- instead of the usual 00.
 const makeOddStop = typeof module === "undefined" ? oddEvent : require("./odd.js").oddEvent;
-function insertPhantom(stops, chapter, reduced, random = Math.random) {
-  const factory = chapter === 5;
-  if (!factory && (chapter < 2 || reduced || random() >= [0, 0, 0.14, 0.19, 0.24][chapter]))
+function insertPhantom(stops, chapter, reduced, random = Math.random, previous) {
+  const jam = chapter === 5 || chapter === 2;
+  if (!jam && (chapter < 3 || reduced || random() >= (chapter === 3 ? 0.19 : 0.24)))
     return;
   const clear = (s) =>
     !s.incident &&
@@ -13,7 +13,7 @@ function insertPhantom(stops, chapter, reduced, random = Math.random) {
   const gaps = [], spare = [];
   for (let i = 3; i < stops.length - 2; i++) {
     const from = stops[i], to = stops[i + 1];
-    if (factory) {
+    if (jam) {
       if (from.floor - to.floor < 2) continue;
       spare.push(i);
       if (i < 5 || i >= stops.length - 4 || from.bait || to.bait) continue;
@@ -22,20 +22,21 @@ function insertPhantom(stops, chapter, reduced, random = Math.random) {
     gaps.push(i);
   }
   if (!gaps.length) gaps.push(...spare);
-  // Even a packed run with all its gaps near the ends needs one factory stop.
-  if (factory && !gaps.length) {
+  // Even a packed run with all its gaps near the ends needs one unlisted stop.
+  if (jam && !gaps.length) {
     for (let i = 0; i < stops.length - 1; i++)
       if (stops[i].floor - stops[i + 1].floor >= 2) gaps.push(i);
   }
   if (!gaps.length) return;
   const i = gaps[Math.floor(random() * gaps.length)];
-  const high = stops[i].floor - (factory ? 1 : 3), low = stops[i + 1].floor + 1;
+  const high = stops[i].floor - (jam ? 1 : 3), low = stops[i + 1].floor + 1;
   const floor = low + Math.floor(random() * (high - low + 1));
+  const odd = jam ? makeOddStop(chapter, reduced, random, previous) : null;
   stops.splice(i + 1, 0, {
     floor,
     chapter,
-    hall: factory ? 7 : stops[0].hall,
-    odd: factory ? makeOddStop(reduced, random) : null,
+    hall: odd?.hall ?? stops[0].hall,
+    odd,
     phantom: true,
     actors: [],
   });

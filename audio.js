@@ -895,9 +895,46 @@ const fx = (() => {
       play(522 + 49 * side, 462, 0.37, 0.07, 0.014, false, ear);
       knock(0.04, 0.13, ear);
     },
-    hinge() {
+    checkout(side, i) {
       if (!ac || muted) return;
-      const ear = inHall(-0.8, 0.58);
+      const ear = inHall(side * 0.66, 0.61);
+      knock(0, 0.13, ear);
+      // The last scanner sticks, then loses power.
+      play(1720, i === 2 ? 180 : 1716, i === 2 ? 0.59 : 0.105, 0.065, 0.025, false, ear);
+      play(2100, 640, 0.18, 0.14, 0, true, ear);
+    },
+    shutter(side) {
+      if (!ac || muted) return;
+      const ear = inHall(side * 0.25, 0.53);
+      for (let i = 0; i < 11; i++) knock(0.89 * Math.sqrt(i / 11), 0.08, ear);
+      play(1140, 242, 0.94, 0.27, 0, true, ear);
+      play(127, 42, 0.42, 0.33, 0.9, false, ear);
+      knock(0.9, 0.34, ear);
+      creak(1.24, 0.85, 1.4, 0.19, ear);
+      play(188, 410, 0.79, 0.07, 1.24, false, ear);
+    },
+    vent(side) {
+      if (!ac || muted) return;
+      const ear = inHall(side * 0.8, 0.49);
+      knock(0, 0.21, ear);
+      ear.pan.linearRampToValueAtTime(-side * 0.58, ac.currentTime + 1.68);
+      play(5220, 370, 2.1, 0.35, 0.05, true, ear, 0.18);
+      play(845, 92, 1.7, 0.22, 0.14, true, ear, 0.29);
+      play(331, 92, 0.83, 0.087, 1.06, false, ear, 0.18);
+    },
+    siren(side) {
+      if (!ac || muted) return;
+      const ear = inHall(side * 0.53, 0.66);
+      for (const at of [0, 1.02]) {
+        play(331, 568, 0.86, 0.088, at, false, ear, 0.22);
+        play(335, 577, 0.93, 0.07, at, false, ear, 0.25);
+        knock(at, 0.19, ear);
+      }
+      play(128, 38, 0.57, 0.24, 1.84, false, ear);
+    },
+    hinge(side) {
+      if (!ac || muted) return;
+      const ear = inHall(side * 0.8, 0.58);
       creak(0, 0.87, 0.51, 0.21, ear);
       play(1170, 410, 1.31, 0.085, 0.08, false, ear, 0.14);
       creak(0.88, 0.71, 0.32, 0.12, ear);

@@ -3613,9 +3613,46 @@ const fx = (() => {
       play(522 + 49 * side, 462, 0.37, 0.07, 0.014, false, ear);
       knock(0.04, 0.13, ear);
     },
-    hinge() {
+    checkout(side, i) {
       if (!ac || muted) return;
-      const ear = inHall(-0.8, 0.58);
+      const ear = inHall(side * 0.66, 0.61);
+      knock(0, 0.13, ear);
+      // The last scanner sticks, then loses power.
+      play(1720, i === 2 ? 180 : 1716, i === 2 ? 0.59 : 0.105, 0.065, 0.025, false, ear);
+      play(2100, 640, 0.18, 0.14, 0, true, ear);
+    },
+    shutter(side) {
+      if (!ac || muted) return;
+      const ear = inHall(side * 0.25, 0.53);
+      for (let i = 0; i < 11; i++) knock(0.89 * Math.sqrt(i / 11), 0.08, ear);
+      play(1140, 242, 0.94, 0.27, 0, true, ear);
+      play(127, 42, 0.42, 0.33, 0.9, false, ear);
+      knock(0.9, 0.34, ear);
+      creak(1.24, 0.85, 1.4, 0.19, ear);
+      play(188, 410, 0.79, 0.07, 1.24, false, ear);
+    },
+    vent(side) {
+      if (!ac || muted) return;
+      const ear = inHall(side * 0.8, 0.49);
+      knock(0, 0.21, ear);
+      ear.pan.linearRampToValueAtTime(-side * 0.58, ac.currentTime + 1.68);
+      play(5220, 370, 2.1, 0.35, 0.05, true, ear, 0.18);
+      play(845, 92, 1.7, 0.22, 0.14, true, ear, 0.29);
+      play(331, 92, 0.83, 0.087, 1.06, false, ear, 0.18);
+    },
+    siren(side) {
+      if (!ac || muted) return;
+      const ear = inHall(side * 0.53, 0.66);
+      for (const at of [0, 1.02]) {
+        play(331, 568, 0.86, 0.088, at, false, ear, 0.22);
+        play(335, 577, 0.93, 0.07, at, false, ear, 0.25);
+        knock(at, 0.19, ear);
+      }
+      play(128, 38, 0.57, 0.24, 1.84, false, ear);
+    },
+    hinge(side) {
+      if (!ac || muted) return;
+      const ear = inHall(side * 0.8, 0.58);
       creak(0, 0.87, 0.51, 0.21, ear);
       play(1170, 410, 1.31, 0.085, 0.08, false, ear, 0.14);
       creak(0.88, 0.71, 0.32, 0.12, ear);
@@ -4216,47 +4253,89 @@ function cabinAftershock(g, f) {
   g.restore();
 }
 </script>
-    <script>// Lantai Janggal runs on real seconds, independent of the factory's NPC rate.
-// The trip motor must not start until the seventh tooth actually seats.
-const oddTiming = {
-  slam: 1.08, period: 0.49, loose: 3.95, cut: 5.84, light: 7.62,
-  passes: [8.04, 8.54, 8.99, 9.41], release: 9.42, run: 10.16,
+    <script>// Plan the sequence once per descent. Images, sounds and the latch all follow
+// the same real-time clock even when a frame skips over several cues.
+const oddDurations = {
+  cut: 2.06, slam: 2.25, hinge: 1.83, crossing: 1.76, retreat: 1.91,
+  checkout: 2.38, shutter: 2.56, steam: 2.32, siren: 2.46,
 };
-const ratchet = [
-  [0.12, 0.42], [0.29, 0.35], [0.39, 0.46], [0.57, 0.34],
-  [0.69, 0.39], [0.83, 0.43], [1, 0.41],
-];
 
-function oddEvent(reduced, random = Math.random) {
-  const slow = reduced ? 1.26 : 1;
+function oddEvent(chapter, reduced, random = Math.random, previous) {
+  const mall = chapter === 2;
+  const pick = list => list[Math.floor(random() * list.length)];
+  const special = pick(mall ? ["checkout", "shutter"] : ["steam", "siren"]);
+  const cards = ["cut", special];
+  const extras = ["slam", "hinge", "crossing", "retreat"];
+  const count = random() < (mall ? 0.55 : 0.28) ? 3 : 4;
+  while (cards.length < count)
+    cards.push(...extras.splice(Math.floor(random() * extras.length), 1));
+
+  const scenes = [];
+  let start = 1.07 + random() * 0.38;
+  while (cards.length) {
+    const kind = pick(cards.filter(k => scenes.length || k !== previous?.first));
+    cards.splice(cards.indexOf(kind), 1);
+    const side = random() < 0.5 ? -1 : 1;
+    const end = start + oddDurations[kind];
+    scenes.push({ kind, start, end, side });
+    start = end + 0.14 + random() * 0.48;
+  }
+  const attack = pick(["prints", "blink", "ceiling"].filter(k => k !== previous?.attack));
+  const release = start;
+  const run = release + 0.48 + random() * 0.38;
+  const slow = (mall ? 1.32 : 1) * (reduced ? 1.26 : 1);
   const trail = [];
-  let time = oddTiming.run;
+  const direction = pick([-1, 1]);
+  let time = run;
   for (let i = 0; i < 14; i++) {
     const depth = 1 / (1 + (13 - i) * 0.245);
     trail.push({
-      at: time,
-      side: i % 2 ? 1 : -1,
-      y: 239 + depth * 252,
-      size: 0.08 + 1.1 * depth,
+      at: time, side: (i % 2 ? 1 : -1) * direction,
+      y: 239 + depth * 252, size: 0.08 + 1.1 * depth,
       distance: (13 - i) * 0.47,
     });
     time += (0.37 - 0.014 * i) * slow;
   }
+  const role = pick([0, 1, 2, 3]);
+  const figure = { kind: "G", role, skin: role, lane: 0, oddAttack: attack };
+  if (!mall) figure.mask = { tell: "extra", cue: 0, rate: 1 };
+  const needsDoors = scenes.some(s => s.kind === "slam" || s.kind === "hinge");
   return {
-    trail,
+    scenes, attack, release, run, trail, figure,
+    retreat: trail.filter((_, i) => i % 2).reverse().map((mark, i) => ({
+      ...mark, at: i * 0.24, side: i % 2 ? -1 : 1,
+    })),
+    hall: needsDoors ? 7 : mall ? 8 : special === "steam" ? 4 : 1,
+    light: scenes.find(s => s.kind === "cut").start + 1.78,
     deadline: time + 0.13,
     digits: Array.from({ length: 37 }, () => Math.floor(random() * 100)),
-    strokes: [],
-    lastTap: -Infinity,
-    end: Infinity,
-    figure: { kind: "G", role: 2, skin: 2, lane: 0, mask: { tell: "extra", cue: 0, rate: 1 } },
+    strokes: [], lastTap: -Infinity, end: Infinity,
   };
 }
 
+// Remember only visits actually seen, even if the player failed the chapter.
+// A blocked storage API still permits variation on retries within this page.
+const lastOdd = {};
+function previousOdd(chapter) {
+  if (lastOdd[chapter]) return lastOdd[chapter];
+  try { return JSON.parse(localStorage.getItem("pleaseopen.odd." + chapter)); }
+  catch { return null; }
+}
+function rememberOdd(chapter, event) {
+  const last = { first: event.scenes[0].kind, attack: event.attack };
+  lastOdd[chapter] = last;
+  try { localStorage.setItem("pleaseopen.odd." + chapter, JSON.stringify(last)); }
+  catch { /* Memory only. */ }
+}
+
+const ratchet = [
+  [0.12, 0.42], [0.29, 0.35], [0.39, 0.46], [0.57, 0.34],
+  [0.69, 0.39], [0.83, 0.43], [1, 0.41],
+];
 function tapRatchet(event, now) {
   if (now >= event.deadline || event.strokes.length === ratchet.length) return;
   event.lastTap = now;
-  if (now < oddTiming.release) return;
+  if (now < event.release) return;
   // Buffer fast taps. Each one buys exactly one stroke, never an instant seal.
   const i = event.strokes.length;
   const start = Math.max(now, event.strokes.at(-1)?.end ?? 0);
@@ -4292,38 +4371,79 @@ function oddOutcome(event, now) {
   return "jam";
 }
 
-function oddSwing(time, side, reduced) {
-  const { slam, period, loose } = oddTiming;
-  const beat = (time - slam - (side > 0 ? 0.21 : 0)) / period;
-  if (beat >= 0 && beat < 4) {
-    const f = beat % 1;
-    return (reduced ? 0.24 : 0.78) * Math.sin(Math.PI * f ** 1.45) ** 2;
+const slamPeriod = 0.49;
+const passes = [0, 0.5, 0.95, 1.37];
+const turns = [0.61, 1.15, 1.64];
+
+function oddSwing(scene, age, side, reduced) {
+  if (scene.kind === "slam") {
+    const beat = (age - (side === scene.side ? 0 : 0.21)) / slamPeriod;
+    if (beat < 0 || beat >= 4) return 0;
+    return (reduced ? 0.24 : 0.78) * Math.sin(Math.PI * (beat % 1) ** 1.45) ** 2;
   }
-  if (side > 0 || time < loose) return 0;
-  const u = Math.min(1, (time - loose) / 1.68);
+  if (scene.kind !== "hinge" || side !== scene.side) return 0;
+  const u = Math.min(1, age / 1.68);
   return (reduced ? 0.19 : 0.52) * (1 - Math.cos(10 * u - 3 * u * u)) *
-    (1 - u) * 0.66 + 0.16 * u;
+    (1 - u) * 0.66;
 }
 
 if (typeof module !== "undefined")
-  module.exports = { oddEvent, oddTiming, tapRatchet, ratchetPosition, oddOutcome, oddSwing };
+  module.exports = { oddEvent, tapRatchet, ratchetPosition, oddOutcome, oddSwing };
+
+function oddSound(scene, crossed) {
+  const { kind, start, side } = scene;
+  const cue = delay => crossed(start + delay);
+  switch (kind) {
+    case "slam":
+      for (let i = 1; i <= 4; i++) {
+        if (cue(i * slamPeriod)) fx.steelSlam(side, i);
+        if (cue(i * slamPeriod + 0.21)) fx.steelSlam(-side, i);
+      }
+      break;
+    case "hinge":
+      if (cue(0)) fx.hinge(side);
+      break;
+    case "cut":
+      if (cue(0)) fx.powerCut();
+      for (const [i, at] of [0.49, 1.11, 1.66].entries())
+        if (cue(at)) fx.step(2.3 - 0.48 * i, (i - 1) * side);
+      break;
+    case "crossing":
+      for (const [i, at] of passes.entries())
+        if (cue(at)) fx.whisk(i % 2 ? -side : side);
+      break;
+    case "retreat":
+      for (let i = 0; i < 7; i++)
+        if (cue(i * 0.24)) fx.wetStep(i * 0.94, i % 2 ? -side : side);
+      break;
+    case "checkout":
+      for (const [i, at] of turns.entries())
+        if (cue(at)) fx.checkout((i - 1) * side, i);
+      break;
+    case "shutter":
+      if (cue(0)) fx.shutter(side);
+      break;
+    case "steam":
+      if (cue(0)) fx.vent(side);
+      break;
+    case "siren":
+      if (cue(0)) fx.siren(side);
+      break;
+  }
+}
 
 function updateOdd(event, prev, now) {
-  const { slam, period, loose, cut, light, passes, release } = oddTiming;
+  const { release, light, attack } = event;
   const through = Math.min(now, event.end, event.deadline);
   const crossed = (at) => prev < at && through >= at;
-  for (const side of [-1, 1])
-    for (let i = 1; i <= 4; i++)
-      if (crossed(slam + i * period + (side > 0 ? 0.21 : 0)))
-        fx.steelSlam(side, i);
-  if (crossed(loose)) fx.hinge();
-  if (crossed(cut)) fx.powerCut();
-  for (const [i, at] of [6.33, 6.95, 7.5].entries())
-    if (crossed(at)) fx.step(2.3 - 0.48 * i, i - 1);
-  for (const [i, at] of passes.entries())
-    if (crossed(at)) fx.whisk(i % 2 ? -1 : 1);
-  for (const mark of event.trail)
-    if (crossed(mark.at)) fx.wetStep(mark.distance, mark.side);
+  for (const scene of event.scenes)
+    if (prev < scene.end && through >= scene.start) oddSound(scene, crossed);
+  for (const mark of event.trail) {
+    if (!crossed(mark.at)) continue;
+    if (attack === "ceiling") fx.overhead(mark.distance, mark.side);
+    else if (attack === "blink") fx.step(mark.distance, mark.side * 0.43, true);
+    else fx.wetStep(mark.distance, mark.side);
+  }
   for (const [i, stroke] of event.strokes.entries()) {
     if (!stroke.sounded && through >= stroke.start) {
       stroke.sounded = true;
@@ -4331,6 +4451,7 @@ function updateOdd(event, prev, now) {
     }
   }
 
+  const cut = light - 1.78;
   const black = smooth((now - cut) / 0.27) * (1 - smooth((now - light) / 0.22));
   cab.style.setProperty("--outage", String(black * (reduced ? 0.62 : 1)));
   const code = now < light || reduced ? "--" :
@@ -4363,21 +4484,26 @@ function updateOdd(event, prev, now) {
   leaveLanding();
 }
 
-// The red service lamp lights two real hinged panels in the Kurogane atlas.
 function oddHall(level, time) {
   const event = level.odd;
+  const scene = event.scenes.find(s => time >= s.start && time < s.end);
+  const age = scene ? time - scene.start : 0;
+  const [sheet, tile] = locationTile(level.chapter, level.hall);
+  const image = art[sheet];
   ctx.save();
   ctx.translate(480, 0);
   ctx.scale(Math.min(1 / layout.aspect, 1.1), 1);
   ctx.translate(-480, 0);
-  ctx.drawImage(art.factory, ...tileRect(art.factory, "factory", 7), 180, 0, 600, 540);
-  for (const side of [-1, 1]) {
-    const swing = oddSwing(time, side, reduced);
-    if (swing > 0)
-      room(ctx, art.factory, {
-        bounds: eastDoors[5][Number(side > 0)], side, sheet: "factory",
-        tile: 7, hinged: true,
-      }, { swing });
+  ctx.drawImage(image, ...tileRect(image, sheet, tile), 180, 0, 600, 540);
+  if (scene && level.hall === 7) {
+    for (const side of [-1, 1]) {
+      const swing = oddSwing(scene, age, side, reduced);
+      if (swing > 0)
+        room(ctx, image, {
+          bounds: eastDoors[level.chapter][Number(side > 0)], side, sheet,
+          tile, hinged: true,
+        }, { swing });
+    }
   }
   const dark = ctx.createRadialGradient(480, 396, 16, 480, 380, 400);
   dark.addColorStop(0, "#05081118");
@@ -4385,24 +4511,148 @@ function oddHall(level, time) {
   dark.addColorStop(1, "#030307bc");
   ctx.fillStyle = dark;
   ctx.fillRect(180, 0, 600, 540);
-  const red = ctx.createRadialGradient(622, 84, 3, 622, 84, 235);
-  red.addColorStop(0, "#ff43197a");
-  red.addColorStop(1, "#90120400");
-  ctx.fillStyle = red;
-  ctx.fillRect(380, 0, 400, 320);
+  if (level.chapter === 5 && level.hall === 7)
+    oddGlow(622, 84, 235, "#ff43197a");
+  if (scene?.kind === "siren") {
+    const x = 480 + (reduced ? 0 : scene.side * Math.sin(age * 6.16 - 1.57) * 187);
+    const pulse = reduced ? 0.45 : Math.sin(Math.PI * Math.min(1, age / 2.46)) ** 0.45;
+    ctx.globalAlpha = pulse;
+    oddGlow(x, 108, 395, "#ff2404ef");
+    oddGlow(x, 462, 190, "#ff46118f");
+  }
   ctx.restore();
   ctx.save();
   actorSpace();
-  for (const [i, at] of oddTiming.passes.entries()) {
-    const u = (time - at) / (0.37 - i * 0.028);
-    if (u >= 0 && u < 1) crossingShade(event.figure, i, u);
-  }
-  drawFootprints(ctx, event.trail, time);
+  if (scene) oddScene(event, scene, age);
+  if (time >= event.run) oddAttack(event, time);
   ctx.restore();
 }
 
-function crossingShade(figure, i, u) {
-  const side = i % 2 ? -1 : 1;
+function oddGlow(x, y, radius, color) {
+  const glow = ctx.createRadialGradient(x, y, 3, x, y, radius);
+  glow.addColorStop(0, color);
+  glow.addColorStop(1, color.slice(0, 7) + "00");
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
+}
+
+function oddScene(event, scene, age) {
+  const { kind, side, start, end } = scene;
+  const figure = event.figure;
+  const fade = smooth(age / 0.21) * smooth((end - start - age) / 0.35);
+  if (kind === "crossing") {
+    for (const [i, at] of passes.entries()) {
+      const u = (age - at) / (0.37 - i * 0.028);
+      if (u >= 0 && u < 1) crossingShade(figure, i, u, i % 2 ? -side : side);
+    }
+  } else if (kind === "retreat") {
+    // Footfalls begin at the sill and recede into an empty corridor.
+    if (side < 0) {
+      ctx.translate(960, 0);
+      ctx.scale(-1, 1);
+    }
+    drawFootprints(ctx, event.retreat, age);
+  } else if (kind === "checkout" || kind === "siren") {
+    // The register scans an empty queue. Each click turns one more shopper.
+    // In the foundry only silhouettes remain when the warning light swings back.
+    for (const i of [0, 2, 1]) {
+      const facing = age >= turns[i];
+      const h = i === 1 ? 258 : 175;
+      const actor = { role: (figure.role + i + 3) % 4 };
+      const x = 480 + (i - 1) * side * 95 * Math.min(layout.aspect, 1);
+      ctx.globalAlpha = fade;
+      const frame = castFrame(actor, 0, facing, !facing);
+      const light = kind === "siren" ? (facing ? 0.086 : 0.38) : (facing ? 0.88 : 0.53);
+      sprite(frame, x, 250 + h * 0.74, h, light);
+    }
+  } else if (kind === "shutter") {
+    // The shutter hides the switch from an empty shop to a figure at the sill.
+    if (age > 1) {
+      ctx.globalAlpha = fade;
+      sprite(castFrame(figure, 0, true), 480, 496, 361, 0.72);
+    }
+    ctx.globalAlpha = 1;
+    const drop = smooth(age / 0.9) * (1 - smooth((age - 1.24) / 0.75));
+    rollingShutter(drop);
+  } else if (kind === "steam") {
+    ctx.globalAlpha = fade * smooth((age - 0.48) / 0.44);
+    sprite(castFrame(figure, 0, true), 480, 453, 288, 0.28);
+    for (let i = 0; i < 18; i++) {
+      const u = (age * 0.71 + i * 0.37) % 1;
+      const x = 480 + side * (184 - 318 * u) * layout.aspect;
+      const y = 339 + 54 * Math.sin(i * 2.42) - u * 224;
+      ctx.globalAlpha = fade * Math.sin(u * Math.PI) * (reduced ? 0.19 : 0.32);
+      oddGlow(x, y, 36 + u * 131, "#c8d1c7ba");
+    }
+  }
+}
+
+function rollingShutter(drop) {
+  if (!drop) return;
+  ctx.save();
+  const y = -8 + 529 * drop;
+  ctx.translate(480, y);
+  const slat = ctx.createLinearGradient(0, -16, 0, 0);
+  slat.addColorStop(0, "#777064");
+  slat.addColorStop(0.14, "#4a4542");
+  slat.addColorStop(0.85, "#302d30");
+  slat.addColorStop(1, "#121015");
+  for (let i = 0; i < 34; i++) {
+    ctx.fillStyle = slat;
+    ctx.fillRect(-480, -16, 960, 16);
+    ctx.fillStyle = "#1b0b056b";
+    for (let j = 0; j < 19; j++)
+      ctx.fillRect((i * 97 + j * 103) % 560 - 280, -14, 1 + j % 4, 1 + (i * j) % 12);
+    ctx.translate(0, -16);
+  }
+  ctx.restore();
+  ctx.fillStyle = "#151416";
+  ctx.fillRect(0, y - 6, 960, 12);
+  for (const x of [408, 552]) {
+    ctx.fillStyle = "#110f10";
+    ctx.fillRect(x - 21, y - 46, 42, 11);
+    ctx.fillStyle = "#756b61";
+    ctx.fillRect(x - 20, y - 36, 40, 2);
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, 960, y + 6);
+  ctx.clip();
+  const shade = ctx.createRadialGradient(480, 93, 3, 480, 147, 340);
+  shade.addColorStop(0, "#190e0a29");
+  shade.addColorStop(1, "#080508db");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, 960, 540);
+  ctx.restore();
+}
+
+function oddAttack(event, time) {
+  const { attack, trail, figure } = event;
+  if (attack === "prints") return drawFootprints(ctx, trail, time);
+  const i = trail.findLastIndex(mark => time >= mark.at);
+  const mark = trail[i];
+  const next = trail[i + 1]?.at ?? event.deadline;
+  const phase = i + (time - mark.at) / (next - mark.at);
+  if (attack === "ceiling") {
+    const h = 520 / (1 + (14 - phase) * 0.35);
+    const x = 480 + (reduced ? 0 : Math.sin(phase * Math.PI / 2) * h * 0.047);
+    ctx.translate(x, 238 - h * 0.65);
+    ctx.rotate(Math.PI);
+    const [img, sx, sy, sw, sh] = castFrame(figure, phase * 2, true);
+    const w = h * sw / sh;
+    ctx.filter = "brightness(" + (0.36 + phase * 0.025) + ")";
+    ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -h, w, h);
+  } else {
+    // The runner disappears mid-stride. Footfalls keep advancing in the gaps.
+    const h = 554 / (1 + (14 - phase) * 0.37);
+    const lane = Math.sin(phase * 0.78) * (14 - phase) * 5.4;
+    const visible = smooth((Math.cos(phase * 1.61 - 0.5) + 0.3) * 1.6);
+    ctx.globalAlpha = reduced ? 0.8 : Math.max(visible, smooth((phase - 11) / 2));
+    sprite(escapeFrame(figure, phase * 2), 480 + lane, 258 + h * 0.68, h, 0.14);
+  }
+}
+
+function crossingShade(figure, i, u, side) {
   const height = 210 + 32 * i;
   const [img, x, y, w, h] = escapeFrame(figure, u * 7);
   const width = height * w / h;
@@ -4425,11 +4675,11 @@ function crossingShade(figure, i, u) {
 }
 </script>
     <script>// A single unlisted stop between two real calls. Use a physical floor for
-// shaft geometry only. The factory stops at -- instead of the usual 00.
+// shaft geometry only. The mall and factory stop at -- instead of the usual 00.
 const makeOddStop = typeof module === "undefined" ? oddEvent : require("./odd.js").oddEvent;
-function insertPhantom(stops, chapter, reduced, random = Math.random) {
-  const factory = chapter === 5;
-  if (!factory && (chapter < 2 || reduced || random() >= [0, 0, 0.14, 0.19, 0.24][chapter]))
+function insertPhantom(stops, chapter, reduced, random = Math.random, previous) {
+  const jam = chapter === 5 || chapter === 2;
+  if (!jam && (chapter < 3 || reduced || random() >= (chapter === 3 ? 0.19 : 0.24)))
     return;
   const clear = (s) =>
     !s.incident &&
@@ -4439,7 +4689,7 @@ function insertPhantom(stops, chapter, reduced, random = Math.random) {
   const gaps = [], spare = [];
   for (let i = 3; i < stops.length - 2; i++) {
     const from = stops[i], to = stops[i + 1];
-    if (factory) {
+    if (jam) {
       if (from.floor - to.floor < 2) continue;
       spare.push(i);
       if (i < 5 || i >= stops.length - 4 || from.bait || to.bait) continue;
@@ -4448,20 +4698,21 @@ function insertPhantom(stops, chapter, reduced, random = Math.random) {
     gaps.push(i);
   }
   if (!gaps.length) gaps.push(...spare);
-  // Even a packed run with all its gaps near the ends needs one factory stop.
-  if (factory && !gaps.length) {
+  // Even a packed run with all its gaps near the ends needs one unlisted stop.
+  if (jam && !gaps.length) {
     for (let i = 0; i < stops.length - 1; i++)
       if (stops[i].floor - stops[i + 1].floor >= 2) gaps.push(i);
   }
   if (!gaps.length) return;
   const i = gaps[Math.floor(random() * gaps.length)];
-  const high = stops[i].floor - (factory ? 1 : 3), low = stops[i + 1].floor + 1;
+  const high = stops[i].floor - (jam ? 1 : 3), low = stops[i + 1].floor + 1;
   const floor = low + Math.floor(random() * (high - low + 1));
+  const odd = jam ? makeOddStop(chapter, reduced, random, previous) : null;
   stops.splice(i + 1, 0, {
     floor,
     chapter,
-    hall: factory ? 7 : stops[0].hall,
-    odd: factory ? makeOddStop(reduced, random) : null,
+    hall: odd?.hall ?? stops[0].hall,
+    odd,
     phantom: true,
     actors: [],
   });
@@ -7439,15 +7690,19 @@ function grinFrame(a, m, frame) {
 }
 function visitorScare(actor, z, shake) {
   const { form, skin } = actor;
-  if (actor.mask) {
-    factoryScare(ctx, actor, t, shake);
-    return true;
-  }
   if (actor.role != null) {
     ctx.save();
-    ctx.translate(480 + shake, 202);
-    ctx.filter = "brightness(1.32) contrast(1.22)";
-    castPortrait(ctx, actor, 2950 + z * 1670);
+    if (actor.oddAttack === "ceiling") {
+      ctx.translate(960, 540);
+      ctx.rotate(Math.PI);
+    }
+    if (actor.mask) factoryScare(ctx, actor, t, shake);
+    else {
+      ctx.translate(480 + shake, 202);
+      ctx.filter = "brightness(1.32) contrast(1.22)";
+      const zoom = actor.oddAttack && layout.tall ? 1880 + z * 630 : 2950 + z * 1670;
+      castPortrait(ctx, actor, zoom);
+    }
     ctx.restore();
     return true;
   }
@@ -9788,7 +10043,7 @@ function start() {
     lastScare,
   );
   el("capacity").textContent = "/" + chapters[chapter].target;
-  insertPhantom(stops, chapter, reduced);
+  insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
   haunting = planHaunting(stops, reduced);
   cab.dataset.chapter = chapter;
 
@@ -9832,6 +10087,7 @@ function arrive() {
   shut = Infinity;
   state = stop.floor === 1 ? "exit" : "visit";
   showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
+  if (stop.odd) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
   showDestination();
   el("aboard").textContent = digits(passengers.length);
