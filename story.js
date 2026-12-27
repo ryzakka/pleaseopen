@@ -10,7 +10,7 @@ const chapterSettings = [
   { hour: "01.27", height: [1.02, 0.96, 0.96, 0.92, 0.73, 0.71], rate: 0.84, tone: "#123a33" },
   { hour: "02.03", height: [0.9, 0.94, 0.98, 1], rate: 0.88, tone: "#272430" },
   { hour: "02.44", height: [1.03, 0.95, 1.01, 0.99], rate: 0.91, tone: "#493014" },
-  { hour: "03.17", height: [1, 1, 0.98, 1.03], rate: 1, tone: "#211919" },
+  { hour: "03.17", height: [0.96, 0.97, 1, 0.98, 1.03, 0.91, 0.94, 1.02], rate: 1, tone: "#211919" },
 ];
 const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
 function chapterList(pack) {

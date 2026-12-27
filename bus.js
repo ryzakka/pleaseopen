@@ -42,19 +42,9 @@ const busNames = [
   "AKIBA",
   "TOKIWA",
 ];
-const busCast = [
-  [1, 0],
-  [2, 2],
-  [2, 1],
-  [4, 3],
-  [0, 0],
-  [4, 1],
-  [1, 3],
-  [0, 3],
-];
-function commuter(n) {
-  const [cast, role] = busCast[n];
-  return { cast, role, skin: role };
+// All eight riders have a waiting, sitting and apparition variant.
+function commuter(role) {
+  return { cast: 6, role, skin: role };
 }
 
 function busRoute(reduced, previous, random = Math.random) {
@@ -88,16 +78,16 @@ function busRoute(reduced, previous, random = Math.random) {
     const hall = pick(candidates);
     tiles.splice(tiles.indexOf(hall), 1);
     const actors = [];
-    const roles = busCast.map((_, n) => n);
+    const roles = Array.from({ length: 8 }, (_, n) => n);
     const haunted = !humans || (i > 1 && random() < 0.32 + 0.35 * progress);
     const side = sign();
     let at = 4.8 - progress * 1.3 + random() * 0.88;
-    const seated = hall < 3 && i > 0 && random() < 0.68;
+    const seated = hall < 3 && (!i || random() < 0.72);
     const closeChase = haunted && humans > 0 && random() < 0.54;
     for (let j = 0; j < humans + Number(haunted); j++) {
       const ghost = j === humans;
       const seat = seated && !j;
-      const role = seat ? roles.splice(roles.indexOf(2), 1)[0] : take(roles);
+      const role = take(roles);
       if (j)
         at += ghost
           ? (closeChase ? 1.32 : 2.03) + (reduced ? 0.42 : 0)
@@ -115,6 +105,10 @@ function busRoute(reduced, previous, random = Math.random) {
               : i && random() < 0.52
                 ? "side"
                 : "front";
+      const start = seat ? 1.91 + 0.24 * random()
+        : 1.03 + j * 0.68 + 0.35 * random();
+      // Getting up must not consume the time needed to see a face and seal the door.
+      at = Math.max(at, start + 2.42);
       const reveal = at - (2.32 - 0.46 * progress + (reduced ? 0.48 : 0));
       const run = ghost
         ? closeChase || random() < 0.58
@@ -126,30 +120,38 @@ function busRoute(reduced, previous, random = Math.random) {
         at,
         approach,
         umbrella,
-        reveal: ghost ? reveal : Infinity,
+        reveal: ghost ? Math.max(start + 0.24, reveal) : Infinity,
         liftAt: reveal,
-        runAt: run ? Math.max(1.5, reveal - 0.33) : Infinity,
-        seat: seat
-          ? { turn: 0.99, face: 1.56, launch: 2.38, attack: ghost && "leap" }
-          : null,
-        start: j ? Math.min(2.1, at - 3.02) : 0.45,
+        runAt: run ? Math.max(start + 0.2, reveal - 0.33) : Infinity,
+        seat: seat ? { rise: start - 0.84 } : null,
+        start,
       });
     }
-    // Two people can leave the bench before its last occupant turns.
+    // Keep a second seated stranger still until the queue starts moving.
     if (seated && humans === 2 && haunted) {
-      const watcher = actors[2];
-      const turn = actors[1].at - 1.42;
-      Object.assign(watcher, commuter(2), {
-        benchX: 53,
+      const start = actors[1].at - 1.1;
+      Object.assign(actors[2], {
         approach: "bench",
         umbrella: false,
-        start: 0.42,
-        seat: { turn, face: turn + 0.55, launch: turn + 1.27, attack: "leap" },
-        reveal: turn + 0.55,
-        runAt: turn + 1.27,
+        start,
+        seat: { rise: start - 0.84 },
+        reveal: start + 0.28,
+        runAt: start + 0.28,
       });
-      actors[0].benchX = -59;
-      actors[1].benchX = 0;
+      actors[1].approach = "front";
+    }
+    // Space companions along the kerb so silhouettes don't stack up.
+    const bench = [23, -17, -11][hall];
+    for (const [j, a] of actors.entries()) {
+      if (a.seat) {
+        a.offset = bench + (actors[2]?.seat ? (j ? 1 : -1) * (hall === 2 ? 25 : 37) : 0);
+      } else if (a.approach === "side") a.offset = 210 * a.lane;
+      else if (a.approach === "shop") a.offset = -93;
+      else if (a.approach === "crosswalk" || a.approach === "alley")
+        a.offset = a.lane * 10;
+      else if (actors[2]?.seat) a.offset = 95 * side;
+      else if (seated) a.offset = 90 * a.lane;
+      else a.offset = (j === 2 ? -9 : 63 * a.lane);
     }
     let ride;
     if (i > 1 && i - lastRide > 2 && random() < 0.5) {
@@ -183,7 +185,7 @@ function busRoute(reduced, previous, random = Math.random) {
   const create =
     typeof module === "undefined" ? oddEvent : require("./odd.js").oddEvent;
   const odd = create(6, reduced, random, previous);
-  Object.assign(odd.figure, commuter(pick([0, 2, 4, 6, 7])));
+  Object.assign(odd.figure, commuter(Math.floor(random() * 8)));
   const k = 7 + Math.floor(random() * (count - 11));
   route[k - 1].road = 2;
   route[k - 1].ride = "tunnel";
@@ -213,8 +215,13 @@ function busWalk(a, time) {
   const run = Math.max(0, time - a.runAt);
   const stride = elapsed + run * 0.86;
   const total = a.at - a.start + 0.86 * Math.max(0, a.at - a.runAt);
+  const u = Math.min(1, stride / total);
+  // Distance controls the light for everyone, regardless of what they are.
+  const lit = Math.max(0, Math.min(1, (u - 0.035) / 0.56));
   return {
-    u: Math.min(1, stride / total),
+    u,
+    light: lit * lit * (3 - 2 * lit),
+    waiting: time <= a.start,
     phase: elapsed * 5.6 + run * 3.2,
     running: run > 0,
     ghost: time >= a.reveal,
@@ -224,8 +231,7 @@ if (typeof module !== "undefined") module.exports = { busRoute, busWalk };
 
 function busArrive() {
   if (stop.echo && missedFloors.length) {
-    const { cast, role } = missedFloors[0].people[0];
-    Object.assign(stop.actors[0], { cast, role, skin: role });
+    Object.assign(stop.actors[0], commuter(missedFloors[0].people[0].role));
   }
   el("hint").textContent = "";
   el("floor").textContent = stop.name;
@@ -251,7 +257,6 @@ function busUpdate(prev) {
       if (prev < a.reveal && t >= a.reveal) fx.unmask(a.lane);
       if (prev < a.runAt && t >= a.runAt) fx.gasp(a.lane);
       if (
-        (!a.seat || t >= a.seat.launch) &&
         Math.floor(m.phase / 2) !== Math.floor(busWalk(a, prev).phase / 2)
       )
         fx.step((1 - m.u) * 4, a.lane * (1 - m.u), m.running);

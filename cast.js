@@ -50,6 +50,7 @@ function faceMark(actor, frame, phase) {
 // front and two rear poses, or three front poses plus an apparition pair.
 function castFrame(actor, phase, ghost = false, rear = false) {
   const source = actor.cast ?? chapter;
+  if (source === 6) return riderFrame(actor, phase, ghost, rear);
   const r = actor.role;
   const beat = Math.floor(phase) & 3;
   const split = source === 0 || source === 3;
@@ -238,6 +239,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   g.restore();
 }
 function castPortrait(g, actor, size) {
+  if (actor.cast === 6) return riderPortrait(g, actor, size);
   const frame = castFrame(actor, 0, true);
   const [img, sx, sy, w, h] = frame;
   const { x, y } = faceMark(actor, frame, 0);

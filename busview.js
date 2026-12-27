@@ -123,6 +123,9 @@ function busRoad(moving, u, time) {
   if (distance - shift < 680) busStreet(next, 480 + distance - shift);
   ctx.fillStyle = "#05071438";
   ctx.fillRect(0, 0, 960, 540);
+  if (shift < 820 && !stop.odd && !stop.terminal)
+    busQueue(stop, -shift, moving ? shut + closing : time);
+  if (moving && remaining < 820) busQueue(next, remaining, 0);
   if (moving && !reduced) {
     for (let x = 1010 - shift * 1.5; x <= 960; x += 1080) {
       if (x < -54) continue;
@@ -154,31 +157,40 @@ function busRoad(moving, u, time) {
   ctx.stroke();
 }
 
-function busStraps(sway, width) {
-  for (const x of [87, 188, 272, 688, 772, 873]) {
-    ctx.save();
-    const compact = width < 490;
-    const anchor = compact ? x + (x < 480 ? 46 : -46) : x;
-    ctx.translate(anchor, compact ? -9 : 29);
-    ctx.rotate(sway * (1 + 0.16 * Math.sin(x)));
-    ctx.fillStyle = "#151312";
-    ctx.fillRect(-8, -6, 16, 104);
-    ctx.fillStyle = "#847259";
-    ctx.fillRect(-6, -6, 11, 101);
-    ctx.fillStyle = "#372f24";
-    ctx.fillRect(-4, 0, 4, 93);
-    ctx.fillStyle = "#9a917e";
-    ctx.fillRect(-9, 84, 18, 7);
-    ctx.beginPath();
-    ctx.arc(0, 117, 21, 0, Math.PI * 2);
-    ctx.strokeStyle = "#141211";
-    ctx.lineWidth = 10;
-    ctx.stroke();
-    ctx.strokeStyle = "#b6aa8e";
-    ctx.lineWidth = 6;
-    ctx.stroke();
-    ctx.restore();
+// The leather loops pivot on the steel rails above the side windows.
+function busStraps(g, sway, w, top) {
+  const edge = (w - 300) / 2;
+  const narrow = w < 558;
+  const mounts = narrow ? [edge * 0.48] : [100, 201].filter(x => x < edge - 19);
+  for (const side of [-1, 1]) {
+    for (const x of mounts) {
+      const scale = narrow ? 0.77 : x > 150 ? 0.94 : 1;
+      g.save();
+      g.translate(w / 2 + side * (150 + x), top + (narrow ? 29 : 95));
+      g.rotate(sway * (0.79 + 0.15 * Math.sin(x + side)));
+      g.scale(scale * side, scale);
+      g.filter = "brightness(0.69) saturate(0.57)";
+      g.drawImage(art.straps, 37, 0, 203, 512, -20, -6, 40, 101);
+      g.restore();
+    }
   }
+}
+
+function busReach(closed) {
+  const u = clamp((t - shut) / closing);
+  const reach = smooth(u / 0.52) * (1 - smooth((u - 0.59) / 0.36));
+  if (!reach) return;
+  ctx.save();
+  ctx.translate(480 + stop.side * 139 * (1 - closed), 261);
+  ctx.scale(-stop.side, 1);
+  ctx.beginPath();
+  ctx.rect(-10, -123, 160, 212);
+  ctx.clip();
+  ctx.translate(-59 + 108 * reach, -22 * reach);
+  ctx.rotate(1.05 + 0.23 * reach);
+  ctx.filter = "brightness(0.73)";
+  ctx.drawImage(art.straps, 270, 0, 200, 512, -37, -86, 75, 192);
+  ctx.restore();
 }
 
 function busSign(level, moving) {
@@ -265,12 +277,13 @@ function busDoors(closed, time) {
   }
 }
 
-function busUmbrella(x, feet, h, lift, side) {
+function busUmbrella(x, feet, h, lift, side, light) {
+  const tint = (r, g, b) => `rgb(${r * light},${g * light},${b * light})`;
   ctx.save();
   ctx.translate(x + side * h * 0.044, feet - h * (0.89 + 0.218 * lift));
   ctx.scale(h / 200, h / 200);
   ctx.rotate(side * 0.11 * lift);
-  ctx.strokeStyle = "#827770";
+  ctx.strokeStyle = tint(130, 119, 112);
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(0, -42);
@@ -283,73 +296,148 @@ function busUmbrella(x, feet, h, lift, side) {
     ctx.quadraticCurveTo(left * 0.88, -32, left, 0);
     ctx.quadraticCurveTo(left + 13, -6, left + 26, 0);
     ctx.quadraticCurveTo((left + 26) * 0.88, -32, 0, -36);
-    ctx.fillStyle = [
-      "#140e15",
-      "#24171e",
-      "#3a2327",
-      "#512e30",
-      "#372024",
-      "#1a101a",
-    ][i + 3];
+    ctx.fillStyle = tint(...[
+      [20, 14, 21], [36, 23, 30], [58, 35, 39],
+      [81, 46, 48], [55, 32, 36], [26, 16, 26],
+    ][i + 3]);
     ctx.fill();
-    ctx.strokeStyle = "#827473";
+    ctx.strokeStyle = tint(130, 116, 115);
     ctx.lineWidth = 0.68;
     ctx.stroke();
   }
   ctx.restore();
 }
 
-function busPerson(a, time) {
-  if (time < a.start || (time > a.at && !blocked(a))) return;
-  const age = Math.min(time, a.at);
-  const m = busWalk(a, age);
-  const seated = a.seat && age < a.seat.launch;
-  const side = a.approach === "side" || a.approach === "shop";
-  const far = a.approach === "crosswalk" || a.approach === "alley";
-  const path = a.seat
-    ? clamp((age - a.seat.launch) / (a.at - a.seat.launch))
-    : m.u;
-  const depth = path / (1 + (1 - path) * (far ? 3.7 : 1.15));
-  const h = (far ? 52 : 137) + (338 - (far ? 52 : 137)) * depth;
-  const offset =
-    a.benchX ??
-    (side
-      ? a.approach === "shop"
-        ? -96
-        : 218 * a.lane
-      : a.seat
-        ? -16
-        : far
-          ? a.lane * 11
-          : a.lane * 52);
-  const feet = (far ? 300 : 374) + (far ? 156 : 82) * depth;
-  const x =
-    480 +
-    offset * (1 - smooth(path / 0.94)) +
-    (seated ? 0 : 3 * Math.sin(m.phase * 1.57));
-  let frame = castFrame(a, m.phase, m.ghost);
-  if (seated) frame = seatedFrame(2, seatedPose(a, age));
-  else if (m.running && !m.ghost) frame = escapeFrame(a, m.phase);
-  const size = seated ? frame[4] * 0.39 : h;
+// Trimmed to the soles. Each commuter has an idle stance, forward stride,
+// sprint, rear stride, apparition and seated pose followed by three rise poses.
+// prettier-ignore
+const riderRects = [
+  [[45,8,123,347],[220,9,120,348],[380,16,140,341],[565,8,121,349],[739,10,136,347],[926,56,107,300],[31,96,151,292],[198,59,155,328],[375,14,152,374]],
+  [[43,369,127,349],[212,371,131,350],[369,378,158,341],[559,370,135,352],[742,370,142,351],[917,424,124,297],[557,104,158,283],[727,68,162,319],[906,14,175,374]],
+  [[47,731,119,351],[214,734,126,349],[372,741,154,340],[556,734,131,349],[744,738,133,345],[919,786,121,297],[23,475,165,293],[193,436,162,333],[374,391,158,379]],
+  [[46,1094,123,348],[214,1097,127,347],[376,1104,146,340],[559,1094,131,351],[743,1097,138,347],[918,1149,119,294],[561,482,150,288],[728,438,157,332],[908,400,160,371]],
+  [[54,7,116,349],[218,8,120,349],[379,19,149,334],[563,12,121,344],[731,13,162,343],[924,75,120,281],[24,847,162,292],[195,810,158,329],[371,779,158,360]],
+  [[52,370,121,347],[216,370,135,348],[376,387,146,324],[564,372,123,342],[731,371,161,347],[924,439,119,279],[556,860,165,280],[732,817,161,323],[914,780,158,361]],
+  [[52,729,120,350],[220,729,132,352],[378,739,149,339],[557,730,134,350],[735,730,152,350],[925,801,117,279],[32,1216,150,231],[197,1175,158,272],[373,1146,155,301]],
+  [[52,1087,114,355],[215,1092,127,350],[373,1105,161,334],[562,1096,125,346],[725,1090,175,352],[921,1161,126,281],[558,1220,157,227],[725,1189,171,258],[910,1146,160,301]],
+];
+
+// Two sets of three attack frames per row, in the same order as rising.
+// prettier-ignore
+const pursuitRects = [
+  [[35,14,140,349],[210,20,142,344],[375,19,151,346],[559,14,142,348],[736,19,147,343],[904,33,161,331]],
+  [[34,373,136,347],[206,378,141,344],[360,389,163,332],[557,376,143,345],[733,379,152,343],[904,388,157,335]],
+  [[35,733,143,350],[200,738,150,346],[365,747,165,336],[563,733,139,349],[740,739,139,345],[911,748,151,338]],
+  [[34,1092,139,352],[199,1097,149,348],[367,1100,150,344],[565,1090,136,354],[733,1092,155,353],[906,1101,164,343]],
+];
+
+function riderPose(role, pose, flip = false) {
+  if (pose >= 9) {
+    const rect = pursuitRects[role >> 1][(role % 2) * 3 + pose - 9];
+    return [art.pursuit, ...rect, flip];
+  }
+  const img = pose >= 6 ? art.rising : role < 4 ? art.ridersA : art.ridersB;
+  return [img, ...riderRects[role][pose], flip];
+}
+
+function riderFrame(a, phase, ghost = false, rear = false, run = false) {
+  const beat = Math.floor(phase) & 3;
+  if (rear) return riderPose(a.role, 3, beat >= 2);
+  if (ghost) {
+    const pose = run ? [9, 10, 11, 10][beat] : [4, 9, 10, 9][beat];
+    return riderPose(a.role, pose, a.lane < 0);
+  }
+  return riderPose(a.role, (beat % 2) + Number(run), beat >= 2);
+}
+
+function riderPortrait(g, a, size) {
+  const [img, sx, sy, w, h, flip] = riderFrame(a, 0, true);
+  // Anchor the close-up at the tilted face, including the reversed approach.
+  const eyes = [[776,28],[782,389],[778,757],[777,1113],
+                [780,36],[778,392],[778,754],[779,1117]][a.role];
+  g.save();
+  if (flip) g.scale(-1, 1);
+  g.scale(size / h, size / h);
+  g.drawImage(img, sx, sy, w, h, sx - eyes[0], sy - eyes[1], w, h);
+  g.restore();
+}
+
+// Draw both the approaching stop and the people still outside as the bus
+// departs in street coordinates. A boarded rider never occupies a cabin seat.
+function busQueue(level, shift, age) {
   ctx.save();
-  ctx.globalAlpha = smooth((age - a.start) / 0.45);
-  sprite(frame, x, feet, size, 0.62 + 0.38 * path);
-  if (a.umbrella) {
-    ctx.globalAlpha *= 1 - smooth((path - 0.8) / 0.18);
-    busUmbrella(x, feet, h, smooth((age - a.liftAt + 0.44) / 0.43), a.lane);
+  ctx.translate(shift, 0);
+  for (let i = level.actors.length - 1; i >= 0; i--) {
+    const a = level.actors[i];
+    if (age >= a.at && !blocked(a)) continue;
+    busPerson(a, Math.min(age, a.at), level.hall);
   }
   ctx.restore();
 }
 
-function busBoarding(a, time) {
+// Some mobile browsers ignore Canvas 2D filters. Shade the cutout before
+// drawing its reflection so neither clothing nor faces leak through early.
+let riderMask;
+function shadeRider([img, x, y, w, h, flip], exposure) {
+  if (!riderMask) {
+    const buffer = document.createElement("canvas");
+    buffer.width = 192;
+    buffer.height = 384;
+    riderMask = buffer.getContext("2d");
+  }
+  riderMask.clearRect(0, 0, w, h);
+  riderMask.drawImage(img, x, y, w, h, 0, 0, w, h);
+  riderMask.save();
+  riderMask.globalCompositeOperation = "source-atop";
+  riderMask.fillStyle = "rgba(0,0,0," + (1 - exposure) + ")";
+  riderMask.fillRect(0, 0, w, h);
+  riderMask.restore();
+  return [riderMask.canvas, 0, 0, w, h, flip];
+}
+
+function busPerson(a, age, hall) {
+  const m = busWalk(a, age);
+  const far = a.approach === "crosswalk" || a.approach === "alley";
+  const depth = m.u / (1 + (1 - m.u) * (far ? 3.7 : 1.15));
+  const base = far ? 52 : hall === 2 && a.seat ? 111 : 139;
+  const h = (base + (338 - base) * depth) * chapters[6].height[a.role];
+  const ground = far ? 300 : a.seat ? [392, 397, 398][hall] : 390;
+  const feet = ground + (456 - ground) * depth;
+  const stride = Math.sin(m.phase * Math.PI / 2);
+  const x = 480 + a.offset * (1 - smooth(m.u / 0.94)) + stride * h * 0.013;
+  let frame = riderFrame(a, m.phase, m.ghost, false, m.running);
+  let size = h * (1 - (m.running ? 0.038 : 0.013) * stride * stride);
+  if (a.seat && m.waiting) {
+    const rise = clamp((age - a.seat.rise) / (a.start - a.seat.rise));
+    const pose = rise < 0.1 ? 5 : rise < 0.46 ? 6 : rise < 0.7 ? 7 : rise < 0.93 ? 8 : 0;
+    frame = riderPose(a.role, pose);
+    // The head dips before weight transfers from the bench onto both feet.
+    size = h * (0.72 - 0.065 * smooth(rise / 0.32) + 0.345 * smooth((rise - 0.32) / 0.64));
+  }
+  ctx.save();
+  // Wet pavement catches a little light behind the silhouette. The figure
+  // itself stays opaque black until it walks out of the shelter.
+  ctx.globalAlpha = 1 - m.light;
+  oddGlow(x, feet - size * 0.6, h * 0.66, "#b1b1ae36");
+  ctx.globalAlpha = 1;
+  const exposure = m.light * (0.76 + 0.28 * m.u);
+  sprite(frame, x, feet, size, exposure);
+  if (a.umbrella) {
+    ctx.globalAlpha = 1 - smooth((m.u - 0.8) / 0.18);
+    busUmbrella(x, feet, h, smooth((age - a.liftAt + 0.44) / 0.43), a.lane, m.light);
+  }
+  ctx.restore();
+}
+
+function busBoarding(a, time, g) {
   const age = time - a.at;
   if (a.kind !== "H" || age < 0 || age > 1.08 || blocked(a)) return;
   const u = age / 1.08;
   const phase = busWalk(a, a.at).phase + age * 5.6;
   const step = Math.abs(Math.sin(u * Math.PI * 2));
   const x = 480 + a.lane * (smooth((u - 0.13) / 0.87) * 710);
-  const h = 338 + 326 * u;
-  sprite(castFrame(a, phase), x, 456 + 190 * u - 15 * step, h, 0.92 - 0.55 * u);
+  const h = (338 + 326 * u) * chapters[6].height[a.role];
+  sprite(riderFrame(a, phase), x, 456 + 190 * u - 15 * step, h, 0.92 - 0.55 * u, g);
 }
 
 function busAnomaly(time) {
@@ -374,53 +462,29 @@ function busAnomaly(time) {
       const h = i === 1 ? 212 : 163;
       ctx.globalAlpha = smooth(age / 0.29) * smooth((s.end - time) / 0.33);
       sprite(
-        castFrame(actor, 0, front, !front),
+        riderFrame(actor, 0, front, !front),
         480 + (i - 1) * 91,
         434,
         h,
-        front ? 0.89 : 0.56,
+        front ? 0.89 : 0,
       );
     }
   } else if (s?.kind === "knock") {
-    palmTexture ??= makePalmPrint();
+    // Fingers briefly press against the wet glass, leaving a receding smear.
     for (let i = 0; i < 3; i++) {
       if (age < i * 0.5) continue;
-      ctx.globalAlpha = 0.86 * smooth((s.end - time) / 0.46);
-      ctx.drawImage(
-        palmTexture,
-        418 + (i - 1) * s.side * 129,
-        75 + 45 * i,
-        124,
-        166,
-      );
+      const contact = age - i * 0.5;
+      ctx.save();
+      ctx.translate(480 + (i - 1) * s.side * 129, 86 + 45 * i + contact * 18);
+      ctx.rotate((i - 1) * 0.28);
+      ctx.globalAlpha = 0.85 * smooth((s.end - time) / 0.46);
+      ctx.filter = "brightness(0.82) blur(" + (contact * 2.6) + "px)";
+      ctx.drawImage(art.straps, 270, 0, 200, 512, -61, 0, 122, 312);
+      ctx.restore();
     }
   } else if (s) oddScene(event, s, age);
   if (time >= event.run) oddAttack(event, time);
   ctx.restore();
-}
-
-function busPassengers(time) {
-  const exit = state === "exit" ? lobbyTime(time) : -1;
-  for (let i = 0; i < Math.min(4, passengers.length); i++) {
-    if (
-      i * 0.54 <= exit ||
-      (state !== "exit" &&
-        time - passengers[i].at < 0.9 &&
-        stop.actors.includes(passengers[i]))
-    )
-      continue;
-    const x = [88, 854, 189, 764][i];
-    ctx.save();
-    ctx.translate(x, 0);
-    ctx.scale(i % 2 ? -1 : 1, 1);
-    ctx.beginPath();
-    ctx.rect(-62, 144, 124, 220);
-    ctx.clip();
-    // Upper bodies disappear behind the high, near-side seat backs.
-    sprite(castFrame(passengers[i], 0, false, true), 0, 493, 294, 0.52);
-    ctx.drawImage(art.coach, 42, 544, 209, 161, -63, 308, 126, 104);
-    ctx.restore();
-  }
 }
 
 function renderBus() {
@@ -449,7 +513,7 @@ function renderBus() {
       ctx.globalAlpha = show;
       const actor = commuter(3);
       sprite(
-        u > 0.59 ? castFrame(actor, t * 8, true) : escapeFrame(actor, t * 8),
+        riderFrame(actor, t * 8, u > 0.59, false, true),
         480 + stop.side * (reduced ? 20 : 142 * (u - 0.45)),
         462,
         315,
@@ -459,7 +523,7 @@ function renderBus() {
       ctx.fillStyle = "rgba(3,3,7," + show * 0.85 + ")";
       ctx.fillRect(0, 0, 960, 540);
       ctx.globalAlpha = show * 0.62;
-      sprite(castFrame(commuter(0), 0, true), 480, 613, 454, 0.62);
+      sprite(riderFrame(commuter(0), 0, true), 480, 613, 454, 0.62);
     }
     ctx.globalAlpha = 1;
   } else if (stop.odd) busAnomaly(t);
@@ -468,10 +532,10 @@ function renderBus() {
       const age = lobbyTime(t) - i * 0.54;
       if (age < 0 || age > 3.4) continue;
       const p = age / 3.4;
-      const h = 338 / (1 + p * 3.2);
+      const h = 338 * chapters[6].height[passengers[i].role] / (1 + p * 3.2);
       ctx.globalAlpha = smooth((1 - p) * 4);
       sprite(
-        castFrame(passengers[i], age * 5.7, false, true),
+        riderFrame(passengers[i], age * 5.7, false, true),
         480 + (i % 2 ? -1 : 1) * smooth(p) * 66,
         300 + 0.46 * h,
         h,
@@ -479,9 +543,6 @@ function renderBus() {
       );
     }
     ctx.globalAlpha = 1;
-  } else {
-    for (let i = stop.actors.length - 1; i >= 0; i--)
-      busPerson(stop.actors[i], t);
   }
   const closed = moving
     ? 1
@@ -502,15 +563,7 @@ function renderBus() {
     ctx.fillRect(x, y + 2, 1, 1);
   }
   ctx.restore();
-  if (stop.grip && t >= shut && !moving) {
-    ctx.save();
-    ctx.translate(480 + stop.side * 139 * (1 - closed), 0);
-    ctx.scale(-stop.side, 1);
-    reachFromRoom(ctx, 0, (t - shut) * 1.66);
-    ctx.restore();
-  }
-  busPassengers(elapsed);
-  busStraps(sway, layout.width);
+  if (stop.grip && t >= shut && !moving) busReach(closed);
   busSign(stop, moving);
   if (moving && !reduced) {
     ctx.save();
@@ -518,7 +571,7 @@ function renderBus() {
     oddGlow(1210 - ((u * 3) % 1) * 1480, 260, 385, "#ffc176b8");
     ctx.restore();
   }
-  for (const a of stop.actors) busBoarding(a, elapsed);
+
   const g = busFrame.getContext("2d");
   const { width: w, height: h } = busFrame;
   const top = (h - 540) * 0.37;
@@ -565,5 +618,9 @@ function renderBus() {
       g.restore();
     }
   }
+  busStraps(g, sway, w, top);
+  // The boarding animation crosses the step in front of the window frames.
+  g.translate(x, top);
+  for (const a of stop.actors) busBoarding(a, elapsed, g);
   g.restore();
 }

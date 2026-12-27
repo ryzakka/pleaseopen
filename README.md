@@ -28,7 +28,7 @@ memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 | 04 | Rumah Sakit, Bangsal Minato | Dokter, perawat, pasien kecelakaan dan operasi, kakek dan nenek berkursi roda |
 | 05 | Sekolah, SMP Hoshikawa | Murid, guru dan penjaga sekolah |
 | 06 | Pabrik Industri, Pabrik Baja Kurogane | Operator tungku, teknisi mesin, juru las dan mandor |
-| 07 | Bus Terakhir, Jalur 07 Kisaragi | Warga kota, pelajar, pekerja malam dan petugas |
+| 07 | Bus Terakhir, Jalur 07 Kisaragi | Warga kota, lansia, kurir, pelajar dan kondektur |
 
 Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
@@ -83,6 +83,12 @@ penumpang bertambah. Tutup pintu sebelum hantu masuk. Gunakan tombol
 merah dengan dua segitiga atau spasi. Bus baru bergerak setelah kedua
 daun pintu terlipat kembali hingga rapat. Panel di atas pintu menunjukkan
 nama pemberhentian berikutnya saat bus melaju.
+
+Saat bus menepi, manusia dan hantu terlihat sebagai siluet hitam.
+Sebagian menunggu sambil berdiri, sebagian bangkit dari bangku halte.
+Wajah dan pakaian mereka makin jelas saat mendekati pintu. Kursi di dalam
+bus tetap kosong di layar. Gunakan angka di sudut kiri bawah untuk
+mengetahui jumlah penumpang yang sudah naik.
 
 Perhatikan sisi jalan, bangku halte dan wajah di balik payung. Hantu bisa
 mengejar orang, menyamar sebagai penumpang yang tertinggal, atau mengulurkan
@@ -346,7 +352,7 @@ setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
-- `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta lembar karakter bab terdahulu.
+- `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta aset khusus bus di `ridersA.webp`, `ridersB.webp`, `rising.webp`, `pursuit.webp` dan `straps.webp`.
 - `memories.js` menampilkan akhir bab dan epilog dengan latar di `assets/refuge.webp` dan `assets/yard.webp`, pose lari di `assets/escape.webp` dan `assets/rush.webp`, serta penumpang yang tercatat selama perjalanan.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.

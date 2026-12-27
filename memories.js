@@ -115,6 +115,14 @@ function memoryScene() {
   if (level) {
     const [sheet, tile] = locationTile(chapter, level.hall);
     const img = art[sheet];
+    g.save();
+    if (chapter === 6) {
+      // The bus pulls away sideways, leaving the missed riders at their stop.
+      const shift = 780 * smooth((move - 0.34) / 0.66);
+      g.translate(-shift, 0);
+      g.drawImage(art.road, 4, 4, art.road.width - 8, art.road.height / 4 - 8,
+        959, -153, 3200, 864);
+    }
     g.drawImage(img, ...tileRect(img, sheet, tile), 0, -153, 960, 864);
     g.fillStyle = "#08091163";
     g.fillRect(0, 0, 960, 480);
@@ -148,17 +156,28 @@ function memoryScene() {
         height,
       );
     });
-    // The last strip of light narrows as the lift closes.
-    const edge = 121 + 360 * smooth((move - 0.28) / 0.72);
-    for (const side of [-1, 1]) {
-      const x = side < 0 ? edge : 960 - edge;
-      const fill = g.createLinearGradient(x, 0, x + side * 74, 0);
-      fill.addColorStop(0, "#020203");
-      fill.addColorStop(0.07, "#473c31");
-      fill.addColorStop(0.16, "#1e1b1a");
-      fill.addColorStop(1, "#050408");
-      g.fillStyle = fill;
-      g.fillRect(x, 0, side * 490, 480);
+    g.restore();
+    if (chapter === 6) {
+      g.fillStyle = "#11162340";
+      g.fillRect(0, 0, 960, 480);
+      for (let i = 0; i < 150; i++) {
+        const y = (grainAt(i, 92) * 500 + move * (24 + i % 12)) % 500;
+        g.fillStyle = "#b6c5d72a";
+        g.fillRect(grainAt(i, 17) * 960, y, 2, 3 + i % 7);
+      }
+    } else {
+      // The last strip of light narrows as the lift closes.
+      const edge = 121 + 360 * smooth((move - 0.28) / 0.72);
+      for (const side of [-1, 1]) {
+        const x = side < 0 ? edge : 960 - edge;
+        const fill = g.createLinearGradient(x, 0, x + side * 74, 0);
+        fill.addColorStop(0, "#020203");
+        fill.addColorStop(0.07, "#473c31");
+        fill.addColorStop(0.16, "#1e1b1a");
+        fill.addColorStop(1, "#050408");
+        g.fillStyle = fill;
+        g.fillRect(x, 0, side * 490, 480);
+      }
     }
   } else {
     const tile = chapter === 6 ? 7 : shot.lobby ? 5 : shot.exterior === 5 ? 6 : shot.exterior;
@@ -205,6 +224,7 @@ const runFrames = [
   [[152,4,224,439],[545,4,224,439],[1012,4,212,439],[1414,4,214,439],[151,446,224,441],[547,446,229,441],[1003,446,226,441],[1412,446,221,441]],
 ];
 function escapeFrame(actor, phase) {
+  if (actor.cast === 6) return riderFrame(actor, phase, false, false, true);
   if (actor.chair || actor.role == null)
     return passengerFrame(actor, phase, false);
   const step = Math.floor(phase) % 4;
@@ -213,9 +233,6 @@ function escapeFrame(actor, phase) {
 }
 
 function refugeScene(g, tile, shot, move) {
-  const img = art.refuge,
-    w = img.width / 2,
-    h = img.height / 3;
   const [door, sill] = thresholds[tile];
   const time = reduced ? 0 : t;
   g.save();
@@ -227,17 +244,22 @@ function refugeScene(g, tile, shot, move) {
     const strip = art.road.height / 4;
     g.drawImage(art.road,art.road.width*0.25,3*strip+2,art.road.width*0.5,strip-4,0,0,960,480);
   } else if (tile === 6) g.drawImage(art.yard, 0, 0, 960, 480);
-  else g.drawImage(
-    img,
-    (tile % 2) * w + 3,
-    Math.floor(tile / 2) * h + 3,
-    w - 6,
-    h - 6,
-    0,
-    0,
-    960,
-    480,
-  );
+  else {
+    const img = art.refuge,
+      w = img.width / 2,
+      h = img.height / 3;
+    g.drawImage(
+      img,
+      (tile % 2) * w + 3,
+      Math.floor(tile / 2) * h + 3,
+      w - 6,
+      h - 6,
+      0,
+      0,
+      960,
+      480,
+    );
+  }
   if (shot.lobby) {
     // Survivors gather on either side of the empty elevator. Seen from
     // behind, they wait for the doors to open one more time.

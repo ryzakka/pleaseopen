@@ -75,6 +75,11 @@ Promise.all([
     "cover",
     "city",
     "coach",
+    "ridersA",
+    "ridersB",
+    "rising",
+    "pursuit",
+    "straps",
     "road",
     "interiors",
     "ghosts",
@@ -205,7 +210,7 @@ function start() {
 function showFloor(floor) {
   const label = digits(floor);
   el("floor").textContent = label;
-  drawIndicator(label);
+  if (chapter !== 6) drawIndicator(label);
 }
 function showDestination() {
   if (!layout || chapter === 6) return;
@@ -620,6 +625,8 @@ function human(skin, phase, back) {
   ];
 }
 function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
+  if (chapter === 6 && light < 1 && !("filter" in CanvasRenderingContext2D.prototype))
+    rect = shadeRider(rect, light);
   const [img, sx, sy, sw, sh, flip] = rect;
   const w = (height * sw) / sh;
   g.save();
@@ -641,6 +648,7 @@ function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
     if (reflection) drawFalseReflection(g, reflection, rect, height);
     else {
       g.globalAlpha *= 0.13;
+      if (chapter === 6) g.filter = "brightness(" + light.toFixed(2) + ")";
       g.scale(1, -0.85);
       g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
     }

@@ -149,10 +149,14 @@ const languages = {
         "waiting": "Mereka masih menoleh setiap kali mendengar desis rem.",
         "warning": "Periksa kedua sisi jalan dan wajah di balik payung. Ketuk tutup untuk berangkat. Jika pintu macet, tunggu petunjuk lalu ketuk berulang kali.",
         "roles": [
-          "Warga",
+          "Perempuan berjas hujan",
+          "Kakek bertopi",
+          "Kurir",
+          "Perempuan bersyal merah",
+          "Pegawai kantor",
+          "Nenek berjaket",
           "Pelajar",
-          "Pekerja malam",
-          "Petugas"
+          "Kondektur"
         ],
         "panel": "KISARAGI"
       },
@@ -323,10 +327,14 @@ const languages = {
         "waiting": "They still turn at every hiss of the brakes.",
         "warning": "Watch both sides of the street and look under umbrellas. Press close to leave. If the doors jam, wait for the signal and tap repeatedly.",
         "roles": [
-          "Resident",
+          "Woman in a raincoat",
+          "Elderly man in a cap",
+          "Courier",
+          "Woman with a red scarf",
+          "Office worker",
+          "Elderly woman in a jacket",
           "Student",
-          "Night worker",
-          "Guard"
+          "Bus conductor"
         ],
         "panel": "KISARAGI"
       },
@@ -497,10 +505,14 @@ const languages = {
         "waiting": "ブレーキの音がするたびに、誰かが振り返る。",
         "warning": "左右の道と傘の下の顔に注意。「閉」を押して出発。扉が動かないときは、合図が出たら何度も押そう。",
         "roles": [
-          "住人",
+          "雨の女",
+          "老人",
+          "配達員",
+          "赤いマフラーの女",
+          "会社員",
+          "老婦人",
           "学生",
-          "夜勤の人",
-          "警備員"
+          "車掌"
         ],
         "panel": "KISARAGI"
       },

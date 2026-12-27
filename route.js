@@ -428,6 +428,7 @@ if (typeof module !== "undefined")
     planSeat,
     footprintGhost,
     npcRate,
+    opening,
     seal,
     closing,
     feignPanic,

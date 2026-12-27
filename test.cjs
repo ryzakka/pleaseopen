@@ -4,6 +4,7 @@ const {
   planSeat,
   footprintGhost,
   npcRate,
+  opening,
   seal,
   closing,
   feignPanic,
@@ -2625,5 +2626,58 @@ test("The bus ending remembers street names and the actual people left behind",(
     assert.equal(left.people, people);
     assert.equal(empty.line,pack.bus.empty);
     assert.equal(chapterShots(6,[],people,pack)[0].crowd,people);
+  }
+});
+
+test("Kisaragi uses its own commuters, including seated doubles and the unlisted stop", () => {
+  const seated = { H: new Set(), G: new Set() };
+  let seed = 151;
+  const rng = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 160; i++) {
+    for (const stop of busRoute(i % 2, null, rng)) {
+      if (stop.odd) assert.equal(stop.odd.figure.cast, 6);
+      assert.equal(new Set(stop.actors.map(a => a.role)).size, stop.actors.length);
+      for (const a of stop.actors) {
+        assert.equal(a.cast, 6);
+        assert.ok(allChapters[6].height[a.role]);
+        if (a.seat) {
+          assert.ok(a.seat.rise > opening && a.seat.rise < a.start);
+          assert.equal(busWalk(a, a.seat.rise).light, 0);
+          seated[a.kind].add(a.role);
+        }
+      }
+    }
+  }
+  const roles = new Set(allChapters[6].roles.keys());
+  assert.equal(roles.size, 8);
+  assert.deepEqual(seated.H, roles);
+  assert.deepEqual(seated.G, roles);
+});
+
+test("Waiting silhouettes only gain light as they approach, with time to shut the door", () => {
+  for (const reduced of [true, false]) {
+    for (const { actors } of busRoute(reduced)) {
+      for (const a of actors) {
+        for (const time of [0, opening, a.start]) {
+          const idle = busWalk(a, time);
+          assert.ok(idle.waiting && !idle.running && !idle.ghost);
+          assert.equal(idle.phase, 0);
+          assert.equal(idle.light, 0);
+        }
+        let previous = 0;
+        for (let i = 1; i <= 20; i++) {
+          const age = a.start + (a.at - a.start) * i / 20;
+          const m = busWalk(a, age);
+          assert.ok(!m.waiting && m.light >= previous && m.light <= 1);
+          assert.equal(m.light, busWalk({...a, reveal: Infinity, kind: "H"}, age).light);
+          previous = m.light;
+        }
+        assert.equal(previous, 1);
+        if (a.kind === "G") {
+          const visible = busWalk(a, a.at - seal - 0.69);
+          assert.ok(visible.ghost && visible.light > 0.8);
+        }
+      }
+    }
   }
 });
