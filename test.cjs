@@ -2636,7 +2636,13 @@ test("Kisaragi uses its own commuters, including seated doubles and the unlisted
   for (let i = 0; i < 160; i++) {
     for (const stop of busRoute(i % 2, null, rng)) {
       if (stop.odd) assert.equal(stop.odd.figure.cast, 6);
-      assert.equal(new Set(stop.actors.map(a => a.role)).size, stop.actors.length);
+      const unique = stop.actors.filter((a, i) => {
+        if (a.trick !== "double" || i === 0) return true;
+        assert.equal(stop.actors[i - 1].kind, "H");
+        assert.equal(a.role, stop.actors[i - 1].role);
+        return false;
+      });
+      assert.equal(new Set(unique.map(a => a.role)).size, unique.length);
       for (const a of stop.actors) {
         assert.equal(a.cast, 6);
         assert.ok(allChapters[6].height[a.role]);
@@ -2679,5 +2685,71 @@ test("Waiting silhouettes only gain light as they approach, with time to shut th
         }
       }
     }
+  }
+});
+
+test("Survival keeps adding stops and crowds while preserving a safe closing window", () => {
+  const { busHeat } = require("./bus.js");
+  let seed = 1771;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const tricks = new Set(), faces = new Set(), queues = new Set();
+  const history = {};
+  let offset = 0, lastTrickAt = -4, lastFace, lastTrick;
+  for (let lap = 0; lap < 80; lap++) {
+    const reduced = lap % 2 === 1;
+    const route = busRoute(reduced, null, random, offset, history);
+    assert.ok(route.length <= 33 && route.at(-1).terminal);
+    assert.equal(route.filter(s => s.odd).length, 1);
+    for (const stop of route) {
+      assert.equal(stop.number, ++offset);
+      const ghosts = stop.actors.filter(a => a.kind === "G");
+      const riders = stop.actors.filter(a => a.kind === "H");
+      assert.deepEqual(stop.actors, riders.concat(ghosts));
+      queues.add(stop.actors.map(a => a.kind).join(""));
+      if (ghosts.length && riders.length)
+        assert.ok(ghosts[0].at - riders.at(-1).at > seal + 0.46);
+      for (const a of ghosts) {
+        assert.notEqual(a.face, lastFace);
+        faces.add(lastFace = a.face);
+        assert.ok(a.at - a.reveal >= 1.28);
+        const warning = busWalk(a, a.at - 1.25);
+        assert.ok(warning.ghost && !warning.hidden && warning.light > 0.8);
+        if (a.trick) {
+          assert.ok(stop.number - lastTrickAt >= 4);
+          lastTrickAt = stop.number;
+          assert.notEqual(a.trick, lastTrick);
+          tricks.add(lastTrick = a.trick);
+          const before = busWalk(a, a.reveal - 0.2);
+          assert.equal(before.hidden, a.trick === "vanish");
+          assert.equal(before.ghost, false);
+          assert.equal(busWalk(a, a.reveal - 0.5).ghost, a.trick === "relapse");
+        }
+      }
+    }
+  }
+  assert.ok(offset > 1500 && busHeat(offset) > busHeat(100) && busHeat(offset) < 1);
+  assert.ok(queues.has("HHGG") && queues.has("HHHG"));
+  assert.deepEqual(faces, new Set(["smile","hollow","tears","blank","crooked"]));
+  assert.deepEqual(tricks, new Set(["relapse","double","vanish","swerve"]));
+});
+
+test("Survival records boardings across terminals independently from chapter progress", () => {
+  const { busRecord } = require("./bus.js");
+  const previous = global.localStorage;
+  const saved = new Map([["pleaseopen.chapters.1", "[13]"], ["pleaseopen.survival.1", "-10"]]);
+  try {
+    global.localStorage = {getItem: k => saved.get(k), setItem: (k,v) => saved.set(k,v)};
+    const run = busRecord();
+    assert.equal(run.best, 0);
+    for (const n of [24, 302, 7, NaN, Infinity, 400.5]) run.note(n);
+    assert.equal(busRecord().best, 302);
+    assert.equal(saved.get("pleaseopen.chapters.1"), "[13]");
+    global.localStorage = null;
+    const offline = busRecord();
+    offline.note(58);
+    assert.equal(offline.best, 58);
+  } finally {
+    if (previous === undefined) delete global.localStorage;
+    else global.localStorage = previous;
   }
 });

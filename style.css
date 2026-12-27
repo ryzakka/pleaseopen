@@ -684,10 +684,12 @@ form button {
   font-size: 11px;
   color: #bfae94;
 }
+#busPause .buttons,
 #result .buttons {
   flex-wrap: wrap;
   gap: 9px;
 }
+#busPause .buttons button,
 #result .buttons button,
 #story .buttons button {
   font-size: clamp(13px, 2vw, 17px);
@@ -960,7 +962,7 @@ form button {
 }
 #cab[data-chapter="6"] .tools {
   display:flex;top:10px!important;left:8px!important;
-  width:93px!important;height:44px!important;
+  width:auto!important;height:44px!important;
 }
 #cab[data-chapter="6"] #count {
   left:4%!important;bottom:5%;top:auto!important;width:auto!important;height:34px!important;

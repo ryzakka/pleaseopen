@@ -47,12 +47,19 @@ function commuter(role) {
   return { cast: 6, role, skin: role };
 }
 
-function busRoute(reduced, previous, random = Math.random) {
-  const pick = (list) => list[Math.floor(random() * list.length)];
-  const take = (list) => list.splice(Math.floor(random() * list.length), 1)[0];
-  const sign = () => (random() < 0.5 ? -1 : 1);
-  const count = 28 + Math.floor(4 * random());
-  // Deal single and paired pickups first, then interleave empty traps.
+// The first terminal still records the 24 story opportunities. Later
+// circuits draw fresh crowds and have no quota. Only one circuit is live.
+function busCalls(count, offset, random, take) {
+  if (offset) {
+    const calls = [];
+    for (let i = 0; i < count; i++) {
+      const heat = busHeat(offset + i);
+      const roll = random();
+      calls.push(roll < 0.14 && calls.at(-1) !== 0 ? 0
+        : roll < 0.14 + 0.18 * heat ? 3 : roll < 0.33 + 0.48 * heat ? 2 : 1);
+    }
+    return calls;
+  }
   const pairs = 4 + Math.floor(random() * 4);
   const pickups = Array(pairs)
     .fill(2)
@@ -66,32 +73,69 @@ function busRoute(reduced, previous, random = Math.random) {
     const pickup = forced || (room && random() < pickups.length / left);
     calls.push(pickup ? take(pickups) : 0);
   }
+  return calls;
+}
+
+// Saturate gradually: no hard last stop and no impossible reaction times.
+function busHeat(n) {
+  return n / (n + 32);
+}
+
+const nightFaces = ["smile", "tears", "blank", "hollow"];
+function busRoute(reduced, previous, random = Math.random, offset = 0, history = {}) {
+  const pick = (list) => list[Math.floor(random() * list.length)];
+  const take = (list) => list.splice(Math.floor(random() * list.length), 1)[0];
+  const sign = () => (random() < 0.5 ? -1 : 1);
+  const count = offset ? 19 + Math.floor(random() * 8) : 28 + Math.floor(4 * random());
+  const calls = busCalls(count, offset, random, take);
+  // Draw without replacement, and avoid a repeat where two bags meet.
+  let faces = [], tricks = [], lastFeint = 0;
+  function drawFace() {
+    if (!faces.length) faces = [...nightFaces, "crooked"];
+    const face = pick(faces.filter(f => f !== history.face));
+    faces.splice(faces.indexOf(face), 1);
+    history.face = face;
+    return face;
+  }
   const names = busNames.slice();
   const route = [];
   let tiles = [],
     rides = [],
     lastRide = -5;
   for (const [i, humans] of calls.entries()) {
-    const progress = i / count;
+    const progress = busHeat(offset + i);
     if (!tiles.length) tiles = [0, 1, 2, 3, 4, 5, 6, 7];
     const candidates = tiles.filter((n) => n !== route.at(-1)?.hall);
     const hall = pick(candidates);
     tiles.splice(tiles.indexOf(hall), 1);
     const actors = [];
     const roles = Array.from({ length: 8 }, (_, n) => n);
-    const haunted = !humans || (i > 1 && random() < 0.32 + 0.35 * progress);
+    const haunted = !humans || (offset + i > 1 && random() < 0.27 + 0.63 * progress);
+    const pair = offset > 0 && haunted && humans <= 2 && random() < 0.32 * progress;
+    const ghosts = pair ? 2 : Number(haunted);
+    let trick;
+    if (haunted && i - lastFeint >= 4 && random() < 0.16 + 0.22 * progress) {
+      if (!tricks.length) tricks = ["relapse", "double", "vanish", "swerve"];
+      trick = pick(tricks.filter(k => k !== history.trick));
+      tricks.splice(tricks.indexOf(trick), 1);
+      history.trick = trick;
+      lastFeint = i;
+    }
     const side = sign();
-    let at = 4.8 - progress * 1.3 + random() * 0.88;
-    const seated = hall < 3 && (!i || random() < 0.72);
-    const closeChase = haunted && humans > 0 && random() < 0.54;
-    for (let j = 0; j < humans + Number(haunted); j++) {
-      const ghost = j === humans;
+    let at = 4.86 - progress * 1.72 + random() * 0.81;
+    const seated = hall < 3 && (!(offset + i) || random() < 0.72);
+    const closeChase = haunted && humans > 0 && random() < 0.36 + 0.59 * progress;
+    for (let j = 0; j < humans + ghosts; j++) {
+      const ghost = j >= humans;
+      const deception = j === humans ? trick : null;
       const seat = seated && !j;
-      const role = take(roles);
+      const role = deception === "double" && humans ? actors[j - 1].role : take(roles);
       if (j)
-        at += ghost
-          ? (closeChase ? 1.32 : 2.03) + (reduced ? 0.42 : 0)
-          : 1.28 + 0.45 * random();
+        at += j > humans ? 0.23 + 0.24 * random()
+          : ghost
+            ? (closeChase ? 1.68 - 0.65 * progress : 2.14 - 0.69 * progress)
+              + random() * 0.14 + (reduced ? 0.42 : 0)
+            : 1.34 + 0.36 * random() - 0.5 * progress;
       const lane = (j % 2 ? -1 : 1) * side;
       const umbrella = !seat && random() < 0.29;
       const approach = seat
@@ -106,13 +150,14 @@ function busRoute(reduced, previous, random = Math.random) {
                 ? "side"
                 : "front";
       const start = seat ? 1.91 + 0.24 * random()
-        : 1.03 + j * 0.68 + 0.35 * random();
+        : 1.03 + j * (0.68 - 0.23 * progress) + 0.31 * random();
       // Getting up must not consume the time needed to see a face and seal the door.
-      at = Math.max(at, start + 2.42);
-      const reveal = at - (2.32 - 0.46 * progress + (reduced ? 0.48 : 0));
+      at = Math.max(at, start + (deception ? 2.74 : 2.45) - 0.42 * progress);
+      const warning = (deception ? 1.94 : 2.38) - 0.66 * progress + (reduced ? 0.42 : 0);
+      const reveal = Math.max(start + (deception ? 0.92 : 0.26), at - warning);
       const run = ghost
-        ? closeChase || random() < 0.58
-        : closeChase || random() < 0.24;
+        ? closeChase || !!deception || random() < 0.36 + 0.6 * progress
+        : closeChase || random() < 0.19 + 0.36 * progress;
       actors.push({
         ...commuter(role),
         kind: ghost ? "G" : "H",
@@ -120,15 +165,19 @@ function busRoute(reduced, previous, random = Math.random) {
         at,
         approach,
         umbrella,
-        reveal: ghost ? Math.max(start + 0.24, reveal) : Infinity,
-        liftAt: reveal,
+        face: ghost ? drawFace() : null,
+        trick: deception,
+        heat: progress,
+        flank: j > 0 ? lane : 0,
+        reveal: ghost ? reveal : Infinity,
+        liftAt: deception === "relapse" ? reveal - 0.7 : reveal,
         runAt: run ? Math.max(start + 0.2, reveal - 0.33) : Infinity,
         seat: seat ? { rise: start - 0.84 } : null,
         start,
       });
     }
     // Keep a second seated stranger still until the queue starts moving.
-    if (seated && humans === 2 && haunted) {
+    if (seated && humans === 2 && haunted && !trick && !pair) {
       const start = actors[1].at - 1.1;
       Object.assign(actors[2], {
         approach: "bench",
@@ -153,6 +202,19 @@ function busRoute(reduced, previous, random = Math.random) {
       else if (seated) a.offset = 90 * a.lane;
       else a.offset = (j === 2 ? -9 : 63 * a.lane);
     }
+    if (actors.length > 2) {
+      // Keep companions on distinct patches of pavement until the chase.
+      const slots = [0, 74, -74, 185, -185];
+      for (const a of actors.filter(a => a.seat || a === actors[0])) {
+        const nearest = slots.reduce((x, y) =>
+          Math.abs(y - a.offset) < Math.abs(x - a.offset) ? y : x);
+        slots.splice(slots.indexOf(nearest), 1);
+      }
+      for (const a of actors.slice(1).filter(a => !a.seat)) {
+        const slot = slots.find(x => Math.sign(x) === a.lane) ?? slots[0];
+        a.offset = slots.splice(slots.indexOf(slot), 1)[0];
+      }
+    }
     let ride;
     if (i > 1 && i - lastRide > 2 && random() < 0.5) {
       if (!rides.length) rides = ["runner", "mirror", "cough", "knock", "bag"];
@@ -168,24 +230,15 @@ function busRoute(reduced, previous, random = Math.random) {
       side,
       hand: haunted && random() < 0.17,
       road: Math.floor(random() * 3),
-      duration: 3.65 + random() * 1.12,
+      duration: 3.65 + random() * 1.12 - 1.48 * progress,
+      echo: trick === "double" && !humans,
+      rideFace: pick(nightFaces),
     });
   }
-  // Occasionally let a missed passenger's likeness return at a later trap.
-  const echo = pick(
-    route.filter(
-      (s, i) =>
-        i >= 7 &&
-        s.actors.length === 1 &&
-        s.actors[0].kind === "G" &&
-        !s.actors[0].seat,
-    ),
-  );
-  if (echo) echo.echo = true;
   const create =
     typeof module === "undefined" ? oddEvent : require("./odd.js").oddEvent;
   const odd = create(6, reduced, random, previous);
-  Object.assign(odd.figure, commuter(Math.floor(random() * 8)));
+  Object.assign(odd.figure, commuter(Math.floor(random() * 8)), { face: pick(nightFaces) });
   const k = 7 + Math.floor(random() * (count - 11));
   route[k - 1].road = 2;
   route[k - 1].ride = "tunnel";
@@ -204,41 +257,115 @@ function busRoute(reduced, previous, random = Math.random) {
     chapter: 6,
     hall: 8,
     terminal: true,
+    duration: 3.42,
     actors: [],
     road: 1,
   });
+  route.forEach((stop, i) => stop.number = offset + i + 1);
   return route;
 }
 
 function busWalk(a, time) {
   const elapsed = Math.max(0, time - a.start);
   const run = Math.max(0, time - a.runAt);
-  const stride = elapsed + run * 0.86;
-  const total = a.at - a.start + 0.86 * Math.max(0, a.at - a.runAt);
-  const u = Math.min(1, stride / total);
+  const boost = 0.86 + a.heat * 0.64;
+  const stride = elapsed + run * boost;
+  const total = a.at - a.start + boost * Math.max(0, a.at - a.runAt);
+  const since = time - a.reveal;
+  const walked = Math.min(1, stride / total);
+  let u = walked;
+  // The gap hides a burst of movement, never the last warning.
+  const blink = a.trick === "vanish";
+  if (blink && since >= 0)
+    u += (1 - u) * Math.min(1, since / 0.27) * 0.29;
+  const falseStart = a.trick === "relapse" && since > -0.65 && since < -0.41;
   // Distance controls the light for everyone, regardless of what they are.
-  const lit = Math.max(0, Math.min(1, (u - 0.035) / 0.56));
+  const lit = Math.max(0, Math.min(1, (walked - 0.035) / (0.54 - 0.22 * a.heat)));
   return {
     u,
     light: lit * lit * (3 - 2 * lit),
     waiting: time <= a.start,
-    phase: elapsed * 5.6 + run * 3.2,
+    phase: elapsed * (5.6 + a.heat) + run * (3.2 + a.heat * 1.5),
     running: run > 0,
-    ghost: time >= a.reveal,
+    ghost: since >= 0 || falseStart,
+    hidden: blink && since > -0.4 && since < 0,
+    feint: falseStart,
   };
 }
-if (typeof module !== "undefined") module.exports = { busRoute, busWalk };
+// Survival counts every boarding once, across terminals. Leaving a stop
+// empty never earns points. Storage and the story save are independent.
+function busRecord() {
+  const key = "pleaseopen.survival.1";
+  let best = 0;
+  try {
+    const n = Number(localStorage.getItem(key));
+    if (Number.isSafeInteger(n) && n > 0) best = n;
+  } catch {}
+  return {
+    get best() { return best; },
+    note(n) {
+      if (!Number.isSafeInteger(n) || n <= best) return;
+      best = n;
+      try { localStorage.setItem(key, String(n)); } catch {}
+    },
+  };
+}
+if (typeof module !== "undefined") module.exports = { busRoute, busWalk, busHeat, busRecord };
+
+const busScore = busRecord();
+let busRun;
+function startBus() {
+  busRun = { total: 0, laps: 0, first: null, previous: busScore.best, history: {} };
+  return busRoute(reduced, previousOdd(6), Math.random, 0, busRun.history);
+}
+
+function exitSpacing() {
+  return Math.min(0.36, 5.4 / Math.max(1, passengers.length));
+}
+
+function terminalUpdate(prev) {
+  const exit = lobbyTime(t);
+  const last = Math.max(0, passengers.length - 1) * exitSpacing();
+  if (passengers.length && exit > 0 && exit <= last + 1.1 &&
+      Math.floor(exit * 4) !== Math.floor(lobbyTime(prev) * 4))
+    fx.step(1.8, 0);
+  if (!isFinite(shut) && exit >= (passengers.length ? last + 3.4 : 1.5)) {
+    shut = t;
+    fx.door(false);
+  }
+  if (t < shut + closing) return;
+
+  // Drop the old route and its actor references. Keep just the opening
+  // circuit for the optional story reel, never a growing trip history.
+  passengers = [];
+  missedFloors = [];
+  stops = [stop, ...busRoute(reduced, previousOdd(6), Math.random, stop.number, busRun.history)];
+  index = 0;
+  el("hint").textContent = "";
+  leaveLanding();
+}
 
 function busArrive() {
-  if (stop.echo && missedFloors.length) {
-    Object.assign(stop.actors[0], commuter(missedFloors[0].people[0].role));
+  if (stop.echo) {
+    const model = missedFloors.at(-1)?.people[0] ?? passengers.at(-1);
+    if (model) Object.assign(stop.actors[0], commuter(model.role));
   }
   el("hint").textContent = "";
   el("floor").textContent = stop.name;
+  if (stop.terminal) {
+    if (!busRun.laps) {
+      logbook.complete(6, passengers.length);
+      menuLabel();
+      busRun.first = { passengers, missedFloors };
+    }
+    busRun.laps++;
+    el("hint").textContent = words.bus.onward(busRun.laps + 1);
+  }
   if (stop.odd) fx.busStall();
 }
 
 function busUpdate(prev) {
+  if (state === "exit") return terminalUpdate(prev);
   if (state === "travel") {
     if (prev < travel * 0.37 && t >= travel * 0.37 && stop.ride)
       fx.busInside(stop.ride, stop.side);
@@ -254,7 +381,10 @@ function busUpdate(prev) {
     if (t < a.start || prev >= a.at) continue;
     if (t < shut + seal) {
       const m = busWalk(a, t);
-      if (prev < a.reveal && t >= a.reveal) fx.unmask(a.lane);
+      if (prev < a.reveal && t >= a.reveal) {
+        if (a.face === "crooked") fx.unmask(a.lane);
+        else if (a.trick === "vanish") fx.busInside("tap", a.lane);
+      }
       if (prev < a.runAt && t >= a.runAt) fx.gasp(a.lane);
       if (
         Math.floor(m.phase / 2) !== Math.floor(busWalk(a, prev).phase / 2)
@@ -265,12 +395,34 @@ function busUpdate(prev) {
     if (a.kind !== "H") return catchPlayer(a);
     passengers.push(a);
     fx.board(a.lane, false, t >= a.runAt);
-    el("aboard").textContent = digits(passengers.length);
+    busScore.note(++busRun.total);
+    el("aboard").textContent = digits(busRun.total);
   }
   if (stop.grip && prev < shut + 0.44 && t >= shut + 0.44)
     fx.busInside("knock", stop.side);
   if (t >= shut + closing) return leaveLanding();
-  if (!index && !isFinite(shut))
+  if (stop.number === 1 && !isFinite(shut))
     el("hint").textContent =
       t < stop.actors[0].at ? words.wait : words.bus.depart;
+}
+
+function busStats() {
+  return words.bus.stats(busRun.total, stop.number, missed) + " " +
+    words.bus.record(busScore.best);
+}
+
+function endBus(lost) {
+  state = "result";
+  el("where").textContent = chapters[6].site + "  /  " + stop.name;
+  el("outcome").textContent = lost ? words.lost : words.bus.finished;
+  el("summary").textContent = busStats();
+  const record = busRun.total > busRun.previous;
+  el("clue").hidden = !lost && !record;
+  el("clue").textContent = [lost && words.bus.breach(passengers.length), record && words.bus.newBest]
+    .filter(Boolean).join(" ");
+  el("next").hidden = true;
+  el("epilogue").hidden = !busRun.first || !storyEnding(logbook.latest, words);
+  el("retry").classList.add("primary");
+  el("retry").textContent = words.retry;
+  el("result").showModal();
 }

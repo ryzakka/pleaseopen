@@ -27,6 +27,8 @@ const images = Object.fromEntries(
     "cover",
     "city",
     "coach",
+    "nightA",
+    "nightB",
     "ridersA",
     "ridersB",
     "rising",

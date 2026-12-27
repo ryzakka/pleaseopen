@@ -38,7 +38,7 @@ kemajuan hanya bertahan hingga halaman dimuat ulang.
 
 ## Hentian dan akhir bab
 
-Jumlah penumpang tetap untuk tiap bab. Gim mengacak lantai tujuan dan
+Jumlah penumpang tetap di enam bab lift. Gim mengacak lantai tujuan dan
 membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
 50 sampai sebelum lobi. Lantai 00 di bab 04–05, jika muncul, menambah satu
 hentian. Bab 03 dan 06 masing-masing punya satu hentian tambahan di Lantai Janggal.
@@ -51,7 +51,7 @@ hentian. Bab 03 dan 06 masing-masing punya satu hentian tambahan di Lantai Jangg
 | Rumah sakit | 17 | 18–19 | 4 |
 | Sekolah | 20 | 21–23 | 5 |
 | Pabrik industri | 22 | 25–27 | 6 |
-| Bus terakhir | 24 | 28–31 | Satu Halte Janggal dan gangguan acak |
+| Bus terakhir | 24 di putaran pertama, lalu bebas | 28–31, lalu 19–26 per putaran | Satu Halte Janggal per putaran dan tipuan acak |
 
 Jika ada yang tertinggal, kamera kembali ke lantai masing-masing lalu
 memperlihatkan para penyintas yang menunggu di lobi. Jika tak seorang pun
@@ -70,13 +70,21 @@ dan selesai, ulangi satu bab lalu pilih **Lihat akhir** untuk melihat hasil baru
 | 62–123 | Akhir biasa | Normal Ending | ノーマルエンド |
 | 124 | Akhir sejati | True Ending | トゥルーエンド |
 
-## Bab 07 · Bus Terakhir
+## Bab 07 · Bus Terakhir · Survival
 
 Simpanan enam bab di peramban yang sama langsung membuka jalur Kisaragi.
 Pukul 03.17, bus tanpa pengemudi meninggalkan pabrik. Di antara apartemen
 dan pertokoan yang tutup, bus berhenti di halte berkursi, halte bertiang
-dan perempatan. Di akhir perjalanan, semua penumpang yang naik turun
-di terminal. Adegan penutup mengingat nama halte dan orang yang tertinggal.
+dan perempatan. Di terminal, penumpang turun dan bus otomatis berangkat
+lagi dengan rute acak. Perjalanan berlanjut selama hantu belum masuk.
+Ketuk ikon jeda atau tekan **P** untuk melihat statistik, melanjutkan
+permainan, atau mengakhiri perjalanan.
+
+Setiap orang yang naik menambah satu poin. Skor dan tingkat kesulitan terus
+bertambah melewati terminal. Rekor penumpang disimpan di peramban,
+terpisah dari progres cerita. Terminal pertama menyimpan hasil penyelamatan
+dari 24 orang untuk akhir cerita. Setelah perjalanan berakhir, pilih
+**Lihat akhir** untuk melihat kembali nasib mereka.
 
 Bus berhenti dan membuka pintu sendiri. Tunggu orang naik sampai angka
 penumpang bertambah. Tutup pintu sebelum hantu masuk. Gunakan tombol
@@ -90,9 +98,13 @@ Wajah dan pakaian mereka makin jelas saat mendekati pintu. Kursi di dalam
 bus tetap kosong di layar. Gunakan angka di sudut kiri bawah untuk
 mengetahui jumlah penumpang yang sudah naik.
 
-Perhatikan sisi jalan, bangku halte dan wajah di balik payung. Hantu bisa
-mengejar orang, menyamar sebagai penumpang yang tertinggal, atau mengulurkan
-tangan saat pintu menutup. Di perjalanan, ada yang berlari mengimbangi
+Perhatikan seringai, air mata hitam, wajah tanpa fitur dan rongga mata gelap.
+Ada yang meniru penumpang, kembali terlihat normal sesaat, menghilang lalu
+muncul lebih dekat, atau berbelok mendadak. Setidaknya tiga halte biasa
+memisahkan dua tipuan khusus. Makin jauh perjalanan, makin cepat rombongan
+mendekat dan makin sempit jarak antara orang terakhir dan pengejar.
+Setelah terminal pertama, tiga orang bisa datang beruntun atau dua hantu
+bisa mengejar bersama. Di perjalanan, ada yang berlari mengimbangi
 bus atau terlihat di kaca. Gangguan saat bus melaju tidak perlu ditanggapi.
 
 Setelah melewati kolong rel yang gelap, bus berhenti sekali di **Halte
@@ -352,7 +364,7 @@ setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
-- `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta aset khusus bus di `ridersA.webp`, `ridersB.webp`, `rising.webp`, `pursuit.webp` dan `straps.webp`.
+- `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta aset khusus bus di `ridersA.webp`, `ridersB.webp`, `nightA.webp`, `nightB.webp`, `rising.webp`, `pursuit.webp` dan `straps.webp`.
 - `memories.js` menampilkan akhir bab dan epilog dengan latar di `assets/refuge.webp` dan `assets/yard.webp`, pose lari di `assets/escape.webp` dan `assets/rush.webp`, serta penumpang yang tercatat selama perjalanan.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.

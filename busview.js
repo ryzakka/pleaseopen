@@ -196,7 +196,7 @@ function busReach(closed) {
 function busSign(level, moving) {
   const target = moving ? stops[index + 1] : level;
   const glitch = level.odd && !moving;
-  const number = glitch ? level.odd.shown : digits(index + (moving ? 2 : 1));
+  const number = glitch ? level.odd.shown : digits(target.number);
   const label = target.odd ? (moving ? "----" : "KISARAGI") : target.name;
   ctx.save();
   ctx.textBaseline = "middle";
@@ -204,7 +204,7 @@ function busSign(level, moving) {
   ctx.fillStyle = "#ffa448";
   ctx.shadowColor = "#fb5415";
   ctx.shadowBlur = 6;
-  ctx.fillText(number || "--", 356, 56);
+  ctx.fillText(number || "--", 354, 56, 56);
   ctx.textAlign = "center";
   ctx.fillText((moving ? "› " : "") + label, 507, 56, 198);
   ctx.shadowBlur = 0;
@@ -340,10 +340,75 @@ function riderPose(role, pose, flip = false) {
   return [img, ...riderRects[role][pose], flip];
 }
 
+// Eye centres in the idle, walking and running poses of each actual rider.
+// The clothes, stride, hairline and cap remain unchanged during a reveal.
+const nightEyes = [
+  [[108,36],[277,37],[457,46]],
+  [[107,398],[275,401],[453,416]],
+  [[107,758],[276,761],[458,778]],
+  [[110,1120],[277,1122],[458,1134]],
+  [[112,32],[283,34],[457,51]],
+  [[111,398],[282,398],[458,416]],
+  [[111,757],[282,757],[458,772]],
+  [[109,1120],[281,1123],[457,1141]],
+];
+
+function faceTile(role, col) {
+  const sheet = role < 4 ? art.nightA : art.nightB;
+  const w = sheet.width / 4;
+  return [sheet, col * w + 2, (role % 4) * w + 2, w - 4, w - 4];
+}
+
+// Cache only the poses actually encountered, bounded by 8 x 4 x 3.
+const nightPoses = new Map();
+function nightFrame(role, col, pose, flip) {
+  const key = role * 12 + col * 3 + pose;
+  if (!nightPoses.has(key)) {
+    const [img, x, y, w, h] = riderPose(role, pose);
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const g = c.getContext("2d");
+    g.drawImage(img, x, y, w, h, 0, 0, w, h);
+    const [ex, ey] = nightEyes[role][pose];
+    g.translate(ex - x, ey - y);
+    g.globalCompositeOperation = "source-atop";
+    g.beginPath();
+    g.ellipse(0, 6, 19, 20, 0, 0, 2 * Math.PI);
+    g.clip();
+    g.filter = col === 2 ? "brightness(1.52)" : "brightness(1.27) contrast(1.3)";
+    g.drawImage(...faceTile(role, col), -22, -14, 44, 42);
+    g.filter = "none";
+    // Details that survive downsampling onto the low-resolution console grid.
+    if (col === 0 || col === 3) {
+      g.fillStyle = "#fcf4dd";
+      for (const side of [-1, 1]) {
+        g.beginPath();
+        g.ellipse(side * 7.7, 0, 1.9, 1.35, 0, 0, 2 * Math.PI);
+        g.fill();
+      }
+    }
+    if (col === 0) {
+      g.strokeStyle = "#250808";
+      g.lineWidth = 2.5;
+      g.stroke(new Path2D("M-14 9Q0 24 14 9"));
+    }
+    if (col === 1) {
+      g.fillStyle = "#120c12cf";
+      g.fill(new Path2D("M-12 0L-7 1L-9 21ZM6 1L11 0L8 20Z"));
+    }
+    nightPoses.set(key, c);
+  }
+  const tile = nightPoses.get(key);
+  return [tile, 0, 0, tile.width, tile.height, flip];
+}
+
 function riderFrame(a, phase, ghost = false, rear = false, run = false) {
   const beat = Math.floor(phase) & 3;
   if (rear) return riderPose(a.role, 3, beat >= 2);
   if (ghost) {
+    const col = nightFaces.indexOf(a.face);
+    if (col >= 0) return nightFrame(a.role, col, (beat % 2) + Number(run), beat >= 2);
     const pose = run ? [9, 10, 11, 10][beat] : [4, 9, 10, 9][beat];
     return riderPose(a.role, pose, a.lane < 0);
   }
@@ -351,6 +416,12 @@ function riderFrame(a, phase, ghost = false, rear = false, run = false) {
 }
 
 function riderPortrait(g, a, size) {
+  const col = nightFaces.indexOf(a.face);
+  if (col >= 0) {
+    const w = size * 0.223;
+    g.drawImage(...faceTile(a.role, col), -w / 2, -0.34 * w, w, w);
+    return;
+  }
   const [img, sx, sy, w, h, flip] = riderFrame(a, 0, true);
   // Anchor the close-up at the tilted face, including the reversed approach.
   const eyes = [[776,28],[782,389],[778,757],[777,1113],
@@ -397,6 +468,7 @@ function shadeRider([img, x, y, w, h, flip], exposure) {
 
 function busPerson(a, age, hall) {
   const m = busWalk(a, age);
+  if (m.hidden && !reduced) return;
   const far = a.approach === "crosswalk" || a.approach === "alley";
   const depth = m.u / (1 + (1 - m.u) * (far ? 3.7 : 1.15));
   const base = far ? 52 : hall === 2 && a.seat ? 111 : 139;
@@ -404,7 +476,13 @@ function busPerson(a, age, hall) {
   const ground = far ? 300 : a.seat ? [392, 397, 398][hall] : 390;
   const feet = ground + (456 - ground) * depth;
   const stride = Math.sin(m.phase * Math.PI / 2);
-  const x = 480 + a.offset * (1 - smooth(m.u / 0.94)) + stride * h * 0.013;
+  // Step out from the passenger's shoulder before the last safe press.
+  const spread = smooth((m.u - 0.23) / 0.32) * (1 - smooth((m.u - 0.7) / 0.3));
+  let flank = a.flank * 74;
+  if (a.trick === "swerve" && !reduced)
+    flank = a.lane * 94 * (2 * smooth((m.u - 0.38) / 0.2) - 1);
+  const x = 480 + a.offset * (1 - smooth(m.u / 0.85)) * (1 - spread)
+    + spread * flank + stride * h * 0.013;
   let frame = riderFrame(a, m.phase, m.ghost, false, m.running);
   let size = h * (1 - (m.running ? 0.038 : 0.013) * stride * stride);
   if (a.seat && m.waiting) {
@@ -420,7 +498,7 @@ function busPerson(a, age, hall) {
   ctx.globalAlpha = 1 - m.light;
   oddGlow(x, feet - size * 0.6, h * 0.66, "#b1b1ae36");
   ctx.globalAlpha = 1;
-  const exposure = m.light * (0.76 + 0.28 * m.u);
+  const exposure = m.light * (0.76 + 0.28 * m.u) * (m.hidden ? 0.32 : 1);
   sprite(frame, x, feet, size, exposure);
   if (a.umbrella) {
     ctx.globalAlpha = 1 - smooth((m.u - 0.8) / 0.18);
@@ -458,7 +536,7 @@ function busAnomaly(time) {
   } else if (s?.kind === "queue") {
     for (const i of [0, 2, 1]) {
       const front = age > 1.13;
-      const actor = commuter([0, 6, 2][i]);
+      const actor = { ...commuter([0, 6, 2][i]), face: nightFaces[i] };
       const h = i === 1 ? 212 : 163;
       ctx.globalAlpha = smooth(age / 0.29) * smooth((s.end - time) / 0.33);
       sprite(
@@ -511,7 +589,7 @@ function renderBus() {
     const show = smooth((u - 0.22) / 0.17) * smooth((0.82 - u) / 0.16);
     if (stop.ride === "runner") {
       ctx.globalAlpha = show;
-      const actor = commuter(3);
+      const actor = { ...commuter(3), face: stop.rideFace };
       sprite(
         riderFrame(actor, t * 8, u > 0.59, false, true),
         480 + stop.side * (reduced ? 20 : 142 * (u - 0.45)),
@@ -523,20 +601,20 @@ function renderBus() {
       ctx.fillStyle = "rgba(3,3,7," + show * 0.85 + ")";
       ctx.fillRect(0, 0, 960, 540);
       ctx.globalAlpha = show * 0.62;
-      sprite(riderFrame(commuter(0), 0, true), 480, 613, 454, 0.62);
+      sprite(riderFrame({ ...commuter(0), face: stop.rideFace }, 0, true), 480, 613, 454, 0.62);
     }
     ctx.globalAlpha = 1;
   } else if (stop.odd) busAnomaly(t);
   else if (state === "exit") {
     for (let i = 0; i < passengers.length; i++) {
-      const age = lobbyTime(t) - i * 0.54;
+      const age = lobbyTime(t) - i * exitSpacing();
       if (age < 0 || age > 3.4) continue;
       const p = age / 3.4;
       const h = 338 * chapters[6].height[passengers[i].role] / (1 + p * 3.2);
       ctx.globalAlpha = smooth((1 - p) * 4);
       sprite(
         riderFrame(passengers[i], age * 5.7, false, true),
-        480 + (i % 2 ? -1 : 1) * smooth(p) * 66,
+        480 + (i % 2 ? -1 : 1) * (39 + smooth(p) * 43),
         300 + 0.46 * h,
         h,
         0.81 - 0.32 * p,

@@ -133,7 +133,19 @@
       <button id="full" title="Layar penuh" aria-label="Layar penuh">
         <svg><use href="#expand" /></svg>
       </button>
+      <button id="pauseBus" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+      </button>
     </div>
+    <dialog id="busPause" aria-labelledby="pauseTitle">
+      <div class="kicker">KISARAGI 07</div>
+      <h2 id="pauseTitle"></h2>
+      <p id="busStats"></p>
+      <div class="buttons">
+        <button class="primary" id="resumeBus" data-text="resume" autofocus></button>
+        <button id="endBus"></button>
+      </div>
+    </dialog>
     <dialog id="story" aria-labelledby="chapterName">
       <div id="chapterNo" class="kicker"></div>
       <h2 id="chapterName"></h2>

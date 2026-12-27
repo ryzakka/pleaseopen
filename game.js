@@ -75,6 +75,8 @@ Promise.all([
     "cover",
     "city",
     "coach",
+    "nightA",
+    "nightB",
     "ridersA",
     "ridersB",
     "rising",
@@ -184,7 +186,7 @@ function start() {
   el("siteName").textContent = chapters[chapter].panel;
   resizeCabin();
   npcRate = chapters[chapter].rate;
-  stops = chapter === 6 ? busRoute(reduced, previousOdd(chapter)) : directRoute(
+  stops = chapter === 6 ? startBus() : directRoute(
     dressRoute(route(chapter), chapter, shuffled),
     chapter,
     seal,
@@ -192,7 +194,9 @@ function start() {
     Math.random,
     lastScare,
   );
-  el("capacity").textContent = "/" + chapters[chapter].target;
+  el("capacity").textContent = chapter === 6 ? "" : "/" + chapters[chapter].target;
+  el("pauseBus").hidden = chapter !== 6;
+  el("pauseBus").setAttribute("aria-label", words.bus.pause);
   if (chapter !== 6) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
   haunting = chapter === 6 ? null : planHaunting(stops, reduced);
 
@@ -240,7 +244,7 @@ function arrive() {
   if (stop.odd) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
   showDestination();
-  el("aboard").textContent = digits(passengers.length);
+  el("aboard").textContent = digits(chapter === 6 ? busRun.total : passengers.length);
   el("cab").classList.remove("breach");
   closeButton.disabled = true;
   closeButton.classList.remove("pushed");
@@ -285,23 +289,23 @@ function closeLift() {
   fx.door(false);
 }
 function finish(lost) {
+  if (chapter === 6) return endBus(lost);
   state = "result";
   const c = chapters[chapter];
-  const labels = chapter === 6 ? words.bus : words;
   el("where").textContent = [
     words.chapter(digits(chapter + 1)),
     c.name,
-    stop.odd ? labels.odd : stop.name ?? words.floor(digits(stop.floor)),
+    stop.odd ? words.odd : stop.name ?? words.floor(digits(stop.floor)),
   ].join("  /  ").toUpperCase();
   el("outcome").textContent = lost
     ? words.lost
     : !missed
       ? words.saved
       : passengers.length
-        ? labels.arrived
-        : labels.empty;
+        ? words.arrived
+        : words.empty;
   el("summary").textContent = lost
-    ? labels.breach(passengers.length)
+    ? words.breach(passengers.length)
     : words.score(passengers.length, missed);
   const next = !lost && chapter < chapters.length - 1;
   el("next").hidden = !next;
@@ -313,7 +317,7 @@ function finish(lost) {
     logbook.complete(chapter, passengers.length);
     menuLabel();
     const ending = storyEnding(logbook.latest, words);
-    el("clue").textContent = missed ? (passengers.length ? c.waiting : chapter === 6 ? labels.empty : words.silence) : c.outside;
+    el("clue").textContent = missed ? (passengers.length ? c.waiting : words.silence) : c.outside;
     const total = logbook.latest.reduce((n, v) => n + v, 0);
     el("summary").textContent += " " + words.total(total, !!ending, rescueTotal);
     if (ending) el("summary").textContent += " " + ending.title;
@@ -394,7 +398,7 @@ function update(dt) {
     outageAge = next.elapsed;
     t = next.time;
   } else t += dt;
-  if (chapter === 6 && (state === "visit" || state === "travel")) return busUpdate(prev);
+  if (chapter === 6 && state !== "caught") return busUpdate(prev);
   if (
     impact &&
     (state === "visit" || state === "travel") &&
@@ -1156,6 +1160,11 @@ function renderScene() {
 }
 function frame(now) {
   if (state === "menu" || state === "result") return;
+  if (busPause.open) {
+    lastFrame = now;
+    requestAnimationFrame(frame);
+    return;
+  }
   update(Math.min(0.08, Math.max(0, (now - lastFrame) / 1000)));
   lastFrame = now;
   if (state === "result") return;
@@ -1219,10 +1228,9 @@ function chapterCard(n) {
     };
     nav.append(b);
   });
-  el("record").textContent =
-    logbook.best[n] == null
-      ? words.capacity(c.target) + (n === 6 ? "   /   07 → TERMINAL" : "   /   50 → 01")
-      : words.record(logbook.latest[n], logbook.best[n], c.target);
+  el("record").textContent = n === 6 ? words.bus.record(busScore.best)
+    : logbook.best[n] == null ? words.capacity(c.target) + "   /   50 → 01"
+    : words.record(logbook.latest[n], logbook.best[n], c.target);
   if (!el("story").open) el("story").showModal();
 }
 el("start").onclick = () => chapterCard(logbook.unlocked());
@@ -1242,7 +1250,11 @@ el("epilogue").onclick = () => {
   const ending = storyEnding(logbook.latest, words);
   if (!ending) return;
   el("result").close();
-  playMemory(ending, true);
+  if (chapter === 6 && busRun.first) {
+    passengers = busRun.first.passengers;
+    missedFloors = busRun.first.missedFloors;
+    playMemory(ending);
+  } else playMemory(ending, true);
   lastFrame = performance.now();
   draw();
   requestAnimationFrame(frame);
@@ -1258,11 +1270,32 @@ function goHome() {
   el("result").close();
   el("menu").hidden = false;
   el("game").hidden = true;
+  el("pauseBus").hidden = true;
   tools.removeAttribute("style");
   el("game").after(tools);
   fx.pause();
 }
+const busPause = el("busPause");
+el("pauseBus").onclick = () => {
+  if (chapter !== 6 || !["visit", "travel", "exit"].includes(state)) return;
+  el("pauseTitle").textContent = words.bus.pause;
+  el("busStats").textContent = busStats();
+  el("endBus").textContent = words.bus.end;
+  fx.pause();
+  busPause.showModal();
+};
+el("resumeBus").onclick = () => busPause.close();
+busPause.onclose = () => {
+  lastFrame = performance.now();
+  fx.init();
+};
+el("endBus").onclick = () => {
+  busPause.close();
+  endBus(false);
+};
 document.addEventListener("keydown", (e) => {
+  if (busPause.open) return;
+  if (chapter === 6 && e.code === "KeyP" && !e.repeat) el("pauseBus").click();
   if (state === "memory") {
     if (e.code === "Escape") endMemory();
     return;
@@ -1297,7 +1330,7 @@ el("full").onclick = () =>
 document.onfullscreenchange = updateTools;
 document.onvisibilitychange = () => {
   if (document.hidden) fx.pause();
-  else if (state !== "menu") fx.init();
+  else if (state !== "menu" && !busPause.open) fx.init();
 };
 
 const languageKey = "pleaseopen.language";
