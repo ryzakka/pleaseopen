@@ -2810,3 +2810,86 @@ test("All forty Kisaragi ghost faces map to distinct negatives", () => {
   }
   assert.equal(exposures.size, 40);
 });
+
+const { planSnares, snareStop, tapSnare, snareOutcome } = require("./snare.js");
+
+test("Lift snares preserve every passenger slot and leave special landings alone", () => {
+  const seen = new Set();
+  for (let c = 0; c < 6; c++) {
+    for (let n = 0; n < 70; n++) {
+      const reduced = n % 2 === 0;
+      const stops = directRoute(dressRoute(route(c), c, a => a.reverse()), c, seal, reduced);
+      insertPhantom(stops, c, reduced);
+      const haunting = planHaunting(stops, reduced);
+      const before = stops.slice();
+      planSnares(stops, c, reduced, haunting, () => 0);
+      const kinds = new Set();
+      assert.equal(stops.length, before.length);
+      for (const [i, s] of stops.entries()) {
+        if (!s.snare) continue;
+        const old = before[i];
+        assert.ok(i >= 4 && i < stops.length - 1);
+        assert.ok(!old.incident && !old.bait && !old.scare && !old.phantom);
+        assert.ok(!stops[i - 1].snare && !stops[i - 1].phantom && !stops[i + 1].phantom);
+        if (haunting) assert.ok(![haunting.index, haunting.index + 1, haunting.echo].includes(i));
+        assert.equal(s.floor, old.floor);
+        assert.equal(s.hall, old.hall);
+        const people = level => level.actors.filter(a => a.kind === "H").length;
+        assert.equal(people(old), people(s));
+        assert.equal(s.actors.at(-1).form, "guard");
+        assert.ok(!kinds.has(s.snare.kind));
+        kinds.add(s.snare.kind);
+        seen.add(s.snare.kind);
+      }
+    }
+  }
+  assert.deepEqual(seen, new Set(["hook", "grab"]));
+  planSnares([], 6, false, null, () => assert.fail("bus must not roll lift encounters"));
+});
+
+test("Shock discards early taps, and even the fastest seal lets the victim board", () => {
+  for (const reduced of [false, true]) {
+    for (let c = 0; c < 6; c++) {
+      const { actors: [victim, guard], snare: s } = snareStop({}, "grab", c, reduced);
+      assert.ok(s.release - s.contact > 2.5);
+      assert.equal(guard.at, s.deadline);
+      assert.ok(victim.at < s.release);
+      assert.equal(tapSnare(s, s.contact), false);
+      assert.equal(tapSnare(s, s.release - 0.001), false);
+      assert.equal(s.taps, 0);
+      for (let i = 0; i < s.required; i++) assert.ok(tapSnare(s, s.release));
+      assert.equal(tapSnare(s, s.release + 0.1), false);
+      assert.ok(victim.at < s.end - closing + seal);
+      assert.equal(snareOutcome(s, s.end), "sealed");
+    }
+  }
+});
+
+test("The guard catches an unfinished door, but never wins during the last queued stroke", () => {
+  for (const kind of ["hook", "grab"]) {
+    let previousRate = 0;
+    for (let c = 0; c < 6; c++) {
+      const { snare: s } = snareStop({}, kind, c, false);
+      const assisted = snareStop({}, kind, c, true).snare;
+      assert.ok(assisted.deadline >= s.deadline + 1.49);
+      const rate = s.required / (s.deadline - s.release);
+      assert.ok(rate > previousRate && rate < 4);
+      previousRate = rate;
+      const initial = kind === "hook" ? 0.2 : 0;
+      assert.equal(ratchetPosition(s, s.release, false), initial);
+      for (let i = 0; i < s.required - 1; i++) {
+        const now = s.release + 0.2 * i;
+        const old = ratchetPosition(s, now, false);
+        assert.ok(tapSnare(s, now));
+        assert.ok(ratchetPosition(s, now + 0.15, false) > old);
+      }
+      assert.ok(ratchetPosition(s, s.deadline, false) < 1);
+      assert.equal(tapSnare(s, s.deadline), false);
+      assert.equal(snareOutcome(s, s.deadline), "caught");
+      assert.ok(tapSnare(s, s.deadline - 0.001));
+      assert.equal(snareOutcome(s, s.deadline), "closing");
+      assert.equal(snareOutcome(s, s.end), "sealed");
+      assert.equal(ratchetPosition(s, s.end, false), 1);
+    }
+  }
+});

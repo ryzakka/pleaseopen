@@ -1012,6 +1012,21 @@ const fx = (() => {
       play(340, 2350, 0.33, 0.35, 0, true, ear, 0.09);
       play(155, 44, 0.35, 0.19, 0.01, false, ear);
     },
+    chain(impact) {
+      if (!ac || muted) return;
+      const target = inHall(0.58, 0.26);
+      if (impact) {
+        knock(0, 0.36);
+        play(147, 41, 0.48, 0.32);
+        play(1250, 234, 0.42, 0.34, 0, true, target);
+      } else play(410, 2900, 0.4, 0.31, 0, true, target, 0.16);
+      for (let i = 0; i < 7; i++) {
+        const delay = i * (impact ? 0.025 : 0.052);
+        const pitch = 1210 + (i * 479) % 920;
+        play(pitch, pitch * 0.94, 0.11, 0.048, delay, false, target, 0.002);
+        play(4800, 860, 0.08, 0.14, delay, true, target, 0.002);
+      }
+    },
     jamClick(engaged) {
       if (!ac || muted) return;
       knock(0, 0.12);

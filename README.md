@@ -244,6 +244,23 @@ lebih dahulu, ia masuk dan permainan berakhir. Jika berhasil,
 lift kembali menuju lantai biasa. Mode kurangi gerakan meredam perubahan
 cahaya dan gerakan, menahan angka di **--**, serta memberi waktu tambahan.
 
+## Serangan satpam di lift
+
+Mulai hentian kelima, satpam bisa muncul secara acak dalam dua kejadian.
+Setiap jenis muncul paling banyak sekali per perjalanan. Keduanya makin
+sering terjadi di bab lanjut dan selalu diselingi hentian lain.
+
+- **Kait.** Satpam melempar kait ke daun pintu lalu berlari dalam beberapa
+  lonjakan. Ketuk 14–20 kali sesuai bab untuk melepaskan kait.
+- **Penyergapan.** Satpam mengejar penumpang yang lambat dan menariknya
+  hingga berlutut. Menutup lebih awal akan meninggalkan orang itu.
+  Saat penyergapan, pemain membeku selama hampir tiga detik. Begitu
+  korban masuk dan petunjuk muncul, ketuk 10–15 kali sebelum satpam tiba.
+
+Petunjuk menunjukkan sisa ketukan. Ketukan terakhir harus diterima sebelum
+hantu mencapai ambang pintu. Mode kurangi gerakan memberi tambahan 1,5 detik
+dan meniadakan getaran serta kedipan selama serangan.
+
 ## Cara bermain
 
 Lift turun dari lantai 50 ke lobi di lantai 1. Tunggu manusia masuk dan penghitung
@@ -407,6 +424,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.
 - `abduction.js` menggambar perlawanan saat kaki dicengkeram dan penumpang yang terseret di balik kaca.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
+- `snare.js` mengatur serangan satpam, rantai, dan waktu ketukan pada hentian lift biasa.
 - `odd.js` mengatur urutan kejadian di Lantai Janggal, ketukan, gerak pintu dan waktu serangan.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.

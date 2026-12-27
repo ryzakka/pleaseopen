@@ -94,6 +94,7 @@ Promise.all([
     "scares",
     "drowned",
     "sprint",
+    "snare",
     "panic",
     "grin",
     "trip",
@@ -200,6 +201,7 @@ function start() {
   if (chapter !== 6) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
   haunting = chapter === 6 ? null : planHaunting(stops, reduced);
 
+  planSnares(stops, chapter, reduced, haunting);
   fx.building(chapter);
   index = 0;
   passengers = [];
@@ -252,6 +254,26 @@ function arrive() {
 }
 function closeLift() {
   if (state !== "visit" || t < opening || isFinite(shut)) return;
+  if (stop.snare) {
+    const s = stop.snare;
+    if (s.kind === "grab" && t < s.contact) {
+      // Leaving before the attack still costs the player this passenger.
+      s.abandoned = true;
+      shut = t;
+      departure = { type: "leave", hold: 0 };
+      closeButton.disabled = true;
+      closeButton.classList.add("pushed");
+      fx.door(false);
+    } else if (tapSnare(s, t)) {
+      fx.jamClick(true);
+      if (s.taps % 3 === 1) fx.dragGate(0.17, s.taps % 7);
+      if (isFinite(s.end)) {
+        closeButton.disabled = true;
+        if (s.kind === "hook") fx.chain(true);
+      }
+    }
+    return;
+  }
   if (stop.odd) {
     if (t < stop.odd.deadline && stop.odd.strokes.length < ratchet.length) {
       const engaged = tapRatchet(stop.odd, t);
@@ -365,6 +387,19 @@ function leaveLanding() {
     );
   if (!hold) fx.motor(travel);
 }
+function boardPassenger(a) {
+  passengers.push(a);
+  fx.board(Math.sign(a.lane) || -1, a.chair, a.panic);
+  el("aboard").textContent = digits(passengers.length);
+  if (!reduced)
+    el("count").animate(
+      [
+        { color: "#fff0c8", textShadow: "0 0 .42em #ff7329" },
+        { textShadow: "0 0 .22em #f45119ac" },
+      ],
+      600,
+    );
+}
 function update(dt) {
   if (state === "memory") return advanceMemory(dt);
   const prev = t;
@@ -440,6 +475,11 @@ function update(dt) {
   } else if (state === "caught") {
     if (t > 1.65) finish(true);
   } else if (state === "visit") {
+    if (stop.snare) {
+      if (!stop.snare.abandoned) return updateSnare(stop.snare, prev, t);
+      if (t >= shut + closing) leaveLanding();
+      return;
+    }
     if (stop.odd) return updateOdd(stop.odd, prev, t);
     if (t >= opening && prev < opening) closeButton.disabled = false;
     if (
@@ -566,17 +606,7 @@ function update(dt) {
           catchPlayer(a);
           return;
         }
-        passengers.push(a);
-        fx.board(Math.sign(a.lane) || -1, a.chair, a.panic);
-        el("aboard").textContent = digits(passengers.length);
-        if (!reduced)
-          el("count").animate(
-            [
-              { color: "#fff0c8", textShadow: "0 0 .42em #ff7329" },
-              { textShadow: "0 0 .22em #f45119ac" },
-            ],
-            600,
-          );
+        boardPassenger(a);
       }
     }
     if (t >= shut + closing) leaveLanding();
@@ -922,6 +952,7 @@ function landing(floor) {
       : t - travel;
   atmosphere.draw(ctx, level, seconds, reduced);
   ctx.restore();
+  if (level.snare) return drawSnare(level, Math.max(0, seconds));
   if (hall === 3) {
     if (state === "exit") {
       ctx.save();
@@ -1064,7 +1095,9 @@ function renderScene() {
   }
   const moving = state === "travel";
   const hit = impact && impactFrame(impact, impactAge(), reduced);
-  const dim =
+  const snare = !moving && !stop.snare?.abandoned && stop.snare;
+  const shock = snare && !reduced ? snareShock(snare, t) : null;
+  const dim = shock ? shock.dim :
     stop.dimAt < shut * npcRate
       ? lampDip(
           npcRate * (moving ? shut + closing + t : t),
@@ -1072,7 +1105,7 @@ function renderScene() {
           reduced,
         )
       : 0;
-  if ((impact || stop.dimAt != null) && !reduced)
+  if ((shock || impact || stop.dimAt != null) && !reduced)
     cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0)));
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
@@ -1091,8 +1124,8 @@ function renderScene() {
     motion.y *= elevator.sway;
     motion.roll *= elevator.sway;
     ctx.translate(
-      480 + motion.x + (hit?.x ?? 0),
-      270 + motion.y + (hit?.y ?? 0),
+      480 + motion.x + (hit?.x ?? shock?.x ?? 0),
+      270 + motion.y + (hit?.y ?? shock?.y ?? 0),
     );
     ctx.rotate(motion.roll + (hit?.roll ?? 0));
     ctx.scale(scale, scale);
@@ -1124,8 +1157,9 @@ function renderScene() {
         elevator.storey
       : 0;
   const apparition = moving && hauntingFrame(haunting, index, t - hold);
-  const jam = !moving && t >= opening && stop.odd;
+  const jam = !moving && t >= opening && (stop.odd || snare);
   elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, jam);
+  if (snare?.kind === "hook") drawChain(snare, t);
   if (apparition?.kind === "reflection") cabinShadow(ctx, apparition);
   ctx.restore();
   elevator.light(ctx, t, reduced, layout.aspect);

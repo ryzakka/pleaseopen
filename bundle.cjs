@@ -19,7 +19,7 @@ function data(name) {
 }
 const css = read("style.css").replace(
   /url\(["']?(assets\/[\w.\-]+)["']?\)/g,
-  (_, name) => "url(" + data(name) + ")",
+  (_, name) => name === "assets/cover.webp" ? "var(--cover)" : "url(" + data(name) + ")",
 );
 const images = Object.fromEntries(
   [
@@ -47,6 +47,7 @@ const images = Object.fromEntries(
     "scares",
     "drowned",
     "sprint",
+    "snare",
     "panic",
     "grin",
     "trip",
@@ -92,7 +93,9 @@ const html = read("index.html")
       "<script>" +
       read(name).replace(
         /img.src\s*=\s*["']assets\/["']\s*\+\s*key\s*\+\s*["']\.webp["'];/,
-        () => "img.src=" + JSON.stringify(images) + "[key];",
+        // The cover texture is also used on the title screen. Embed it once.
+        () => "img.src=" + JSON.stringify(images) + "[key];" +
+          'if(key==="cover")document.querySelector(".art").style.setProperty("--cover","url("+img.src+")");',
       ) +
       "</script>",
   )
