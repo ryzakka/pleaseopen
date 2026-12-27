@@ -3967,3 +3967,72 @@ test("Kasumi crutch bluff shares gait, leaves two isolated jams, and demands sus
     }
   }
 });
+
+const {planTwins,twinMotion} = require("./twins.js");
+test("Only the apartments reserve a single cart jam without losing a resident or stacking attacks",()=>{
+  const floors=new Set(), sides=new Set();
+  for (let c=0;c<10;c++) {
+    if (c>1) {
+      const untouched=[];
+      planTwins(untouched,c,false,()=>assert.fail("unrelated chapter rolled the cart"));
+      assert.deepEqual(untouched,[]);
+      continue;
+    }
+    for (let i=0;i<160;i++) {
+      const reduced=i%2===1;
+      const stops=directRoute(dressRoute(route(c),c,x=>x.reverse()),c,seal,reduced);
+      const before=stops.slice();
+      planTwins(stops,c,reduced);
+      planTwins(stops,c,reduced);
+      const haunting=planHaunting(stops,reduced);
+      planSnares(stops,c,reduced,haunting,()=>0);
+      const slots=stops.flatMap((s,n)=>s.snare?.kind==="cart"?[n]:[]);
+      assert.equal(slots.length,1);
+      const n=slots[0], s=stops[n];
+      assert.ok(n>=4 && n<stops.length-1);
+      assert.ok(!stops[n-1].snare && !stops[n+1].snare);
+      if(haunting)assert.ok(![haunting.index,haunting.index+1,haunting.echo].includes(n));
+      assert.ok(!s.incident && !s.scare && !s.phantom);
+      assert.deepEqual(s.actors.map(a=>a.form),["cartGirl","cartBoy"]);
+      assert.equal(s.actors[1].at,s.snare.deadline);
+      assert.deepEqual(stops.map(l=>l.floor),before.map(l=>l.floor));
+      assert.deepEqual(stops.map(l=>l.actors.filter(a=>a.kind==="H").length),
+        before.map(l=>l.actors.filter(a=>a.kind==="H").length));
+      assert.equal(s.hall,before[n].hall);
+      floors.add(s.floor);
+      sides.add(s.side);
+    }
+  }
+  assert.ok(floors.size>10);
+  assert.equal(sides.size,2);
+});
+
+test("The cart hits before taps count, the boy sprints through the laugh, and only the final tap saves the run",()=>{
+  const {lastPortrait}=require("./cinema.js");
+  for(const c of [0,1]) for (const reduced of [true,false]) {
+    const stops=route(c);
+    planTwins(stops,c,reduced);
+    const {snare:s, actors}=stops.find(l=>l.snare);
+    assert.deepEqual(lastPortrait(actors[1],c),["twins",2,3,4,4]);
+    assert.ok(s.push>opening && s.contact-s.push<.45);
+    assert.equal(s.required,c===0?13:15);
+    assert.equal(tapSnare(s,s.contact-.01),false);
+    assert.equal(ratchetPosition(s,s.contact,reduced),.5);
+    const laugh=twinMotion(s,s.contact+.55);
+    assert.equal(laugh.walk,0);
+    assert.ok(laugh.stride>3);
+    assert.ok(twinMotion(s,s.contact+1).walk>0);
+    assert.equal(twinMotion(s,s.deadline).distance,0);
+    const interval=(c===0?.25:.21)+(reduced?.1:0);
+    for(let i=0;i<s.required-1;i++)assert.ok(tapSnare(s,s.contact+.4+i*interval));
+    assert.equal(snareOutcome(s,s.deadline),"caught");
+    assert.equal(tapSnare(s,s.deadline),false);
+    const last=s.contact+.4+(s.required-1)*interval;
+    assert.ok(tapSnare(s,last));
+    assert.equal(tapSnare(s,last+.01),false);
+    assert.equal(snareOutcome(s,last),"closing");
+    assert.equal(snareOutcome(s,s.end),"sealed");
+    assert.equal(ratchetPosition(s,s.end,reduced),1);
+    assert.deepEqual(twinMotion(s,s.end),twinMotion(s,last));
+  }
+});

@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   ...[
     "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
-    "climbers", "site", "cast9", "siteFaces", "rescue", "rescueFaces", "tower",
+    "climbers", "site", "cast9", "siteFaces", "rescue", "rescueFaces", "twins", "tower",
     "lift",
     "cover",
     "placesA",
@@ -220,6 +220,7 @@ function start() {
   el("pauseBus").hidden = isLift(chapter);
   el("pauseBus").setAttribute("aria-label", words.bus.pause);
   if (isLift(chapter) && chapter !== siteId) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
+  planTwins(stops, chapter, reduced);
   haunting = chapter >= 6 ? null : planHaunting(stops, reduced);
 
   planSnares(stops, chapter, reduced, haunting);

@@ -9,7 +9,7 @@ function planHaunting(stops, reduced, random = Math.random) {
   if (roll >= chance) return null;
   const inside = roll < chance/2;
   const quiet = (s) =>
-    !s.phantom && !s.bait &&
+    !s.phantom && !s.snare && !s.bait &&
     !s.incident &&
     !s.actors.some(
       (a) => a.falseReflection || a.tail || a.act || a.trip || a.grab || a.seat || a.trail,

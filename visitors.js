@@ -311,6 +311,10 @@ function grinFrame(a, m, frame) {
   return [visitorLayer, 0, 0, w, h + margin, flip];
 }
 function visitorScare(actor, z, shake) {
+  if (actor.form==="cartBoy") {
+    twinScare(ctx,z,shake);
+    return true;
+  }
   if (actor.cast === siteId) {
     const tile = actor.portrait ?? actor.role;
     const image = actor.portrait==null ? art.siteFaces : art.rescueFaces;

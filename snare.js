@@ -52,7 +52,7 @@ function tapSnare(s, now) {
   if (s.abandoned || now < s.release || now >= s.deadline || s.taps >= s.required) return false;
   s.lastTap = now;
   const last = ++s.taps === s.required;
-  const initial = s.kind === "hook" ? 0.2 : 0;
+  const initial = s.kind === "cart" ? .5 : s.kind === "hook" ? .2 : 0;
   const previous = s.strokes.at(-1);
   const start = Math.max(now, previous?.end ?? 0);
   const end = start + (last ? 0.23 : 0.105);
@@ -75,15 +75,21 @@ function updateSnare(s, prev, now) {
   const hook = s.kind === "hook";
   const { contact, release } = s;
   const crossed = at => prev < at && now >= at;
-  const early = !hook && now < contact;
+  const cart = s.kind === "cart";
+  const early = s.kind === "grab" && now < contact;
   const active = now >= release && !isFinite(s.end);
   closeButton.disabled = !(early && now >= opening || active);
   closeButton.classList.toggle("pushed", now - s.lastTap < 0.085);
-  const label = active ? words.strain(s.required - s.taps) :
-    now >= release ? "" : hook ? (now > 1.46 ? words.hooked : "") :
-    early ? "" : words.shock;
+  let label = "";
+  if (active) label = words.strain(s.required - s.taps);
+  else if (now < release) {
+    if (cart && now >= s.push-.18) label = words.toy;
+    if (hook && now > 1.46) label = words.hooked;
+    if (s.kind === "grab" && !early) label = words.shock;
+  }
   if (el("hint").textContent !== label) el("hint").textContent = label;
-  if (hook) {
+  if (cart) updateTwins(s, prev, now);
+  else if (hook) {
     if (crossed(contact - 0.43)) fx.chain(false);
     if (crossed(contact)) fx.chain(true);
   } else {
@@ -96,7 +102,7 @@ function updateSnare(s, prev, now) {
   }
   if (crossed(contact)) fx.dimLamp();
   if (crossed(release)) { fx.jamClick(false); if (hook) fx.rush(); }
-  if (now >= release && active) {
+  if (!cart && now >= release && active) {
     const age = now - release;
     const period = hook ? 0.17 : 0.43;
     const step = Math.floor(age / period);
@@ -104,7 +110,7 @@ function updateSnare(s, prev, now) {
       fx.step((s.deadline - now) * 0.68, 0, hook);
       if (hook && step > 0 && step % 6 === 0) fx.rush();
     }
-  } else if (!hook && !isFinite(s.end)) {
+  } else if (s.kind === "grab" && !isFinite(s.end)) {
     const fleeing = now > contact + 2;
     const period = fleeing || (now > contact - 0.92 && early) ? 0.18 : 0.57;
     if ((early || fleeing) && crossed(Math.floor(now / period) * period))
@@ -169,6 +175,7 @@ function guardPose(s, time) {
 
 function drawSnare(level, time) {
   const s = level.snare;
+  if (s.kind === "cart") return drawTwins(s,time);
   const now = Math.min(time, isFinite(s.end) ? s.lastTap : s.deadline);
   const paint = ({ x, h, frame, feet }, alpha) => {
     ctx.globalAlpha = alpha;

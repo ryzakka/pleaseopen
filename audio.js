@@ -786,6 +786,35 @@ const fx = (() => {
       play(181+i*8,83,.13,.086);
       knock(.11,.11);
     },
+    toyRoll(side) {
+      if (!ac || muted) return;
+      const out = inHall(side*.51,.46);
+      out.pan.linearRampToValueAtTime(0,ac.currentTime+.44);
+      play(580,3100,.44,.19,0,true,out,.19);
+      for (const d of [0,.11,.2,.28,.35,.41]) {
+        play(2010,340,.075,.06+.16*d,d,true,out);
+        play(396,271,.07,.042+.09*d,d,false,out);
+      }
+    },
+    toyLaugh(side) {
+      if (!ac || muted) return;
+      const out = inHall(side*.56,.64);
+      if (sample("laugh",.39,out,{rate:1.16})) return;
+      // Short breathy doublets if the recording has not decoded yet.
+      for (const d of [0,.12,.27,.46,.6]) {
+        play(620-d*124,376,.137,.053,d,false,out);
+        play(1420,580,.16,.071,d,true,out);
+      }
+    },
+    toyImpact() {
+      if (!ac || muted) return;
+      knock(0,.27);
+      play(195,44,.25,.29);
+      for (const d of [0,.066,.145]) {
+        play(4210,610,.16,.16,d,true);
+        play(1360,1090,.24,.045,d);
+      }
+    },
     crutchPlant(distance,lane) {
       if (!ac || muted) return;
       const out = inHall(lane*.45,.32);
@@ -1610,7 +1639,7 @@ const fx = (() => {
     },
     alarm(worker, spirit, form) {
       cut();
-      const high = spirit === 0 || form === "doll" || form === "teke";
+      const high = form === "cartBoy" || spirit === 0 || form === "doll" || form === "teke";
       const recorded = sample(high ? "scream" : "cry", 0.38, master,
         { rate: spirit === 2 ? 0.94 : 1, limit: 1.54 });
       if (worker != null) {

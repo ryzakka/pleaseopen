@@ -46,6 +46,7 @@ const languages = {
     wait: "Tunggu penumpang masuk.",
     odd: "Lantai Janggal",
     jam: "Pintu macet.",
+    toy: "Awas, keranjang!",
     hooked: "Kait menahan pintu!",
     shock: "Kau membeku ketakutan…",
     strain: n => "Ketuk cepat! " + n + "× lagi",
@@ -300,6 +301,7 @@ const languages = {
     wait: "Wait for passengers to board.",
     odd: "The Unlisted Floor",
     jam: "Door jammed.",
+    toy: "Watch the cart!",
     hooked: "The hook caught the door!",
     shock: "Frozen in fear…",
     strain: n => "Tap fast! " + n + " left",
@@ -554,6 +556,7 @@ const languages = {
     wait: "乗客が乗るまで待とう。",
     odd: "消えた階",
     jam: "扉が閉まらない。",
+    toy: "カートに注意！",
     hooked: "扉に鉤が掛かった！",
     shock: "恐怖で動けない…",
     strain: n => "連打！ あと" + n + "回",
@@ -2698,6 +2701,35 @@ const fx = (() => {
       play(181+i*8,83,.13,.086);
       knock(.11,.11);
     },
+    toyRoll(side) {
+      if (!ac || muted) return;
+      const out = inHall(side*.51,.46);
+      out.pan.linearRampToValueAtTime(0,ac.currentTime+.44);
+      play(580,3100,.44,.19,0,true,out,.19);
+      for (const d of [0,.11,.2,.28,.35,.41]) {
+        play(2010,340,.075,.06+.16*d,d,true,out);
+        play(396,271,.07,.042+.09*d,d,false,out);
+      }
+    },
+    toyLaugh(side) {
+      if (!ac || muted) return;
+      const out = inHall(side*.56,.64);
+      if (sample("laugh",.39,out,{rate:1.16})) return;
+      // Short breathy doublets if the recording has not decoded yet.
+      for (const d of [0,.12,.27,.46,.6]) {
+        play(620-d*124,376,.137,.053,d,false,out);
+        play(1420,580,.16,.071,d,true,out);
+      }
+    },
+    toyImpact() {
+      if (!ac || muted) return;
+      knock(0,.27);
+      play(195,44,.25,.29);
+      for (const d of [0,.066,.145]) {
+        play(4210,610,.16,.16,d,true);
+        play(1360,1090,.24,.045,d);
+      }
+    },
     crutchPlant(distance,lane) {
       if (!ac || muted) return;
       const out = inHall(lane*.45,.32);
@@ -3522,7 +3554,7 @@ const fx = (() => {
     },
     alarm(worker, spirit, form) {
       cut();
-      const high = spirit === 0 || form === "doll" || form === "teke";
+      const high = form === "cartBoy" || spirit === 0 || form === "doll" || form === "teke";
       const recorded = sample(high ? "scream" : "cry", 0.38, master,
         { rate: spirit === 2 ? 0.94 : 1, limit: 1.54 });
       if (worker != null) {
@@ -4479,6 +4511,144 @@ function crossingShade(figure, i, u, side) {
 }
 
 ;
+// Reserve one ghost-only call after the introductory floors, before
+// assigning shaft hauntings or other jams. Keep the whole rescue roster.
+function planTwins(stops, chapter, reduced, random = Math.random) {
+  if (chapter !== 0 && chapter !== 1) return;
+  const choices = [];
+  for (let i=4; i<stops.length-1; i++) {
+    const s = stops[i];
+    if (s.snare?.kind==="cart") return;
+    if (!s.actors.length || s.snare || s.phantom || s.actors.some(a=>a.kind==="H")) continue;
+    const cost = (s.scare ? 4 : 0) + (s.incident ? 2 : 0) +
+      (s.actors.some(a=>a.entry || a.trail || a.falseReflection) ? 1 : 0);
+    choices.push({i,cost});
+  }
+  if (!choices.length) return;
+  const cost = Math.min(...choices.map(c=>c.cost));
+  const pool = choices.filter(c=>c.cost===cost);
+  const {i} = pool[Math.floor(random()*pool.length)];
+  const {floor,hall,light,ambience,tier} = stops[i];
+  const side = random()<.5 ? -1 : 1;
+  const push = 1.48 + random()*.42;
+  const contact = push+.44;
+  const deadline = contact + (chapter===0 ? 3.6 : 3.45) + (reduced ? 1.55 : 0);
+  stops[i] = {
+    floor,hall,light,ambience,tier,chapter,side,rate:1,
+    actors:[
+      {kind:"G",form:"cartGirl",lane:side*.65,at:Infinity},
+      {kind:"G",form:"cartBoy",lane:0,at:deadline},
+    ],
+    snare:{
+      kind:"cart",push,contact,release:contact,deadline,side,
+      required:chapter===0 ? 13 : 15,
+      taps:0,lastTap:-Infinity,end:Infinity,
+      strokes:[{start:push+.09,end:contact,from:0,to:.5}],
+    },
+  };
+}
+
+// Real time drives both shoes and their audio contacts. The girl continues
+// walking after the laugh, while the boy cuts past her into the centre.
+function twinMotion(s,time) {
+  const now = Math.min(time,isFinite(s.end) ? s.lastTap : s.deadline);
+  const run = Math.max(0,now-s.contact);
+  const u = run/(s.deadline-s.contact);
+  const stride = run*(5.6+u*1.45);
+  const walk = Math.max(0,now-s.contact-.62);
+  const distance = 4.85*(1-u)/(1+1.75*u);
+  return {now,run,u,stride,walk,distance};
+}
+if (typeof module!=="undefined") module.exports = {planTwins,twinMotion};
+
+function updateTwins(s,prev,now) {
+  const crossed = time => prev<time && time<=now;
+  if (crossed(s.push)) fx.toyRoll(s.side);
+  if (crossed(s.contact-.12)) fx.toyLaugh(s.side);
+  if (crossed(s.contact)) fx.toyImpact();
+  if (isFinite(s.end)) return;
+  const m = twinMotion(s,now), before = twinMotion(s,prev);
+  if (Math.floor(m.stride)>Math.floor(before.stride))
+    fx.step(m.distance,-s.side*(1-m.u)*.53,true);
+  if (Math.floor(m.walk/.61)>Math.floor(before.walk/.61))
+    fx.step(3.75-m.walk*.26,s.side*.67);
+}
+
+const girlFrames = [[59,22,212,436],[380,5,195,456],[696,6,193,459],[1011,6,183,460]];
+const boyFrames = [[55,475,237,442],[357,475,245,455],[668,475,245,455],[977,475,249,458]];
+function drawTwins(s,time) {
+  const {now,run,stride,u,walk,distance} = twinMotion(s,time);
+  const flight = clamp((now-s.push)/.44);
+  const laugh = now>=s.contact-.12 && walk===0;
+  const step = walk/.61;
+  const shove = smooth((now-s.push+.24)/.24);
+  const girlHeight = 147+13*shove+walk*15;
+  const lane = Math.min(46,layout.aspect*85);
+  const gx = s.side*(lane+walk*4+3*Math.sin(step*Math.PI));
+  const gy = 267+girlHeight*.94;
+  const pose = laugh ? 1 : now<s.push-.18 || walk>0 ? 2+Math.floor(step)%2 : 0;
+  const boyHeight = 397/(1+distance*.84);
+  const emerge = smooth((flight-.34)/.66);
+  const bx = s.side*lane*((1-emerge)-emerge*(1-u)) +
+    .021*boyHeight*Math.sin(stride*Math.PI);
+  ctx.save();
+  actorSpace();
+  ctx.translate(480,0);
+  function girl() {
+    const bounce = laugh && !reduced ? 2.7*Math.sin(31*(now-s.contact)) : 0;
+    sprite([art.twins,...girlFrames[pose]],gx,gy,girlHeight+bounce+.9*Math.sin(step*6.28),
+      .72+walk*.065);
+  }
+  function boy() {
+    if (!emerge) return;
+    const frame = Math.floor(stride*2)%4;
+    const lift = Math.sin(Math.PI*(stride%1));
+    ctx.save();
+    ctx.globalAlpha = emerge;
+    const feet = 270+boyHeight*.88;
+    sprite([art.twins,...boyFrames[frame]],bx,feet,
+      boyHeight*(1+.034*lift),.51+.57*Math.min(1,boyHeight/294));
+    ctx.restore();
+  }
+  if (boyHeight<girlHeight) { boy(); girl(); }
+  else { girl(); boy(); }
+  // Keep the handle level with the palms before release. Perspective
+  // foreshortens the first half of the roll. The rim tips on impact.
+  const reach = flight/(2.05-1.05*flight);
+  const tip = smooth(run/.18);
+  const pressure = clamp((ratchetPosition(s,time,reduced)-.5)/.5);
+  const fall = smooth((time-s.end+.23)/.23);
+  const height = 87+(Math.min(174,layout.aspect*350)-87)*reach;
+  const cx = gx*(1-reach);
+  const cy = (gy+6)*(1-reach)+532*reach+fall*117;
+  ctx.save();
+  ctx.translate(cx,cy);
+  // Rotate around a front wheel, swapping to the fallen pose at impact.
+  ctx.rotate(s.side*(.044*Math.sin(flight*Math.PI*5)+(run<.085 ? tip : tip-1)*.52));
+  if (run<.085) {
+    sprite([art.twins,34,941,249,313],0,0,height,.83+.24*reach);
+  } else {
+    const kick = reduced ? 0 : Math.max(0,1-(time-s.lastTap)/.12);
+    const w = Math.min(201,layout.aspect*292);
+    ctx.scale(1-pressure*.43,.89+.08*kick);
+    sprite([art.twins,321,1011,301,239],0,0,w*239/301,1.02);
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+function twinScare(g,z,shake) {
+  g.save();
+  g.translate(480+shake,270);
+  g.filter="brightness(.62)";
+  g.drawImage(art.twins,946,940,308,314,-375,-246,495,505);
+  const size = 405+z*318;
+  g.filter="brightness(1.23)";
+  g.drawImage(art.twins,631,941,306,313,23-size*.5,-size*.46,size,size*313/306);
+  g.restore();
+}
+
+;
 // Lift encounters use real seconds, like the door motor. The attack clock
 // stops on the last accepted press, even if the latch is still moving.
 function snareStop(level, kind, chapter, reduced) {
@@ -4533,7 +4703,7 @@ function tapSnare(s, now) {
   if (s.abandoned || now < s.release || now >= s.deadline || s.taps >= s.required) return false;
   s.lastTap = now;
   const last = ++s.taps === s.required;
-  const initial = s.kind === "hook" ? 0.2 : 0;
+  const initial = s.kind === "cart" ? .5 : s.kind === "hook" ? .2 : 0;
   const previous = s.strokes.at(-1);
   const start = Math.max(now, previous?.end ?? 0);
   const end = start + (last ? 0.23 : 0.105);
@@ -4556,15 +4726,21 @@ function updateSnare(s, prev, now) {
   const hook = s.kind === "hook";
   const { contact, release } = s;
   const crossed = at => prev < at && now >= at;
-  const early = !hook && now < contact;
+  const cart = s.kind === "cart";
+  const early = s.kind === "grab" && now < contact;
   const active = now >= release && !isFinite(s.end);
   closeButton.disabled = !(early && now >= opening || active);
   closeButton.classList.toggle("pushed", now - s.lastTap < 0.085);
-  const label = active ? words.strain(s.required - s.taps) :
-    now >= release ? "" : hook ? (now > 1.46 ? words.hooked : "") :
-    early ? "" : words.shock;
+  let label = "";
+  if (active) label = words.strain(s.required - s.taps);
+  else if (now < release) {
+    if (cart && now >= s.push-.18) label = words.toy;
+    if (hook && now > 1.46) label = words.hooked;
+    if (s.kind === "grab" && !early) label = words.shock;
+  }
   if (el("hint").textContent !== label) el("hint").textContent = label;
-  if (hook) {
+  if (cart) updateTwins(s, prev, now);
+  else if (hook) {
     if (crossed(contact - 0.43)) fx.chain(false);
     if (crossed(contact)) fx.chain(true);
   } else {
@@ -4577,7 +4753,7 @@ function updateSnare(s, prev, now) {
   }
   if (crossed(contact)) fx.dimLamp();
   if (crossed(release)) { fx.jamClick(false); if (hook) fx.rush(); }
-  if (now >= release && active) {
+  if (!cart && now >= release && active) {
     const age = now - release;
     const period = hook ? 0.17 : 0.43;
     const step = Math.floor(age / period);
@@ -4585,7 +4761,7 @@ function updateSnare(s, prev, now) {
       fx.step((s.deadline - now) * 0.68, 0, hook);
       if (hook && step > 0 && step % 6 === 0) fx.rush();
     }
-  } else if (!hook && !isFinite(s.end)) {
+  } else if (s.kind === "grab" && !isFinite(s.end)) {
     const fleeing = now > contact + 2;
     const period = fleeing || (now > contact - 0.92 && early) ? 0.18 : 0.57;
     if ((early || fleeing) && crossed(Math.floor(now / period) * period))
@@ -4650,6 +4826,7 @@ function guardPose(s, time) {
 
 function drawSnare(level, time) {
   const s = level.snare;
+  if (s.kind === "cart") return drawTwins(s,time);
   const now = Math.min(time, isFinite(s.end) ? s.lastTap : s.deadline);
   const paint = ({ x, h, frame, feet }, alpha) => {
     ctx.globalAlpha = alpha;
@@ -4828,7 +5005,7 @@ function planHaunting(stops, reduced, random = Math.random) {
   if (roll >= chance) return null;
   const inside = roll < chance/2;
   const quiet = (s) =>
-    !s.phantom && !s.bait &&
+    !s.phantom && !s.snare && !s.bait &&
     !s.incident &&
     !s.actors.some(
       (a) => a.falseReflection || a.tail || a.act || a.trip || a.grab || a.seat || a.trail,
@@ -8614,6 +8791,10 @@ function grinFrame(a, m, frame) {
   return [visitorLayer, 0, 0, w, h + margin, flip];
 }
 function visitorScare(actor, z, shake) {
+  if (actor.form==="cartBoy") {
+    twinScare(ctx,z,shake);
+    return true;
+  }
   if (actor.cast === siteId) {
     const tile = actor.portrait ?? actor.role;
     const image = actor.portrait==null ? art.siteFaces : art.rescueFaces;
@@ -14587,6 +14768,7 @@ function finishOpening() {
 // Match the order of visitorScare: a disguised resident's final role
 // takes priority over the approach animation, including borrowed faces.
 function lastPortrait(actor, location, faces) {
+  if (actor.form==="cartBoy") return ["twins",2,3,4,4];
   if (actor.hunt) return ["huntFaces", actor.hunt.chapter - 2, actor.hunt.row, 4, 3];
   if (actor.omen) return ["omenFaces", actor.omen.chapter - 3, actor.omen.row, 3, 2];
   const cast = actor.cast ?? location;
@@ -16194,7 +16376,7 @@ Promise.all([
   lettering,
   ...[
     "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
-    "climbers", "site", "cast9", "siteFaces", "rescue", "rescueFaces", "tower",
+    "climbers", "site", "cast9", "siteFaces", "rescue", "rescueFaces", "twins", "tower",
     "lift",
     "cover",
     "placesA",
@@ -16343,6 +16525,7 @@ function start() {
   el("pauseBus").hidden = isLift(chapter);
   el("pauseBus").setAttribute("aria-label", words.bus.pause);
   if (isLift(chapter) && chapter !== siteId) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
+  planTwins(stops, chapter, reduced);
   haunting = chapter >= 6 ? null : planHaunting(stops, reduced);
 
   planSnares(stops, chapter, reduced, haunting);
