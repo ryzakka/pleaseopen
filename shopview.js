@@ -398,7 +398,236 @@ function shopBody(
   g.restore();
 }
 
+// Each aisle uses the same floor plane in surveillance and through the gap.
+// The original arcade remains visible in the first and last hours.
+const stockRects = [
+  [95, 20, 481, 575], [680, 79, 519, 523],
+  [80, 627, 505, 596], [678, 700, 524, 519],
+];
+function stockProp(g, id, x, y, width, rocking = 0) {
+  const rect = stockRects[id];
+  const h = width * rect[3] / rect[2];
+  shopShadow(g,x,y,width*.69,h*.07);
+  g.save();
+  g.translate(x,y);
+  // Only the horse moves. Bolt the motor housing to the tiles.
+  const draw = () => {
+    if (id!==2) {
+      g.drawImage(art.stock,...rect,-width/2,-h,width,h);
+      return;
+    }
+    const [sx,sy,sw,sh] = rect;
+    const join = 405, joint = h*(1-join/sh);
+    g.drawImage(art.stock,sx,sy+join,sw,sh-join,-width/2,-joint,width,joint);
+    g.save();
+    g.translate(0,-joint);
+    g.rotate(rocking);
+    g.drawImage(art.stock,sx,sy,sw,join,-width/2,joint*.025+joint-h,width,h-joint);
+    g.restore();
+  };
+  g.save();
+  g.scale(1,-.48);
+  g.globalAlpha=.19;
+  draw();
+  g.restore();
+  draw();
+  g.restore();
+}
+
+function shopReceipt(g,x,y,length,width,bloody) {
+  // A crumpled thermal strip unspools in little spurts.
+  for(let i=0; i<length; i+=2) {
+    const dx=x+Math.sin(i*.042)*width*.18+Math.sin(i*.083)*width*.09;
+    g.fillStyle=i%32<6?"#908570":"#c7bba3";
+    g.fillRect(dx-width/2,y+i,width,2.3);
+    if(i%6===0) {
+      g.fillStyle=bloody?"#790c0a":"#554636";
+      g.fillRect(dx-width*.38,y+i,width*(.36+grainAt(i,7)*.4),1.3);
+    }
+  }
+}
+
+function shopAisle(g,v,W,H,feed) {
+  const i=v.aisle;
+  const time = feed ? v.feedTime : shift.seconds;
+  const t = reduced ? 1.83 : time;
+  const scale=Math.max(W,H)/600;
+  const film = feed && v.intruder && time>=2.32 && time<2.97;
+  g.save();
+  g.beginPath();
+  g.rect(0,0,W,H);
+  g.clip();
+  g.translate(W/2,H);
+  g.scale(scale,scale);
+  g.translate(-300,-600);
+  g.drawImage(art.aisles,(i%2)*627+2,(i>>1)*627+2,623,623,0,0,600,600);
+  if (film) {
+    const near= reduced ? .5 : smooth((time-2.35)/.52);
+    const size=138+near*175;
+    const x=300+v.side*44;
+    g.save();
+    g.filter="brightness(.36) saturate(.4)";
+    shopPerson(g,(v.role+2)%6,3,x,389+near*82,size);
+    g.restore();
+  }
+  if (i===0) {
+    stockProp(g,1,129,feed?490:531,128);
+    if (feed) {
+      const length = 9+Math.floor(26*smooth((t-.49)/1.1))*7;
+      shopReceipt(g,89,282+smooth((t-1.62)/.59)*137,length,18,false);
+      shopGlow(g,76,275,57,39,"#bc260c77");
+    }
+  } else if (i===1) {
+    stockProp(g,3,471,feed?461:523,125);
+    if (feed && t>1.61) {
+      g.save();
+      g.translate(93,321);
+      g.rotate(-.11);
+      g.globalCompositeOperation="screen";
+      g.globalAlpha=.54;
+      shopFace(g,4,0,57,98);
+      g.restore();
+    }
+    for (let n=0;n<8;n++) {
+      const x=(n%2?86:514)+Math.sin(t*.89+n*17)*79;
+      shopGlow(g,x,519+22*Math.cos(n*4+t*.72),135,36,"#b5dbed33");
+    }
+  } else if (i===2) {
+    const angle=feed && !reduced ? Math.sin(Math.max(0,t-.49)*5.61)*.134 : 0;
+    stockProp(g,2,443,feed?495:537,153,angle);
+    shopGlow(g,412,531,79,87,"#bd230e42");
+  } else {
+    // The vinyl strips share a draft, with each loose end trailing the next.
+    for (let j=0; j<5; j++) {
+      const x=535+j*15;
+      const gust=Math.sin(t*2.6-.41*j)*(feed?22:7);
+      const end=437+j*5;
+      const strip=g.createLinearGradient(x,210,x+gust,end);
+      strip.addColorStop(0,"#b4ccd311");
+      strip.addColorStop(.68,"#6a747747");
+      strip.addColorStop(1,"#c4ccba26");
+      g.beginPath();
+      g.moveTo(x,70);
+      g.quadraticCurveTo(x-4,372,x+gust,end);
+      g.lineTo(x+16+gust,end-4);
+      g.quadraticCurveTo(x+11,372,x+16,70);
+      g.fillStyle=strip;
+      g.fill();
+      g.lineWidth=1.2;
+      g.strokeStyle="#b4cac75a";
+      g.stroke();
+    }
+    const u=feed ? smooth((t-.48)/1.88) : 1;
+    const x=feed ? -89+512*u : 143;
+    stockProp(g,0,x,feed?475+37*u:543,feed?127+58*u:145);
+  }
+  g.fillStyle=feed?"#07151431":"#08091140";
+  g.fillRect(0,0,600,600);
+  g.restore();
+}
+
+function shopFeed(g,v,W,H) {
+  const t=v.feedTime;
+  g.save();
+  g.beginPath();
+  g.rect(0,0,W,H);
+  g.clip();
+  shopAisle(g,v,W,H,true);
+  const unit=Math.min(W,H);
+  const size=unit*.046;
+  const interference=t<.19 || t>2.96 || (v.intruder && t>=2.32 && t<2.44);
+  if (!reduced && interference) {
+    for (let k=0;k<115;k++) {
+      const n=grainAt(k,Math.floor(t*22));
+      g.fillStyle=k%3?"#060a0a75":"#b9cabe64";
+      g.fillRect(0,H*n,W,1+k%4);
+    }
+  }
+  g.fillStyle="#020b0f37";
+  for(let j=0;j<H;j+=4)g.fillRect(0,j,W,1);
+  g.fillStyle="#040809c7";
+  g.fillRect(0,0,W,size*2.15);
+  g.fillRect(0,H-size*2.26,W,size*2.26);
+  g.font="bold "+size+"px Mono, Japanese, monospace";
+  g.textAlign="left";
+  g.fillStyle="#dbded0";
+  g.fillText("B1  CAM "+digits([3,7,12,16][v.aisle]),size*.77,size*1.42);
+  g.fillText(words.shop.feeds[v.aisle],size*.77,H-size*.76,W*.54);
+  g.textAlign="right";
+  g.fillText(shopTime(v)+":0"+Math.floor(t),W-size*.77,size*1.42);
+  g.fillStyle="#bcb4a2";
+  g.fillText(words.shop.skipFeed,W-size*.77,H-size*.76,W*.38);
+  if (reduced || t%1<.63) {
+    g.fillStyle="#ff4225";
+    g.beginPath();
+    g.arc(W-size*6.4,size*1.06,size*.26,0,Math.PI*2);
+    g.fill();
+  }
+  g.restore();
+}
+
+function shopAnomaly(g,v,x,floor,h,sway) {
+  const p=smooth((v.exposure-.23)/.64);
+  if (!p) return;
+  const side=v.side;
+  g.save();
+  g.translate(x,floor);
+  g.scale(side*h/400,h/400);
+  g.globalAlpha*=p;
+  if(v.sign==="paper") {
+    shopReceipt(g,67,-107,107,21,true);
+    g.fillStyle="#992116";
+    g.beginPath();
+    g.ellipse(65,0,24,4,0,0,Math.PI*2);
+    g.fill();
+  } else if(v.sign==="frost") {
+    shopGlow(g,17,-18,134,61,"#93c4d480");
+    // Frost runs against gravity in branches up both trouser legs.
+    g.strokeStyle="#c3e9f7bc";
+    g.lineWidth=1.45;
+    for(let j=0;j<6;j++) {
+      const dir=j%2?1:-1;
+      let dx=dir*(16+grainAt(j,6)*21);
+      let dy=0;
+      const height=52+grainAt(j,3)*44;
+      g.beginPath();
+      g.moveTo(dx,dy);
+      for(let k=1;k<=8*p;k++) {
+        dx+=(grainAt(k,j)-.5)*11;
+        dy=-k*height/8;
+        const tip=dx+dir*(k%2?1:-1)*(5+grainAt(j,k)*9);
+        g.lineTo(dx,dy);
+        g.lineTo(tip,dy-10);
+        g.lineTo(tip,dy-14);
+        g.moveTo(dx,dy);
+      }
+      g.stroke();
+    }
+  } else if(v.sign==="strings") {
+    g.strokeStyle="#bf2c1d";
+    g.lineWidth=2.3;
+    for(const d of [-1,1]) {
+      g.beginPath();
+      g.moveTo(d*22,-19);
+      g.lineTo(d*(82+sway*8),-132);
+      g.moveTo(d*39,-18);
+      g.lineTo(d*(103+sway*8),-122);
+      g.moveTo(d*22+18,-21);
+      g.ellipse(d*22,-21,18,4,0,0,Math.PI*2);
+      g.stroke();
+    }
+  } else if(v.sign==="reach") {
+    // A second set of fingers slides along the tiles beside the boots.
+    shopShadow(g,80+28*p,0,58,7);
+    g.globalCompositeOperation="screen";
+    g.globalAlpha*=.83;
+    g.drawImage(art.shopFaces,838,955,412,215,36+28*p,-42+sway*2,84,45);
+  }
+  g.restore();
+}
+
 function shopSigns(g, v, x, y, h, sway) {
+  if (v.sign) shopAnomaly(g,v,x,y,h,sway);
   const side = v.side;
   if (v.clue === "blood" || v.stain) {
     const red = v.clue === "blood";
@@ -430,7 +659,22 @@ function shopSigns(g, v, x, y, h, sway) {
 // Draw the visitor once, in world space. Only a rescue or breach crosses
 // the threshold. At all other times the shutter and sill occlude the body.
 function shopThreshold(g, v, W, H) {
-  if (v.saved) return;
+  if (v.saved) {
+    if (v.follower == null) return;
+    // During automatic closure a second body races into the narrowing gap.
+    // This actor belongs to the pursuer, never to the rescued customer.
+    const elapsed=v.age-v.phaseAt;
+    const rush=v.pursued ? 1 : smooth((elapsed-.08)/.52);
+    const progress=v.pursued ? v.taps/v.required : 0;
+    if (rush>0) shopBody(g,{
+      role:v.follower, pose:6, ghost:true, age:v.age,
+      reach:(.96-.33*progress)*rush,
+      scale:H*(.43+.7*rush-.22*progress),
+      x:W*(.5-v.side*(.47-.41*rush)),
+      floor:H*(.66+.295*rush-.055*progress)
+    });
+    return;
+  }
   const { pose, ready, walk, rush, press } = shopMotion(v);
   const { role, age, side, exposure } = v;
   const sway = reduced ? 0 : Math.sin(age * 3.5);
@@ -683,7 +927,8 @@ function renderShop() {
   if (gap) {
     // Keep tile seams still at all three inspection stops.
     const pan = reduced ? 0 : 42 * (1 - smooth((v.position - 0.25) / 0.75));
-    g.drawImage(art.shopMall, 95 + pan, pan, 1064 - 2 * pan, 615 - pan, 0, 0, W, H);
+    if (v.aisle != null) shopAisle(g,v,W,H,false);
+    else g.drawImage(art.shopMall, 95 + pan, pan, 1064 - 2 * pan, 615 - pan, 0, 0, W, H);
     const spill = g.createLinearGradient(0, H * 0.67, 0, H);
     spill.addColorStop(0, "#dbe8d000");
     spill.addColorStop(1, "#dbe8d027");
@@ -699,6 +944,7 @@ function renderShop() {
   g.drawImage(img, 366, 162, 940, 663, 0, -gap, W, H);
   makerPlate(g, W * .82, H * .75 - gap, Math.min(W * .13, 76), "paper");
   shopGrip(g, v, W, H, gap);
+  if (v.phase==="camera") shopFeed(g,v,W,H);
   g.restore();
   shopLight(g, v, x, y, W, H, gap);
   g.fillStyle = "rgba(0,1,4," + (1 - light * 0.95) + ")";

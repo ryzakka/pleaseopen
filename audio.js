@@ -410,7 +410,39 @@ const fx = (() => {
       const ear=ac.createStereoPanner();
       ear.pan.value=side*.26;
       ear.connect(master);
-      if(name==="knock") {
+      // Short, non-musical CCTV cues. Every motor stops before the next knock.
+      if(name==="relay" || name==="interference") {
+        play(4900,850,.18,.124,0,true,ear);
+        knock(.03,.104);
+        if(name==="interference") play(96,32,.38,.164);
+      } else if(name==="printer" || name==="paper") {
+        const n=name==="printer"?11:4;
+        for (let i=0;i<n;i++) {
+          play(2160,890,.072,.071,i*.085,true,ear);
+          play(382,278,.061,.027,i*.085,false,ear);
+        }
+      } else if(name==="tear") {
+        play(1730,4200,.19,.125,0,true,ear);
+        knock(.17,.075,ear);
+      } else if(name==="compressor") {
+        play(88,48,1.75,.105,0,false,ear,.32);
+        play(620,380,1.52,.073,0,true,ear,.26);
+      } else if(name==="glass" || name==="frost") {
+        for (const delay of [0,.105,.29]) {
+          play(2680,2340,.175,.025,delay,false,ear);
+          play(4550,1130,.107,.097,delay,true,ear);
+        }
+      } else if(name==="spring" || name==="strings") {
+        creak(0,name==="spring"?.68:.41,1.31,.12,ear);
+        knock(.13,.06,ear);
+      } else if(name==="wheels") {
+        creak(.02,1.19,.8,.12,ear);
+        for (let i=0;i<6;i++) knock(i*.18,.059,ear);
+      } else if(name==="rattle" || name==="reach") {
+        play(930,189,.53,.135,0,true,ear);
+        knock(.19,.108,ear);
+        knock(.33,.081,ear);
+      } else if(name==="knock") {
         knock(0,.18,ear); knock(.23,.125,ear);
         sample("stepC",.26,ear);
       } else if(name==="cart") {

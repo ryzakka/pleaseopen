@@ -66,6 +66,31 @@ function shopNight(random = Math.random) {
       v.span = 60 / slots;
     });
   }
+  // The corridor behind the same gate changes on the hour. The first
+  // two examples stay familiar. The last hour returns to the dark arcade.
+  const areas = [null, ...Array.from({length:4}, () => draw("aisles", [0,1,2,3])), null];
+  const marked = pick([2,3,4]);
+  for (let hour=1; hour<=4; hour++) {
+    const group = queue.filter(v => v.hour===hour);
+    for (const v of group) v.aisle = areas[hour];
+    group[0].camera = true;
+    group[0].intruder = hour===marked;
+    // Keep the original tell alongside a conspicuous local anomaly.
+    const choices = group.filter(v => v.ghost && !v.alarm && v.trick==="plain");
+    if (choices.length) {
+      const v = pick(choices);
+      v.sign = ["paper","frost","strings","reach"][v.aisle];
+      v.attention = Math.max(2.45, v.attention);
+    }
+  }
+  // One late straggler may follow a rescue. Never stack it with a crowd,
+  // a double, or another scripted struggle on the adjacent visit.
+  const eligible = queue.filter((v,i) => v.hour>=3 && !v.ghost && !v.double &&
+    !v.camera && [queue[i-1],queue[i+1]].every(n=>n && !n.camera && !n.alarm && n.trick==="plain"));
+  if (eligible.length && random()<.78) {
+    const host = pick(eligible);
+    host.follower = (host.role + 1 + Math.floor(random()*5))%6;
+  }
   return queue;
 }
 
@@ -73,7 +98,8 @@ function shopVisit(v, reduced) {
   return {
     ...v,
     age: 0,
-    phase: "knock",
+    phase: v.camera ? "camera" : "knock",
+    feedTime: 0,
     phaseAt: 0,
     level: 0,
     position: 0,
@@ -108,6 +134,7 @@ function shopStruggle(v) {
   v.deadline = v.age + (v.alarm ? 6.9 : 4.9) - v.hour * 0.17 + (v.reduced ? 2 : 0);
 }
 function shopCan(v, up) {
+  if (v.phase === "camera") return true;
   if (v.phase === "fight") return !up && v.age < v.deadline;
   if (v.phase !== "peek" || v.age < v.moveAt + v.motion || v.age >= v.deadline) return false;
   if (!up) return v.level > 0;
@@ -115,6 +142,10 @@ function shopCan(v, up) {
 }
 function shopInput(v, up) {
   if (!shopCan(v, up)) return false;
+  if (v.phase === "camera") {
+    shopChange(v, "knock");
+    return true;
+  }
   if (v.phase === "fight") {
     v.taps++;
     v.pressure = Math.max(0.035, v.pressure - (v.alarm ? 0.073 : 0.089));
@@ -143,10 +174,24 @@ function shopPace(v) {
   return v.ghost ? 0.18 : 0.225;
 }
 function shopAttacker(v) {
+  if (v.pursued) return v.follower;
   return v.double && v.breach ? (v.role + 1) % 6 : v.role;
 }
 function shopTick(v, dt, cue = () => {}) {
   if (v.result) return v.result;
+  // CCTV runs on its own clock. The visitor does not see or hear the
+  // player during playback and skipping it never raises the shutter.
+  if (v.phase === "camera") {
+    const before = v.feedTime;
+    v.feedTime += dt;
+    const crossed = at => before < at && v.feedTime >= at;
+    if (crossed(.04)) cue("relay");
+    if (crossed(.49)) cue(["printer","compressor","spring","wheels"][v.aisle]);
+    if (crossed(1.61)) cue(["tear","glass","spring","rattle"][v.aisle]);
+    if (v.intruder && crossed(2.32)) cue("interference");
+    if (v.feedTime >= 3.12) shopChange(v, "knock");
+    return;
+  }
   const before = v.age;
   v.age += dt;
   const crossed = (at) => before < at && v.age >= at;
@@ -168,6 +213,7 @@ function shopTick(v, dt, cue = () => {}) {
   } else if (v.phase === "peek") {
     if (v.position > 0.012) {
       v.exposure += dt;
+      if (v.sign && v.exposure-dt<.47 && v.exposure>=.47) cue(v.sign);
       if (v.clue === "blood" && Math.floor(v.exposure * 1.48) > Math.floor((v.exposure - dt) * 1.48))
         cue("drip");
       if (v.exposure >= v.attention && !isFinite(v.noticed)) {
@@ -225,6 +271,12 @@ function shopTick(v, dt, cue = () => {}) {
         cue("lower");
       }
     }
+  } else if (v.phase === "seal" && v.saved && v.follower!=null && !v.pursued && v.position<=.24) {
+    v.pursued = true;
+    v.pressure = .105;
+    shopStruggle(v);
+    v.deadline += .65;
+    cue("grab");
   } else if (v.phase === "seal" && elapsed >= v.motion) {
     cue("latch");
     shopChange(v, "rest");
@@ -261,7 +313,7 @@ function shopTime(v) {
   return [Math.floor(m / 60), m % 60].map((n) => String(n).padStart(2, "0")).join(":");
 }
 if (typeof module !== "undefined")
-  module.exports = { shopNight, shopVisit, shopInput, shopTick, shopTime, shopCan, shopMotion, shutterStops };
+  module.exports = { shopNight, shopVisit, shopInput, shopTick, shopTime, shopCan, shopMotion, shopAttacker, shutterStops };
 
 let shift, visitor;
 function startShop() {
@@ -285,10 +337,10 @@ function shopControls() {
   el("railOpen").disabled = state !== "visit" || !shopCan(v, true);
   closeButton.disabled = state !== "visit" || !shopCan(v, false);
   const text =
-    state !== "visit"
+    state !== "visit" || v.phase === "camera"
       ? ""
       : v.phase === "fight"
-        ? w.tap(v.required - v.taps)
+        ? (v.pursued ? w.tail : w.tap)(v.required - v.taps)
         : v.phase === "knock"
           ? v.alarm
             ? w.alarm
@@ -315,7 +367,14 @@ function shopControls() {
   if (el("hint").textContent !== text) el("hint").textContent = text;
 }
 function pressShop(up) {
-  if (state !== "visit" || busPause.open || !shopInput(visitor, up)) return;
+  if (state !== "visit" || busPause.open) return;
+  const skipping = visitor.phase === "camera";
+  if (!shopInput(visitor, up)) return;
+  if (skipping) {
+    fx.stopEffects();
+    shopControls();
+    return;
+  }
   if (visitor.phase === "fight") {
     if (!visitor.taps) fx.shop("grab");
     visitor.moveAt = visitor.age;
@@ -332,7 +391,7 @@ function updateShop(dt) {
   }
   shift.seconds += dt;
   const result = shopTick(visitor, dt, (name) => {
-    if (name === "lower") fx.roll(0.84, false, 0);
+    if (name === "lower") fx.roll(visitor.follower == null ? .84 : .59, false, 0);
     else if (name === "latch") fx.latch();
     else if (name === "board") {
       shift.queue[shift.index].entered = true;

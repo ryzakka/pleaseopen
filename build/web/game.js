@@ -78,6 +78,9 @@ const languages = {
       open: "Naikkan pintu",
       close: "Turunkan pintu",
       quit: "Akhiri giliran",
+      feeds: ["Kasir 03", "Lorong pendingin", "Area bermain", "Gudang belakang"],
+      skipFeed: "▲ / ▼ Lewati",
+      tail: n => "Ada yang menyusul!  ▼ "+n+"×",
       knock: "Ada ketukan…",
       cart: "Roda troli berdecit…",
       up: "▲ Intip dari bawah",
@@ -329,6 +332,9 @@ const languages = {
       open: "Raise shutter",
       close: "Lower shutter",
       quit: "End shift",
+      feeds: ["Checkout 03", "Freezer aisle", "Game corner", "Loading bay"],
+      skipFeed: "▲ / ▼ Skip",
+      tail: n => "Something followed!  ▼ "+n+"×",
       knock: "A knock…",
       cart: "Wheels squeak…",
       up: "▲ Look underneath",
@@ -580,6 +586,9 @@ const languages = {
       open: "開ける",
       close: "閉める",
       quit: "勤務を終える",
+      feeds: ["レジ 03", "冷凍食品売場", "ゲームコーナー", "搬入口"],
+      skipFeed: "▲ / ▼ スキップ",
+      tail: n => "何かが追ってきた！ ▼ "+n+"回",
       knock: "誰かが叩いている…",
       cart: "車輪の音…",
       up: "▲ 下をのぞく",
@@ -2313,7 +2322,39 @@ const fx = (() => {
       const ear=ac.createStereoPanner();
       ear.pan.value=side*.26;
       ear.connect(master);
-      if(name==="knock") {
+      // Short, non-musical CCTV cues. Every motor stops before the next knock.
+      if(name==="relay" || name==="interference") {
+        play(4900,850,.18,.124,0,true,ear);
+        knock(.03,.104);
+        if(name==="interference") play(96,32,.38,.164);
+      } else if(name==="printer" || name==="paper") {
+        const n=name==="printer"?11:4;
+        for (let i=0;i<n;i++) {
+          play(2160,890,.072,.071,i*.085,true,ear);
+          play(382,278,.061,.027,i*.085,false,ear);
+        }
+      } else if(name==="tear") {
+        play(1730,4200,.19,.125,0,true,ear);
+        knock(.17,.075,ear);
+      } else if(name==="compressor") {
+        play(88,48,1.75,.105,0,false,ear,.32);
+        play(620,380,1.52,.073,0,true,ear,.26);
+      } else if(name==="glass" || name==="frost") {
+        for (const delay of [0,.105,.29]) {
+          play(2680,2340,.175,.025,delay,false,ear);
+          play(4550,1130,.107,.097,delay,true,ear);
+        }
+      } else if(name==="spring" || name==="strings") {
+        creak(0,name==="spring"?.68:.41,1.31,.12,ear);
+        knock(.13,.06,ear);
+      } else if(name==="wheels") {
+        creak(.02,1.19,.8,.12,ear);
+        for (let i=0;i<6;i++) knock(i*.18,.059,ear);
+      } else if(name==="rattle" || name==="reach") {
+        play(930,189,.53,.135,0,true,ear);
+        knock(.19,.108,ear);
+        knock(.33,.081,ear);
+      } else if(name==="knock") {
         knock(0,.18,ear); knock(.23,.125,ear);
         sample("stepC",.26,ear);
       } else if(name==="cart") {
@@ -12816,6 +12857,31 @@ function shopNight(random = Math.random) {
       v.span = 60 / slots;
     });
   }
+  // The corridor behind the same gate changes on the hour. The first
+  // two examples stay familiar. The last hour returns to the dark arcade.
+  const areas = [null, ...Array.from({length:4}, () => draw("aisles", [0,1,2,3])), null];
+  const marked = pick([2,3,4]);
+  for (let hour=1; hour<=4; hour++) {
+    const group = queue.filter(v => v.hour===hour);
+    for (const v of group) v.aisle = areas[hour];
+    group[0].camera = true;
+    group[0].intruder = hour===marked;
+    // Keep the original tell alongside a conspicuous local anomaly.
+    const choices = group.filter(v => v.ghost && !v.alarm && v.trick==="plain");
+    if (choices.length) {
+      const v = pick(choices);
+      v.sign = ["paper","frost","strings","reach"][v.aisle];
+      v.attention = Math.max(2.45, v.attention);
+    }
+  }
+  // One late straggler may follow a rescue. Never stack it with a crowd,
+  // a double, or another scripted struggle on the adjacent visit.
+  const eligible = queue.filter((v,i) => v.hour>=3 && !v.ghost && !v.double &&
+    !v.camera && [queue[i-1],queue[i+1]].every(n=>n && !n.camera && !n.alarm && n.trick==="plain"));
+  if (eligible.length && random()<.78) {
+    const host = pick(eligible);
+    host.follower = (host.role + 1 + Math.floor(random()*5))%6;
+  }
   return queue;
 }
 
@@ -12823,7 +12889,8 @@ function shopVisit(v, reduced) {
   return {
     ...v,
     age: 0,
-    phase: "knock",
+    phase: v.camera ? "camera" : "knock",
+    feedTime: 0,
     phaseAt: 0,
     level: 0,
     position: 0,
@@ -12858,6 +12925,7 @@ function shopStruggle(v) {
   v.deadline = v.age + (v.alarm ? 6.9 : 4.9) - v.hour * 0.17 + (v.reduced ? 2 : 0);
 }
 function shopCan(v, up) {
+  if (v.phase === "camera") return true;
   if (v.phase === "fight") return !up && v.age < v.deadline;
   if (v.phase !== "peek" || v.age < v.moveAt + v.motion || v.age >= v.deadline) return false;
   if (!up) return v.level > 0;
@@ -12865,6 +12933,10 @@ function shopCan(v, up) {
 }
 function shopInput(v, up) {
   if (!shopCan(v, up)) return false;
+  if (v.phase === "camera") {
+    shopChange(v, "knock");
+    return true;
+  }
   if (v.phase === "fight") {
     v.taps++;
     v.pressure = Math.max(0.035, v.pressure - (v.alarm ? 0.073 : 0.089));
@@ -12893,10 +12965,24 @@ function shopPace(v) {
   return v.ghost ? 0.18 : 0.225;
 }
 function shopAttacker(v) {
+  if (v.pursued) return v.follower;
   return v.double && v.breach ? (v.role + 1) % 6 : v.role;
 }
 function shopTick(v, dt, cue = () => {}) {
   if (v.result) return v.result;
+  // CCTV runs on its own clock. The visitor does not see or hear the
+  // player during playback and skipping it never raises the shutter.
+  if (v.phase === "camera") {
+    const before = v.feedTime;
+    v.feedTime += dt;
+    const crossed = at => before < at && v.feedTime >= at;
+    if (crossed(.04)) cue("relay");
+    if (crossed(.49)) cue(["printer","compressor","spring","wheels"][v.aisle]);
+    if (crossed(1.61)) cue(["tear","glass","spring","rattle"][v.aisle]);
+    if (v.intruder && crossed(2.32)) cue("interference");
+    if (v.feedTime >= 3.12) shopChange(v, "knock");
+    return;
+  }
   const before = v.age;
   v.age += dt;
   const crossed = (at) => before < at && v.age >= at;
@@ -12918,6 +13004,7 @@ function shopTick(v, dt, cue = () => {}) {
   } else if (v.phase === "peek") {
     if (v.position > 0.012) {
       v.exposure += dt;
+      if (v.sign && v.exposure-dt<.47 && v.exposure>=.47) cue(v.sign);
       if (v.clue === "blood" && Math.floor(v.exposure * 1.48) > Math.floor((v.exposure - dt) * 1.48))
         cue("drip");
       if (v.exposure >= v.attention && !isFinite(v.noticed)) {
@@ -12975,6 +13062,12 @@ function shopTick(v, dt, cue = () => {}) {
         cue("lower");
       }
     }
+  } else if (v.phase === "seal" && v.saved && v.follower!=null && !v.pursued && v.position<=.24) {
+    v.pursued = true;
+    v.pressure = .105;
+    shopStruggle(v);
+    v.deadline += .65;
+    cue("grab");
   } else if (v.phase === "seal" && elapsed >= v.motion) {
     cue("latch");
     shopChange(v, "rest");
@@ -13011,7 +13104,7 @@ function shopTime(v) {
   return [Math.floor(m / 60), m % 60].map((n) => String(n).padStart(2, "0")).join(":");
 }
 if (typeof module !== "undefined")
-  module.exports = { shopNight, shopVisit, shopInput, shopTick, shopTime, shopCan, shopMotion, shutterStops };
+  module.exports = { shopNight, shopVisit, shopInput, shopTick, shopTime, shopCan, shopMotion, shopAttacker, shutterStops };
 
 let shift, visitor;
 function startShop() {
@@ -13035,10 +13128,10 @@ function shopControls() {
   el("railOpen").disabled = state !== "visit" || !shopCan(v, true);
   closeButton.disabled = state !== "visit" || !shopCan(v, false);
   const text =
-    state !== "visit"
+    state !== "visit" || v.phase === "camera"
       ? ""
       : v.phase === "fight"
-        ? w.tap(v.required - v.taps)
+        ? (v.pursued ? w.tail : w.tap)(v.required - v.taps)
         : v.phase === "knock"
           ? v.alarm
             ? w.alarm
@@ -13065,7 +13158,14 @@ function shopControls() {
   if (el("hint").textContent !== text) el("hint").textContent = text;
 }
 function pressShop(up) {
-  if (state !== "visit" || busPause.open || !shopInput(visitor, up)) return;
+  if (state !== "visit" || busPause.open) return;
+  const skipping = visitor.phase === "camera";
+  if (!shopInput(visitor, up)) return;
+  if (skipping) {
+    fx.stopEffects();
+    shopControls();
+    return;
+  }
   if (visitor.phase === "fight") {
     if (!visitor.taps) fx.shop("grab");
     visitor.moveAt = visitor.age;
@@ -13082,7 +13182,7 @@ function updateShop(dt) {
   }
   shift.seconds += dt;
   const result = shopTick(visitor, dt, (name) => {
-    if (name === "lower") fx.roll(0.84, false, 0);
+    if (name === "lower") fx.roll(visitor.follower == null ? .84 : .59, false, 0);
     else if (name === "latch") fx.latch();
     else if (name === "board") {
       shift.queue[shift.index].entered = true;
@@ -13539,7 +13639,236 @@ function shopBody(
   g.restore();
 }
 
+// Each aisle uses the same floor plane in surveillance and through the gap.
+// The original arcade remains visible in the first and last hours.
+const stockRects = [
+  [95, 20, 481, 575], [680, 79, 519, 523],
+  [80, 627, 505, 596], [678, 700, 524, 519],
+];
+function stockProp(g, id, x, y, width, rocking = 0) {
+  const rect = stockRects[id];
+  const h = width * rect[3] / rect[2];
+  shopShadow(g,x,y,width*.69,h*.07);
+  g.save();
+  g.translate(x,y);
+  // Only the horse moves. Bolt the motor housing to the tiles.
+  const draw = () => {
+    if (id!==2) {
+      g.drawImage(art.stock,...rect,-width/2,-h,width,h);
+      return;
+    }
+    const [sx,sy,sw,sh] = rect;
+    const join = 405, joint = h*(1-join/sh);
+    g.drawImage(art.stock,sx,sy+join,sw,sh-join,-width/2,-joint,width,joint);
+    g.save();
+    g.translate(0,-joint);
+    g.rotate(rocking);
+    g.drawImage(art.stock,sx,sy,sw,join,-width/2,joint*.025+joint-h,width,h-joint);
+    g.restore();
+  };
+  g.save();
+  g.scale(1,-.48);
+  g.globalAlpha=.19;
+  draw();
+  g.restore();
+  draw();
+  g.restore();
+}
+
+function shopReceipt(g,x,y,length,width,bloody) {
+  // A crumpled thermal strip unspools in little spurts.
+  for(let i=0; i<length; i+=2) {
+    const dx=x+Math.sin(i*.042)*width*.18+Math.sin(i*.083)*width*.09;
+    g.fillStyle=i%32<6?"#908570":"#c7bba3";
+    g.fillRect(dx-width/2,y+i,width,2.3);
+    if(i%6===0) {
+      g.fillStyle=bloody?"#790c0a":"#554636";
+      g.fillRect(dx-width*.38,y+i,width*(.36+grainAt(i,7)*.4),1.3);
+    }
+  }
+}
+
+function shopAisle(g,v,W,H,feed) {
+  const i=v.aisle;
+  const time = feed ? v.feedTime : shift.seconds;
+  const t = reduced ? 1.83 : time;
+  const scale=Math.max(W,H)/600;
+  const film = feed && v.intruder && time>=2.32 && time<2.97;
+  g.save();
+  g.beginPath();
+  g.rect(0,0,W,H);
+  g.clip();
+  g.translate(W/2,H);
+  g.scale(scale,scale);
+  g.translate(-300,-600);
+  g.drawImage(art.aisles,(i%2)*627+2,(i>>1)*627+2,623,623,0,0,600,600);
+  if (film) {
+    const near= reduced ? .5 : smooth((time-2.35)/.52);
+    const size=138+near*175;
+    const x=300+v.side*44;
+    g.save();
+    g.filter="brightness(.36) saturate(.4)";
+    shopPerson(g,(v.role+2)%6,3,x,389+near*82,size);
+    g.restore();
+  }
+  if (i===0) {
+    stockProp(g,1,129,feed?490:531,128);
+    if (feed) {
+      const length = 9+Math.floor(26*smooth((t-.49)/1.1))*7;
+      shopReceipt(g,89,282+smooth((t-1.62)/.59)*137,length,18,false);
+      shopGlow(g,76,275,57,39,"#bc260c77");
+    }
+  } else if (i===1) {
+    stockProp(g,3,471,feed?461:523,125);
+    if (feed && t>1.61) {
+      g.save();
+      g.translate(93,321);
+      g.rotate(-.11);
+      g.globalCompositeOperation="screen";
+      g.globalAlpha=.54;
+      shopFace(g,4,0,57,98);
+      g.restore();
+    }
+    for (let n=0;n<8;n++) {
+      const x=(n%2?86:514)+Math.sin(t*.89+n*17)*79;
+      shopGlow(g,x,519+22*Math.cos(n*4+t*.72),135,36,"#b5dbed33");
+    }
+  } else if (i===2) {
+    const angle=feed && !reduced ? Math.sin(Math.max(0,t-.49)*5.61)*.134 : 0;
+    stockProp(g,2,443,feed?495:537,153,angle);
+    shopGlow(g,412,531,79,87,"#bd230e42");
+  } else {
+    // The vinyl strips share a draft, with each loose end trailing the next.
+    for (let j=0; j<5; j++) {
+      const x=535+j*15;
+      const gust=Math.sin(t*2.6-.41*j)*(feed?22:7);
+      const end=437+j*5;
+      const strip=g.createLinearGradient(x,210,x+gust,end);
+      strip.addColorStop(0,"#b4ccd311");
+      strip.addColorStop(.68,"#6a747747");
+      strip.addColorStop(1,"#c4ccba26");
+      g.beginPath();
+      g.moveTo(x,70);
+      g.quadraticCurveTo(x-4,372,x+gust,end);
+      g.lineTo(x+16+gust,end-4);
+      g.quadraticCurveTo(x+11,372,x+16,70);
+      g.fillStyle=strip;
+      g.fill();
+      g.lineWidth=1.2;
+      g.strokeStyle="#b4cac75a";
+      g.stroke();
+    }
+    const u=feed ? smooth((t-.48)/1.88) : 1;
+    const x=feed ? -89+512*u : 143;
+    stockProp(g,0,x,feed?475+37*u:543,feed?127+58*u:145);
+  }
+  g.fillStyle=feed?"#07151431":"#08091140";
+  g.fillRect(0,0,600,600);
+  g.restore();
+}
+
+function shopFeed(g,v,W,H) {
+  const t=v.feedTime;
+  g.save();
+  g.beginPath();
+  g.rect(0,0,W,H);
+  g.clip();
+  shopAisle(g,v,W,H,true);
+  const unit=Math.min(W,H);
+  const size=unit*.046;
+  const interference=t<.19 || t>2.96 || (v.intruder && t>=2.32 && t<2.44);
+  if (!reduced && interference) {
+    for (let k=0;k<115;k++) {
+      const n=grainAt(k,Math.floor(t*22));
+      g.fillStyle=k%3?"#060a0a75":"#b9cabe64";
+      g.fillRect(0,H*n,W,1+k%4);
+    }
+  }
+  g.fillStyle="#020b0f37";
+  for(let j=0;j<H;j+=4)g.fillRect(0,j,W,1);
+  g.fillStyle="#040809c7";
+  g.fillRect(0,0,W,size*2.15);
+  g.fillRect(0,H-size*2.26,W,size*2.26);
+  g.font="bold "+size+"px Mono, Japanese, monospace";
+  g.textAlign="left";
+  g.fillStyle="#dbded0";
+  g.fillText("B1  CAM "+digits([3,7,12,16][v.aisle]),size*.77,size*1.42);
+  g.fillText(words.shop.feeds[v.aisle],size*.77,H-size*.76,W*.54);
+  g.textAlign="right";
+  g.fillText(shopTime(v)+":0"+Math.floor(t),W-size*.77,size*1.42);
+  g.fillStyle="#bcb4a2";
+  g.fillText(words.shop.skipFeed,W-size*.77,H-size*.76,W*.38);
+  if (reduced || t%1<.63) {
+    g.fillStyle="#ff4225";
+    g.beginPath();
+    g.arc(W-size*6.4,size*1.06,size*.26,0,Math.PI*2);
+    g.fill();
+  }
+  g.restore();
+}
+
+function shopAnomaly(g,v,x,floor,h,sway) {
+  const p=smooth((v.exposure-.23)/.64);
+  if (!p) return;
+  const side=v.side;
+  g.save();
+  g.translate(x,floor);
+  g.scale(side*h/400,h/400);
+  g.globalAlpha*=p;
+  if(v.sign==="paper") {
+    shopReceipt(g,67,-107,107,21,true);
+    g.fillStyle="#992116";
+    g.beginPath();
+    g.ellipse(65,0,24,4,0,0,Math.PI*2);
+    g.fill();
+  } else if(v.sign==="frost") {
+    shopGlow(g,17,-18,134,61,"#93c4d480");
+    // Frost runs against gravity in branches up both trouser legs.
+    g.strokeStyle="#c3e9f7bc";
+    g.lineWidth=1.45;
+    for(let j=0;j<6;j++) {
+      const dir=j%2?1:-1;
+      let dx=dir*(16+grainAt(j,6)*21);
+      let dy=0;
+      const height=52+grainAt(j,3)*44;
+      g.beginPath();
+      g.moveTo(dx,dy);
+      for(let k=1;k<=8*p;k++) {
+        dx+=(grainAt(k,j)-.5)*11;
+        dy=-k*height/8;
+        const tip=dx+dir*(k%2?1:-1)*(5+grainAt(j,k)*9);
+        g.lineTo(dx,dy);
+        g.lineTo(tip,dy-10);
+        g.lineTo(tip,dy-14);
+        g.moveTo(dx,dy);
+      }
+      g.stroke();
+    }
+  } else if(v.sign==="strings") {
+    g.strokeStyle="#bf2c1d";
+    g.lineWidth=2.3;
+    for(const d of [-1,1]) {
+      g.beginPath();
+      g.moveTo(d*22,-19);
+      g.lineTo(d*(82+sway*8),-132);
+      g.moveTo(d*39,-18);
+      g.lineTo(d*(103+sway*8),-122);
+      g.moveTo(d*22+18,-21);
+      g.ellipse(d*22,-21,18,4,0,0,Math.PI*2);
+      g.stroke();
+    }
+  } else if(v.sign==="reach") {
+    // A second set of fingers slides along the tiles beside the boots.
+    shopShadow(g,80+28*p,0,58,7);
+    g.globalCompositeOperation="screen";
+    g.globalAlpha*=.83;
+    g.drawImage(art.shopFaces,838,955,412,215,36+28*p,-42+sway*2,84,45);
+  }
+  g.restore();
+}
+
 function shopSigns(g, v, x, y, h, sway) {
+  if (v.sign) shopAnomaly(g,v,x,y,h,sway);
   const side = v.side;
   if (v.clue === "blood" || v.stain) {
     const red = v.clue === "blood";
@@ -13571,7 +13900,22 @@ function shopSigns(g, v, x, y, h, sway) {
 // Draw the visitor once, in world space. Only a rescue or breach crosses
 // the threshold. At all other times the shutter and sill occlude the body.
 function shopThreshold(g, v, W, H) {
-  if (v.saved) return;
+  if (v.saved) {
+    if (v.follower == null) return;
+    // During automatic closure a second body races into the narrowing gap.
+    // This actor belongs to the pursuer, never to the rescued customer.
+    const elapsed=v.age-v.phaseAt;
+    const rush=v.pursued ? 1 : smooth((elapsed-.08)/.52);
+    const progress=v.pursued ? v.taps/v.required : 0;
+    if (rush>0) shopBody(g,{
+      role:v.follower, pose:6, ghost:true, age:v.age,
+      reach:(.96-.33*progress)*rush,
+      scale:H*(.43+.7*rush-.22*progress),
+      x:W*(.5-v.side*(.47-.41*rush)),
+      floor:H*(.66+.295*rush-.055*progress)
+    });
+    return;
+  }
   const { pose, ready, walk, rush, press } = shopMotion(v);
   const { role, age, side, exposure } = v;
   const sway = reduced ? 0 : Math.sin(age * 3.5);
@@ -13824,7 +14168,8 @@ function renderShop() {
   if (gap) {
     // Keep tile seams still at all three inspection stops.
     const pan = reduced ? 0 : 42 * (1 - smooth((v.position - 0.25) / 0.75));
-    g.drawImage(art.shopMall, 95 + pan, pan, 1064 - 2 * pan, 615 - pan, 0, 0, W, H);
+    if (v.aisle != null) shopAisle(g,v,W,H,false);
+    else g.drawImage(art.shopMall, 95 + pan, pan, 1064 - 2 * pan, 615 - pan, 0, 0, W, H);
     const spill = g.createLinearGradient(0, H * 0.67, 0, H);
     spill.addColorStop(0, "#dbe8d000");
     spill.addColorStop(1, "#dbe8d027");
@@ -13840,6 +14185,7 @@ function renderShop() {
   g.drawImage(img, 366, 162, 940, 663, 0, -gap, W, H);
   makerPlate(g, W * .82, H * .75 - gap, Math.min(W * .13, 76), "paper");
   shopGrip(g, v, W, H, gap);
+  if (v.phase==="camera") shopFeed(g,v,W,H);
   g.restore();
   shopLight(g, v, x, y, W, H, gap);
   g.fillStyle = "rgba(0,1,4," + (1 - light * 0.95) + ")";
@@ -15068,7 +15414,7 @@ let loadFailed = false,
 Promise.all([
   lettering,
   ...[
-    "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
+    "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
     "climbers", "site", "cast9", "siteFaces", "tower",
     "lift",
     "cover",

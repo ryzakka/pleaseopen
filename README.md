@@ -131,6 +131,15 @@ bisa pergi atau memaksa masuk jika tak ditanggapi.
   tangan ke bawah pintu. Amati sepatu sebelum wajah mereka muncul.
   Jika ada dua sosok, tunggu sampai sosok di belakang benar-benar menjauh
   sebelum menerima orang.
+- Dari pukul 01.00 sampai 04.00, CCTV memperlihatkan empat area dalam urutan
+  acak. Ketuk **▲** atau **▼** untuk melewati rekaman. Waktu pengunjung
+  baru berjalan setelah rekaman berakhir.
+- Cari tanda tambahan di bawah pintu. Struk berdarah di kasir, es yang
+  menjalar naik di lorong pendingin, benang merah di area bermain, atau
+  tangan tambahan di gudang bisa membocorkan penyamaran hantu.
+- Mulai pukul 03.00, sesekali ada yang ikut merangkak masuk saat pintu
+  turun setelah penyelamatan. Ketuk **▼** sesuai hitungan sampai pintu
+  terkunci. Kejadian ini bisa muncul paling banyak sekali per giliran.
 - Dua kali dalam satu giliran, pengumuman jam tutup dan langkah serentak
   mendahului pintu yang terangkat sendiri. Ketuk **▼** hingga terkunci.
 - Satu hantu masuk mengakhiri permainan. Bertahan hingga fajar membuka

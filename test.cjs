@@ -3280,6 +3280,99 @@ test("A grip or a closing-time surge takes repeated down taps and respects the l
     assert.equal(v.result,early?"safe":"lost");
   }
 });
+test("Minazuki rotates through four cameras, with a single intrusion and at most one late pursuer",()=>{
+  const orders=new Set(), signs=new Set(), attacks=new Set();
+  let seed=2303;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  for(let n=0;n<160;n++){
+    const night=shopNight(random);
+    const cameras=night.filter(v=>v.camera);
+    assert.deepEqual(cameras.map(v=>v.hour),[1,2,3,4]);
+    assert.deepEqual(cameras.map(v=>v.aisle).sort(),[0,1,2,3]);
+    orders.add(cameras.map(v=>v.aisle).join(""));
+    assert.equal(cameras.filter(v=>v.intruder).length,1);
+    assert.ok(!cameras[0].intruder);
+    for(const cam of cameras){
+      const group=night.filter(v=>v.hour===cam.hour);
+      assert.equal(cam,group[0]);
+      assert.ok(!cam.alarm && group.every(v=>v.aisle===cam.aisle));
+      assert.ok(group.filter(v=>v.sign).length<=1);
+      for(const v of group.filter(v=>v.sign)){
+        assert.ok(v.ghost && !v.alarm && v.trick==="plain" && v.attention>=2.45);
+        assert.equal(v.sign,["paper","frost","strings","reach"][cam.aisle]);
+        signs.add(v.sign);
+      }
+    }
+    const hosts=night.filter(v=>v.follower!=null);
+    attacks.add(hosts.length);
+    for(const v of hosts){
+      const i=night.indexOf(v);
+      assert.ok(v.hour>=3 && !v.camera && !v.ghost && !v.double);
+      assert.ok(v.follower!==v.role && v.follower>=0 && v.follower<6);
+      for(const next of [night[i-1],night[i+1]])
+        assert.ok(!next.alarm && !next.camera && next.trick==="plain");
+    }
+  }
+  assert.ok(orders.size>1);
+  assert.equal(signs.size,4);
+  assert.deepEqual([...attacks].sort(),[0,1]);
+});
+test("CCTV cues are timed once per scene and never spend the visitor's reaction time",()=>{
+  const sounds=[["printer","tear"],["compressor","glass"],["spring","spring"],["wheels","rattle"]];
+  for(const [aisle,sfx] of sounds.entries()){
+    const item={...shopNight(()=>.42)[0],camera:true,aisle,intruder:true};
+    const v=shopVisit(item,false), cues=[];
+    const record=name=>cues.push([name,Math.round(v.feedTime*100)]);
+    waitShop(v,3.1,record);
+    assert.deepEqual(cues,[["relay",5],[sfx[0],50],[sfx[1],165],["interference",235]]);
+    assert.equal(v.phase,"camera");
+    shopTick(v,.04,record);
+    assert.equal(v.phase,"knock");
+    assert.equal(v.age,0);
+    assert.equal(v.exposure,0);
+    for(const up of [true,false]){
+      const skipped=shopVisit(item,true), after=[];
+      waitShop(skipped,.3);
+      assert.ok(shopCan(skipped,up) && shopInput(skipped,up));
+      assert.ok(!shopInput(skipped,up));
+      waitShop(skipped,2.5,c=>after.push(c));
+      assert.deepEqual(after,["knock"]);
+      assert.equal(skipped.phase,"peek");
+      assert.equal(skipped.position,0);
+    }
+  }
+});
+test("A pursuer only grabs after a rescue, with one boarding and the right attacker on defeat",()=>{
+  const {shopAttacker}=require("./shop.js");
+  for(const action of ["refuse","escape","lose","reduced"]){
+    const v=waitingShop({hour:5,role:1,follower:0,reduced:action==="reduced"});
+    const sounds=[];
+    const wait=seconds=>waitShop(v,seconds,c=>sounds.push(c));
+    shopInput(v,true);wait(.32);
+    if(action==="refuse"){
+      shopInput(v,false);wait(3);
+      assert.equal(v.result,"missed");
+      assert.ok(!v.pursued && !sounds.includes("grab"));
+      continue;
+    }
+    for(let i=0;i<2;i++){shopInput(v,true);wait(.3);}
+    wait(.56);
+    assert.ok(shopInput(v,true));
+    wait(2.8);
+    assert.equal(v.phase,"fight");
+    assert.ok(v.pursued && v.saved && !shopCan(v,true));
+    assert.equal(shopAttacker(v),0);
+    assert.equal(v.required,10);
+    assert.ok(Math.abs(v.deadline-v.phaseAt-(v.reduced?6.7:4.7))<1e-6);
+    if(action!=="lose"){
+      for(let i=0;i<v.required;i++){assert.ok(shopInput(v,false));wait(.31);}
+    }
+    wait(7);
+    assert.equal(v.result,action==="lose"?"lost":"saved");
+    assert.deepEqual(sounds.filter(s=>s==="board" || s==="grab"),["board","grab"]);
+  }
+});
+
 test("A full shift is winnable at modest tap speed with and without reduced motion",()=>{
   for(let n=0;n<20;n++){
     let saved=0,time="00:00";
