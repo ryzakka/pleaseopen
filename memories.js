@@ -59,12 +59,16 @@ function playMemory(ending, replay = false) {
   el("cab").hidden = true;
   el("reel").hidden = false;
   el("skip").focus({ preventScroll: true });
+  const marks = montage.map(() => document.createElement("i"));
+  el("frames").replaceChildren(...marks);
   shotIndex = 0;
   t = 0;
   beginShot();
 }
 function beginShot() {
   const shot = montage[shotIndex];
+  slate("reelChapter", words.chapter(digits(chapter + 1)), chapters[chapter].hour.replace(".", ":"));
+  el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
   el("subtitle").textContent = shot.line;
   fx.memory(shot.people?.length ?? 0, shot.crowd ? 6 : shot.lobby ? 4 : 5);
@@ -90,7 +94,7 @@ function endMemory() {
   el("reel").hidden = true;
   el("cab").hidden = false;
   state = "result";
-  el("result").showModal();
+  showResult();
 }
 let filmCanvas, exposeFilm;
 function memoryScene() {
@@ -232,9 +236,9 @@ function escapeFrame(actor, phase) {
   return [chapter === 5 ? art.rush : art.escape, ...rect, step >= 2];
 }
 
-function refugeScene(g, tile, shot, move) {
+function refugeScene(g, tile, shot, move, age = t) {
   const [door, sill] = thresholds[tile];
-  const time = reduced ? 0 : t;
+  const time = reduced ? 0 : age;
   g.save();
   const zoom = 1 + (shot.lobby ? move : 1 - move) * 0.07;
   g.translate(480, 265);

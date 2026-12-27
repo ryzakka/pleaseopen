@@ -232,3 +232,108 @@ function finishOpening() {
   el("prologue").close();
   start();
 }
+
+// Match the order of visitorScare: a disguised resident's final role
+// takes priority over the approach animation, including borrowed faces.
+function lastPortrait(actor, location, faces) {
+  const cast = actor.cast ?? location;
+  if (actor.mask) return ["masks", actor.role, 1, 4, 2];
+  if (cast === 6) {
+    const column = faces.indexOf(actor.face);
+    if (column < 0) return ["lastBus", actor.role % 4, actor.role >> 2, 4, 2];
+    return [actor.role < 4 ? "nightA" : "nightB", column, actor.role % 4, 4, 4];
+  }
+  if (actor.role != null) return ["last", actor.role, cast, 4, 5];
+  if (actor.form === "grin") return ["grin", actor.skin % 2, actor.skin >> 1, 2, 2];
+  if (actor.form === "footprints") return ["drowned", 0, 0, 1, 1];
+  const tile = ["neck", "guard", "doll", "teke"].indexOf(actor.form);
+  if (tile >= 0) return ["scares", tile % 2, tile >> 1, 2, 2];
+  return ["specter"];
+}
+if (typeof module !== "undefined") module.exports.lastPortrait = lastPortrait;
+
+function lastPassenger(g, actor) {
+  const [name, col, row, cols, rows] = lastPortrait(actor, chapter, nightFaces);
+  const w = g.canvas.width, h = g.canvas.height;
+  // Darken the actual hall or stop around the portrait.
+  const [sheet, tile] = locationTile(chapter, stop.hall);
+  const street = art[sheet];
+  const [x, y, tw, th] = tileRect(street, sheet, tile);
+  g.drawImage(street, x, y + th / 6, tw, th * 2 / 3, 0, 0, w, h);
+  g.fillStyle = "#120506a8";
+  g.fillRect(0, 0, w, h);
+
+  const negative = document.createElement("canvas");
+  negative.width = w;
+  negative.height = h;
+  const p = negative.getContext("2d");
+  const cx = w * 0.55;
+  p.save();
+  p.translate(cx, h / 2);
+  if (actor.oddAttack === "ceiling" || actor.entry?.type === "ceiling") p.rotate(Math.PI);
+  if (name === "lastBus" && actor.lane < 0) p.scale(-1, 1);
+  if (name === "specter") {
+    const height = actor.crawl ? 444 : 810;
+    p.drawImage(art.ghosts, 406, actor.crawl ? 810 : 0, 428, height,
+      -360, -226, 720, height * 720 / 428);
+  } else {
+    const img = art[name];
+    const sw = img.width / cols, sh = img.height / rows;
+    const size = h * (name === "last" || name === "lastBus" ? 1.03 : 1.1);
+    const width = size * sw / sh;
+    p.drawImage(img, sw * col + 3, sh * row + 3, sw - 6, sh - 6,
+      -width / 2, -size / 2, width, size);
+  }
+  p.restore();
+  // Dissolve the edges of each square negative into the location.
+  const shade = p.createRadialGradient(cx, h * 0.46, h * 0.24, cx, h * 0.46, h * 0.51);
+  shade.addColorStop(0, "#000");
+  shade.addColorStop(0.44, "#000e");
+  shade.addColorStop(1, "#0000");
+  p.globalCompositeOperation = "destination-in";
+  p.fillStyle = shade;
+  p.fillRect(0, 0, w, h);
+  g.drawImage(negative, 0, 0);
+}
+
+// Print a still before starting the reel. Skipping or replaying the
+// epilogue must never replace the ghost, the score or the surviving cast.
+function prepareResult(lost, landing) {
+  const c = chapters[chapter];
+  const bus = chapter === 6;
+  const status = lost ? "lost" : bus ? "stopped" : !missed ? "saved"
+    : passengers.length ? "arrived" : "empty";
+  el("result").dataset.end = status;
+  el("lastChapter").textContent = c.name;
+  slate("where", words.chapter(digits(chapter + 1)), landing);
+  el("lastSite").textContent = c.site;
+  el("lastHour").textContent = c.hour.replace(".", ":");
+  el("outcome").textContent = bus && !lost ? words.bus.finished : words[status];
+  const seal = document.createElement("b");
+  seal.textContent = "終";
+  const inscription = {
+    lost: "最後の乗客", stopped: "運行終了", saved: "全員生還",
+    arrived: "残された人々", empty: "静寂",
+  };
+  el("scrollTitle").replaceChildren(inscription[status], seal);
+  const photo = document.createElement("canvas");
+  photo.width = 900;
+  photo.height = 600;
+  const g = photo.getContext("2d");
+  if (lost) lastPassenger(g, killer);
+  else if (bus) streetPhoto(g, 6);
+  else {
+    // Recompose the same evacuation for a taller print, with the first
+    // runners still in frame even when the player skipped the film.
+    const tile = missed ? 5 : chapter === 5 ? 6 : chapter;
+    const cast = missed ? { lobby: passengers } : { crowd: passengers };
+    g.scale(1.25, 1.25);
+    g.translate(-100, 0);
+    refugeScene(g, tile, cast, 0.5, 3.33);
+  }
+  makeDisplay(el("lastFrame"), photo, 1.35, true, 480)();
+}
+function showResult() {
+  el("result").showModal();
+  el(el("next").hidden ? "retry" : "next").focus({ preventScroll: true });
+}

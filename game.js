@@ -74,6 +74,8 @@ Promise.all([
     "cover",
     "placesA",
     "placesB",
+    "last",
+    "lastBus",
     "city",
     "coach",
     "nightA",
@@ -290,18 +292,8 @@ function finish(lost) {
   if (chapter === 6) return endBus(lost);
   state = "result";
   const c = chapters[chapter];
-  el("where").textContent = [
-    words.chapter(digits(chapter + 1)),
-    c.name,
-    stop.odd ? words.odd : stop.name ?? words.floor(digits(stop.floor)),
-  ].join("  /  ").toUpperCase();
-  el("outcome").textContent = lost
-    ? words.lost
-    : !missed
-      ? words.saved
-      : passengers.length
-        ? words.arrived
-        : words.empty;
+  const landing = stop.odd ? words.odd : stop.name ?? words.floor(digits(stop.floor));
+  prepareResult(lost, lost ? landing : words.lobby);
   el("summary").textContent = lost
     ? words.breach(passengers.length)
     : words.score(passengers.length, missed);
@@ -322,7 +314,7 @@ function finish(lost) {
     playMemory(!next ? ending : null);
     return;
   }
-  el("result").showModal();
+  showResult();
 }
 function positionAt(time) {
   const next = stops[index + 1].floor;
@@ -1217,7 +1209,10 @@ el("prologue").oncancel = finishOpening;
 closeButton.onclick = closeLift;
 el("retry").onclick = start;
 el("home").onclick = () => el("result").close();
-el("result").onclose = goHome;
+el("result").onclose = () => {
+  // A skipped epilogue may have already reopened the result dialog.
+  if (!el("result").open) goHome();
+};
 function goHome() {
   if (state !== "result") return;
   state = "menu";

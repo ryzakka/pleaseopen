@@ -84,12 +84,15 @@
     <div id="game" hidden>
       <section id="reel" data-label="memories" aria-label="Kenangan perjalanan" hidden>
         <header>
-          <span id="reelSite"></span><button id="skip" data-text="skip"></button>
+          <div><div id="reelChapter" class="slate"></div><span id="reelSite"></span></div><button id="skip" data-text="skip"></button>
         </header>
         <div id="still">
           <canvas id="film" width="960" height="480"></canvas>
         </div>
-        <p id="subtitle" aria-live="polite"></p>
+        <div class="credits">
+          <p id="subtitle" aria-live="polite"></p>
+          <div id="frames" aria-hidden="true"></div>
+        </div>
       </section>
       <div id="cab">
         <canvas id="shell" aria-hidden="true"></canvas>
@@ -212,15 +215,28 @@
       </div>
       <button id="skipIntro" autofocus data-text="skip"></button>
     </dialog>
-    <dialog id="result">
-      <div id="where" class="kicker"></div>
-      <h2 id="outcome"></h2>
-      <p id="summary"></p>
-      <p id="clue" hidden></p>
-      <div class="buttons">
-        <button class="primary" id="next" hidden data-text="next"></button
-        ><button id="epilogue" hidden data-text="epilogue"></button
-        ><button id="retry">Main lagi</button><button id="home" data-text="menu"></button>
+    <dialog id="result" class="archive" aria-labelledby="outcome" aria-describedby="summary clue">
+      <div class="layout">
+        <div class="panorama" aria-hidden="true">
+          <canvas id="lastFrame"></canvas>
+          <span class="inscription" id="scrollTitle" lang="ja"></span>
+        </div>
+        <header>
+          <h2><svg aria-hidden="true"><use href="#mark"/></svg><span id="lastChapter"></span></h2>
+          <button id="home"><svg aria-hidden="true"><use href="#return"/></svg><span data-text="menu"></span></button>
+        </header>
+        <div class="caption">
+          <div id="where" class="slate"></div>
+          <h3 id="outcome"></h3>
+          <p id="summary"></p>
+          <p class="note" id="clue" hidden></p>
+          <div class="actions">
+            <button class="primary" id="next" hidden data-text="next"></button>
+            <button id="retry">Main lagi</button>
+            <button id="epilogue" hidden data-text="epilogue"></button>
+          </div>
+        </div>
+        <footer><span id="lastSite"></span><i></i><time id="lastHour"></time></footer>
       </div>
     </dialog>
     <script src="languages.js"></script>

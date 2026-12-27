@@ -413,8 +413,7 @@ function busStats() {
 
 function endBus(lost) {
   state = "result";
-  el("where").textContent = chapters[6].site + "  /  " + stop.name;
-  el("outcome").textContent = lost ? words.lost : words.bus.finished;
+  prepareResult(lost, stop.odd ? words.bus.odd : stop.name);
   el("summary").textContent = busStats();
   const record = busRun.total > busRun.previous;
   el("clue").hidden = !lost && !record;
@@ -424,5 +423,5 @@ function endBus(lost) {
   el("epilogue").hidden = !busRun.first || !storyEnding(logbook.latest, words);
   el("retry").classList.add("primary");
   el("retry").textContent = words.retry;
-  el("result").showModal();
+  showResult();
 }

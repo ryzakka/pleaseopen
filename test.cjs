@@ -2774,3 +2774,39 @@ test("The illustrated guide has a title, instructions and a warning in each lang
     assert.match(pack.lessons[3][1], /07/);
   }
 });
+
+test("Final portraits follow the role at impact, even after a borrowed face or an odd stop", () => {
+  const { lastPortrait } = require("./cinema.js");
+  const seen = new Set();
+  for (let chapter = 0; chapter < 5; chapter++) {
+    for (let role = 0; role < 4; role++) {
+      const [sheet, col, row] = lastPortrait({ role, form: "mimic", skin: 3 }, chapter);
+      assert.deepEqual([sheet, col, row], ["last", role, chapter]);
+      seen.add(row * 4 + col);
+    }
+  }
+  assert.equal(seen.size, 20);
+  for (let role = 0; role < 4; role++)
+    assert.deepEqual(lastPortrait({ role, mask: {tell: "extra"}, oddAttack: "ceiling" }, 5),
+      ["masks", role, 1, 4, 2]);
+  for (const [i, form] of ["neck", "guard", "doll", "teke"].entries())
+    assert.deepEqual(lastPortrait({form}, 1), ["scares", i%2, i>>1, 2, 2]);
+  assert.equal(lastPortrait({ form: "footprints" }, 3)[0], "drowned");
+  assert.equal(lastPortrait({ form: "grin", skin: 1 }, 2)[0], "grin");
+  assert.equal(lastPortrait({ crawl: true }, 0)[0], "specter");
+});
+
+test("All forty Kisaragi ghost faces map to distinct negatives", () => {
+  const { lastPortrait } = require("./cinema.js");
+  const faces = ["smile", "tears", "blank", "hollow"];
+  const exposures = new Set();
+  for (let role = 0; role < 8; role++) {
+    for (const face of [...faces, "crooked"]) {
+      const [sheet, col, row, width, height] = lastPortrait({ role, cast: 6, face }, 6, faces);
+      assert.ok(col >= 0 && col < width && row >= 0 && row < height);
+      assert.equal(sheet, face === "crooked" ? "lastBus" : role < 4 ? "nightA" : "nightB");
+      exposures.add([sheet, col, row].join("/"));
+    }
+  }
+  assert.equal(exposures.size, 40);
+});

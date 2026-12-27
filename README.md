@@ -71,7 +71,14 @@ Jika ada yang tertinggal, kamera kembali ke lantai masing-masing lalu
 memperlihatkan para penyintas yang menunggu di lobi. Jika tak seorang pun
 berhasil naik, lobi tetap kosong. Jika semua selamat, para penumpang keluar
 dari gedung bersama. Tekan **Lewati** atau Escape untuk melanjutkan.
-Hasil sudah tersimpan saat adegan dimulai.
+Hasil sudah tersimpan saat adegan dimulai. Garis kecil di bawah takarir
+menandai urutan adegan. Foto di layar hasil memperlihatkan para penyintas
+di luar gedung atau suasana lobi sesuai hasil perjalanan.
+
+Jika hantu masuk, layar hasil menampilkan potret sosok yang masuk beserta
+lantai atau halte terakhir. Di bus, mengakhiri perjalanan dari menu jeda
+menampilkan potret bus. Melihat ulang epilog tidak mengganti potret
+maupun rekor perjalanan.
 
 Akhir cerita dihitung dari hasil **terakhir yang selesai** di ketujuh bab. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
@@ -380,6 +387,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
 - `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta aset khusus bus di `ridersA.webp`, `ridersB.webp`, `nightA.webp`, `nightB.webp`, `rising.webp`, `pursuit.webp` dan `straps.webp`.
 - `cinema.js` menampilkan panduan, pemilihan bab dan prolog dengan potret malam di `placesA.webp` dan `placesB.webp`.
+- `cinema.js` juga memilih potret layar hasil dari `last.webp`, `lastBus.webp` atau ekspresi khusus dari adegan serangan. Potret mengikuti sosok terakhir yang melewati pintu.
 - `memories.js` menampilkan akhir bab dan epilog dengan latar di `assets/refuge.webp` dan `assets/yard.webp`, pose lari di `assets/escape.webp` dan `assets/rush.webp`, serta penumpang yang tercatat selama perjalanan.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.
