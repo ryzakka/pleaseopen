@@ -13,10 +13,10 @@ Logo *Please Open* dan papan di dalam ilustrasi tetap seperti aslinya.
 Bahasa disimpan di `pleaseopen.language`, terpisah dari progres dan rekor.
 Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
 
-## Evakuasi dengan lift 03
+## Evakuasi dengan lift 03 dan bus 07
 
 Pilih **Mulai bermain**,
-baca petunjuk bab, lalu tekan **Masuk lift**. Setiap gedung memiliki delapan lorong
+baca petunjuk bab, lalu tekan **Masuk lift** atau **Naik bus**. Setiap gedung memiliki delapan lorong
 serta penghuni dan penampakan khas. Lift 03 berganti rupa di tiap gedung dan selalu
 memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 
@@ -28,6 +28,7 @@ memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 | 04 | Rumah Sakit, Bangsal Minato | Dokter, perawat, pasien kecelakaan dan operasi, kakek dan nenek berkursi roda |
 | 05 | Sekolah, SMP Hoshikawa | Murid, guru dan penjaga sekolah |
 | 06 | Pabrik Industri, Pabrik Baja Kurogane | Operator tungku, teknisi mesin, juru las dan mandor |
+| 07 | Bus Terakhir, Jalur 07 Kisaragi | Warga kota, pelajar, pekerja malam dan petugas |
 
 Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
@@ -50,6 +51,7 @@ hentian. Bab 03 dan 06 masing-masing punya satu hentian tambahan di Lantai Jangg
 | Rumah sakit | 17 | 18–19 | 4 |
 | Sekolah | 20 | 21–23 | 5 |
 | Pabrik industri | 22 | 25–27 | 6 |
+| Bus terakhir | 24 | 28–31 | Satu Halte Janggal dan gangguan acak |
 
 Jika ada yang tertinggal, kamera kembali ke lantai masing-masing lalu
 memperlihatkan para penyintas yang menunggu di lobi. Jika tak seorang pun
@@ -57,20 +59,45 @@ berhasil naik, lobi tetap kosong. Jika semua selamat, para penumpang keluar
 dari gedung bersama. Tekan **Lewati** atau Escape untuk melanjutkan.
 Hasil sudah tersimpan saat adegan dimulai.
 
-Akhir cerita dihitung dari hasil **terakhir yang selesai** di keenam bab. Rekor
+Akhir cerita dihitung dari hasil **terakhir yang selesai** di ketujuh bab. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah semua bab terbuka
 dan selesai, ulangi satu bab lalu pilih **Lihat akhir** untuk melihat hasil baru.
 
 | Total selamat | Indonesia | English | 日本語 |
 | --- | --- | --- | --- |
-| 0–49 | Akhir buruk | Bad Ending | バッドエンド |
-| 50–99 | Akhir biasa | Normal Ending | ノーマルエンド |
-| 100 | Akhir sejati | True Ending | トゥルーエンド |
+| 0–61 | Akhir buruk | Bad Ending | バッドエンド |
+| 62–123 | Akhir biasa | Normal Ending | ノーマルエンド |
+| 124 | Akhir sejati | True Ending | トゥルーエンド |
+
+## Bab 07 · Bus Terakhir
+
+Simpanan enam bab di peramban yang sama langsung membuka jalur Kisaragi.
+Pukul 03.17, bus tanpa pengemudi meninggalkan pabrik. Di antara apartemen
+dan pertokoan yang tutup, bus berhenti di halte berkursi, halte bertiang
+dan perempatan. Di akhir perjalanan, semua penumpang yang naik turun
+di terminal. Adegan penutup mengingat nama halte dan orang yang tertinggal.
+
+Bus berhenti dan membuka pintu sendiri. Tunggu orang naik sampai angka
+penumpang bertambah. Tutup pintu sebelum hantu masuk. Gunakan tombol
+merah dengan dua segitiga atau spasi. Bus baru bergerak setelah kedua
+daun pintu terlipat kembali hingga rapat. Panel di atas pintu menunjukkan
+nama pemberhentian berikutnya saat bus melaju.
+
+Perhatikan sisi jalan, bangku halte dan wajah di balik payung. Hantu bisa
+mengejar orang, menyamar sebagai penumpang yang tertinggal, atau mengulurkan
+tangan saat pintu menutup. Di perjalanan, ada yang berlari mengimbangi
+bus atau terlihat di kaca. Gangguan saat bus melaju tidak perlu ditanggapi.
+
+Setelah melewati kolong rel yang gelap, bus berhenti sekali di **Halte
+Janggal**. Lampu jalan bisa padam satu per satu, sosok yang membelakangi
+bus bisa menoleh bersamaan dan ketukan bisa berpindah di kaca. Setelah
+petunjuk muncul, ketuk tujuh kali agar pintu yang kehilangan tekanan
+udara menutup sepenuhnya. Bus tetap diam sampai pintu rapat.
 
 ## Lorong dan listrik
 
-Setiap perjalanan menampilkan kedelapan lorong dan berakhir di lobi khas gedung itu.
+Setiap perjalanan lift menampilkan kedelapan lorong dan berakhir di lobi khas gedung itu.
 Dua lorong memiliki pintu kamar yang bisa terbuka dari kiri atau kanan. Lorong dan
 warna lampu berganti tiap kali lift berhenti. Suara mengikuti ruang yang terlihat,
 dari hujan di balkon dan putaran mesin cuci sampai dengung mesin arkade.
@@ -319,6 +346,7 @@ setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
+- `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta lembar karakter bab terdahulu.
 - `memories.js` menampilkan akhir bab dan epilog dengan latar di `assets/refuge.webp` dan `assets/yard.webp`, pose lari di `assets/escape.webp` dan `assets/rush.webp`, serta penumpang yang tercatat selama perjalanan.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.

@@ -18,10 +18,10 @@ function chapterShots(c, missedFloors, aboard, pack) {
     tag:
       site.site +
       "   /   " +
-      pack.floor(String(level.floor).padStart(2, "0")) +
+      (level.name ?? pack.floor(String(level.floor).padStart(2, "0"))) +
       "   ·   " +
       pack.left(people.length),
-    line: pack.voices[(i + c) % pack.voices.length],
+    line: c === 6 ? pack.voices.at(-1) : pack.voices[(i + c) % 6],
     duration: missedFloors.length > 3 ? 2.1 : 3.5,
   }));
   shots.push({
@@ -30,12 +30,12 @@ function chapterShots(c, missedFloors, aboard, pack) {
     tag:
       site.site +
       "   /   " +
-      pack.lobby +
+      (c === 6 ? "TERMINAL" : pack.lobby) +
       "   ·   " +
       pack.survivors +
       "  " +
       count,
-    line: aboard.length ? site.waiting : pack.silence,
+    line: aboard.length ? site.waiting : c === 6 ? pack.bus.empty : pack.silence,
   });
   return shots;
 }
@@ -161,7 +161,7 @@ function memoryScene() {
       g.fillRect(x, 0, side * 490, 480);
     }
   } else {
-    const tile = shot.lobby ? 5 : shot.exterior === 5 ? 6 : shot.exterior;
+    const tile = chapter === 6 ? 7 : shot.lobby ? 5 : shot.exterior === 5 ? 6 : shot.exterior;
     refugeScene(g, tile, shot, move);
   }
   const vignette = g.createRadialGradient(480, 207, 97, 480, 207, 535);
@@ -180,7 +180,8 @@ const thresholds = [
   [497, 327],
   [494, 316],
   [495, 341],
-  [480, 360], // Kurogane gate in yard.webp
+  [480, 360], // Kurogane gate
+  [480, 376], // Kisaragi terminal
 ];
 function passengerFrame(actor, phase, back) {
   if (actor.role != null) return castFrame(actor, phase, false, back);
@@ -207,7 +208,7 @@ function escapeFrame(actor, phase) {
   if (actor.chair || actor.role == null)
     return passengerFrame(actor, phase, false);
   const step = Math.floor(phase) % 4;
-  const rect = runFrames[chapter][actor.role * 2 + (step % 2)];
+  const rect = runFrames[actor.cast ?? chapter][actor.role * 2 + (step % 2)];
   return [chapter === 5 ? art.rush : art.escape, ...rect, step >= 2];
 }
 
@@ -222,7 +223,10 @@ function refugeScene(g, tile, shot, move) {
   g.translate(480, 265);
   g.scale(zoom, zoom);
   g.translate(-480, -265);
-  if (tile === 6) g.drawImage(art.yard, 0, 0, 960, 480);
+  if (tile === 7) {
+    const strip = art.road.height / 4;
+    g.drawImage(art.road,art.road.width*0.25,3*strip+2,art.road.width*0.5,strip-4,0,0,960,480);
+  } else if (tile === 6) g.drawImage(art.yard, 0, 0, 960, 480);
   else g.drawImage(
     img,
     (tile % 2) * w + 3,

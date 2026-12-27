@@ -39,7 +39,7 @@ const faceMarks = [
   ],
 ];
 function faceMark(actor, frame, phase) {
-  const pair = faceMarks[chapter][actor.role],
+  const pair = faceMarks[actor.cast ?? chapter][actor.role],
     i = Math.floor(phase) & 2;
   return {
     x: (pair[i] - frame[1] - frame[3] / 2) / frame[4],
@@ -49,10 +49,11 @@ function faceMark(actor, frame, phase) {
 // Trim the individual rows to the soles. Different sheets have four
 // front and two rear poses, or three front poses plus an apparition pair.
 function castFrame(actor, phase, ghost = false, rear = false) {
+  const source = actor.cast ?? chapter;
   const r = actor.role;
   const beat = Math.floor(phase) & 3;
-  const split = chapter === 0 || chapter === 3;
-  let img = art["cast" + chapter],
+  const split = source === 0 || source === 3;
+  let img = art["cast" + source],
     cols = 6,
     row = r,
     col,
@@ -66,7 +67,7 @@ function castFrame(actor, phase, ghost = false, rear = false) {
   } else if (ghost && split) {
     img = art.shades;
     cols = 4;
-    row = (chapter === 3 ? 2 : 0) + (r >> 1);
+    row = (source === 3 ? 2 : 0) + (r >> 1);
     col = (r % 2) * 2 + (beat >> 1);
     ys = [0, 359, 722, 1085, 1448];
   } else {
@@ -77,7 +78,7 @@ function castFrame(actor, phase, ghost = false, rear = false) {
       [0, 385, 768, 1152, 1536],
       [0, 363, 725, 1088, 1448],
       [0, 365, 722, 1085, 1448],
-    ][chapter];
+    ][source];
     col = ghost
       ? 4 + (beat >> 1)
       : rear

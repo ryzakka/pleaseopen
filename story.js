@@ -1,6 +1,7 @@
 // Each destination has its own cast. The service elevator is the one
 // constant: its counter rolls back to 50 even in a low-rise school.
-const targets = typeof module === "undefined" ? rescueTargets : require("./route.js").rescueTargets;
+const liftTargets = typeof module === "undefined" ? rescueTargets : require("./route.js").rescueTargets;
+const targets = [...liftTargets, 24];
 const rescueTotal = targets.reduce((sum, n) => sum+n, 0);
 const chapterSettings = [
   { hour: "23.46", height: [0.94, 1, 0.71, 1], rate: 0.72, tone: "#542006" },
@@ -9,6 +10,7 @@ const chapterSettings = [
   { hour: "01.27", height: [1.02, 0.96, 0.96, 0.92, 0.73, 0.71], rate: 0.84, tone: "#123a33" },
   { hour: "02.03", height: [0.9, 0.94, 0.98, 1], rate: 0.88, tone: "#272430" },
   { hour: "02.44", height: [1.03, 0.95, 1.01, 0.99], rate: 0.91, tone: "#493014" },
+  { hour: "03.17", height: [1, 1, 0.98, 1.03], rate: 1, tone: "#211919" },
 ];
 const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
 function chapterList(pack) {
@@ -73,6 +75,7 @@ const eastDoors = [
   ],
 ];
 function locationTile(chapter, hall) {
+  if (chapter === 6) return ["city", hall];
   if (chapter === 5) return ["factory", hall];
   if (hall === 3)
     return [
@@ -308,7 +311,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
 
 if (typeof module !== "undefined")
   module.exports = {
-    chapters,
+    chapters, targets,
     dressRoute,
     locationTile,
     doorways,

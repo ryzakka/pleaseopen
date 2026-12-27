@@ -1,8 +1,8 @@
 // Original console-style 15-bit output. Work at full resolution for animation
 // and visibility tests, then sample the complete scene onto one pixel grid.
-function makeDisplay(screen, scene, aspect, film = false) {
-  screen.height = 360;
-  screen.width = Math.round(400 * aspect);
+function makeDisplay(screen, scene, aspect, film = false, rows = 360) {
+  screen.height = rows;
+  screen.width = Math.round(400 * aspect * screen.height / 360);
   const { width: w, height: h } = screen;
   const out = screen.getContext("2d", {
     alpha: false,

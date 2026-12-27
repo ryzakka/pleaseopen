@@ -1,6 +1,7 @@
 // Plan the sequence once per descent. Images, sounds and the latch all follow
 // the same real-time clock even when a frame skips over several cues.
 const oddDurations = {
+  signals: 2.12, queue: 2.28, knock: 1.82,
   cut: 2.06, slam: 2.25, hinge: 1.83, crossing: 1.76, retreat: 1.91,
   checkout: 2.38, shutter: 2.56, steam: 2.32, siren: 2.46,
 };
@@ -8,9 +9,10 @@ const oddDurations = {
 function oddEvent(chapter, reduced, random = Math.random, previous) {
   const mall = chapter === 2;
   const pick = list => list[Math.floor(random() * list.length)];
-  const special = pick(mall ? ["checkout", "shutter"] : ["steam", "siren"]);
+  const bus = chapter === 6;
+  const special = pick(bus ? ["signals", "queue"] : mall ? ["checkout", "shutter"] : ["steam", "siren"]);
   const cards = ["cut", special];
-  const extras = ["slam", "hinge", "crossing", "retreat"];
+  const extras = bus ? ["knock","crossing","retreat"] : ["slam", "hinge", "crossing", "retreat"];
   const count = random() < (mall ? 0.55 : 0.28) ? 3 : 4;
   while (cards.length < count)
     cards.push(...extras.splice(Math.floor(random() * extras.length), 1));
@@ -43,7 +45,7 @@ function oddEvent(chapter, reduced, random = Math.random, previous) {
   }
   const role = pick([0, 1, 2, 3]);
   const figure = { kind: "G", role, skin: role, lane: 0, oddAttack: attack };
-  if (!mall) figure.mask = { tell: "extra", cue: 0, rate: 1 };
+  if (chapter === 5) figure.mask = { tell: "extra", cue: 0, rate: 1 };
   const needsDoors = scenes.some(s => s.kind === "slam" || s.kind === "hinge");
   return {
     scenes, attack, release, run, trail, figure,
@@ -139,6 +141,15 @@ function oddSound(scene, crossed) {
   const { kind, start, side } = scene;
   const cue = delay => crossed(start + delay);
   switch (kind) {
+    case "signals":
+      for (let i=0;i<4;i++) if (cue(0.37+i*0.4)) fx.rail(true);
+      break;
+    case "queue":
+      if (cue(1.13)) fx.snap();
+      break;
+    case "knock":
+      for (let i=0;i<3;i++) if (cue(i*0.5)) fx.busInside("tap", (i-1)*side);
+      break;
     case "slam":
       for (let i = 1; i <= 4; i++) {
         if (cue(i * slamPeriod)) fx.steelSlam(side, i);
@@ -208,7 +219,7 @@ function updateOdd(event, prev, now) {
   const attempts = event.strokes.length;
   closeButton.disabled = now < opening || attempts === ratchet.length;
   closeButton.classList.toggle("pushed", now - event.lastTap < 0.105);
-  const label = now < 2.85 ? words.odd :
+  const label = now < 2.85 ? (chapter === 6 ? words.bus.odd : words.odd) :
     now < release ? (now - event.lastTap < 0.85 ? words.jam : "") :
     attempts === ratchet.length ? "" : words.pump;
   if (el("hint").textContent !== label) el("hint").textContent = label;

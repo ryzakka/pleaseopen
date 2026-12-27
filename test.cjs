@@ -1253,11 +1253,12 @@ test("The first leak lands after opening and the archive slip falls only once", 
 });
 
 const {
-  chapters,
+  chapters: allChapters, targets,
   locationTile,
   dressRoute,
   progressLog,
 } = require("./story.js");
+const chapters = allChapters.slice(0, rescueTargets.length);
 test("Six successive destinations each have eight unique corridors, their own lobby and a faster clock", () => {
   const locations = new Set();
   assert.equal(chapters.length, 6);
@@ -1331,7 +1332,7 @@ test("All local casts reach their lobby with fair seals, door geometry and disti
     }
   }
 });
-test("Story progress unlocks in order, remembers personal bests and caps at chapter six", () => {
+test("Story progress unlocks in order, remembers personal bests and caps at chapter seven", () => {
   const progress = progressLog();
   progress.complete(1, 13);
   assert.equal(progress.unlocked(), 0);
@@ -1340,8 +1341,8 @@ test("Story progress unlocks in order, remembers personal bests and caps at chap
   assert.equal(progress.unlocked(), 1);
   assert.equal(progress.best[0], 12);
   for (let i = 1; i <= 6; i++) progress.complete(i, 13);
-  assert.equal(progress.unlocked(), 5);
-  assert.equal(progress.best.length, 6);
+  assert.equal(progress.unlocked(), 6);
+  assert.equal(progress.best.length, 7);
 });
 
 test("Each chapter has a distinct cabin and long windows inside each sliding door", () => {
@@ -1486,6 +1487,9 @@ test("All three endings use the latest completed runs, including zero survivors"
     assert.equal(storyEnding(log.latest), null);
     assert.equal(storyEnding([13, 13, 13, 13]), null);
     rescueTargets.forEach((n,i)=>log.complete(i,n));
+    assert.equal(progressLog().unlocked(), 6);
+    assert.equal(storyEnding(log.latest), null);
+    log.complete(6, 24);
     assert.equal(storyEnding(log.latest).title, "True Ending");
     log.complete(0, 12);
     assert.equal(storyEnding(progressLog().latest).title, "Normal Ending");
@@ -1494,15 +1498,16 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(1, 0);
     log.complete(2, 2);
     log.complete(5, 11);
-    assert.equal(storyEnding(log.latest).total, 50);
+    log.complete(6, 12);
+    assert.equal(storyEnding(log.latest).total, 62);
     assert.equal(storyEnding(log.latest).title, "Normal Ending");
     log.complete(2, 1);
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
-    for (let i = 0; i < chapters.length; i++) log.complete(i, 0);
+    for (let i = 0; i < allChapters.length; i++) log.complete(i, 0);
     assert.equal(storyEnding(progressLog().latest).total, 0);
-    assert.equal(progressLog().unlocked(), 5);
+    assert.equal(progressLog().unlocked(), 6);
     store.delete("pleaseopen.chapters.1.latest");
-    assert.deepEqual(progressLog().latest, rescueTargets);
+    assert.deepEqual(progressLog().latest, targets);
   } finally {
     if (old) global.localStorage = old;
     else delete global.localStorage;
@@ -1943,14 +1948,14 @@ test("All three languages cover every menu, control and story field", () => {
     const pack = languages[code];
     check(pack, languages.id, code);
     for (const key of keys) assert.equal(typeof pack[key], "string", key);
-    assert.equal(pack.chapters.length, chapters.length);
-    assert.equal(pack.voices.length, chapters.length);
+    assert.equal(pack.chapters.length, allChapters.length);
+    assert.equal(pack.voices.length, allChapters.length);
     assert.doesNotMatch(JSON.stringify(pack), /sora|ソラ/i);
     for(const [i,site] of pack.chapters.entries()){
       assert.ok(site.waiting && site.outside && site.outside!==site.waiting);
-      assert.ok(pack.capacity(rescueTargets[i]).includes(String(rescueTargets[i])));
+      assert.ok(pack.capacity(targets[i]).includes(String(targets[i])));
     }
-    pack.chapters.forEach((c, i) => assert.equal(c.roles.length, chapters[i].height.length));
+    pack.chapters.forEach((c, i) => assert.equal(c.roles.length, allChapters[i].height.length));
     assert.match(pack.record(7, 11), /7.*11/);
     assert.match(pack.destination(42), /42/);
   }
@@ -1960,10 +1965,10 @@ test("Translation preserves the three endings, rescue thresholds and film frames
   for (const pack of Object.values(languages)) {
     assert.equal(storyEnding([13, 13, 13, 13], pack), null);
     for (const [counts, index] of [
-      [[13, 13, 12, 11, 0, 0], 0],
-      [[13, 13, 13, 11, 0, 0], 1],
-      [[13, 13, 15, 17, 20, 21], 1],
-      [[13, 13, 15, 17, 20, 22], 2],
+      [[13, 13, 12, 11, 0, 0, 12], 0],
+      [[13, 13, 13, 11, 0, 0, 12], 1],
+      [[13, 13, 15, 17, 20, 22, 23], 1],
+      [[13, 13, 15, 17, 20, 22, 24], 2],
     ]) {
       const ending = storyEnding(counts, pack);
       assert.equal(ending.index, index);
@@ -2566,5 +2571,59 @@ test("The slow worker is overtaken, turns back and stays rescuable exactly once 
       assert.equal(Gait.walk(ghost, ghost.at).left, 0);
       assert.ok((ghost.at - cross) / rate - seal > 1);
     }
+  }
+});
+
+const { busRoute, busWalk } = require("./bus.js");
+test("Kisaragi has 24 rescuable passengers, three kinds of stop and one terminal", () => {
+  const lengths = new Set(), rides = new Set(), paths = new Set();
+  assert.equal(targets[6],24);
+  for (let i=0; i<600; i++) {
+    const stops = busRoute(i%2 === 0);
+    const normal = stops.filter(s => !s.terminal && !s.odd);
+    lengths.add(normal.length);
+    assert.equal(new Set(normal.map(s => s.name)).size, normal.length);
+    assert.equal(stops.at(-1).terminal,true);
+    assert.equal(stops.at(-1).hall,8);
+    assert.equal(stops.length, normal.length+2);
+    assert.equal(new Set(normal.map(s=>s.hall)).size, 8);
+    const k = stops.findIndex(s => s.odd);
+    assert.ok(k>=7 && k<stops.length-3);
+    assert.equal(stops[k-1].ride, "tunnel");
+    assert.equal(stops[k].odd.figure.mask, undefined);
+    assert.equal(stops.flatMap(s=>s.actors).filter(a=>a.kind==="H").length,24);
+    assert.equal(normal[0].actors[0].kind,"H");
+    assert.equal(normal[1].actors[0].kind,"G");
+    for (let j=2;j<normal.length;j++)
+      assert.ok(normal.slice(j-2,j+1).some(s=>s.actors[0].kind==="H"));
+    for (const s of normal) {
+      if (s.ride) rides.add(s.ride);
+      let last = 0;
+      for (const a of s.actors) {
+        paths.add(a.approach);
+        assert.ok(a.at>last);
+        assert.ok(busWalk(a,a.at).u>0.999);
+        assert.ok(busWalk(a,a.at-0.2).u<1);
+        if(a.seat) assert.ok(s.hall<3);
+        if (a.kind==="G") {
+          assert.equal(a,s.actors.at(-1));
+          assert.ok(a.at-Math.max(a.reveal,last)>seal+0.68);
+        }
+        last = a.at;
+      }
+    }
+  }
+  assert.deepEqual(lengths, new Set([28,29,30,31]));
+  assert.deepEqual(paths, new Set(["front","side","bench","shop","alley","crosswalk"]));
+  assert.ok(rides.has("runner") && rides.has("mirror"));
+});
+test("The bus ending remembers street names and the actual people left behind",()=>{
+  const people=[{kind:"H",role:0}], level={name:"MATSUBA",hall:0};
+  for(const pack of Object.values(languages)){
+    const [left,empty]=chapterShots(6,[{level,people}],[],pack);
+    assert.match(left.tag,/MATSUBA/);
+    assert.equal(left.people, people);
+    assert.equal(empty.line,pack.bus.empty);
+    assert.equal(chapterShots(6,[],people,pack)[0].crowd,people);
   }
 });

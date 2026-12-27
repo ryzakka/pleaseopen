@@ -25,6 +25,9 @@ const images = Object.fromEntries(
   [
     "lift",
     "cover",
+    "city",
+    "coach",
+    "road",
     "interiors",
     "people",
     "residents",

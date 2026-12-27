@@ -4,14 +4,14 @@ const languages = {
   id: {
     tower: "Menara Sunyi",
     language: "Bahasa",
-    tagline: "Enam gedung. Satu lift.\nAntar yang masih hidup sampai ke lobi.",
+    tagline: "Enam gedung. Satu bus terakhir.\nAntar yang masih hidup pulang.",
     headphones: "Gunakan headphone untuk pengalaman terbaik",
     start: "Mulai bermain",
     resume: "Lanjutkan",
     select: "Pilih bab",
     guide: "Cara main",
     helpTitle: "MENARA SUNYI   /   LIFT 03",
-    helpIntro: "Setiap bab dimulai di lantai 50. Capai lobi untuk membuka bab berikutnya. Pintu terbuka sendiri di setiap pemberhentian.",
+    helpIntro: "Di enam gedung, capai lobi dari lantai 50. Di bab 07, antar penumpang sampai ke terminal. Pintu terbuka otomatis di setiap pemberhentian. Ketuk tombol tutup untuk berangkat.",
     observe: "Manusia dan hantu bisa keluar dari kamar. Keduanya bisa ragu atau meminta tolong. Perhatikan wajahnya. Tunggu manusia masuk sampai penghitung penumpang bertambah.",
     closeTip: "Ketuk **tombol tutup** bergambar dua segitiga yang saling berhadapan sebelum hantu masuk. Pintu butuh waktu untuk menutup. Perhatikan mata, leher, dan cara berjalan. Waspadai sosok yang berubah wujud. Perempuan pembawa boneka dan murid yang merayap juga hantu.",
     trailTip: "Waspadai jejak kaki basah yang mendekat tanpa sosok. Jika lorong sudah kosong, tetap ketuk **tombol tutup** untuk turun. Kamu juga bisa menekan spasi.",
@@ -54,12 +54,23 @@ const languages = {
     empty: "Lift kosong",
     breach: (n) => "Hantu masuk ke lift. Ada " + n + " penumpang di dalam saat pintu gagal menutup.",
     score: (n, missed) => n + " orang selamat. " + missed + " orang tertinggal.",
-    total: (n, final, max = 100) => (final ? "Total enam bab" : "Total") + " · " + n + " / " + max + " selamat.",
+    total: (n, final, max = 124) => (final ? "Total tujuh bab" : "Total") + " · " + n + " / " + max + " selamat.",
     left: (n) => "Tertinggal " + n,
     lobby: "Lobi",
     everyone: "Semua sudah di luar.",
     silence: "Pintu terbuka. Tak ada langkah kaki di lobi.",
     survivors: "Selamat",
+    bus: {
+      "enter": "Naik bus",
+      "odd": "Halte Janggal",
+      "arrived": "Tiba di terminal",
+      "empty": "Bus kosong",
+      "breach": (n) => "Hantu masuk ke bus bersama " + n + " penumpang.",
+      "depart": "Ketuk tutup untuk berangkat.",
+      "view": "Pemandangan dari dalam bus",
+      "aboard": "Penumpang di dalam bus",
+      "close": "Tutup pintu bus"
+    },
     voices: [
       "“Masih ada tempat untuk satu orang lagi?”",
       "“Tunggu… aku sudah sampai.”",
@@ -67,6 +78,7 @@ const languages = {
       "“Tadi pintunya terbuka sebentar.”",
       "“Kupikir kita pulang bersama.”",
       "“Kalian masih bisa dengar aku?”",
+      "“Aku masih di halte tadi.”",
     ],
     chapters: [
       {
@@ -129,36 +141,51 @@ const languages = {
         roles: ["Operator tungku", "Teknisi mesin", "Juru las", "Mandor"],
         panel: "KUROGANE",
       },
+      {
+        "name": "Bus Terakhir",
+        "site": "Jalur 07 · Kisaragi",
+        "intro": "Selepas sif malam, bus terakhir berhenti di depan pabrik. Kursi pengemudi kosong. Di luar, kota masih menyala.",
+        "outside": "Bus terakhir menepi. Di bawah lampu terminal, semua penumpang pulang bersama.",
+        "waiting": "Mereka masih menoleh setiap kali mendengar desis rem.",
+        "warning": "Periksa kedua sisi jalan dan wajah di balik payung. Ketuk tutup untuk berangkat. Jika pintu macet, tunggu petunjuk lalu ketuk berulang kali.",
+        "roles": [
+          "Warga",
+          "Pelajar",
+          "Pekerja malam",
+          "Petugas"
+        ],
+        "panel": "KISARAGI"
+      },
     ],
     endings: [
       {
         title: "Akhir buruk",
         voice: "Banyak jendela masih menyala.",
-        last: "Di enam gedung, tombol panggil masih berkedip.",
+        last: "Lampu halte masih berkedip.",
       },
       {
         title: "Akhir biasa",
         voice: "Sebagian pulang malam ini.",
-        last: "Ada yang masih menunggu di atas.",
+        last: "Ada yang masih menunggu pintu terbuka.",
       },
       {
         title: "Akhir sejati",
         voice: "Semua orang sudah di luar.",
-        last: "Saat matahari terbit, tak ada lagi yang menunggu lift.",
+        last: "Saat matahari terbit, tak ada lagi yang menunggu pintu terbuka.",
       },
     ],
   },
   en: {
     tower: "The Silent Tower",
     language: "Language",
-    tagline: "Six buildings. One elevator.\nGet the living to the lobby.",
+    tagline: "Six buildings. One last bus.\nGet the living home.",
     headphones: "Headphones recommended",
     start: "Start game",
     resume: "Continue",
     select: "Select chapter",
     guide: "How to play",
     helpTitle: "THE SILENT TOWER   /   ELEVATOR 03",
-    helpIntro: "Each chapter starts on floor 50. Reach the lobby to unlock the next chapter. The doors open on their own at each stop.",
+    helpIntro: "Descend from floor 50 to the lobby in six buildings. In Chapter 07, take the last bus to the terminal. Doors open automatically at every stop. Press close to leave.",
     observe: "People and ghosts can both step out of rooms. Both may hesitate or call for help. Watch their faces. Let people board and wait for the passenger count to go up.",
     closeTip: "Tap the **close button** marked with two inward-pointing triangles before a ghost gets in. The doors take time to close. Watch their eyes, necks and the way they walk. Some change shape. The woman with the doll and the crawling students are ghosts too.",
     trailTip: "Watch for wet footprints approaching with no one in sight. Even when the hall is clear, tap the **close button** to go down. You can also press Space.",
@@ -201,12 +228,23 @@ const languages = {
     empty: "Empty elevator",
     breach: (n) => "A ghost got in. The doors failed to close with " + n + (n === 1 ? " passenger" : " passengers") + " inside.",
     score: (n, missed) => n + " saved. " + missed + " left behind.",
-    total: (n, final, max = 100) => (final ? "All six chapters" : "Total") + " · " + n + " / " + max + " saved.",
+    total: (n, final, max = 124) => (final ? "All seven chapters" : "Total") + " · " + n + " / " + max + " saved.",
     left: (n) => "Left behind " + n,
     lobby: "Lobby",
     everyone: "Everyone made it outside.",
     silence: "The doors opened. No footsteps crossed the lobby.",
     survivors: "Saved",
+    bus: {
+      "enter": "Board bus",
+      "odd": "Unlisted stop",
+      "arrived": "At the terminal",
+      "empty": "Empty bus",
+      "breach": (n) => "A ghost got aboard with " + n + " passengers.",
+      "depart": "Tap close to depart.",
+      "view": "View from the bus",
+      "aboard": "Passengers on the bus",
+      "close": "Close bus doors"
+    },
     voices: [
       "“Is there room for one more?”",
       "“Wait… I’m here.”",
@@ -214,6 +252,7 @@ const languages = {
       "“The doors were open for a moment.”",
       "“I thought we were going home together.”",
       "“Can you still hear me?”",
+      "“I'm still at that stop.”",
     ],
     chapters: [
       {
@@ -276,6 +315,21 @@ const languages = {
         roles: ["Furnace operator", "Machinist", "Welder", "Foreman"],
         panel: "KUROGANE",
       },
+      {
+        "name": "Last Bus",
+        "site": "Route 07 · Kisaragi",
+        "intro": "The last bus pulls up outside the factory. The driver’s seat is empty. Lights still burn across the city.",
+        "outside": "The last bus pulls in. Under the terminal lights, they all head home together.",
+        "waiting": "They still turn at every hiss of the brakes.",
+        "warning": "Watch both sides of the street and look under umbrellas. Press close to leave. If the doors jam, wait for the signal and tap repeatedly.",
+        "roles": [
+          "Resident",
+          "Student",
+          "Night worker",
+          "Guard"
+        ],
+        "panel": "KISARAGI"
+      },
     ],
     endings: [
       {
@@ -286,26 +340,26 @@ const languages = {
       {
         title: "Normal Ending",
         voice: "Some made it home tonight.",
-        last: "Others are still waiting upstairs.",
+        last: "Others are still waiting in the dark.",
       },
       {
         title: "True Ending",
         voice: "Everyone is outside.",
-        last: "At sunrise, nobody is left waiting for the elevator.",
+        last: "At sunrise, nobody is left waiting in the dark.",
       },
     ],
   },
   ja: {
     tower: "静寂の塔",
     language: "言語",
-    tagline: "六つの建物。ひとつのエレベーター。\n生きている人をロビーまで送り届けろ。",
+    tagline: "六つの建物。一本の終バス。\n生きている人を家に届けろ。",
     headphones: "ヘッドホンでのプレイを推奨します",
     start: "ゲーム開始",
     resume: "続きから",
     select: "章を選ぶ",
     guide: "遊び方",
     helpTitle: "静寂の塔　／　エレベーター03号機",
-    helpIntro: "各章は50階から始まります。ロビーに着くと次の章が開放されます。止まるたびに扉は自動で開きます。",
+    helpIntro: "六つの建物で50階からロビーに降り、第07章で終バスに乗り、終点に向かいます。扉は自動で開きます。「閉」を押して出発します。",
     observe: "部屋から出てくるのは人間とは限りません。幽霊もためらい、助けを求めます。顔をよく見て、人間なら乗り込んで乗客数が増えるまで待ちましょう。",
     closeTip: "幽霊が乗り込む前に、三角形が向かい合った**「閉」ボタン**を押してください。扉が閉まるまでには時間がかかります。目や首の動き、歩き方、突然の変化に注意。人形を抱いた女や、床をはって近づく生徒も幽霊です。",
     trailTip: "誰もいないのに濡れた足跡が近づいてきたら要注意。廊下に誰もいなくなったら、**「閉」ボタン**を押して下の階へ。スペースキーでも操作できます。",
@@ -348,12 +402,23 @@ const languages = {
     empty: "誰もいない",
     breach: (n) => "扉が閉まりきる前に幽霊が乗り込んだ。乗客は" + n + "人だった。",
     score: (n, missed) => n + "人が生還。" + missed + "人が取り残された。",
-    total: (n, final, max = 100) => (final ? "全六章の生還者" : "生還者の合計") + " · " + n + " / " + max + "人",
+    total: (n, final, max = 124) => (final ? "全七章の生還者" : "生還者の合計") + " · " + n + " / " + max + "人",
     left: (n) => "取り残された人 " + n + "人",
     lobby: "ロビー",
     everyone: "全員が外に出た。",
     silence: "扉が開いた。ロビーには足音ひとつしない。",
     survivors: "生還",
+    bus: {
+      "enter": "バスに乗る",
+      "odd": "消えたバス停",
+      "arrived": "終点に到着",
+      "empty": "空のバス",
+      "breach": (n) => "幽霊がバスに乗った。乗客は" + n + "人。",
+      "depart": "「閉」を押して出発。",
+      "view": "車内からの眺め",
+      "aboard": "乗客",
+      "close": "バスの扉を閉じる"
+    },
     voices: [
       "「もう一人、乗れますか？」",
       "「待って…もう着いたよ」",
@@ -361,6 +426,7 @@ const languages = {
       "「さっき、少しだけ扉が開いたのに」",
       "「一緒に帰ると思ってた」",
       "「まだ、聞こえますか？」",
+      "「まだバス停で待ってるよ。」",
     ],
     chapters: [
       {
@@ -423,6 +489,21 @@ const languages = {
         roles: ["炉の作業員", "機械工", "溶接工", "班長"],
         panel: "黒鉄",
       },
+      {
+        "name": "終バス",
+        "site": "07系統・きさらぎ",
+        "intro": "夜勤が明け、工場の前に終バスが止まった。運転席には誰もいない。街の明かりはまだ消えない。",
+        "outside": "終点に着いた。バスを降りて、みんなで家路につく。",
+        "waiting": "ブレーキの音がするたびに、誰かが振り返る。",
+        "warning": "左右の道と傘の下の顔に注意。「閉」を押して出発。扉が動かないときは、合図が出たら何度も押そう。",
+        "roles": [
+          "住人",
+          "学生",
+          "夜勤の人",
+          "警備員"
+        ],
+        "panel": "KISARAGI"
+      },
     ],
     endings: [
       {
@@ -433,12 +514,12 @@ const languages = {
       {
         title: "ノーマルエンド",
         voice: "今夜、家に帰れた人もいる。",
-        last: "上の階で待っている人もいる。",
+        last: "暗闇で待っている人もいる。",
       },
       {
         title: "トゥルーエンド",
         voice: "全員が外に出た。",
-        last: "朝日が昇った。もう誰もエレベーターを待っていない。",
+        last: "朝日が昇った。もう誰も待っていない。",
       },
     ],
   },

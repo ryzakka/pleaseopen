@@ -339,7 +339,7 @@ const fx = (() => {
       play(312, 215, 0.21, gain * 0.4, 0.036, false, source);
     },
     building(chapter) {
-      voice = liftSounds[chapter];
+      voice = chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
       if (!ac) return;
       // Retune the shared lamp even if the player switches chapters on mute.
       const now = ac.currentTime;
@@ -348,7 +348,10 @@ const fx = (() => {
       humGain.gain.setTargetAtTime(voice.hum, now, 0.12);
       if (muted) return;
       const target = inHall(-0.31, 0.63);
-      if (chapter === 0) creak(0.18, 1.28, 0.47, 0.21);
+      if (chapter === 6) {
+        play(68,41,2.1,0.149);
+        play(137,93,1.84,0.08);
+      } else if (chapter === 0) creak(0.18, 1.28, 0.47, 0.21);
       else if (chapter === 1)
         play(1800, 140, 2.1, 0.2, 0.38, true, target, 0.48);
       else if (chapter === 2)
@@ -623,9 +626,72 @@ const fx = (() => {
       const rise = (0.87 + (grab?.duration ?? 0)) / npcRate;
       play(1880, 490, 0.24, 0.19, rise, true, target, 0.044);
     },
+    busRide(duration, event) {
+      if (!ac || muted) return;
+      const brake = duration - 0.86;
+      // Diesel harmonics rise in two gears, followed by tires on standing water.
+      for (const [hz, volume] of [[44,0.125],[87,0.082],[133,0.043],[180,0.021]]) {
+        play(hz,hz*1.79,1.5,volume,0,false,master,0.19);
+        play(hz*1.34,hz*1.72,brake-0.93,volume,1.11,false,master,0.17);
+        play(hz*1.59,hz,0.99,volume,brake-0.2);
+      }
+      play(270,1170,duration,0.156,0,true,master,0.68);
+      for (let i=0;i<duration-0.8;i+=1.37) {
+        const ear = inHall(0.5,0.23);
+        ear.connect(master);
+        ear.pan.linearRampToValueAtTime(-0.45,ac.currentTime+i+0.68);
+        play(1300,276,0.7,0.052,i,true,ear,0.23);
+        play(340,1490,0.54,0.047,i+0.72,true,ear,0.23);
+        knock(i+0.69,0.044);
+      }
+      if (event!=="tunnel") play(1330,1190,0.58,0.042,brake,false,master,0.23);
+      play(4450,485,0.61,0.24,brake+0.19,true);
+      knock(duration-0.13,0.18);
+    },
+    busInside(kind, side) {
+      if (!ac || muted) return;
+      const ear = ac.createStereoPanner();
+      ear.pan.value = side*0.8;
+      ear.connect(master);
+      if (kind==="runner") {
+        for(let i=0;i<6;i++) knock(0.18*i,0.106,ear);
+      } else if (kind==="bag") {
+        for (let i=0;i<6;i++) play(3700,1200,0.18,0.063,0.09*i,true,ear);
+      } else if (kind==="cough") {
+        for(const start of [0,0.32]) {
+          play(1040,295,0.25,0.138,start,true,ear);
+          play(163,84,0.21,0.069,start,false,ear);
+        }
+      } else if (kind==="mirror" || kind==="tunnel") {
+        play(145,41,1.91,0.15,0,false,ear,0.39);
+        play(1200,145,1.71,0.27,0,true,ear,0.38);
+      } else {
+        knock(0,0.2,ear);
+        if (kind==="knock") { knock(0.19,0.17,ear); knock(0.65,0.19,ear); }
+      }
+    },
+    busStall() {
+      play(127,28,1.4,0.23);
+      play(2440,95,1.53,0.19,0,true);
+      knock(0.68,0.21);
+    },
     door(open) {
       if (!ac) return;
       const { type, drive, bell } = voice;
+      if (type === "bus") {
+        const duration = open ? opening : closing;
+        passage.gain.setTargetAtTime(open ? 1 : 0.045,ac.currentTime,0.17);
+        play(3650,410,duration,0.36,0.04,true,master,0.085);
+        play(open?136:84,open?59:170,duration,0.14);
+        if (open) {
+          play(2700,1710,6,0.087,0,true,master,0.34);
+          play(54,48,5.8,0.09);
+        } else play(854,849,0.145,0.085);
+        knock(0.06,0.12);
+        knock(duration-0.08,0.19);
+        knock(duration,0.22);
+        return;
+      }
       if (!open) {
         // The switch and relay engage before the rollers take up the load.
         play(drive * 22, 340, 0.084, 0.19, 0, true);
@@ -953,6 +1019,11 @@ const fx = (() => {
     },
     dragGate(duration, tooth) {
       if (!ac || muted) return;
+      if (voice.type === "bus") {
+        play(3820-tooth*190,340,duration,0.36,0,true);
+        knock(0.08,0.15); knock(duration*0.91,0.28);
+        return;
+      }
       const pitch = 0.82 - 0.06 * tooth;
       creak(0, duration, pitch, 0.29);
       play(1680, 130, duration, 0.32, 0, true);
