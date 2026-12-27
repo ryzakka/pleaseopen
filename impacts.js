@@ -51,6 +51,8 @@ function planDeparture(
   if (!actor) return { type: "leave", hold: 0 };
   if (actor.watchAt == null && !blockedByDoor(actor.at, shut, seal))
     return { type: "breach", hold: 0 };
+  // A sealed doorway stops the invisible visitor without a visible strike.
+  if (actor.trail) return { type: "leave", hold: 0 };
   const victim = actors.findLast(
     (a) => a.kind === "H" && blockedByDoor(a.at, shut, seal),
   );

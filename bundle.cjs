@@ -31,6 +31,7 @@ const images = Object.fromEntries(
     "ghosts",
     "visitors",
     "scares",
+    "drowned",
     "sprint",
     "panic",
     "grin",

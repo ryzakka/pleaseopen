@@ -253,7 +253,7 @@ function planLandings(stops, chapter, shuffle, random = Math.random) {
       .filter(
         (s) =>
           s.dimAt == null &&
-          !s.actors.some((a) => a.seat || a.entry || a.trip || a.panic || a.grab),
+          !s.actors.some((a) => a.trail || a.seat || a.entry || a.trip || a.panic || a.grab),
       ),
   );
   const outage = random() < 0.44 + chapter * 0.05 ? eligible.shift() : null;
@@ -307,7 +307,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
         a.role = chapter === 3 ? 3 : 1;
         continue;
       }
-      if (a.panic || a.grab || a.entry?.type === "ceiling") continue;
+      if (a.trail || a.panic || a.grab || a.entry?.type === "ceiling") continue;
       if (a.kind === "H") {
         const seated =
           patients.length &&

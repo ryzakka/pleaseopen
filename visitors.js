@@ -311,6 +311,15 @@ function grinFrame(a, m, frame) {
   return [visitorLayer, 0, 0, w, h + margin, flip];
 }
 function visitorScare(actor, z, shake) {
+  if (actor.trail) {
+    const scale = 1.02 + 0.26 * z;
+    ctx.save();
+    ctx.translate(480 + shake, 220);
+    ctx.scale(scale, scale);
+    ctx.drawImage(art.drowned, -490, -220, 960, 540);
+    ctx.restore();
+    return true;
+  }
   const { form, skin } = actor;
   if (actor.role != null) {
     ctx.save();

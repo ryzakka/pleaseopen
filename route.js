@@ -131,6 +131,28 @@ function planSeat(chapter, random = Math.random) {
   };
 }
 
+// One approach clock drives the wet marks, their sound and the actual
+// crossing. The last contact is just outside the sill.
+function footprintGhost(chapter, random = Math.random) {
+  const chance = [0.2, 0.25, 0.3, 0.35, 0.4][chapter];
+  if (!chance || random() >= chance) return null;
+  let side = random() < 0.5 ? -1 : 1;
+  let at = opening + 0.12;
+  const trail = [];
+  for (let i = 0; i < 8; i++) {
+    const distance = (8 - i) * 0.46;
+    const depth = 1 / (1 + (7 - i) * 0.33);
+    trail.push({
+      at, side, distance,
+      y: 248 + 251 * depth,
+      size: 0.14 + 1.03 * depth,
+    });
+    side *= -1;
+    at += 0.46 - 0.02 * i;
+  }
+  return { kind: "G", form: "footprints", lane: 0, trail, at };
+}
+
 function route(chapter) {
   // H = human, G = apparition, M = disguised apparition.
   const encounters = [
@@ -223,6 +245,12 @@ function route(chapter) {
     .map((pattern, i) => {
       if (i >= 3)
         halls.push((halls[i - 1] + 1 + Math.floor(Math.random() * 2)) % 3);
+      // The double-ghost floor is always after the introduction and has
+      // no passengers, seated actors or rescue stunts to displace.
+      if (pattern === "GG") {
+        const ghost = footprintGhost(chapter);
+        if (ghost) return { floor: stops[i], hall: halls[i], actors: [ghost] };
+      }
       if (i === seatIndex)
         return { floor: stops[i], hall: halls[i], actors: [seat] };
       const difficulty = i / (encounters.length - 1);
@@ -361,7 +389,7 @@ function route(chapter) {
   if (tripRoll < 0.08) planGrab(runners[0]);
   // Light failures are also possible on unremarkable landings.
   const lamps = journey.slice(1, -1).filter(
-    (s) => s.dimAt == null && !s.actors[0].seat,
+    (s) => s.dimAt == null && !s.actors[0].seat && !s.actors[0].trail,
   );
   for (const stop of shuffled(lamps).slice(0, 2))
     stop.dimAt = 1.06 + Math.random() * 1.08;
@@ -371,6 +399,7 @@ if (typeof module !== "undefined")
   module.exports = {
     route,
     planSeat,
+    footprintGhost,
     npcRate,
     seal,
     closing,

@@ -683,6 +683,15 @@ const fx = (() => {
       play(1250, 2360, 0.23, 0.09, 0.05, true, target, 0.048);
       play(2940, 740, 0.21, 0.047, 0.16, true, target, 0.025);
     },
+    wetStep(distance, side) {
+      if (!ac || muted) return;
+      const { gain, cutoff, pan, echo } = stepMix(distance, side * 0.46);
+      const target = inHall(pan, echo);
+      // Heel, wet slap, then a droplet as the toes leave the tile.
+      play(134, 51, 0.22, gain * 0.78, 0, false, target, 0.005);
+      play(cutoff, 510, 0.18, gain, 0.024, true, target, 0.009);
+      play(570, 1270, 0.09, gain * 0.18, 0.12, false, target);
+    },
     step(distance, lane, running = false, scrape = false) {
       if (!ac || muted) return;
       const { gain, cutoff, pan, echo } = stepMix(distance, lane, running);

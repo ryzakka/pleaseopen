@@ -78,6 +78,7 @@ Promise.all([
     "residents",
     "visitors",
     "scares",
+    "drowned",
     "sprint",
     "panic",
     "grin",
@@ -419,7 +420,12 @@ function update(dt) {
         else if (a.seat || a.form === "grin") fx.unmask(a.lane);
         else fx.rattle();
       }
-      if (now < a.at && now < sealedAt) {
+      if (a.trail) {
+        for (const step of a.trail) {
+          if (step.at > now || step.at >= sealedAt) break;
+          if (step.at > before) fx.wetStep(step.distance, step.side);
+        }
+      } else if (now < a.at && now < sealedAt) {
         if (
           a.panic &&
           before < a.panic.notice + 0.18 &&
@@ -600,6 +606,11 @@ function drawPerson(a, actor, time) {
   let clock = outside ? Math.min(time, a.at - 0.04) : time;
   if (a.act && a.act.launch == null && outageAge < 0.58)
     clock = Math.min(clock, a.act.start - 0.001);
+  if (a.trail) {
+    actorSpace();
+    drawFootprints(ctx, a.trail, Math.min(clock, sealedAt));
+    return;
+  }
   if (a.seat && (a.kind !== "H" || clock < a.seat.launch)) {
     actorSpace();
     drawSeated(a, clock);

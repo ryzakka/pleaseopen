@@ -107,6 +107,14 @@ Di lantai tersulit, kamu masih punya 0,76 detik untuk menekan tombol setelah
 penumpang yang dikejar masuk, pembuntut terlihat jelas, atau hantu muncul
 kembali untuk terakhir kalinya. Waktu motor menutup pintu sudah diperhitungkan.
 
+Perhatikan lantai lorong yang terlihat kosong. Delapan jejak kaki basah bisa
+muncul bergantian, makin cepat dan dekat, diiringi suara langkah. Tutup pintu
+sebelum jejak mencapai lift. Sosoknya hanya terlihat saat berhasil masuk,
+lalu permainan berakhir. Hantu ini bisa muncul sekali setelah empat perhentian
+pertama, menggantikan pertemuan dua hantu tanpa mengurangi 13 calon penumpang.
+Peluangnya per perjalanan adalah 20%, 25%, 30%, 35%, dan 40% dari bab 01
+sampai 05. Lampu tetap menyala selama pertemuan ini.
+
 Mulai bab 03, kadang ada satu sosok duduk memeluk lutut tepat di depan lift,
 membelakangimu. Peluang per perjalanan adalah 25% di Pasaraya Mikado, 45% di
 Bangsal Minato, dan 65% di SMP Hoshikawa. Kamu bisa langsung menutup pintu,
@@ -157,6 +165,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `memories.js` menampilkan adegan peralihan dan epilog.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.
+- `footprints.js` menggambar jejak basah berdasarkan jadwal langkah di `route.js`.
 - `seated.js` memakai 16 pose tubuh utuh per karakter dari `seat2.webp`, `seat3.webp`, dan `seat4.webp` untuk gerakan menoleh, bangkit, menerkam, dan merangkak.
 - `cast.js` memilih pose manusia dan hantu, termasuk penumpang berkursi roda.
 - `route.js` membuat rute, waktu kedatangan, dan urutan manusia serta hantu.

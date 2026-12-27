@@ -177,7 +177,7 @@ function directRoute(stops, chapter, seal, reduced, random = Math.random) {
         (s, i) =>
           i >= 2 &&
           !s.actors.some(
-            (a) => a.seat || a.entry || a.panic || a.grab || a.chair || a.trip,
+            (a) => a.trail || a.seat || a.entry || a.panic || a.grab || a.chair || a.trip,
           ) &&
           (outcome === "runner"
             ? s.actors[0].kind === "H"
@@ -222,7 +222,7 @@ function directRoute(stops, chapter, seal, reduced, random = Math.random) {
         a.watchAt == null &&
         s.actors.filter((n) => n.kind !== "H").length === 1 &&
         !s.actors.some(
-          (n) => n.trip || n.grab || n.entry || n.act || n.chair,
+          (n) => n.trail || n.trip || n.grab || n.entry || n.act || n.chair,
         ) &&
         rooms.every((other, j) => !other.incident || Math.abs(i - j) > 1)
       );

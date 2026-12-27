@@ -1,6 +1,7 @@
 const {
   route,
   planSeat,
+  footprintGhost,
   npcRate,
   seal,
   closing,
@@ -1589,6 +1590,16 @@ test("Every directed route keeps thirteen rescuable humans and a sparse scare bu
       let people = 0,
         cuts = 0,
         tricks = 0;
+      const trails = stops.filter((s) => s.actors[0]?.trail);
+      assert.ok(trails.length <= 1);
+      for (const s of trails) {
+        assert.ok(stops.indexOf(s) >= 4);
+        assert.equal(s.actors.length, 1);
+        assert.ok(!s.incident && s.dimAt == null);
+        const [a] = s.actors;
+        assert.equal(a.kind, "G");
+        assert.ok(a.role == null && !a.act && !a.entry && !a.seat);
+      }
       const seats = stops.filter((s) => s.actors[0]?.seat);
       for (const s of seats) {
         assert.ok(c >= 2 && stops.indexOf(s) >= 4);
@@ -1812,5 +1823,34 @@ test("Every seated identity shares the turn and reveals on the same cue", () => 
       }
     }
     assert.equal(poses.size, 16);
+  }
+});
+
+test("Wet steps alternate, grow nearer and leave time to seal the lift", () => {
+  for (const [c, chance] of [0.2, 0.25, 0.3, 0.35, 0.4].entries()) {
+    assert.equal(footprintGhost(c, () => chance), null);
+    const a = footprintGhost(c, () => chance - 0.001);
+    assert.equal(a.trail.length, 8);
+    assert.ok(a.trail[0].at > 0.94);
+    for (let i = 1; i < a.trail.length; i++) {
+      const prev = a.trail[i - 1], next = a.trail[i];
+      assert.equal(next.side, -prev.side);
+      assert.ok(next.at > prev.at && next.at < a.at);
+      assert.ok(next.y > prev.y && next.size > prev.size);
+      assert.ok(next.distance < prev.distance);
+      assert.ok(stepMix(next.distance, next.side).gain > stepMix(prev.distance, prev.side).gain);
+    }
+    for (const floor of [43, 35, 29, 16, 2]) {
+      const { rate } = floorPace(c, floor);
+      const lastPress = a.at / rate - seal;
+      assert.ok(lastPress - a.trail[4].at / rate > 0.75);
+      const close = (at) => planDeparture(
+        [a], at * rate, seal * rate, closing * rate,
+        { hits: 0, lastHit: false }, () => 0,
+      );
+      assert.equal(close(0.94).type, "leave");
+      assert.equal(close(lastPress).type, "leave");
+      assert.equal(close(lastPress + 0.001).type, "breach");
+    }
   }
 });
