@@ -1601,6 +1601,16 @@ test("Every route preserves its rescue target, spaces threats and varies scares"
       let people = 0,
         cuts = 0,
         tricks = 0;
+      const reflections = stops.filter((s) => s.actors[0]?.falseReflection);
+      assert.ok(reflections.length <= 1);
+      for (const s of reflections) {
+        const [a] = s.actors;
+        assert.ok(stops.indexOf(s) >= 4 && s.actors.length === 1);
+        assert.ok(!s.scare && !s.incident && s.dimAt == null);
+        assert.ok(!a.entry && !a.approach && !a.act && !a.seat && !a.trail);
+        assert.equal(a.kind, "M");
+        assert.ok(a.role >= 0 && a.role < 4);
+      }
       const tails = stops.filter((s) => s.actors.at(-1)?.tail);
       assert.ok(tails.length <= Number(c >= 2));
       for (const s of tails) {
@@ -2321,4 +2331,49 @@ test("A masked pursuer can run behind the passenger until just before boarding",
   assert.ok(Gait.walk(a, a.reveal).ghost);
   assert.ok(a.reveal < h.at);
   assert.ok((a.at - h.at) / s.rate - seal >= 0.76 - 1e-9);
+});
+
+test("The floor can betray one solo impostor per descent, never a passenger or a crowd", () => {
+  const build = (roll) => {
+    const ghost = () => ({ kind: "M", skin: 1, form: "neck", at: 4.1 });
+    const human = { kind: "H", role: 1, skin: 1, at: 4 };
+    const actors = [
+      [ghost()], [ghost()], [ghost()], [ghost()], [human], [human, ghost()],
+      [ghost()], [ghost()], [ghost()], [],
+    ];
+    const stops = actors.map((actors, i) => ({ actors, floor: 50 - i * 5 }));
+    stops[6].incident = { kind: "knock" };
+    let first = true;
+    directRoute(stops, 0, seal, false, () => {
+      if (!first) return 0.99;
+      first = false;
+      return roll;
+    });
+    return stops.flatMap((s, i) => s.actors.filter(a => a.falseReflection).map(() => i));
+  };
+  assert.deepEqual(build(0.12), []);
+  assert.deepEqual(build(0.119), [8]);
+});
+
+test("The reflection fits above the sill before the ordinary walk gives way to a full warning", () => {
+  for (const [c, building] of chapters.entries()) {
+    for (const reduced of [false, true]) {
+      const a = { kind: "G", role: 3, skin: 3, rushAt: 2, at: 4 };
+      const s = { actors: [a], floor: 8, dimAt: 2 };
+      const stops = [50, 41, 32, 23].map(floor => ({ floor, actors: [] }));
+      directRoute([...stops, s, { floor: 1, actors: [] }], c, seal, reduced, () => 0);
+      assert.ok(a.falseReflection && !a.rushAt && !s.dimAt);
+      const clock = 2.85 * s.rate;
+      const { feet, height } = standingProjection(a.at - clock);
+      assert.ok(feet + height * building.height[a.role] * 0.78 < 540);
+      assert.ok(clock < a.reveal);
+      const person = { kind: "H", role: 3, skin: 3, at: a.at };
+      assert.deepEqual(Gait.walk(a, clock), Gait.walk(person, clock));
+      assert.equal(Gait.walk(a, a.reveal).ghost, true);
+      const latest = a.at / s.rate - seal;
+      assert.ok(latest - a.reveal / s.rate >= reaction[c] + (reduced ? 0.28 : 0) - 1e-9);
+      assert.ok(blockedByDoor(a.at / s.rate, latest - 0.01, seal));
+      assert.ok(!blockedByDoor(a.at / s.rate, latest + 0.01, seal));
+    }
+  }
 });

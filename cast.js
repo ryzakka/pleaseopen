@@ -100,6 +100,35 @@ function castFrame(actor, phase, ghost = false, rear = false) {
   ];
 }
 
+// Mirror the actual stride up to the collar. Only the face comes from
+// the local apparition sheet, hanging sideways off the same shoulders.
+function drawFalseReflection(g, actor, frame, h) {
+  const [img, sx, sy, sw, sh] = frame;
+  const w = (h * sw) / sh;
+  const neck = 0.84;
+  g.scale(1, -0.78);
+  g.save();
+  g.globalAlpha *= 0.33;
+  g.drawImage(img, sx, sy + sh * (1 - neck), sw, sh * neck,
+    -w / 2, -h * neck, w, h * neck);
+  g.restore();
+
+  g.translate(-0.012 * h, -neck * h);
+  g.rotate(-0.87);
+  g.translate(-0.04 * h, -0.083 * h);
+  g.beginPath();
+  g.ellipse(0, h * 0.02, h * 0.088, h * 0.119, -0.48, 0, Math.PI * 2);
+  g.clip();
+  g.globalAlpha *= 0.72;
+  castPortrait(g, actor, h * 1.36);
+  g.fillStyle = "#e2dcc7";
+  for (const side of [-1, 1]) {
+    g.beginPath();
+    g.arc(h * 0.028 * side, -h * 0.012 * side, h * 0.009, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
 function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const ghost =
     actor.kind === "G" || (actor.kind === "M" && (motion.ghost || clock >= actor.reveal));
@@ -156,7 +185,8 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
     g.rect(-h, -2 * h, 2 * h, 2 * h + neck + 2);
     g.clip();
   }
-  sprite(frame, 0, 0, size, exposure * shade, g);
+  const reflection = actor.falseReflection && !ghost ? actor : null;
+  sprite(frame, 0, 0, size, exposure * shade, g, reflection);
   if (motion.turnBack > 0 && motion.rear) {
     const head = castFrame(actor, 0, true);
     const mark = faceMark(actor, head, 0);

@@ -2141,6 +2141,40 @@ function stageTail(s, chapter, seal) {
   }
 }
 
+// Roll once per ride, before the other scares take the quiet solo stops.
+// Only the reflection lies. Leave the ordinary walk and footfalls intact.
+function planReflection(rooms, chapter, seal, reduced, random) {
+  if (random() >= 0.12 + 0.02 * chapter) return;
+  const eligible = rooms.filter((s, i) => {
+    if (i < 4 || s.incident || s.scare || s.actors.length !== 1) return false;
+    const [a] = s.actors;
+    return (
+      (a.kind === "M" || (a.kind === "G" && a.role != null)) &&
+      !a.entry &&
+      !a.seat &&
+      !a.trail &&
+      !a.panic &&
+      !a.act &&
+      !a.crawl &&
+      a.watchAt == null
+    );
+  });
+  if (!eligible.length) return;
+  const s = eligible[Math.floor(random() * eligible.length)];
+  const [a] = s.actors;
+  delete s.dimAt;
+  delete a.pauseAt;
+  delete a.rushAt;
+  a.kind = "M";
+  a.form = "mimic";
+  a.role ??= a.skin;
+  a.falseReflection = true;
+  // Keep the reflected head above the sill for a couple of seconds
+  // after opening, then allow a full reaction even if the clue was missed.
+  a.at = Math.max(a.at, 3.1 + 2.85 * s.rate);
+  a.reveal = a.at - (seal + s.margin + (reduced ? 0.28 : 0)) * s.rate;
+}
+
 // The two disappearances share a cooldown.
 function scareFamily(kind) {
   return kind === "blink" ? "vanish" : kind;
@@ -2161,7 +2195,9 @@ function scheduleScares(rooms, chapter, seal, reduced, random, previous) {
   const busy = (s) =>
     s &&
     (s.incident?.kind === "blackout" ||
-      s.actors.some((n) => n.seat || n.trail || n.trip || n.grab));
+      s.actors.some(
+        (n) => n.seat || n.trail || n.trip || n.grab || n.falseReflection,
+      ));
   const slots = [];
   for (const [i, s] of rooms.entries()) {
     if (
@@ -2322,6 +2358,7 @@ function planApproaches(rooms, chapter, seal, reduced, random) {
       s.incident ||
       s.actors.some(
         (a) =>
+          a.falseReflection ||
           a.seat ||
           a.grab ||
           a.trail ||
@@ -2517,6 +2554,7 @@ function directRoute(
       }
     }
   }
+  planReflection(rooms, chapter, seal, reduced, random);
   scheduleScares(rooms, chapter, seal, reduced, random, previous);
   // On the upper difficulty settings a room visitor can keep a normal
   // appearance past the threshold. Never mask the claw or ceiling cue.
@@ -4016,7 +4054,7 @@ function insertPhantom(stops, chapter, reduced, random = Math.random) {
   const clear = (s) =>
     !s.incident &&
     !s.actors.some(
-      (a) => a.tail || a.act || a.seat || a.trail || a.trip || a.grab,
+      (a) => a.falseReflection || a.tail || a.act || a.seat || a.trail || a.trip || a.grab,
     );
   const gaps = [];
   for (let i = 3; i < stops.length - 2; i++) {
@@ -4083,7 +4121,9 @@ function planHaunting(stops, reduced, random = Math.random) {
   const quiet = (s) =>
     !s.phantom &&
     !s.incident &&
-    !s.actors.some((a) => a.tail || a.act || a.trip || a.grab || a.seat || a.trail);
+    !s.actors.some(
+      (a) => a.falseReflection || a.tail || a.act || a.trip || a.grab || a.seat || a.trail,
+    );
   const choices = [];
   for (let i = 2; i < stops.length - 2; i++) {
     const s = stops[i];
@@ -8280,6 +8320,35 @@ function castFrame(actor, phase, ghost = false, rear = false) {
   ];
 }
 
+// Mirror the actual stride up to the collar. Only the face comes from
+// the local apparition sheet, hanging sideways off the same shoulders.
+function drawFalseReflection(g, actor, frame, h) {
+  const [img, sx, sy, sw, sh] = frame;
+  const w = (h * sw) / sh;
+  const neck = 0.84;
+  g.scale(1, -0.78);
+  g.save();
+  g.globalAlpha *= 0.33;
+  g.drawImage(img, sx, sy + sh * (1 - neck), sw, sh * neck,
+    -w / 2, -h * neck, w, h * neck);
+  g.restore();
+
+  g.translate(-0.012 * h, -neck * h);
+  g.rotate(-0.87);
+  g.translate(-0.04 * h, -0.083 * h);
+  g.beginPath();
+  g.ellipse(0, h * 0.02, h * 0.088, h * 0.119, -0.48, 0, Math.PI * 2);
+  g.clip();
+  g.globalAlpha *= 0.72;
+  castPortrait(g, actor, h * 1.36);
+  g.fillStyle = "#e2dcc7";
+  for (const side of [-1, 1]) {
+    g.beginPath();
+    g.arc(h * 0.028 * side, -h * 0.012 * side, h * 0.009, 0, Math.PI * 2);
+    g.fill();
+  }
+}
+
 function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const ghost =
     actor.kind === "G" || (actor.kind === "M" && (motion.ghost || clock >= actor.reveal));
@@ -8336,7 +8405,8 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
     g.rect(-h, -2 * h, 2 * h, 2 * h + neck + 2);
     g.clip();
   }
-  sprite(frame, 0, 0, size, exposure * shade, g);
+  const reflection = actor.falseReflection && !ghost ? actor : null;
+  sprite(frame, 0, 0, size, exposure * shade, g, reflection);
   if (motion.turnBack > 0 && motion.rear) {
     const head = castFrame(actor, 0, true);
     const mark = faceMark(actor, head, 0);
@@ -9429,7 +9499,7 @@ function human(skin, phase, back) {
     mirror,
   ];
 }
-function sprite(rect, x, base, height, light, g = ctx) {
+function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
   const [img, sx, sy, sw, sh, flip] = rect;
   const w = (height * sw) / sh;
   g.save();
@@ -9447,10 +9517,13 @@ function sprite(rect, x, base, height, light, g = ctx) {
     g.fillRect(-1, -1, 2, 2);
     g.restore();
     g.save();
-    g.globalAlpha *= 0.13;
     g.translate(0, -height * 0.04);
-    g.scale(1, -0.85);
-    g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+    if (reflection) drawFalseReflection(g, reflection, rect, height);
+    else {
+      g.globalAlpha *= 0.13;
+      g.scale(1, -0.85);
+      g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+    }
     g.restore();
   }
   g.filter = "brightness(" + light.toFixed(2) + ")";

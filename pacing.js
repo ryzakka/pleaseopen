@@ -132,6 +132,40 @@ function stageTail(s, chapter, seal) {
   }
 }
 
+// Roll once per ride, before the other scares take the quiet solo stops.
+// Only the reflection lies. Leave the ordinary walk and footfalls intact.
+function planReflection(rooms, chapter, seal, reduced, random) {
+  if (random() >= 0.12 + 0.02 * chapter) return;
+  const eligible = rooms.filter((s, i) => {
+    if (i < 4 || s.incident || s.scare || s.actors.length !== 1) return false;
+    const [a] = s.actors;
+    return (
+      (a.kind === "M" || (a.kind === "G" && a.role != null)) &&
+      !a.entry &&
+      !a.seat &&
+      !a.trail &&
+      !a.panic &&
+      !a.act &&
+      !a.crawl &&
+      a.watchAt == null
+    );
+  });
+  if (!eligible.length) return;
+  const s = eligible[Math.floor(random() * eligible.length)];
+  const [a] = s.actors;
+  delete s.dimAt;
+  delete a.pauseAt;
+  delete a.rushAt;
+  a.kind = "M";
+  a.form = "mimic";
+  a.role ??= a.skin;
+  a.falseReflection = true;
+  // Keep the reflected head above the sill for a couple of seconds
+  // after opening, then allow a full reaction even if the clue was missed.
+  a.at = Math.max(a.at, 3.1 + 2.85 * s.rate);
+  a.reveal = a.at - (seal + s.margin + (reduced ? 0.28 : 0)) * s.rate;
+}
+
 // The two disappearances share a cooldown.
 function scareFamily(kind) {
   return kind === "blink" ? "vanish" : kind;
@@ -152,7 +186,9 @@ function scheduleScares(rooms, chapter, seal, reduced, random, previous) {
   const busy = (s) =>
     s &&
     (s.incident?.kind === "blackout" ||
-      s.actors.some((n) => n.seat || n.trail || n.trip || n.grab));
+      s.actors.some(
+        (n) => n.seat || n.trail || n.trip || n.grab || n.falseReflection,
+      ));
   const slots = [];
   for (const [i, s] of rooms.entries()) {
     if (
@@ -313,6 +349,7 @@ function planApproaches(rooms, chapter, seal, reduced, random) {
       s.incident ||
       s.actors.some(
         (a) =>
+          a.falseReflection ||
           a.seat ||
           a.grab ||
           a.trail ||
@@ -508,6 +545,7 @@ function directRoute(
       }
     }
   }
+  planReflection(rooms, chapter, seal, reduced, random);
   scheduleScares(rooms, chapter, seal, reduced, random, previous);
   // On the upper difficulty settings a room visitor can keep a normal
   // appearance past the threshold. Never mask the claw or ceiling cue.

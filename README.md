@@ -210,6 +210,13 @@ mereka sama. Amati wajah setiap orang sampai ia benar-benar masuk.
 Gim mengacak gerakan ini mulai hentian keempat. Setiap gerakan bisa muncul
 sekali pada manusia dan sekali pada hantu dalam satu perjalanan.
 
+Sesekali, penyamar berjalan tegak sementara pantulannya di lantai menunjukkan
+leher yang patah. Mulai hentian kelima, kejadian ini hanya bisa muncul saat
+penyamar datang sendiri, paling banyak sekali per perjalanan. Peluang undian
+naik dari 12% di bab pertama menjadi 22% di bab keenam. Jika tidak ada hentian
+yang cocok, kejadian ini dilewati. Setelah wajah aslinya terlihat, pemain
+masih punya sedikitnya 1,16 detik untuk menekan tombol tutup.
+
 Mulai bab 03, seorang penyamar kadang meniru wajah penumpang yang sudah
 naik. Wujud aslinya bisa terlihat sesaat lalu kembali normal. Pada perubahan
 terakhir, wujud hantu bertahan sampai pintu ditutup atau ia masuk. Pemain

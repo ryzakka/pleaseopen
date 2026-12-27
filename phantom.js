@@ -6,7 +6,7 @@ function insertPhantom(stops, chapter, reduced, random = Math.random) {
   const clear = (s) =>
     !s.incident &&
     !s.actors.some(
-      (a) => a.tail || a.act || a.seat || a.trail || a.trip || a.grab,
+      (a) => a.falseReflection || a.tail || a.act || a.seat || a.trail || a.trip || a.grab,
     );
   const gaps = [];
   for (let i = 3; i < stops.length - 2; i++) {

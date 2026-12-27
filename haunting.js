@@ -11,7 +11,9 @@ function planHaunting(stops, reduced, random = Math.random) {
   const quiet = (s) =>
     !s.phantom &&
     !s.incident &&
-    !s.actors.some((a) => a.tail || a.act || a.trip || a.grab || a.seat || a.trail);
+    !s.actors.some(
+      (a) => a.falseReflection || a.tail || a.act || a.trip || a.grab || a.seat || a.trail,
+    );
   const choices = [];
   for (let i = 2; i < stops.length - 2; i++) {
     const s = stops[i];

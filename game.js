@@ -570,7 +570,7 @@ function human(skin, phase, back) {
     mirror,
   ];
 }
-function sprite(rect, x, base, height, light, g = ctx) {
+function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
   const [img, sx, sy, sw, sh, flip] = rect;
   const w = (height * sw) / sh;
   g.save();
@@ -588,10 +588,13 @@ function sprite(rect, x, base, height, light, g = ctx) {
     g.fillRect(-1, -1, 2, 2);
     g.restore();
     g.save();
-    g.globalAlpha *= 0.13;
     g.translate(0, -height * 0.04);
-    g.scale(1, -0.85);
-    g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+    if (reflection) drawFalseReflection(g, reflection, rect, height);
+    else {
+      g.globalAlpha *= 0.13;
+      g.scale(1, -0.85);
+      g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+    }
     g.restore();
   }
   g.filter = "brightness(" + light.toFixed(2) + ")";
