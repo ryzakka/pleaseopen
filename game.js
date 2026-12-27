@@ -430,18 +430,24 @@ function update(dt) {
             a.trip.grab,
           );
         const rushAt = a.form === "grin" && a.trip ? a.trip.end : a.rushAt;
-        if (before < rushAt && now >= rushAt) fx.rush();
+        if (before < rushAt && now >= rushAt) {
+          if (a.act?.kind === "vanish") fx.unmask(a.lane);
+          else fx.rush();
+        }
         if (
           Gait.step(a, now) !== Gait.step(a, before) &&
           !(a.act?.kind === "late" && now < a.act.start) &&
           !(a.act && a.act.launch == null && now <= a.act.start + 0.001)
         ) {
           const m = Gait.walk(a, now);
+          if (m.hidden || m.cover === 1) continue;
           const distance =
             m.left ??
             (m.distance != null ? m.distance / Gait.speed : a.at - now);
           const pose = entrancePose(a, now);
-          const lane = pose ? Math.max(-1, Math.min(1, pose.lane)) : a.lane;
+          const lane = pose
+            ? Math.max(-1, Math.min(1, pose.lane))
+            : (m.lane ?? a.lane);
           if (a.chair) fx.wheel(distance, lane);
           else if (pose?.ceiling) fx.overhead(distance, lane);
           else
@@ -591,6 +597,7 @@ function drawPerson(a, actor, time) {
     clock = Math.min(clock, a.act.start - 0.001);
   const pose = entrancePose(a, clock);
   const motion = Gait.walk(a, clock);
+  if (motion.lane != null) a = projectLane({ ...a, lane: motion.lane });
   if (a.watchAt != null && clock >= a.watchAt) {
     motion.phase = a.form === "doll" ? 0 : 1;
     motion.still = true;

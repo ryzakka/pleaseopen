@@ -173,8 +173,68 @@ const Gait = (() => {
       holding: time >= start && time < release,
     };
   }
+  // Track the last passenger up to their actual crossing. Only the
+  // vanishing spirit can change its distance while out of view.
+  function closeApproach(a, time) {
+    const { kind, start, launch, near, runner } = a.act;
+    const f = (time - start) / (launch - start);
+    const u = Math.max(0, (time - launch) / (a.at - launch));
+    let left = near * (1 - u * (0.38 + 0.62 * u));
+    let lane = a.lane,
+      hidden = false,
+      cover = 0,
+      sprintDistance = 0;
+    let running = u > 0;
+    if (kind === "shadow") {
+      const stepOut = ease((f - 0.06) / 0.82);
+      // Keep to the pedestrian's sight line until they turn left inside.
+      cover = 1 - stepOut;
+      lane = 0.72 * stepOut * (1 - ease(u));
+      if (f < 1)
+        left =
+          near +
+          Math.max(0, start - time) +
+          (launch - Math.max(time, start)) * 0.48;
+    } else if (kind === "chase") {
+      running = f >= 0;
+      if (f < 1) {
+        // A longer stride during the sprint keeps the two footfalls
+        // distinct even when the ghost covers the hallway in a second.
+        const far = flee(runner, start).left + 2.92;
+        left =
+          f < 0
+            ? far + start - time
+            : flee(runner, time).left + mix(2.92, near, ease(f));
+        sprintDistance = Math.min(left, far) - near;
+      }
+      lane *= 1 - ease(u);
+    } else if (f < 1) {
+      // Two silent gaps, with one clear glimpse on the opposite side.
+      hidden = (f >= 0 && f < 0.29) || f >= 0.63;
+      if (f < 0.29) left = 4.12 + Math.max(0, start - time);
+      else {
+        left = 2.18 - (f - 0.29) * 0.88;
+        lane = -a.lane;
+      }
+    } else lane *= 1 - ease(u);
+    const phase = 80 - left * 5.1 + sprintDistance * 2.6;
+    return {
+      left,
+      lane,
+      cover,
+      hidden,
+      running,
+      phase,
+      strides: 0,
+      sprite: true,
+      ghost: true,
+    };
+  }
+
   function special(a, time) {
     const { kind, start, launch, near, far } = a.act;
+    if (kind === "shadow" || kind === "chase" || kind === "vanish")
+      return closeApproach(a, time);
     const u = time - start;
     const dark = launch == null;
     const elapsed = time - (launch ?? start);

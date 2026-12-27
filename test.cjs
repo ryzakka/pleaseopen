@@ -304,7 +304,6 @@ test("Every random stop has a stable key. Only the next destination lights until
 });
 
 test("Passengers move forward before turning past either side of the viewer", () => {
-  const { boardingPose } = require("./entrances.js");
   for (const lane of [-1, 0, 1]) {
     const a = { kind: "H", lane };
     assert.equal(boardingPose(a, -0.001), null);
@@ -407,6 +406,7 @@ const {
   hingedLeaf,
   roomBounds,
   standingProjection,
+  boardingPose,
 } = require("./entrances.js");
 test("Each route stages all three entrances and preserves ordinary ghosts", () => {
   const variations = new Set();
@@ -1460,6 +1460,7 @@ const {
   floorPace,
   stageCut,
   stageTrick,
+  stagePursuit,
   reaction,
 } = require("./pacing.js");
 test("All three endings use the latest completed runs, including zero survivors", () => {
@@ -1605,10 +1606,17 @@ test("Every directed route keeps thirteen rescuable humans and a sparse scare bu
           if (a.act?.launch != null) {
             tricks++;
             assert.ok(!s.incident);
+            assert.equal(s.dimAt, undefined);
+            assert.ok(stops.indexOf(s) >= 3 && s.tier > 0);
+            assert.ok(
+              !s.actors.some((n) => n.entry || n.trip || n.chair || n.grab),
+            );
           }
           if (reduced)
             assert.ok(
-              !["blink", "charge", "runner", "stare"].includes(a.act?.kind),
+              !["blink", "vanish", "charge", "runner", "stare"].includes(
+                a.act?.kind,
+              ),
             );
           if (a.act) assert.ok(!a.entry && !a.panic && !a.trip && !a.grab);
         }
@@ -1616,4 +1624,79 @@ test("Every directed route keeps thirteen rescuable humans and a sparse scare bu
       assert.equal(people, 13);
       assert.ok(cuts <= 1 && tricks <= 1);
     }
+});
+
+function pursuitScene(kind, chapter = 4, floor = 5) {
+  const h = { kind: "H", at: 4.3, lane: 1, skin: 0 };
+  const a = { kind: "G", lane: -1, skin: 1 };
+  if (kind === "chase") startPanic(h);
+  const s = { ...floorPace(chapter, floor), actors: [h, a] };
+  stagePursuit(s, kind, chapter, seal);
+  const { start, launch } = a.act;
+  const pose = (f) => Gait.walk(a, start + f * (launch - start));
+  return { h, a, s, pose };
+}
+test("The last passenger covers the spirit until the boarding turn", () => {
+  const { h, a, s, pose } = pursuitScene("shadow");
+  assert.equal(h.at, a.act.start);
+  assert.equal(h.lane, pose(-1).lane);
+  assert.equal(pose(-1).cover, 1);
+  assert.ok(pose(-1).left > a.act.launch - h.at);
+  assert.ok(pose(0.5).lane > 0 && pose(0.5).cover < 1);
+  assert.equal(pose(1).cover, 0);
+  assert.ok(pose(1).left < 1);
+  assert.ok(boardingPose(h, (a.act.launch - h.at) / s.rate).offset < -100);
+});
+test("The sprint closes on the last runner without crossing or jumping", () => {
+  const { h, a, pose } = pursuitScene("chase");
+  assert.ok(a.rushAt < h.panic.runAt);
+  assert.equal(a.act.launch, h.at);
+  let prevGap = Infinity;
+  let steps = 0;
+  for (let i = 0; i <= 120; i++) {
+    const now = a.rushAt + (i / 120) * (h.at - a.rushAt);
+    const m = Gait.walk(a, now);
+    const gap = m.left - Gait.walk(h, now).left;
+    assert.ok(m.running && !m.hidden && gap > 0 && gap <= prevGap + 1e-8);
+    if (i) assert.ok(prevGap - gap < 0.04);
+    prevGap = gap;
+    if (i && Gait.step(a, now) !== Gait.step(a, now - (h.at - a.rushAt) / 120))
+      steps++;
+  }
+  assert.ok(steps >= 4 && steps <= 6);
+  assert.ok(pose(1).left < 1 && pose(0).lane * h.lane < 0);
+});
+test("Two disappearances alternate sides and finish close enough to fill the doorway", () => {
+  const { h, a, pose } = pursuitScene("vanish");
+  assert.ok(
+    !pose(-0.1).hidden &&
+      pose(0.1).hidden &&
+      !pose(0.4).hidden &&
+      pose(0.8).hidden,
+  );
+  assert.ok(pose(0.4).lane * pose(1).lane < 0);
+  assert.ok(pose(-0.1).left > pose(0.4).left && pose(0.4).left > pose(1).left);
+  assert.ok(pose(1).left < 0.7 && !pose(1).hidden && a.act.launch > h.at);
+});
+test("A timely close saves the passenger in all three attacks, a late press lets the spirit in", () => {
+  for (const kind of ["shadow", "chase", "vanish"]) {
+    let previousChapter = Infinity;
+    for (let c = 0; c < 5; c++) {
+      let last = Infinity;
+      for (const floor of [39, 29, 19, 9]) {
+        const { h, a, s } = pursuitScene(kind, c, floor);
+        const press = a.at / s.rate - seal;
+        const margin = press - a.act.launch / s.rate;
+        assert.ok(margin >= 0.76 - 1e-9 && margin < last);
+        last = margin;
+        assert.ok(press > h.at / s.rate);
+        assert.ok(!blockedByDoor(h.at / s.rate, press, seal));
+        assert.ok(blockedByDoor(a.at / s.rate, press, seal));
+        assert.ok(!blockedByDoor(a.at / s.rate, press + 0.01, seal));
+        assert.ok(Math.abs(Gait.walk(a, a.at).left) < 1e-8);
+      }
+      assert.ok(last < previousChapter);
+      previousChapter = last;
+    }
+  }
 });

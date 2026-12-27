@@ -122,6 +122,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   if (motion.rear && chapter !== 0 && chapter !== 3)
     frame[5] = Math.floor(phase / 2) % 2 === 1;
   g.save();
+  if (motion.cover) g.globalAlpha *= 1 - 0.78 * motion.cover;
   g.translate(x, y);
   const lurch = motion.running
     ? 0.066 * dir + 0.038 * shift
@@ -174,7 +175,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
     );
     g.restore();
   }
-  if (ghost && !motion.rear) {
+  if (ghost && !motion.rear && !motion.cover) {
     // Reflected pinpoints stay readable on the small retro grid.
     const eyes = faceMark(actor, frame, phase);
     g.fillStyle = "#fff4d6";

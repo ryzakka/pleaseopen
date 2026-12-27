@@ -1395,7 +1395,7 @@ function cutOutcome(roll) {
 }
 
 // Reserve an approach for a special action. Positions and footfalls use
-// the same distance curve. Only the blackout can jump between positions.
+// the same distance curve. Jumps in depth happen only out of sight.
 function stageCut(s, chapter, outcome, seal) {
   const e = s.incident,
     a = s.actors[0];
@@ -1429,6 +1429,46 @@ function stageCut(s, chapter, outcome, seal) {
   e.outcome = outcome;
 }
 
+function prepareSpirit(a) {
+  a.form = "resident";
+  a.kind = "G";
+  a.crawl = false;
+  a.reveal = 0;
+  a.role ??= a.skin % 4;
+  delete a.pauseAt;
+  a.rushAt = a.act.launch;
+}
+
+// The decision clock starts when the view clears. The passenger curves
+// past the camera after crossing, so allow extra time behind their shoulder.
+function stagePursuit(s, kind, chapter, seal) {
+  const a = s.actors.at(-1);
+  const lead = s.actors.at(-2);
+  const rate = s.rate;
+  const windowSeconds = 1.32 - 0.14 * chapter + (4 - s.tier) * 0.055;
+  const crossing = lead?.at ?? 0;
+  let start, launch;
+  if (kind === "shadow") {
+    lead.lane = 0;
+    a.lane = 0;
+    start = crossing;
+    launch = start + 0.52 * rate;
+  } else if (kind === "chase") {
+    a.lane = -lead.lane * 0.62;
+    start = lead.panic.runAt - 0.19 * rate;
+    launch = crossing;
+  } else {
+    start = Math.max(1.94 * rate, crossing - 0.25 * rate);
+    launch = start + 1.48 * rate;
+    a.lane = -(lead?.lane || s.side || 1) * 0.52;
+  }
+  a.act = { kind, start, launch, near: kind === "vanish" ? 0.64 : 0.83 };
+  if (kind === "chase") a.act.runner = lead;
+  a.at = launch + (seal + windowSeconds) * rate;
+  prepareSpirit(a);
+  if (kind === "chase") a.rushAt = start;
+}
+
 function stageTrick(s, a, kind, seal) {
   const rate = s.rate;
   const first = s.actors.indexOf(a);
@@ -1440,13 +1480,7 @@ function stageTrick(s, a, kind, seal) {
   const until = Math.max(1.15, s.margin - 0.51);
   a.at = launch + (seal + until) * rate;
   a.act = { kind, start, launch, near: 2.35, far: 3.65 };
-  a.form = "resident";
-  a.kind = "G";
-  a.crawl = false;
-  a.reveal = 0;
-  a.role ??= a.skin % 4;
-  delete a.pauseAt;
-  a.rushAt = launch;
+  prepareSpirit(a);
   if (kind === "late") {
     // At first the lift appears to have collected everyone.
     a.act.start = previous + 0.28 * rate;
@@ -1536,28 +1570,42 @@ function directRoute(stops, chapter, seal, reduced, random = Math.random) {
   }
   // Only one extra scare per journey, and never in consecutive encounters
   // with another incident. A failed lottery simply leaves an ordinary hall.
-  if (random() < 0.51 + chapter * 0.075) {
+  if (random() < 0.69 + chapter * 0.07) {
     const candidates = rooms.filter((s, i) => {
       const a = s.actors.at(-1);
       return (
         i >= 3 &&
         s.tier >= 1 &&
-        s.dimAt == null &&
         a.kind !== "H" &&
         a.watchAt == null &&
         s.actors.filter((n) => n.kind !== "H").length === 1 &&
         !s.actors.some(
-          (n) => n.panic || n.trip || n.grab || n.entry || n.act,
+          (n) => n.trip || n.grab || n.entry || n.act || n.chair,
         ) &&
         rooms.every((other, j) => !other.incident || Math.abs(i - j) > 1)
       );
     });
-    const s = pick(candidates.filter((s) => s.tier >= 2)) || pick(candidates);
-    if (s) {
-      const options = ["brake", "backward"];
-      if (!reduced) options.push("blink");
-      if (s.actors.length > 1) options.push("late");
-      stageTrick(s, s.actors.at(-1), pick(options), seal);
+    const quiet = candidates.filter((s) => !s.actors.some((a) => a.panic));
+    const options = {
+      classic: quiet.filter((s) => s.dimAt == null),
+      shadow: quiet.filter((s) => {
+        const h = s.actors.at(-2);
+        return h && !(chapter === 0 && h.role === 2);
+      }),
+      chase: candidates.filter((s) => s.actors.at(-2)?.panic),
+    };
+    if (!reduced) options.vanish = quiet;
+    const kind = pick(Object.keys(options).filter((k) => options[k].length));
+    if (kind) {
+      const pool = options[kind];
+      const s = pick(pool.filter((s) => s.tier >= 2)) || pick(pool);
+      delete s.dimAt;
+      if (kind === "classic") {
+        const classics = ["brake", "backward"];
+        if (!reduced) classics.push("blink");
+        if (s.actors.length > 1) classics.push("late");
+        stageTrick(s, s.actors.at(-1), pick(classics), seal);
+      } else stagePursuit(s, kind, chapter, seal);
     }
   }
   // On the upper difficulty settings a room visitor can keep a normal
@@ -1595,6 +1643,7 @@ if (typeof module !== "undefined")
     floorPace,
     directRoute,
     stageTrick,
+    stagePursuit,
     stageCut,
   };
 </script>
@@ -3976,8 +4025,68 @@ const Gait = (() => {
       holding: time >= start && time < release,
     };
   }
+  // Track the last passenger up to their actual crossing. Only the
+  // vanishing spirit can change its distance while out of view.
+  function closeApproach(a, time) {
+    const { kind, start, launch, near, runner } = a.act;
+    const f = (time - start) / (launch - start);
+    const u = Math.max(0, (time - launch) / (a.at - launch));
+    let left = near * (1 - u * (0.38 + 0.62 * u));
+    let lane = a.lane,
+      hidden = false,
+      cover = 0,
+      sprintDistance = 0;
+    let running = u > 0;
+    if (kind === "shadow") {
+      const stepOut = ease((f - 0.06) / 0.82);
+      // Keep to the pedestrian's sight line until they turn left inside.
+      cover = 1 - stepOut;
+      lane = 0.72 * stepOut * (1 - ease(u));
+      if (f < 1)
+        left =
+          near +
+          Math.max(0, start - time) +
+          (launch - Math.max(time, start)) * 0.48;
+    } else if (kind === "chase") {
+      running = f >= 0;
+      if (f < 1) {
+        // A longer stride during the sprint keeps the two footfalls
+        // distinct even when the ghost covers the hallway in a second.
+        const far = flee(runner, start).left + 2.92;
+        left =
+          f < 0
+            ? far + start - time
+            : flee(runner, time).left + mix(2.92, near, ease(f));
+        sprintDistance = Math.min(left, far) - near;
+      }
+      lane *= 1 - ease(u);
+    } else if (f < 1) {
+      // Two silent gaps, with one clear glimpse on the opposite side.
+      hidden = (f >= 0 && f < 0.29) || f >= 0.63;
+      if (f < 0.29) left = 4.12 + Math.max(0, start - time);
+      else {
+        left = 2.18 - (f - 0.29) * 0.88;
+        lane = -a.lane;
+      }
+    } else lane *= 1 - ease(u);
+    const phase = 80 - left * 5.1 + sprintDistance * 2.6;
+    return {
+      left,
+      lane,
+      cover,
+      hidden,
+      running,
+      phase,
+      strides: 0,
+      sprite: true,
+      ghost: true,
+    };
+  }
+
   function special(a, time) {
     const { kind, start, launch, near, far } = a.act;
+    if (kind === "shadow" || kind === "chase" || kind === "vanish")
+      return closeApproach(a, time);
     const u = time - start;
     const dark = launch == null;
     const elapsed = time - (launch ?? start);
@@ -6801,6 +6910,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   if (motion.rear && chapter !== 0 && chapter !== 3)
     frame[5] = Math.floor(phase / 2) % 2 === 1;
   g.save();
+  if (motion.cover) g.globalAlpha *= 1 - 0.78 * motion.cover;
   g.translate(x, y);
   const lurch = motion.running
     ? 0.066 * dir + 0.038 * shift
@@ -6853,7 +6963,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
     );
     g.restore();
   }
-  if (ghost && !motion.rear) {
+  if (ghost && !motion.rear && !motion.cover) {
     // Reflected pinpoints stay readable on the small retro grid.
     const eyes = faceMark(actor, frame, phase);
     g.fillStyle = "#fff4d6";
@@ -7510,18 +7620,24 @@ function update(dt) {
             a.trip.grab,
           );
         const rushAt = a.form === "grin" && a.trip ? a.trip.end : a.rushAt;
-        if (before < rushAt && now >= rushAt) fx.rush();
+        if (before < rushAt && now >= rushAt) {
+          if (a.act?.kind === "vanish") fx.unmask(a.lane);
+          else fx.rush();
+        }
         if (
           Gait.step(a, now) !== Gait.step(a, before) &&
           !(a.act?.kind === "late" && now < a.act.start) &&
           !(a.act && a.act.launch == null && now <= a.act.start + 0.001)
         ) {
           const m = Gait.walk(a, now);
+          if (m.hidden || m.cover === 1) continue;
           const distance =
             m.left ??
             (m.distance != null ? m.distance / Gait.speed : a.at - now);
           const pose = entrancePose(a, now);
-          const lane = pose ? Math.max(-1, Math.min(1, pose.lane)) : a.lane;
+          const lane = pose
+            ? Math.max(-1, Math.min(1, pose.lane))
+            : (m.lane ?? a.lane);
           if (a.chair) fx.wheel(distance, lane);
           else if (pose?.ceiling) fx.overhead(distance, lane);
           else
@@ -7671,6 +7787,7 @@ function drawPerson(a, actor, time) {
     clock = Math.min(clock, a.act.start - 0.001);
   const pose = entrancePose(a, clock);
   const motion = Gait.walk(a, clock);
+  if (motion.lane != null) a = projectLane({ ...a, lane: motion.lane });
   if (a.watchAt != null && clock >= a.watchAt) {
     motion.phase = a.form === "doll" ? 0 : 1;
     motion.still = true;

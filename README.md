@@ -91,8 +91,22 @@ siapa pun. Orang yang tertinggal mengurangi jumlah yang selamat. Satu hantu yang
 lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
 Kecepatan naik di setiap bab serta saat mencapai lantai 39, 29, 19, dan 9.
 Jeda antara penumpang terakhir dan pengejarnya juga dapat memendek.
-Maksimal satu kali per bab, hantu bisa berhenti mendadak, mundur sambil menoleh,
-hilang saat lampu berkedip, atau menyusul dari lorong yang tampak kosong.
+Dalam satu perjalanan, paling banyak satu lantai mendapat salah satu kejutan
+khusus ini. Hantu bisa berhenti mendadak, mundur sambil menoleh, hilang saat
+lampu berkedip, atau menyusul dari lorong yang tampak kosong. Ada juga tiga
+pola serangan jarak dekat.
+
+- Hantu membuntuti tepat di belakang penumpang terakhir. Saat penumpang berbelok
+  masuk ke kabin, sosok di balik bahunya baru terlihat.
+- Hantu berlari mengejar penumpang yang panik. Perhatikan penghitung penumpang
+  dan tutup pintu begitu orang terakhir masuk.
+- Hantu menghilang dua kali. Setiap kali muncul, ia berpindah sisi dan makin dekat.
+  Mode kurangi gerakan menonaktifkan pola ini.
+
+Di lantai tersulit, kamu masih punya 0,76 detik untuk menekan tombol setelah
+penumpang yang dikejar masuk, pembuntut terlihat jelas, atau hantu muncul
+kembali untuk terakhir kalinya. Waktu motor menutup pintu sudah diperhitungkan.
+
 Mulai bab ketiga, lebih banyak hantu bisa menyamar. Waktu penutupan pintu tetap.
 Lift berakselerasi perlahan dan mengerem sebelum berhenti. Perjalanan empat
 lantai memakan waktu 3,83 detik di luar waktu pintu dan jeda kejadian.

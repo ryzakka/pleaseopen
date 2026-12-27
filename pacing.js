@@ -22,7 +22,7 @@ function cutOutcome(roll) {
 }
 
 // Reserve an approach for a special action. Positions and footfalls use
-// the same distance curve. Only the blackout can jump between positions.
+// the same distance curve. Jumps in depth happen only out of sight.
 function stageCut(s, chapter, outcome, seal) {
   const e = s.incident,
     a = s.actors[0];
@@ -56,6 +56,46 @@ function stageCut(s, chapter, outcome, seal) {
   e.outcome = outcome;
 }
 
+function prepareSpirit(a) {
+  a.form = "resident";
+  a.kind = "G";
+  a.crawl = false;
+  a.reveal = 0;
+  a.role ??= a.skin % 4;
+  delete a.pauseAt;
+  a.rushAt = a.act.launch;
+}
+
+// The decision clock starts when the view clears. The passenger curves
+// past the camera after crossing, so allow extra time behind their shoulder.
+function stagePursuit(s, kind, chapter, seal) {
+  const a = s.actors.at(-1);
+  const lead = s.actors.at(-2);
+  const rate = s.rate;
+  const windowSeconds = 1.32 - 0.14 * chapter + (4 - s.tier) * 0.055;
+  const crossing = lead?.at ?? 0;
+  let start, launch;
+  if (kind === "shadow") {
+    lead.lane = 0;
+    a.lane = 0;
+    start = crossing;
+    launch = start + 0.52 * rate;
+  } else if (kind === "chase") {
+    a.lane = -lead.lane * 0.62;
+    start = lead.panic.runAt - 0.19 * rate;
+    launch = crossing;
+  } else {
+    start = Math.max(1.94 * rate, crossing - 0.25 * rate);
+    launch = start + 1.48 * rate;
+    a.lane = -(lead?.lane || s.side || 1) * 0.52;
+  }
+  a.act = { kind, start, launch, near: kind === "vanish" ? 0.64 : 0.83 };
+  if (kind === "chase") a.act.runner = lead;
+  a.at = launch + (seal + windowSeconds) * rate;
+  prepareSpirit(a);
+  if (kind === "chase") a.rushAt = start;
+}
+
 function stageTrick(s, a, kind, seal) {
   const rate = s.rate;
   const first = s.actors.indexOf(a);
@@ -67,13 +107,7 @@ function stageTrick(s, a, kind, seal) {
   const until = Math.max(1.15, s.margin - 0.51);
   a.at = launch + (seal + until) * rate;
   a.act = { kind, start, launch, near: 2.35, far: 3.65 };
-  a.form = "resident";
-  a.kind = "G";
-  a.crawl = false;
-  a.reveal = 0;
-  a.role ??= a.skin % 4;
-  delete a.pauseAt;
-  a.rushAt = launch;
+  prepareSpirit(a);
   if (kind === "late") {
     // At first the lift appears to have collected everyone.
     a.act.start = previous + 0.28 * rate;
@@ -163,28 +197,42 @@ function directRoute(stops, chapter, seal, reduced, random = Math.random) {
   }
   // Only one extra scare per journey, and never in consecutive encounters
   // with another incident. A failed lottery simply leaves an ordinary hall.
-  if (random() < 0.51 + chapter * 0.075) {
+  if (random() < 0.69 + chapter * 0.07) {
     const candidates = rooms.filter((s, i) => {
       const a = s.actors.at(-1);
       return (
         i >= 3 &&
         s.tier >= 1 &&
-        s.dimAt == null &&
         a.kind !== "H" &&
         a.watchAt == null &&
         s.actors.filter((n) => n.kind !== "H").length === 1 &&
         !s.actors.some(
-          (n) => n.panic || n.trip || n.grab || n.entry || n.act,
+          (n) => n.trip || n.grab || n.entry || n.act || n.chair,
         ) &&
         rooms.every((other, j) => !other.incident || Math.abs(i - j) > 1)
       );
     });
-    const s = pick(candidates.filter((s) => s.tier >= 2)) || pick(candidates);
-    if (s) {
-      const options = ["brake", "backward"];
-      if (!reduced) options.push("blink");
-      if (s.actors.length > 1) options.push("late");
-      stageTrick(s, s.actors.at(-1), pick(options), seal);
+    const quiet = candidates.filter((s) => !s.actors.some((a) => a.panic));
+    const options = {
+      classic: quiet.filter((s) => s.dimAt == null),
+      shadow: quiet.filter((s) => {
+        const h = s.actors.at(-2);
+        return h && !(chapter === 0 && h.role === 2);
+      }),
+      chase: candidates.filter((s) => s.actors.at(-2)?.panic),
+    };
+    if (!reduced) options.vanish = quiet;
+    const kind = pick(Object.keys(options).filter((k) => options[k].length));
+    if (kind) {
+      const pool = options[kind];
+      const s = pick(pool.filter((s) => s.tier >= 2)) || pick(pool);
+      delete s.dimAt;
+      if (kind === "classic") {
+        const classics = ["brake", "backward"];
+        if (!reduced) classics.push("blink");
+        if (s.actors.length > 1) classics.push("late");
+        stageTrick(s, s.actors.at(-1), pick(classics), seal);
+      } else stagePursuit(s, kind, chapter, seal);
     }
   }
   // On the upper difficulty settings a room visitor can keep a normal
@@ -222,5 +270,6 @@ if (typeof module !== "undefined")
     floorPace,
     directRoute,
     stageTrick,
+    stagePursuit,
     stageCut,
   };
