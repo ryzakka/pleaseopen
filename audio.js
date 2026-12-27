@@ -339,7 +339,7 @@ const fx = (() => {
       play(312, 215, 0.21, gain * 0.4, 0.036, false, source);
     },
     building(chapter) {
-      voice = chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
+      voice = chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
       if (!ac) return;
       // Retune the shared lamp even if the player switches chapters on mute.
       const now = ac.currentTime;
@@ -626,6 +626,44 @@ const fx = (() => {
       const rise = (0.87 + (grab?.duration ?? 0)) / npcRate;
       play(1880, 490, 0.24, 0.19, rise, true, target, 0.044);
     },
+    railRide(duration) {
+      if (!ac || muted) return;
+      // Traction harmonics sweep together. Two axles hit each rail joint.
+      const peak = duration * 0.54;
+      for (const [hz, gain] of [[42,0.1],[87,0.056],[204,0.039],[417,0.019]]) {
+        play(hz,hz*2.7,peak+0.1,gain,0,false,master,0.29);
+        play(hz*2.7,hz,duration-peak,gain,peak,false,master,0.06);
+      }
+      play(142,835,duration,0.21,0,true,master,0.43);
+      for (let t=0.25;t<duration-0.2;) {
+        const speed = Math.sin(Math.PI*t/duration);
+        knock(t,0.095);
+        knock(t+0.16-0.065*speed,0.078);
+        t+=0.61-0.34*speed;
+      }
+      play(1327,720,0.72,0.04,duration-0.79,false,master,0.17);
+      play(4160,215,0.66,0.23,duration-0.7,true);
+    },
+    railSign(event) {
+      if (!ac || muted) return;
+      if (event === "crossing") {
+        for (let i=0;i<4;i++) {
+          play(967,951,0.31,0.061,i*0.37);
+          play(1956,1880,0.19,0.021,i*0.37);
+        }
+      } else if (event === "tunnel") play(85,330,1.7,0.33,0,true,master,0.25);
+      else { knock(0,0.18); knock(0.32,0.08); }
+    },
+    platform(hall) {
+      if (!ac || muted) return;
+      const air = inHall(0.2,0.23);
+      if (hall === 5) this.railSign("crossing");
+      else if (hall === 3 || hall === 7)
+        play(hall === 3 ? 370 : 860,129,5,0.19,0,true,air,0.6);
+      else if (hall === 1 || hall === 2)
+        for (let i=0;i<12;i++) play(3870,3640,0.1,0.016,0.21*i+0.3*Math.floor(i/3),false,air);
+      else if (hall === 6) play(431,40,2.7,0.23,0,true,air,0.25);
+    },
     busRide(duration, event) {
       if (!ac || muted) return;
       const brake = duration - 0.86;
@@ -678,6 +716,17 @@ const fx = (() => {
     door(open) {
       if (!ac) return;
       const { type, drive, bell } = voice;
+      if (type === "train") {
+        const duration = open ? opening : closing;
+        passage.gain.setTargetAtTime(open ? 1 : 0.045,ac.currentTime,0.1);
+        if (!open) for (const delay of [0,0.17]) play(1024,1024,0.12,0.066,delay);
+        play(2670,488,duration,0.22,0,true);
+        play(open ? 111 : 174,open ? 193 : 86,duration,0.104);
+        knock(0.035,0.14);
+        knock(duration-0.08,0.14);
+        knock(duration,0.26);
+        return;
+      }
       if (type === "bus") {
         const duration = open ? opening : closing;
         passage.gain.setTargetAtTime(open ? 1 : 0.045,ac.currentTime,0.17);

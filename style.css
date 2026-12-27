@@ -338,6 +338,7 @@ form button {
   :is(
     #shell,
     #close,
+    #railOpen,
     #count,
     #cabSite,
     #readout,
@@ -599,7 +600,7 @@ form button {
   pointer-events: none;
   background: #000;
 }
-#cab :is(#close, #readout) {
+#cab :is(#close, #railOpen, #readout) {
   z-index: 3;
 }
 #cab :is(#count, .tools) {
@@ -794,30 +795,30 @@ form button {
 }
 
 /* The bus is a single moving view, including its destination blind. */
-#cab[data-chapter="6"] :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
-#cab[data-chapter="6"] #view {
+#cab:is([data-chapter="6"],[data-chapter="7"]) :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
+#cab:is([data-chapter="6"],[data-chapter="7"]) #view {
   inset:0!important; margin:auto;
   width:min(100%,177.78dvh)!important; height:100%!important;
 }
-#cab[data-chapter="6"] .tools {
+#cab:is([data-chapter="6"],[data-chapter="7"]) .tools {
   display:flex;top:10px!important;left:8px!important;
   width:auto!important;height:44px!important;
 }
-#cab[data-chapter="6"] #count {
+#cab:is([data-chapter="6"],[data-chapter="7"]) #count {
   left:4%!important;bottom:5%;top:auto!important;width:auto!important;height:34px!important;
 }
-#cab[data-chapter="6"] #close {
+#cab:is([data-chapter="6"],[data-chapter="7"]) #close {
   left:auto!important;top:auto!important;right:10%;bottom:9%;
   width:clamp(61px,13dvh,115px)!important;height:clamp(61px,13dvh,115px)!important;
 }
-#cab[data-chapter="6"] #hint {
+#cab:is([data-chapter="6"],[data-chapter="7"]) #hint {
   left:50%!important;top:auto!important;transform:translateX(-50%);
   bottom:13%;width:47%!important;height:36px!important;
 }
-#cab[data-chapter="6"].portrait #hint {bottom:23%;width:90%!important}
+#cab:is([data-chapter="6"],[data-chapter="7"]).portrait #hint {bottom:23%;width:90%!important}
 #cab[data-chapter="6"].portrait #close {right:7%;bottom:4%}
-#cab[data-chapter="6"].portrait #count {bottom:7%}
-#cab[data-chapter="6"] #close::before {
+#cab:is([data-chapter="6"],[data-chapter="7"]).portrait #count {bottom:7%}
+#cab:is([data-chapter="6"],[data-chapter="7"]) :is(#close,#railOpen)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -832,7 +833,7 @@ form button {
     radial-gradient(circle at 90% 90%, #161412 2%, #837059 2.5%, transparent 4%),
     url(assets/grain.svg), linear-gradient(115deg, #736650, #2d2721 36%, #453931 60%, #0f0e0c);
 }
-#cab[data-chapter="6"] #close:disabled.pushed #key {
+#cab:is([data-chapter="6"],[data-chapter="7"]) #close:disabled.pushed #key {
   filter: brightness(.66);
   box-shadow: 0 0 4px #190901;
 }
@@ -1017,7 +1018,7 @@ form button {
 .filmstrip {
   position:relative;
   display:grid;
-  grid-template-columns: repeat(7,minmax(0,1fr));
+  grid-template-columns: repeat(8,minmax(0,1fr));
   flex:none;
   gap:clamp(6px,.8vw,20px);
   padding:clamp(12px,1.7dvh,25px) 0;
@@ -1069,7 +1070,7 @@ form button {
 .filmstrip button:enabled:is(:hover,[aria-pressed="true"]) canvas {filter:none}
 .filmstrip button[aria-pressed="true"] {box-shadow:0 0 0 1px #c54734}
 .filmstrip button[aria-pressed="true"] span {background:#a12d20;color:#fff0db}
-#lessons {grid-template-columns: repeat(4,minmax(0,1fr))}
+#lessons {grid-template-columns: repeat(5,minmax(0,1fr))}
 #lessons canvas {object-position:50% 32%}
 #motionNotice {max-width:42ch}
 #prologue {background:#030304;overflow:hidden}
@@ -1273,3 +1274,24 @@ form button {
   #result h3 {font-size:8.7vw}
   #result .actions button {padding-inline:.71em;font-size:13px;height:42px}
 }
+
+/* Local train control box. Both switches keep a fixed target while the train sways. */
+#cab[data-chapter="7"] {
+  --switch:clamp(52px, min(10vw, 12dvh), 98px);
+  --panel-right:max(4%, (100vw - 166dvh) / 2);
+}
+#cab[data-chapter="7"] :is(#railOpen,#close) {
+  width:var(--switch)!important;height:var(--switch)!important;
+  bottom:6%;top:auto!important;left:auto!important;right:var(--panel-right);
+  border:0;background:none;border-radius:50%;
+}
+#cab[data-chapter="7"] #railOpen {right:calc(var(--panel-right) + 1.32 * var(--switch))}
+#openKey {display:block;width:92%;height:92%;border-radius:50%;pointer-events:none}
+#railOpen:disabled #openKey {filter:brightness(.58)}
+#railOpen:enabled #openKey {box-shadow:0 0 2px 2px #a5e68e,0 0 14px #69c261}
+#railOpen:active #openKey {transform:scale(.95)}
+#cab[data-chapter="7"] #hint {
+  width:min(44%,420px)!important;bottom:4%;height:40px!important;
+}
+#cab[data-chapter="7"].portrait #hint {bottom:21%;width:95%!important}
+#cab[data-chapter="7"].portrait {--switch:clamp(54px,16vw,82px);--panel-right:8%}

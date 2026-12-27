@@ -8,6 +8,7 @@ const districts = [
   ["桜坂", "Sakurazaka", "2-7-3"],
   ["黒鉄町", "Kurogane-cho", "5-13-1"],
   ["黒鉄町", "Kurogane-cho", "5-13-2"],
+  ["青根村", "Aone-mura", "1-2-8"],
 ];
 function streetAddress(n) {
   const [area, roman, block] = districts[n];
@@ -21,13 +22,16 @@ if (typeof module !== "undefined") module.exports = { streetAddress };
 
 // The same 3:2 negatives are used in the selector, strip and opening shot.
 function streetPhoto(g, n) {
-  const sheet = n < 4 ? art.placesA : art.placesB;
+  const sheet = n === 7 ? art.railLine : n < 4 ? art.placesA : art.placesB;
+  printTile(g, sheet, n === 7 ? 0 : n % 4);
+}
+function printTile(g, sheet, n) {
   const w = sheet.width / 2, h = sheet.height / 2;
   g.drawImage(sheet, (n % 2) * w + 3, ((n >> 1) % 2) * h + 3, w - 6, h - 6,
     0, 0, g.canvas.width, g.canvas.height);
 }
 function hallPhoto(g, n) {
-  const [sheet, tile] = locationTile(n, [0, 1, 2, 0, 1, 1, 0][n]);
+  const [sheet, tile] = locationTile(n, [0, 1, 2, 0, 1, 1, 0, 0][n]);
   const image = art[sheet];
   const [x, y, w, h] = tileRect(image, sheet, tile);
   const height = w * g.canvas.height / g.canvas.width;
@@ -36,7 +40,8 @@ function hallPhoto(g, n) {
 function lessonPhoto(g, page) {
   const { width: w, height: h } = g.canvas;
   if (page === 3) return streetPhoto(g, 6);
-  if (page === 2) return streetPhoto(g, 7);
+  if (page === 4) return streetPhoto(g, 7);
+  if (page === 2) return printTile(g, art.placesB, 3);
   hallPhoto(g, 0);
   // Compare the same resident in human and apparition poses.
   const [img, x, y, sw, sh] = castFrame({ cast: 0, role: 0 }, 0, page === 1);
@@ -71,10 +76,10 @@ function setPrint(canvas, n, tutorial) {
     inscription.lang = "ja";
     frame.append(inscription);
   }
-  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "終バス"][n]
+  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "終バス", "終電"][n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = "一二三四五六七"[n];
+  seal.textContent = "一二三四五六七八"[n];
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
   printStill(canvas, n, tutorial);
@@ -146,8 +151,8 @@ function chapterCard(n) {
   el("site").textContent = c.site;
   el("warning").textContent = c.warning;
   el("enter").disabled = !ready;
-  el("enter").textContent = !ready ? words.loading : n === 6 ? words.bus.enter : words.enter;
-  el("record").textContent = n === 6 ? words.bus.record(busScore.best)
+  el("enter").textContent = !ready ? words.loading : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
+  el("record").textContent = n === 7 ? words.bus.record(railScore.best) : n === 6 ? words.bus.record(busScore.best)
     : logbook.best[n] == null ? words.capacity(c.target) + "  /  50 → 01"
     : words.record(logbook.latest[n], logbook.best[n], c.target);
   setPrint(el("photo"), n, false);
@@ -164,7 +169,7 @@ function guidePage(n) {
   const [heading, text, hint] = words.lessons[n];
   slate("lessonNo", words.step + " " + digits(n + 1), digits(pages));
   el("helpHeading").textContent = heading;
-  el("lessonTitle").textContent = n === 3 ? chapters[6].site : words.lift;
+  el("lessonTitle").textContent = n >= 3 ? chapters[n + 3].site : words.lift;
   el("lesson").textContent = text;
   el("advice").textContent = hint;
   el("advance").textContent = n === pages - 1 ? words.ok : words.advance;
@@ -200,7 +205,7 @@ function showOpening() {
   const c = chapters[chapter];
   const dialog = el("prologue");
   fx.init();
-  fx.memory(0, chapter === 5 ? 6 : chapter === 6 ? 7 : chapter);
+  fx.memory(0, chapter === 5 ? 6 : chapter >= 6 ? 7 : chapter);
   printStill(el("outside"), chapter);
   printStill(el("inside"), chapter, false, true);
   const rain = el("rain");
@@ -238,6 +243,7 @@ function finishOpening() {
 function lastPortrait(actor, location, faces) {
   const cast = actor.cast ?? location;
   if (actor.mask) return ["masks", actor.role, 1, 4, 2];
+  if (cast === 7) return ["railGhosts", actor.role % 2, actor.role >> 1, 2, 2];
   if (cast === 6) {
     const column = faces.indexOf(actor.face);
     if (column < 0) return ["lastBus", actor.role % 4, actor.role >> 2, 4, 2];
@@ -300,7 +306,7 @@ function lastPassenger(g, actor) {
 // epilogue must never replace the ghost, the score or the surviving cast.
 function prepareResult(lost, landing) {
   const c = chapters[chapter];
-  const bus = chapter === 6;
+  const bus = chapter >= 6;
   const status = lost ? "lost" : bus ? "stopped" : !missed ? "saved"
     : passengers.length ? "arrived" : "empty";
   el("result").dataset.end = status;
@@ -321,7 +327,7 @@ function prepareResult(lost, landing) {
   photo.height = 600;
   const g = photo.getContext("2d");
   if (lost) lastPassenger(g, killer);
-  else if (bus) streetPhoto(g, 6);
+  else if (bus) streetPhoto(g, chapter);
   else {
     // Recompose the same evacuation for a taller print, with the first
     // runners still in frame even when the player skipped the film.

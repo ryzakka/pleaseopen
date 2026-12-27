@@ -21,7 +21,7 @@ function chapterShots(c, missedFloors, aboard, pack) {
       (level.name ?? pack.floor(String(level.floor).padStart(2, "0"))) +
       "   ·   " +
       pack.left(people.length),
-    line: c === 6 ? pack.voices.at(-1) : pack.voices[(i + c) % 6],
+    line: c === 6 ? pack.voices[c] : pack.voices[(i + c) % 6],
     duration: missedFloors.length > 3 ? 2.1 : 3.5,
   }));
   shots.push({

@@ -8,7 +8,7 @@ const tools = document.querySelector(".tools");
 let layout, present;
 function resizeCabin() {
   if (el("game").hidden || !elevator) return;
-  if (chapter === 6) return fitBus();
+  if (chapter >= 6) return fitBus();
   const next = fitCabin(cab, elevator);
   if (!next) return;
   if (next.aspect !== layout?.aspect)
@@ -78,6 +78,7 @@ Promise.all([
     "lastBus",
     "city",
     "coach",
+    "platforms", "carriage", "villagers", "railGhosts", "railLine",
     "nightA",
     "nightB",
     "ridersA",
@@ -174,11 +175,14 @@ function start() {
   cab.dataset.chapter = chapter;
   for (const key of ["view","count","close"]) {
     const tag = key === "count" ? "aboard" : key;
-    el(key).setAttribute("aria-label", (chapter === 6 ? words.bus : words)[tag]);
+    el(key).setAttribute("aria-label", (chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
   }
-  if (chapter === 6) {
-    elevator = { model: 6 };
-    busButton(el("key"));
+  el("railOpen").hidden = chapter !== 7;
+  el("railOpen").setAttribute("aria-label", words.rail.open);
+  if (chapter >= 6) {
+    elevator = { model: chapter };
+    if (chapter === 7) railKeys();
+    else busButton(el("key"));
   } else if (elevator?.model !== chapter) {
     elevator = makeElevator(art.lift, art.interiors, art.cover, chapter);
     elevator.paintClose(el("key"));
@@ -187,7 +191,7 @@ function start() {
   el("siteName").textContent = chapters[chapter].panel;
   resizeCabin();
   npcRate = chapters[chapter].rate;
-  stops = chapter === 6 ? startBus() : directRoute(
+  stops = chapter >= 6 ? startBus() : directRoute(
     dressRoute(route(chapter), chapter, shuffled),
     chapter,
     seal,
@@ -195,11 +199,11 @@ function start() {
     Math.random,
     lastScare,
   );
-  el("capacity").textContent = chapter === 6 ? "" : "/" + chapters[chapter].target;
-  el("pauseBus").hidden = chapter !== 6;
+  el("capacity").textContent = chapter >= 6 ? "" : "/" + chapters[chapter].target;
+  el("pauseBus").hidden = chapter < 6;
   el("pauseBus").setAttribute("aria-label", words.bus.pause);
-  if (chapter !== 6) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
-  haunting = chapter === 6 ? null : planHaunting(stops, reduced);
+  if (chapter < 6) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
+  haunting = chapter >= 6 ? null : planHaunting(stops, reduced);
 
   planSnares(stops, chapter, reduced, haunting);
   fx.building(chapter);
@@ -216,10 +220,10 @@ function start() {
 function showFloor(floor) {
   const label = digits(floor);
   el("floor").textContent = label;
-  if (chapter !== 6) drawIndicator(label);
+  if (chapter < 6) drawIndicator(label);
 }
 function showDestination() {
-  if (!layout || chapter === 6) return;
+  if (!layout || chapter >= 6) return;
   elevator.paintDestinations(
     el("destinations"),
     layout,
@@ -241,18 +245,30 @@ function arrive() {
   t = 0;
   shut = Infinity;
   state = stop.terminal || stop.floor === 1 ? "exit" : "visit";
-  if (chapter === 6) busArrive();
+  if (chapter >= 6) busArrive();
   else showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
   if (stop.odd) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
   showDestination();
-  el("aboard").textContent = digits(chapter === 6 ? busRun.total : passengers.length);
+  el("aboard").textContent = digits(chapter >= 6 ? busRun.total : passengers.length);
   el("cab").classList.remove("breach");
   closeButton.disabled = true;
   closeButton.classList.remove("pushed");
-  fx.door(true);
+  if (chapter === 7) {
+    state = "platform";
+    el("railOpen").disabled = false;
+    el("hint").textContent = words.rail.prompt;
+  } else fx.door(true);
 }
 function closeLift() {
+  if (busPause.open) return;
+  if (chapter === 7 && state === "exit" && !isFinite(shut) && railTerminalReady()) {
+    shut = t;
+    closeButton.disabled = true;
+    el("hint").textContent = "";
+    fx.door(false);
+    return;
+  }
   if (state !== "visit" || t < opening || isFinite(shut)) return;
   if (stop.snare) {
     const s = stop.snare;
@@ -284,7 +300,7 @@ function closeLift() {
   }
   shut = t;
   closeButton.classList.add("pushed");
-  if (chapter === 6) {
+  if (chapter >= 6) {
     const ghost = stop.actors.find(a => a.kind !== "H");
     stop.grip = stop.hand && ghost && ghost.at - shut <= 1.65 && blocked(ghost);
     closeButton.disabled = true;
@@ -311,7 +327,7 @@ function closeLift() {
   fx.door(false);
 }
 function finish(lost) {
-  if (chapter === 6) return endBus(lost);
+  if (chapter >= 6) return endBus(lost);
   state = "result";
   const c = chapters[chapter];
   const landing = stop.odd ? words.odd : stop.name ?? words.floor(digits(stop.floor));
@@ -371,9 +387,10 @@ function leaveLanding() {
   state = "travel";
   // Preserve fractional frame time so the hit never runs backwards.
   t -= shut + closing;
-  if (chapter === 6) {
+  if (chapter >= 6) {
     travel = stop.duration;
-    fx.busRide(travel, stop.ride);
+    if (chapter === 7) fx.railRide(travel);
+    else fx.busRide(travel, stop.ride);
     return;
   }
   travel = hold + rideDuration(stop.floor - stops[index + 1].floor);
@@ -401,6 +418,8 @@ function boardPassenger(a) {
     );
 }
 function update(dt) {
+  if (chapter === 7) busRun.clock += dt;
+  if (state === "platform") return;
   if (state === "memory") return advanceMemory(dt);
   const prev = t;
   const event = stop.incident;
@@ -423,7 +442,7 @@ function update(dt) {
     outageAge = next.elapsed;
     t = next.time;
   } else t += dt;
-  if (chapter === 6 && state !== "caught") return busUpdate(prev);
+  if (chapter >= 6 && state !== "caught") return busUpdate(prev);
   if (
     impact &&
     (state === "visit" || state === "travel") &&
@@ -649,7 +668,7 @@ function human(skin, phase, back) {
   ];
 }
 function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
-  if (chapter === 6 && light < 1 && !("filter" in CanvasRenderingContext2D.prototype))
+  if (chapter >= 6 && light < 1 && !("filter" in CanvasRenderingContext2D.prototype))
     rect = shadeRider(rect, light);
   const [img, sx, sy, sw, sh, flip] = rect;
   const w = (height * sw) / sh;
@@ -672,7 +691,7 @@ function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
     if (reflection) drawFalseReflection(g, reflection, rect, height);
     else {
       g.globalAlpha *= 0.13;
-      if (chapter === 6) g.filter = "brightness(" + light.toFixed(2) + ")";
+      if (chapter >= 6) g.filter = "brightness(" + light.toFixed(2) + ")";
       g.scale(1, -0.85);
       g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
     }
@@ -1039,12 +1058,13 @@ function drawBoarding() {
 
 function draw() {
   if (state === "memory") return memoryScene();
-  if (chapter === 6) {
+  if (chapter >= 6) {
     if (state === "caught") {
       renderScene();
       const width = Math.min(960, 540 * busFrame.width / busFrame.height);
       busFrame.getContext("2d").drawImage(scene,480-width/2,0,width,540,0,0,busFrame.width,busFrame.height);
-    } else renderBus();
+    } else if (chapter === 7) renderRail();
+    else renderBus();
     present();
     return;
   }
@@ -1058,7 +1078,8 @@ function renderScene() {
     ctx.fillRect(0, 0, 960, 540);
     const shake = reduced ? 0 : Math.sin(t * 120) * 10;
     const z = reduced ? 1 : smooth(t / 0.21);
-    if (!visitorScare(killer, z, shake)) {
+    if (chapter === 7) railScare(killer, z, shake);
+    else if (!visitorScare(killer, z, shake)) {
       const h = killer.crawl ? 490 + z * 540 : 1080 + z * 1220;
       // The impact cut uses the original close-up portrait.
       const height = killer.crawl ? 444 : 810;
@@ -1199,7 +1220,7 @@ const logbook = progressLog();
 let selected = logbook.unlocked();
 function menuLabel() {
   el("start").textContent =
-    logbook.best.length === chapters.length
+    logbook.best.length === targets.length
       ? words.select
       : logbook.best.length
         ? words.resume
@@ -1240,6 +1261,7 @@ el("advance").onclick = () => {
 };
 el("skipIntro").onclick = finishOpening;
 el("prologue").oncancel = finishOpening;
+el("railOpen").onclick = openRailDoors;
 closeButton.onclick = closeLift;
 el("retry").onclick = start;
 el("home").onclick = () => el("result").close();
@@ -1260,7 +1282,7 @@ function goHome() {
 }
 const busPause = el("busPause");
 el("pauseBus").onclick = () => {
-  if (chapter !== 6 || !["visit", "travel", "exit"].includes(state)) return;
+  if (chapter < 6 || !["visit", "travel", "exit", "platform"].includes(state)) return;
   el("pauseTitle").textContent = words.bus.pause;
   el("busStats").textContent = busStats();
   el("endBus").textContent = words.bus.end;
@@ -1285,14 +1307,14 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (busPause.open) return;
-  if (chapter === 6 && e.code === "KeyP" && !e.repeat) el("pauseBus").click();
+  if (chapter >= 6 && e.code === "KeyP" && !e.repeat) el("pauseBus").click();
   if (state === "memory") {
     if (e.code === "Escape") endMemory();
     return;
   }
   if (e.code === "Space" && !["menu", "result"].includes(state)) {
     e.preventDefault();
-    if (!e.repeat) closeLift();
+    if (!e.repeat) state === "platform" ? openRailDoors() : closeLift();
   }
 });
 function tool(id, icon, label) {

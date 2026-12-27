@@ -1,6 +1,7 @@
 # Please Open — Menara Sunyi
 
-Gim horor satu tombol untuk browser modern. Buka `build/web/index.html` untuk bermain luring.
+Gim horor untuk browser modern. Buka `build/web/index.html` untuk bermain luring.
+Simpan `textures.js` di sebelahnya atau buat satu berkas mandiri dengan `node bundle.cjs`.
 Untuk menjalankan kode sumber, gunakan `python3 -m http.server 4173` di folder ini
 dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
@@ -15,22 +16,22 @@ Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
 
 ## Panduan dan prolog
 
-**Cara bermain** memuat empat cuplikan bergambar. Ketuk foto untuk
+**Cara bermain** memuat lima cuplikan bergambar. Ketuk foto untuk
 berpindah halaman atau pilih **Berikutnya**. Di pemilihan bab, foto
 bergembok menandai lokasi yang terkunci. Saat foto dipilih dengan
 papan ketik, gunakan panah kiri dan kanan untuk berpindah.
 
-Setelah memilih **Masuk lift** atau **Naik bus**, pemain melihat potret
+Setelah memilih **Masuk lift**, **Naik bus**, atau **Naik KRL**, pemain melihat potret
 lokasi, jam kejadian dan alamat fiktif di kota Yomi selama 6,4 detik.
 Pilih **Lewati**, tekan spasi, Enter atau Escape untuk langsung bermain.
 Waktu permainan baru berjalan setelah prolog selesai. **Coba lagi**
 langsung memulai ulang permainan. Jika pengaturan kurangi gerakan aktif,
 prolog menampilkan foto diam tanpa hujan dan pergantian gambar.
 
-## Evakuasi dengan lift 03 dan bus 07
+## Evakuasi dengan lift, bus, dan KRL
 
 Pilih **Mulai bermain**,
-baca petunjuk bab, lalu tekan **Masuk lift** atau **Naik bus**. Setiap gedung memiliki delapan lorong
+baca petunjuk bab, lalu tekan **Masuk lift**, **Naik bus**, atau **Naik KRL**. Setiap gedung memiliki delapan lorong
 serta penghuni dan penampakan khas. Lift 03 berganti rupa di tiap gedung dan selalu
 memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 
@@ -43,6 +44,7 @@ memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 | 05 | Sekolah, SMP Hoshikawa | Murid, guru dan penjaga sekolah |
 | 06 | Pabrik Industri, Pabrik Baja Kurogane | Operator tungku, teknisi mesin, juru las dan mandor |
 | 07 | Bus Terakhir, Jalur 07 Kisaragi | Warga kota, lansia, kurir, pelajar dan kondektur |
+| 08 | KRL Malam, Jalur Aone | Perempuan berkimono, petani, kepala stasiun dan warga desa |
 
 Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
@@ -66,6 +68,7 @@ hentian. Bab 03 dan 06 masing-masing punya satu hentian tambahan di Lantai Jangg
 | Sekolah | 20 | 21–23 | 5 |
 | Pabrik industri | 22 | 25–27 | 6 |
 | Bus terakhir | 24 di putaran pertama, lalu bebas | 28–31, lalu 19–26 per putaran | Satu Halte Janggal per putaran dan tipuan acak |
+| KRL malam | Bebas | 8 desa dan 1 stasiun akhir | Pengejar, penyamaran dan pantulan di kaca |
 
 Jika ada yang tertinggal, kamera kembali ke lantai masing-masing lalu
 memperlihatkan para penyintas yang menunggu di lobi. Jika tak seorang pun
@@ -76,14 +79,14 @@ menandai urutan adegan. Foto di layar hasil memperlihatkan para penyintas
 di luar gedung atau suasana lobi sesuai hasil perjalanan.
 
 Jika hantu masuk, layar hasil menampilkan potret sosok yang masuk beserta
-lantai atau halte terakhir. Di bus, mengakhiri perjalanan dari menu jeda
-menampilkan potret bus. Melihat ulang epilog tidak mengganti potret
+lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan dari menu jeda
+menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
-Akhir cerita dihitung dari hasil **terakhir yang selesai** di ketujuh bab. Rekor
+Akhir cerita dihitung dari hasil **terakhir yang selesai** di bab 01–07. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
-awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah semua bab terbuka
-dan selesai, ulangi satu bab lalu pilih **Lihat akhir** untuk melihat hasil baru.
+awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah mencapai terminal bus,
+ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru.
 
 | Total selamat | Indonesia | English | 日本語 |
 | --- | --- | --- | --- |
@@ -133,6 +136,25 @@ Janggal**. Lampu jalan bisa padam satu per satu, sosok yang membelakangi
 bus bisa menoleh bersamaan dan ketukan bisa berpindah di kaca. Setelah
 petunjuk muncul, ketuk tujuh kali agar pintu yang kehilangan tekanan
 udara menutup sepenuhnya. Bus tetap diam sampai pintu rapat.
+
+## Bab 08 · KRL Malam · Jalur Aone
+
+Bab 08 terbuka saat bus mencapai terminal pertama. Jika sudah pernah
+mencapai terminal, pilih bab 08 langsung dari menu. Pukul 04.12, Anda
+bertugas mengoperasikan pintu gerbong KRL pedesaan.
+
+- Tekan tombol **hijau** untuk membuka pintu. Orang di peron baru mulai
+  mendekat setelah pintu dibuka. Perhatikan wajah mereka saat memasuki cahaya.
+- Tekan tombol **jingga** untuk menutup dan berangkat. Orang yang tertinggal
+  tidak ikut dihitung. Perjalanan berakhir jika hantu berhasil masuk.
+- Di Kamisato, buka pintu untuk menurunkan penumpang. Setelah semua turun,
+  tutup pintu untuk memulai putaran berikutnya.
+- **Spasi** mengoperasikan pintu sesuai tahap perjalanan. **P** membuka jeda.
+
+Setiap putaran melewati delapan desa dalam urutan acak, kemudian Kamisato.
+Jarak waktu antara penumpang dan pengejar menyusut seiring bertambahnya
+jumlah stasiun. Rekor jumlah penumpang yang naik disimpan secara terpisah
+di `pleaseopen.rail.1`. Hasil bab 08 tidak mengubah epilog bab 01–07.
 
 ## Lorong dan listrik
 
@@ -402,6 +424,7 @@ setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
+- `rail.js` mengatur rute, sinyal, pintu geser, pemandangan dan penumpang KRL. Asetnya ada di `carriage.webp`, `villagers.webp`, `platforms.webp`, `railGhosts.webp` dan `railLine.webp`.
 - `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta aset khusus bus di `ridersA.webp`, `ridersB.webp`, `nightA.webp`, `nightB.webp`, `rising.webp`, `pursuit.webp` dan `straps.webp`.
 - `cinema.js` menampilkan panduan, pemilihan bab dan prolog dengan potret malam di `placesA.webp` dan `placesB.webp`.
 - `cinema.js` juga memilih potret layar hasil dari `last.webp`, `lastBus.webp` atau ekspresi khusus dari adegan serangan. Potret mengikuti sosok terakhir yang melewati pintu.
@@ -439,7 +462,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
 Gunakan repositori `ryzakka/pleaseopen`, cabang produksi `main`, preset
 `None`, perintah build kosong, dan direktori keluaran `build/web`.
-Hasil build sudah disertakan dalam Git. Proyek ini menggunakan HTML, Canvas
+Build Pages membagi aset antara `index.html` dan `textures.js` agar tiap berkas di bawah 25 MiB. Keduanya disertakan dalam Git. Proyek ini menggunakan HTML, Canvas
 dan JavaScript sehingga build lokal cukup menggunakan Node.js.
 
 Jalankan dari akar repositori pada cabang `main` sebelum push.

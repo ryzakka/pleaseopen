@@ -4,7 +4,7 @@ const languages = {
   id: {
     tower: "Menara Sunyi",
     language: "Bahasa",
-    tagline: "Enam gedung. Satu bus terakhir.\nAntar yang masih hidup pulang.",
+    tagline: "Enam gedung. Bus dan KRL malam.\nAntar yang masih hidup pulang.",
     headphones: "Gunakan headphone untuk pengalaman terbaik",
     start: "Mulai bermain",
     resume: "Lanjutkan",
@@ -17,6 +17,7 @@ const languages = {
       ["Kenali hantu", "Perhatikan mata, leher, dan senyum. Waspadai langkah tanpa sosok, perempuan dengan boneka, dan murid yang merayap.", "Hantu bisa ikut meminta tolong. Mulai bab 03, sosok yang duduk membelakangimu bisa tiba-tiba menerkam."],
       ["Tutup pintu", "Ketuk tombol dua segitiga atau tekan spasi. Pintu perlu waktu untuk merapat. Tutup juga saat lorong kosong agar lift turun.", "Jika pintu macet, tunggu petunjuk lalu ketuk berulang kali."],
       ["Bus terakhir", "Di bab 07, naikkan sebanyak mungkin penumpang. Setiap kali mereka turun di terminal, bus berangkat lagi. Skor terus bertambah.", "Waspadai sosok yang meniru penumpang. Ketuk ikon jeda atau tekan P untuk berhenti sejenak."],
+      ["KRL malam", "Di bab 08, tekan hijau untuk membuka pintu di setiap stasiun. Tunggu manusia naik. Tekan jingga untuk menutup sebelum hantu masuk.", "Spasi juga bisa membuka dan menutup pintu. Di stasiun akhir, tunggu semua turun lalu tutup untuk melanjutkan."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
     ok: "Mengerti",
@@ -65,6 +66,14 @@ const languages = {
     everyone: "Semua sudah di luar.",
     silence: "Pintu terbuka. Tak ada langkah kaki di lobi.",
     survivors: "Selamat",
+    rail: {
+      enter: "Naik KRL", view: "Peron dari pintu gerbong", aboard: "Total penumpang KRL",
+      open: "Buka pintu kereta", close: "Tutup pintu kereta",
+      prompt: "Buka pintu dengan tombol hijau.", exit: "Tunggu penumpang turun.",
+      onward: n => "Tutup pintu untuk putaran " + n + ".",
+      breach: n => "Hantu masuk ke gerbong. Ada " + n + " penumpang di dalam.",
+      stats: (n, stop, left = 0) => `Stasiun ${stop} · ${n} naik · ${left} tertinggal.`,
+    },
     bus: {
       pause: "Jeda",
       end: "Akhiri perjalanan",
@@ -91,6 +100,7 @@ const languages = {
       "“Kupikir kita pulang bersama.”",
       "“Kalian masih bisa dengar aku?”",
       "“Aku masih di halte tadi.”",
+      "“Masih ada yang menunggu di peron.”",
     ],
     chapters: [
       {
@@ -172,6 +182,13 @@ const languages = {
         ],
         "panel": "KISARAGI"
       },
+      {
+        name: "KRL Malam", site: "Jalur Aone",
+        intro: "Kereta terakhir menyusuri desa-desa di kaki gunung. Sejak tadi, ada yang berlari di samping gerbong.",
+        warning: "Hijau membuka pintu. Jingga menutupnya. Awasi wajah di peron. Rekor terus bertambah setiap putaran.",
+        roles: ["Perempuan berkimono", "Petani", "Kepala stasiun", "Warga desa"],
+        panel: "AONE",
+      },
     ],
     endings: [
       {
@@ -194,7 +211,7 @@ const languages = {
   en: {
     tower: "The Silent Tower",
     language: "Language",
-    tagline: "Six buildings. One last bus.\nGet the living home.",
+    tagline: "Six buildings. A night bus and a train.\nGet the living home.",
     headphones: "Headphones recommended",
     start: "Start game",
     resume: "Continue",
@@ -207,6 +224,7 @@ const languages = {
       ["Spot the ghost", "Check their eyes, necks and smiles. Watch for footprints without a body, a woman carrying a doll and a crawling student.", "Ghosts may beg for help. From chapter 03, a seated figure facing away can suddenly turn and lunge."],
       ["Close the doors", "Tap the two inward triangles or press Space. Allow time for the doors to shut. Close them even when the hall is empty to keep going.", "If the doors jam, wait for the prompt and tap repeatedly."],
       ["Last bus", "Pick up as many people as you can in chapter 07. Everyone gets off at the terminal, then the bus sets out again. Your score carries over.", "Watch for ghosts copying other riders. Tap pause or press P to take a break."],
+      ["Night train", "In chapter 08, press green to open at each station. Let people board, then press orange to close before a ghost gets in.", "Space also opens and closes the doors. At the terminus let everyone off, then close to continue."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
     ok: "Got it",
@@ -255,6 +273,14 @@ const languages = {
     everyone: "Everyone made it outside.",
     silence: "The doors opened. No footsteps crossed the lobby.",
     survivors: "Saved",
+    rail: {
+      enter: "Board train", view: "View from the carriage", aboard: "Total rail passengers",
+      open: "Open train doors", close: "Close train doors",
+      prompt: "Press green to open the doors.", exit: "Let everyone off.",
+      onward: n => "Close doors to start loop " + n + ".",
+      breach: n => "A ghost entered the carriage with " + n + " aboard.",
+      stats: (n, stop, left = 0) => `Station ${stop} · ${n} aboard · ${left} left behind.`,
+    },
     bus: {
       pause: "Paused",
       end: "End run",
@@ -281,6 +307,7 @@ const languages = {
       "“I thought we were going home together.”",
       "“Can you still hear me?”",
       "“I'm still at that stop.”",
+      "“Someone is still waiting on the platform.”",
     ],
     chapters: [
       {
@@ -362,6 +389,13 @@ const languages = {
         ],
         "panel": "KISARAGI"
       },
+      {
+        name: "Night Train", site: "Aone Line",
+        intro: "The last train threads its way through the foothills. Something has been running alongside the carriage.",
+        warning: "Green opens the doors. Orange closes them. Watch the faces on the platform. Your score carries over each loop.",
+        roles: ["Woman in kimono", "Farmer", "Stationmaster", "Villager"],
+        panel: "AONE",
+      },
     ],
     endings: [
       {
@@ -384,7 +418,7 @@ const languages = {
   ja: {
     tower: "静寂の塔",
     language: "言語",
-    tagline: "六つの建物。一本の終バス。\n生きている人を家に届けろ。",
+    tagline: "六つの建物。終バスと終電。\n生きている人を家に届けろ。",
     headphones: "ヘッドホンでのプレイを推奨します",
     start: "ゲーム開始",
     resume: "続きから",
@@ -397,6 +431,7 @@ const languages = {
       ["幽霊を見抜く", "目や首、口元に注目。姿のない足跡、人形を抱えた女、床をはう生徒に気をつけてください。", "幽霊も助けを求めます。第03章からは、背を向けて座る人が振り向いて襲うこともあります。"],
       ["扉を閉める", "三角形が向かい合うボタンかスペースキーを押します。閉まるまで時間がかかります。廊下が空でも閉めて下へ進みましょう。", "扉が動かないときは、合図を待ってから何度も押してください。"],
       ["終バス", "第07章はできるだけ多くの人を乗せます。全員が終点で降りても、運行と乗車人数の記録は続きます。", "乗客をまねる幽霊に注意。一時停止ボタンかPキーで休憩できます。"],
+      ["終電", "第08章では各駅で緑のボタンを押して扉を開けます。人が乗ったら幽霊が入る前に橙のボタンで閉めましょう。", "スペースキーでも開閉できます。終点で全員が降りたら扉を閉じて次の周へ。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
     ok: "わかった",
@@ -445,6 +480,14 @@ const languages = {
     everyone: "全員が外に出た。",
     silence: "扉が開いた。ロビーには足音ひとつしない。",
     survivors: "生還",
+    rail: {
+      enter: "乗務開始", view: "車内から見たホーム", aboard: "乗車人数の合計",
+      open: "電車の扉を開ける", close: "電車の扉を閉じる",
+      prompt: "緑のボタンで扉を開けてください。", exit: "全員が降りるまで待ってください。",
+      onward: n => "扉を閉めると" + n + "周目へ。",
+      breach: n => "幽霊が車内に入った。乗客は" + n + "人。",
+      stats: (n, stop, left = 0) => `第${stop}駅 · 乗車 ${n}人 · 残された人 ${left}人`,
+    },
     bus: {
       pause: "一時停止",
       end: "運行を終了",
@@ -471,6 +514,7 @@ const languages = {
       "「一緒に帰ると思ってた」",
       "「まだ、聞こえますか？」",
       "「まだバス停で待ってるよ。」",
+      "「まだホームで誰かが待っている。」",
     ],
     chapters: [
       {
@@ -551,6 +595,13 @@ const languages = {
           "車掌"
         ],
         "panel": "KISARAGI"
+      },
+      {
+        name: "終電", site: "青根線",
+        intro: "山あいの村を走る最終電車。さっきから何かが車両の横を走っている。",
+        warning: "緑で開け、橙で閉める。ホームの顔に注意。何周しても乗車人数の記録は続く。",
+        roles: ["着物の女性", "農夫", "駅長", "村人"],
+        panel: "AONE",
       },
     ],
     endings: [

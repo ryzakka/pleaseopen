@@ -21,6 +21,8 @@ const css = read("style.css").replace(
   /url\(["']?(assets\/[\w.\-]+)["']?\)/g,
   (_, name) => name === "assets/cover.webp" ? "var(--cover)" : "url(" + data(name) + ")",
 );
+const output = process.argv[2] || "Please-Open.html";
+const pages = path.resolve(output) === path.join(__dirname, "build/web/index.html");
 const images = Object.fromEntries(
   [
     "lift",
@@ -31,6 +33,7 @@ const images = Object.fromEntries(
     "lastBus",
     "city",
     "coach",
+    "platforms", "carriage", "villagers", "railGhosts", "railLine",
     "nightA",
     "nightB",
     "ridersA",
@@ -81,6 +84,20 @@ const images = Object.fromEntries(
 const licenses = ["anton", "mincho", "ibm-plex-mono"]
   .map((name) => read("assets/" + name + "-LICENSE.txt"))
   .join("\n");
+// Keep the Pages files under its 25 MiB limit. Classic scripts also work
+// offline when the two files are opened from the same directory.
+let textureScript = "";
+if (pages) {
+  const bank = {};
+  for (const k of ["platforms", "carriage", "villagers", "railGhosts", "railLine", "placesA", "placesB"]) {
+    bank[k] = images[k];
+    delete images[k];
+  }
+  const js = "const textureBank=" + JSON.stringify(bank) + ";";
+  if (Buffer.byteLength(js) > 25 * 1024 ** 2) throw Error("Pages texture limit");
+  fs.writeFileSync(path.join(path.dirname(output), "textures.js"), js);
+  textureScript = '<script src="textures.js"></script>';
+}
 const html = read("index.html")
   .replace(
     /<link rel="stylesheet" href="style.css"\s*\/?>/,
@@ -94,11 +111,13 @@ const html = read("index.html")
       read(name).replace(
         /img.src\s*=\s*["']assets\/["']\s*\+\s*key\s*\+\s*["']\.webp["'];/,
         // The cover texture is also used on the title screen. Embed it once.
-        () => "img.src=" + JSON.stringify(images) + "[key];" +
+        () => "img.src=" + (pages ? "textureBank[key] || " : "") + JSON.stringify(images) + "[key];" +
           'if(key==="cover")document.querySelector(".art").style.setProperty("--cover","url("+img.src+")");',
       ) +
       "</script>",
   )
+  .replace("</head>", () => textureScript + "</head>")
   .replace("</body>", () => "<template>" + licenses + "</template></body>");
 if (html.includes("assets/")) throw Error("Some assets were not bundled");
-fs.writeFileSync(process.argv[2] || "Please-Open.html", html);
+if (pages && Buffer.byteLength(html) > 25 * 1024 ** 2) throw Error("Pages HTML limit");
+fs.writeFileSync(output, html);

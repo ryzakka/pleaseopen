@@ -11,6 +11,7 @@ const chapterSettings = [
   { hour: "02.03", height: [0.9, 0.94, 0.98, 1], rate: 0.88, tone: "#272430" },
   { hour: "02.44", height: [1.03, 0.95, 1.01, 0.99], rate: 0.91, tone: "#493014" },
   { hour: "03.17", height: [0.96, 0.97, 1, 0.98, 1.03, 0.91, 0.94, 1.02], rate: 1, tone: "#211919" },
+  { hour: "04.12", height: [0.96, 0.94, 1.03, 0.95], rate: 1 },
 ];
 const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
 function chapterList(pack) {
@@ -75,6 +76,7 @@ const eastDoors = [
   ],
 ];
 function locationTile(chapter, hall) {
+  if (chapter === 7) return ["platforms", hall];
   if (chapter === 6) return ["city", hall];
   if (chapter === 5) return ["factory", hall];
   if (hall === 3)
@@ -328,7 +330,7 @@ function progressLog() {
     const saved = JSON.parse(localStorage.getItem(key));
     if (
       Array.isArray(saved) &&
-      saved.length <= chapters.length &&
+      saved.length <= targets.length &&
       saved.every((n,i) => Number.isInteger(n) && n >= 0 && n <= Math.max(15, targets[i]))
     )
       best = saved.map((n,i) => Math.min(n, targets[i]));
@@ -349,7 +351,7 @@ function progressLog() {
     latest,
     unlocked: () => Math.min(chapters.length - 1, best.length),
     complete(i, n) {
-      if (i < 0 || i > best.length || i >= chapters.length || !Number.isInteger(n) || n < 0 || n > targets[i]) return;
+      if (i < 0 || i > best.length || i >= targets.length || !Number.isInteger(n) || n < 0 || n > targets[i]) return;
       best[i] = Math.max(n, best[i] ?? 0);
       latest[i] = n;
       try {
@@ -362,7 +364,7 @@ function progressLog() {
 if (typeof module !== "undefined") module.exports.progressLog = progressLog;
 
 function storyEnding(counts, pack = storyPacks.en) {
-  if (counts.length !== chapters.length) return null;
+  if (counts.length !== targets.length) return null;
   const total = counts.reduce((sum, n) => sum + n, 0);
   const index = total === rescueTotal ? 2 : total >= rescueTotal/2 ? 1 : 0;
   return {

@@ -294,8 +294,7 @@ function busWalk(a, time) {
 }
 // Survival counts every boarding once, across terminals. Leaving a stop
 // empty never earns points. Storage and the story save are independent.
-function busRecord() {
-  const key = "pleaseopen.survival.1";
+function busRecord(key = "pleaseopen.survival.1") {
   let best = 0;
   try {
     const n = Number(localStorage.getItem(key));
@@ -313,10 +312,16 @@ function busRecord() {
 if (typeof module !== "undefined") module.exports = { busRoute, busWalk, busHeat, busRecord };
 
 const busScore = busRecord();
+const railScore = busRecord("pleaseopen.rail.1");
 let busRun;
+function nextCircuit(offset) {
+  return chapter === 7 ? railRoute(reduced, offset)
+    : busRoute(reduced, previousOdd(6), Math.random, offset, busRun.history);
+}
 function startBus() {
-  busRun = { total: 0, laps: 0, first: null, previous: busScore.best, history: {} };
-  return busRoute(reduced, previousOdd(6), Math.random, 0, busRun.history);
+  const score = chapter === 7 ? railScore : busScore;
+  busRun = { clock: 0, total: 0, laps: 0, first: null, score, previous: score.best, history: {} };
+  return nextCircuit(0);
 }
 
 function exitSpacing() {
@@ -329,6 +334,13 @@ function terminalUpdate(prev) {
   if (passengers.length && exit > 0 && exit <= last + 1.1 &&
       Math.floor(exit * 4) !== Math.floor(lobbyTime(prev) * 4))
     fx.step(1.8, 0);
+  if (chapter === 7 && !isFinite(shut)) {
+    if (railTerminalReady()) {
+      closeButton.disabled = false;
+      el("hint").textContent = words.rail.onward(busRun.laps + 1);
+    }
+    return;
+  }
   if (!isFinite(shut) && exit >= (passengers.length ? last + 3.4 : 1.5)) {
     shut = t;
     fx.door(false);
@@ -339,7 +351,7 @@ function terminalUpdate(prev) {
   // circuit for the optional story reel, never a growing trip history.
   passengers = [];
   missedFloors = [];
-  stops = [stop, ...busRoute(reduced, previousOdd(6), Math.random, stop.number, busRun.history)];
+  stops = [stop, ...nextCircuit(stop.number)];
   index = 0;
   el("hint").textContent = "";
   leaveLanding();
@@ -353,7 +365,7 @@ function busArrive() {
   el("hint").textContent = "";
   el("floor").textContent = stop.name;
   if (stop.terminal) {
-    if (!busRun.laps) {
+    if (!busRun.laps && chapter === 6) {
       logbook.complete(6, passengers.length);
       menuLabel();
       busRun.first = { passengers, missedFloors };
@@ -367,8 +379,10 @@ function busArrive() {
 function busUpdate(prev) {
   if (state === "exit") return terminalUpdate(prev);
   if (state === "travel") {
-    if (prev < travel * 0.37 && t >= travel * 0.37 && stop.ride)
-      fx.busInside(stop.ride, stop.side);
+    if (prev < travel * 0.37 && t >= travel * 0.37 && stop.ride) {
+      if (chapter === 7) fx.railSign(stop.ride);
+      else fx.busInside(stop.ride, stop.side);
+    }
     if (t >= travel) {
       index++;
       arrive();
@@ -382,7 +396,7 @@ function busUpdate(prev) {
     if (t < shut + seal) {
       const m = busWalk(a, t);
       if (prev < a.reveal && t >= a.reveal) {
-        if (a.face === "crooked") fx.unmask(a.lane);
+        if (chapter === 7 || a.face === "crooked") fx.unmask(a.lane);
         else if (a.trick === "vanish") fx.busInside("tap", a.lane);
       }
       if (prev < a.runAt && t >= a.runAt) fx.gasp(a.lane);
@@ -395,7 +409,7 @@ function busUpdate(prev) {
     if (a.kind !== "H") return catchPlayer(a);
     passengers.push(a);
     fx.board(a.lane, false, t >= a.runAt);
-    busScore.note(++busRun.total);
+    busRun.score.note(++busRun.total);
     el("aboard").textContent = digits(busRun.total);
   }
   if (stop.grip && prev < shut + 0.44 && t >= shut + 0.44)
@@ -407,8 +421,8 @@ function busUpdate(prev) {
 }
 
 function busStats() {
-  return words.bus.stats(busRun.total, stop.number, missed) + " " +
-    words.bus.record(busScore.best);
+  const pack = chapter === 7 ? words.rail : words.bus;
+  return pack.stats(busRun.total, stop.number, missed) + " " + words.bus.record(busRun.score.best);
 }
 
 function endBus(lost) {
@@ -417,9 +431,9 @@ function endBus(lost) {
   el("summary").textContent = busStats();
   const record = busRun.total > busRun.previous;
   el("clue").hidden = !lost && !record;
-  el("clue").textContent = [lost && words.bus.breach(passengers.length), record && words.bus.newBest]
+  el("clue").textContent = [lost && (chapter === 7 ? words.rail : words.bus).breach(passengers.length), record && words.bus.newBest]
     .filter(Boolean).join(" ");
-  el("next").hidden = true;
+  el("next").hidden = chapter !== 6 || !busRun.first;
   el("epilogue").hidden = !busRun.first || !storyEnding(logbook.latest, words);
   el("retry").classList.add("primary");
   el("retry").textContent = words.retry;

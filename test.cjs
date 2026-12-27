@@ -1333,7 +1333,7 @@ test("All local casts reach their lobby with fair seals, door geometry and disti
     }
   }
 });
-test("Story progress unlocks in order, remembers personal bests and caps at chapter seven", () => {
+test("Story progress unlocks in order, remembers personal bests and unlocks the night train after the first bus circuit", () => {
   const progress = progressLog();
   progress.complete(1, 13);
   assert.equal(progress.unlocked(), 0);
@@ -1342,7 +1342,7 @@ test("Story progress unlocks in order, remembers personal bests and caps at chap
   assert.equal(progress.unlocked(), 1);
   assert.equal(progress.best[0], 12);
   for (let i = 1; i <= 6; i++) progress.complete(i, 13);
-  assert.equal(progress.unlocked(), 6);
+  assert.equal(progress.unlocked(), 7);
   assert.equal(progress.best.length, 7);
 });
 
@@ -1506,7 +1506,7 @@ test("All three endings use the latest completed runs, including zero survivors"
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
     for (let i = 0; i < allChapters.length; i++) log.complete(i, 0);
     assert.equal(storyEnding(progressLog().latest).total, 0);
-    assert.equal(progressLog().unlocked(), 6);
+    assert.equal(progressLog().unlocked(), 7);
     store.delete("pleaseopen.chapters.1.latest");
     assert.deepEqual(progressLog().latest, targets);
   } finally {
@@ -1953,6 +1953,10 @@ test("All three languages cover every menu, control and story field", () => {
     assert.equal(pack.voices.length, allChapters.length);
     assert.doesNotMatch(JSON.stringify(pack), /sora|ソラ/i);
     for(const [i,site] of pack.chapters.entries()){
+      if (i === 7) {
+        assert.ok(pack.rail.enter && pack.rail.open && pack.rail.close && site.warning && site.intro);
+        continue;
+      }
       assert.ok(site.waiting && site.outside && site.outside!==site.waiting);
       assert.ok(pack.capacity(targets[i]).includes(String(targets[i])));
     }
@@ -2766,7 +2770,8 @@ test("Each opening has a unique Japanese address matching its romanized block nu
 
 test("The illustrated guide has a title, instructions and a warning in each language", () => {
   for (const pack of Object.values(languages)) {
-    assert.equal(pack.lessons.length, 4);
+    assert.equal(pack.lessons.length, 5);
+    assert.match(pack.lessons[4][1], /08/);
     for (const page of pack.lessons) {
       assert.equal(page.length, 3);
       assert.ok(page.every(line => line.trim().length));
@@ -2891,5 +2896,90 @@ test("The guard catches an unfinished door, but never wins during the last queue
       assert.equal(snareOutcome(s, s.end), "sealed");
       assert.equal(ratchetPosition(s, s.end, false), 1);
     }
+  }
+});
+
+const { railRoute, platforms } = require("./rail.js");
+test("Aone shuffles eight distinct villages, empties at Kamisato and keeps numbering", () => {
+  const orders = new Set();
+  for (let lap = 0; lap < 180; lap++) {
+    const stops = railRoute(lap % 2 === 0, 9 * lap);
+    assert.equal(stops.length, 9);
+    assert.deepEqual(stops.map(s => s.name).sort(), [...platforms].sort());
+    assert.ok(stops.at(-1).terminal);
+    assert.equal(stops.at(-1).hall, 8);
+    assert.deepEqual(stops.at(-1).actors, []);
+    if (!lap) {
+      assert.equal(stops[0].hall, 0);
+      assert.deepEqual(stops[0].actors.map(a => a.kind), ["H"]);
+      assert.deepEqual(stops[1].actors.map(a => a.kind), ["G"]);
+    }
+    orders.add(stops.map(s => s.hall).join());
+    for (const [i, s] of stops.entries()) {
+      assert.equal(s.chapter, 7);
+      assert.equal(s.number, 9 * lap + i + 1);
+      assert.deepEqual(locationTile(7, s.hall), ["platforms", s.hall]);
+      if (s.terminal) continue;
+      assert.ok(s.actors.length > 0 && s.actors.length <= 4);
+      if (i > 0) assert.notEqual(s.actors[0].role, stops[i-1].actors[0].role);
+      if (s.ride) assert.ok(!stops.slice(Math.max(0, i-2),i).some(prev => prev.ride));
+    }
+  }
+  assert.ok(orders.size > 12);
+});
+
+test("Every rail passenger can board before the first pursuer, even deep into survival", () => {
+  const { lastPortrait } = require("./cinema.js");
+  for (const reduced of [true, false]) {
+    for (const offset of [0,9,90,9000]) {
+      for (let trial = 0; trial < 90; trial++) {
+        for (const s of railRoute(reduced, offset)) {
+          let previous = 0, seenGhost = false, lastHuman = 0;
+          for (const a of s.actors) {
+            assert.ok(a.at > previous);
+            assert.ok(a.start > opening && a.at > a.start);
+            assert.equal(a.cast, 7);
+            assert.ok(allChapters[7].height[a.role]);
+            assert.equal(busWalk(a, 0).light, 0);
+            assert.ok(busWalk(a, a.at).u > 0.999);
+            previous = a.at;
+            if (a.kind === "H") {
+              assert.ok(!seenGhost);
+              lastHuman = a.at;
+              continue;
+            }
+            seenGhost = true;
+            assert.ok(a.at - lastHuman > seal + 0.5);
+            assert.ok(a.at - a.reveal > seal + 0.8);
+            const pose = busWalk(a, a.at - seal - 0.45);
+            assert.ok(pose.ghost && !pose.hidden);
+            assert.deepEqual(lastPortrait(a, 7), ["railGhosts", a.role % 2, a.role >> 1, 2, 2]);
+          }
+        }
+      }
+    }
+  }
+});
+
+test("Train records do not change a completed story or the Kisaragi high score", () => {
+  const old = global.localStorage;
+  const { busRecord } = require("./bus.js");
+  const data = new Map([["pleaseopen.chapters.1", JSON.stringify(targets)]]);
+  global.localStorage = { getItem: k => data.get(k), setItem: (k,v) => data.set(k,v) };
+  try {
+    const bus = busRecord(), train = busRecord("pleaseopen.rail.1");
+    bus.note(8);
+    train.note(72);
+    train.note(1);
+    assert.equal(busRecord().best, 8);
+    assert.equal(busRecord("pleaseopen.rail.1").best, 72);
+    const log = progressLog();
+    log.complete(7, 72);
+    assert.equal(log.unlocked(), 7);
+    assert.deepEqual(log.latest, targets);
+    assert.equal(storyEnding(log.latest).total, 124);
+  } finally {
+    if (old) global.localStorage = old;
+    else delete global.localStorage;
   }
 });
