@@ -1454,6 +1454,7 @@ try {
   initialLanguage = localStorage.getItem(languageKey) || "id";
 } catch {}
 applyLanguage(initialLanguage);
+setupSignature();
 openStudio();
 el("language").onchange = (event) => {
   const code = event.target.value;

@@ -7,7 +7,10 @@ dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
 ## Ryzakka
 
-Pembuka studio berdurasi 3,6 detik dan hanya diputar saat halaman dimuat.
+Logo Please Open muncul lebih dulu, disusul logo kecil Ryzakka di bawahnya.
+Pembuka berdurasi 3,6 detik dan hanya diputar saat halaman dimuat.
+Di menu, arahkan kursor ke simbol R atau ketuk untuk melihat nama lengkap.
+Ketuk lagi atau ketuk di luar logo untuk meringkasnya.
 Ketuk layar atau tekan Spasi, Enter, atau Esc untuk melewati pembuka dan
 kredit setelah epilog. Suara pembuka mengikuti izin putar otomatis peramban.
 Pengaturan kurangi gerak menonaktifkan kilasan dan pantulan sosok.

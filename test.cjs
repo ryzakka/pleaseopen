@@ -3533,3 +3533,17 @@ test("Only a selected opening can show the figure during the brief splice", () =
       { opacity: 1, splice: false, silhouette: false });
   }
 });
+
+test("Please Open is fully revealed before the small Ryzakka signature", () => {
+  const { openingPose } = require("./studio.js");
+  assert.equal(openingPose(.1, false).gap, 0);
+  assert.equal(openingPose(.1, true).gap, 1);
+  const halfway = openingPose(.63, false);
+  assert.ok(halfway.gap > 0 && halfway.gap < 1);
+  for (const reduced of [true, false]) {
+    assert.equal(openingPose(1.1, reduced).gap, 1);
+    assert.equal(openingPose(1.1, reduced).signature, 0);
+    assert.ok(openingPose(1.4, reduced).signature > 0);
+    assert.deepEqual(openingPose(1.8, reduced), { gap: 1, inscription: 1, signature: 1 });
+  }
+});

@@ -1,3 +1,26 @@
+function setupSignature() {
+  const badge = el("developer");
+  const reveal = open => badge.setAttribute("aria-expanded", String(open));
+  // Ignore synthetic hover from taps. A touch stays open until the next tap.
+  badge.onpointerenter = event => {
+    if (event.pointerType === "mouse") reveal(true);
+  };
+  badge.onpointerleave = event => {
+    if (event.pointerType === "mouse") reveal(false);
+  };
+  badge.onclick = event => {
+    if (event.pointerType !== "mouse")
+      reveal(badge.getAttribute("aria-expanded") !== "true");
+  };
+  badge.onblur = () => reveal(false);
+  document.addEventListener("pointerdown", event => {
+    if (!badge.contains(event.target)) reveal(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") reveal(false);
+  });
+}
+
 // One title card per page load. The closing card instead uses the reel
 // clock so skipping or pausing a chapter cannot leave a second loop alive.
 const studioDuration = 3.6;
@@ -15,12 +38,22 @@ function studioExposure(seconds, closing, reflection, reduced) {
     silhouette: splice && reflection,
   };
 }
-if (typeof module !== "undefined") module.exports = { studioExposure };
+// The door opens first. Keep the signature at its final position as it fades in.
+function openingPose(seconds, reduced) {
+  const ramp = n => Math.min(1, Math.max(0, n));
+  const slide = ramp((seconds - .18) / .91);
+  return {
+    gap: reduced ? 1 : slide * slide * (3 - 2 * slide),
+    inscription: ramp((seconds - .9) / .32),
+    signature: ramp((seconds - 1.17) / .55),
+  };
+}
+if (typeof module !== "undefined") module.exports = { studioExposure, openingPose };
 
 function openStudio() {
   const dialog = el("studio");
   const reflection = Math.random() < 1/24;
-  el("created").hidden = true;
+  el("openingTitle").hidden = false;
   dialog.onclick = dismissStudio;
   dialog.oncancel = e => { e.preventDefault(); dismissStudio(); };
   dialog.showModal();
@@ -43,7 +76,9 @@ function openStudio() {
     drawStudio(seconds, false, reflection);
     studioFrame = requestAnimationFrame(expose);
   }
-  studioFrame = requestAnimationFrame(expose);
+  lettering.then(() => {
+    if (dialog.open) studioFrame = requestAnimationFrame(expose);
+  });
 }
 
 function dismissStudio() {
@@ -57,9 +92,56 @@ function dismissStudio() {
 
 function showStudioCredit() {
   studioBell = false;
-  el("created").hidden = false;
+  el("openingTitle").hidden = true;
+  el("studio").setAttribute("aria-label", "Ryzakka");
   el("studio").showModal();
   drawStudio(0, true, false);
+}
+
+// Reuse the actual weathered title so its grain stays still as the slit widens.
+function drawOpening(seconds, frame) {
+  const pose = openingPose(seconds, reduced);
+  const ink = el("openingInk").getContext("2d");
+  const title = el("title");
+  const w = title.width, h = title.height;
+  const edge = (1 - pose.gap) * w / 2;
+  el("openingTitle").lastElementChild.style.opacity = pose.inscription;
+  el("signature").style.opacity = pose.signature;
+  ink.clearRect(0, 0, w, h);
+  ink.save();
+  ink.beginPath();
+  ink.rect(edge, 0, w - 2 * edge, h);
+  ink.clip();
+  ink.drawImage(title, 0, 0);
+  if (pose.gap < 1) {
+    // A thin band of warm light travels along each opening edge.
+    ink.globalAlpha = Math.min(1, (1 - pose.gap) * 5);
+    for (const side of [-1, 1]) {
+      const x = side < 0 ? edge : w - edge;
+      const glow = ink.createLinearGradient(x, 0, x - side * 60, 0);
+      glow.addColorStop(0, "#ffc7929e");
+      glow.addColorStop(.1, "#dd613d45");
+      glow.addColorStop(1, "#bd160a00");
+      ink.fillStyle = glow;
+      ink.fillRect(x, 0, -side * 60, h);
+    }
+  }
+  if (frame.splice) {
+    const k = Math.floor((seconds - spliceAt) * 29);
+    for (let i = 0; i < 5; i++) {
+      const y = 18 + (k * 57 + i * 109) % 422;
+      ink.clearRect(0, y, w, 5);
+      ink.drawImage(title, 0, y, w, 5, i%2 ? 13 : -9, y, w, 5);
+    }
+  }
+  if (frame.silhouette) {
+    ink.translate(384 + (seconds - spliceAt) * 95, 226);
+    ink.globalCompositeOperation = "source-atop";
+    ink.filter = "blur(4px)";
+    ink.fillStyle = "#090308ea";
+    ink.fill(new Path2D("M-94 242 Q-89 124 -61 101 L-44 88 Q-52 12 0 9 Q40 9 43 58 L47 96 Q87 115 93 242Z"));
+  }
+  ink.restore();
 }
 
 function drawStudio(seconds, closing, reflection) {
@@ -68,6 +150,8 @@ function drawStudio(seconds, closing, reflection) {
   const g = el("signature").getContext("2d");
   const frame = studioExposure(seconds, closing, reflection, reduced);
   film.style.opacity = frame.opacity;
+  if (closing) el("signature").style.opacity = 1;
+  else drawOpening(seconds, frame);
   if (closing && seconds >= 1.65 && !studioBell) {
     studioBell = true;
     fx.studio("bell");
@@ -78,7 +162,7 @@ function drawStudio(seconds, closing, reflection) {
   g.drawImage(logo,27,10,1486,284);
   g.globalCompositeOperation = "source-atop";
   // Keep the nickel highlights and moving reflection inside the lettering.
-  const x = reduced || closing ? 740 : seconds*695-260;
+  const x = reduced || closing ? 740 : (seconds-1.15)*1080-180;
   const sheen = g.createLinearGradient(x-560,300,x+560,0);
   for (const [p,color] of [[0,"#09060b82"],[.32,"#261d252a"],[.5,"#fff4dc6b"],
     [.62,"#e3fdff11"],[1,"#0a080e68"]]) sheen.addColorStop(p,color);
@@ -89,24 +173,7 @@ function drawStudio(seconds, closing, reflection) {
   red.addColorStop(1,"#840e0959");
   g.fillStyle=red;
   g.fillRect(0,140,1540,144);
-  if (frame.silhouette) {
-    g.save();
-    g.translate(790 + (seconds-spliceAt)*185,50);
-    g.filter = "blur(5px)";
-    g.fillStyle = "#090308d9";
-    g.fill(new Path2D("M-94 210 Q-89 124 -61 101 L-44 88 Q-52 12 0 9 Q40 9 43 58 L47 96 Q87 115 93 210Z"));
-    g.restore();
-  }
-  if (frame.splice) {
-    const k = Math.floor((seconds-spliceAt)*29);
-    for (let i=0; i<4; i++) {
-      const y = 41+(k*57+i*109)%176;
-      g.clearRect(0,y,1540,6);
-      g.globalCompositeOperation="source-over";
-      g.drawImage(logo,0,(y-10)/284*logo.naturalHeight,logo.naturalWidth,6/284*logo.naturalHeight,
-        27+(i%2?21:-15),y,1486,6);
-    }
-  }
+
   g.restore();
 }
 

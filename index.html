@@ -68,10 +68,9 @@
       <div class="foot">
         <svg><use href="#phones" /></svg><span data-text="headphones"></span>
       </div>
-      <div class="developer">
-        <span data-text="developer"></span>
-        <img id="wordmark" src="assets/ryzakka.svg" alt="Ryzakka" />
-      </div>
+      <button class="developer" id="developer" aria-label="Ryzakka" aria-expanded="false">
+        <span><img id="wordmark" src="assets/ryzakka.svg" alt="" draggable="false" /></span>
+      </button>
       <label class="language">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />
@@ -246,9 +245,12 @@
         <footer><span id="lastSite"></span><i></i><time id="lastHour"></time></footer>
       </div>
     </dialog>
-    <dialog id="studio" autofocus aria-label="Ryzakka">
+    <dialog id="studio" autofocus aria-label="Please Open">
       <div id="studioFilm">
-        <span id="created" data-text="created"></span>
+        <div id="openingTitle" aria-hidden="true">
+          <canvas id="openingInk" width="760" height="463"></canvas>
+          <span lang="ja">開けてください</span>
+        </div>
         <canvas id="signature" width="1540" height="304" aria-label="Ryzakka"></canvas>
       </div>
       <button id="studioSkip" data-text="skip"></button>
