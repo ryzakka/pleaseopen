@@ -139,8 +139,14 @@ udara menutup sepenuhnya. Bus tetap diam sampai pintu rapat.
 
 ## Bab 08 · KRL Malam · Jalur Aone
 
-Bab 08 terbuka saat bus mencapai terminal pertama. Jika sudah pernah
-mencapai terminal, pilih bab 08 langsung dari menu. Pukul 04.12, Anda
+Bab 08 terbuka begitu **20 penumpang naik dalam satu permainan bus**.
+Skor berlanjut saat bus melewati terminal, lalu kembali ke nol saat
+memulai permainan baru. Jika hantu masuk setelah penumpang ke-20 naik,
+akses KRL tetap tersimpan. Rekor bus lama dan hasil terbaik di terminal
+pertama juga dihitung. Jika rekor masih di bawah 20, termasuk pada
+simpanan lama, Bab 08 terkunci sampai syarat terpenuhi.
+
+Pukul 04.12, Anda
 bertugas mengoperasikan pintu gerbong KRL pedesaan.
 
 - Tekan tombol **hijau** untuk membuka pintu. Orang di peron baru mulai
@@ -476,7 +482,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.
 - `actors.js` memproyeksikan bagian tubuh hantu bertekstur ke layar dengan memperhitungkan kedalaman.
-- `audio.js` menyintesis suara khas tiap lift dan gema lorong stereo dengan Web Audio. Langkah mengikuti posisi dan kecepatan NPC. Suara acak dari lorong bisa muncul tanpa hantu.
+- `audio.js` memadukan sintesis Web Audio, gema stereo dan 23 cuplikan dari `soundeffect.zip` dalam `assets/foley.wav`. Daftar sumber dan waktu potongan ada di `assets/foley.txt`. Gim tetap memakai sintesis bila rekaman belum siap. Langkah mengikuti posisi dan kecepatan NPC. Suara acak dari lorong bisa muncul tanpa hantu.
 - `assets/` memuat ilustrasi dan sprite yang dibuat untuk gim ini dengan bantuan AI,
   serta font Anton, Noto Serif CJK JP (subset) dan IBM Plex Mono beserta lisensinya.
 - `node --test test.cjs` menguji rute, batas waktu, gerak lift, langkah NPC, audio, dan tata letak kabin. Gunakan Node.js 20 atau lebih baru.

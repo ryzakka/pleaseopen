@@ -1333,7 +1333,7 @@ test("All local casts reach their lobby with fair seals, door geometry and disti
     }
   }
 });
-test("Story progress unlocks in order, remembers personal bests and unlocks the night train after the first bus circuit", () => {
+test("Story progress unlocks in order, remembers personal bests and keeps the train locked after a low-scoring first bus circuit", () => {
   const progress = progressLog();
   progress.complete(1, 13);
   assert.equal(progress.unlocked(), 0);
@@ -1342,7 +1342,7 @@ test("Story progress unlocks in order, remembers personal bests and unlocks the 
   assert.equal(progress.unlocked(), 1);
   assert.equal(progress.best[0], 12);
   for (let i = 1; i <= 6; i++) progress.complete(i, 13);
-  assert.equal(progress.unlocked(), 7);
+  assert.equal(progress.unlocked(), 6);
   assert.equal(progress.best.length, 7);
 });
 
@@ -3079,4 +3079,81 @@ test("Forest close-ups match the selected spirit and reduced motion adds two sec
     assert.equal(gentle.deadline,e.deadline+2);
     assert.deepEqual(lastPortrait(e.figure,7),["lostFaces",3,role,4,3]);
   }
+});
+
+test("A single 20-rider bus run unlocks Aone immediately without changing the story", () => {
+  const { busRecord } = require("./bus.js");
+  const { trainRequirement } = require("./story.js");
+  assert.equal(trainRequirement, 20);
+  const record = busRecord();
+  const log = progressLog(record);
+  record.note(12);
+  record.note(8);
+  for (const [i, target] of rescueTargets.entries()) log.complete(i, target);
+  assert.equal(log.unlocked(), 6);
+  assert.equal(log.busBest, 12);
+  record.note(19);
+  assert.equal(log.unlocked(), 6);
+  record.note(20);
+  assert.equal(log.unlocked(), 7);
+  assert.equal(storyEnding(log.latest), null);
+  log.complete(6, 4);
+  record.note(4);
+  assert.equal(log.unlocked(), 7);
+  assert.equal(log.latest[6], 4);
+  assert.equal(log.busBest, 20);
+});
+
+test("Only eligible bus saves grant train access, even with a prior train score", () => {
+  const { busRecord } = require("./bus.js");
+  const old = global.localStorage;
+  const data = new Map([["pleaseopen.rail.1", "85"]]);
+  global.localStorage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
+  const reload = () => progressLog(busRecord()).unlocked();
+  try {
+    busRecord().note(22);
+    assert.equal(reload(), 0);
+    data.set("pleaseopen.chapters.1", JSON.stringify(rescueTargets));
+    assert.equal(reload(), 7);
+    data.delete("pleaseopen.survival.1");
+    data.set("pleaseopen.chapters.1", JSON.stringify([...rescueTargets, 19]));
+    assert.equal(reload(), 6);
+    data.set("pleaseopen.chapters.1", JSON.stringify([...rescueTargets, 20]));
+    assert.equal(reload(), 7);
+    data.set("pleaseopen.chapters.1", JSON.stringify([...rescueTargets, 0]));
+    busRecord().note(20);
+    assert.equal(reload(), 7);
+  } finally {
+    if (old) global.localStorage = old;
+    else delete global.localStorage;
+  }
+});
+
+test("PCM cues are separate, audible at the event, and fit the animated doors", () => {
+  const { clips } = require("./audio.js");
+  const bank = require("node:fs").readFileSync(require.resolve("./assets/foley.wav"));
+  assert.equal(bank.toString("ascii", 0, 4), "RIFF");
+  assert.equal(bank.readUInt16LE(22), 1);
+  assert.equal(bank.readUInt32LE(24), 24000);
+  assert.equal(bank.readUInt16LE(34), 16);
+  assert.equal(bank.toString("ascii", 36, 40), "data");
+  let end = 0;
+  for (const [cue, [ms, length]] of Object.entries(clips)) {
+    const start = 44 + ms * 48;
+    assert.ok(start >= end && length > 0, cue);
+    end = start + length * 48;
+    assert.ok(end <= bank.length, cue);
+    let onset = Infinity, peak = 0;
+    for (let i = start; i < end; i += 2) {
+      const amp = Math.abs(bank.readInt16LE(i));
+      peak = Math.max(peak, amp);
+      if (amp > 1150 && onset === Infinity) onset = (i - start) / 48;
+    }
+    assert.ok(peak < 28000 && onset < 70, cue);
+    if (/^step|Door|slide|return|chime|ding|cry|scream/.test(cue))
+      assert.ok(onset < 20, cue);
+  }
+  assert.equal(clips.slide[1], opening * 1000);
+  assert.equal(clips.railDoor[1], opening * 1000);
+  assert.equal(clips.return[1], closing * 1000);
 });

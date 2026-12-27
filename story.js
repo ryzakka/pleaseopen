@@ -1,6 +1,7 @@
 // Each destination has its own cast. The service elevator is the one
 // constant: its counter rolls back to 50 even in a low-rise school.
 const liftTargets = typeof module === "undefined" ? rescueTargets : require("./route.js").rescueTargets;
+const trainRequirement = 20;
 const targets = [...liftTargets, 24];
 const rescueTotal = targets.reduce((sum, n) => sum+n, 0);
 const chapterSettings = [
@@ -313,7 +314,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
 
 if (typeof module !== "undefined")
   module.exports = {
-    chapters, targets,
+    chapters, targets, trainRequirement,
     dressRoute,
     locationTile,
     doorways,
@@ -321,9 +322,8 @@ if (typeof module !== "undefined")
     planLandings,
   };
 
-// Only completed descents unlock a chapter. Retrying never overwrites
-// a better rescue total. Offline browsers can refuse persistent storage.
-function progressLog() {
+// A bus record can qualify mid-circuit. Only terminal results feed the epilogue.
+function progressLog(bus = { best: 0 }) {
   const key = "pleaseopen.chapters.1";
   let best = [];
   try {
@@ -349,7 +349,12 @@ function progressLog() {
   return {
     best,
     latest,
-    unlocked: () => Math.min(chapters.length - 1, best.length),
+    // Older saves may only have a first-terminal result.
+    get busBest() { return Math.max(best[6] ?? 0, bus.best); },
+    unlocked() {
+      if (best.length < liftTargets.length) return best.length;
+      return this.busBest >= trainRequirement ? 7 : 6;
+    },
     complete(i, n) {
       if (i < 0 || i > best.length || i >= targets.length || !Number.isInteger(n) || n < 0 || n > targets[i]) return;
       best[i] = Math.max(n, best[i] ?? 0);

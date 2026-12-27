@@ -113,14 +113,14 @@ function pressForest(green) {
   const next = forestCue(e);
   fx.railPulse(green, !next || next.green !== green);
   forestControls(e, t);
-  if (!next) fx.door(false);
+  if (!next) fx.door(false, e.end - t);
 }
 
 function updateForest(e, prev, now) {
   const crossed = at => prev < at && now >= at;
   const outcome = forestStep(e, now);
-  if (crossed(0.58)) fx.forestOmen(e.omen, e.side);
-  if (crossed(e.release - 1.13)) fx.door(true);
+  if (crossed(0.58)) fx.forestOmen(e.omen, e.side, e.hall);
+  if (crossed(e.release - 1.13)) fx.door(true, 0.62);
   if (crossed(e.release - 0.52)) fx.steelSlam(e.side, 2);
   if (crossed(e.release)) fx.jamClick(false);
   if (outcome === "active") {

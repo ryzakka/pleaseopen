@@ -67,6 +67,8 @@ const languages = {
     silence: "Pintu terbuka. Tak ada langkah kaki di lobi.",
     survivors: "Selamat",
     rail: {
+      goal: n => `Angkut ${n} orang dalam satu permainan bus untuk membuka Bab 08.`,
+      unlocked: "Bab 08 terbuka.",
       unknown: "Stasiun Janggal",
       power: "Listrik padam. Pulihkan daya!",
       pressure: "Pintu macet. Terus ketuk!",
@@ -171,7 +173,7 @@ const languages = {
       {
         "name": "Bus Terakhir",
         "site": "Survival · Jalur 07 · Kisaragi",
-        "intro": "Sopirnya tak ada. Setiap kali penumpang turun di terminal, bus berangkat lagi. Berapa orang yang bisa kamu angkut sebelum hantu masuk?",
+        "intro": "Sopirnya tak ada. Setiap kali penumpang turun di terminal, bus berangkat lagi.",
         "outside": "Bus terakhir menepi. Di bawah lampu terminal, semua penumpang pulang bersama.",
         "waiting": "Mereka masih menoleh setiap kali mendengar desis rem.",
         "warning": "Perhatikan mata dan senyum mereka. Hantu bisa meniru orang di depannya. Tutup pintu untuk berangkat. Jika macet, tunggu petunjuk lalu ketuk berulang kali.",
@@ -279,6 +281,8 @@ const languages = {
     silence: "The doors opened. No footsteps crossed the lobby.",
     survivors: "Saved",
     rail: {
+      goal: n => `Pick up ${n} people in one bus run to unlock Chapter 08.`,
+      unlocked: "Chapter 08 unlocked.",
       unknown: "Lost Station",
       power: "Blackout. Restore power!",
       pressure: "Door jam. Keep tapping!",
@@ -383,7 +387,7 @@ const languages = {
       {
         "name": "Last Bus",
         "site": "Survival · Route 07 · Kisaragi",
-        "intro": "The driver’s seat is empty. Every time the passengers get off at the terminal, the bus sets off again. How many can you pick up before a ghost gets in?",
+        "intro": "The driver’s seat is empty. Every time the passengers get off at the terminal, the bus sets off again.",
         "outside": "The last bus pulls in. Under the terminal lights, they all head home together.",
         "waiting": "They still turn at every hiss of the brakes.",
         "warning": "Check their eyes and smiles. A ghost can copy the person ahead. Press close to leave. If the doors jam, wait for the signal and tap repeatedly.",
@@ -491,6 +495,8 @@ const languages = {
     silence: "扉が開いた。ロビーには足音ひとつしない。",
     survivors: "生還",
     rail: {
+      goal: n => `バスで一度のプレイ中に${n}人乗せると第08章が開放されます。`,
+      unlocked: "第08章が開放されました。",
       unknown: "幻の駅",
       power: "停電。電源を復旧せよ！",
       pressure: "扉が動かない。連打！",
@@ -595,7 +601,7 @@ const languages = {
       {
         "name": "終バス",
         "site": "サバイバル・07系統・きさらぎ",
-        "intro": "運転席は空だ。終点で乗客が降りると、バスはまた走り出す。幽霊が乗り込むまでに何人乗せられるだろう。",
+        "intro": "運転席は空だ。終点で乗客が降りると、バスはまた走り出す。",
         "outside": "終点に着いた。バスを降りて、みんなで家路につく。",
         "waiting": "ブレーキの音がするたびに、誰かが振り返る。",
         "warning": "目と笑みに注意。幽霊は前の人に化けることもある。「閉」で出発。扉が動かないときは、合図が出たら何度も押そう。",

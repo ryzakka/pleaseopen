@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const read = (name) => fs.readFileSync(path.join(__dirname, name), "utf8");
 const mime = {
+  wav: "audio/wav",
   webp: "image/webp",
   svg: "image/svg+xml",
   woff: "font/woff",
@@ -88,7 +89,7 @@ const licenses = ["anton", "mincho", "ibm-plex-mono"]
 // offline when the two files are opened from the same directory.
 let textureScript = "";
 if (pages) {
-  const bank = {};
+  const bank = { foley: data("assets/foley.wav") };
   for (const k of ["platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces", "placesA", "placesB"]) {
     bank[k] = images[k];
     delete images[k];
@@ -108,7 +109,9 @@ const html = read("index.html")
     /<script src="(\w+\.js)"><\/script>/g,
     (_, name) =>
       "<script>" +
-      read(name).replace(
+      read(name).replace('"assets/foley.wav"', () =>
+        pages ? "textureBank.foley" : JSON.stringify(data("assets/foley.wav"))
+      ).replace(
         /img.src\s*=\s*["']assets\/["']\s*\+\s*key\s*\+\s*["']\.webp["'];/,
         // The cover texture is also used on the title screen. Embed it once.
         () => "img.src=" + (pages ? "textureBank[key] || " : "") + JSON.stringify(images) + "[key];" +

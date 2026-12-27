@@ -97,8 +97,35 @@ const liftSounds = [
     bell: 466,
   },
 ];
+// One PCM bank avoids encoder delay and independent network requests.
+// [offset, length] in milliseconds, with silence between clips.
+const clips = {
+  stepA: [0, 259],
+  stepB: [283, 250],
+  stepC: [557, 268],
+  stepD: [849, 274],
+  wood: [1147, 388],
+  slide: [1559, 940],
+  return: [2523, 780],
+  ding: [3327, 1253],
+  chime: [4604, 837],
+  motor: [5465, 2070],
+  school: [7559, 1400],
+  laugh: [8983, 909],
+  cry: [9916, 1514],
+  scream: [11454, 1532],
+  diesel: [13010, 4850],
+  idle: [17884, 3470],
+  terminal: [21378, 1747],
+  carriage: [23149, 5520],
+  railDoor: [28693, 940],
+  station: [29657, 965],
+  passing: [30646, 2110],
+  shrine: [32780, 2192],
+  toll: [34996, 2229],
+};
 if (typeof module !== "undefined")
-  module.exports = { stepMix, roomTones, liftSounds };
+  module.exports = { stepMix, roomTones, liftSounds, clips };
 
 const fx = (() => {
   let ac,
@@ -115,6 +142,47 @@ const fx = (() => {
     metal,
     muted = false;
   const random = (min, max) => min + (max - min) * Math.random();
+
+  // Start loading on the title screen. Decode once on the first gesture.
+  // Missed cues stay synthetic. Never replay them from a load callback.
+  const bank = typeof window !== "undefined" && window.AudioContext
+    ? fetch("assets/foley.wav").then(r => r.arrayBuffer()).catch(() => null) : null;
+  let recordings, foot = 0;
+  const active = new Map();
+  function track(src, gain, end, group) {
+    active.set(src, { group, gain, end });
+    src.onended = () => active.delete(src);
+    src.stop(end);
+  }
+  function cut(group) {
+    for (const [src, clip] of active) {
+      if (group && group !== clip.group) continue;
+      const now = ac.currentTime;
+      if (clip.end <= now) continue;
+      if (clip.gain.cancelAndHoldAtTime) clip.gain.cancelAndHoldAtTime(now);
+      else clip.gain.cancelScheduledValues(now);
+      clip.gain.setTargetAtTime(0, now, 0.004);
+      src.stop(Math.min(now + 0.02, clip.end));
+      active.delete(src);
+    }
+  }
+  function sample(name, volume, target = master, { group, rate = 1, limit = Infinity } = {}) {
+    if (muted || !recordings) return false;
+    const [offset, length] = clips[name];
+    const duration = Math.min(limit, length / 1000 / rate);
+    const src = ac.createBufferSource();
+    src.buffer = recordings;
+    src.playbackRate.value = rate;
+    const g = level(volume);
+    const now = ac.currentTime;
+    const end = now + duration;
+    g.gain.setValueAtTime(volume, end - Math.min(0.065, duration / 5));
+    g.gain.linearRampToValueAtTime(0, end);
+    src.connect(g).connect(target);
+    src.start(now, offset / 1000);
+    track(src, g.gain, end, group);
+    return true;
+  }
 
   function level(volume) {
     const node = ac.createGain();
@@ -238,7 +306,7 @@ const fx = (() => {
     g.gain.linearRampToValueAtTime(0, t + duration);
     src.connect(g).connect(target);
     src.start(t, random(0, 0.085));
-    src.stop(t + duration);
+    track(src, g.gain, t + duration);
   }
   function play(
     hz,
@@ -276,7 +344,7 @@ const fx = (() => {
     g.connect(target);
     if (hiss) src.start(t, random(0, 1.9));
     else src.start(t);
-    src.stop(t + duration);
+    track(src, g.gain, t + duration);
   }
   function knock(delay, gain, target = master) {
     play(155, 51, 0.29, gain, delay, false, target);
@@ -287,6 +355,8 @@ const fx = (() => {
     if (!window.AudioContext) return;
     if (!ac) {
       ac = new AudioContext();
+      bank?.then(bytes => bytes && ac.decodeAudioData(bytes))
+        .then(buffer => { recordings = buffer; }).catch(() => {});
       master = level(muted ? 0 : 0.64);
       const limiter = ac.createDynamicsCompressor();
       limiter.threshold.value = -13;
@@ -294,7 +364,8 @@ const fx = (() => {
       limiter.knee.value = 10;
       limiter.attack.value = 0.003;
       limiter.release.value = 0.18;
-      master.connect(limiter).connect(ac.destination);
+      // Reserve headroom for simultaneous heel strikes and the door latch.
+      master.connect(limiter).connect(level(0.82)).connect(ac.destination);
       noise = buffer(2, () => random(-1, 1));
       metal = makeCreak();
       corridor();
@@ -304,9 +375,11 @@ const fx = (() => {
   }
   return {
     init,
+    stopEffects: () => cut(),
     pause: () => ac?.suspend(),
     toggle() {
       muted = !muted;
+      if (muted) cut();
       if (master)
         master.gain.setTargetAtTime(muted ? 0 : 0.64, ac.currentTime, 0.007);
       return muted;
@@ -316,7 +389,8 @@ const fx = (() => {
       const source = inHall(side * 0.82, 0.52);
       knock(0, 0.14, source);
       if (wood) {
-        creak(0.035, 0.52, 1.64, 0.18, source);
+        if (!sample("wood", 0.38, source))
+          creak(0.035, 0.52, 1.64, 0.18, source);
         if (scratching)
           for (const d of [0.44, 0.51, 0.59])
             play(2600, 530, 0.18, 0.125, d / npcRate, true, source);
@@ -339,6 +413,7 @@ const fx = (() => {
       play(312, 215, 0.21, gain * 0.4, 0.036, false, source);
     },
     building(chapter) {
+      cut();
       voice = chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
       if (!ac) return;
       // Retune the shared lamp even if the player switches chapters on mute.
@@ -364,7 +439,7 @@ const fx = (() => {
         for (const hz of [282, 289, 564])
           play(hz, hz * 0.56, 3.6, 0.048, 0.19, false, target, 0.6);
         knock(0.38, 0.14, target);
-      } else
+      } else if (chapter === 4 && !sample("school", 0.25, target))
         for (const hz of [732, 744, 1517])
           play(hz, hz * 0.996, 2.7, 0.067, 0.5, false, target);
     },
@@ -557,6 +632,8 @@ const fx = (() => {
         knock(0.18, 0.12, target);
         knock(0.73, 0.091, inHall(-side * 0.8, 0.85));
       } else if (kind === "shadow") {
+        if (voice.type === "wood" || voice.type === "brass")
+          sample("laugh", 0.28, target, { rate: 0.91 });
         target.pan.setValueAtTime(-side * 0.83, ac.currentTime);
         target.pan.linearRampToValueAtTime(side * 0.83, ac.currentTime + 1.37);
         play(520, 2350, 1.42, 0.18, 0.04, true, target, 0.53);
@@ -626,8 +703,13 @@ const fx = (() => {
       const rise = (0.87 + (grab?.duration ?? 0)) / npcRate;
       play(1880, 490, 0.24, 0.19, rise, true, target, 0.044);
     },
+    arrival(terminal) {
+      if (voice.type === "train") sample("station", 0.23, master, { group: "signal" });
+      else if (terminal) sample("terminal", 0.24);
+    },
     railRide(duration) {
       if (!ac || muted) return;
+      sample("carriage", 0.62, master, { group: "ride", limit: duration - 0.1 });
       // Traction harmonics sweep together. Two axles hit each rail joint.
       const peak = duration * 0.54;
       for (const [hz, gain] of [[42,0.1],[87,0.056],[204,0.039],[417,0.019]]) {
@@ -644,11 +726,18 @@ const fx = (() => {
       play(1327,720,0.72,0.04,duration-0.79,false,master,0.17);
       play(4160,215,0.66,0.23,duration-0.7,true);
     },
-    forestOmen(omen, side) {
+    forestOmen(omen, side, hall) {
       if (!ac || muted) return;
       const ear = inHall(-0.8*side,0.66);
       if (omen === "train") {
+        ear.pan.setValueAtTime(-0.8*side, ac.currentTime);
         ear.pan.linearRampToValueAtTime(0.8*side,ac.currentTime+1.9);
+        // Closed door muffles the pass. Keep the outside rumble audible.
+        const train = ac.createStereoPanner();
+        train.pan.setValueAtTime(-0.8*side,ac.currentTime);
+        train.pan.linearRampToValueAtTime(0.8*side,ac.currentTime+1.9);
+        train.connect(master);
+        sample("passing", 0.53, train);
         play(180,69,1.98,0.3,0,true,ear,0.49);
         play(571,316,1.53,0.085,0.12,false,ear,0.3);
         for (let i=0;i<6;i++) knock(0.19+i*0.23,0.15,ear);
@@ -663,6 +752,8 @@ const fx = (() => {
           play(1430,280,0.24,0.2,i*0.33,true,ear);
         }
       } else this.powerCut();
+      if (omen !== "train" && hall === 1) sample("shrine", 0.245);
+      else if (omen === "dark") sample("toll", 0.33);
       play(491,1290,2.6,0.15,0.1,true,ear,0.52);
       play(182,58,1.22,0.19,1.62);
     },
@@ -687,6 +778,7 @@ const fx = (() => {
     railSign(event) {
       if (!ac || muted) return;
       if (event === "brake") {
+        cut("ride");
         play(1662,864,1.45,0.065,0.34,false,master,0.37);
         play(2610,630,1.55,0.27,0.28,true,master,0.58);
         knock(1.73,0.36);
@@ -712,6 +804,7 @@ const fx = (() => {
     busRide(duration, event) {
       if (!ac || muted) return;
       const brake = duration - 0.86;
+      sample("diesel", 0.53, master, { group: "ride", limit: duration - 0.16 });
       // Diesel harmonics rise in two gears, followed by tires on standing water.
       for (const [hz, volume] of [[44,0.125],[87,0.082],[133,0.043],[180,0.021]]) {
         play(hz,hz*1.79,1.5,volume,0,false,master,0.19);
@@ -758,11 +851,12 @@ const fx = (() => {
       play(2440,95,1.53,0.19,0,true);
       knock(0.68,0.21);
     },
-    door(open) {
+    door(open, duration = open ? opening : closing) {
       if (!ac) return;
       const { type, drive, bell } = voice;
       if (type === "train") {
-        const duration = open ? opening : closing;
+        cut("signal");
+        sample("railDoor", 0.42, master, { rate: open ? 1 : 1.12, limit: duration });
         passage.gain.setTargetAtTime(open ? 1 : 0.045,ac.currentTime,0.1);
         if (!open) for (const delay of [0,0.17]) play(1024,1024,0.12,0.066,delay);
         play(2670,488,duration,0.22,0,true);
@@ -773,7 +867,8 @@ const fx = (() => {
         return;
       }
       if (type === "bus") {
-        const duration = open ? opening : closing;
+        if (open) sample("idle", 0.255, master, { group: "idle" });
+        else cut("idle");
         passage.gain.setTargetAtTime(open ? 1 : 0.045,ac.currentTime,0.17);
         play(3650,410,duration,0.36,0.04,true,master,0.085);
         play(open?136:84,open?59:170,duration,0.14);
@@ -799,7 +894,8 @@ const fx = (() => {
         ac.currentTime + (open ? 0.085 : 0.14),
         open ? 0.19 : 0.13,
       );
-      const duration = open ? opening : closing;
+      if (!open) cut("signal");
+      sample(open ? "slide" : "return", 0.37, master, { limit: duration });
       const end = duration * 0.9;
       play(
         open ? drive : drive * 1.8,
@@ -870,6 +966,9 @@ const fx = (() => {
           break;
       }
       if (open) {
+        if (type === "chain" && sample("chime", 0.235)) return;
+        if ((type === "inverter" || type === "brass") &&
+            sample("ding", 0.22, master, { group: "signal", rate: type === "brass" ? 0.82 : 1 })) return;
         // A bell resonates, the hospital relay gives two short pulses.
         const short = type === "inverter" || type === "pneumatic";
         play(bell, bell * 0.998, short ? 0.43 : 1.88, 0.081);
@@ -905,6 +1004,20 @@ const fx = (() => {
       const { gain, cutoff, pan, echo } = stepMix(distance, lane, running);
       const target = inHall(pan, echo);
       const rate = random(0.91, 1.1);
+      // Trigger one contact per gait event. Keep the heel thump under
+      // the recording, with the same distance, pan and wall reflections.
+      if (!scrape && recordings) {
+        const key = (voice.type === "bus" || voice.type === "train")
+          ? (foot++ % 2 ? "stepC" : "stepD") : (foot++ % 2 ? "stepA" : "stepB");
+        const filter = ac.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = cutoff * 1.8;
+        filter.connect(target);
+        if (sample(key, gain * 2.65, filter, { rate: running ? rate * 1.14 : rate })) {
+          play(124 * rate, 58, 0.19, gain * 0.54, 0, false, target, 0.005);
+          return;
+        }
+      }
       // Heel, shoe on tile, then the softer scuff as the weight shifts.
       play(
         (scrape ? 176 : 124) * rate,
@@ -1164,6 +1277,7 @@ const fx = (() => {
       play(drive * 5, 145, 0.24, 0.105, 0.045, true);
     },
     motor(duration) {
+      sample("motor", 0.34, master, { limit: duration - 0.18 });
       const { drive, joint, type } = voice;
       const worn = type === "chain" || type === "wood" || type === "hoist";
       if (worn || type === "brass") {
@@ -1196,7 +1310,11 @@ const fx = (() => {
       play(3120, 170, 0.76, 0.32, 0, true);
       play(174, 53, 0.9, 0.21);
     },
-    alarm(worker) {
+    alarm(worker, spirit, form) {
+      cut();
+      const high = spirit === 0 || form === "doll" || form === "teke";
+      const recorded = sample(high ? "scream" : "cry", 0.38, master,
+        { rate: spirit === 2 ? 0.94 : 1, limit: 1.54 });
       if (worker != null) {
         // Metal tearing, a valve squeal, relay clicks or a deep press.
         const hz = [850, 1640, 3200, 260][worker];
@@ -1206,10 +1324,10 @@ const fx = (() => {
           for (let i = 0; i < 5; i++) play(2700, 460, 0.08, 0.24, 0.21 + i * 0.074, true);
       }
       if (ac) passage.gain.setTargetAtTime(0.035, ac.currentTime, 0.025);
-      play(4300, 200, 2.6, 0.76, 0, true);
-      play(97, 32, 2, 0.58);
-      play(480, 190, 1.4, 0.18);
-      play(493, 150, 1.2, 0.13);
+      play(4300, 200, 2.6, recorded ? 0.4 : 0.76, 0, true);
+      play(97, 32, 2, recorded ? 0.47 : 0.58);
+      play(480, 190, 1.4, recorded ? 0.09 : 0.18);
+      play(493, 150, 1.2, recorded ? 0.065 : 0.13);
     },
   };
 })();

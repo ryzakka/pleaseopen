@@ -1,0 +1,26 @@
+Please Open · soundeffect.zip · mono PCM, 24 kHz
+Source excerpts in seconds before filtering, fades and level matching
+
+stepA      0.231–0.490  oxidvideos-footsteps-on-hard-floor-356919.mp3
+stepB      1.390–1.640  oxidvideos-footsteps-on-hard-floor-356919.mp3
+stepC      0.292–0.560  freesound_community-concrete-footsteps-1-6265.mp3
+stepD      3.176–3.450  freesound_community-concrete-footsteps-1-6265.mp3
+wood       0.098–0.486  oxidvideos-wood-creaks-411791.mp3
+slide      0.062–1.002  freesoundfx-elevator-door-opening-2-sounds-included-462112.mp3
+return     5.300–6.080  freesoundfx-elevator-door-opening-2-sounds-included-462112.mp3
+ding       0.017–1.270  dikzma-elevator-ding-arrival-sound-effect-654808.mp3
+chime      1.063–1.900  unbanishedmule-elevator-chimenotification-ding-recreation-287560.mp3
+motor      0.298–2.368  u_fedgwc8klc-elevator-traction-motor-start-223860.mp3
+school     0.550–1.950  u_7t06dkcgzk-japanese-school-bell-sound-488954.mp3
+laugh      0.391–1.300  freesound_community-girl-laugh-6689.mp3
+cry        0.050–1.564  universfield-man-pain-scream-567203.mp3
+scream     1.278–2.810  virtual_vibes-woman-scream-sound-hd-379381.mp3
+diesel     0.090–4.940  freesound_community-inside-bus-67286.mp3
+idle       0.160–3.630  freesound_community-bus-engine-47297.mp3
+terminal   0.033–1.780  freesound_community-announcement-sound-104411.mp3
+carriage   3.660–9.180  kokoreli777-inside-old-train-169418.mp3
+railDoor   1.535–2.475  chrysalyn-train-automatic-door-opening-608392.mp3
+station    0.917–1.882  u_2xsfvh94q6-ring-bell-train-station-611047.mp3
+passing    1.370–3.480  freesound_community-train-passing-on-the-bridge-overhead-101229.mp3
+shrine     0.138–2.330  konpeito_sound-reverberant_shinto_shrine_bell_02-305373.mp3
+toll       0.251–2.480  alex_jauk-eerie-bells-257708.mp3

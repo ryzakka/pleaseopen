@@ -147,12 +147,13 @@ function chapterCard(n) {
   const c = chapters[n];
   slate("chapterNo", words.chapter(digits(n + 1)), c.hour.replace(".", ":"));
   el("chapterName").textContent = c.name;
-  el("chapterText").textContent = c.intro;
+  el("chapterText").textContent = c.intro + (n === 6 && logbook.unlocked() < 7
+    ? " " + words.rail.goal(trainRequirement) : "");
   el("site").textContent = c.site;
   el("warning").textContent = c.warning;
   el("enter").disabled = !ready;
   el("enter").textContent = !ready ? words.loading : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
-  el("record").textContent = n === 7 ? words.bus.record(railScore.best) : n === 6 ? words.bus.record(busScore.best)
+  el("record").textContent = n === 7 ? words.bus.record(railScore.best) : n === 6 ? words.bus.record(logbook.busBest)
     : logbook.best[n] == null ? words.capacity(c.target) + "  /  50 → 01"
     : words.record(logbook.latest[n], logbook.best[n], c.target);
   setPrint(el("photo"), n, false);
@@ -170,7 +171,7 @@ function guidePage(n) {
   slate("lessonNo", words.step + " " + digits(n + 1), digits(pages));
   el("helpHeading").textContent = heading;
   el("lessonTitle").textContent = n >= 3 ? chapters[n + 3].site : words.lift;
-  el("lesson").textContent = text;
+  el("lesson").textContent = text + (n === 3 ? " " + words.rail.goal(trainRequirement) : "");
   el("advice").textContent = hint;
   el("advance").textContent = n === pages - 1 ? words.ok : words.advance;
   const sample = el("sampleKey");

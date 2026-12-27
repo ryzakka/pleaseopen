@@ -381,7 +381,7 @@ function catchPlayer(a) {
   t = 0;
   closeButton.disabled = true;
   el("hint").textContent = "";
-  fx.alarm(a.mask ? a.role : null);
+  fx.alarm(a.mask ? a.role : null, a.role, a.form);
 }
 function leaveLanding() {
   const people = stop.actors.filter((a) => a.kind === "H" && blocked(a));
@@ -1220,11 +1220,11 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
-const logbook = progressLog();
+const logbook = progressLog(busScore);
 let selected = logbook.unlocked();
 function menuLabel() {
   el("start").textContent =
-    logbook.best.length === targets.length
+    logbook.unlocked() === chapters.length - 1
       ? words.select
       : logbook.best.length
         ? words.resume
