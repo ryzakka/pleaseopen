@@ -3699,3 +3699,32 @@ test("Reduced motion keeps the same Kasumi route and extends the tap window with
     }
   }
 });
+
+test("Share cards are readable without scripts and point at the published JPEG", () => {
+  const fs = require("node:fs");
+  const html = fs.readFileSync(require.resolve("./index.html"), "utf8");
+  const head = html.split("</head>")[0].slice(0,4096);
+  const meta = Object.fromEntries(
+    [...head.matchAll(/<meta (?:name|property)="([^"]+)" content="([^"]+)"/g)]
+      .map(([,name,value]) => [name,value]),
+  );
+  const home = head.match(/<link rel="canonical" href="(https:\/\/[^"]+)"/)[1];
+  assert.equal(meta["og:url"],home);
+  assert.equal(meta["og:title"], head.match(/<title>(.+)<\/title>/)[1]);
+  assert.ok(meta.description);
+  assert.equal(meta["og:description"],meta.description);
+  assert.equal(meta["twitter:card"],"summary_large_image");
+  for (const key of ["title","description","image","image:alt"])
+    assert.equal(meta["twitter:"+key],meta["og:"+key]);
+  assert.equal(meta["og:image"],new URL("please-open.jpg",home).href);
+  assert.equal(meta["og:image:type"],"image/jpeg");
+  const photo = fs.readFileSync(require.resolve("./assets/please-open.jpg"));
+  assert.equal(photo.readUInt16BE(0),0xffd8);
+  assert.ok(photo.length < 300*1024);
+  assert.equal(meta["og:image:width"],"1200");
+  assert.equal(meta["og:image:height"],"630");
+  for (const icon of ["icon.svg","favicon.ico","favicon-32.png","apple-touch-icon.png"]) {
+    assert.ok(head.includes('href="assets/'+icon+'"'));
+    assert.ok(fs.statSync(require.resolve("./assets/"+icon)).size);
+  }
+});

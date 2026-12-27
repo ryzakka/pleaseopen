@@ -89,7 +89,7 @@ const licenses = ["anton", "mincho", "ibm-plex-mono", "mei"]
   .join("\n");
 // Keep the Pages files under its 25 MiB limit. Classic scripts also work
 // offline when the two files are opened from the same directory.
-let textureScript = "";
+const pageFile = (name) => path.join(path.dirname(output), name);
 if (pages) {
   const bank = { foley: data("assets/foley.wav") };
   for (const k of ["climbers", "site", "cast9", "siteFaces", "tower", "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5", "platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces", "placesA", "placesB"]) {
@@ -98,32 +98,49 @@ if (pages) {
   }
   const js = "const textureBank=" + JSON.stringify(bank) + ";";
   if (Buffer.byteLength(js) > 25 * 1024 ** 2) throw Error("Pages texture limit");
-  fs.writeFileSync(path.join(path.dirname(output), "textures.js"), js);
-  textureScript = '<script src="textures.js"></script>';
+  fs.writeFileSync(pageFile("textures.js"), js);
+
+  // Publish the social image as a real, independently fetchable JPEG.
+  fs.copyFileSync(path.join(__dirname, "assets/please-open.jpg"), pageFile("please-open.jpg"));
+  fs.writeFileSync(pageFile("style.css"), css);
 }
+
+// Keep the metadata page small for link crawlers, preserving script order.
+const scripts = [];
 const html = read("index.html")
-  .replace(
-    /<link rel="stylesheet" href="style.css"\s*\/?>/,
-    () => "<style>" + css + "</style>",
+  .replace(/<link rel="stylesheet" href="style.css"\s*\/?>/, (tag) =>
+    pages ? tag : "<style>" + css + "</style>",
   )
-  .replace("assets/icon.svg", data("assets/icon.svg"))
+  .replace(/<link rel="(?:apple-touch-)?icon" href="assets\/([\w.-]+)"[^>]*>/g, (tag, name) => {
+    if (!pages) return name === "icon.svg" ? tag.replace("assets/icon.svg", data("assets/icon.svg")) : "";
+    fs.copyFileSync(path.join(__dirname, "assets", name), pageFile(name));
+    return tag.replace("assets/", "");
+  })
   .replace("assets/ryzakka.svg", data("assets/ryzakka.svg"))
-  .replace(
-    /<script src="(\w+\.js)"><\/script>/g,
-    (_, name) =>
-      "<script>" +
-      read(name).replace('"assets/foley.wav"', () =>
+  .replace(/ *<script src="(\w+\.js)"><\/script>\r?\n?/g, (_, name) => {
+    const script = read(name)
+      .replace('"assets/foley.wav"', () =>
         pages ? "textureBank.foley" : JSON.stringify(data("assets/foley.wav"))
       ).replace(
         /img.src\s*=\s*["']assets\/["']\s*\+\s*key\s*\+\s*["']\.webp["'];/,
         // The cover texture is also used on the title screen. Embed it once.
         () => "img.src=" + (pages ? "textureBank[key] || " : "") + JSON.stringify(images) + "[key];" +
           'if(key==="cover")document.querySelector(".art").style.setProperty("--cover","url("+img.src+")");',
-      ) +
-      "</script>",
-  )
-  .replace("</head>", () => textureScript + "</head>")
+      );
+    if (!pages) return "<script>" + script + "</script>\n";
+    scripts.push(script);
+    return "";
+  })
+  .replace("</head>", (tag) => pages
+    ? '  <script defer src="textures.js"></script>\n    <script defer src="game.js"></script>\n  </head>'
+    : tag)
   .replace("</body>", () => "<template>" + licenses + "</template></body>");
-if (html.includes("assets/")) throw Error("Some assets were not bundled");
-if (pages && Buffer.byteLength(html) > 25 * 1024 ** 2) throw Error("Pages HTML limit");
+if (html.includes("assets/") || scripts.some(code => code.includes("assets/")))
+  throw Error("Some assets were not bundled");
+if (pages) {
+  if (Buffer.byteLength(html) > 128 * 1024) throw Error("Link preview page too large");
+  const game = scripts.join("\n;\n");
+  if (Buffer.byteLength(game) > 25 * 1024 ** 2) throw Error("Pages game limit");
+  fs.writeFileSync(pageFile("game.js"), game);
+}
 fs.writeFileSync(output, html);

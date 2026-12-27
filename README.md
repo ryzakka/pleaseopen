@@ -1,7 +1,7 @@
 # Please Open — Menara Sunyi
 
 Gim horor untuk browser modern. Buka `build/web/index.html` untuk bermain luring.
-Simpan `textures.js` di sebelahnya atau buat satu berkas mandiri dengan `node bundle.cjs`.
+Simpan seluruh isi folder `build/web` bersama atau buat satu berkas mandiri dengan `node bundle.cjs`.
 Untuk menjalankan kode sumber, gunakan `python3 -m http.server 4173` di folder ini
 dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
@@ -596,8 +596,15 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
 Gunakan repositori `ryzakka/pleaseopen`, cabang produksi `main`, preset
 `None`, perintah build kosong, dan direktori keluaran `build/web`.
-Build Pages membagi aset antara `index.html` dan `textures.js` agar tiap berkas di bawah 25 MiB. Keduanya disertakan dalam Git. Proyek ini menggunakan HTML, Canvas
-dan JavaScript sehingga build lokal cukup menggunakan Node.js.
+Build Pages memisahkan `game.js`, `textures.js`, dan `style.css` agar berkas
+tetap di bawah 25 MiB dan HTML untuk pratinjau tautan tetap kecil.
+Semua berkas di `build/web` disertakan dalam Git.
+
+WhatsApp dan Threads membaca metadata Open Graph di awal `index.html`.
+Gambar `assets/please-open.jpg` berukuran 1200 × 630 piksel. Build menyalinnya
+bersama favicon dan ikon iOS ke akar situs. Jika domain produksi berubah,
+perbarui URL absolut `https://pleaseopen.pages.dev/` di `index.html` sebelum build.
+Ekspor HTML mandiri tetap menggunakan favicon SVG tertanam.
 
 Jalankan dari akar repositori pada cabang `main` sebelum push.
 

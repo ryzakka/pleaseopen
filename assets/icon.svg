@@ -1,13 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="266 145 344 344">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Please Open — Menara Sunyi</title>
   <defs>
-    <linearGradient id="metal" x2="0" y2="1">
-      <stop stop-color="#fff"/><stop offset=".48" stop-color="#eeeef1"/><stop offset="1" stop-color="#acacb2"/>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#96725c"/>
+      <stop offset=".44" stop-color="#412822"/>
+      <stop offset="1" stop-color="#714331"/>
     </linearGradient>
-    <linearGradient id="fold" x2=".85" y2=".5">
-      <stop stop-color="#f4f3f5"/><stop offset=".53" stop-color="#c4c3c8"/><stop offset="1" stop-color="#55555b"/>
+    <linearGradient id="signal" x2="0" y2="1">
+      <stop stop-color="#ff9761"/>
+      <stop offset=".4" stop-color="#ff4927"/>
+      <stop offset="1" stop-color="#e51009"/>
     </linearGradient>
+    <radialGradient id="glass">
+      <stop stop-color="#4a0c05"/>
+      <stop offset="1" stop-color="#0c0809"/>
+    </radialGradient>
   </defs>
-  <rect x="266" y="145" width="344" height="344" rx="58" fill="#100f12"/>
-  <path fill="url(#fold)" d="M287 398L331 307Q343 282 372 282H461L401 398Z"/>
-  <path fill="url(#metal)" d="M290 207H505C596 207 607 336 521 336H501L588 422H509Q491 422 479 409L391 313Q370 290 343 293Q354 282 375 282H502C521 282 518 260 501 260H337Z"/>
+  <rect width="64" height="64" rx="12" fill="url(#steel)"/>
+  <rect x="2" y="2" width="60" height="60" rx="10" fill="url(#glass)"/>
+  <path fill="url(#signal)" d="M10 10 32 23 54 10V23L32 36 10 23ZM10 30 32 43 54 30V43L32 56 10 43Z"/>
 </svg>

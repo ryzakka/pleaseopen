@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Please Open — Menara Sunyi</title>
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#96725c"/>
+      <stop offset=".44" stop-color="#412822"/>
+      <stop offset="1" stop-color="#714331"/>
+    </linearGradient>
+    <linearGradient id="signal" x2="0" y2="1">
+      <stop stop-color="#ff9761"/>
+      <stop offset=".4" stop-color="#ff4927"/>
+      <stop offset="1" stop-color="#e51009"/>
+    </linearGradient>
+    <radialGradient id="glass">
+      <stop stop-color="#4a0c05"/>
+      <stop offset="1" stop-color="#0c0809"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="url(#steel)"/>
+  <rect x="2" y="2" width="60" height="60" rx="10" fill="url(#glass)"/>
+  <path fill="url(#signal)" d="M10 10 32 23 54 10V23L32 36 10 23ZM10 30 32 43 54 30V43L32 56 10 43Z"/>
+</svg>
