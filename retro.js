@@ -1,6 +1,6 @@
 // Original console-style 15-bit output. Work at full resolution for animation
 // and visibility tests, then sample the complete scene onto one pixel grid.
-function makeDisplay(screen, scene, aspect) {
+function makeDisplay(screen, scene, aspect, film = false) {
   screen.height = 360;
   screen.width = Math.round(400 * aspect);
   const { width: w, height: h } = screen;
@@ -28,7 +28,8 @@ function makeDisplay(screen, scene, aspect) {
       state === "caught" ? (540 * cab.clientWidth) / cab.clientHeight : 600;
     out.fillStyle = "#060304";
     out.fillRect(0, 0, w, h);
-    out.drawImage(scene, 480 - sw / 2, 0, sw, 540, 0, 0, w, h);
+    if (film) out.drawImage(scene, 0, 0, w, h);
+    else out.drawImage(scene, 480 - sw / 2, 0, sw, 540, 0, 0, w, h);
     const image = out.getImageData(0, 0, w, h);
     const p = image.data;
     for (let i = 0, j = 0; i < p.length; i += 4, j++) {

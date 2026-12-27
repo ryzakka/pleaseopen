@@ -13,9 +13,9 @@ Logo *Please Open* dan papan di dalam ilustrasi tetap seperti aslinya.
 Bahasa disimpan di `pleaseopen.language`, terpisah dari progres dan rekor.
 Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
 
-## Cerita lift 03
+## Evakuasi dengan lift 03
 
-Kamu mengikuti jejak Sora, adik yang hilang tujuh tahun lalu. Pilih **Mulai cerita**,
+Pilih **Mulai bermain**,
 baca petunjuk bab, lalu tekan **Masuk lift**. Setiap gedung memiliki delapan lorong
 serta penghuni dan penampakan khas. Lift 03 berganti rupa di tiap gedung dan selalu
 memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
@@ -34,11 +34,25 @@ terbuka untuk memperbaiki rekor. Peramban menyimpan bab terbuka dan rekor
 penyelamatan tiap bab di penyimpanan lokal. Jika penyimpanan diblokir,
 kemajuan hanya bertahan hingga halaman dimuat ulang.
 
-## Kenangan dan akhir cerita
+## Hentian dan akhir bab
 
-Setiap bab berisi 13 orang. Sesudah lobi, adegan pendek memperlihatkan penumpang
-yang ditinggalkan di tiap lantai beserta petunjuk tentang Sora. Tekan **Lewati**
-atau Escape untuk melanjutkan. Hasil sudah tersimpan saat adegan dimulai.
+Jumlah penumpang tetap untuk tiap bab. Gim mengacak lantai tujuan dan
+membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
+50 sampai sebelum lobi. Lantai 00, jika muncul, menambah satu hentian.
+
+| Bab | Penumpang | Hentian biasa | Maksimal serangan khusus |
+| --- | ---: | ---: | ---: |
+| Apartemen tua | 13 | 13 | 1 |
+| Apartemen baru | 13 | 13 | 2 |
+| Pusat perbelanjaan | 15 | 15–16 | 3 |
+| Rumah sakit | 17 | 18–19 | 4 |
+| Sekolah | 20 | 21–23 | 5 |
+
+Jika ada yang tertinggal, kamera kembali ke lantai masing-masing lalu
+memperlihatkan para penyintas yang menunggu di lobi. Jika tak seorang pun
+berhasil naik, lobi tetap kosong. Jika semua selamat, para penumpang keluar
+dari gedung bersama. Tekan **Lewati** atau Escape untuk melanjutkan.
+Hasil sudah tersimpan saat adegan dimulai.
 
 Akhir cerita dihitung dari hasil **terakhir yang selesai** di kelima bab. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
@@ -47,9 +61,9 @@ dan selesai, ulangi satu bab lalu pilih **Lihat akhir** untuk melihat hasil baru
 
 | Total selamat | Indonesia | English | 日本語 |
 | --- | --- | --- | --- |
-| 0–32 | Akhir buruk | Bad Ending | バッドエンド |
-| 33–64 | Akhir biasa | Normal Ending | ノーマルエンド |
-| 65 | Akhir sejati | True Ending | トゥルーエンド |
+| 0–38 | Akhir buruk | Bad Ending | バッドエンド |
+| 39–77 | Akhir biasa | Normal Ending | ノーマルエンド |
+| 78 | Akhir sejati | True Ending | トゥルーエンド |
 
 ## Lorong dan listrik
 
@@ -74,7 +88,7 @@ dan tidak muncul pada dua pemberhentian pertama atau di lobi.
 ## Kabin lift 03
 
 Di kiri atas layar ada ikon suara dan layar penuh. Ikon orang di kiri bawah
-menunjukkan jumlah penumpang dari 13 orang yang bisa diselamatkan per bab.
+menunjukkan jumlah penumpang yang sudah masuk dibandingkan dengan target bab.
 
 Nama gedung tertera di atas indikator lantai. Di layar lebar, panel kanan
 memuat nomor pemberhentian yang dipilih secara acak untuk perjalanan ini.
@@ -95,8 +109,8 @@ menekan tombol bulat dengan dua segitiga yang saling berhadapan.
 
 Mulai pemberhentian ketiga, lift bisa mengalami satu gangguan selama pintu
 tertutup. Di awal setiap perjalanan satu bab, gim mengundi satu kali.
-Peluang awalnya 18% untuk pantulan, 18% untuk hantu pengikut, dan 64%
-tanpa keduanya. Jika tidak ada ruas yang cocok atau gangguan batal, gim
+Peluang awalnya 24%, 30%, 36%, 46%, dan 56% sesuai urutan bab.
+Pantulan dan hantu pengikut sama mungkin terpilih. Jika tidak ada ruas yang cocok atau gangguan batal, gim
 tidak mengundi ulang.
 
 - Setelah meninggalkan lantai berisi manusia, ada napas di dekat telinga,
@@ -132,8 +146,15 @@ siapa pun. Orang yang tertinggal mengurangi jumlah yang selamat. Satu hantu yang
 lolos mengakhiri permainan. Ada efek lampu berkedip dan kejutan audiovisual.
 Kecepatan naik di setiap bab serta saat mencapai lantai 39, 29, 19, dan 9.
 Jeda antara penumpang terakhir dan pengejarnya juga dapat memendek.
-Dalam satu perjalanan, paling banyak satu lantai mendapat salah satu kejutan
-khusus ini. Hantu bisa berhenti mendadak, mundur sambil menoleh, hilang saat
+
+Gim memilih pola dan lantai secara bersamaan. Serangan khusus makin sering
+di bab lanjut. Pola yang sama hanya muncul sekali per perjalanan dan ada
+minimal satu pemberhentian di antaranya. Selama halaman tetap terbuka,
+serangan khusus pertama juga menghindari pola terakhir yang ditemui sebelumnya.
+Gim mengurangi jumlah serangan bila ruang tidak cukup, serta menjaga jarak
+dari lampu padam, sosok duduk, jejak basah, dan penumpang yang jatuh.
+
+Hantu bisa berhenti mendadak, mundur sambil menoleh, hilang saat
 lampu berkedip, atau menyusul dari lorong yang tampak kosong. Ada juga tiga
 pola serangan jarak dekat.
 
@@ -152,14 +173,15 @@ Di bab 03–05, sesekali hantu juga bisa berjalan rapat di belakang penumpang
 terakhir lalu menerobos dari sisi bahunya. Tekan tutup saat penghitung naik.
 Setelah penumpang masuk, waktu untuk menekan tombol tinggal **0,80 detik**
 di bab 03, **0,68 detik** di bab 04, dan **0,56 detik** di bab 05. Serangan
-ini muncul paling banyak sekali di bab 03 dan dua kali di masing-masing
-bab selanjutnya, selalu di pemberhentian yang tidak berurutan.
+ini muncul paling banyak sekali per perjalanan. Jika ada pembuntut yang
+tersembunyi di belakang penumpang, kedua kejadian itu berjarak sedikitnya
+empat hentian.
 
 Perhatikan lantai lorong yang terlihat kosong. Delapan jejak kaki basah yang
 gelap dan samar bisa muncul bergantian. Langkahnya makin cepat dan dekat. Tutup pintu
 sebelum jejak mencapai lift. Sosoknya hanya terlihat saat berhasil masuk,
 lalu permainan berakhir. Hantu ini bisa muncul sekali setelah empat perhentian
-pertama, menggantikan pertemuan dua hantu tanpa mengurangi 13 calon penumpang.
+pertama, menggantikan pertemuan dua hantu tanpa mengurangi jumlah calon penumpang.
 Peluangnya per perjalanan adalah 20%, 25%, 30%, 35%, dan 40% dari bab 01
 sampai 05. Lampu tetap menyala selama pertemuan ini.
 
@@ -171,7 +193,7 @@ kenangan. Jika menunggu, amati wajahnya saat ia menoleh. Manusia akan bangkit
 dan masuk. Hantu akan melompat ke arahmu atau merangkak cepat, dengan peluang
 yang sama. Sejak wajah hantu terlihat, waktu untuk menekan tombol tutup adalah
 1,3 detik di bab 03, 1 detik di bab 04, dan 0,8 detik di bab 05. Waktu penyegelan
-pintu sudah diperhitungkan. Pertemuan ini menggantikan kejutan khusus lain.
+pintu sudah diperhitungkan. Kejutan khusus lain tetap bisa muncul di lantai yang berjauhan.
 
 Mulai bab ketiga, lebih banyak hantu bisa menyamar. Waktu penutupan pintu tetap.
 Lift berakselerasi perlahan dan mengerem sebelum berhenti. Perjalanan empat
@@ -210,7 +232,7 @@ setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
-- `memories.js` menampilkan adegan peralihan dan epilog.
+- `memories.js` menampilkan akhir bab dan epilog dengan latar di `assets/refuge.webp`, pose lari di `assets/escape.webp`, serta penumpang yang tercatat selama perjalanan.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.
 - `languages.js` memuat teks untuk ketiga bahasa. Saat menambah aksara Jepang,

@@ -114,51 +114,140 @@ function stageTrick(s, a, kind, seal) {
   }
 }
 
-// Keep a close pursuit separate from staged scares. The last passenger
-// still arrives on their original clock, even when they break into a run.
-function tightenQueues(rooms, chapter, seal, pick) {
+// The passenger keeps the original arrival time. The seal delay is in
+// real seconds even on the fastest floors.
+function stageTail(s, chapter, seal) {
+  const a = s.actors.at(-1);
+  const lead = s.actors.at(-2);
   const windowSeconds = [0, 0, 0.8, 0.68, 0.56][chapter];
-  let options = rooms.filter((s, i) => {
-    const a = s.actors.at(-1);
+  delete a.pauseAt;
+  a.tail = { lead, rate: s.rate };
+  a.lane = -(Math.sign(lead.lane) || -1) * 0.74;
+  a.rushAt = lead.at;
+  a.at = lead.at + (seal + windowSeconds) * s.rate;
+  if (a.kind === "M") {
+    a.form = "mimic";
+    a.reveal = lead.at - 0.24 * s.rate;
+  }
+}
+
+// The two disappearances share a cooldown.
+function scareFamily(kind) {
+  return kind === "blink" ? "vanish" : kind;
+}
+
+function scheduleScares(rooms, chapter, seal, reduced, random, previous) {
+  const roll = random();
+  const target = [
+    roll < 0.24 ? 0 : 1,
+    roll < 0.6 ? 1 : 2,
+    roll < 0.7 ? 2 : 3,
+    roll < 0.6 ? 3 : 4,
+    roll < 0.5 ? 4 : 5,
+  ][chapter];
+  if (!target) return;
+
+  const busy = (s) =>
+    s &&
+    (s.incident?.kind === "blackout" ||
+      s.actors.some((n) => n.seat || n.trail || n.trip || n.grab));
+  const slots = [];
+  for (const [i, s] of rooms.entries()) {
+    if (
+      i < 3 ||
+      !s.tier ||
+      s.incident ||
+      busy(s) ||
+      busy(rooms[i - 1]) ||
+      busy(rooms[i + 1]) ||
+      s.actors.some((n) => n.act || n.entry || n.chair || n.watchAt != null)
+    )
+      continue;
+    const a = s.actors.find((n) => n.kind !== "H");
+    if (!a || a.panic) continue;
     const lead = s.actors.at(-2);
-    return (
-      i >= 3 &&
-      !s.incident &&
-      lead?.kind === "H" &&
-      !lead.entry &&
-      a.kind !== "H" &&
-      !a.entry &&
-      !a.panic &&
-      a.watchAt == null &&
-      !s.actors.some(
-        (n) => n.act || n.seat || n.trail || n.trip || n.grab || n.chair,
-      )
-    );
-  });
-  const limit = chapter === 2 ? 1 : 2;
-  for (let n = 0; n < limit && options.length; n++) {
-    const s = pick(options);
-    const a = s.actors.at(-1);
-    const lead = s.actors.at(-2);
-    delete s.dimAt;
-    delete a.pauseAt;
-    a.tail = { lead, rate: s.rate };
-    a.lane = -(Math.sign(lead.lane) || -1) * 0.74;
-    a.rushAt = lead.at;
-    a.at = lead.at + (seal + windowSeconds) * s.rate;
-    if (a.kind === "M") {
-      a.form = "mimic";
-      a.reveal = lead.at - 0.24 * s.rate;
+    const kinds = [];
+    if (lead?.panic) kinds.push("chase");
+    else {
+      kinds.push("brake", "backward");
+      // A second visible ghost would give the disappearance away.
+      if (a === s.actors.at(-1)) {
+        if (!reduced) kinds.push("vanish", "blink");
+        if (lead) {
+          kinds.push("late");
+          if (!(chapter === 0 && lead.role === 2)) kinds.push("shadow");
+        }
+      }
     }
-    options = options.filter(
-      (other) => Math.abs(rooms.indexOf(other) - rooms.indexOf(s)) > 1,
-    );
+    if (chapter >= 2 && lead?.kind === "H") kinds.push("tail");
+    slots.push({ i, s, a, kinds });
+  }
+
+  // Try the most promising combinations first. A quieter layout is fine
+  // when another scare would repeat a cue or crowd a scripted rescue.
+  const pursuit = ["shadow", "vanish", "chase"];
+  const weight = (k) =>
+    pursuit.includes(k) ? 3 : k === "tail" ? 2.35 + (chapter - 2) * 0.28 : 1;
+  const shoulder = (k) => k === "tail" || k === "shadow";
+  const choices = slots
+    .flatMap((slot) =>
+      slot.kinds.map((kind) => ({
+        ...slot,
+        kind,
+        family: scareFamily(kind),
+        priority: random() * weight(kind),
+      })),
+    )
+    .sort((x, y) => y.priority - x.priority);
+  let best = [];
+  function plan(path, from) {
+    if (path.length > best.length) best = path;
+    if (best.length === target) return;
+    for (let j = from; j < choices.length; j++) {
+      const next = choices[j];
+      if (
+        path.some((p) => Math.abs(p.i - next.i) < 2 || p.family === next.family)
+      )
+        continue;
+      if (
+        shoulder(next.kind) &&
+        path.some((p) => shoulder(p.kind) && Math.abs(p.i - next.i) < 4)
+      )
+        continue;
+      if (
+        (next.family === scareFamily(previous) ||
+          (shoulder(next.kind) && shoulder(previous))) &&
+        !path.some((p) => p.i < next.i)
+      )
+        continue;
+      plan([...path, next], j + 1);
+      if (best.length === target) return;
+    }
+  }
+  plan([], 0);
+  for (const { s, a, kind } of best) {
+    delete s.dimAt;
+    s.scare = kind;
+    if (kind === "tail") stageTail(s, chapter, seal);
+    else if (pursuit.includes(kind)) stagePursuit(s, kind, chapter, seal);
+    else {
+      stageTrick(s, a, kind, seal);
+      const follower = s.actors.at(-1);
+      if (a !== follower) follower.at = Math.max(follower.at, a.at + 1.15);
+    }
   }
 }
 
 // Apply this after assigning costumes. An incident never takes a person
 // away, changes the order of a queue, or interrupts a fall or room entrance.
-function directRoute(stops, chapter, seal, reduced, random = Math.random) {
+function directRoute(
+  stops,
+  chapter,
+  seal,
+  reduced,
+  random = Math.random,
+  previous,
+) {
   const rooms = stops.slice(0, -1);
   const pick = (xs) => xs[Math.floor(random() * xs.length)];
   for (const s of stops) {
@@ -219,7 +308,14 @@ function directRoute(stops, chapter, seal, reduced, random = Math.random) {
         (s, i) =>
           i >= 2 &&
           !s.actors.some(
-            (a) => a.trail || a.seat || a.entry || a.panic || a.grab || a.chair || a.trip,
+            (a) =>
+              a.trail ||
+              a.seat ||
+              a.entry ||
+              a.panic ||
+              a.grab ||
+              a.chair ||
+              a.trip,
           ) &&
           (outcome === "runner"
             ? s.actors[0].kind === "H"
@@ -251,47 +347,7 @@ function directRoute(stops, chapter, seal, reduced, random = Math.random) {
       }
     }
   }
-  // Only one extra scare per journey, and never in consecutive encounters
-  // with another incident. A failed lottery simply leaves an ordinary hall.
-  const seated = rooms.some((s) => s.actors[0].seat);
-  if (!seated && random() < 0.69 + chapter * 0.07) {
-    const candidates = rooms.filter((s, i) => {
-      const a = s.actors.at(-1);
-      return (
-        i >= 3 &&
-        s.tier >= 1 &&
-        a.kind !== "H" &&
-        a.watchAt == null &&
-        s.actors.filter((n) => n.kind !== "H").length === 1 &&
-        !s.actors.some(
-          (n) => n.trail || n.trip || n.grab || n.entry || n.act || n.chair,
-        ) &&
-        rooms.every((other, j) => !other.incident || Math.abs(i - j) > 1)
-      );
-    });
-    const quiet = candidates.filter((s) => !s.actors.some((a) => a.panic));
-    const options = {
-      classic: quiet.filter((s) => s.dimAt == null),
-      shadow: quiet.filter((s) => {
-        const h = s.actors.at(-2);
-        return h && !(chapter === 0 && h.role === 2);
-      }),
-      chase: candidates.filter((s) => s.actors.at(-2)?.panic),
-    };
-    if (!reduced) options.vanish = quiet;
-    const kind = pick(Object.keys(options).filter((k) => options[k].length));
-    if (kind) {
-      const pool = options[kind];
-      const s = pick(pool.filter((s) => s.tier >= 2)) || pick(pool);
-      delete s.dimAt;
-      if (kind === "classic") {
-        const classics = ["brake", "backward"];
-        if (!reduced) classics.push("blink");
-        if (s.actors.length > 1) classics.push("late");
-        stageTrick(s, s.actors.at(-1), pick(classics), seal);
-      } else stagePursuit(s, kind, chapter, seal);
-    }
-  }
+  scheduleScares(rooms, chapter, seal, reduced, random, previous);
   // On the upper difficulty settings a room visitor can keep a normal
   // appearance past the threshold. Never mask the claw or ceiling cue.
   if (chapter >= 3) {
@@ -318,7 +374,6 @@ function directRoute(stops, chapter, seal, reduced, random = Math.random) {
       actor.reveal = actor.at - (seal + 1.34 - 0.09 * s.tier) * s.rate;
     }
   }
-  if (chapter >= 2) tightenQueues(rooms, chapter, seal, pick);
   return stops;
 }
 if (typeof module !== "undefined")
@@ -327,6 +382,8 @@ if (typeof module !== "undefined")
     cutOutcome,
     floorPace,
     directRoute,
+    scareFamily,
+    stageTail,
     stageTrick,
     stagePursuit,
     stageCut,

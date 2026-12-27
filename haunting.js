@@ -5,8 +5,9 @@ const hauntingDuration = 2.1;
 function planHaunting(stops, reduced, random = Math.random) {
   if (reduced) return null;
   const roll = random();
-  if (roll >= 0.36) return null;
-  const inside = roll < 0.18;
+  const chance = [0.24, 0.30, 0.36, 0.46, 0.56][stops[0].chapter ?? 2];
+  if (roll >= chance) return null;
+  const inside = roll < chance/2;
   const quiet = (s) =>
     !s.phantom &&
     !s.incident &&

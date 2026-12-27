@@ -85,7 +85,8 @@ Promise.all([
     "trip",
     "struggle",
     "blocks",
-    "memories",
+    "refuge",
+    "escape",
     "annex",
     "infirmary",
     "east",
@@ -119,6 +120,7 @@ Promise.all([
   });
 
 let chapter = 0;
+let lastScare;
 let stops,
   index,
   stop,
@@ -163,7 +165,10 @@ function start() {
     chapter,
     seal,
     reduced,
+    Math.random,
+    lastScare,
   );
+  el("capacity").textContent = "/" + chapters[chapter].target;
   insertPhantom(stops, chapter, reduced);
   haunting = planHaunting(stops, reduced);
   cab.dataset.chapter = chapter;
@@ -194,6 +199,7 @@ function showDestination() {
 }
 function arrive() {
   stop = stops[index];
+  if (stop.scare) lastScare = stop.scare;
   npcRate = stop.rate ?? chapters[chapter].rate;
   impact = null;
   departure = null;
@@ -264,16 +270,10 @@ function finish(lost) {
     logbook.complete(chapter, passengers.length);
     menuLabel();
     const ending = storyEnding(logbook.latest, words);
-    el("clue").textContent = c.clue;
-    if (!next && ending) {
-      el("outcome").textContent = ending.title;
-      el("summary").textContent += " " + words.total(ending.total, true);
-      el("clue").textContent = ending.voice + " " + ending.last;
-    } else {
-      const total = logbook.latest.reduce((n, v) => n + v, 0);
-      el("summary").textContent += " " + words.total(total, false);
-      if (ending) el("summary").textContent += " " + ending.title;
-    }
+    el("clue").textContent = missed ? (passengers.length ? c.waiting : words.silence) : c.outside;
+    const total = logbook.latest.reduce((n, v) => n + v, 0);
+    el("summary").textContent += " " + words.total(total, !!ending, rescueTotal);
+    if (ending) el("summary").textContent += " " + ending.title;
     playMemory(!next ? ending : null);
     return;
   }
@@ -1118,8 +1118,8 @@ function chapterCard(n) {
   });
   el("record").textContent =
     logbook.best[n] == null
-      ? words.lift.toUpperCase() + "   /   50 → 01"
-      : words.record(logbook.latest[n], logbook.best[n]);
+      ? words.capacity(c.target) + "   /   50 → 01"
+      : words.record(logbook.latest[n], logbook.best[n], c.target);
   if (!el("story").open) el("story").showModal();
 }
 el("start").onclick = () => chapterCard(logbook.unlocked());

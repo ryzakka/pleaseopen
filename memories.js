@@ -1,56 +1,59 @@
-// Each shot uses the landing and passengers recorded at the moment of
-// departure. No invented victims, even after a completely clean rescue.
-function memorialShots(chapter, missedFloors, ending) {
-  const site = chapters[chapter];
-  const { voices, found } = words;
+// Keep references to the exact occupants and landings from this journey.
+function chapterShots(c, missedFloors, aboard, pack) {
+  const site = pack.chapters[c];
+  const count = String(aboard.length).padStart(2, "0");
+  if (!missedFloors.length)
+    return [
+      {
+        exterior: c,
+        crowd: aboard,
+        duration: 4.8 + 0.31 * aboard.length,
+        tag: site.site + "   /   " + pack.survivors + "  " + count,
+        line: site.outside,
+      },
+    ];
   const shots = missedFloors.map(({ level, people }, i) => ({
     level,
     people,
-    tag: site.site + "   /   " + words.floor(digits(level.floor)) +
-      "   ·   " + words.left(digits(people.length)),
-    line: voices[(i + chapter) % voices.length],
-    duration: missedFloors.length > 3 ? 2.15 : 3.45,
+    tag:
+      site.site +
+      "   /   " +
+      pack.floor(String(level.floor).padStart(2, "0")) +
+      "   ·   " +
+      pack.left(people.length),
+    line: pack.voices[(i + c) % pack.voices.length],
+    duration: missedFloors.length > 3 ? 2.1 : 3.5,
   }));
-  if (!shots.length)
-    shots.push({
-      tile: 7,
-      tag: site.site + "   /   " + words.lobby,
-      line: chapter === 4 ? words.silence : words.everyone,
-      duration: 3.5,
-    });
-  if (!ending)
-    shots.push({
-      tile: chapter,
-      tag: site.hour + "   /   " + chapters[chapter + 1].site,
-      line: found[chapter],
-      duration: 4.6,
-    });
-  else {
-    shots.push({
-      tile: 3,
-      tag: words.roll,
-      line: words.sora,
-      duration: 3.4,
-    });
-    shots.push({
-      tile: ending.tile,
-      tag: ending.time + "   /   " + ending.title,
-      line: ending.voice,
-      duration: 4.4,
-    });
-    shots.push({
-      tile: ending.tile,
-      tag: digits(ending.total) + " / 65    ·    " + words.survivors,
-      line: ending.last,
-      duration: 4.8,
-    });
-  }
+  shots.push({
+    lobby: aboard,
+    duration: 5.5,
+    tag:
+      site.site +
+      "   /   " +
+      pack.lobby +
+      "   ·   " +
+      pack.survivors +
+      "  " +
+      count,
+    line: aboard.length ? site.waiting : pack.silence,
+  });
   return shots;
 }
+if (typeof module !== "undefined") module.exports = { chapterShots };
+
 let montage, shotIndex;
 function playMemory(ending, replay = false) {
-  montage = memorialShots(chapter, missedFloors, ending);
-  if (replay) montage = montage.slice(-3);
+  montage = replay
+    ? []
+    : chapterShots(chapter, missedFloors, passengers, words);
+  if (ending) {
+    montage.push({
+      exterior: chapter,
+      tag: ending.title + "   /   " + ending.total + "/" + rescueTotal,
+      line: ending.voice + " " + ending.last,
+      duration: 5,
+    });
+  }
   state = "memory";
   closeButton.disabled = true;
   el("cab").hidden = true;
@@ -64,9 +67,17 @@ function beginShot() {
   const shot = montage[shotIndex];
   el("reelSite").textContent = shot.tag;
   el("subtitle").textContent = shot.line;
-  fx.memory(shot.people?.length ?? 0, shot.tile);
+  fx.memory(shot.people?.length ?? 0, shot.crowd ? 6 : shot.lobby ? 4 : 5);
 }
 function advanceMemory(dt) {
+  const shot = montage[shotIndex];
+  if (
+    shot.crowd &&
+    t > 1.25 &&
+    t < shot.duration - 0.72 &&
+    Math.floor(t * 5) !== Math.floor((t + dt) * 5)
+  )
+    fx.streetStep(Math.floor(t * 5));
   t += dt;
   while (t >= montage[shotIndex].duration) {
     t -= montage[shotIndex].duration;
@@ -81,10 +92,16 @@ function endMemory() {
   state = "result";
   el("result").showModal();
 }
+let filmCanvas, exposeFilm;
 function memoryScene() {
+  if (!filmCanvas) {
+    filmCanvas = document.createElement("canvas");
+    filmCanvas.width = 960;
+    filmCanvas.height = 480;
+    exposeFilm = makeDisplay(el("film"), filmCanvas, 1.8, true);
+  }
   const shot = montage[shotIndex],
-    film = el("film"),
-    g = film.getContext("2d");
+    g = filmCanvas.getContext("2d");
   const u = Math.min(1, t / shot.duration);
   const fade = smooth(t / 0.44) * smooth((shot.duration - t) / 0.57);
   const move = reduced ? 0 : smooth(u);
@@ -107,10 +124,10 @@ function memoryScene() {
     g.fillStyle = shade;
     g.fillRect(0, 0, 960, 480);
     people.forEach((a, i) => {
-      const frame = a.role == null ? human(a.skin, 0, false) : castFrame(a, 0);
+      const frame = passengerFrame(a, 0, false);
       const [src, x, y, w, h] = frame;
       const height =
-        (364 - i * 40) *
+        (364 - i * 40 + (reduced ? 0 : 2.6 * Math.sin(t * 2.4 + i))) *
         (a.role == null ? 1 : chapters[chapter].height[a.role]);
       const feet = 448 - i * 28,
         mid = 480 + (i - (people.length - 1) / 2) * 163;
@@ -144,38 +161,167 @@ function memoryScene() {
       g.fillRect(x, 0, side * 490, 480);
     }
   } else {
-    const img = art.memories,
-      w = img.width / 2,
-      h = img.height / 4;
-    const tile = shot.tile;
-    g.drawImage(
-      img,
-      w * (tile % 2) + 3,
-      h * Math.floor(tile / 2) + 3,
-      w - 6,
-      h - 6,
-      0,
-      0,
-      960,
-      480,
-    );
-    // Slow dust in the light, with rain on the receipt and the empty gate.
-    if (!reduced) {
-      const wet = tile === 1 || tile === 5;
-      g.fillStyle = wet ? "#c5d5ea3b" : "#fbe9be70";
-      for (let i = 0; i < (wet ? 87 : 32); i++) {
-        const y =
-          (grainAt(i, 1) * 480 + t * (wet ? 256 : 8) * (1 + grainAt(i, 2))) %
-          480;
-        const x =
-          grainAt(i, 3) * 960 + (wet ? -y * 0.04 : 9 * Math.sin(i + t * 0.81));
-        g.fillRect(x, y, 1.4, wet ? 11 : 1.4);
-      }
-    }
+    const tile = shot.lobby ? 5 : shot.exterior;
+    refugeScene(g, tile, shot, move);
   }
   const vignette = g.createRadialGradient(480, 207, 97, 480, 207, 535);
   vignette.addColorStop(0, "#02040700");
   vignette.addColorStop(1, "#020207bd");
   g.fillStyle = vignette;
   g.fillRect(0, 0, 960, 480);
+  exposeFilm();
+}
+
+// Measured door centers and thresholds in the six panels of refuge.webp.
+const thresholds = [
+  [514, 369],
+  [495, 356],
+  [486, 335],
+  [497, 327],
+  [494, 316],
+  [495, 341],
+];
+function passengerFrame(actor, phase, back) {
+  if (actor.role != null) return castFrame(actor, phase, false, back);
+  if (!back && actor.panic)
+    return panicFrame(actor.skin, {
+      frame: 2 + (Math.floor(phase * 1.5) % 3),
+      flip: Math.floor(phase / 2) % 2 === 1,
+    });
+  return human(actor.skin, phase, back);
+}
+
+// Each pair is a knee lift and a planted foot. Mirror the second half of
+// the cycle. Actors without a local costume keep their actual panic poses.
+// prettier-ignore
+const runFrames = [
+  [[35,20,109,258],[167,29,105,249],[302,13,113,265],[438,22,111,257],[578,41,99,237],[708,45,98,234],[836,8,118,270],[977,18,108,261]],
+  [[30,300,114,263],[162,305,111,260],[298,299,116,265],[434,306,118,259],[572,298,117,266],[707,306,112,260],[854,306,103,258],[985,313,100,253]],
+  [[36,585,104,265],[166,594,97,256],[301,582,113,268],[436,593,111,258],[581,588,102,262],[712,597,97,254],[846,583,112,268],[981,592,110,259]],
+  [[27,866,119,257],[162,876,110,249],[314,865,98,257],[445,878,89,247],[576,866,113,258],[711,880,105,246],[856,882,100,242],[987,885,94,241]],
+  [[34,1146,103,252],[166,1154,99,244],[303,1142,109,256],[439,1146,103,253],[581,1147,102,251],[711,1150,99,248],[845,1144,114,254],[977,1149,111,250]],
+];
+function escapeFrame(actor, phase) {
+  if (actor.chair || actor.role == null)
+    return passengerFrame(actor, phase, false);
+  const step = Math.floor(phase) % 4;
+  const rect = runFrames[chapter][actor.role * 2 + (step % 2)];
+  return [art.escape, ...rect, step >= 2];
+}
+
+function refugeScene(g, tile, shot, move) {
+  const img = art.refuge,
+    w = img.width / 2,
+    h = img.height / 3;
+  const [door, sill] = thresholds[tile];
+  const time = reduced ? 0 : t;
+  g.save();
+  const zoom = 1 + (shot.lobby ? move : 1 - move) * 0.07;
+  g.translate(480, 265);
+  g.scale(zoom, zoom);
+  g.translate(-480, -265);
+  g.drawImage(
+    img,
+    (tile % 2) * w + 3,
+    Math.floor(tile / 2) * h + 3,
+    w - 6,
+    h - 6,
+    0,
+    0,
+    960,
+    480,
+  );
+  if (shot.lobby) {
+    // Survivors gather on either side of the empty elevator. Seen from
+    // behind, they wait for the doors to open one more time.
+    shot.lobby.forEach((a, i) => {
+      const rank = Math.floor(i / 6);
+      const side = i % 2 ? 1 : -1;
+      const place = Math.floor((i % 6) / 2);
+      const x = door + side * (107 + place * 91 + rank * 24 + 9 * Math.sin(i));
+      const feet = sill + 37 + rank * 41 + place * 7;
+      const breathe = reduced ? 0 : Math.sin(1.7 * time + i) * 1.2;
+      const height =
+        (155 + rank * 43 + place * 7 + breathe) *
+        (chapters[chapter].height[a.role] ?? 1);
+      drawEvacuee(
+        g,
+        passengerFrame(a, i % 4, true),
+        x,
+        feet,
+        height,
+        0.68,
+        side * 0.016,
+      );
+    });
+    const light = g.createRadialGradient(door, 280, 5, door, 280, 260);
+    light.addColorStop(0, "#ffe09238");
+    light.addColorStop(1, "#ffc06a00");
+    g.fillStyle = light;
+    g.fillRect(0, 0, 960, 480);
+  } else if (shot.crowd) {
+    // A stream of evacuees fans out from the actual entrance. Project
+    // position, stride, body height and contact shadows at the same depth.
+    const people = shot.crowd;
+    for (let i = people.length - 1; i >= 0; i--) {
+      const a = people[i],
+        side = i % 2 ? 1 : -1;
+      const elapsed = time - 0.84 - i * 0.31;
+      const u = reduced
+        ? 0.9 - (0.86 * i) / people.length
+        : elapsed / (a.chair ? 3.9 : 3.34);
+      if (u < 0 || u >= 1) continue;
+      const depth = u / (2.8 - 1.8 * u);
+      const h = (75 + 330 * depth) * (chapters[chapter].height[a.role] ?? 1);
+      const phase =
+        (reduced ? 0 : elapsed * (a.chair ? 3.6 : 7.25 + 0.27 * (i % 4))) + i;
+      const stride = a.chair ? 0 : Math.sin(phase * Math.PI * 0.5);
+      const offset = 0.69 + ((i * 7) % 5) * 0.084;
+      const x = door + side * (9 + depth * 670 * offset) + h * 0.025 * stride;
+      const foot = sill + depth * (241 + 31 * (i % 3));
+      g.save();
+      g.globalAlpha = reduced ? 1 : smooth(elapsed / 0.2);
+      drawEvacuee(
+        g,
+        escapeFrame(a, phase),
+        x,
+        foot,
+        h * (1 - 0.034 * Math.abs(stride)),
+        0.7 + 0.34 * smooth(u),
+        a.chair ? 0 : side * 0.09 + 0.035 * stride,
+      );
+      g.restore();
+    }
+  }
+  g.restore();
+  // Lit dust inside, rain in the streets and falling petals at the school.
+  if (reduced) return;
+  for (let i = 0; i < 82; i++) {
+    const drift = tile >= 4;
+    const y =
+      (grainAt(i, 7) * 480 + time * (drift ? 14 : 278) * (1 + grainAt(i, 1))) %
+      480;
+    const x =
+      grainAt(i, 3) * 960 + (drift ? 13 * Math.sin(i + time * 0.9) : -y * 0.07);
+    g.fillStyle =
+      tile === 4 ? "#ffd7caad" : tile === 5 ? "#ffdeb770" : "#c0d0e82c";
+    g.fillRect(x, y, tile === 4 ? 3.3 : 1.4, drift ? 1.8 : 10);
+  }
+}
+
+function drawEvacuee(g, frame, x, y, h, light, lean) {
+  g.save();
+  g.translate(x, y);
+  g.fillStyle = "#09071199";
+  g.beginPath();
+  g.ellipse(0, -h * 0.012, h * 0.22, h * 0.033, 0, 0, Math.PI * 2);
+  g.fill();
+  g.save();
+  g.globalAlpha *= 0.18;
+  g.scale(1, -0.62);
+  sprite(frame, 0, 0, h, light, g);
+  g.restore();
+  g.rotate(lean);
+  sprite(frame, 0, 0, h, light, g);
+  g.restore();
 }

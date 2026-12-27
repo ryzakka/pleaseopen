@@ -423,15 +423,16 @@ function makeElevator(metal, atlas, cover, model) {
     );
     const g = canvas.getContext("2d");
     g.scale(3, 3);
-    const rows = Math.ceil(numbers.length / 2);
+    const columns = numbers.length > 16 ? 3 : 2;
+    const rows = Math.ceil(numbers.length / columns);
     const pitch = h / rows;
-    const scale = layout.tall ? 1.13 : Math.min(1, pitch / 37);
+    const scale = layout.tall ? 1.13 : Math.min(1, pitch / 37, w / (columns * 37));
     numbers.forEach((n, i) => {
       const on = n === next;
       g.save();
       g.translate(
-        layout.tall ? w / 2 : w / 2 + (i % 2 ? 22 : -22),
-        pitch * (0.5 + Math.floor(i / 2)),
+        layout.tall ? w / 2 : w / 2 + (i % columns - (columns - 1)/2) * (columns === 3 ? 31 : 44),
+        pitch * (0.5 + Math.floor(i / columns)),
       );
       g.scale(scale, scale);
       g.shadowColor = on ? "#ff6700" : "#000";
@@ -715,7 +716,7 @@ function makeElevator(metal, atlas, cover, model) {
       g.fillStyle = "#b6aa93";
       g.font = "11px Mono, Japanese";
       g.textAlign = "center";
-      g.fillText(words.capacity, panel, 505, 99);
+      g.fillText(words.capacity(chapters[model].target), panel, 505, 99);
     }
     inset(...layout.readout);
   }

@@ -1,5 +1,6 @@
 const {
   route,
+  rescueTargets,
   planSeat,
   footprintGhost,
   npcRate,
@@ -1458,6 +1459,8 @@ test("The full power cut preserves the NPC clock across dropped frames", () => {
 const { storyEnding } = require("./story.js");
 const {
   directRoute,
+  scareFamily,
+  stageTail,
   cutOutcome,
   floorPace,
   stageCut,
@@ -1475,23 +1478,23 @@ test("All three endings use the latest completed runs, including zero survivors"
   try {
     const log = progressLog();
     assert.equal(storyEnding([13, 13, 13, 13]), null);
-    for (let i = 0; i < 5; i++) log.complete(i, 13);
+    rescueTargets.forEach((n,i)=>log.complete(i,n));
     assert.equal(storyEnding(log.latest).title, "True Ending");
     log.complete(0, 12);
     assert.equal(storyEnding(progressLog().latest).title, "Normal Ending");
     assert.equal(progressLog().best[0], 13);
     log.complete(0, 0);
     log.complete(1, 0);
-    log.complete(2, 7);
-    assert.equal(storyEnding(log.latest).total, 33);
+    log.complete(2, 2);
+    assert.equal(storyEnding(log.latest).total, 39);
     assert.equal(storyEnding(log.latest).title, "Normal Ending");
-    log.complete(2, 6);
+    log.complete(2, 1);
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
     for (let i = 0; i < 5; i++) log.complete(i, 0);
     assert.equal(storyEnding(progressLog().latest).total, 0);
     assert.equal(progressLog().unlocked(), 4);
     store.delete("pleaseopen.chapters.1.latest");
-    assert.deepEqual(progressLog().latest, [13, 13, 13, 13, 13]);
+    assert.deepEqual(progressLog().latest, rescueTargets);
   } finally {
     if (old) global.localStorage = old;
     else delete global.localStorage;
@@ -1577,7 +1580,7 @@ test("Rare approaches stop, disappear, turn or wait for the last passenger", () 
       assert.ok(pose(0.1).rear && pose(0.6).turnBack > 0 && !pose(1).rear);
   }
 });
-test("Every directed route keeps thirteen rescuable humans and a sparse scare budget", () => {
+test("Every route preserves its rescue target, spaces threats and varies scares", () => {
   for (let c = 0; c < 5; c++)
     for (let n = 0; n < 350; n++) {
       const reduced = n % 2 === 0;
@@ -1591,9 +1594,7 @@ test("Every directed route keeps thirteen rescuable humans and a sparse scare bu
         cuts = 0,
         tricks = 0;
       const tails = stops.filter((s) => s.actors.at(-1)?.tail);
-      assert.ok(tails.length <= [0, 0, 1, 2, 2][c]);
-      if (tails.length === 2)
-        assert.ok(stops.indexOf(tails[1]) - stops.indexOf(tails[0]) > 1);
+      assert.ok(tails.length <= Number(c >= 2));
       for (const s of tails) {
         const a = s.actors.at(-1);
         assert.ok(!s.incident && s.dimAt == null);
@@ -1655,8 +1656,18 @@ test("Every directed route keeps thirteen rescuable humans and a sparse scare bu
           if (a.act) assert.ok(!a.entry && !a.panic && !a.trip && !a.grab);
         }
       }
-      assert.equal(people, 13);
-      assert.ok(cuts <= 1 && tricks + seats.length <= 1);
+      assert.equal(people, rescueTargets[c]);
+      const specials = stops.filter(s => s.scare);
+      assert.equal(specials.length,tricks+tails.length);
+      assert.ok(cuts<=1 && specials.length <= c+1);
+      assert.equal(new Set(specials.map(s=>scareFamily(s.scare))).size,specials.length);
+      for(const s of specials){
+        const i=stops.indexOf(s);
+        for(const other of [stops[i-1],stops[i+1]]){
+          assert.ok(!other.scare && other.incident?.kind!=="blackout");
+          assert.ok(!other.actors.some(a=>a.seat||a.trail||a.grab||a.trip));
+        }
+      }
     }
 });
 
@@ -1892,7 +1903,11 @@ test("All three languages cover every menu, control and story field", () => {
     for (const key of keys) assert.equal(typeof pack[key], "string", key);
     assert.equal(pack.chapters.length, chapters.length);
     assert.equal(pack.voices.length, chapters.length);
-    assert.equal(pack.found.length, chapters.length - 1);
+    assert.doesNotMatch(JSON.stringify(pack), /sora|ソラ/i);
+    for(const [i,site] of pack.chapters.entries()){
+      assert.ok(site.waiting && site.outside && site.outside!==site.waiting);
+      assert.ok(pack.capacity(rescueTargets[i]).includes(String(rescueTargets[i])));
+    }
     pack.chapters.forEach((c, i) => assert.equal(c.roles.length, chapters[i].height.length));
     assert.match(pack.record(7, 11), /7.*11/);
     assert.match(pack.destination(42), /42/);
@@ -1903,13 +1918,13 @@ test("Translation preserves the three endings, rescue thresholds and film frames
   for (const pack of Object.values(languages)) {
     assert.equal(storyEnding([13, 13, 13, 13], pack), null);
     for (const [counts, index] of [
-      [[13, 13, 6, 0, 0], 0],
-      [[13, 13, 7, 0, 0], 1],
-      [[13, 13, 13, 13, 12], 1],
-      [[13, 13, 13, 13, 13], 2],
+      [[13, 13, 12, 0, 0], 0],
+      [[13, 13, 13, 0, 0], 1],
+      [[13, 13, 15, 17, 19], 1],
+      [[13, 13, 15, 17, 20], 2],
     ]) {
       const ending = storyEnding(counts, pack);
-      assert.equal(ending.tile, 4 + index);
+      assert.equal(ending.index, index);
       assert.equal(ending.time, ["23.46", "05.13", "05.14"][index]);
       assert.equal(ending.title, pack.endings[index].title);
       assert.equal(ending.voice, pack.endings[index].voice);
@@ -1928,6 +1943,18 @@ function hauntingRoute() {
       : { kind: "H" }],
   }));
 }
+
+test("Cabin sightings become more likely in each subsequent chapter", () => {
+  for (const [chapter, chance] of [24, 30, 36, 46, 56].entries()) {
+    const stops = hauntingRoute();
+    stops[0].chapter = chapter;
+    let sightings = 0;
+    for (let i = 0; i < 100; i++) {
+      if (planHaunting(stops, false, () => i / 100)) sightings++;
+    }
+    assert.equal(sightings, chance);
+  }
+});
 
 test("Cabin events share one rare draw, skip tutorials and respect reduced motion", () => {
   const stops = hauntingRoute();
@@ -2074,7 +2101,9 @@ test("A close follower leaves the promised real time after boarding at every spe
         const a = { kind: "M", role: 1, at: 7, lane: -1, form: "mimic" };
         s.actors.push(a);
         const boarding = h.at;
-        directRoute(stops, c, seal, false, () => 0.999);
+        Object.assign(s,floorPace(c,floor));
+        if (c >= 2) stageTail(s, c, seal);
+        else directRoute(stops,c,seal,false,()=>0.999);
         assert.equal(h.at, boarding);
         if (c < 2) {
           assert.ok(!a.tail);
@@ -2097,5 +2126,56 @@ test("A close follower leaves the promised real time after boarding at every spe
         assert.ok(Number.isFinite(Gait.step(a, boarding)));
       }
     }
+  }
+});
+
+const { chapterShots } = require("./memories.js");
+test("Chapter conclusions use actual passengers, including empty cabins and a perfect fifth run",()=>{
+  for(const [c,n] of rescueTargets.entries()){
+    const all = Array.from({length:n},(_,role)=>({kind:"H",role:role%4}));
+    for (const pack of Object.values(languages)) {
+      const [shot] = chapterShots(c,[],all,pack);
+      assert.equal(shot.exterior,c);
+      assert.equal(shot.crowd,all);
+      assert.equal(shot.line,pack.chapters[c].outside);
+      for(const count of [1,n]){
+        const lost=all.slice(0,count).map((actor,i)=>({level:{floor:49-i},people:[actor]}));
+        const aboard=all.slice(count);
+        const shots=chapterShots(c,lost,aboard,pack);
+        assert.deepEqual(shots.flatMap(s=>s.people??[]),all.slice(0,count));
+        assert.equal(shots.at(-1).lobby,aboard);
+        assert.equal(shots.at(-1).line,count===n?pack.silence:pack.chapters[c].waiting);
+        assert.ok(!shots.some(s=>s.crowd));
+      }
+    }
+  }
+});
+test("Longer routes split passengers, keep unique descending calls and leave room for 00",()=>{
+  assert.deepEqual(rescueTargets,[13,13,15,17,20]);
+  let previous, max=0;
+  for(let c=0;c<5;c++){
+    const sizes=new Set();
+    for(let i=0;i<350;i++){
+      const ss=directRoute(dressRoute(route(c),c,a=>a.reverse()),c,seal,false,Math.random,previous);
+      const patterns=ss.filter(s=>s.scare);
+      if(patterns.length){
+        assert.notEqual(scareFamily(patterns[0].scare),scareFamily(previous));
+        previous=patterns.at(-1).scare;
+      }
+      const calls=ss.length-1;
+      sizes.add(calls);
+      assert.ok(calls>=[13,13,15,18,21][c] && calls<=[13,13,16,19,23][c]);
+      if(c>=2) assert.ok(calls>max);
+      insertPhantom(ss,c,false,()=>0);
+      assert.equal(ss[0].floor,50);
+      assert.equal(ss.at(-1).floor,1);
+      assert.equal(ss.flatMap(s=>s.actors).filter(a=>a.kind==="H").length,rescueTargets[c]);
+      for(let j=1;j<ss.length;j++){
+        assert.ok(ss[j].floor<ss[j-1].floor);
+        assert.ok(ss[j].actors.length || ss[j].phantom || ss[j].floor===1);
+      }
+    }
+    if(c>=2) assert.ok(sizes.size>1);
+    max=Math.max(...sizes)+Number(c>=2);
   }
 });

@@ -153,6 +153,28 @@ function footprintGhost(chapter, random = Math.random) {
   return { kind: "G", form: "footprints", lane: 0, trail, at };
 }
 
+const rescueTargets = [13, 13, 15, 17, 20];
+
+// Keep the first four calls familiar. Split groups before dealing rooms
+// and timing their arrivals. Leave space for an optional unlisted floor
+// between the ranges of successive chapters.
+function laterCalls(chapter) {
+  const calls = ["M", "HHG", "H", "HG", "HM", "GG", "HH", "MG", "HHG"];
+  if (chapter >= 2) {
+    const extra = rescueTargets[chapter] - rescueTargets[0];
+    for (let i = 0; i < extra; i++)
+      calls.push(i === 0 || Math.random() < 0.73 ? "HG" : "H");
+    if (chapter >= 3) calls.push("G");
+    const split = Math.floor(Math.random() * (chapter === 4 ? 3 : 2));
+    for (let i = 0; i < split; i++) {
+      const group = calls.indexOf(i === 0 ? "HHG" : "HH");
+      calls[group] = calls[group].slice(1);
+      calls.push("H");
+    }
+  }
+  return shuffled(calls);
+}
+
 function route(chapter) {
   // H = human, G = apparition, M = disguised apparition.
   const encounters = [
@@ -160,14 +182,9 @@ function route(chapter) {
     "G",
     "HH",
     "HG",
-    ...shuffled(["M", "HHG", "H", "HG", "HM", "GG", "HH", "MG", "HHG"]),
+    ...laterCalls(chapter),
   ];
   if (chapter != null) {
-    // Shift a shopper to a crowded landing, keeping thirteen rescues.
-    if (chapter === 2) {
-      encounters[encounters.lastIndexOf("HH")] = "H";
-      encounters[encounters.lastIndexOf("HG")] = "HHG";
-    }
     // Keep one of the last two stops a mixed encounter or a disguise.
     const hard = (p) => p.includes("M") || p.includes("HG");
     if (!encounters.slice(-2).some(hard)) {
@@ -177,11 +194,20 @@ function route(chapter) {
     }
   }
   const seat = planSeat(chapter);
-  const seatIndex = seat
+  let seatIndex = seat
     ? shuffled(encounters.flatMap((pattern, i) =>
         i >= 4 && pattern === seat.kind ? [i] : [],
       ))[0]
     : -1;
+  // Reserve a gap between a seated figure and possible wet footsteps.
+  const wet = encounters.indexOf("GG");
+  if (seat && Math.abs(seatIndex - wet) === 1) {
+    const other = encounters.findIndex((p,i) => i >= 4 && Math.abs(i-wet)>1 && p==="HG");
+    if(other >= 0) {
+      [encounters[other],encounters[seatIndex]] = [encounters[seatIndex],encounters[other]];
+      seatIndex=other;
+    }
+  }
   // Deal each new visitor into a lead position so it cannot be hidden
   // behind another ghost. Keep an ordinary mimic in the mixed encounter.
   // Reserve the neck spirit as a possible watcher if both dolls are unavailable.
@@ -198,7 +224,7 @@ function route(chapter) {
     if (i === seatIndex) return;
     if (pattern === "MG") return "mimic";
     if (pattern.includes("M")) return disguises.pop();
-    if (pattern.includes("G")) return visitors.pop();
+    if (pattern.includes("G")) return visitors.pop() ?? "resident";
   });
   // The guard always charges. Pick one to three additional ambushes.
   const candidates = leads.flatMap((form, i) =>
@@ -398,6 +424,7 @@ function route(chapter) {
 if (typeof module !== "undefined")
   module.exports = {
     route,
+    rescueTargets,
     planSeat,
     footprintGhost,
     npcRate,

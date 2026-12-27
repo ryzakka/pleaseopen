@@ -1,5 +1,7 @@
 // Each destination has its own cast. The service elevator is the one
 // constant: its counter rolls back to 50 even in a low-rise school.
+const targets = typeof module === "undefined" ? rescueTargets : require("./route.js").rescueTargets;
+const rescueTotal = targets.reduce((sum, n) => sum+n, 0);
 const chapterSettings = [
   { hour: "23.46", height: [0.94, 1, 0.71, 1], rate: 0.72, tone: "#542006" },
   { hour: "00.13", height: [0.97, 1.01, 1.04, 0.96], rate: 0.76, tone: "#18303b" },
@@ -9,7 +11,7 @@ const chapterSettings = [
 ];
 const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
 function chapterList(pack) {
-  return chapterSettings.map((settings, i) => ({ ...settings, ...pack.chapters[i] }));
+  return chapterSettings.map((settings, i) => ({ ...settings, target:targets[i], ...pack.chapters[i] }));
 }
 let chapters = chapterList(storyPacks.id);
 
@@ -313,18 +315,18 @@ function progressLog() {
     if (
       Array.isArray(saved) &&
       saved.length <= chapters.length &&
-      saved.every((n) => Number.isInteger(n) && n >= 0 && n <= 15)
+      saved.every((n,i) => Number.isInteger(n) && n >= 0 && n <= Math.max(15, targets[i]))
     )
-      best = saved;
+      best = saved.map((n,i) => Math.min(n, targets[i]));
   } catch {}
   // Older saves only recorded bests. Use them once as a migration baseline.
-  let latest = best.map((n) => Math.min(13, n));
+  let latest = best.slice();
   try {
     const last = JSON.parse(localStorage.getItem(key + ".latest"));
     if (
       Array.isArray(last) &&
       last.length === best.length &&
-      last.every((n) => Number.isInteger(n) && n >= 0 && n <= 13)
+      last.every((n,i) => Number.isInteger(n) && n >= 0 && n <= targets[i])
     )
       latest = last;
   } catch {}
@@ -333,7 +335,7 @@ function progressLog() {
     latest,
     unlocked: () => Math.min(chapters.length - 1, best.length),
     complete(i, n) {
-      if (i > best.length || i >= chapters.length) return;
+      if (i < 0 || i > best.length || i >= chapters.length || !Number.isInteger(n) || n < 0 || n > targets[i]) return;
       best[i] = Math.max(n, best[i] ?? 0);
       latest[i] = n;
       try {
@@ -348,11 +350,11 @@ if (typeof module !== "undefined") module.exports.progressLog = progressLog;
 function storyEnding(counts, pack = storyPacks.en) {
   if (counts.length !== chapters.length) return null;
   const total = counts.reduce((sum, n) => sum + n, 0);
-  const index = total === 65 ? 2 : total >= 33 ? 1 : 0;
+  const index = total === rescueTotal ? 2 : total >= rescueTotal/2 ? 1 : 0;
   return {
     ...pack.endings[index],
     time: ["23.46", "05.13", "05.14"][index],
-    tile: 4 + index,
+    index,
     total,
   };
 }

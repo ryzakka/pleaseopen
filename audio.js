@@ -395,6 +395,14 @@ const fx = (() => {
         );
       }
     },
+    streetStep(i) {
+      if (!ac || muted) return;
+      const pan = inHall(0.48 * Math.sin(i * 1.27), 0.14);
+      // Shoes on rain-soaked paving, then a softer splash.
+      play(148, 67, 0.12, 0.085, 0, false, pan, 0.005);
+      play(1380, 420, 0.26, 0.076, 0.02, true, pan);
+      play(2560, 840, 0.18, 0.045, 0.09, true, pan);
+    },
     memory(count, tile) {
       if (!ac || muted) return;
       // The lift falls quiet, leaving only the intercom and the rain.
