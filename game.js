@@ -70,6 +70,7 @@ let loadFailed = false,
 Promise.all([
   lettering,
   ...[
+    "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff",
     "lift",
     "cover",
     "placesA",
@@ -175,13 +176,14 @@ function start() {
   cab.dataset.chapter = chapter;
   for (const key of ["view","count","close"]) {
     const tag = key === "count" ? "aboard" : key;
-    el(key).setAttribute("aria-label", (chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
+    el(key).setAttribute("aria-label", (chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
   }
-  el("railOpen").hidden = chapter !== 7;
-  el("railOpen").setAttribute("aria-label", words.rail.open);
+  el("railOpen").hidden = chapter < 7;
+  el("railOpen").setAttribute("aria-label", chapter === shopId ? words.shop.open : words.rail.open);
   if (chapter >= 6) {
     elevator = { model: chapter };
-    if (chapter === 7) railKeys();
+    if (chapter === shopId) shopKeys();
+    else if (chapter === 7) railKeys();
     else busButton(el("key"));
   } else if (elevator?.model !== chapter) {
     elevator = makeElevator(art.lift, art.interiors, art.cover, chapter);
@@ -191,6 +193,13 @@ function start() {
   el("siteName").textContent = chapters[chapter].panel;
   resizeCabin();
   npcRate = chapters[chapter].rate;
+  if (chapter === shopId) {
+    startShop();
+    lastFrame = performance.now();
+    draw();
+    requestAnimationFrame(frame);
+    return;
+  }
   stops = chapter >= 6 ? startBus() : directRoute(
     dressRoute(route(chapter), chapter, shuffled),
     chapter,
@@ -263,6 +272,7 @@ function arrive() {
   } else fx.door(true);
 }
 function closeLift() {
+  if (chapter === shopId) return pressShop(false);
   if (busPause.open) return;
   if (state === "visit" && stop.forest) return pressForest(false);
   if (chapter === 7 && state === "exit" && !isFinite(shut) && railTerminalReady()) {
@@ -338,7 +348,7 @@ function finish(lost) {
   el("summary").textContent = lost
     ? words.breach(passengers.length)
     : words.score(passengers.length, missed);
-  const next = !lost && chapter < chapters.length - 1;
+  const next = !lost && following(chapter) != null;
   el("next").hidden = !next;
   el("epilogue").hidden = !next || !storyEnding(logbook.latest, words);
   el("retry").classList.toggle("primary", !next);
@@ -421,6 +431,7 @@ function boardPassenger(a) {
     );
 }
 function update(dt) {
+  if (chapter === shopId) return updateShop(dt);
   if (chapter === 7) busRun.clock += dt;
   if (state === "platform") return;
   if (state === "memory") return advanceMemory(dt);
@@ -1060,6 +1071,7 @@ function drawBoarding() {
 }
 
 function draw() {
+  if (chapter === shopId) { renderShop(); present(); return; }
   if (state === "memory") return memoryScene();
   if (chapter >= 6) {
     if (state === "caught") {
@@ -1220,13 +1232,13 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
-const logbook = progressLog(busScore);
+const logbook = progressLog(busScore, railScore);
 let selected = logbook.unlocked();
 function menuLabel() {
   el("start").textContent =
-    logbook.unlocked() === chapters.length - 1
+    campaign.every(logbook.cleared)
       ? words.select
-      : logbook.best.length
+      : logbook.cleared(0)
         ? words.resume
         : words.start;
 }
@@ -1240,7 +1252,7 @@ el("enter").onclick = () => {
 el("back").onclick = () => el("story").close();
 el("next").onclick = () => {
   goHome();
-  chapterCard(chapter + 1);
+  chapterCard(following(chapter));
 };
 
 el("skip").onclick = endMemory;
@@ -1265,7 +1277,7 @@ el("advance").onclick = () => {
 };
 el("skipIntro").onclick = finishOpening;
 el("prologue").oncancel = finishOpening;
-el("railOpen").onclick = openRailDoors;
+el("railOpen").onclick = () => chapter === shopId ? pressShop(true) : openRailDoors();
 closeButton.onclick = closeLift;
 el("retry").onclick = start;
 el("home").onclick = () => el("result").close();
@@ -1288,8 +1300,9 @@ const busPause = el("busPause");
 el("pauseBus").onclick = () => {
   if (chapter < 6 || !["visit", "travel", "exit", "platform"].includes(state)) return;
   el("pauseTitle").textContent = words.bus.pause;
-  el("busStats").textContent = busStats();
-  el("endBus").textContent = words.bus.end;
+  busPause.querySelector(".kicker").textContent = chapters[chapter].site;
+  el("busStats").textContent = chapter === shopId ? shopStats() : busStats();
+  el("endBus").textContent = chapter === shopId ? words.shop.quit : words.bus.end;
   fx.pause();
   busPause.showModal();
 };
@@ -1300,7 +1313,8 @@ busPause.onclose = () => {
 };
 el("endBus").onclick = () => {
   busPause.close();
-  endBus(false);
+  if (chapter === shopId) finishShop("quit");
+  else endBus(false);
 };
 document.addEventListener("keydown", (e) => {
   if (el("prologue").open) {
@@ -1311,6 +1325,11 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (busPause.open) return;
+  if (chapter === shopId && state === "visit" && ["ArrowUp","ArrowDown","Space"].includes(e.code)) {
+    e.preventDefault();
+    if (!e.repeat) pressShop(e.code === "ArrowUp");
+    return;
+  }
   if (chapter === 7 && state === "visit" && stop.forest &&
       ["ArrowLeft","ArrowRight","Space"].includes(e.code)) {
     e.preventDefault();

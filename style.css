@@ -795,30 +795,30 @@ form button {
 }
 
 /* The bus is a single moving view, including its destination blind. */
-#cab:is([data-chapter="6"],[data-chapter="7"]) :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
-#cab:is([data-chapter="6"],[data-chapter="7"]) #view {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) #view {
   inset:0!important; margin:auto;
   width:min(100%,177.78dvh)!important; height:100%!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"]) .tools {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) .tools {
   display:flex;top:10px!important;left:8px!important;
   width:auto!important;height:44px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"]) #count {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) #count {
   left:4%!important;bottom:5%;top:auto!important;width:auto!important;height:34px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"]) #close {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) #close {
   left:auto!important;top:auto!important;right:10%;bottom:9%;
   width:clamp(61px,13dvh,115px)!important;height:clamp(61px,13dvh,115px)!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"]) #hint {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) #hint {
   left:50%!important;top:auto!important;transform:translateX(-50%);
   bottom:13%;width:47%!important;height:36px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"]).portrait #hint {bottom:23%;width:90%!important}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]).portrait #hint {bottom:23%;width:90%!important}
 #cab[data-chapter="6"].portrait #close {right:7%;bottom:4%}
-#cab:is([data-chapter="6"],[data-chapter="7"]).portrait #count {bottom:7%}
-#cab:is([data-chapter="6"],[data-chapter="7"]) :is(#close,#railOpen)::before {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]).portrait #count {bottom:7%}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) :is(#close,#railOpen)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -833,7 +833,7 @@ form button {
     radial-gradient(circle at 90% 90%, #161412 2%, #837059 2.5%, transparent 4%),
     url(assets/grain.svg), linear-gradient(115deg, #736650, #2d2721 36%, #453931 60%, #0f0e0c);
 }
-#cab:is([data-chapter="6"],[data-chapter="7"]) #close:disabled.pushed #key {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) #close:disabled.pushed #key {
   filter: brightness(.66);
   box-shadow: 0 0 4px #190901;
 }
@@ -1018,7 +1018,7 @@ form button {
 .filmstrip {
   position:relative;
   display:grid;
-  grid-template-columns: repeat(8,minmax(0,1fr));
+  grid-template-columns: repeat(9,minmax(0,1fr));
   flex:none;
   gap:clamp(6px,.8vw,20px);
   padding:clamp(12px,1.7dvh,25px) 0;
@@ -1070,7 +1070,7 @@ form button {
 .filmstrip button:enabled:is(:hover,[aria-pressed="true"]) canvas {filter:none}
 .filmstrip button[aria-pressed="true"] {box-shadow:0 0 0 1px #c54734}
 .filmstrip button[aria-pressed="true"] span {background:#a12d20;color:#fff0db}
-#lessons {grid-template-columns: repeat(5,minmax(0,1fr))}
+#lessons {grid-template-columns: repeat(6,minmax(0,1fr))}
 #lessons canvas {object-position:50% 32%}
 #motionNotice {max-width:42ch}
 #prologue {background:#030304;overflow:hidden}
@@ -1306,3 +1306,22 @@ form button {
 #cab[data-signal="green"] #openKey {box-shadow:0 0 0 3px #baff9c,0 0 24px #7bef59}
 #cab[data-signal="orange"] #close:enabled #key {box-shadow:0 0 0 3px #ffbc73,0 0 24px #ff7500}
 #cab[data-signal] button:disabled :is(#key,#openKey) {filter:brightness(.38)}
+
+/* Switches align with the enamel plate in the same normalized scene. */
+#cab[data-chapter="8"] :is(#close,#railOpen) {
+  inset:auto!important; left:var(--shop-x)!important; top:var(--shop-y)!important;
+  width:var(--shop-key)!important; height:var(--shop-key)!important;
+  transform:translate(-50%,-50%); border:none; background:none; border-radius:50%;
+  padding:0; touch-action:manipulation;
+}
+#cab[data-chapter="8"] #close {top:var(--shop-down)!important;left:var(--shop-right)!important}
+#cab[data-chapter="8"] #hint {
+  bottom:auto;top:32%!important;width:min(55%,520px)!important;min-height:38px;
+  padding:5px 10px;height:auto!important; color:#e9dfc7;
+}
+#cab[data-chapter="8"].portrait #hint {width:96%!important;top:29%!important;bottom:auto}
+#cab[data-chapter="8"].portrait #count {left:3%!important;bottom:9%}
+#cab[data-chapter="8"] :is(#key,#openKey) {box-shadow:0 2px 5px #0009}
+#cab[data-chapter="8"] button:enabled #openKey {box-shadow:0 0 13px #efd48890}
+#cab[data-chapter="8"] button:disabled :is(#openKey,#key) {filter:brightness(.64)}
+#cab[data-chapter="8"] button:active :is(#openKey,#key) {transform:scale(.93)}

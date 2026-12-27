@@ -1,7 +1,13 @@
 // Each destination has its own cast. The service elevator is the one
 // constant: its counter rolls back to 50 even in a low-rise school.
 const liftTargets = typeof module === "undefined" ? rescueTargets : require("./route.js").rescueTargets;
-const trainRequirement = 20;
+// Scene IDs are stable keys into art, NPC, audio and legacy save tables.
+// Only the campaign determines the chapter numbers on screen.
+const shopId = 8;
+const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, 5];
+const chapterNumber = id => campaign.indexOf(id) + 1;
+const following = id => campaign[chapterNumber(id)];
+const milestones = { 6: 20, 7: 25 };
 const targets = [...liftTargets, 24];
 const rescueTotal = targets.reduce((sum, n) => sum+n, 0);
 const chapterSettings = [
@@ -13,6 +19,7 @@ const chapterSettings = [
   { hour: "02.44", height: [1.03, 0.95, 1.01, 0.99], rate: 0.91, tone: "#493014" },
   { hour: "03.17", height: [0.96, 0.97, 1, 0.98, 1.03, 0.91, 0.94, 1.02], rate: 1, tone: "#211919" },
   { hour: "04.12", height: [0.96, 0.94, 1.03, 0.95], rate: 1 },
+  { hour: "00.00", height: [1,1,1,1,1,1], rate: 1 },
 ];
 const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
 function chapterList(pack) {
@@ -314,7 +321,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
 
 if (typeof module !== "undefined")
   module.exports = {
-    chapters, targets, trainRequirement,
+    chapters, targets, campaign, chapterNumber, following, milestones,
     dressRoute,
     locationTile,
     doorways,
@@ -323,53 +330,73 @@ if (typeof module !== "undefined")
   };
 
 // A bus record can qualify mid-circuit. Only terminal results feed the epilogue.
-function progressLog(bus = { best: 0 }) {
-  const key = "pleaseopen.chapters.1";
-  let best = [];
-  try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (
-      Array.isArray(saved) &&
-      saved.length <= targets.length &&
-      saved.every((n,i) => Number.isInteger(n) && n >= 0 && n <= Math.max(15, targets[i]))
-    )
-      best = saved.map((n,i) => Math.min(n, targets[i]));
-  } catch {}
-  // Older saves only recorded bests. Use them once as a migration baseline.
-  let latest = best.slice();
-  try {
-    const last = JSON.parse(localStorage.getItem(key + ".latest"));
-    if (
-      Array.isArray(last) &&
-      last.length === best.length &&
-      last.every((n,i) => Number.isInteger(n) && n >= 0 && n <= targets[i])
-    )
-      latest = last;
-  } catch {}
+function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
+  const key = "pleaseopen.chapters.2";
+  const old = "pleaseopen.chapters.1";
+  const read = k => {
+    try { return JSON.parse(localStorage.getItem(k)); } catch { return null; }
+  };
+  const valid = (n, cap) => Number.isInteger(n) && n >= 0 && n <= cap;
+  const saved = read(key);
+  // Slots can now be completed out of numeric order. Empty slots stay null,
+  // distinct from an evacuation that saved zero people.
+  const best = targets.map(() => null), latest = best.slice();
+  let legacy = -1, store = null;
+  if (saved && Array.isArray(saved.best)) {
+    for (const [i, cap] of targets.entries()) {
+      if (!valid(saved.best[i], cap)) continue;
+      best[i] = saved.best[i];
+      latest[i] = valid(saved.latest?.[i], best[i]) ? saved.latest[i] : best[i];
+    }
+    if (valid(saved.legacy, 7)) legacy = saved.legacy;
+    if (valid(saved.store, 18)) store = saved.store;
+  } else {
+    const scores = read(old), last = read(old + ".latest");
+    if (Array.isArray(scores) && scores.length <= targets.length &&
+        scores.every((n,i) => valid(n, Math.max(15, targets[i])))) {
+      scores.forEach((n, i) => {
+        best[i] = Math.min(n, targets[i]);
+        latest[i] = last?.length === scores.length && valid(last[i], best[i]) ? last[i] : best[i];
+      });
+      legacy = Math.min(6, scores.length);
+      if (legacy === 6 && Math.max(bus.best, best[6]) >= milestones[6]) legacy = 7;
+    }
+  }
+  function record(id) {
+    if (id === 6) return Math.max(bus.best, best[6] ?? 0);
+    if (id === 7) return rail.best;
+    return id === shopId ? store : best[id];
+  }
+  function cleared(id) {
+    return milestones[id] ? record(id) >= milestones[id] : record(id) != null;
+  }
+  function available(id) {
+    if (!campaign.includes(id)) return false;
+    if (id <= legacy) return true;
+    // A pre-shuffle school result may predate the bus. It cannot by itself
+    // satisfy the old 20-passenger requirement for train access.
+    if (id === 7 && !cleared(6)) return false;
+    const i = campaign.indexOf(id);
+    return !i || (available(campaign[i-1]) && cleared(campaign[i-1]));
+  }
   return {
-    best,
-    latest,
-    // Older saves may only have a first-terminal result.
-    get busBest() { return Math.max(best[6] ?? 0, bus.best); },
-    unlocked() {
-      if (best.length < liftTargets.length) return best.length;
-      return this.busBest >= trainRequirement ? 7 : 6;
-    },
+    best, latest, record, cleared, available,
+    unlocked: () => campaign.find(id => available(id) && !cleared(id)) ?? campaign.at(-1),
     complete(i, n) {
-      if (i < 0 || i > best.length || i >= targets.length || !Number.isInteger(n) || n < 0 || n > targets[i]) return;
-      best[i] = Math.max(n, best[i] ?? 0);
-      latest[i] = n;
-      try {
-        localStorage.setItem(key, JSON.stringify(best));
-        localStorage.setItem(key + ".latest", JSON.stringify(latest));
-      } catch {}
+      if (!available(i) || !valid(n, i === shopId ? 18 : targets[i])) return;
+      if (i === shopId) store = Math.max(n, store ?? 0);
+      else {
+        best[i] = Math.max(n, best[i] ?? 0);
+        latest[i] = n;
+      }
+      try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy })); } catch {}
     },
   };
 }
 if (typeof module !== "undefined") module.exports.progressLog = progressLog;
 
 function storyEnding(counts, pack = storyPacks.en) {
-  if (counts.length !== targets.length) return null;
+  if (counts.length !== targets.length || counts.includes(null)) return null;
   const total = counts.reduce((sum, n) => sum + n, 0);
   const index = total === rescueTotal ? 2 : total >= rescueTotal/2 ? 1 : 0;
   return {

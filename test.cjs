@@ -1341,7 +1341,12 @@ test("Story progress unlocks in order, remembers personal bests and keeps the tr
   progress.complete(0, 1);
   assert.equal(progress.unlocked(), 1);
   assert.equal(progress.best[0], 12);
-  for (let i = 1; i <= 6; i++) progress.complete(i, 13);
+  progress.complete(1, 13);
+  assert.equal(progress.unlocked(), 8);
+  assert.equal(progress.available(2), false);
+  progress.complete(8, 9);
+  progress.complete(2, 15);
+  progress.complete(6, 13);
   assert.equal(progress.unlocked(), 6);
   assert.equal(progress.best.length, 7);
 });
@@ -1483,8 +1488,10 @@ test("All three endings use the latest completed runs, including zero survivors"
     const previous = [13, 13, 15, 17, 20];
     store.set("pleaseopen.chapters.1", JSON.stringify(previous));
     const log = progressLog();
-    assert.equal(log.unlocked(), 5);
-    assert.deepEqual(log.latest, previous);
+    assert.ok(log.available(5));
+    assert.equal(log.unlocked(), 8);
+    assert.deepEqual(log.latest, [...previous,null,null]);
+    log.complete(8, 0);
     assert.equal(storyEnding(log.latest), null);
     assert.equal(storyEnding([13, 13, 13, 13]), null);
     rescueTargets.forEach((n,i)=>log.complete(i,n));
@@ -1506,8 +1513,10 @@ test("All three endings use the latest completed runs, including zero survivors"
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
     for (let i = 0; i < allChapters.length; i++) log.complete(i, 0);
     assert.equal(storyEnding(progressLog().latest).total, 0);
-    assert.equal(progressLog().unlocked(), 7);
-    store.delete("pleaseopen.chapters.1.latest");
+    assert.ok(progressLog().available(7));
+    const saved=JSON.parse(store.get("pleaseopen.chapters.2"));
+    delete saved.latest;
+    store.set("pleaseopen.chapters.2",JSON.stringify(saved));
     assert.deepEqual(progressLog().latest, targets);
   } finally {
     if (old) global.localStorage = old;
@@ -1953,6 +1962,10 @@ test("All three languages cover every menu, control and story field", () => {
     assert.equal(pack.voices.length, allChapters.length);
     assert.doesNotMatch(JSON.stringify(pack), /sora|ソラ/i);
     for(const [i,site] of pack.chapters.entries()){
+      if (i === 8) {
+        assert.ok(pack.shop.enter && site.warning && site.intro && site.waiting && site.outside);
+        continue;
+      }
       if (i === 7) {
         assert.ok(pack.rail.enter && pack.rail.open && pack.rail.close && site.warning && site.intro);
         continue;
@@ -2770,13 +2783,14 @@ test("Each opening has a unique Japanese address matching its romanized block nu
 
 test("The illustrated guide has a title, instructions and a warning in each language", () => {
   for (const pack of Object.values(languages)) {
-    assert.equal(pack.lessons.length, 5);
-    assert.match(pack.lessons[4][1], /08/);
+    assert.equal(pack.lessons.length, 6);
+    assert.match(pack.lessons[5][1], /07/);
     for (const page of pack.lessons) {
       assert.equal(page.length, 3);
       assert.ok(page.every(line => line.trim().length));
     }
-    assert.match(pack.lessons[3][1], /07/);
+    assert.match(pack.lessons[3][1], /03/);
+    assert.match(pack.lessons[4][1], /05/);
   }
 });
 
@@ -2975,7 +2989,7 @@ test("Train records do not change a completed story or the Kisaragi high score",
     assert.equal(busRecord("pleaseopen.rail.1").best, 72);
     const log = progressLog();
     log.complete(7, 72);
-    assert.equal(log.unlocked(), 7);
+    assert.equal(log.available(7), true);
     assert.deepEqual(log.latest, targets);
     assert.equal(storyEnding(log.latest).total, 124);
   } finally {
@@ -3081,50 +3095,63 @@ test("Forest close-ups match the selected spirit and reduced motion adds two sec
   }
 });
 
-test("A single 20-rider bus run unlocks Aone immediately without changing the story", () => {
+test("The nine chapters retain stable scene IDs, with bus and rail milestones in order", () => {
   const { busRecord } = require("./bus.js");
-  const { trainRequirement } = require("./story.js");
-  assert.equal(trainRequirement, 20);
-  const record = busRecord();
-  const log = progressLog(record);
-  record.note(12);
-  record.note(8);
-  for (const [i, target] of rescueTargets.entries()) log.complete(i, target);
-  assert.equal(log.unlocked(), 6);
-  assert.equal(log.busBest, 12);
-  record.note(19);
-  assert.equal(log.unlocked(), 6);
-  record.note(20);
-  assert.equal(log.unlocked(), 7);
-  assert.equal(storyEnding(log.latest), null);
-  log.complete(6, 4);
-  record.note(4);
-  assert.equal(log.unlocked(), 7);
-  assert.equal(log.latest[6], 4);
-  assert.equal(log.busBest, 20);
+  const { campaign, following, chapterNumber, milestones } = require("./story.js");
+  assert.deepEqual(campaign.map(id=>allChapters[id].name),[
+    "Apartemen Tua","Apartemen Baru","Minimarket","Pusat Perbelanjaan","Bus Terakhir",
+    "Sekolah","KRL Malam","Rumah Sakit","Pabrik Industri"
+  ]);
+  assert.deepEqual(milestones,{6:20,7:25});
+  const bus=busRecord(), train=busRecord("pleaseopen.rail.1");
+  const log=progressLog(bus,train);
+  for (const [i,id] of campaign.entries()) {
+    assert.equal(chapterNumber(id),i+1);
+    assert.equal(following(id),campaign[i+1]);
+    assert.equal(log.unlocked(), id);
+    assert.deepEqual(campaign.filter(log.available), campaign.slice(0,i+1));
+    if(milestones[id]) {
+      const record=id===6?bus:train;
+      record.note(milestones[id]-1);
+      record.note(8);
+      assert.ok(!log.available(following(id)));
+      record.note(milestones[id]);
+      if(id===6) log.complete(6,4);
+      record.note(0);
+      assert.equal(log.record(id),milestones[id]);
+    } else log.complete(id,0);
+  }
+  assert.equal(log.latest[6],4);
+  assert.equal(log.record(8),0);
+  assert.equal(storyEnding(log.latest).total,4);
 });
 
-test("Only eligible bus saves grant train access, even with a prior train score", () => {
-  const { busRecord } = require("./bus.js");
-  const old = global.localStorage;
-  const data = new Map([["pleaseopen.rail.1", "85"]]);
-  global.localStorage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) };
-  const reload = () => progressLog(busRecord()).unlocked();
+test("Legacy readers keep prior access, and new saves remember sparse chapter IDs after reload", () => {
+  const old=global.localStorage;
+  const data=new Map();
+  global.localStorage={getItem:key=>data.get(key),setItem:(key,v)=>data.set(key,v)};
   try {
-    busRecord().note(22);
-    assert.equal(reload(), 0);
-    data.set("pleaseopen.chapters.1", JSON.stringify(rescueTargets));
-    assert.equal(reload(), 7);
-    data.delete("pleaseopen.survival.1");
-    data.set("pleaseopen.chapters.1", JSON.stringify([...rescueTargets, 19]));
-    assert.equal(reload(), 6);
-    data.set("pleaseopen.chapters.1", JSON.stringify([...rescueTargets, 20]));
-    assert.equal(reload(), 7);
-    data.set("pleaseopen.chapters.1", JSON.stringify([...rescueTargets, 0]));
-    busRecord().note(20);
-    assert.equal(reload(), 7);
+    for(let n=0;n<=6;n++){
+      data.set("pleaseopen.chapters.1",JSON.stringify(rescueTargets.slice(0,n)));
+      const log=progressLog();
+      for(let id=0;id<=n;id++)assert.ok(log.available(id));
+      assert.equal(log.available(7),false);
+    }
+    data.set("pleaseopen.chapters.1",JSON.stringify([...rescueTargets,20]));
+    const log=progressLog();
+    assert.ok(log.available(7));
+    assert.equal(log.unlocked(),8);
+    log.complete(8,16);
+    assert.equal(progressLog().record(8),16);
+    assert.ok(progressLog().available(7));
+    data.clear();
+    const fresh=progressLog();
+    [0,1,8,2,6].forEach(id=>fresh.complete(id,id===6?21:1));
+    assert.equal(progressLog().unlocked(),4);
+    assert.equal(progressLog().available(3),false);
+    assert.equal(storyEnding(progressLog().latest),null);
   } finally {
-    if (old) global.localStorage = old;
+    if(old)global.localStorage=old;
     else delete global.localStorage;
   }
 });
@@ -3156,4 +3183,115 @@ test("PCM cues are separate, audible at the event, and fit the animated doors", 
   assert.equal(clips.slide[1], opening * 1000);
   assert.equal(clips.railDoor[1], opening * 1000);
   assert.equal(clips.return[1], closing * 1000);
+});
+
+const {shopNight,shopVisit,shopInput,shopTick,shopTime,shopCan,shutterStops} = require("./shop.js");
+function waitShop(v, seconds, cue) {
+  for(let left=seconds; left>1e-8; left-=.05) shopTick(v,Math.min(.05,left),cue);
+}
+function waitingShop(changes={}) {
+  const v=shopVisit({...shopNight(()=>.42)[0],attention:3,...changes},false);
+  waitShop(v,2.5);
+  return v;
+}
+test("Minazuki has six hours, two separated incidents, 18 humans, and a shuffled deck of clues",()=>{
+  const seen=new Set();
+  for(let n=0;n<200;n++){
+    const night=shopNight();
+    assert.ok(!night[0].ghost && night[1].ghost);
+    assert.equal(night[0].minute,0);
+    assert.ok(Math.abs(night.at(-1).minute+night.at(-1).span-360)<1e-6);
+    for(let h=0;h<6;h++){
+      const hour=night.filter(v=>v.hour===h);
+      assert.equal(hour.filter(v=>!v.ghost).length,3);
+      assert.ok(hour.every(v=>v.minute>=h*60 && v.minute<(h+1)*60));
+    }
+    const alerts=night.filter(v=>v.alarm);
+    assert.equal(alerts.length,2);
+    assert.ok(alerts[1].hour-alerts[0].hour>=2);
+    for(const [i,v] of night.entries()){
+      assert.ok(!v.double || !v.ghost);
+      if(v.trick==="return")assert.equal(v.role,night[i-1].role);
+      else if(i)assert.notEqual(v.role,night[i-1].role);
+      seen.add(v.trick);
+      seen.add(v.clue);
+    }
+  }
+  for(const k of ["blood","hair","bend","hand","shadow","mirror","float","twin","echo","return","cart","grip"])
+    assert.ok(seen.has(k),k);
+});
+test("Shutter notches require separate presses. A human crosses once and a ghost breaches on the fourth press",()=>{
+  for(const ghost of [false,true]){
+    const v=waitingShop({ghost});
+    const sounds=[];
+    for(let i=1;i<=3;i++){
+      assert.ok(shopInput(v,true));
+      assert.ok(!shopInput(v,true));
+      waitShop(v,.23);
+      assert.equal(v.position,shutterStops[i]);
+    }
+    assert.ok(!shopCan(v,true));
+    waitShop(v,.6);
+    assert.ok(shopInput(v,true));
+    assert.ok(!shopInput(v,false));
+    waitShop(v,5,name=>sounds.push(name));
+    assert.equal(v.result,ghost?"lost":"saved");
+    assert.equal(sounds.filter(name=>name==="board").length,ghost?0:1);
+  }
+});
+test("Looking longer draws both visitors down. A slow decision loses a rescue or the game",()=>{
+  for(const ghost of [true,false]){
+    const v=waitingShop({ghost,attention:.82});
+    waitShop(v,4);
+    assert.equal(v.noticed,Infinity);
+    shopInput(v,true);
+    waitShop(v,1);
+    assert.ok(isFinite(v.noticed));
+    waitShop(v,8);
+    assert.equal(v.result,ghost?"lost":"missed");
+  }
+});
+test("The second pair must move away before opening",()=>{
+  for(const delay of [1,3]){
+    const v=waitingShop({double:true});
+    for(let i=0;i<3;i++){shopInput(v,true);waitShop(v,.3);}
+    waitShop(v,delay);
+    shopInput(v,true);waitShop(v,5);
+    assert.equal(v.result,delay===1?"lost":"saved");
+  }
+});
+test("A grip or a closing-time surge takes repeated down taps and respects the last safe tap",()=>{
+  for(const alarm of [false,true])for(const early of [true,false]){
+    const v=waitingShop({trick:alarm?"plain":"grip",ghost:true,alarm});
+    if(alarm)waitShop(v,.6);
+    else {shopInput(v,true);waitShop(v,.4);shopInput(v,false);}
+    assert.equal(v.phase,"fight");
+    assert.ok(!shopInput(v,true));
+    for(let i=0;i<v.required-1;i++){assert.ok(shopInput(v,false));waitShop(v,.21);}
+    waitShop(v,v.deadline-v.age+(early?-.01:.01));
+    assert.equal(shopInput(v,false),early);
+    waitShop(v,1.5);
+    assert.equal(v.result,early?"safe":"lost");
+  }
+});
+test("A full shift is winnable at modest tap speed with and without reduced motion",()=>{
+  for(let n=0;n<20;n++){
+    let saved=0,time="00:00";
+    for(const item of shopNight()){
+      const v=shopVisit(item,n%2);
+      for(let frame=0;!v.result&&frame<200;frame++){
+        waitShop(v,.29);
+        assert.ok(shopTime(v)>=time);
+        time=shopTime(v);
+        if(v.phase==="fight")shopInput(v,false);
+        if(v.phase!=="peek")continue;
+        if(v.level<3 && (!v.ghost || v.peak<3))shopInput(v,true);
+        else if(v.ghost)shopInput(v,false);
+        else if(!v.double || v.exposure>2.7)shopInput(v,true);
+      }
+      assert.equal(v.result,item.ghost?"safe":"saved");
+      if(v.saved)saved++;
+    }
+    assert.equal(saved,18);
+  }
 });

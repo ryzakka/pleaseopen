@@ -10,7 +10,19 @@ function fitBus() {
   const ratio = cab.clientWidth / cab.clientHeight;
   const w = Math.round(Math.max(414, Math.min(960, ratio * 540)));
   const h = Math.round(Math.max(540, Math.min(805, w / ratio)));
-  const portrait = w < 570;
+  const portrait = chapter === shopId ? ratio < 1.03 : w < 570;
+  if (chapter === shopId) {
+    const area = Math.min(cab.clientWidth,cab.clientHeight*16/9);
+    const width = Math.max(.565,Math.min(.75,.99*h/w));
+    const right = (1+width)/4;
+    const prop = (name,value) => cab.style.setProperty("--shop-"+name,value);
+    prop("x", "calc(50% + "+(area*(portrait?-.12:right))+"px)");
+    prop("right", "calc(50% + "+(area*(portrait?.12:right))+"px)");
+    prop("y", portrait?"88.9%":"48.1%");
+    prop("down", portrait?"88.9%":"64.1%");
+    prop("key", Math.max(40,portrait?Math.min(area*.21,cab.clientHeight*.116):
+      Math.min(cab.clientHeight*.144,area*.11))+"px");
+  }
   busFrame.width = w;
   busFrame.height = h;
   present = makeDisplay(el("view"), busFrame, (w / h) * 0.9, true, Math.round(h * 2 / 3));

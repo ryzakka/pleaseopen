@@ -9,6 +9,7 @@ const districts = [
   ["黒鉄町", "Kurogane-cho", "5-13-1"],
   ["黒鉄町", "Kurogane-cho", "5-13-2"],
   ["青根村", "Aone-mura", "1-2-8"],
+  ["水無月通", "Minazuki-dori", "2-4-3"],
 ];
 function streetAddress(n) {
   const [area, roman, block] = districts[n];
@@ -22,6 +23,7 @@ if (typeof module !== "undefined") module.exports = { streetAddress };
 
 // The same 3:2 negatives are used in the selector, strip and opening shot.
 function streetPhoto(g, n) {
+  if (n === shopId) return shopPhoto(g, false);
   const sheet = n === 7 ? art.railLine : n < 4 ? art.placesA : art.placesB;
   printTile(g, sheet, n === 7 ? 0 : n % 4);
 }
@@ -31,6 +33,7 @@ function printTile(g, sheet, n) {
     0, 0, g.canvas.width, g.canvas.height);
 }
 function hallPhoto(g, n) {
+  if (n === shopId) return shopPhoto(g, true);
   const [sheet, tile] = locationTile(n, [0, 1, 2, 0, 1, 1, 0, 0][n]);
   const image = art[sheet];
   const [x, y, w, h] = tileRect(image, sheet, tile);
@@ -39,8 +42,9 @@ function hallPhoto(g, n) {
 }
 function lessonPhoto(g, page) {
   const { width: w, height: h } = g.canvas;
-  if (page === 3) return streetPhoto(g, 6);
-  if (page === 4) return streetPhoto(g, 7);
+  if (page === 3) return streetPhoto(g, shopId);
+  if (page === 5) return streetPhoto(g, 7);
+  if (page === 4) return streetPhoto(g, 6);
   if (page === 2) return printTile(g, art.placesB, 3);
   hallPhoto(g, 0);
   // Compare the same resident in human and apparition poses.
@@ -76,10 +80,10 @@ function setPrint(canvas, n, tutorial) {
     inscription.lang = "ja";
     frame.append(inscription);
   }
-  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "終バス", "終電"][n]
+  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電"][n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = "一二三四五六七八"[n];
+  seal.textContent = "一二三四五六七八九"[tutorial ? n : chapterNumber(n)-1];
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
   printStill(canvas, n, tutorial);
@@ -106,54 +110,60 @@ function startDrizzle() {
 
 function filmstrip(tutorial, current) {
   const nav = el(tutorial ? "lessons" : "chapters");
-  const frames = tutorial ? words.lessons : chapters;
-  const openCount = tutorial ? frames.length : logbook.unlocked() + 1;
+  const frames = tutorial ? words.lessons : campaign.map(id => chapters[id]);
   nav.onkeydown = (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
-    const next = current + (e.key === "ArrowRight" ? 1 : -1);
-    if (next >= 0 && next < openCount) nav.children[next].click();
+    const direction = e.key === "ArrowRight" ? 1 : -1;
+    let next = (tutorial ? current : campaign.indexOf(current)) + direction;
+    while (nav.children[next]?.disabled) next += direction;
+    nav.children[next]?.click();
   };
   nav.replaceChildren();
-  frames.forEach((frame, n) => {
+  frames.forEach((frame, i) => {
+    const n = tutorial ? i : campaign[i];
     const button = document.createElement("button");
     const thumb = document.createElement("canvas");
     thumb.width = 222;
     thumb.height = 148;
     if (ready) (tutorial ? lessonPhoto : streetPhoto)(thumb.getContext("2d"), n);
     const num = document.createElement("span");
-    num.textContent = digits(n + 1);
+    num.textContent = digits(i + 1);
     button.append(thumb, num);
-    button.disabled = n >= openCount;
+    button.disabled = !tutorial && !logbook.available(n);
     if (button.disabled) {
       button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
-    } else if (!tutorial && logbook.best[n] != null) {
+    } else if (!tutorial && logbook.cleared(n)) {
       button.className = "cleared";
     }
-    button.setAttribute("aria-label", digits(n + 1) + " " + (tutorial ? frame[0] : frame.name));
+    button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name));
     button.setAttribute("aria-pressed", String(n === current));
     button.onclick = () => {
       if (tutorial) guidePage(n);
       else chapterCard(n);
-      nav.children[n].focus({ preventScroll: true });
+      nav.children[i].focus({ preventScroll: true });
     };
     nav.append(button);
   });
 }
 
+function journeyGoal(n) {
+  return words.journey(milestones[n], chapters[following(n)].name, n === 6);
+}
 function chapterCard(n) {
-  if (loadFailed || n < 0 || n > logbook.unlocked()) return;
+  if (loadFailed || !logbook.available(n)) return;
   selected = n;
   const c = chapters[n];
-  slate("chapterNo", words.chapter(digits(n + 1)), c.hour.replace(".", ":"));
+  slate("chapterNo", words.chapter(digits(chapterNumber(n))), c.hour.replace(".", ":"));
   el("chapterName").textContent = c.name;
-  el("chapterText").textContent = c.intro + (n === 6 && logbook.unlocked() < 7
-    ? " " + words.rail.goal(trainRequirement) : "");
+  el("chapterText").textContent = c.intro + (milestones[n] && !logbook.available(following(n))
+    ? " " + journeyGoal(n) : "");
   el("site").textContent = c.site;
   el("warning").textContent = c.warning;
   el("enter").disabled = !ready;
-  el("enter").textContent = !ready ? words.loading : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
-  el("record").textContent = n === 7 ? words.bus.record(railScore.best) : n === 6 ? words.bus.record(logbook.busBest)
+  el("enter").textContent = !ready ? words.loading : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
+  el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
+    : milestones[n] ? words.bus.record(logbook.record(n))
     : logbook.best[n] == null ? words.capacity(c.target) + "  /  50 → 01"
     : words.record(logbook.latest[n], logbook.best[n], c.target);
   setPrint(el("photo"), n, false);
@@ -170,8 +180,8 @@ function guidePage(n) {
   const [heading, text, hint] = words.lessons[n];
   slate("lessonNo", words.step + " " + digits(n + 1), digits(pages));
   el("helpHeading").textContent = heading;
-  el("lessonTitle").textContent = n >= 3 ? chapters[n + 3].site : words.lift;
-  el("lesson").textContent = text + (n === 3 ? " " + words.rail.goal(trainRequirement) : "");
+  el("lessonTitle").textContent = n >= 3 ? chapters[[shopId, 6, 7][n - 3]].site : words.lift;
+  el("lesson").textContent = text + (n >= 4 ? " " + journeyGoal(n + 2) : "");
   el("advice").textContent = hint;
   el("advance").textContent = n === pages - 1 ? words.ok : words.advance;
   const sample = el("sampleKey");
@@ -214,7 +224,7 @@ function showOpening() {
   rain.height = 504;
   const g = rain.getContext("2d");
   const [jp, roman] = streetAddress(chapter);
-  slate("timecode", words.chapter(digits(chapter + 1)), c.hour.replace(".", ":"));
+  slate("timecode", words.chapter(digits(chapterNumber(chapter))), c.hour.replace(".", ":"));
   el("place").textContent = c.site;
   el("addressJP").textContent = jp;
   el("address").textContent = roman;
@@ -317,7 +327,7 @@ function prepareResult(lost, landing) {
     : passengers.length ? "arrived" : "empty";
   el("result").dataset.end = status;
   el("lastChapter").textContent = c.name;
-  slate("where", words.chapter(digits(chapter + 1)), landing);
+  slate("where", words.chapter(digits(chapterNumber(chapter))), landing);
   el("lastSite").textContent = c.site;
   el("lastHour").textContent = c.hour.replace(".", ":");
   el("outcome").textContent = bus && !lost ? words.bus.finished : words[status];
@@ -332,7 +342,8 @@ function prepareResult(lost, landing) {
   photo.width = 900;
   photo.height = 600;
   const g = photo.getContext("2d");
-  if (lost) lastPassenger(g, killer);
+  if (chapter === shopId) shopResultPhoto(g, lost);
+  else if (lost) lastPassenger(g, killer);
   else if (bus) streetPhoto(g, chapter);
   else {
     // Recompose the same evacuation for a taller print, with the first

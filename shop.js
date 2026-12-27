@@ -1,0 +1,356 @@
+// One shift. Every hour has three rescues, with shorter pauses and more
+// apparitions as dawn approaches. Only resolve an interval after the gate seals.
+const shutterStops = [0, 0.05, 0.12, 0.25, 1];
+function shopNight(random = Math.random) {
+  const pick = (list) => list[Math.floor(random() * list.length)];
+  const bags = {};
+  function draw(key, list) {
+    const bag = (bags[key] ??= { pool: [] });
+    if (!bag.pool.length) bag.pool = list.slice();
+    const other = bag.pool.filter((x) => x !== bag.last);
+    const value = pick(other.length ? other : bag.pool);
+    bag.pool.splice(bag.pool.indexOf(value), 1);
+    return (bag.last = value);
+  }
+  const queue = [];
+  const alarms = [pick([1, 2]), pick([4, 5])];
+  for (let hour = 0; hour < 6; hour++) {
+    const start = queue.length;
+    const kinds = [false, false, false, true, true];
+    if (hour >= 2) kinds.push(true);
+    if (hour >= 4) kinds.push(true);
+    if (alarms.includes(hour)) kinds.splice(2, 0, "alarm");
+    const alarmAt = kinds.includes("alarm") ? 2 + Math.floor(random() * (kinds.length - 3)) : -1;
+    if (alarmAt >= 0) kinds.splice(2, 1);
+    for (let i = 0; kinds.length; i++) {
+      const alarm = i === alarmAt;
+      const preferred =
+        !hour && i < 2
+          ? i === 1
+          : queue.length >= 2 && queue.at(-1).ghost === queue.at(-2).ghost
+            ? !queue.at(-1).ghost
+            : pick(kinds);
+      const ghost = alarm || kinds.splice(Math.max(0, kinds.indexOf(preferred)), 1)[0];
+      const role = draw("people", [0, 1, 2, 3, 4, 5]);
+      const clue = !ghost
+        ? "normal"
+        : !hour && i === 1
+          ? "float"
+          : draw("clues", ["bend", "shadow", "blood", "float", "hand", "mirror", "hair", "twin"]);
+      const trick =
+        ghost && !alarm && hour && queue.at(-1)?.trick === "plain" && random() < 0.64
+          ? draw("tricks", ["grip", "cart", "echo"])
+          : "plain";
+      const double = !ghost && hour >= 2 && random() < 0.35 && !queue.at(-1)?.double;
+      const side = random() < 0.5 ? -1 : 1;
+      const attention = 0.75 + random() * (ghost ? 5.3 : 9.8) - hour * 0.08;
+      const visit = {
+        hour,
+        ghost,
+        role,
+        clue,
+        trick,
+        alarm,
+        side,
+        double,
+        attention,
+        stain: !ghost && random() < 0.32,
+        delay: 1.55 + random() * 0.7 - hour * 0.085,
+      };
+      queue.push(visit);
+      if (trick === "echo") queue.push({ ...visit, delay: 1.38, trick: "return", attention: 0.8 });
+    }
+    const slots = queue.length - start;
+    queue.slice(start).forEach((v, i) => {
+      v.minute = hour * 60 + (60 * i) / slots;
+      v.span = 60 / slots;
+    });
+  }
+  return queue;
+}
+
+function shopVisit(v, reduced) {
+  return {
+    ...v,
+    age: 0,
+    phase: "knock",
+    phaseAt: 0,
+    level: 0,
+    position: 0,
+    from: 0,
+    moveAt: -1,
+    motion: 0.2,
+    noticed: Infinity,
+    pressure: 0,
+    exposure: 0,
+    peak: 0,
+    reduced,
+    step: -1,
+    deadline: Infinity,
+    taps: 0,
+    required: 0,
+    result: null,
+  };
+}
+function shopChange(v, phase) {
+  v.phase = phase;
+  v.phaseAt = v.age;
+}
+function shopMove(v, level, seconds) {
+  v.from = v.position;
+  v.level = level;
+  v.moveAt = v.age;
+  v.motion = seconds;
+}
+function shopStruggle(v) {
+  shopChange(v, "fight");
+  v.required = (v.alarm ? 12 : 7) + Math.floor(v.hour * 0.7);
+  v.deadline = v.age + (v.alarm ? 6.9 : 4.9) - v.hour * 0.17 + (v.reduced ? 2 : 0);
+}
+function shopCan(v, up) {
+  if (v.phase === "fight") return !up && v.age < v.deadline;
+  if (v.phase !== "peek" || v.age < v.moveAt + v.motion || v.age >= v.deadline) return false;
+  if (!up) return v.level > 0;
+  return v.level < 3 || v.age >= v.moveAt + v.motion + 0.45;
+}
+function shopInput(v, up) {
+  if (!shopCan(v, up)) return false;
+  if (v.phase === "fight") {
+    v.taps++;
+    v.pressure = Math.max(0.035, v.pressure - (v.alarm ? 0.073 : 0.089));
+    if (v.taps === v.required) {
+      shopChange(v, "seal");
+      shopMove(v, 0, 0.32);
+    }
+    return true;
+  }
+  if (up && v.level === 3) {
+    // Opening on the second pair of feet admits both.
+    v.breach = v.ghost || (v.double && v.exposure < 2.65);
+    shopMove(v, 4, 0.87);
+    shopChange(v, "admit");
+  } else if (!up && v.level === 1 && v.trick === "grip") {
+    v.pressure = 0.095;
+    shopStruggle(v);
+  } else {
+    shopMove(v, v.level + (up ? 1 : -1), 0.215);
+    v.peak = Math.max(v.peak, v.level);
+    if (!v.level) shopChange(v, "seal");
+  }
+  return true;
+}
+function shopTick(v, dt, cue = () => {}) {
+  if (v.result) return v.result;
+  const before = v.age;
+  v.age += dt;
+  const crossed = (at) => before < at && v.age >= at;
+  const elapsed = v.age - v.phaseAt;
+  const motion = Math.min(1, Math.max(0, (v.age - v.moveAt) / v.motion));
+  const slide = motion * motion * (3 - 2 * motion);
+  if (v.phase !== "fight") v.position = v.from + (shutterStops[v.level] - v.from) * slide;
+  if (v.phase === "knock") {
+    if (crossed(0.16)) cue(v.alarm ? "announce" : v.trick === "cart" ? "cart" : "knock");
+    if (v.alarm && crossed(0.84)) cue(v.hour < 3 ? "closingTime" : "goHome");
+    if (v.alarm && crossed(1.85)) cue("crowd");
+    if (elapsed >= (v.alarm ? 3 : v.delay)) {
+      if (v.alarm) {
+        v.pressure = 0.12;
+        shopStruggle(v);
+        cue("grab");
+      } else shopChange(v, "peek");
+    }
+  } else if (v.phase === "peek") {
+    if (v.position > 0.012) {
+      v.exposure += dt;
+      if (v.clue === "blood" && Math.floor(v.exposure * 1.48) > Math.floor((v.exposure - dt) * 1.48))
+        cue("drip");
+      if (v.exposure >= v.attention && !isFinite(v.noticed)) {
+        v.noticed = v.age;
+        v.deadline =
+          v.age + (v.ghost ? 4.65 - v.hour * 0.32 : 5.35 - v.hour * 0.21) + (v.reduced ? 1.6 : 0);
+        cue("plead");
+      }
+      if (v.double && v.exposure - dt < 2.65 && v.exposure >= 2.65) cue("away");
+    }
+    // A closed shutter cannot run out the night. The first knock waits
+    // for input. Later a visitor leaves, or pries up an unattended gate.
+    if (v.minute > 0 && elapsed > 10 - v.hour * 0.55 && !v.peak) {
+      if (v.ghost) {
+        v.pressure = 0.09;
+        shopStruggle(v);
+        cue("grab");
+      } else {
+        shopChange(v, "seal");
+        cue("away");
+      }
+    } else if (v.age >= v.deadline || (v.peak && elapsed > 16 && v.exposure > 6)) {
+      if (v.ghost) v.result = "lost";
+      else {
+        shopChange(v, "seal");
+        shopMove(v, 0, 0.5);
+        cue("away");
+      }
+    }
+  } else if (v.phase === "fight") {
+    v.pressure += dt * (v.alarm ? 0.075 : 0.107);
+    const resistance = (1 - v.taps / v.required) * (v.alarm ? 0.28 : 0.17);
+    const wanted = Math.min(0.68, Math.max(v.pressure, resistance) + 0.07);
+    v.position += (wanted - v.position) * Math.min(1, dt * 9);
+    if (v.age >= v.deadline) v.result = "lost";
+    else if (Math.floor(elapsed * 2.6) !== v.step) {
+      v.step = Math.floor(elapsed * 2.6);
+      cue("beat");
+    }
+  } else if (v.phase === "admit") {
+    if (v.breach && elapsed >= 0.85) v.result = "lost";
+    if (!v.breach) {
+      if (crossed(v.phaseAt + 0.77)) cue("in");
+      if (crossed(v.phaseAt + 1.22)) cue("in");
+      if (crossed(v.phaseAt + 1.67)) cue("board");
+      if (elapsed >= 2.03) {
+        v.saved = true;
+        shopChange(v, "seal");
+        shopMove(v, 0, 0.84);
+        cue("lower");
+      }
+    }
+  } else if (v.phase === "seal" && elapsed >= v.motion) {
+    cue("latch");
+    shopChange(v, "rest");
+  } else if (v.phase === "rest") {
+    if (v.trick === "echo" && crossed(v.phaseAt + 0.16)) cue("away");
+    if (elapsed > 0.78) v.result = v.saved ? "saved" : v.ghost ? "safe" : "missed";
+  }
+  return v.result;
+}
+function shopTime(v) {
+  const spent = v.phase === "rest" ? 0.99 : Math.min(0.93, v.age / 12);
+  const m = Math.floor(v.minute + v.span * spent);
+  return [Math.floor(m / 60), m % 60].map((n) => String(n).padStart(2, "0")).join(":");
+}
+if (typeof module !== "undefined")
+  module.exports = { shopNight, shopVisit, shopInput, shopTick, shopTime, shopCan, shutterStops };
+
+let shift, visitor;
+function startShop() {
+  shift = { queue: shopNight(), index: 0, saved: 0, missed: 0 };
+  cab.style.removeProperty("--outage");
+  state = "visit";
+  t = 0;
+  visitor = shopVisit(shift.queue[0], reduced);
+  el("capacity").textContent = "";
+  el("aboard").textContent = "00";
+  el("pauseBus").hidden = false;
+  el("pauseBus").setAttribute("aria-label", words.bus.pause);
+  cab.classList.remove("breach");
+  closeButton.classList.remove("pushed");
+  fx.building(shopId);
+  shopControls();
+}
+function shopControls() {
+  const v = visitor,
+    w = words.shop;
+  el("railOpen").disabled = state !== "visit" || !shopCan(v, true);
+  closeButton.disabled = state !== "visit" || !shopCan(v, false);
+  const text =
+    state !== "visit"
+      ? ""
+      : v.phase === "fight"
+        ? w.tap(v.required - v.taps)
+        : v.phase === "knock"
+          ? v.alarm
+            ? w.alarm
+            : v.trick === "cart"
+              ? w.cart
+              : w.knock
+          : v.phase === "peek"
+            ? !v.level
+              ? w.up
+              : v.double && v.exposure < 2.65
+                ? w.pair
+                : isFinite(v.noticed)
+                  ? w.seen
+                  : v.level === 3
+                    ? w.choose
+                    : w.inspect
+            : v.phase === "rest"
+              ? v.saved
+                ? w.safe
+                : v.ghost
+                  ? ""
+                  : w.left
+              : "";
+  if (el("hint").textContent !== text) el("hint").textContent = text;
+}
+function pressShop(up) {
+  if (state !== "visit" || busPause.open || !shopInput(visitor, up)) return;
+  if (visitor.phase === "fight") {
+    if (!visitor.taps) fx.shop("grab");
+    visitor.moveAt = visitor.age;
+    fx.dragGate(0.12, visitor.taps % 5);
+  } else fx.roll(visitor.motion, up, visitor.level);
+  shopControls();
+}
+function updateShop(dt) {
+  if (state === "result" || state === "menu") return;
+  if (state === "caught" || state === "sunrise") {
+    t += dt;
+    if (t > (state === "caught" ? 1.65 : 3.75)) finishShop(state === "caught" ? "lost" : "dawn");
+    return;
+  }
+  const result = shopTick(visitor, dt, (name) => {
+    if (name === "lower") fx.roll(0.84, false, 0);
+    else if (name === "latch") fx.latch();
+    else if (name === "board") {
+      shift.queue[shift.index].entered = true;
+      fx.board(visitor.side, false, false);
+      el("aboard").textContent = digits(++shift.saved);
+    } else fx.shop(name, visitor.side);
+  });
+  if (result === "lost") {
+    state = "caught";
+    t = 0;
+    cab.classList.add("breach");
+    fx.alarm(null, visitor.role % 3);
+  } else if (result) {
+    if (result === "missed") {
+      shift.missed++;
+      shift.lastLeft = visitor.role;
+    }
+    if (++shift.index === shift.queue.length) {
+      state = "sunrise";
+      t = 0;
+      cab.classList.add("breach");
+      fx.shop("dawn");
+    } else visitor = shopVisit(shift.queue[shift.index], reduced);
+  }
+  shopControls();
+}
+function shopStats(dawn = false) {
+  return words.shop.stats(dawn ? "06:00" : shopTime(visitor), shift.saved, shift.missed);
+}
+function finishShop(outcome) {
+  const dawn = outcome === "dawn",
+    lost = outcome === "lost",
+    w = words.shop;
+  state = "result";
+  fx.stopEffects();
+  if (dawn) {
+    logbook.complete(shopId, shift.saved);
+    menuLabel();
+  }
+  prepareResult(lost, dawn ? "06:00" : shopTime(visitor));
+  el("outcome").textContent = lost ? words.lost : dawn ? w.dawn : w.ended;
+  el("summary").textContent = shopStats(dawn);
+  el("clue").hidden = false;
+  el("clue").textContent = lost
+    ? w.breach
+    : dawn
+      ? chapters[shopId][shift.missed ? "waiting" : "outside"]
+      : w.ended;
+  el("next").hidden = !dawn;
+  el("epilogue").hidden = true;
+  el("retry").classList.toggle("primary", !dawn);
+  el("retry").textContent = dawn ? words.replay : words.retry;
+  showResult();
+}

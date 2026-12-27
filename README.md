@@ -16,22 +16,22 @@ Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
 
 ## Panduan dan prolog
 
-**Cara bermain** memuat lima cuplikan bergambar. Ketuk foto untuk
+**Cara bermain** memuat enam cuplikan bergambar. Ketuk foto untuk
 berpindah halaman atau pilih **Berikutnya**. Di pemilihan bab, foto
 bergembok menandai lokasi yang terkunci. Saat foto dipilih dengan
 papan ketik, gunakan panah kiri dan kanan untuk berpindah.
 
-Setelah memilih **Masuk lift**, **Naik bus**, atau **Naik KRL**, pemain melihat potret
+Setelah memilih **Masuk lift**, **Mulai jaga**, **Naik bus**, atau **Naik KRL**, pemain melihat potret
 lokasi, jam kejadian dan alamat fiktif di kota Yomi selama 6,4 detik.
 Pilih **Lewati**, tekan spasi, Enter atau Escape untuk langsung bermain.
 Waktu permainan baru berjalan setelah prolog selesai. **Coba lagi**
 langsung memulai ulang permainan. Jika pengaturan kurangi gerakan aktif,
 prolog menampilkan foto diam tanpa hujan dan pergantian gambar.
 
-## Evakuasi dengan lift, bus, dan KRL
+## Sembilan bab di kota Yomi
 
 Pilih **Mulai bermain**,
-baca petunjuk bab, lalu tekan **Masuk lift**, **Naik bus**, atau **Naik KRL**. Setiap gedung memiliki delapan lorong
+baca petunjuk bab, lalu tekan **Masuk lift**, **Mulai jaga**, **Naik bus**, atau **Naik KRL**. Setiap gedung dengan lift memiliki delapan lorong
 serta penghuni dan penampakan khas. Lift 03 berganti rupa di tiap gedung dan selalu
 memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 
@@ -39,12 +39,13 @@ memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 | --- | --- | --- |
 | 01 | Apartemen Tua, Paviliun Kuroda | Ibu penghuni, pemilik penginapan, anak bertopi kuning, satpam |
 | 02 | Apartemen Baru, Menara Asahi | Pegawai kantor, kurir, teknisi, mahasiswi |
-| 03 | Pusat Perbelanjaan, Pasaraya Mikado | Pramuniaga, kasir, pembeli, petugas keamanan |
-| 04 | Rumah Sakit, Bangsal Minato | Dokter, perawat, pasien kecelakaan dan operasi, kakek dan nenek berkursi roda |
-| 05 | Sekolah, SMP Hoshikawa | Murid, guru dan penjaga sekolah |
-| 06 | Pabrik Industri, Pabrik Baja Kurogane | Operator tungku, teknisi mesin, juru las dan mandor |
-| 07 | Bus Terakhir, Jalur 07 Kisaragi | Warga kota, lansia, kurir, pelajar dan kondektur |
-| 08 | KRL Malam, Jalur Aone | Perempuan berkimono, petani, kepala stasiun dan warga desa |
+| 03 | Minimarket, Minazuki B1 | Kasir, karyawan, nenek, satpam, petugas kebersihan dan kurir |
+| 04 | Pusat Perbelanjaan, Pasaraya Mikado | Pramuniaga, kasir, pembeli, petugas keamanan |
+| 05 | Bus Terakhir, Jalur 07 Kisaragi | Warga kota, lansia, kurir, pelajar dan kondektur |
+| 06 | Sekolah, SMP Hoshikawa | Murid, guru dan penjaga sekolah |
+| 07 | KRL Malam, Jalur Aone | Perempuan berkimono, petani, kepala stasiun dan warga desa |
+| 08 | Rumah Sakit, Bangsal Minato | Dokter, perawat, pasien kecelakaan dan operasi, kakek dan nenek berkursi roda |
+| 09 | Pabrik Industri, Pabrik Baja Kurogane | Operator tungku, teknisi mesin, juru las dan mandor |
 
 Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
@@ -56,8 +57,8 @@ kemajuan hanya bertahan hingga halaman dimuat ulang.
 
 Jumlah penumpang tetap di enam bab lift. Gim mengacak lantai tujuan dan
 membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
-50 sampai sebelum lobi. Lantai 00 di bab 04–05, jika muncul, menambah satu
-hentian. Bab 03 dan 06 masing-masing punya satu hentian tambahan di Lantai Janggal.
+50 sampai sebelum lobi. Lantai 00 di sekolah dan rumah sakit, jika muncul, menambah satu
+hentian. Bab 04 dan 09 masing-masing punya satu hentian tambahan di Lantai Janggal.
 
 | Bab | Penumpang | Hentian biasa | Maksimal serangan khusus |
 | --- | ---: | ---: | ---: |
@@ -83,7 +84,7 @@ lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan dari menu jeda
 menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
-Akhir cerita dihitung dari hasil **terakhir yang selesai** di bab 01–07. Rekor
+Akhir cerita dihitung dari hasil **terakhir yang selesai** dari enam lift dan terminal pertama bus. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah mencapai terminal bus,
 ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru.
@@ -94,9 +95,31 @@ ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru
 | 62–123 | Akhir biasa | Normal Ending | ノーマルエンド |
 | 124 | Akhir sejati | True Ending | トゥルーエンド |
 
-## Bab 07 · Bus Terakhir · Survival
+## Bab 03 · Minimarket Minazuki
 
-Simpanan enam bab di peramban yang sama langsung membuka jalur Kisaragi.
+Selesaikan Apartemen Baru. Di balik pintu gulung, jaga toko sampai pukul
+06.00. Setiap jam ada tiga orang yang bisa diselamatkan. Jam bergerak
+mengikuti pertemuan. Ketukan pertama menunggu pemain. Setelah itu, pengunjung
+bisa pergi atau memaksa masuk jika tak ditanggapi.
+
+- Ketuk **▲** atau panah atas untuk membuka 5%, 12%, lalu 25%. Setelah jeda
+  singkat, ketukan keempat membuka penuh. Pintu kembali turun setelah orang masuk.
+- Ketuk **▼**, panah bawah atau spasi untuk menurunkan satu tingkat. Pintu
+  yang tertutup rapat mengakhiri pertemuan. Jika tersangkut, ketuk berkali-kali.
+- Perhatikan kaki melayang, sendi tertekuk, gerakan tambahan dan tetesan yang
+  naik. Siapa pun bisa merunduk saat diperhatikan. Jika ada dua sosok,
+  tunggu sampai sosok di belakang benar-benar menjauh sebelum menerima orang.
+- Dua kali dalam satu giliran, pengumuman jam tutup dan langkah serentak
+  mendahului pintu yang terangkat sendiri. Ketuk **▼** hingga terkunci.
+- Satu hantu masuk mengakhiri permainan. Bertahan hingga fajar membuka
+  Pusat Perbelanjaan. Rekor minimarket disimpan terpisah dari epilog.
+
+## Bab 05 · Bus Terakhir · Survival
+
+Selesaikan Pusat Perbelanjaan. Angkut **20 orang dalam satu permainan bus**
+untuk membuka Sekolah. Skor berlanjut melewati terminal dan rekor tersimpan
+meski hantu masuk setelah penumpang ke-20 naik.
+
 Pukul 03.17, bus tanpa pengemudi meninggalkan pabrik. Di antara apartemen
 dan pertokoan yang tutup, bus berhenti di halte berkursi, halte bertiang
 dan perempatan. Di terminal, penumpang turun dan bus otomatis berangkat
@@ -137,14 +160,12 @@ bus bisa menoleh bersamaan dan ketukan bisa berpindah di kaca. Setelah
 petunjuk muncul, ketuk tujuh kali agar pintu yang kehilangan tekanan
 udara menutup sepenuhnya. Bus tetap diam sampai pintu rapat.
 
-## Bab 08 · KRL Malam · Jalur Aone
+## Bab 07 · KRL Malam · Jalur Aone
 
-Bab 08 terbuka begitu **20 penumpang naik dalam satu permainan bus**.
-Skor berlanjut saat bus melewati terminal, lalu kembali ke nol saat
-memulai permainan baru. Jika hantu masuk setelah penumpang ke-20 naik,
-akses KRL tetap tersimpan. Rekor bus lama dan hasil terbaik di terminal
-pertama juga dihitung. Jika rekor masih di bawah 20, termasuk pada
-simpanan lama, Bab 08 terkunci sampai syarat terpenuhi.
+Selesaikan Sekolah setelah memperoleh rekor bus 20 penumpang. Angkut
+**25 orang dalam satu permainan KRL** untuk membuka Rumah Sakit, lalu
+capai lobi Rumah Sakit untuk membuka Pabrik Industri. Simpanan lama
+tetap memberikan akses ke lokasi yang sudah terbuka sebelum pergantian urutan.
 
 Pukul 04.12, Anda
 bertugas mengoperasikan pintu gerbong KRL pedesaan.
@@ -160,7 +181,7 @@ bertugas mengoperasikan pintu gerbong KRL pedesaan.
 Setiap putaran melewati delapan desa dalam urutan acak, kemudian Kamisato.
 Jarak waktu antara penumpang dan pengejar menyusut seiring bertambahnya
 jumlah stasiun. Rekor jumlah penumpang yang naik disimpan secara terpisah
-di `pleaseopen.rail.1`. Hasil bab 08 tidak mengubah epilog bab 01–07.
+di `pleaseopen.rail.1`. Rekor KRL tidak mengubah skor epilog.
 
 ### Stasiun Janggal
 
@@ -193,8 +214,7 @@ warna lampu berganti tiap kali lift berhenti. Suara mengikuti ruang yang terliha
 dari hujan di balkon dan putaran mesin cuci sampai dengung mesin arkade.
 Di Kurogane, bunga api melayang di sisi tungku dan uap keluar dari pipa.
 Lampu meredup mengikuti tiga hantaman mesin pres di jalur perakitan.
-Pemain yang sudah menyelesaikan sekolah bisa langsung memilih bab 06
-dengan simpanan lama di peramban yang sama.
+
 
 Peluang pemadaman meningkat dari 44% ke 69% sepanjang enam bab. Maksimal sekali
 per perjalanan, lampu berkedip lalu mati total selama 1,2 detik. Saat padam,
@@ -203,7 +223,7 @@ atau hantu yang hanya menatap (10%). Bila tidak ada pertemuan yang sesuai, loron
 tetap tenang. Langkah lari bisa berasal dari manusia atau hantu. Tidak ada NPC
 yang melewati pintu selama jeda jika pemain tidak menutup pintu. Sesudah lampu
 pulih, waktu minimum untuk menekan tombol tutup saat hantu menerjang adalah 2,5 / 2,2 /
-1,9 / 1,6 / 1,3 / 1,16 detik dari bab 01 sampai 06. Waktu penyegelan dihitung terpisah.
+1,9 / 1,6 / 1,3 / 1,16 detik sesuai urutan lift di tabel. Waktu penyegelan dihitung terpisah.
 Aktifkan pengaturan kurangi gerakan di perangkat sebelum memuat gim untuk melewati
 pemadaman dan kedipan. Bayangan, sorot merah atau ketukan berbalas dapat muncul
 di satu lantai lain. Kedua kejadian dipisahkan sedikitnya dua pemberhentian biasa
@@ -252,12 +272,12 @@ jumlah penumpang, atau hasil permainan. Mode kurangi gerakan melewatinya.
 
 ### Lantai yang tidak ada
 
-Di bab 04–05, indikator bisa mengulang satu angka tiga kali saat lift terus
+Di sekolah dan rumah sakit, indikator bisa mengulang satu angka tiga kali saat lift terus
 turun, lalu menampilkan **00**. Tombol tujuan tetap menyala. Di balik pintu
 ada lorong dari lantai 50 dengan lampu padam dan sosok diam di ujungnya.
 Tidak ada penumpang di sini. Tekan tutup untuk melanjutkan ke tujuan semula.
 
-Peluang awal per perjalanan adalah 19% di bab 04 dan 24% di bab 05.
+Peluang awal per perjalanan adalah 19% di rumah sakit dan 24% di sekolah.
 Gim menyisipkan paling banyak satu pemberhentian, hanya jika ada jarak
 minimal empat lantai di antara dua pemberhentian yang sesuai. Mode kurangi
 gerakan melewati kejadian ini.
@@ -282,8 +302,8 @@ melintas dari kedua sisi. Jejak kaki kadang justru menjauh dari lift.
 
 Serangan terakhir bisa berupa jejak basah yang mendekat, pelari yang
 hilang timbul, atau sosok terbalik yang bergerak di langit-langit.
-Di bab 03, serangan berlangsung sekitar 1,2 detik lebih lama daripada di
-bab 06. Gim menyimpan pembuka dan serangan terakhir per bab di peramban
+Di pusat perbelanjaan, serangan berlangsung sekitar 1,2 detik lebih lama daripada di
+pabrik. Gim menyimpan pembuka dan serangan terakhir per bab di peramban
 agar keduanya berganti saat bermain lagi. Jika penyimpanan diblokir,
 riwayat ini bertahan sampai halaman dimuat ulang.
 
@@ -344,10 +364,10 @@ Untuk ketiga pola ini, kamu punya sedikitnya 0,76 detik untuk menekan tombol set
 penumpang yang dikejar masuk, pembuntut terlihat jelas, atau hantu muncul
 kembali untuk terakhir kalinya. Waktu motor menutup pintu sudah diperhitungkan.
 
-Di bab 03–06, sesekali hantu juga bisa berjalan rapat di belakang penumpang
+Di empat lift terakhir, sesekali hantu juga bisa berjalan rapat di belakang penumpang
 terakhir lalu menerobos dari sisi bahunya. Tekan tutup saat penghitung naik.
 Setelah penumpang masuk, waktu untuk menekan tombol tinggal **0,80 detik**
-di bab 03, **0,68 detik** di bab 04, dan **0,56 detik** di bab 05 dan 06. Serangan
+di pusat perbelanjaan, **0,68 detik** di rumah sakit, dan **0,56 detik** di sekolah dan pabrik. Serangan
 ini muncul paling banyak sekali per perjalanan. Jika ada pembuntut yang
 tersembunyi di belakang penumpang, kedua kejadian itu berjarak sedikitnya
 empat hentian.
@@ -357,18 +377,17 @@ gelap dan samar bisa muncul bergantian. Langkahnya makin cepat dan dekat. Tutup 
 sebelum jejak mencapai lift. Sosoknya hanya terlihat saat berhasil masuk,
 lalu permainan berakhir. Hantu ini bisa muncul sekali setelah empat perhentian
 pertama, menggantikan pertemuan dua hantu tanpa mengurangi jumlah calon penumpang.
-Peluangnya per perjalanan adalah 20%, 25%, 30%, 35%, 40%, dan 46% dari bab 01
-sampai 06. Di pabrik, jejak itu muncul bersama sosok pekerja.
+Peluangnya per perjalanan adalah 20%, 25%, 30%, 35%, 40%, dan 46% sesuai urutan lift di tabel. Di pabrik, jejak itu muncul bersama sosok pekerja.
 Lampu tetap menyala selama pertemuan ini.
 
-Mulai bab 03, kadang ada satu sosok duduk memeluk lutut tepat di depan lift,
+Mulai dari pusat perbelanjaan, kadang ada satu sosok duduk memeluk lutut tepat di depan lift,
 membelakangimu. Peluang per perjalanan adalah 25% di Pasaraya Mikado, 45% di
 Bangsal Minato, 65% di SMP Hoshikawa, dan 72% di Pabrik Baja Kurogane. Kamu bisa langsung menutup pintu,
 tetapi ada peluang 50% sosok itu manusia. Jika tertinggal, ia muncul di adegan
 kenangan. Jika menunggu, amati wajahnya saat ia menoleh. Manusia akan bangkit
 dan masuk. Hantu akan melompat ke arahmu atau merangkak cepat, dengan peluang
 yang sama. Di pabrik, teknisi yang duduk akan bangkit seperti biasa dan bisa langsung berlari. Sejak wajah hantu terlihat, waktu untuk menekan tombol tutup adalah
-1,3 detik di bab 03, 1 detik di bab 04, 0,8 detik di bab 05, dan 0,76 detik di bab 06. Waktu penyegelan
+1,3 detik di pusat perbelanjaan, 1 detik di rumah sakit, 0,8 detik di sekolah, dan 0,76 detik di pabrik. Waktu penyegelan
 pintu sudah diperhitungkan. Kejutan khusus lain tetap bisa muncul di lantai yang berjauhan.
 
 ### Sif terakhir di Kurogane
@@ -380,7 +399,7 @@ tutup pintu. Kamu bisa menjemput pekerja yang sama di lantai lebih bawah
 dan tetap menyelamatkan 22 orang.
 
 Setelah penumpang pertama, urutan tiga hentian berikutnya ikut diacak di
-bab 06. Semua sosok yang mendekati pintu memakai seragam pekerja. Mereka
+pabrik. Semua sosok yang mendekati pintu memakai seragam pekerja. Mereka
 bisa berlari, bangkit dari lantai, atau keluar dari pintu yang sama.
 Perhatikan senyum yang melebar atau tertarik sebelah, mata berkabut,
 air mata hitam, garis yang membelah wajah, atau sepasang mata tambahan.
@@ -389,7 +408,7 @@ berikutnya selalu dimulai dengan tanda yang berbeda.
 
 Pada jarak dekat, setiap jenis pekerja punya perubahan wajah dan bunyi
 khas jika berhasil menerobos. Mode kurangi gerakan memakai transisi lembut.
-Di lima gedung sebelumnya, wujud asli masih terlihat di lorong. Makin jauh
+Di lima lift sebelumnya, wujud asli masih terlihat di lorong. Makin jauh
 perjalanan, makin sering sosok pengejar menyamar dan makin cepat langkah
 terakhirnya. Waktu penutupan di lantai biasa tetap sama.
 
@@ -408,7 +427,7 @@ naik dari 12% di bab pertama menjadi 22% di bab keenam. Jika tidak ada hentian
 yang cocok, kejadian ini dilewati. Setelah wajah aslinya terlihat, pemain
 masih punya sedikitnya 1,16 detik untuk menekan tombol tutup.
 
-Mulai bab 03, seorang penyamar kadang meniru wajah penumpang yang sudah
+Mulai dari pusat perbelanjaan, seorang penyamar kadang meniru wajah penumpang yang sudah
 naik. Wujud aslinya bisa terlihat sesaat lalu kembali normal. Pada perubahan
 terakhir, wujud hantu bertahan sampai pintu ditutup atau ia masuk. Pemain
 punya sedikitnya 0,8 detik untuk menekan tombol sesudah perubahan terakhir
@@ -428,7 +447,7 @@ boneka dan Teke-Teke berseragam sekolah juga hantu.
 Perhatikan pintu kamar dan langit-langit. Pada dua atau tiga perhentian acak,
 manusia keluar dari balik pintu geser atau pintu kayu. Hantu juga bisa muncul
 dari kedua jenis kamar. Waspadai tangan yang menjulur dari celah pintu dan
-sosok yang merangkak di langit-langit di lima gedung pertama.
+sosok yang merangkak di langit-langit di lima lift sebelumnya.
 Pada satu atau dua perhentian acak, penumpang paling belakang bisa menoleh
 ke arah hantu, menarik napas, lalu berlari ke lift. Orang lain tetap berjalan
 seperti biasa meski diikuti hantu. Tunggu angka penumpang bertambah sebelum menutup pintu.
@@ -453,6 +472,7 @@ setelah pintu menutup. Hantu menarik orang paling belakang dan lift tetap turun.
 Sesekali ada percikan listrik saat lift bergerak. Aktifkan pengaturan
 kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 
+- `shop.js` mengatur waktu, pengunjung, risiko mengintip dan mekanisme pintu gulung. `shopview.js` menampilkan toko, celah pintu, sosok dan adegan fajar.
 - `forest.js` mengatur Stasiun Janggal dengan tiga peron di `lostPlatform.webp`, pose tubuh di `lostSpirits.webp` dan ekspresi di `lostFaces.webp`.
 - `rail.js` mengatur rute, sinyal, pintu geser, pemandangan dan penumpang KRL. Asetnya ada di `carriage.webp`, `villagers.webp`, `platforms.webp`, `railGhosts.webp` dan `railLine.webp`.
 - `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta aset khusus bus di `ridersA.webp`, `ridersB.webp`, `nightA.webp`, `nightB.webp`, `rising.webp`, `pursuit.webp` dan `straps.webp`.
@@ -482,7 +502,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.
 - `actors.js` memproyeksikan bagian tubuh hantu bertekstur ke layar dengan memperhitungkan kedalaman.
-- `audio.js` memadukan sintesis Web Audio, gema stereo dan 23 cuplikan dari `soundeffect.zip` dalam `assets/foley.wav`. Daftar sumber dan waktu potongan ada di `assets/foley.txt`. Gim tetap memakai sintesis bila rekaman belum siap. Langkah mengikuti posisi dan kecepatan NPC. Suara acak dari lorong bisa muncul tanpa hantu.
+- `audio.js` memadukan sintesis Web Audio, gema stereo dan 23 cuplikan dari `soundeffect.zip` dalam `assets/foley.wav`. Bank ini juga memuat dua pengumuman minimarket dengan suara sintetis Mei (lihat `assets/mei-LICENSE.txt`). Daftar sumber dan waktu potongan ada di `assets/foley.txt`. Gim tetap memakai sintesis bila rekaman belum siap. Langkah mengikuti posisi dan kecepatan NPC. Suara acak dari lorong bisa muncul tanpa hantu.
 - `assets/` memuat ilustrasi dan sprite yang dibuat untuk gim ini dengan bantuan AI,
   serta font Anton, Noto Serif CJK JP (subset) dan IBM Plex Mono beserta lisensinya.
 - `node --test test.cjs` menguji rute, batas waktu, gerak lift, langkah NPC, audio, dan tata letak kabin. Gunakan Node.js 20 atau lebih baru.

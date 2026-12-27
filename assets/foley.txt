@@ -24,3 +24,5 @@ station    0.917–1.882  u_2xsfvh94q6-ring-bell-train-station-611047.mp3
 passing    1.370–3.480  freesound_community-train-passing-on-the-bridge-overhead-101229.mp3
 shrine     0.138–2.330  konpeito_sound-reverberant_shinto_shrine_bell_02-305373.mp3
 toll       0.251–2.480  alex_jauk-eerie-bells-257708.mp3
+
+closingTime and goHome · Original Japanese shop announcements synthesized with HTS Voice Mei. See mei-LICENSE.txt.

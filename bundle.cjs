@@ -26,6 +26,7 @@ const output = process.argv[2] || "Please-Open.html";
 const pages = path.resolve(output) === path.join(__dirname, "build/web/index.html");
 const images = Object.fromEntries(
   [
+    "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff",
     "lift",
     "cover",
     "placesA",
@@ -82,7 +83,7 @@ const images = Object.fromEntries(
     "chairs",
   ].map((k) => [k, data("assets/" + k + ".webp")]),
 );
-const licenses = ["anton", "mincho", "ibm-plex-mono"]
+const licenses = ["anton", "mincho", "ibm-plex-mono", "mei"]
   .map((name) => read("assets/" + name + "-LICENSE.txt"))
   .join("\n");
 // Keep the Pages files under its 25 MiB limit. Classic scripts also work
@@ -90,7 +91,7 @@ const licenses = ["anton", "mincho", "ibm-plex-mono"]
 let textureScript = "";
 if (pages) {
   const bank = { foley: data("assets/foley.wav") };
-  for (const k of ["platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces", "placesA", "placesB"]) {
+  for (const k of ["shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces", "placesA", "placesB"]) {
     bank[k] = images[k];
     delete images[k];
   }

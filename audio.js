@@ -123,6 +123,8 @@ const clips = {
   passing: [30646, 2110],
   shrine: [32780, 2192],
   toll: [34996, 2229],
+  closingTime: [37249, 2030],
+  goHome: [39303, 1186],
 };
 if (typeof module !== "undefined")
   module.exports = { stepMix, roomTones, liftSounds, clips };
@@ -384,6 +386,47 @@ const fx = (() => {
         master.gain.setTargetAtTime(muted ? 0 : 0.64, ac.currentTime, 0.007);
       return muted;
     },
+    roll(seconds, up, level) {
+      if (!ac) return;
+      passage.gain.setTargetAtTime([.065,.32,.58,.8,1][level],ac.currentTime,.07);
+      if (muted) return;
+      const pieces = seconds>.6 ? 8 : 3;
+      for(let i=0;i<pieces;i++) {
+        const d=seconds*i/pieces;
+        play(up?790:610,170,.105,.12,d,true);
+        knock(d,.066);
+      }
+      play(up?83:112,up?149:63,seconds,.11);
+      creak(.01,seconds*.92,up?1.26:.82,.087);
+      knock(seconds,.16);
+    },
+    shop(name, side=1) {
+      if(!ac||muted)return;
+      const ear=ac.createStereoPanner();
+      ear.pan.value=side*.26;
+      ear.connect(master);
+      if(name==="knock") {
+        knock(0,.18,ear); knock(.23,.125,ear);
+        sample("stepC",.26,ear);
+      } else if(name==="cart") {
+        for(let i=0;i<7;i++)knock(i*.16,.072,ear);
+        creak(.08,1.16,1.1,.094,ear);
+      } else if(name==="plead") this.plea(side);
+      else if(name==="away") {
+        for(let i=0;i<3;i++)knock(i*.22,.14-.04*i,ear);
+      } else if(name==="in")this.step(.5,side);
+      else if(name==="drip")play(1280,550,.14,.038,0,false,ear);
+      else if(name==="grab") {this.jamClick(true);creak(0,.65,.71,.14);}
+      else if(name==="beat")play(72,40,.29,.18);
+      else if(name==="announce") {
+        sample("terminal",.18,master,{limit:.67});
+        play(650,2720,2.4,.14,0,true);
+      } else if(name==="closingTime" || name==="goHome") sample(name,.37);
+      else if(name==="crowd") {
+        for(let i=0;i<15;i++)knock(i*.091,.09+.007*i);
+        this.powerCut();
+      } else if(name==="dawn")sample("shrine",.24);
+    },
     roomDoor(side, wood, scratching) {
       if (!ac || muted) return;
       const source = inHall(side * 0.82, 0.52);
@@ -414,7 +457,7 @@ const fx = (() => {
     },
     building(chapter) {
       cut();
-      voice = chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
+      voice = chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
       if (!ac) return;
       // Retune the shared lamp even if the player switches chapters on mute.
       const now = ac.currentTime;

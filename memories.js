@@ -67,7 +67,7 @@ function playMemory(ending, replay = false) {
 }
 function beginShot() {
   const shot = montage[shotIndex];
-  slate("reelChapter", words.chapter(digits(chapter + 1)), chapters[chapter].hour.replace(".", ":"));
+  slate("reelChapter", words.chapter(digits(chapterNumber(chapter))), chapters[chapter].hour.replace(".", ":"));
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
   el("subtitle").textContent = shot.line;

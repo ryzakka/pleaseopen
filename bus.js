@@ -412,7 +412,7 @@ function busUpdate(prev) {
     passengers.push(a);
     fx.board(a.lane, false, t >= a.runAt);
     busRun.score.note(++busRun.total);
-    if (chapter === 6 && busRun.total === trainRequirement) menuLabel();
+    if (busRun.total === milestones[chapter]) menuLabel();
     el("aboard").textContent = digits(busRun.total);
   }
   if (stop.grip && prev < shut + 0.44 && t >= shut + 0.44)
@@ -425,9 +425,9 @@ function busUpdate(prev) {
 
 function busStats() {
   const pack = chapter === 7 ? words.rail : words.bus;
-  const status = chapter === 6 ? " · " + (logbook.unlocked() === 7
-    ? words.rail.unlocked : words.rail.goal(trainRequirement)) : "";
-  const best = chapter === 6 ? logbook.busBest : busRun.score.best;
+  const status = " · " + (logbook.available(following(chapter))
+    ? words.reached(chapters[following(chapter)].name) : journeyGoal(chapter));
+  const best = logbook.record(chapter);
   return pack.stats(busRun.total, stop.number, missed) + " " + words.bus.record(best) + status;
 }
 
@@ -441,7 +441,7 @@ function endBus(lost) {
   el("clue").hidden = !lost && !record;
   el("clue").textContent = [lost && (chapter === 7 ? words.rail : words.bus).breach(passengers.length), record && words.bus.newBest]
     .filter(Boolean).join(" ");
-  el("next").hidden = chapter !== 6 || logbook.unlocked() < 7;
+  el("next").hidden = !logbook.available(following(chapter));
   el("epilogue").hidden = !busRun.first || !storyEnding(logbook.latest, words);
   el("retry").classList.add("primary");
   el("retry").textContent = words.retry;
