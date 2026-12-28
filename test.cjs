@@ -4464,3 +4464,94 @@ test("The IV line and machine chain allow early escape, then demand a complete t
     assert.equal(snareOutcome(s, s.end), "sealed");
   }
 });
+
+const {planRailSignals, signalCue, tapSignal, signalClosure} = require("./railSignals.js");
+
+test("Aone pursuers rotate four identities across terminals without moving any passenger", () => {
+  const {lastPortrait} = require("./cinema.js");
+  let seed = 1223;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const history = {}, deck = [];
+  for (let lap = 0; lap < 150; lap++) {
+    const villages = railRoute(false, lap * 11, random, history);
+    const arrivals = () => villages.flatMap(v => v.actors.filter(a => a.kind === "H").map(a => a.at));
+    const before = arrivals();
+    planRailSignals(villages, history, false, random);
+    assert.deepEqual(arrivals(), before);
+    const seen = new Set();
+    for (const stop of forestCalls(villages, history, false, random)) {
+      if (!stop.pursuer) {
+        assert.ok(!stop.actors.some(a => a.signal));
+        continue;
+      }
+      const a = stop.pursuer, s = a.signal;
+      assert.ok(!seen.has(s.id));
+      seen.add(s.id);
+      assert.notEqual(deck.at(-1), s.id);
+      deck.push(s.id);
+      if (deck.length % 4 === 0) assert.equal(new Set(deck.slice(-4)).size, 4);
+      assert.equal(s.live, stop.actors.at(-2).at);
+      assert.ok(a.reveal > a.start && a.reveal < s.live - seal);
+      assert.ok(s.keys.length >= 3 && s.keys.length <= 5);
+      assert.equal(s.keys.at(-1), false);
+      assert.deepEqual(lastPortrait(a, 7), ["aoneFaces", s.id % 2, s.id >> 1, 2, 2]);
+      let u = 0;
+      for (let t = a.start; t < a.at; t += .04) {
+        const m = chaseMotion(a, t);
+        assert.ok(m.u >= u && m.u <= 1);
+        u = m.u;
+      }
+      assert.ok(chaseMotion(a, a.at).u > .999);
+    }
+  }
+});
+
+test("Rapid rail inputs work at maximum heat, with a real pause and no early or wrong taps", () => {
+  for (const reduced of [true, false]) for (const roll of [0,.999]) {
+    const stops = Array.from({length:4}, () => ({
+      actors: [{at:4},{kind:"G"}], pursuer: {heat:1},
+    }));
+    planRailSignals(stops, {}, reduced, () => roll);
+    for (const {pursuer:a} of stops) {
+      const s = a.signal;
+      assert.equal(signalCue(a, a.reveal - .01), null);
+      assert.equal(tapSignal(a, s.live - .001, s.keys[0]), false);
+      assert.equal(signalClosure(s, s.live), 0);
+      assert.equal(tapSignal(a, a.at, s.keys[0]), false);
+      let now = s.live + .28, previous = 0;
+      for (const [i, green] of s.keys.entries()) {
+        if (s.pause && i === 2) {
+          assert.equal(tapSignal(a, s.resume - .01, green), false);
+          now = s.resume + .16;
+        }
+        const cue = signalCue(a, now);
+        assert.ok(cue.ready && cue.green === green && cue.count >= 1);
+        assert.equal(tapSignal(a, now, !green), false);
+        assert.equal(s.taps, i);
+        assert.ok(tapSignal(a, now, green));
+        const position = signalClosure(s, now + .1);
+        assert.ok(position > previous && position < 1);
+        previous = position;
+        now += .16 + (green !== s.keys[i+1] ? .11 : 0);
+      }
+      assert.ok(s.done && s.last < a.at);
+      assert.equal(signalCue(a, s.last), null);
+      assert.equal(signalClosure(s, s.last + .21), 1);
+      assert.equal(tapSignal(a, s.last, false), false);
+    }
+  }
+});
+
+test("Rail switch deadlines contract with distance and allow extra time for reduced motion", () => {
+  const make = (heat, reduced) => {
+    const a = {heat};
+    planRailSignals([{actors:[{at:4},a],pursuer:a}], {}, reduced, () => .999);
+    return a;
+  };
+  const first = make(0, false), late = make(.98, false), slow = make(.98, true);
+  assert.ok(late.at < first.at);
+  assert.ok(late.reveal > first.reveal);
+  assert.deepEqual(late.signal.keys, slow.signal.keys);
+  assert.ok(Math.abs(slow.at - late.at - .85) < 1e-8);
+  assert.ok(Math.abs(late.reveal - slow.reveal - .31) < 1e-8);
+});

@@ -1482,3 +1482,43 @@ form button {
 }
 #studioSkip:focus-visible {outline:1px solid #b3a68a85;outline-offset:0}
 #studioSkip:hover {color:#fff}
+
+/* Aone relay order and remaining time stay visible while both keys are dark. */
+#cab[data-chapter="7"] #hint[data-sequence] {
+  height:clamp(44px,8vh,68px)!important;
+  bottom:2%;
+  grid-template-rows: 1fr 1fr;
+  padding:3px 0 5px;
+  line-height:1.05;
+  background:linear-gradient(90deg,transparent,#080908f5 15% 85%,transparent);
+}
+#cab[data-chapter="7"].portrait #hint[data-sequence] {bottom:20%}
+#cab[data-signal="wait"] #hint {color:#f5e8d4}
+.relayOrder {
+  display:flex;
+  align-items:center;
+  gap:clamp(5px,1vh,10px);
+  height:100%;
+  color:#e7ddcd;
+}
+.relayOrder i {
+  width:clamp(16px,2.9vh,27px);
+  height:75%;
+  background:#ffad55;
+  clip-path:polygon(0 36%,54% 36%,54% 0,100% 50%,54% 100%,54% 64%,0 64%);
+}
+.relayOrder .left {transform:scaleX(-1);background:#93ff97}
+.relayOrder b {height:65%;width:9px;border-inline:3px solid currentColor}
+.relayOrder .spent {opacity:.2}
+.relayOrder i.spent {clip-path:inset(38% 36%);background:#fff}
+#hint[data-sequence]::after {
+  content:"";
+  position:absolute;
+  bottom:0;
+  width:70%;
+  height:3px;
+  transform:scaleX(var(--time));
+  transform-origin:left;
+  background:#eb583c;
+  box-shadow:0 0 6px #ec3b26;
+}

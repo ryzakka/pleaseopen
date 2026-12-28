@@ -105,7 +105,18 @@ function chaseMotion(a, time) {
   const bound = v => Math.min(1, Math.max(0, v));
   const since = time - a.reveal;
   const advance = bound((time - a.start) / (a.reveal - a.start));
-  const sprint = bound(since / (a.at - a.reveal));
+  let sprint = bound(since / (a.at - a.reveal));
+  // Cover the platform in a burst, then close the last metre in a second
+  // bound. Footfalls follow actual distance even during the feints.
+  if (a.signal && !a.signal.reduced) {
+    const q = sprint;
+    switch (a.signal.id) {
+      case 0: sprint = 1 - (1 - q) ** 2; break;
+      case 1: sprint = .52 * bound(q / .30) + .48 * bound((q - .56) / .44); break;
+      case 2: sprint = .52 * q + .48 * bound((q - .31) / .15); break;
+      case 3: sprint = q - .046 * Math.sin(6 * Math.PI * q); break;
+    }
+  }
   const shadow = a.chase === "shadow", flank = a.chase === "flank";
   const rush = a.at - a.reveal;
   const startDepth = flank ? .46 : shadow ? .65 : .57;
@@ -126,6 +137,7 @@ function chaseMotion(a, time) {
 }
 
 function railNearMiss(a, shut, seal) {
+  if (a?.signal?.done) return a.at - shut <= .67;
   return !!a && a.at - shut >= seal - 1e-9 && a.at - shut <= 1.05;
 }
 
@@ -145,10 +157,11 @@ function updateRailChase(a, prev) {
 
 // One detail from the actual pursuer's portrait, always behind glass.
 function railGlass(a, x, y, size, alpha) {
-  const col = a.role % 2, row = a.role >> 1;
+  const role = a.signal?.id ?? a.role;
+  const col = role % 2, row = role >> 1;
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.drawImage(art.railGhosts, col*627+4, row*627+4, 619,619,
+  ctx.drawImage(a.signal ? art.aoneFaces : art.railGhosts, col*627+4, row*627+4, 619,619,
     x-size/2,y-size/2,size,size);
   const mist = ctx.createRadialGradient(x,y,24,x,y,size*.5);
   mist.addColorStop(0, "#17242218");
@@ -175,7 +188,7 @@ function railChaseLight(a, age) {
   oddGlow(480+a.lane*119,471,94,"#c1311c48");
   if (railNearMiss(a, shut, seal) && impact >= 0 && impact < .44) {
     // The pane finishes sliding while the blocked figure hits the glass.
-    const closure = smooth((age - shut) / closing);
+    const closure = a.signal?.done ? signalClosure(a.signal, age) : smooth((age - shut) / closing);
     const x = 480 + a.lane * (79 + 159 * (1 - closure));
     ctx.beginPath();
     ctx.roundRect(x-58,133,116,207,10);
@@ -187,6 +200,7 @@ function railChaseLight(a, age) {
 }
 
 function openRailDoors() {
+  if (activeSignal()) return pressSignal(true);
   if (state === "visit" && stop.forest) return pressForest(true);
   if (chapter !== 7 || state !== "platform" || busPause.open) return;
   el("railOpen").disabled = true;
@@ -237,9 +251,10 @@ function villageFrame(actor, step, ghost, running, rear = false) {
 }
 
 function railScare(actor, zoom, shake) {
-  const img = art.railGhosts;
+  const img = actor.signal ? art.aoneFaces : art.railGhosts;
+  const role = actor.signal?.id ?? actor.role;
   const size = 560 + zoom * 286;
-  ctx.drawImage(img, (actor.role % 2) * 627 + 4, (actor.role >> 1) * 627 + 4, 619, 619,
+  ctx.drawImage(img, (role % 2) * 627 + 4, (role >> 1) * 627 + 4, 619, 619,
     480 - size / 2 + shake, 270 - size / 2, size, size);
 }
 
@@ -266,6 +281,10 @@ function railQueue(level, age) {
       x += (railLane(leader, busWalk(leader, age)) - 480) * smooth((a.reveal - age) / .41);
     }
     const feet = 385 + 87 * p;
+    if (a.signal && m.ghost) {
+      drawSignalSpirit(a, m, x, feet, p, age);
+      continue;
+    }
     const rect = villageFrame(a, m.phase, m.ghost, m.running);
     const size = h * (1 - (m.running ? 0.046 : 0.014) * stride * stride);
     const light = (0.09 + m.light * (0.76 + 0.22 * p)) * (m.hidden ? 0.35 : 1);
@@ -437,9 +456,11 @@ function renderRail() {
   ctx.rect(321,100,318,380);
   ctx.clip();
   const forest = !moving && stop.forest;
-  railDoors(closed, forest);
+  const signal = !moving && stop.pursuer?.signal;
+  railDoors(signal?.taps ? signalClosure(signal, t) : closed, forest);
   ctx.restore();
   if (forest) forestCabin(forest, t);
+  if (signal && t >= stop.pursuer.reveal && !isFinite(shut)) signalCabin(stop.pursuer, t);
   if (stop.pursuer && (!moving || railNearMiss(stop.pursuer, shut, seal)))
     railChaseLight(stop.pursuer, elapsed);
   const level = moving ? stops[index+1] : stop;
@@ -470,6 +491,8 @@ function renderRail() {
     if (moving && stop.ride === "brake") jolt = 6 * Math.exp(-Math.abs(u-0.86)*21);
     if (railNearMiss(stop.pursuer, shut, seal) && elapsed >= stop.pursuer.at)
       jolt = 5 * Math.exp(-(elapsed - stop.pursuer.at)*11);
+    if (signal && t >= stop.pursuer.reveal)
+      jolt += 4 * Math.exp(-(t - stop.pursuer.reveal) * 11) + 3 * Math.exp(-(t - signal.last) * 15);
     if (forest?.bounce != null && t >= forest.bounce)
       jolt += 5 * Math.exp(-(t - forest.bounce)*9);
     if (forest) jolt += 6 * Math.exp(-Math.abs(t-forest.release+0.52)*12)

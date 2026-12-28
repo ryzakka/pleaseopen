@@ -1102,6 +1102,30 @@ const fx = (() => {
         play(153,54,0.39,0.18);
       }
     },
+    signalThreat(id, side) {
+      if (!ac || muted) return;
+      const out = inHall(side * .62, .34);
+      if (id === 0) {
+        // Crossing bell, with a shorter, choked second strike.
+        for (const d of [0, .25]) {
+          knock(d, .12, out);
+          play(1070, 1040, d ? .19 : .45, .067, d, false, out);
+          play(2163, 2141, .29, .035, d, false, out);
+        }
+      } else if (id === 1) {
+        creak(0, .37, 1.48, .1, out);
+        play(1520, 130, .53, .13, .07, true, out);
+      } else if (id === 2) {
+        for (const d of [0, .05, .14, .21, .37])
+          play(3350, 210, .085, .17, d, true, out);
+      } else {
+        for (const d of [0, .21, .42]) {
+          const pan = d === .21 ? inHall(-side * .77, .38) : out;
+          knock(d, .14, pan);
+          play(740, 112, .21, .16, d, true, pan);
+        }
+      }
+    },
     railWarning(kind, side) {
       if (!ac || muted) return;
       const ear = inHall(side * .74, .32);

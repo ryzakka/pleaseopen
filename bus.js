@@ -315,8 +315,10 @@ const busScore = busRecord();
 const railScore = busRecord("pleaseopen.rail.1");
 let busRun;
 function nextCircuit(offset) {
-  return chapter === 7 ? forestCalls(railRoute(reduced, offset, Math.random, busRun.history), busRun.history, reduced)
-    : busRoute(reduced, previousOdd(6), Math.random, offset, busRun.history);
+  if (chapter !== 7) return busRoute(reduced, previousOdd(6), Math.random, offset, busRun.history);
+  const villages = railRoute(reduced, offset, Math.random, busRun.history);
+  planRailSignals(villages, busRun.history, reduced);
+  return forestCalls(villages, busRun.history, reduced);
 }
 function startBus() {
   const score = chapter === 7 ? railScore : busScore;
@@ -408,7 +410,8 @@ function busUpdate(prev) {
   }
   if (stop.forest) return updateForest(stop.forest, prev, t);
   if (stop.odd) return updateOdd(stop.odd, prev, t);
-  if (t >= opening && !isFinite(shut)) closeButton.disabled = false;
+  if (activeSignal()) updateSignal(stop.pursuer, prev);
+  else if (t >= opening && !isFinite(shut)) closeButton.disabled = false;
   for (const a of stop.actors) {
     if (t < a.start || prev >= a.at) continue;
     if (t < shut + seal) {
@@ -451,7 +454,8 @@ function busStats() {
 function endBus(lost) {
   fx.stopEffects();
   state = "result";
-  delete cab.dataset.signal;
+  if (chapter === 7) clearSignal();
+  else delete cab.dataset.signal;
   prepareResult(lost, stop.forest ? words.rail.unknown : stop.odd ? words.bus.odd : stop.name);
   el("summary").textContent = busStats();
   const record = busRun.total > busRun.previous;

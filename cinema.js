@@ -275,6 +275,7 @@ function lastPortrait(actor, location, faces) {
   if (actor.omen) return ["omenFaces", actor.omen.chapter - 3, actor.omen.row, 3, 2];
   const cast = actor.cast ?? location;
   if (actor.mask) return ["masks", actor.role, 1, 4, 2];
+  if (actor.signal) return ["aoneFaces", actor.signal.id % 2, actor.signal.id >> 1, 2, 2];
   if (actor.forest) return ["lostFaces", 3, actor.role, 4, 3];
   if (cast===9 && actor.form==="breach") return ["kasumiFaces",actor.role%2,actor.role>>1,2,2];
   if (cast===9 && actor.portrait!=null)

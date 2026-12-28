@@ -255,10 +255,21 @@ Setiap pengejaran dalam satu putaran berbeda dan diselingi minimal satu desa.
 - **Sergapan samping** diawali ketukan di kaca. Perhatikan cahaya merah di tepi pintu.
 - **Pemadaman** membuat pengejar mendadak lebih dekat saat lampu pulih.
 
-Saat penumpang terakhir naik, segera tekan jingga. Di putaran lanjut,
-waktu untuk bereaksi bisa tinggal sekitar setengah detik. Pilihan kurangi
-gerakan menambah 0,48 detik untuk ketiga pengejaran ini. Benturan di kaca
-setelah pintu berhasil menghalangi hantu berarti penumpang sudah aman.
+Saat penyamar berubah, baca deretan panah di bawah pintu. Begitu penumpang
+terakhir naik, ikuti lampu secepat mungkin. Gunakan **←** untuk hijau dan
+**→** atau **Spasi** untuk jingga. Garis merah menunjukkan sisa waktu.
+
+- **Penjaga perlintasan** mengayunkan lentera. Ketuk jingga 3–5 kali.
+- **Perempuan berkimono** menerjang dua kali. Ketuk jingga dua kali,
+  berhenti saat tanda **Ⅱ** dan lampu padam, lalu lanjutkan saat menyala.
+- **Teknisi rel** memutus arus. Pulihkan daya dengan hijau lalu ketuk jingga.
+- **Topeng rubah** berkelit ke dua sisi. Ganti tombol dua atau tiga kali.
+
+Urutan empat sosok diacak dan diteruskan ke putaran berikutnya. Hanya
+ketukan yang sesuai dengan lampu yang dihitung. Setiap ketukan memajukan
+pintu. Ketukan terakhir mengunci pintu meski hantu sempat membentur kaca.
+Makin lama perjalanan, makin pendek waktu yang tersedia. Mode kurangi
+gerakan menambah 0,31 detik untuk membaca pola dan 0,85 detik untuk mengetuk.
 
 ### Stasiun Janggal
 

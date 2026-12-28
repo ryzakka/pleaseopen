@@ -36,7 +36,7 @@ const images = Object.fromEntries(
     "lastBus",
     "city",
     "coach",
-    "platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces",
+    "platforms", "carriage", "villagers", "railGhosts", "aoneRush", "aoneFaces", "railLine", "lostPlatform", "lostSpirits", "lostFaces",
     "nightA",
     "nightB",
     "ridersA",
@@ -92,7 +92,7 @@ const licenses = ["anton", "mincho", "ibm-plex-mono", "mei"]
 const pageFile = (name) => path.join(path.dirname(output), name);
 if (pages) {
   const bank = { foley: data("assets/foley.wav") };
-  for (const k of ["climbers", "site", "cast9", "siteFaces", "kasumi", "kasumiFaces", "minatoShift", "kuroganeShift", "minatoFaces", "kuroganeFaces", "rescue", "rescueFaces", "twins", "tower", "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5", "platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces", "placesA", "placesB"]) {
+  for (const k of ["climbers", "site", "cast9", "siteFaces", "kasumi", "kasumiFaces", "minatoShift", "kuroganeShift", "minatoFaces", "kuroganeFaces", "rescue", "rescueFaces", "twins", "tower", "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5", "platforms", "carriage", "villagers", "railGhosts", "aoneRush", "aoneFaces", "railLine", "lostPlatform", "lostSpirits", "lostFaces", "placesA", "placesB"]) {
     bank[k] = images[k];
     delete images[k];
   }

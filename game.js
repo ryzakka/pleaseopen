@@ -80,7 +80,7 @@ Promise.all([
     "lastBus",
     "city",
     "coach",
-    "platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces",
+    "platforms", "carriage", "villagers", "railGhosts", "aoneRush", "aoneFaces", "railLine", "lostPlatform", "lostSpirits", "lostFaces",
     "nightA",
     "nightB",
     "ridersA",
@@ -292,6 +292,7 @@ function closeLift() {
     if (pumpCage(stop.snag, t-hold)) fx.jamClick(true);
     return;
   }
+  if (activeSignal()) return pressSignal(false);
   if (state === "visit" && stop.forest) return pressForest(false);
   if (chapter === 7 && state === "exit" && !isFinite(shut) && railTerminalReady()) {
     shut = t;
@@ -401,6 +402,7 @@ function impactAge() {
   return (impact.actor ? elapsed * npcRate : elapsed) - impact.delay;
 }
 function blocked(a) {
+  if (a.signal?.done) return true;
   return blockedByDoor(a.at, shut * npcRate, seal * npcRate);
 }
 function lobbyTime(time) {
@@ -1433,10 +1435,13 @@ document.addEventListener("keydown", (e) => {
     if (!e.repeat) pressShop(e.code === "ArrowUp");
     return;
   }
-  if (chapter === 7 && state === "visit" && stop.forest &&
+  if (chapter === 7 && state === "visit" && (stop.forest || activeSignal()) &&
       ["ArrowLeft","ArrowRight","Space"].includes(e.code)) {
     e.preventDefault();
-    if (!e.repeat) pressForest(e.code === "ArrowLeft");
+    if (!e.repeat) {
+      if (stop.forest) pressForest(e.code === "ArrowLeft");
+      else pressSignal(e.code === "ArrowLeft");
+    }
     return;
   }
   if (!isLift(chapter) && e.code === "KeyP" && !e.repeat) el("pauseBus").click();

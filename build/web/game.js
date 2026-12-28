@@ -18,7 +18,7 @@ const languages = {
       ["Tutup pintu", "Ketuk tombol dua segitiga atau tekan spasi. Pintu perlu waktu untuk merapat. Tutup juga saat lorong kosong agar lift turun.", "Jika pintu macet, tunggu petunjuk lalu ketuk berulang kali."],
       ["Minimarket", "Di Bab 03, ketuk ▲ untuk membuka 5%, 12%, lalu 25%. Ketukan keempat menerima orang. Ketuk ▼ sampai rapat untuk menolak.", "Kaki melayang, darah yang naik, atau gerakan kaki tambahan menandakan bahaya. Siapa pun bisa merunduk. Saat pintu macet, ketuk ▼ cepat."],
       ["Bus terakhir", "Di bab 05, naikkan sebanyak mungkin penumpang. Setiap kali mereka turun di terminal, bus berangkat lagi. Skor terus bertambah.", "Waspadai sosok yang meniru penumpang. Ketuk ikon jeda atau tekan P untuk berhenti sejenak."],
-      ["KRL malam", "Di bab 07, tekan hijau untuk membuka pintu di setiap stasiun. Tunggu manusia naik. Tekan jingga untuk menutup sebelum hantu masuk.", "Spasi untuk pintu biasa. Di Stasiun Janggal, ketuk tombol yang menyala. Papan ketik memakai ← hijau dan → jingga."],
+      ["KRL malam", "Di bab 07, tekan hijau untuk membuka pintu di setiap stasiun. Tunggu manusia naik. Tekan jingga untuk menutup sebelum hantu masuk.", "Spasi untuk pintu biasa. Saat disergap, ikuti lampu. Ketuk ← hijau atau → jingga sesuai urutan. Tanda Ⅱ berarti tunggu lampu menyala lagi."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
     ok: "Mengerti",
@@ -101,6 +101,7 @@ const languages = {
       breach: "Sesuatu masuk ke minimarket.",
     },
     rail: {
+      ready: "Bersiap", hold: "Tunggu lampu",
       unknown: "Stasiun Janggal",
       power: "Listrik padam. Pulihkan daya!",
       pressure: "Pintu macet. Terus ketuk!",
@@ -228,7 +229,7 @@ const languages = {
       {
         name: "KRL Malam", site: "Jalur Aone",
         intro: "Kereta terakhir menyusuri desa-desa di kaki gunung. Sejak tadi, ada yang berlari di samping gerbong.",
-        warning: "Hijau membuka pintu. Jingga menutupnya. Awasi wajah di peron. Di Stasiun Janggal, ketuk cepat tombol yang menyala.",
+        warning: "Hijau membuka pintu. Jingga menutupnya. Saat disergap, baca urutan panah. Ketuk begitu tombol menyala. Jeda saat muncul Ⅱ.",
         roles: ["Perempuan berkimono", "Petani", "Kepala stasiun", "Warga desa"],
         panel: "AONE",
       },
@@ -279,7 +280,7 @@ const languages = {
       ["Close the doors", "Tap the two inward triangles or press Space. Allow time for the doors to shut. Close them even when the hall is empty to keep going.", "If the doors jam, wait for the prompt and tap repeatedly."],
       ["Minimarket", "Chapter 03. Tap ▲ to lift the shutter to 5%, 12%, then 25%. A fourth tap admits the visitor. Tap ▼ until sealed to refuse.", "Floating feet, rising blood or extra moving shoes mean danger. Anyone can crouch. Tap ▼ fast if the gate jams."],
       ["Last bus", "Pick up as many people as you can in chapter 05. Everyone gets off at the terminal, then the bus sets out again. Your score carries over.", "Watch for ghosts copying other riders. Tap pause or press P to take a break."],
-      ["Night train", "In chapter 07, press green to open at each station. Let people board, then press orange to close before a ghost gets in.", "Space operates normal doors. At a lost station, tap the lit switch. Use ← for green and → for orange."],
+      ["Night train", "In chapter 07, press green to open at each station. Let people board, then press orange to close before a ghost gets in.", "Space operates normal doors. During an attack, follow the lights. Tap ← green or → orange in order. At Ⅱ, wait for the light to return."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
     ok: "Got it",
@@ -362,6 +363,7 @@ const languages = {
       breach: "Something got inside.",
     },
     rail: {
+      ready: "Get ready", hold: "Wait for the light",
       unknown: "Lost Station",
       power: "Blackout. Restore power!",
       pressure: "Door jam. Keep tapping!",
@@ -489,7 +491,7 @@ const languages = {
       {
         name: "Night Train", site: "Aone Line",
         intro: "The last train threads its way through the foothills. Something has been running alongside the carriage.",
-        warning: "Green opens the doors. Orange closes them. Watch the faces on the platform. At a lost station, tap the lit switch rapidly.",
+        warning: "Green opens the doors. Orange closes them. Read the arrows and tap as soon as the switch lights up. Pause at Ⅱ.",
         roles: ["Woman in kimono", "Farmer", "Stationmaster", "Villager"],
         panel: "AONE",
       },
@@ -540,7 +542,7 @@ const languages = {
       ["扉を閉める", "三角形が向かい合うボタンかスペースキーを押します。閉まるまで時間がかかります。廊下が空でも閉めて下へ進みましょう。", "扉が動かないときは、合図を待ってから何度も押してください。"],
       ["閉店後", "第03章は▲で5%、12%、25%と開ける。四度目で中に入れる。断る時は閉まるまで▼を押す。", "浮いた足、上る血、余分な靴に注意。人間も幽霊もしゃがむ。止まったら▼を連打。"],
       ["終バス", "第05章はできるだけ多くの人を乗せます。全員が終点で降りても、運行と乗車人数の記録は続きます。", "乗客をまねる幽霊に注意。一時停止ボタンかPキーで休憩できます。"],
-      ["終電", "第07章では各駅で緑のボタンを押して扉を開けます。人が乗ったら幽霊が入る前に橙のボタンで閉めましょう。", "通常はスペースで開閉。幻の駅では光るボタンを連打。緑は左キー、橙は右キー。"],
+      ["終電", "第07章では各駅で緑のボタンを押して扉を開けます。人が乗ったら幽霊が入る前に橙のボタンで閉めましょう。", "通常はスペースで開閉。襲われたら光るボタンを順に押す。緑は左キー、橙は右キー。Ⅱで再点灯を待つ。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
     ok: "わかった",
@@ -623,6 +625,7 @@ const languages = {
       breach: "何かが店に入った。",
     },
     rail: {
+      ready: "準備", hold: "点灯を待て",
       unknown: "幻の駅",
       power: "停電。電源を復旧せよ！",
       pressure: "扉が動かない。連打！",
@@ -750,7 +753,7 @@ const languages = {
       {
         name: "終電", site: "青根線",
         intro: "山あいの村を走る最終電車。さっきから何かが車両の横を走っている。",
-        warning: "緑で開け、橙で閉める。ホームの顔に注意。幻の駅では光るボタンを連打。",
+        warning: "緑で開け、橙で閉める。矢印を覚え、光った順に押せ。Ⅱは再点灯まで待て。",
         roles: ["着物の女性", "農夫", "駅長", "村人"],
         panel: "AONE",
       },
@@ -801,7 +804,7 @@ const languages = {
       ["关上电梯门", "轻触两个三角形相对的按钮，或按空格键。关门需要时间。即使走廊里没人，也要关门才能继续下行。", "如果门卡住了，等提示出现后快速连点关门按钮。"],
       ["便利店", "第03章中，轻触▲将卷帘门依次升至5%、12%和25%。再按一次就会放人进来。要拒绝，就连按▼直到门完全关上。", "双脚悬空、血滴倒流或多出一双移动的鞋，都意味着危险。谁都可能蹲下。门卡住时快速连点▼。"],
       ["末班公交", "第05章中，尽量多接乘客。到终点站后，乘客全部下车，公交车会再次出发，人数继续累计。", "当心模仿其他乘客的鬼。轻触暂停按钮或按P键可暂停游戏。"],
-      ["夜班电车", "第07章中，每到一站，按绿色按钮开门。等乘客上车，在鬼进来之前按橙色按钮关门。", "平时可用空格键开关车门。在诡异车站，要连点亮起的按钮。键盘←对应绿色，→对应橙色。"],
+      ["夜班电车", "第07章中，每到一站，按绿色按钮开门。等乘客上车，在鬼进来之前按橙色按钮关门。", "平时可用空格键开关车门。遇袭时按顺序点击亮起的按钮。←是绿色，→是橙色。遇到Ⅱ，等灯重新亮起。"],
     ],
     motion: "游戏中有闪烁灯光。要关闭闪烁，请在设备上开启减少动态效果，然后重新加载页面。",
     ok: "知道了",
@@ -885,6 +888,7 @@ const languages = {
       breach: "有东西进来了。",
     },
     rail: {
+      ready: "准备", hold: "等灯亮起",
       unknown: "诡异车站",
       power: "停电了。快恢复供电！",
       pressure: "门卡住了。快连点！",
@@ -1008,7 +1012,7 @@ const languages = {
         name: "夜班电车",
         site: "青根线",
         intro: "末班电车穿行在山脚下。有什么东西一直在车厢旁边奔跑。",
-        warning: "绿色开门，橙色关门。看清站台上的脸。在诡异车站，快速连点亮起的按钮。",
+        warning: "绿色开门，橙色关门。记住箭头顺序，灯一亮就按。遇到Ⅱ，等灯重新亮起。",
         roles: ["穿和服的女人", "农夫", "站长", "村民"],
         panel: "青根",
       },
@@ -1056,7 +1060,7 @@ const languages = {
       ["문 닫기", "삼각형 두 개가 마주 보는 버튼이나 스페이스바를 누르세요. 문이 닫히기까지 시간이 걸립니다. 복도가 비어 있어도 문을 닫아야 내려갑니다.", "문이 걸리면 신호를 기다렸다가 닫기 버튼을 연타하세요."],
       ["편의점", "03장에서 ▲를 누를 때마다 셔터가 5%, 12%, 25%까지 올라갑니다. 한 번 더 누르면 들어옵니다. 돌려보내려면 완전히 닫힐 때까지 ▼를 누르세요.", "떠 있는 발, 거꾸로 흐르는 피, 따로 움직이는 신발은 위험 신호입니다. 사람도 몸을 숙일 수 있습니다. 셔터가 걸리면 ▼를 연타하세요."],
       ["마지막 버스", "05장에서는 최대한 많은 승객을 태우세요. 종점에서 모두 내리면 버스는 다시 출발합니다. 탑승 인원은 계속 누적됩니다.", "다른 승객을 흉내 내는 귀신을 조심하세요. 일시 정지 버튼이나 P 키로 잠시 쉴 수 있습니다."],
-      ["심야 전철", "07장에서는 역마다 초록색 버튼으로 문을 여세요. 사람들을 태운 뒤 귀신이 타기 전에 주황색 버튼으로 닫으세요.", "평소에는 스페이스바로 문을 조작합니다. 수상한 역에서는 불이 켜진 버튼을 연타하세요. ←는 초록색, →는 주황색입니다."],
+      ["심야 전철", "07장에서는 역마다 초록색 버튼으로 문을 여세요. 사람들을 태운 뒤 귀신이 타기 전에 주황색 버튼으로 닫으세요.", "평소에는 스페이스바로 문을 조작합니다. 습격을 받으면 불이 켜진 순서대로 누르세요. ←는 초록색, →는 주황색입니다. Ⅱ에서는 다시 켜질 때까지 기다리세요."],
     ],
     motion: "불빛이 깜빡입니다. 깜빡임을 끄려면 기기에서 동작 줄이기를 켠 뒤 새로고침하세요.",
     ok: "확인",
@@ -1140,6 +1144,7 @@ const languages = {
       breach: "무언가 안으로 들어왔습니다.",
     },
     rail: {
+      ready: "준비", hold: "불이 켜질 때까지 대기",
       unknown: "수상한 역",
       power: "정전이다. 전원을 복구해!",
       pressure: "문이 걸렸다. 계속 연타하세요!",
@@ -1263,7 +1268,7 @@ const languages = {
         name: "심야 전철",
         site: "아오네선",
         intro: "막차가 산기슭을 누비며 달린다. 무언가 줄곧 객차 옆을 따라 달리고 있다.",
-        warning: "초록색은 열기, 주황색은 닫기입니다. 승강장의 얼굴들을 살피세요. 수상한 역에서는 불이 켜진 버튼을 연타하세요.",
+        warning: "초록색은 열기, 주황색은 닫기입니다. 화살표 순서를 보고 불이 켜지면 바로 누르세요. Ⅱ에서는 잠시 기다리세요.",
         roles: ["기모노를 입은 여자", "농부", "역장", "마을 주민"],
         panel: "아오네",
       },
@@ -3543,6 +3548,30 @@ const fx = (() => {
       if (change) {
         knock(0.1,0.23);
         play(153,54,0.39,0.18);
+      }
+    },
+    signalThreat(id, side) {
+      if (!ac || muted) return;
+      const out = inHall(side * .62, .34);
+      if (id === 0) {
+        // Crossing bell, with a shorter, choked second strike.
+        for (const d of [0, .25]) {
+          knock(d, .12, out);
+          play(1070, 1040, d ? .19 : .45, .067, d, false, out);
+          play(2163, 2141, .29, .035, d, false, out);
+        }
+      } else if (id === 1) {
+        creak(0, .37, 1.48, .1, out);
+        play(1520, 130, .53, .13, .07, true, out);
+      } else if (id === 2) {
+        for (const d of [0, .05, .14, .21, .37])
+          play(3350, 210, .085, .17, d, true, out);
+      } else {
+        for (const d of [0, .21, .42]) {
+          const pan = d === .21 ? inHall(-side * .77, .38) : out;
+          knock(d, .14, pan);
+          play(740, 112, .21, .16, d, true, pan);
+        }
       }
     },
     railWarning(kind, side) {
@@ -12307,6 +12336,197 @@ function forestSign(e, now) {
 }
 
 ;
+// Village pursuits run on the platform clock. The preview starts before
+// boarding, but the first live contact always follows the last passenger.
+function planRailSignals(stops, history, reduced, random = Math.random) {
+  const deck = history.signals ??= { left: [] };
+  const used = [];
+  for (const s of stops) {
+    const a = s.pursuer;
+    if (!a) continue;
+    if (!deck.left.length) deck.left = [0, 1, 2, 3];
+    const choices = deck.left.filter(id => id !== deck.last && !used.includes(id));
+    const id = choices[Math.floor(random() * choices.length)];
+    deck.last = id;
+    deck.left.splice(deck.left.indexOf(id), 1);
+    used.push(id);
+    const heat = a.heat;
+    const extra = random() < heat ? 1 : 0;
+    // Negative groups reset the green relay, positive groups close the gate.
+    // A zero is a brief power cut between two orange bursts.
+    const pattern = [
+      [3 + extra + Math.floor(random() * 2)],
+      [2, 0, 2 + extra],
+      [-(1 + extra), 2 + Math.floor(random() * 2)],
+      random() < .5 ? [1, -1, 2 + extra] : [-1, 1, -1, 1 + extra],
+    ][id];
+    const keys = pattern.flatMap(n => Array(Math.abs(n)).fill(n < 0));
+    const pause = id === 1 ? .34 + random() * .14 : 0;
+    const changes = keys.filter((k, i) => i && keys[i-1] !== k).length;
+    const live = s.actors.at(-2).at;
+    const preview = .76 - .14 * heat + (reduced ? .31 : 0);
+    const window = .54 - .21 * heat + (keys.length - 1) * (.205 - .04 * heat)
+      + changes * .12 + pause + (pause ? .17 : 0) + (reduced ? .85 : 0);
+    a.reveal = a.runAt = live - preview;
+    a.at = live + window;
+    a.signal = {id, live, keys, pause, taps: 0, last: -Infinity, resume: -Infinity,
+      reduced, done: false};
+  }
+  return stops;
+}
+
+function signalCue(a, now) {
+  const s = a.signal;
+  if (s.done || now >= a.at || now < a.reveal) return null;
+  const green = s.keys[s.taps];
+  let count = 1;
+  while (s.keys[s.taps + count] === green && !(s.pause && s.taps + count === 2)) count++;
+  return {green, count, ready: now >= s.live && now >= s.resume};
+}
+
+function tapSignal(a, now, green) {
+  const s = a.signal;
+  const cue = signalCue(a, now);
+  if (!cue?.ready || cue.green !== green) return false;
+  s.last = now;
+  s.taps++;
+  if (s.pause && s.taps === 2) s.resume = now + s.pause;
+  s.done = s.taps === s.keys.length;
+  return true;
+}
+
+function signalClosure(s, now) {
+  const u = Math.min(1, Math.max(0, (now - s.last) / (s.done ? .2 : .085)));
+  const step = .76 / s.keys.length;
+  const from = Math.max(0, s.taps - 1) * step;
+  return from + ((s.done ? 1 : s.taps * step) - from) * u * u * (3 - 2 * u);
+}
+
+if (typeof module !== "undefined")
+  module.exports = {planRailSignals, signalCue, tapSignal, signalClosure};
+
+function clearSignal() {
+  delete cab.dataset.signal;
+  const hint = el("hint");
+  delete hint.dataset.sequence;
+  hint.style.removeProperty("--time");
+  hint.textContent = "";
+  el("railOpen").disabled = closeButton.disabled = true;
+}
+
+function signalControls(a) {
+  const s = a.signal, cue = signalCue(a, t);
+  if (!cue) return clearSignal();
+  const hint = el("hint");
+  const pack = words.rail;
+  const label = t < s.live ? pack.ready : !cue.ready ? pack.hold : pack.tap(cue.green, cue.count);
+  if (hint.dataset.sequence !== label) {
+    const order = document.createElement("span");
+    order.className = "relayOrder";
+    order.setAttribute("aria-hidden", "true");
+    for (const [i, green] of s.keys.entries()) {
+      if (s.pause && i === 2) {
+        const gap = document.createElement("b");
+        gap.className = s.taps >= 2 && t >= s.resume ? "spent" : "";
+        order.append(gap);
+      }
+      const arrow = document.createElement("i");
+      arrow.className = i < s.taps ? "spent" : green ? "left" : "right";
+      order.append(arrow);
+    }
+    hint.dataset.sequence = label;
+    hint.replaceChildren(order, label);
+  }
+  hint.style.setProperty("--time", clamp((a.at - t) / (a.at - s.live)));
+  el("railOpen").disabled = !cue.ready || !cue.green;
+  closeButton.disabled = !cue.ready || cue.green;
+  cab.dataset.signal = !cue.ready ? "wait" : cue.green ? "green" : "orange";
+}
+
+function activeSignal() {
+  return chapter === 7 && state === "visit" && stop.pursuer?.signal &&
+    !isFinite(shut) && t >= stop.pursuer.reveal;
+}
+
+function pressSignal(green) {
+  const a = stop.pursuer;
+  if (busPause.open || !tapSignal(a, t, green)) return;
+  const next = signalCue(a, t);
+  fx.railPulse(green, !next?.ready || next.green !== green);
+  signalControls(a);
+  if (a.signal.done) {
+    shut = t;
+    fx.door(false, .2);
+  } else if (!next.ready) fx.dimLamp();
+}
+
+function updateSignal(a, prev) {
+  const s = a.signal;
+  if (prev < a.reveal) fx.signalThreat(s.id, a.lane);
+  if ((prev < s.live && t >= s.live) || (prev < s.resume && t >= s.resume)) {
+    fx.jamClick(false);
+    fx.rush();
+  }
+  signalControls(a);
+}
+
+// The changing stride stays attached to the feet on the platform. In the
+// last metre the hand and head fill the gap before the cut to the portrait.
+function drawSignalSpirit(a, m, x, feet, p, age) {
+  const s = a.signal, id = s.id;
+  const u = clamp((age - a.reveal) / (a.at - a.reveal));
+  const pose = Math.floor(m.phase / 2) % 2;
+  const h = (127 + 274 * p) * (1 - .035 * Math.sin(m.phase * Math.PI / 2) ** 2);
+  const frame = [art.aoneRush, 384 * id + 2, 512 * pose + 2, 380, 508];
+  if (!s.reduced && id === 3) {
+    // A fox doubles back twice, leaving a fading image on the opposite side.
+    const sweep = Math.sin(u * 4 * Math.PI) * (1 - u);
+    ctx.save();
+    ctx.globalAlpha = .29 * Math.abs(sweep);
+    sprite(frame, 480 - a.lane * 122 * sweep, feet, h, .62);
+    ctx.restore();
+    x += a.lane * 76 * sweep;
+  }
+  sprite(frame, x, feet, h, .56 + p * .54);
+  if (id === 0) {
+    const lampX = x - h * (pose ? .29 : .27);
+    const lampY = feet - h * (pose ? .5 : .44);
+    oddGlow(lampX, lampY, h * .25, "#ff2b16a5");
+    oddGlow(lampX, feet, h * .19, "#be211346");
+  }
+  if (id === 2 && !s.reduced && u > .28 && u < .53) {
+    ctx.save();
+    ctx.strokeStyle = "#bbdfffad";
+    for (const dir of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(x + dir * h * .14, feet - h * .84);
+      for (let j = 1; j < 10; j++)
+        ctx.lineTo(x + dir * h * (.14 + j / 30),
+          feet - h * (.84 - j * .03) + grainAt(j, Math.floor(age * 24)) * 18);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function signalCabin(a, now) {
+  const s = a.signal;
+  const progress = clamp((now - a.reveal) / (a.at - a.reveal));
+  if (!s.reduced && now < s.resume) {
+    ctx.fillStyle = "#050408c7";
+    ctx.fillRect(0, 0, 960, 540);
+  }
+  if (s.reduced) return;
+  const edge = 480 + a.lane * 181;
+  const pulse = .35 + .65 * Math.sin(progress * 10) ** 2;
+  ctx.save();
+  ctx.globalAlpha = pulse;
+  oddGlow(edge, 137, 174, s.id === 2 ? "#9fcfff7c" : "#9e130e80");
+  if (s.id === 3) oddGlow(960 - edge, 353, 119, "#af220f6a");
+  ctx.restore();
+}
+
+;
 // Aone Line. One circuit visits every village once, with a new order and
 // new passengers on the next circuit. All clocks start at the OPEN press.
 const platforms = [
@@ -12414,7 +12634,18 @@ function chaseMotion(a, time) {
   const bound = v => Math.min(1, Math.max(0, v));
   const since = time - a.reveal;
   const advance = bound((time - a.start) / (a.reveal - a.start));
-  const sprint = bound(since / (a.at - a.reveal));
+  let sprint = bound(since / (a.at - a.reveal));
+  // Cover the platform in a burst, then close the last metre in a second
+  // bound. Footfalls follow actual distance even during the feints.
+  if (a.signal && !a.signal.reduced) {
+    const q = sprint;
+    switch (a.signal.id) {
+      case 0: sprint = 1 - (1 - q) ** 2; break;
+      case 1: sprint = .52 * bound(q / .30) + .48 * bound((q - .56) / .44); break;
+      case 2: sprint = .52 * q + .48 * bound((q - .31) / .15); break;
+      case 3: sprint = q - .046 * Math.sin(6 * Math.PI * q); break;
+    }
+  }
   const shadow = a.chase === "shadow", flank = a.chase === "flank";
   const rush = a.at - a.reveal;
   const startDepth = flank ? .46 : shadow ? .65 : .57;
@@ -12435,6 +12666,7 @@ function chaseMotion(a, time) {
 }
 
 function railNearMiss(a, shut, seal) {
+  if (a?.signal?.done) return a.at - shut <= .67;
   return !!a && a.at - shut >= seal - 1e-9 && a.at - shut <= 1.05;
 }
 
@@ -12454,10 +12686,11 @@ function updateRailChase(a, prev) {
 
 // One detail from the actual pursuer's portrait, always behind glass.
 function railGlass(a, x, y, size, alpha) {
-  const col = a.role % 2, row = a.role >> 1;
+  const role = a.signal?.id ?? a.role;
+  const col = role % 2, row = role >> 1;
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.drawImage(art.railGhosts, col*627+4, row*627+4, 619,619,
+  ctx.drawImage(a.signal ? art.aoneFaces : art.railGhosts, col*627+4, row*627+4, 619,619,
     x-size/2,y-size/2,size,size);
   const mist = ctx.createRadialGradient(x,y,24,x,y,size*.5);
   mist.addColorStop(0, "#17242218");
@@ -12484,7 +12717,7 @@ function railChaseLight(a, age) {
   oddGlow(480+a.lane*119,471,94,"#c1311c48");
   if (railNearMiss(a, shut, seal) && impact >= 0 && impact < .44) {
     // The pane finishes sliding while the blocked figure hits the glass.
-    const closure = smooth((age - shut) / closing);
+    const closure = a.signal?.done ? signalClosure(a.signal, age) : smooth((age - shut) / closing);
     const x = 480 + a.lane * (79 + 159 * (1 - closure));
     ctx.beginPath();
     ctx.roundRect(x-58,133,116,207,10);
@@ -12496,6 +12729,7 @@ function railChaseLight(a, age) {
 }
 
 function openRailDoors() {
+  if (activeSignal()) return pressSignal(true);
   if (state === "visit" && stop.forest) return pressForest(true);
   if (chapter !== 7 || state !== "platform" || busPause.open) return;
   el("railOpen").disabled = true;
@@ -12546,9 +12780,10 @@ function villageFrame(actor, step, ghost, running, rear = false) {
 }
 
 function railScare(actor, zoom, shake) {
-  const img = art.railGhosts;
+  const img = actor.signal ? art.aoneFaces : art.railGhosts;
+  const role = actor.signal?.id ?? actor.role;
   const size = 560 + zoom * 286;
-  ctx.drawImage(img, (actor.role % 2) * 627 + 4, (actor.role >> 1) * 627 + 4, 619, 619,
+  ctx.drawImage(img, (role % 2) * 627 + 4, (role >> 1) * 627 + 4, 619, 619,
     480 - size / 2 + shake, 270 - size / 2, size, size);
 }
 
@@ -12575,6 +12810,10 @@ function railQueue(level, age) {
       x += (railLane(leader, busWalk(leader, age)) - 480) * smooth((a.reveal - age) / .41);
     }
     const feet = 385 + 87 * p;
+    if (a.signal && m.ghost) {
+      drawSignalSpirit(a, m, x, feet, p, age);
+      continue;
+    }
     const rect = villageFrame(a, m.phase, m.ghost, m.running);
     const size = h * (1 - (m.running ? 0.046 : 0.014) * stride * stride);
     const light = (0.09 + m.light * (0.76 + 0.22 * p)) * (m.hidden ? 0.35 : 1);
@@ -12746,9 +12985,11 @@ function renderRail() {
   ctx.rect(321,100,318,380);
   ctx.clip();
   const forest = !moving && stop.forest;
-  railDoors(closed, forest);
+  const signal = !moving && stop.pursuer?.signal;
+  railDoors(signal?.taps ? signalClosure(signal, t) : closed, forest);
   ctx.restore();
   if (forest) forestCabin(forest, t);
+  if (signal && t >= stop.pursuer.reveal && !isFinite(shut)) signalCabin(stop.pursuer, t);
   if (stop.pursuer && (!moving || railNearMiss(stop.pursuer, shut, seal)))
     railChaseLight(stop.pursuer, elapsed);
   const level = moving ? stops[index+1] : stop;
@@ -12779,6 +13020,8 @@ function renderRail() {
     if (moving && stop.ride === "brake") jolt = 6 * Math.exp(-Math.abs(u-0.86)*21);
     if (railNearMiss(stop.pursuer, shut, seal) && elapsed >= stop.pursuer.at)
       jolt = 5 * Math.exp(-(elapsed - stop.pursuer.at)*11);
+    if (signal && t >= stop.pursuer.reveal)
+      jolt += 4 * Math.exp(-(t - stop.pursuer.reveal) * 11) + 3 * Math.exp(-(t - signal.last) * 15);
     if (forest?.bounce != null && t >= forest.bounce)
       jolt += 5 * Math.exp(-(t - forest.bounce)*9);
     if (forest) jolt += 6 * Math.exp(-Math.abs(t-forest.release+0.52)*12)
@@ -13125,8 +13368,10 @@ const busScore = busRecord();
 const railScore = busRecord("pleaseopen.rail.1");
 let busRun;
 function nextCircuit(offset) {
-  return chapter === 7 ? forestCalls(railRoute(reduced, offset, Math.random, busRun.history), busRun.history, reduced)
-    : busRoute(reduced, previousOdd(6), Math.random, offset, busRun.history);
+  if (chapter !== 7) return busRoute(reduced, previousOdd(6), Math.random, offset, busRun.history);
+  const villages = railRoute(reduced, offset, Math.random, busRun.history);
+  planRailSignals(villages, busRun.history, reduced);
+  return forestCalls(villages, busRun.history, reduced);
 }
 function startBus() {
   const score = chapter === 7 ? railScore : busScore;
@@ -13218,7 +13463,8 @@ function busUpdate(prev) {
   }
   if (stop.forest) return updateForest(stop.forest, prev, t);
   if (stop.odd) return updateOdd(stop.odd, prev, t);
-  if (t >= opening && !isFinite(shut)) closeButton.disabled = false;
+  if (activeSignal()) updateSignal(stop.pursuer, prev);
+  else if (t >= opening && !isFinite(shut)) closeButton.disabled = false;
   for (const a of stop.actors) {
     if (t < a.start || prev >= a.at) continue;
     if (t < shut + seal) {
@@ -13261,7 +13507,8 @@ function busStats() {
 function endBus(lost) {
   fx.stopEffects();
   state = "result";
-  delete cab.dataset.signal;
+  if (chapter === 7) clearSignal();
+  else delete cab.dataset.signal;
   prepareResult(lost, stop.forest ? words.rail.unknown : stop.odd ? words.bus.odd : stop.name);
   el("summary").textContent = busStats();
   const record = busRun.total > busRun.previous;
@@ -15756,6 +16003,7 @@ function lastPortrait(actor, location, faces) {
   if (actor.omen) return ["omenFaces", actor.omen.chapter - 3, actor.omen.row, 3, 2];
   const cast = actor.cast ?? location;
   if (actor.mask) return ["masks", actor.role, 1, 4, 2];
+  if (actor.signal) return ["aoneFaces", actor.signal.id % 2, actor.signal.id >> 1, 2, 2];
   if (actor.forest) return ["lostFaces", 3, actor.role, 4, 3];
   if (cast===9 && actor.form==="breach") return ["kasumiFaces",actor.role%2,actor.role>>1,2,2];
   if (cast===9 && actor.portrait!=null)
@@ -17773,7 +18021,7 @@ Promise.all([
     "lastBus",
     "city",
     "coach",
-    "platforms", "carriage", "villagers", "railGhosts", "railLine", "lostPlatform", "lostSpirits", "lostFaces",
+    "platforms", "carriage", "villagers", "railGhosts", "aoneRush", "aoneFaces", "railLine", "lostPlatform", "lostSpirits", "lostFaces",
     "nightA",
     "nightB",
     "ridersA",
@@ -17985,6 +18233,7 @@ function closeLift() {
     if (pumpCage(stop.snag, t-hold)) fx.jamClick(true);
     return;
   }
+  if (activeSignal()) return pressSignal(false);
   if (state === "visit" && stop.forest) return pressForest(false);
   if (chapter === 7 && state === "exit" && !isFinite(shut) && railTerminalReady()) {
     shut = t;
@@ -18094,6 +18343,7 @@ function impactAge() {
   return (impact.actor ? elapsed * npcRate : elapsed) - impact.delay;
 }
 function blocked(a) {
+  if (a.signal?.done) return true;
   return blockedByDoor(a.at, shut * npcRate, seal * npcRate);
 }
 function lobbyTime(time) {
@@ -19126,10 +19376,13 @@ document.addEventListener("keydown", (e) => {
     if (!e.repeat) pressShop(e.code === "ArrowUp");
     return;
   }
-  if (chapter === 7 && state === "visit" && stop.forest &&
+  if (chapter === 7 && state === "visit" && (stop.forest || activeSignal()) &&
       ["ArrowLeft","ArrowRight","Space"].includes(e.code)) {
     e.preventDefault();
-    if (!e.repeat) pressForest(e.code === "ArrowLeft");
+    if (!e.repeat) {
+      if (stop.forest) pressForest(e.code === "ArrowLeft");
+      else pressSignal(e.code === "ArrowLeft");
+    }
     return;
   }
   if (!isLift(chapter) && e.code === "KeyP" && !e.repeat) el("pauseBus").click();
