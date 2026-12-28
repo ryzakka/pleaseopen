@@ -9,7 +9,8 @@ const isLift = id => id < 6 || id === siteId;
 const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId];
 const chapterNumber = id => campaign.indexOf(id) + 1;
 const following = id => campaign[chapterNumber(id)];
-const milestones = { 6: 20, 7: 25 };
+const milestones = { 6: 25, 7: 32 };
+const previousMilestones = { 6: 20, 7: 25 };
 // Keep the seven saved rescue scores in place. Rail and shop have their
 // own records, so the next rescue slot belongs to the construction site.
 const scoreSlot = id => id === siteId ? 7 : id < 7 ? id : -1;
@@ -377,7 +378,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
         latest[i] = last?.length === scores.length && valid(last[i], best[i]) ? last[i] : best[i];
       });
       legacy = Math.min(6, scores.length);
-      if (legacy === 6 && Math.max(bus.best, best[6]) >= milestones[6]) legacy = 7;
+      if (legacy === 6 && Math.max(bus.best, best[6]) >= previousMilestones[6]) legacy = 7;
     }
   }
   function record(id) {
@@ -385,8 +386,10 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
     if (id === 7) return rail.best;
     return id === shopId ? store : best[scoreSlot(id)];
   }
+  const priorUnlocks = Array.isArray(saved?.priorUnlocks)
+    ? [6, 7].filter(id => saved.priorUnlocks.includes(id)) : [];
   function cleared(id) {
-    return milestones[id] ? record(id) >= milestones[id] : record(id) != null;
+    return milestones[id] ? priorUnlocks.includes(id) || record(id) >= milestones[id] : record(id) != null;
   }
   // Chapter previews and play access must agree, including older saves
   // where a school result can predate the bus passenger milestone.
@@ -400,6 +403,17 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
   function available(id) {
     return campaign.includes(id) && prerequisite(id) == null;
   }
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy, priorUnlocks })); } catch {}
+  }
+  // Snapshot access once, before the first new run. Even an empty list must
+  // persist so a later score of 20 or 25 cannot qualify by reloading the page.
+  if (!Array.isArray(saved?.priorUnlocks) && available(6)) {
+    for (const id of [6, 7]) {
+      if (available(id) && record(id) >= previousMilestones[id]) priorUnlocks.push(id);
+    }
+    save();
+  }
   return {
     best, latest, record, cleared, available, prerequisite,
     unlocked: () => campaign.find(id => available(id) && !cleared(id)) ?? campaign.at(-1),
@@ -411,7 +425,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
         best[i] = Math.max(n, best[i] ?? 0);
         latest[i] = n;
       }
-      try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy })); } catch {}
+      save();
     },
   };
 }

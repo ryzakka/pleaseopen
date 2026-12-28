@@ -321,7 +321,22 @@ function nextCircuit(offset) {
 function startBus() {
   const score = chapter === 7 ? railScore : busScore;
   busRun = { clock: 0, total: 0, laps: 0, first: null, score, previous: score.best, history: {} };
+  const next = following(chapter);
+  el("journeyChapter").textContent = words.chapter(digits(chapterNumber(next)));
+  el("journeyName").textContent = chapters[next].name;
+  showJourneyCount();
   return nextCircuit(0);
+}
+
+function showJourneyCount() {
+  const total = busRun.total, goal = milestones[chapter];
+  const next = following(chapter), open = logbook.available(next);
+  const pack = chapter === 7 ? words.rail : words.bus;
+  el("journey").classList.toggle("open", open);
+  el("aboard").textContent = digits(total);
+  el("capacity").textContent = total <= goal ? "/" + goal : "";
+  el("count").setAttribute("aria-label", pack.aboard + " " + total + ". " +
+    (open ? words.reached(chapters[next].name) : journeyGoal(chapter)));
 }
 
 function exitSpacing() {
@@ -415,7 +430,7 @@ function busUpdate(prev) {
     fx.board(a.lane, false, t >= a.runAt);
     busRun.score.note(++busRun.total);
     if (busRun.total === milestones[chapter]) menuLabel();
-    el("aboard").textContent = digits(busRun.total);
+    showJourneyCount();
   }
   if (stop.grip && prev < shut + 0.44 && t >= shut + 0.44)
     fx.busInside("knock", stop.side);

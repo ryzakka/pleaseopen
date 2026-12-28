@@ -433,6 +433,25 @@ form button {
   font-size: 0.85em;
   margin-left: 0.13em;
 }
+#journey {display:none}
+#cab:is([data-chapter="6"],[data-chapter="7"]) #journey {
+  display:flex;
+  align-items:center;
+  position:absolute;
+  bottom:calc(50% + 1.03em);
+  left:0;
+  color:#e2b57e;
+  font-size:clamp(12px, .58em, 16px);
+  white-space:nowrap;
+}
+#journeyChapter::after {content:" · "}
+#journeyChapter {white-space:pre}
+#count #journey svg {width:1.12em}
+#cab:is([data-chapter="6"],[data-chapter="7"]) #journey.open {color:#bdd4af}
+#journey.open .shackle {transform:translateX(8px)}
+@media (max-width:380px), (min-aspect-ratio:1/1) and (max-width:760px) {
+  #journeyChapter {display:none}
+}
 #close,
 #close:hover,
 #close:active {

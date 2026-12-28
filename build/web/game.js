@@ -10283,7 +10283,8 @@ const isLift = id => id < 6 || id === siteId;
 const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId];
 const chapterNumber = id => campaign.indexOf(id) + 1;
 const following = id => campaign[chapterNumber(id)];
-const milestones = { 6: 20, 7: 25 };
+const milestones = { 6: 25, 7: 32 };
+const previousMilestones = { 6: 20, 7: 25 };
 // Keep the seven saved rescue scores in place. Rail and shop have their
 // own records, so the next rescue slot belongs to the construction site.
 const scoreSlot = id => id === siteId ? 7 : id < 7 ? id : -1;
@@ -10651,7 +10652,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
         latest[i] = last?.length === scores.length && valid(last[i], best[i]) ? last[i] : best[i];
       });
       legacy = Math.min(6, scores.length);
-      if (legacy === 6 && Math.max(bus.best, best[6]) >= milestones[6]) legacy = 7;
+      if (legacy === 6 && Math.max(bus.best, best[6]) >= previousMilestones[6]) legacy = 7;
     }
   }
   function record(id) {
@@ -10659,8 +10660,10 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
     if (id === 7) return rail.best;
     return id === shopId ? store : best[scoreSlot(id)];
   }
+  const priorUnlocks = Array.isArray(saved?.priorUnlocks)
+    ? [6, 7].filter(id => saved.priorUnlocks.includes(id)) : [];
   function cleared(id) {
-    return milestones[id] ? record(id) >= milestones[id] : record(id) != null;
+    return milestones[id] ? priorUnlocks.includes(id) || record(id) >= milestones[id] : record(id) != null;
   }
   // Chapter previews and play access must agree, including older saves
   // where a school result can predate the bus passenger milestone.
@@ -10674,6 +10677,17 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
   function available(id) {
     return campaign.includes(id) && prerequisite(id) == null;
   }
+  function save() {
+    try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy, priorUnlocks })); } catch {}
+  }
+  // Snapshot access once, before the first new run. Even an empty list must
+  // persist so a later score of 20 or 25 cannot qualify by reloading the page.
+  if (!Array.isArray(saved?.priorUnlocks) && available(6)) {
+    for (const id of [6, 7]) {
+      if (available(id) && record(id) >= previousMilestones[id]) priorUnlocks.push(id);
+    }
+    save();
+  }
   return {
     best, latest, record, cleared, available, prerequisite,
     unlocked: () => campaign.find(id => available(id) && !cleared(id)) ?? campaign.at(-1),
@@ -10685,7 +10699,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
         best[i] = Math.max(n, best[i] ?? 0);
         latest[i] = n;
       }
-      try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy })); } catch {}
+      save();
     },
   };
 }
@@ -13004,7 +13018,22 @@ function nextCircuit(offset) {
 function startBus() {
   const score = chapter === 7 ? railScore : busScore;
   busRun = { clock: 0, total: 0, laps: 0, first: null, score, previous: score.best, history: {} };
+  const next = following(chapter);
+  el("journeyChapter").textContent = words.chapter(digits(chapterNumber(next)));
+  el("journeyName").textContent = chapters[next].name;
+  showJourneyCount();
   return nextCircuit(0);
+}
+
+function showJourneyCount() {
+  const total = busRun.total, goal = milestones[chapter];
+  const next = following(chapter), open = logbook.available(next);
+  const pack = chapter === 7 ? words.rail : words.bus;
+  el("journey").classList.toggle("open", open);
+  el("aboard").textContent = digits(total);
+  el("capacity").textContent = total <= goal ? "/" + goal : "";
+  el("count").setAttribute("aria-label", pack.aboard + " " + total + ". " +
+    (open ? words.reached(chapters[next].name) : journeyGoal(chapter)));
 }
 
 function exitSpacing() {
@@ -13098,7 +13127,7 @@ function busUpdate(prev) {
     fx.board(a.lane, false, t >= a.runAt);
     busRun.score.note(++busRun.total);
     if (busRun.total === milestones[chapter]) menuLabel();
-    el("aboard").textContent = digits(busRun.total);
+    showJourneyCount();
   }
   if (stop.grip && prev < shut + 0.44 && t >= shut + 0.44)
     fx.busInside("knock", stop.side);
@@ -17361,7 +17390,7 @@ function start() {
     Math.random,
     lastScare,
   );
-  el("capacity").textContent = !isLift(chapter) ? "" : "/" + chapters[chapter].target;
+  if (isLift(chapter)) el("capacity").textContent = "/" + chapters[chapter].target;
   el("pauseBus").hidden = isLift(chapter);
   el("pauseBus").setAttribute("aria-label", words.bus.pause);
   if (isLift(chapter) && chapter !== siteId) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
@@ -17417,7 +17446,7 @@ function arrive() {
   if (stop.odd) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
   showDestination();
-  el("aboard").textContent = digits(!isLift(chapter) ? busRun.total : passengers.length);
+  if (isLift(chapter)) el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
   closeButton.disabled = true;
   closeButton.classList.remove("pushed");

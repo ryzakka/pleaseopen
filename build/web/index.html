@@ -150,8 +150,16 @@
               fill="currentColor"
               d="M5 10 Q12 7 19 10 L21 20 H18 L16 14 V29 H13 L12 21 L11 29 H8 V14 L6 20 H3 Z"
             /></svg
-          ><span id="aboard">00</span><span class="capacity" id="capacity"></span></span
-        >
+          ><span id="aboard">00</span><span class="capacity" id="capacity"></span>
+          <span id="journey" aria-hidden="true">
+            <svg viewBox="0 0 20 20">
+              <path class="shackle" d="M4 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>
+              <rect x="1" y="8" width="14" height="11" rx="2" fill="currentColor"/>
+              <path d="M8 12v3" stroke="#231b15" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span id="journeyChapter"></span><span id="journeyName"></span>
+          </span>
+        </span>
         <button id="railOpen" hidden disabled>
           <canvas id="openKey" width="192" height="192" aria-hidden="true"></canvas>
         </button>

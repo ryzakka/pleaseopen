@@ -216,7 +216,7 @@ function start() {
     Math.random,
     lastScare,
   );
-  el("capacity").textContent = !isLift(chapter) ? "" : "/" + chapters[chapter].target;
+  if (isLift(chapter)) el("capacity").textContent = "/" + chapters[chapter].target;
   el("pauseBus").hidden = isLift(chapter);
   el("pauseBus").setAttribute("aria-label", words.bus.pause);
   if (isLift(chapter) && chapter !== siteId) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
@@ -272,7 +272,7 @@ function arrive() {
   if (stop.odd) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
   showDestination();
-  el("aboard").textContent = digits(!isLift(chapter) ? busRun.total : passengers.length);
+  if (isLift(chapter)) el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
   closeButton.disabled = true;
   closeButton.classList.remove("pushed");

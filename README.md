@@ -156,9 +156,15 @@ bisa pergi atau memaksa masuk jika tak ditanggapi.
 
 ## Bab 05 · Bus Terakhir · Survival
 
-Selesaikan Pusat Perbelanjaan. Angkut **20 orang dalam satu permainan bus**
+Selesaikan Pusat Perbelanjaan. Angkut **25 orang dalam satu permainan bus**
 untuk membuka Sekolah. Skor berlanjut melewati terminal dan rekor tersimpan
-meski hantu masuk setelah penumpang ke-20 naik.
+meski hantu masuk setelah penumpang ke-25 naik. Putaran pertama hanya
+memuat 24 orang, jadi lanjutkan perjalanan setelah terminal.
+
+Di bus dan KRL, angka di kiri bawah menunjukkan jumlah yang naik dalam
+permainan ini dan target untuk membuka bab di atasnya. Gembok terbuka
+saat bab itu bisa dimainkan. Setelah melewati target, penghitung terus
+bertambah. Akses yang sudah diperoleh sebelum kenaikan target tetap berlaku.
 
 Pukul 03.17, bus tanpa pengemudi meninggalkan pabrik. Di antara apartemen
 dan pertokoan yang tutup, bus berhenti di halte berkursi, halte bertiang
@@ -202,8 +208,8 @@ udara menutup sepenuhnya. Bus tetap diam sampai pintu rapat.
 
 ## Bab 07 · KRL Malam · Jalur Aone
 
-Selesaikan Sekolah setelah memperoleh rekor bus 20 penumpang. Angkut
-**25 orang dalam satu permainan KRL** untuk membuka Rumah Sakit, lalu
+Selesaikan Sekolah setelah memperoleh rekor bus 25 penumpang. Angkut
+**32 orang dalam satu permainan KRL** untuk membuka Rumah Sakit, lalu
 capai lobi Rumah Sakit untuk membuka Pabrik Industri. Simpanan lama
 tetap memberikan akses ke lokasi yang sudah terbuka sebelum pergantian urutan.
 

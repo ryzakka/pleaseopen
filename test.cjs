@@ -1516,7 +1516,9 @@ test("All three endings use the latest completed runs, including zero survivors"
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
     for (let i = 0; i < allChapters.length; i++) log.complete(i, 0);
     assert.equal(storyEnding(progressLog().latest).total, 0);
-    assert.ok(progressLog().available(7));
+    // The epilogue uses only the first 24 seats. Progress needs a second circuit.
+    assert.ok(!progressLog().available(7));
+    assert.ok(progressLog({best:25}).available(7));
     const saved=JSON.parse(store.get("pleaseopen.chapters.2"));
     delete saved.latest;
     store.set("pleaseopen.chapters.2",JSON.stringify(saved));
@@ -3202,7 +3204,7 @@ test("The ten chapters retain stable scene IDs, with bus and rail milestones in 
     "Apartemen Tua","Apartemen Baru","Minimarket","Pusat Perbelanjaan","Bus Terakhir",
     "Sekolah","KRL Malam","Rumah Sakit","Pabrik Industri","Proyek Terbengkalai"
   ]);
-  assert.deepEqual(milestones,{6:20,7:25});
+  assert.deepEqual(milestones,{6:25,7:32});
   const bus=busRecord(), train=busRecord("pleaseopen.rail.1");
   const log=progressLog(bus,train);
   for (const [i,id] of campaign.entries()) {
@@ -3228,7 +3230,7 @@ test("The ten chapters retain stable scene IDs, with bus and rail milestones in 
 
 test("Locked previews name the unmet campaign step without unlocking it", () => {
   const { campaign } = require("./story.js");
-  const bus = {best:19}, rail = {best:24};
+  const bus = {best:24}, rail = {best:31};
   const log = progressLog(bus, rail);
   assert.deepEqual(campaign.map(log.prerequisite), [null, ...campaign.slice(0,-1)]);
   assert.deepEqual(campaign.filter(log.available), [0]);
@@ -3246,18 +3248,59 @@ test("Locked previews name the unmet campaign step without unlocking it", () => 
   assert.equal(log.unlocked(), 3);
 });
 
+test("Existing bus and rail unlocks survive the increase, but new scores cannot qualify by reloading", () => {
+  const old = global.localStorage;
+  const key = "pleaseopen.chapters.2";
+  const data = new Map();
+  global.localStorage = {getItem:k=>data.get(k), setItem:(k,v)=>data.set(k,v)};
+  try {
+    const read = (bus, rail) => progressLog({best:bus}, {best:rail});
+    const save = {best:[1,1,1,null,1,null,12], store:4, legacy:-1};
+    data.set(key, JSON.stringify(save));
+    for (let i = 0; i < 2; i++) {
+      const log = read(20,25);
+      assert.equal(log.unlocked(),3);
+      assert.equal(log.record(6),20);
+      assert.equal(log.record(7),25);
+      assert.equal(log.latest[6],12);
+      assert.ok(log.available(4) && log.available(3));
+    }
+    data.set(key, JSON.stringify(save));
+    assert.equal(read(20,24).unlocked(),7);
+    assert.equal(read(20,31).unlocked(),7);
+    assert.equal(read(20,32).unlocked(),3);
+    data.set(key, JSON.stringify({...save,best:[1,1,1]}));
+    assert.equal(read(19,0).unlocked(),6);
+    assert.equal(read(24,0).unlocked(),6);
+    assert.equal(read(25,0).unlocked(),4);
+    data.clear();
+    const fresh = read(0,0);
+    for (const id of [0,1,8,2]) fresh.complete(id,1);
+    fresh.complete(6,24);
+    assert.equal(read(24,0).unlocked(),6);
+    read(25,0).complete(4,1);
+    assert.equal(read(25,31).unlocked(),7);
+    assert.equal(read(25,32).unlocked(),3);
+  } finally {
+    if (old) global.localStorage = old;
+    else delete global.localStorage;
+  }
+});
+
 test("Legacy readers keep prior access, and new saves remember sparse chapter IDs after reload", () => {
   const old=global.localStorage;
   const data=new Map();
   global.localStorage={getItem:key=>data.get(key),setItem:(key,v)=>data.set(key,v)};
   try {
     for(let n=0;n<=6;n++){
+      data.clear();
       data.set("pleaseopen.chapters.1",JSON.stringify(rescueTargets.slice(0,n)));
       const log=progressLog();
       for(let id=0;id<=n;id++)assert.ok(log.available(id));
       assert.equal(log.available(7),false);
       assert.equal(log.prerequisite(7),n>=5?6:4);
     }
+    data.clear();
     data.set("pleaseopen.chapters.1",JSON.stringify([...rescueTargets,20]));
     const log=progressLog();
     assert.ok(log.available(7));
@@ -3268,7 +3311,8 @@ test("Legacy readers keep prior access, and new saves remember sparse chapter ID
     data.clear();
     const fresh=progressLog();
     [0,1,8,2,6].forEach(id=>fresh.complete(id,id===6?21:1));
-    assert.equal(progressLog().unlocked(),4);
+    assert.equal(progressLog().unlocked(),6);
+    assert.equal(progressLog({best:25}).unlocked(),4);
     assert.equal(progressLog().available(3),false);
     assert.equal(storyEnding(progressLog().latest),null);
   } finally {
