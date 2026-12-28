@@ -1576,25 +1576,55 @@ const Stride = (() => {
 if (typeof module !== "undefined") module.exports = Stride;
 
 ;
-// A single travelling apparition. Distances are 75 cm floor intervals,
+// Distances are 75 cm floor intervals,
 // timestamps are real seconds, including on lifts with a faster NPC clock.
 const Leap = (() => {
   const unit = x => Math.max(0,Math.min(1,x));
   const ease = x => unit(x)**2 * (3 - 2*unit(x));
 
+  // Each pair follows campaign order. The regular walk and the cloth
+  // on the rig both use the same uniform. Portrait indices are independent.
+  const look = (role, portrait, shape, center=.5, width=.86, height=.98) =>
+    ({role,portrait,shape,center,width,height});
+  const local = (row,role,shape) => look(role,["last",role,row,4,5],shape);
+  const outfits = [
+    [local(0,0,"hair"),local(0,1,"bare")],
+    [local(1,0,"wave"),local(1,1,"helmet")],
+    [look(0,["shopFaces",0,1,3,3],"hair"),look(3,["shopMasks",0,1,3,2],"cap")],
+    [local(2,0,"wave"),local(2,3,"cap")],
+    [look(0,["lastBus",0,0,4,2],"hood"),look(7,["lastBus",3,1,4,2],"cap")],
+    [local(4,0,"hair"),local(4,1,"wave")],
+    [look(1,["railGhosts",1,0,2,2],"straw",.5,.97),look(2,["railGhosts",0,1,2,2],"cap")],
+    [look(0,["minatoFaces",0,0,2,2],"lamp",.47,.77,.74),
+     look(1,["minatoFaces",1,0,2,2],"nurse",.49,.76,.83)],
+    [look(2,["kuroganeFaces",0,1,2,2],"steel",.5,.76,.93),
+     look(0,["kuroganeFaces",1,0,2,2],"gear",.5,.71)],
+    [look(0,["siteFaces",0,0,2,2],"helmet",.49,.69,.89),
+     look(3,["siteFaces",1,1,2,2],"wrap",.54,.85,.82)],
+    [look(1,["mineFaces",1,0,2,2],"torch",.54,.87),
+     look(2,["mineFaces",0,1,2,2],"mask",.5,.95)],
+  ];
+
   function flight(bab, side, soft, launch, random = Math.random) {
     const heat = (bab - 1) / 10;
     const span = 8 + Math.floor(random()*3);
+    const identity = outfits[bab-1][Math.floor(random()*2)];
+    const mimic = random() < .32 + heat*.27;
+    // At the shutter the aisle only becomes visible once the rescue ends.
+    if (bab === 3 && mimic) launch += 1.89;
+    const start = launch - (mimic ? 2.28 : 1.78);
     const air = .52 - .12*heat + (soft ? .14 : 0);
     const land = launch + air;
     const resume = land + .30 - .11*heat + (soft ? .24 : 0);
     const charge = (bab < 6 ? 2/3 : .5) + (soft ? .12 : 0);
-    return {side, soft, span, launch, land, resume, at:resume+charge};
+    return {identity, mimic, start, side, soft, span, launch, land, resume, at:resume+charge};
   }
 
   function pose(j, time) {
     const {side, soft, span, launch, land, resume, at} = j;
-    const approach = unit((launch - .28 - time)/1.5);
+    const approach = unit((launch - .28 - time)/(launch-.28-j.start));
+    const disguise = j.mimic && time < launch-.24;
+    const stand = j.mimic ? 1-ease((time-launch+.24)/.22) : 0;
     const fly = unit((time-launch)/(land-launch));
     const arc = 4*fly*(1-fly);
     const run = unit((time-resume)/(at-resume));
@@ -1603,13 +1633,14 @@ const Leap = (() => {
     const steps = 4*approach + (span-2)*(1-fly) + 2*(1-run);
     const phase = (1-approach)*2 + run;
     return {
-      left:steps/2, phase, crawl:true, ghost:true,
+      left:steps/2, phase, crawl:!disguise, ghost:!disguise, stand,
+      walk:(1-approach)*8, identity:j.identity,
       span:.84, until:steps/2, windup:spring, rush:run,
       surge:.018*Math.sin(phase*4*Math.PI),
       lane:side*(1-fly)*(.35+.24*approach),
       air:arc*(soft ? .45 : 1), impact,
       plant:ease((fly-.7)/.3)*(1-ease(run/.21)),
-      visible:time>=launch-1.78,
+      visible:time>=j.start,
     };
   }
 
@@ -1642,14 +1673,18 @@ const Leap = (() => {
     const launch = lead ? lead.at/rate+.08+random()*.26 : 3.15+random()*.88;
     const leap = flight(bab,side,soft,launch,random);
     const actor = {kind:"G",form:"leaper",skin:0,crawl:true,lane:side,leap,
-      start:launch-1.78,at:leap.at*rate,pace:rate};
+      start:leap.start,at:leap.at*rate,pace:rate};
     stop.actors.push(actor);
     if (stop.breach) delete stop.breach;
     return actor;
   }
 
-  function sounds(j, before, now, cue) {
+  function sounds(j, before, now, cue, footstep) {
     const hit = t => before<t && t<=now;
+    if (j.mimic && footstep) {
+      for (let i=1;i<=4;i++)
+        if (hit(j.start+i*.5)) footstep((j.span+4-i)/2);
+    }
     if (hit(j.launch-.24)) cue("coil");
     if (hit(j.launch)) cue("jump");
     if (hit(j.land)) cue("land");
@@ -1660,28 +1695,94 @@ const Leap = (() => {
 if (typeof module !== "undefined") module.exports = Leap;
 
 function leapAudio(j, before, now) {
-  Leap.sounds(j,before,now,name=>fx.leap(name,j.side));
+  Leap.sounds(j,before,now,name=>fx.leap(name,j.side),left=>fx.step(left,j.side*.5));
 }
 
 function drawLeaper(g,j,time,width,height) {
   const m = Leap.pose(j,time);
   if (!m.visible) return;
   const z = .975 + Gait.speed*m.left;
-  const light = (.49+.71*clamp(2/z))*smooth((time-j.launch+1.78)/.25);
+  const light = (.45+.63*clamp(2/z))*smooth((time-j.start)/.25);
   g.save();
   if (chapter === shopId) {
     // The open shutter has its own camera and sill.
     const k = Math.min(width/390,height/360);
-    g.translate(width/2,height*.94);
+    // The mall camera is low, while the stock aisles look down.
+    // Reproject the floor around the landing point on the shutter sill.
+    const horizon = height * (visitor.aisle == null ? .64 : .49);
+    const perspective = Math.min(1,(.975 + Gait.speed)/z);
+    const floor = horizon + (height*.94-horizon)*perspective;
+    g.translate(width/2,floor);
     g.scale(k,k);
-    g.translate(-480,-515);
+    g.translate(-480,-281-234*perspective);
   } else if (!isLift(chapter)) {
     g.translate(480,452);
     g.scale(.68,.68);
     g.translate(-480,-515);
   } else actorSpace();
-  renderGhost(g,m,m.lane,z,light);
+  if (!m.ghost) {
+    const frame = leapUniform(j.identity.role,m.walk);
+    const {height:h,feet} = standingProjection(m.left,null);
+    const stride = Math.sin(m.walk*Math.PI/2);
+    sprite(frame,480+h*(m.lane+.012*stride),feet,h*(1-.013*stride*stride),light,g);
+  } else {
+    m.costume = leapCostume(j.identity);
+    renderGhost(g,m,m.lane,z,light);
+  }
   g.restore();
+}
+
+// Use the same walk frames as the local residents, commuters and staff.
+function leapUniform(role, phase) {
+  const actor = {role,cast:chapter};
+  if (chapter===7) return villageFrame(actor,phase,false,false);
+  if (chapter===shopId) {
+    const frame = [0,1,0,2][Math.floor(phase)%4];
+    return [role<3 ? art.shopCast : art.shopStaff,...shopperFrames[role][frame]];
+  }
+  return castFrame(actor,phase);
+}
+
+function leapPhoto(identity) {
+  const [key,col,row,cols,rows] = identity.portrait;
+  const image = art[key], w=image.width/cols, h=image.height/rows;
+  return [image,col*w+2,row*h+2,w-4,h-4];
+}
+
+function drawLeapFace(g,j,x,y,size) {
+  g.save();
+  g.translate(x,y);
+  g.filter="brightness(1.14) contrast(1.1)";
+  g.drawImage(...leapPhoto(j.identity),-size/2,-size/2,size,size);
+  g.filter="none";
+  const shade = g.createRadialGradient(0,0,size*.26,0,0,size*.49);
+  shade.addColorStop(0,"#09020300");
+  shade.addColorStop(1,"#090203");
+  g.fillStyle=shade;
+  g.fillRect(-size/2-1,-size/2-1,size+2,size+2);
+  g.restore();
+}
+
+// Assemble a small UV atlas once per identity. Sample real fabric from
+// the walk cycle for the sleeves, torso and trousers of the articulated rig.
+const leapClothes = new Map();
+function leapCostume(identity) {
+  if (leapClothes.has(identity)) return leapClothes.get(identity);
+  const sheet = document.createElement("canvas");
+  sheet.width=384;
+  sheet.height=256;
+  const g=sheet.getContext("2d");
+  const [face,x,y,w,h]=leapPhoto(identity);
+  g.drawImage(face,x+w*(identity.center-identity.width/2),y,w*identity.width,h*identity.height,0,0,240,256);
+  const [body,sx,sy,sw,sh]=leapUniform(identity.role,0);
+  const cx=sx+sw/2;
+  g.fillStyle="#272421";
+  g.fillRect(240,0,144,256);
+  g.drawImage(body,cx-sh*.098,sy+sh*.16,sh*.196,sh*.34,240,0,144,156);
+  g.drawImage(body,cx-sh*.076,sy+sh*.52,sh*.065,sh*.38,240,156,144,100);
+  const map = g.getImageData(0,0,384,256);
+  leapClothes.set(identity,map);
+  return map;
 }
 
 ;
@@ -8249,6 +8350,22 @@ const Gait = (() => {
       knee.x += side * 0.126;
       return { side, shoulder, elbow, wrist, hip, knee, ankle };
     });
+    // Fold the impostor at the hips and shoulders before push-off.
+    // Interpolate the joints in world space so the shoes stay on the tile.
+    if (m.stand > 0) {
+      const standing = upright({...m,phase:m.walk/4,windup:0});
+      function fold(p,q) {
+        p.x=mix(p.x,q.x,m.stand);
+        p.y=mix(p.y,q.y,m.stand);
+        p.z=mix(p.z,q.z,m.stand);
+      }
+      fold(pelvis,standing.pelvis);
+      fold(chest,standing.chest);
+      fold(head,standing.head);
+      for (const [i,limb] of limbs.entries())
+        for (const key of ["hip","knee","ankle","shoulder","elbow","wrist"])
+          fold(limb[key],standing.limbs[i][key]);
+    }
     return { pelvis, chest, head, limbs, lean, angle: a };
   }
   return { walk, slowWorker, step, upright, crawler, speed };
@@ -9374,14 +9491,14 @@ function makeGhostRenderer(image) {
     maxY = Math.max(maxY, py);
     return { x: px, y: py, z, u, v, l };
   }
-  function triangle(a, b, c) {
+  function triangle(a, b, c, atlas) {
     if (a.y > b.y) [a, b] = [b, a];
     if (b.y > c.y) [b, c] = [c, b];
     if (a.y > b.y) [a, b] = [b, a];
     const top = Math.max(0, Math.ceil(a.y)),
       bottom = Math.min(H, Math.ceil(c.y));
     if (top >= bottom) return;
-    const { data, width } = texture;
+    const { data, width } = atlas;
     for (let y = top; y < bottom; y++) {
       const s = y < b.y ? a : b,
         e = y < b.y ? b : c;
@@ -9420,7 +9537,7 @@ function makeGhostRenderer(image) {
     }
   }
   // X/Y/Z center, lateral and front radii, atlas coordinates, roll and yaw.
-  function mesh(rows) {
+  function mesh(rows, atlas = texture) {
     let last;
     for (const [p, w, r, u, v, uw, roll = 0, yaw = 0] of rows) {
       const row = [];
@@ -9435,8 +9552,8 @@ function makeGhostRenderer(image) {
         const pt = vertex(p.x + w * f, p.y + f * roll, z, u + uw * f, v, l);
         row.push(pt);
         if (last && j) {
-          triangle(last[j - 1], last[j], pt);
-          triangle(last[j - 1], pt, row[j - 1]);
+          triangle(last[j - 1], last[j], pt, atlas);
+          triangle(last[j - 1], pt, row[j - 1], atlas);
         }
       }
       last = row;
@@ -9612,9 +9729,55 @@ function makeGhostRenderer(image) {
       ]);
     }
   }
-  function skitter(body) {
+  // Crown, temples, cheekbones and chin each have their own cross
+  // section. Helmet brims stay rigid while the longer hair trails the head.
+  function leapHead(m,head,angle) {
+    const kind = m.identity.shape;
+    const brim = ["cap","helmet","straw","torch","mask","gear"].includes(kind);
+    const rigid = brim || ["lamp","steel","nurse"].includes(kind);
+    const hair = ["wave","hair","torch","nurse"].includes(kind);
+    const radius = (rigid ? .113 : .096) * (1-.26*m.stand);
+    const height = radius*(rigid ? 1.09 : 1.23);
+    const roll = (rigid ? .10 : .24)*Math.sin(angle-.48) + m.impact*.21;
+    const profile = kind==="lamp" ? [.22,.76,.95,1,.94,.71,.22] :
+      brim ? [.49,.81,.90,kind==="straw"?1.39:1.09,.77,.67,.3] :
+      rigid ? [.68,.95,1,.98,.89,.72,.38] :
+      [.45,.83,.98,1,.94,.76,.35];
+    const rows = profile.map((width,i)=>{
+      const f = [0,.14,.31,.39,.67,.88,1][i], y = height*(1-2*f);
+      const w = width*radius;
+      return [offset(head,-roll*y,y,brim&&i===3?.034:0),w,.075,
+        120,2+251*f,117*Math.min(1,width),roll*w];
+    });
+    mesh(rows,m.costume);
+    if (hair) {
+      for (const side of [-1,1]) {
+        for (let n=0;n<3;n++) {
+          const u = side < 0 ? 164 : 275;
+          const x = side*radius*(.73+.11*n);
+          const sway = .043*Math.sin(angle+n)*(.3+m.air);
+          const length = (kind==="hair"?.34:.23) - .025*n;
+          mesh([
+            [offset(head,x,.047),.023,.03,u,113,15],
+            [offset(head,x*1.13,-.06,-.01),.022,.031,u,167,11],
+            [offset(head,x*1.26+sway,-length*.72,-.055-.09*m.air),.012,.017,u,245,9],
+            [offset(head,x*1.41+sway,-length,-.086-.17*m.air),.001,0,u,328,2],
+          ]);
+        }
+      }
+    }
+  }
+
+  function skitter(body,m) {
     const { pelvis, chest, head, limbs, lean, angle } = body;
-    mesh([
+    const cloth = m.costume;
+    if (cloth) mesh([
+      [offset(chest,0,.085),.103,.068,312,2,48],
+      [chest,.159,.093,312,43,69,.034*lean],
+      [offset(chest,0,-.094),.127,.073,312,104,66],
+      [offset(pelvis,0,-.071),.121,.069,312,153,63],
+    ],cloth);
+    else mesh([
       [offset(chest, 0, 0.08), 0.106, 0.067, 209, 989, 34],
       [chest, 0.152, 0.093, 204, 1012, 64, 0.034 * lean],
       [offset(chest, 0, -0.082), 0.113, 0.065, 199, 1040, 58],
@@ -9622,23 +9785,42 @@ function makeGhostRenderer(image) {
     ]);
     for (const { side, hip, knee, ankle, shoulder, elbow, wrist } of limbs) {
       const q = -side;
-      mesh([
-        [offset(hip, 0, 0.061), 0.049, 0.063, 110, 914, 35],
-        [hip, 0.068, 0.055, 86, 947, 41],
-        [offset(knee, 0, 0.043), 0.057, 0.058, 63, 901, 41],
-        [knee, 0.062, 0.059, 53, 933, 40],
-        [between(knee, ankle, 0.48), 0.041, 0.043, 54, 974, 26],
-        [ankle, 0.036, 0.034, 276, 1106, 24],
-        [offset(ankle, 0, -0.04, 0.063), 0.047, 0.033, 277, 1134, 35],
-      ]);
-      mesh([
-        [offset(shoulder, 0, 0.046), 0.037, 0.04, 133, 912, 15 * q],
-        [shoulder, 0.052, 0.049, 123, 937, 22 * q],
-        [between(shoulder, elbow, 0.44), 0.046, 0.043, 101, 967, 19 * q],
-        [elbow, 0.038, 0.04, 68, 1024, 22 * q],
-        [between(elbow, wrist, 0.25), 0.034, 0.034, 71, 1052, 23 * q],
-        [wrist, 0.023, 0.025, 96, 1141, 15 * q],
-      ]);
+      if (cloth) {
+        mesh([
+          [offset(hip,0,.05),.054,.067,310,158,58],
+          [hip,.065,.055,310,174,61],
+          [knee,.06,.06,310,202,64],
+          [ankle,.038,.039,310,237,48],
+          [offset(ankle,0,-.04,.063),.05,.034,310,254,51],
+        ],cloth);
+        const seam = 312+side*43;
+        mesh([
+          [offset(shoulder,0,.046),.039,.04,seam,6,21*q],
+          [shoulder,.056,.05,seam,27,24*q],
+          [between(shoulder,elbow,.54),.05,.045,seam,76,21*q],
+          [elbow,.042,.042,seam,101,19*q],
+          [between(elbow,wrist,.71),.035,.035,seam,137,19*q],
+          [wrist,.028,.029,seam,153,18*q],
+        ],cloth);
+      } else {
+        mesh([
+          [offset(hip, 0, 0.061), 0.049, 0.063, 110, 914, 35],
+          [hip, 0.068, 0.055, 86, 947, 41],
+          [offset(knee, 0, 0.043), 0.057, 0.058, 63, 901, 41],
+          [knee, 0.062, 0.059, 53, 933, 40],
+          [between(knee, ankle, 0.48), 0.041, 0.043, 54, 974, 26],
+          [ankle, 0.036, 0.034, 276, 1106, 24],
+          [offset(ankle, 0, -0.04, 0.063), 0.047, 0.033, 277, 1134, 35],
+        ]);
+        mesh([
+          [offset(shoulder, 0, 0.046), 0.037, 0.04, 133, 912, 15 * q],
+          [shoulder, 0.052, 0.049, 123, 937, 22 * q],
+          [between(shoulder, elbow, 0.44), 0.046, 0.043, 101, 967, 19 * q],
+          [elbow, 0.038, 0.04, 68, 1024, 22 * q],
+          [between(elbow, wrist, 0.25), 0.034, 0.034, 71, 1052, 23 * q],
+          [wrist, 0.023, 0.025, 96, 1141, 15 * q],
+        ]);
+      }
       mesh([
         [offset(wrist, 0, 0.028), 0.031, 0.02, 96, 1127, 19 * q],
         [offset(wrist, 0, -0.008, 0.025), 0.063, 0.027, 87, 1154, 44 * q],
@@ -9660,6 +9842,7 @@ function makeGhostRenderer(image) {
         ],
       ]);
     }
+    if (cloth) return leapHead(m,head,angle);
     if (ceiling) {
       mesh([
         [offset(head, 0, 0.158, 0.028), 0.044, 0.024, 216, 12, 32],
@@ -9738,7 +9921,7 @@ function makeGhostRenderer(image) {
     maxX = 0;
     minY = H;
     maxY = 0;
-    if (m.crawl) skitter(body);
+    if (m.crawl) skitter(body,m);
     else wraith(body);
     const left = Math.max(0, Math.floor(minX)),
       top = Math.max(0, Math.floor(minY));
@@ -15111,7 +15294,7 @@ function shopTick(v, dt, cue = () => {}) {
   const motion = Math.min(1, Math.max(0, (v.age - v.moveAt) / v.motion));
   const slide = motion * motion * (3 - 2 * motion);
   if (v.phase === "slide" && v.leap) {
-    shopLeap.sounds(v.leap,before,v.age,cue);
+    shopLeap.sounds(v.leap,before,v.age,cue,left=>cue("step",left));
     if (v.age >= v.deadline) v.result = "lost";
     return v.result;
   }
@@ -15279,7 +15462,8 @@ function shopControls() {
   const text =
     state !== "visit" || v.phase === "camera"
       ? ""
-      : v.phase === "slide" ? (shopCan(v, false) ? w.slide : "")
+      : v.phase === "slide" ? (shopCan(v,false) &&
+          (!v.leap?.mimic || v.age>=v.leap.launch-.24) ? w.slide : "")
       : v.phase === "fight"
         ? (v.pursued ? w.tail : w.tap)(v.required - v.taps)
         : v.phase === "knock"
@@ -15331,11 +15515,10 @@ function updateShop(dt) {
     return;
   }
   shift.seconds += dt;
-  const result = shopTick(visitor, dt, (name) => {
-    if (visitor.leap) {
-      if (name === "latch") fx.latch();
-      else fx.leap(name,visitor.side);
-    } else if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
+  const result = shopTick(visitor, dt, (name,left) => {
+    if (visitor.leap && name==="step") fx.step(left,visitor.side*.5);
+    else if (visitor.leap && name!=="latch") fx.leap(name,visitor.side);
+    else if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
     else if (name === "latch") fx.latch();
     else if (name === "board") {
       shift.queue[shift.index].entered = true;
@@ -15443,7 +15626,7 @@ function shopPhoto(g, inside) {
 }
 function shopFace(g, role, x, y, size) {
   if (role === "leaper") {
-    g.drawImage(art.ghosts,406,810,428,444,x-size/2,y-size*.84,size,size*444/428);
+    drawLeapFace(g,visitor.leap,x,y-size*.47,size);
     return;
   }
   const img = role < 3 ? art.shopFaces : art.shopMasks;
@@ -16680,7 +16863,7 @@ function finishOpening() {
 // Match the order of visitorScare: a disguised resident's final role
 // takes priority over the approach animation, including borrowed faces.
 function lastPortrait(actor, location, faces) {
-  if (actor.leap) return ["specter"];
+  if (actor.leap) return actor.leap.identity.portrait;
   if (actor.mutation) return [actor.cast === 3 ? "minatoFaces" : "kuroganeFaces", actor.role % 2, actor.role >> 1, 2, 2];
   if (actor.form==="cartBoy") return ["twins",2,3,4,4];
   if (actor.hunt) return ["huntFaces", actor.hunt.chapter - 2, actor.hunt.row, 4, 3];
@@ -20549,8 +20732,9 @@ function renderScene() {
     ctx.fillRect(0, 0, 960, 540);
     const shake = reduced ? 0 : Math.sin(t * 120) * 10;
     const z = reduced ? 1 : smooth(t / 0.21);
-    if (killer.forest) forestScare(killer,t,shake);
-    else if (chapter === 7 && !killer.leap) railScare(killer, z, shake);
+    if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260);
+    else if (killer.forest) forestScare(killer,t,shake);
+    else if (chapter === 7) railScare(killer, z, shake);
     else if (!visitorScare(killer, z, shake)) {
       const h = killer.crawl ? 490 + z * 540 : 1080 + z * 1220;
       // The impact cut uses the original close-up portrait.

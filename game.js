@@ -1170,8 +1170,9 @@ function renderScene() {
     ctx.fillRect(0, 0, 960, 540);
     const shake = reduced ? 0 : Math.sin(t * 120) * 10;
     const z = reduced ? 1 : smooth(t / 0.21);
-    if (killer.forest) forestScare(killer,t,shake);
-    else if (chapter === 7 && !killer.leap) railScare(killer, z, shake);
+    if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260);
+    else if (killer.forest) forestScare(killer,t,shake);
+    else if (chapter === 7) railScare(killer, z, shake);
     else if (!visitorScare(killer, z, shake)) {
       const h = killer.crawl ? 490 + z * 540 : 1080 + z * 1220;
       // The impact cut uses the original close-up portrait.

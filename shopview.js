@@ -48,7 +48,7 @@ function shopPhoto(g, inside) {
 }
 function shopFace(g, role, x, y, size) {
   if (role === "leaper") {
-    g.drawImage(art.ghosts,406,810,428,444,x-size/2,y-size*.84,size,size*444/428);
+    drawLeapFace(g,visitor.leap,x,y-size*.47,size);
     return;
   }
   const img = role < 3 ? art.shopFaces : art.shopMasks;

@@ -235,7 +235,7 @@ function shopTick(v, dt, cue = () => {}) {
   const motion = Math.min(1, Math.max(0, (v.age - v.moveAt) / v.motion));
   const slide = motion * motion * (3 - 2 * motion);
   if (v.phase === "slide" && v.leap) {
-    shopLeap.sounds(v.leap,before,v.age,cue);
+    shopLeap.sounds(v.leap,before,v.age,cue,left=>cue("step",left));
     if (v.age >= v.deadline) v.result = "lost";
     return v.result;
   }
@@ -403,7 +403,8 @@ function shopControls() {
   const text =
     state !== "visit" || v.phase === "camera"
       ? ""
-      : v.phase === "slide" ? (shopCan(v, false) ? w.slide : "")
+      : v.phase === "slide" ? (shopCan(v,false) &&
+          (!v.leap?.mimic || v.age>=v.leap.launch-.24) ? w.slide : "")
       : v.phase === "fight"
         ? (v.pursued ? w.tail : w.tap)(v.required - v.taps)
         : v.phase === "knock"
@@ -455,11 +456,10 @@ function updateShop(dt) {
     return;
   }
   shift.seconds += dt;
-  const result = shopTick(visitor, dt, (name) => {
-    if (visitor.leap) {
-      if (name === "latch") fx.latch();
-      else fx.leap(name,visitor.side);
-    } else if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
+  const result = shopTick(visitor, dt, (name,left) => {
+    if (visitor.leap && name==="step") fx.step(left,visitor.side*.5);
+    else if (visitor.leap && name!=="latch") fx.leap(name,visitor.side);
+    else if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
     else if (name === "latch") fx.latch();
     else if (name === "board") {
       shift.queue[shift.index].entered = true;

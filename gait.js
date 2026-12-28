@@ -802,6 +802,22 @@ const Gait = (() => {
       knee.x += side * 0.126;
       return { side, shoulder, elbow, wrist, hip, knee, ankle };
     });
+    // Fold the impostor at the hips and shoulders before push-off.
+    // Interpolate the joints in world space so the shoes stay on the tile.
+    if (m.stand > 0) {
+      const standing = upright({...m,phase:m.walk/4,windup:0});
+      function fold(p,q) {
+        p.x=mix(p.x,q.x,m.stand);
+        p.y=mix(p.y,q.y,m.stand);
+        p.z=mix(p.z,q.z,m.stand);
+      }
+      fold(pelvis,standing.pelvis);
+      fold(chest,standing.chest);
+      fold(head,standing.head);
+      for (const [i,limb] of limbs.entries())
+        for (const key of ["hip","knee","ankle","shoulder","elbow","wrist"])
+          fold(limb[key],standing.limbs[i][key]);
+    }
     return { pelvis, chest, head, limbs, lean, angle: a };
   }
   return { walk, slowWorker, step, upright, crawler, speed };

@@ -147,6 +147,15 @@ dan mendarat dengan kedua telapak tangan tepat dua langkah (1,5 meter)
 dari pintu. Setelah itu ia merangkak langsung ke ambang. Jika ada penumpang,
 ia baru melompat setelah penumpang terakhir masuk.
 
+Setiap bab punya dua sosok Pelompat setempat, misalnya dokter dan perawat
+di rumah sakit atau dua penambang dengan perlengkapan berbeda di tambang.
+Keduanya bisa langsung merangkak atau menyamar. Peluang menyamar saat
+Pelompat muncul naik dari 32% di bab pertama hingga 59% di bab terakhir.
+
+Penyamar berjalan seperti orang biasa selama dua detik. Perhatikan empat
+langkahnya. Wajahnya berubah dan tubuhnya melipat saat terdengar bunyi
+tarikan, 240 milidetik sebelum ia melompat.
+
 Tutup pintu begitu ia melompat. Pada mode biasa, setelah ia mendarat,
 sisa waktu untuk menekan tombol di lift menyusut dari sekitar 407 milidetik
 di bab pertama menjadi 130 milidetik di tambang. Di minimarket, waspadai

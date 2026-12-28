@@ -4920,6 +4920,60 @@ test("Kasumi's disguised worker matches a survivor until the throw", () => {
 });
 
 const Leap = require("./leap.js");
+test("Each chapter has two local uniforms and two distinct leaper portraits", () => {
+  const {campaign,chapters}=require("./story.js");
+  const portraits=new Set();
+  for (const [index,id] of campaign.entries()) {
+    const roles=new Set();
+    for (const pick of [0,.99]) {
+      const {identity}=Leap.flight(index+1,1,false,4,()=>pick);
+      const [sheet,x,y,cols,rows]=identity.portrait;
+      assert.ok(chapters[id].height[identity.role]>0);
+      roles.add(identity.role);
+      assert.ok(x>=0 && x<cols && y>=0 && y<rows);
+      portraits.add([sheet,x,y].join("/"));
+    }
+    assert.equal(roles.size,2);
+  }
+  assert.equal(portraits.size,2*campaign.length);
+});
+
+test("Both uniforms can walk in disguise, fold on cue or crawl from the start", () => {
+  for (let bab=1;bab<=11;bab++) for (const role of [0,.99]) {
+    const make=chance=>{
+      const rolls=[.52,role,chance];
+      return Leap.flight(bab,-1,false,4,()=>rolls.shift());
+    };
+    const j=make(.1),direct=make(.9);
+    assert.equal(j.identity,direct.identity);
+    assert.equal(Leap.pose(direct,direct.start).crawl,true);
+    assert.equal(Leap.pose(j,j.start-.01).visible,false);
+    const walking=Leap.pose(j,j.start);
+    assert.ok(walking.visible && !walking.crawl && !walking.ghost);
+    const last=Leap.pose(j,j.launch-.25);
+    assert.ok(!last.ghost && last.walk===8);
+    assert.equal((walking.left-last.left)*2,4);
+    const reveal=Leap.pose(j,j.launch-.24);
+    assert.ok(reveal.ghost && reveal.crawl);
+    const head=dt=>Gait.crawler(Leap.pose(j,j.launch+dt)).head.y;
+    assert.ok(head(-.24)>head(-.12) && head(-.12)>head(0));
+    assert.equal(j.at-j.land,direct.at-direct.land);
+    const steps=[];
+    Leap.sounds(j,j.start,j.launch,()=>{},left=>steps.push(left));
+    assert.deepEqual(steps,[6,5.5,5,4.5]);
+    Leap.sounds(direct,direct.start,direct.launch,()=>{},()=>assert.fail("crawler footstep"));
+  }
+});
+
+test("The shutter allows the full approach even when the impostor follows a rescue", () => {
+  const rescue=6.2;
+  const mimic=Leap.flight(3,1,false,rescue+.39,()=>0);
+  assert.ok(Math.abs(mimic.start-rescue)<1e-8);
+  assert.equal(Leap.pose(mimic,rescue+1.95).ghost,false);
+  const direct=Leap.flight(3,1,false,rescue+.39,()=>.99);
+  assert.equal(direct.launch,rescue+.39);
+});
+
 test("The leaper lands two floor intervals out, plants both palms and never retreats", () => {
   for (let bab=1; bab<=11; bab++) for (const soft of [false,true]) {
     for (const pick of [0,.45,.99]) {
@@ -4968,7 +5022,9 @@ test("A leap preserves every boarding and its real seal deadline across lift and
     assert.deepEqual(safe.actors,[human,ghost]);
     assert.ok(special.every(s=>!s.actors[0].leap));
     assert.ok(ghost.leap.launch>human.at/rate);
-    assert.deepEqual(lastPortrait(ghost,10,[]),["specter"]);
+    const photo=lastPortrait(ghost,require("./story.js").campaign[bab-1],[]);
+    assert.deepEqual(photo,ghost.leap.identity.portrait);
+    assert.equal(photo[0],({1:"last",5:"lastBus",7:"railGhosts",11:"mineFaces"})[bab]);
     const latest=ghost.leap.at-seal;
     assert.ok(latest>ghost.leap.land);
     assert.ok(blockedByDoor(ghost.at,latest*rate,seal*rate));
