@@ -4713,3 +4713,45 @@ test("Every door has distinct counterattacks with bounded poses and alternating 
     }
   }
 });
+
+test("Counterattacks keep their ground through recovery, skipped frames and repeat strikes", () => {
+  const {planCounter, counterFrame, counterDepth} = require("./counter.js");
+  const {campaign} = require("./story.js");
+  for (const id of campaign) for (const pick of [0,.99]) {
+    const first = planCounter(id,null,0,()=>pick);
+    const next = planCounter(id,first,.49);
+    for (const fraction of [.36,.42,.46,.52,.56,.68,.72,.74,.85]) {
+      const depth = (attack,time) => counterDepth(counterFrame(attack,time),fraction);
+      assert.equal(depth(first,-.01),0);
+      const peak = depth(first,.25);
+      assert.ok(Math.abs(peak-fraction)<1e-9);
+      for (const time of [.31,.49,.56,.6,1,3])
+        assert.equal(depth(first,time),peak);
+      assert.equal(depth(next,next.start),peak);
+      let last=peak;
+      for (let i=1;i<=100;i++) {
+        const d=depth(next,next.start+i/100);
+        assert.ok(d>=last && d<1);
+        last=d;
+      }
+      assert.ok(last>peak);
+    }
+  }
+});
+
+test("The boy lands farther down the corridor and keeps running from that tile", () => {
+  const {planCounter, counterFrame, counterDepth} = require("./counter.js");
+  const s={push:1,contact:1.44,deadline:5,side:1,end:Infinity};
+  const first=planCounter(0,null,0,()=>0);
+  const second=planCounter(0,first,.72);
+  const position = t => twinMotion(s,1.6+t,
+    counterDepth(counterFrame(t<.72 ? first : second,t),.36));
+  let last=position(0);
+  for (let i=1;i<=200;i++) {
+    const m=position(i/100);
+    assert.ok(m.distance<last.distance && m.stride>last.stride);
+    assert.ok(m.height>last.height && m.floor>last.floor);
+    last=m;
+  }
+  assert.equal(position(3.4).distance,0);
+});

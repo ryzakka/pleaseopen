@@ -134,7 +134,8 @@ atau melepas di luar zona membuat hantu menyambar lebih dekat dan makin
 cepat sampai akhir serangan. Ketukan selama jeda tidak disimpan.
 Perhatikan geraknya. Anak di apartemen bisa melompati keranjang, sosok
 di sekolah bisa menjatuhkan diri dari atas, dan pekerja di proyek bisa
-menarik tubuhnya naik dengan kedua tangan. Kesalahan beruntun tetap
+menarik tubuhnya naik dengan kedua tangan. Setelah menyambar, hantu
+terus mengejar dari tempat ia mendarat. Kesalahan beruntun tetap
 mempercepat serangan meski animasi sebelumnya masih berlangsung.
 
 Waktu yang dihemat di awal bisa membantu mengejar ketertinggalan.

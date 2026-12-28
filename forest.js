@@ -310,7 +310,8 @@ function forestPlatform(e, dx, time, visiting) {
     const phase = e.role === 1 && p<0.57 ? 0 : Math.floor(stride)%2;
     const pose = p<0.45 ? phase : 2+phase;
     const c = counterPose(e);
-    const surge = lunge + (1-lunge)*Math.max(kick*.49,(c?.force ?? 0)*.85);
+    const depth = counterDepth(c,.85);
+    const surge = lunge + (1-lunge)*Math.max(kick*.49,depth);
     const height = 138 + 276*surge;
     const x = 480 + (reduced ? 0 : e.side * (1-p) *
       (e.role === 2 ? 76*Math.sin(p*12) : 9*Math.sin(stride*Math.PI)));
@@ -320,9 +321,9 @@ function forestPlatform(e, dx, time, visiting) {
       ctx.save();
       ctx.globalAlpha *= c.alpha;
       const feet = Math.max(405+81*surge+height*c.dy, 95+height);
-      ctx.translate(480+(x-480)*(1-c.force)+height*c.dx*.54,feet-height*.5);
+      ctx.translate(480+(x-480)*(1-depth)+height*c.dx*.54,feet-height*.5);
       ctx.rotate(c.roll*.57);
-      forestSpirit(e,2+c.step%2,0,height*.5,height,.74+.42*surge,c.side<0);
+      forestSpirit(e,2+(c.active ? c.step%2 : Math.floor(stride)%2),0,height*.5,height,.74+.42*surge,c.side<0);
       ctx.restore();
     } else forestSpirit(e,kick>.5 ? 2+phase : pose,x,405+81*surge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
     ctx.globalAlpha = 1;

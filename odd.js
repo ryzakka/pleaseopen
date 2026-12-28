@@ -390,13 +390,14 @@ function oddAttack(event, time) {
     // An invisible set of tracks now has a body. Keep the rush behind
     // the moving panes, even if the mistake precedes the first footprint.
     const u = clamp((time-event.release)/(event.deadline-event.release));
-    const reach = u*u + (1-u*u)*.68*c.force;
+    const reach = u*u + (1-u*u)*counterDepth(c,.68);
     const h = 112 + 415*reach;
     const feet = 301 + 275*reach;
-    const light = .35+.69*c.force;
+    const light = .35+.41*reach+.29*counterDepth(c,1)+.1*c.force;
     if (attack === "prints") drawFootprints(ctx, trail, time);
-    ctx.globalAlpha *= smooth(c.age/.055)*smooth((.56-c.age)/.115);
-    if (c.move === "crawl") return counterCrawl(c,480,feet,h,light);
+    if (!c.previousHits) ctx.globalAlpha *= smooth(c.age/.055);
+    if (c.move === "crawl" || (c.move === "drop" && c.age>.32))
+      return counterCrawl(c,480,feet,h,light);
     const bus = chapter === 6;
     const frame = bus ? riderFrame(figure,c.step,true,false,true)
       : c.move === "drop" ? [art.huntSwing,...huntFrames[0][c.age < .13 ? 2 : 4]]

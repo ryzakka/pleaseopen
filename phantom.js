@@ -83,12 +83,13 @@ function phantomHall(level) {
   const pose = castFrame({role:chapter === 3 ? 1 : 0}, run*44, true);
   const sway = reduced ? 0 : Math.sin(run * 11) * 53;
   const c = counterPose(jam);
-  const reach = depth + (1-depth)*.56*(c?.force ?? 0);
+  const reach = depth + (1-depth)*counterDepth(c,.56);
   const cx = 480 + (zoom * [[33,7,16,0],[12,11,10,9]][row][col] + sway)*(1-reach);
   const h = 102 + reach*393, feet = 313 + reach*256;
-  const light = .38 + run*.65 + .34*(c?.force ?? 0);
-  if (c?.move === "crawl") counterCrawl(c,cx,feet,h,light);
-  else if (c) {
+  const light = .38 + run*.65 + (1-run)*.34*counterDepth(c,1);
+  if (c?.move === "crawl" || (c?.move === "drop" && c.age>.32))
+    counterCrawl(c,cx,feet,h,light);
+  else if (c?.active) {
     const diving = c.move === "drop";
     const frame = diving ? [art.huntSwing,...huntFrames[0][(chapter-2)*5+(c.age < .14 ? 2 : 4)]]
       : castFrame({role:1},c.step*2,true);

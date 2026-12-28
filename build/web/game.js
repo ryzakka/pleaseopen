@@ -5137,13 +5137,14 @@ function oddAttack(event, time) {
     // An invisible set of tracks now has a body. Keep the rush behind
     // the moving panes, even if the mistake precedes the first footprint.
     const u = clamp((time-event.release)/(event.deadline-event.release));
-    const reach = u*u + (1-u*u)*.68*c.force;
+    const reach = u*u + (1-u*u)*counterDepth(c,.68);
     const h = 112 + 415*reach;
     const feet = 301 + 275*reach;
-    const light = .35+.69*c.force;
+    const light = .35+.41*reach+.29*counterDepth(c,1)+.1*c.force;
     if (attack === "prints") drawFootprints(ctx, trail, time);
-    ctx.globalAlpha *= smooth(c.age/.055)*smooth((.56-c.age)/.115);
-    if (c.move === "crawl") return counterCrawl(c,480,feet,h,light);
+    if (!c.previousHits) ctx.globalAlpha *= smooth(c.age/.055);
+    if (c.move === "crawl" || (c.move === "drop" && c.age>.32))
+      return counterCrawl(c,480,feet,h,light);
     const bus = chapter === 6;
     const frame = bus ? riderFrame(figure,c.step,true,false,true)
       : c.move === "drop" ? [art.huntSwing,...huntFrames[0][c.age < .13 ? 2 : 4]]
@@ -5251,11 +5252,13 @@ function boyPath(progress,side) {
   return {height,floor,lane};
 }
 
-function twinMotion(s,time) {
+function twinMotion(s,time,depth=0) {
   const now = Math.min(time,isFinite(s.end) ? s.lastTap : s.deadline);
   const run = Math.max(0,now-s.contact);
   const u = Math.max(0,now-s.push)/(s.deadline-s.push);
-  const progress = u*(.85+.15*u);
+  // Advance along the same path used by the shoes, footsteps and shadow.
+  const approach = u*(.85+.15*u);
+  const progress = approach + (1-approach)*depth;
   const stride = boySteps*progress;
   const walk = Math.max(0,now-s.contact-.62);
   const distance = 8.6*(1-progress);
@@ -5269,7 +5272,8 @@ function updateTwins(s,prev,now) {
   if (crossed(s.contact-.12)) fx.toyLaugh(s.side);
   if (crossed(s.contact)) fx.toyImpact();
   if (isFinite(s.end)) return;
-  const m = twinMotion(s,now), before = twinMotion(s,prev);
+  const depth = counterDepth(counterPose(s),.36);
+  const m = twinMotion(s,now,depth), before = twinMotion(s,prev,depth);
   if (Math.floor(m.stride)>Math.floor(before.stride))
     fx.step(m.distance,m.lane*.53,true);
   if (Math.floor(m.walk/.61)>Math.floor(before.walk/.61))
@@ -5325,13 +5329,11 @@ function drawBoy(s,m) {
 }
 
 function drawTwins(s,time) {
-  const motion = twinMotion(s,time);
   const c = counterPose(s);
+  const motion = twinMotion(s,time,counterDepth(c,.36));
   if (c) {
     // Clear the rim of the toy cart in one bound, knees up on takeoff.
-    const reach = (1-motion.height/616)*c.force;
-    motion.height += 139*reach;
-    motion.floor += 93*reach + motion.height*c.dy;
+    motion.floor += motion.height*c.dy;
     motion.lane = motion.lane*(1-c.force) + 2*c.dx;
     motion.attack = c;
   }
@@ -5580,8 +5582,9 @@ function guardPose(s, time) {
   }
   const c = counterPose(s);
   if (c) {
-    h += (561-h)*.42*c.force;
-    x = x*(1-c.force) + h*c.dx*.68;
+    const depth = counterDepth(c,.42);
+    h += Math.max(0,567-h)*depth;
+    x = x*(1-depth) + h*c.dx*.68;
     frame = 4+c.step%4;
   }
   const feet = Math.max(h+12,281+h*(.76+(c?.dy ?? 0)));
@@ -5772,12 +5775,13 @@ function phantomHall(level) {
   const pose = castFrame({role:chapter === 3 ? 1 : 0}, run*44, true);
   const sway = reduced ? 0 : Math.sin(run * 11) * 53;
   const c = counterPose(jam);
-  const reach = depth + (1-depth)*.56*(c?.force ?? 0);
+  const reach = depth + (1-depth)*counterDepth(c,.56);
   const cx = 480 + (zoom * [[33,7,16,0],[12,11,10,9]][row][col] + sway)*(1-reach);
   const h = 102 + reach*393, feet = 313 + reach*256;
-  const light = .38 + run*.65 + .34*(c?.force ?? 0);
-  if (c?.move === "crawl") counterCrawl(c,cx,feet,h,light);
-  else if (c) {
+  const light = .38 + run*.65 + (1-run)*.34*counterDepth(c,1);
+  if (c?.move === "crawl" || (c?.move === "drop" && c.age>.32))
+    counterCrawl(c,cx,feet,h,light);
+  else if (c?.active) {
     const diving = c.move === "drop";
     const frame = diving ? [art.huntSwing,...huntFrames[0][(chapter-2)*5+(c.age < .14 ? 2 : 4)]]
       : castFrame({role:1},c.step*2,true);
@@ -12340,7 +12344,8 @@ function forestPlatform(e, dx, time, visiting) {
     const phase = e.role === 1 && p<0.57 ? 0 : Math.floor(stride)%2;
     const pose = p<0.45 ? phase : 2+phase;
     const c = counterPose(e);
-    const surge = lunge + (1-lunge)*Math.max(kick*.49,(c?.force ?? 0)*.85);
+    const depth = counterDepth(c,.85);
+    const surge = lunge + (1-lunge)*Math.max(kick*.49,depth);
     const height = 138 + 276*surge;
     const x = 480 + (reduced ? 0 : e.side * (1-p) *
       (e.role === 2 ? 76*Math.sin(p*12) : 9*Math.sin(stride*Math.PI)));
@@ -12350,9 +12355,9 @@ function forestPlatform(e, dx, time, visiting) {
       ctx.save();
       ctx.globalAlpha *= c.alpha;
       const feet = Math.max(405+81*surge+height*c.dy, 95+height);
-      ctx.translate(480+(x-480)*(1-c.force)+height*c.dx*.54,feet-height*.5);
+      ctx.translate(480+(x-480)*(1-depth)+height*c.dx*.54,feet-height*.5);
       ctx.rotate(c.roll*.57);
-      forestSpirit(e,2+c.step%2,0,height*.5,height,.74+.42*surge,c.side<0);
+      forestSpirit(e,2+(c.active ? c.step%2 : Math.floor(stride)%2),0,height*.5,height,.74+.42*surge,c.side<0);
       ctx.restore();
     } else forestSpirit(e,kick>.5 ? 2+phase : pose,x,405+81*surge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
     ctx.globalAlpha = 1;
@@ -12599,13 +12604,14 @@ function drawSignalSpirit(a, m, x, feet, p, age) {
   const u = clamp((age - a.reveal) / (a.at - a.reveal));
   const c = counterPose(s);
   if (c) {
-    x = 480 + (x-480)*(1-c.force) + 265*c.dx;
-    p += (1-p)*.74*c.force;
+    const depth = counterDepth(c,.74);
+    x = 480 + (x-480)*(1-depth) + 265*c.dx;
+    p += (1-p)*depth;
     feet = Math.max(385+87*p+163*c.dy, 223+274*p);
     ctx.save();
     ctx.globalAlpha *= c.alpha;
   }
-  const pose = c ? c.step%2 : Math.floor(m.phase / 2) % 2;
+  const pose = c?.active ? c.step%2 : Math.floor(m.phase / 2) % 2;
   const h = (127 + 274 * p) * (1 - .035 * Math.sin(m.phase * Math.PI / 2) ** 2);
   const frame = [art.aoneRush, 384 * id + 2, 512 * pose + 2, 380, 508];
   if (!s.reduced && id === 3) {
@@ -15547,12 +15553,12 @@ function shopThreshold(g, v, W, H) {
   if (c && !v.alarm) {
     // Lunge through the slit on alternating elbows. The shutter still
     // occludes the eyes and hands as it descends.
-    const lunge = c.force;
+    const lunge = counterDepth(c,.72);
     shopBody(g, {
       role: shopAttacker(v), pose:6, ghost:true, age:v.age,
       reach: .81 + .18*(c.move === "drag" ? lunge : c.beat),
-      scale: H*(1.09+.49*lunge), x: W*(.5+c.dx*.79),
-      floor: H*(.961 + .042*lunge + c.dy)
+      scale: H*(1.09+.68*lunge), x: W*(.5+c.dx*.79),
+      floor: H*(.961 + .058*lunge + c.dy)
     });
     return;
   }
@@ -15610,7 +15616,7 @@ function shopThreshold(g, v, W, H) {
         pose: 6,
         reach: c ? .83 + i*c.beat*.16 : 0.84 + i * sway * 0.15,
         ghost: true,
-        scale: Math.min(H * 0.99, W * 0.87)*(1+(c?.force ?? 0)*.37),
+        scale: Math.min(H * 0.99, W * 0.87)*(1+.5*counterDepth(c,.74)),
         x: ax,
         floor: H * 0.956,
         age,
@@ -16647,8 +16653,9 @@ function drawCasualty(g,a,clock,m,x,y,h,light) {
   const c = m.ghost && counterPose(stop?.wedge);
   if (c) {
     // Push off the good foot or swing into the grille on the jammed cable.
-    x = 480+(x-480)*(1-c.force) + h*c.dx*.7;
-    const reach = (520-h)*.46*c.force;
+    const depth = counterDepth(c,.46);
+    x = 480+(x-480)*(1-depth) + h*c.dx*.7;
+    const reach = Math.max(0,520-h)*depth;
     y += reach*.76+h*c.dy;
     h += reach;
     // Keep the face between the two freight shutters during the jump.
@@ -17181,7 +17188,7 @@ function drawSnag(g,s,f,aspect,reduced) {
     // Keep the eye line in the opening on both wide and narrow screens.
     const actor=s.figure.role;
     const c = counterPose(s);
-    const w=(rush ? 355+125*entry : 458)+44*f.danger+97*lunge+244*(c?.force ?? 0);
+    const w=(rush ? 355+125*entry : 458)+44*f.danger+97*lunge+320*counterDepth(c,244/320);
     const breath=reduced ? 0 : Math.sin(u*4)*3;
     let x=0, y=270, tilt=0;
     if (swing) {
@@ -18007,8 +18014,9 @@ function mutationPortrait(g, actor, x, y, size) {
 // Both tethers originate on the attacking body, not its old position.
 function linePose(c,x,y,h) {
   if (!c) return {x,y,h};
-  const reach = (552-h)*.52*c.force;
-  return {x:480+(x-480)*(1-c.force)+h*c.dx*.68, y:y+reach*.67+h*c.dy, h:h+reach};
+  const depth = counterDepth(c,.52);
+  const reach = Math.max(0,552-h)*depth;
+  return {x:480+(x-480)*(1-depth)+h*c.dx*.68, y:y+reach*.67+h*c.dy, h:h+reach};
 }
 
 // The disguise tears from the face down. Both bodies keep the same floor
@@ -18027,7 +18035,7 @@ function drawMutation(g, actor, m, x, y, h, light) {
     counterCrawl(c,x-h*c.dx,Math.min(551,y),h,light*1.23);
     return;
   }
-  const row = c ? c.step%2 : (Math.floor(m.phase) & 2) >> 1;
+  const row = c?.active ? c.step%2 : (Math.floor(m.phase) & 2) >> 1;
   const frame = [ward ? art.minatoShift : art.kuroganeShift, role * 384 + 2, row * 512 + 2, 380, 505];
   const change = smooth(m.age / .18);
   const pulse = reduced ? 0 : Math.sin(m.phase * Math.PI);
@@ -18270,7 +18278,7 @@ function planCounter(id, previous, start, random = Math.random) {
   const moves = counterMoves[id];
   const move = previous ? moves[Number(previous.move === moves[0])] : moves[Math.floor(random()*2)];
   const side = previous ? -previous.side : random() < .5 ? -1 : 1;
-  return {id, move, side, start};
+  return {id, move, side, start, previousHits: previous ? previous.previousHits+1 : 0};
 }
 
 function counterMotion(attack, time) {
@@ -18281,7 +18289,8 @@ function counterMotion(attack, time) {
     const p = Math.min(1, Math.max(0,(age-a)/(b-a)));
     return p*p*(3-2*p);
   };
-  const strike = ramp(0,.17)*(1-ramp(.31,.56));
+  let gain = ramp(0,.17);
+  const strike = gain*(1-ramp(.31,.56));
   const jump = Math.min(1,Math.max(0,(age-.038)/.29));
   const arc = 4*jump*(1-jump);
   const beat = Math.sin(age*37);
@@ -18300,7 +18309,8 @@ function counterMotion(attack, time) {
     case "blink":
       alpha = 1-.94*ramp(0,.05)*(1-ramp(.095,.15));
       dx = .36*(ramp(0,.06)-ramp(.07,.2));
-      force = ramp(.095,.14)*(1-ramp(.33,.56));
+      gain = ramp(.095,.14);
+      force = gain*(1-ramp(.33,.56));
       roll = .26*force;
       dy = -.1*force;
       break;
@@ -18311,7 +18321,8 @@ function counterMotion(attack, time) {
       break;
     case "convulse":
     case "ratchet":
-      force = (.53*ramp(0,.065)+.47*ramp(.18,.235))*(1-ramp(.32,.56));
+      gain = .53*ramp(0,.065)+.47*ramp(.18,.235);
+      force = gain*(1-ramp(.32,.56));
       dx = (.12+.09*beat)*force;
       dy = move === "convulse" ? (.045*beat-.07)*strike : -.18*arc;
       roll = .25*beat*force;
@@ -18331,23 +18342,44 @@ function counterMotion(attack, time) {
       dy = .018*Math.cos(age*37)*strike;
       break;
   }
-  return {move, age, side, force, dx:dx*side, dy, roll:roll*side, alpha,
+  return {move, age, side, gain, force, dx:dx*side, dy, roll:roll*side, alpha,
     step:Math.floor(age*15), beat};
 }
 
-if (typeof module !== "undefined") module.exports = {planCounter, counterMotion};
+// The jump, tilt and hand movement settle. The ground covered stays
+// with this encounter, including the few frames when the doors seal.
+function counterFrame(attack, time) {
+  const age = time-attack.start;
+  if (age < 0) return null;
+  const pose = counterMotion(attack,time);
+  if (pose) return {...pose, active:true, previousHits:attack.previousHits};
+  return {
+    active:false, gain:1, previousHits:attack.previousHits,
+    move:attack.move, side:attack.side, age, step:8+Math.floor((age-.56)*8),
+    dx:0, dy:0, roll:0, alpha:1, force:0, beat:Math.sin((age-.56)*13)
+  };
+}
+
+// Each successive strike consumes a fraction of the distance still left,
+// so a second strike starts at the first landing and cannot pass the sill.
+function counterDepth(c, fraction) {
+  if (!c) return 0;
+  return 1 - (1-fraction)**c.previousHits * (1-fraction*c.gain);
+}
+
+if (typeof module !== "undefined")
+  module.exports = {planCounter, counterMotion, counterFrame, counterDepth};
 
 function counterPose(event) {
-  if (reduced || !drill?.attack || drill.event !== event) return null;
-  return counterMotion(drill.attack, drill.p.time);
+  return event?.counter ?? null;
 }
 
 // Use the actual five poses of each building's pursuer. Plant the wrists
 // on the floor as the head dives, then advance on alternating palms.
 function counterCrawl(c,x,feet,h,light) {
-  const key = [0,2,1,4,3,2,4,1,0][c.step];
+  const key = c.step === 0 && !c.previousHits ? 0 : [3,2,1,4][c.step%4];
   const frame = huntFrames[1][(chapter-2)*5+key];
-  const height = h*(.46 + .025*c.beat + .11*c.force);
+  const height = h*(.46 + .025*c.beat + .11*counterDepth(c,1));
   sprite([art.huntScuttle,...frame],x+h*c.dx,Math.min(563,feet+h*c.dy),height,light);
 }
 
@@ -18371,6 +18403,7 @@ function doorTarget() {
 }
 
 function beginDrill(event, kind, now) {
+  delete event.counter;
   const signal = kind === "signal";
   const p = doorPattern(chapterNumber(chapter), event.fault || event.kind || kind, reduced);
   const deadline = signal ? stop.pursuer.at : event.deadline;
@@ -18477,6 +18510,7 @@ function paintDrill(d, now) {
         el("view").animate([{translate:"0 0"},{translate:"-4px 2px"},{translate:"3px -2px"},{translate:"0 0"}], 175);
     }
   }
+  if (d.attack && !p.reduced) event.counter = counterFrame(d.attack,p.time);
   if (late) cab.dataset.recoil = "1";
   else delete cab.dataset.recoil;
   // Keep both existing train contacts live, even when the wrong one is dark.

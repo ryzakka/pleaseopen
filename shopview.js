@@ -679,12 +679,12 @@ function shopThreshold(g, v, W, H) {
   if (c && !v.alarm) {
     // Lunge through the slit on alternating elbows. The shutter still
     // occludes the eyes and hands as it descends.
-    const lunge = c.force;
+    const lunge = counterDepth(c,.72);
     shopBody(g, {
       role: shopAttacker(v), pose:6, ghost:true, age:v.age,
       reach: .81 + .18*(c.move === "drag" ? lunge : c.beat),
-      scale: H*(1.09+.49*lunge), x: W*(.5+c.dx*.79),
-      floor: H*(.961 + .042*lunge + c.dy)
+      scale: H*(1.09+.68*lunge), x: W*(.5+c.dx*.79),
+      floor: H*(.961 + .058*lunge + c.dy)
     });
     return;
   }
@@ -742,7 +742,7 @@ function shopThreshold(g, v, W, H) {
         pose: 6,
         reach: c ? .83 + i*c.beat*.16 : 0.84 + i * sway * 0.15,
         ghost: true,
-        scale: Math.min(H * 0.99, W * 0.87)*(1+(c?.force ?? 0)*.37),
+        scale: Math.min(H * 0.99, W * 0.87)*(1+.5*counterDepth(c,.74)),
         x: ax,
         floor: H * 0.956,
         age,

@@ -139,13 +139,14 @@ function drawSignalSpirit(a, m, x, feet, p, age) {
   const u = clamp((age - a.reveal) / (a.at - a.reveal));
   const c = counterPose(s);
   if (c) {
-    x = 480 + (x-480)*(1-c.force) + 265*c.dx;
-    p += (1-p)*.74*c.force;
+    const depth = counterDepth(c,.74);
+    x = 480 + (x-480)*(1-depth) + 265*c.dx;
+    p += (1-p)*depth;
     feet = Math.max(385+87*p+163*c.dy, 223+274*p);
     ctx.save();
     ctx.globalAlpha *= c.alpha;
   }
-  const pose = c ? c.step%2 : Math.floor(m.phase / 2) % 2;
+  const pose = c?.active ? c.step%2 : Math.floor(m.phase / 2) % 2;
   const h = (127 + 274 * p) * (1 - .035 * Math.sin(m.phase * Math.PI / 2) ** 2);
   const frame = [art.aoneRush, 384 * id + 2, 512 * pose + 2, 380, 508];
   if (!s.reduced && id === 3) {

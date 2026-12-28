@@ -186,8 +186,9 @@ function guardPose(s, time) {
   }
   const c = counterPose(s);
   if (c) {
-    h += (561-h)*.42*c.force;
-    x = x*(1-c.force) + h*c.dx*.68;
+    const depth = counterDepth(c,.42);
+    h += Math.max(0,567-h)*depth;
+    x = x*(1-depth) + h*c.dx*.68;
     frame = 4+c.step%4;
   }
   const feet = Math.max(h+12,281+h*(.76+(c?.dy ?? 0)));

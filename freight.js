@@ -383,8 +383,9 @@ function drawCasualty(g,a,clock,m,x,y,h,light) {
   const c = m.ghost && counterPose(stop?.wedge);
   if (c) {
     // Push off the good foot or swing into the grille on the jammed cable.
-    x = 480+(x-480)*(1-c.force) + h*c.dx*.7;
-    const reach = (520-h)*.46*c.force;
+    const depth = counterDepth(c,.46);
+    x = 480+(x-480)*(1-depth) + h*c.dx*.7;
+    const reach = Math.max(0,520-h)*depth;
     y += reach*.76+h*c.dy;
     h += reach;
     // Keep the face between the two freight shutters during the jump.

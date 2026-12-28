@@ -165,7 +165,7 @@ function drawSnag(g,s,f,aspect,reduced) {
     // Keep the eye line in the opening on both wide and narrow screens.
     const actor=s.figure.role;
     const c = counterPose(s);
-    const w=(rush ? 355+125*entry : 458)+44*f.danger+97*lunge+244*(c?.force ?? 0);
+    const w=(rush ? 355+125*entry : 458)+44*f.danger+97*lunge+320*counterDepth(c,244/320);
     const breath=reduced ? 0 : Math.sin(u*4)*3;
     let x=0, y=270, tilt=0;
     if (swing) {

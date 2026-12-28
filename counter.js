@@ -17,7 +17,7 @@ function planCounter(id, previous, start, random = Math.random) {
   const moves = counterMoves[id];
   const move = previous ? moves[Number(previous.move === moves[0])] : moves[Math.floor(random()*2)];
   const side = previous ? -previous.side : random() < .5 ? -1 : 1;
-  return {id, move, side, start};
+  return {id, move, side, start, previousHits: previous ? previous.previousHits+1 : 0};
 }
 
 function counterMotion(attack, time) {
@@ -28,7 +28,8 @@ function counterMotion(attack, time) {
     const p = Math.min(1, Math.max(0,(age-a)/(b-a)));
     return p*p*(3-2*p);
   };
-  const strike = ramp(0,.17)*(1-ramp(.31,.56));
+  let gain = ramp(0,.17);
+  const strike = gain*(1-ramp(.31,.56));
   const jump = Math.min(1,Math.max(0,(age-.038)/.29));
   const arc = 4*jump*(1-jump);
   const beat = Math.sin(age*37);
@@ -47,7 +48,8 @@ function counterMotion(attack, time) {
     case "blink":
       alpha = 1-.94*ramp(0,.05)*(1-ramp(.095,.15));
       dx = .36*(ramp(0,.06)-ramp(.07,.2));
-      force = ramp(.095,.14)*(1-ramp(.33,.56));
+      gain = ramp(.095,.14);
+      force = gain*(1-ramp(.33,.56));
       roll = .26*force;
       dy = -.1*force;
       break;
@@ -58,7 +60,8 @@ function counterMotion(attack, time) {
       break;
     case "convulse":
     case "ratchet":
-      force = (.53*ramp(0,.065)+.47*ramp(.18,.235))*(1-ramp(.32,.56));
+      gain = .53*ramp(0,.065)+.47*ramp(.18,.235);
+      force = gain*(1-ramp(.32,.56));
       dx = (.12+.09*beat)*force;
       dy = move === "convulse" ? (.045*beat-.07)*strike : -.18*arc;
       roll = .25*beat*force;
@@ -78,22 +81,43 @@ function counterMotion(attack, time) {
       dy = .018*Math.cos(age*37)*strike;
       break;
   }
-  return {move, age, side, force, dx:dx*side, dy, roll:roll*side, alpha,
+  return {move, age, side, gain, force, dx:dx*side, dy, roll:roll*side, alpha,
     step:Math.floor(age*15), beat};
 }
 
-if (typeof module !== "undefined") module.exports = {planCounter, counterMotion};
+// The jump, tilt and hand movement settle. The ground covered stays
+// with this encounter, including the few frames when the doors seal.
+function counterFrame(attack, time) {
+  const age = time-attack.start;
+  if (age < 0) return null;
+  const pose = counterMotion(attack,time);
+  if (pose) return {...pose, active:true, previousHits:attack.previousHits};
+  return {
+    active:false, gain:1, previousHits:attack.previousHits,
+    move:attack.move, side:attack.side, age, step:8+Math.floor((age-.56)*8),
+    dx:0, dy:0, roll:0, alpha:1, force:0, beat:Math.sin((age-.56)*13)
+  };
+}
+
+// Each successive strike consumes a fraction of the distance still left,
+// so a second strike starts at the first landing and cannot pass the sill.
+function counterDepth(c, fraction) {
+  if (!c) return 0;
+  return 1 - (1-fraction)**c.previousHits * (1-fraction*c.gain);
+}
+
+if (typeof module !== "undefined")
+  module.exports = {planCounter, counterMotion, counterFrame, counterDepth};
 
 function counterPose(event) {
-  if (reduced || !drill?.attack || drill.event !== event) return null;
-  return counterMotion(drill.attack, drill.p.time);
+  return event?.counter ?? null;
 }
 
 // Use the actual five poses of each building's pursuer. Plant the wrists
 // on the floor as the head dives, then advance on alternating palms.
 function counterCrawl(c,x,feet,h,light) {
-  const key = [0,2,1,4,3,2,4,1,0][c.step];
+  const key = c.step === 0 && !c.previousHits ? 0 : [3,2,1,4][c.step%4];
   const frame = huntFrames[1][(chapter-2)*5+key];
-  const height = h*(.46 + .025*c.beat + .11*c.force);
+  const height = h*(.46 + .025*c.beat + .11*counterDepth(c,1));
   sprite([art.huntScuttle,...frame],x+h*c.dx,Math.min(563,feet+h*c.dy),height,light);
 }

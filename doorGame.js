@@ -17,6 +17,7 @@ function doorTarget() {
 }
 
 function beginDrill(event, kind, now) {
+  delete event.counter;
   const signal = kind === "signal";
   const p = doorPattern(chapterNumber(chapter), event.fault || event.kind || kind, reduced);
   const deadline = signal ? stop.pursuer.at : event.deadline;
@@ -123,6 +124,7 @@ function paintDrill(d, now) {
         el("view").animate([{translate:"0 0"},{translate:"-4px 2px"},{translate:"3px -2px"},{translate:"0 0"}], 175);
     }
   }
+  if (d.attack && !p.reduced) event.counter = counterFrame(d.attack,p.time);
   if (late) cab.dataset.recoil = "1";
   else delete cab.dataset.recoil;
   // Keep both existing train contacts live, even when the wrong one is dark.

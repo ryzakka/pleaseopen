@@ -77,8 +77,9 @@ function mutationPortrait(g, actor, x, y, size) {
 // Both tethers originate on the attacking body, not its old position.
 function linePose(c,x,y,h) {
   if (!c) return {x,y,h};
-  const reach = (552-h)*.52*c.force;
-  return {x:480+(x-480)*(1-c.force)+h*c.dx*.68, y:y+reach*.67+h*c.dy, h:h+reach};
+  const depth = counterDepth(c,.52);
+  const reach = Math.max(0,552-h)*depth;
+  return {x:480+(x-480)*(1-depth)+h*c.dx*.68, y:y+reach*.67+h*c.dy, h:h+reach};
 }
 
 // The disguise tears from the face down. Both bodies keep the same floor
@@ -97,7 +98,7 @@ function drawMutation(g, actor, m, x, y, h, light) {
     counterCrawl(c,x-h*c.dx,Math.min(551,y),h,light*1.23);
     return;
   }
-  const row = c ? c.step%2 : (Math.floor(m.phase) & 2) >> 1;
+  const row = c?.active ? c.step%2 : (Math.floor(m.phase) & 2) >> 1;
   const frame = [ward ? art.minatoShift : art.kuroganeShift, role * 384 + 2, row * 512 + 2, 380, 505];
   const change = smooth(m.age / .18);
   const pulse = reduced ? 0 : Math.sin(m.phase * Math.PI);
