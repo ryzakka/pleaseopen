@@ -347,9 +347,11 @@ function closeLift() {
     return;
   }
   shut = t;
+  const slam = Leap.slam(stop.actors.at(-1)?.leap,shut,seal,closing);
   closeButton.classList.add("pushed");
   if (!isLift(chapter)) {
     const ghost = stop.actors.find(a => a.kind !== "H");
+    impact = slam;
     stop.grip = stop.hand && ghost && ghost.at - shut <= 1.65 && blocked(ghost);
     closeButton.disabled = true;
     el("hint").textContent = "";
@@ -363,7 +365,8 @@ function closeLift() {
     closing * npcRate,
     strikeHistory,
   );
-  impact = departure.hit ?? null;
+  impact = slam ?? departure.hit ?? null;
+  if (slam) departure.hold = .65*npcRate;
   if (stop.actors.some((a) => a.kind !== "H")) {
     strikeHistory.lastHit = !!impact;
     if (impact) strikeHistory.hits++;
@@ -503,7 +506,6 @@ function stepGame(dt) {
     outageAge = next.elapsed;
     t = next.time;
   } else t += dt;
-  if (!isLift(chapter) && state !== "caught") return busUpdate(prev);
   if (
     impact &&
     (state === "visit" || state === "travel") &&
@@ -513,6 +515,7 @@ function stepGame(dt) {
     impact.sounded = true;
     fx.impact(impact);
   }
+  if (!isLift(chapter) && state !== "caught") return busUpdate(prev);
   if (state === "travel") {
     if (
       departure.type === "drag" &&
@@ -1291,7 +1294,9 @@ function renderScene() {
   if (snag) drawSnag(ctx,stop.snag,snag,layout.aspect,reduced);
   const jam = wedge || (!moving && t >= opening && (stop.odd || snare));
   const play = moving ? motion.y * elevator.sway * .001 : 0;
+  if (hit?.type==="slam") slamFace(ctx,hit,480,282,253);
   elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, snag || jam, play);
+  if (hit?.type==="slam") buckle(ctx,hit,480,0);
   if (wedge && chapter !== mineId) drawWedge(ctx,wedge,stop.side,layout.aspect);
   if (snag) drawGrip(ctx,stop.snag,snag,layout.aspect,true);
   if (snare?.kind === "hook") drawChain(snare, t);
@@ -1300,6 +1305,7 @@ function renderScene() {
   ctx.restore();
   // The short pendant trails the car, pivoting at the lintel.
   const pendulum = reduced ? 0 : elevator.sway * (
+    (hit?.type==="slam" ? hit.side*.24*recoil(hit.age,16,3.9) : 0) +
     .065 * recoil(doorTime - .9, 12, 4) +
     (ride ? .078 * recoil((moving ? t - hold : t + ride.duration) - ride.brake, 10, 4) : 0)
   );

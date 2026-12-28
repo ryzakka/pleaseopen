@@ -5129,3 +5129,62 @@ test("The jumping shopper attacks only after a rescue and leaves its score intac
     assert.equal(events.filter(e=>e==="board").length,1);
   }
 });
+
+test("Only a successful CLOSE during flight can roll a hard impact", () => {
+  const noRoll=()=>assert.fail("rolled outside the airborne window");
+  assert.equal(Leap.slam(null,1,seal,closing,noRoll),null);
+  for (let bab=1;bab<=11;bab++) {
+    const j=Leap.flight(bab,1,false,4,()=>.82);
+    const press=(j.launch+j.land)/2;
+    for (const t of [j.launch-.001,j.land,j.land+.18,j.at])
+      assert.equal(Leap.slam(j,t,seal,closing,noRoll),null);
+    assert.equal(Leap.slam({...j,at:press+seal-.001},press,seal,closing,noRoll),null);
+    assert.equal(Leap.slam(j,press,seal,closing,()=>.35),null);
+    const hit=Leap.slam(j,press,seal,closing,()=>.349);
+    assert.equal(hit.type,"slam");
+    assert.ok(hit.at>press+closing && hit.at>j.land);
+    assert.ok(blockedByDoor(j.at,press,seal));
+    assert.equal(impactFrame(hit,-.001,false),null);
+  }
+});
+
+test("Each door has its own resonance, recoils once and retains the crease at rest", () => {
+  const tones=new Set(),materials=new Set();
+  for (let bab=1;bab<=11;bab++) {
+    for (const side of [-1,1]) {
+      const j=Leap.flight(bab,side,false,3,()=>.2);
+      const hit=Leap.slam(j,j.launch,seal,closing,()=>0);
+      materials.add(hit.material);
+      tones.add(hit.hz);
+      assert.equal(hit.side,j.path==="cross"?-side:side);
+      const kick=impactFrame(hit,.031,false), rest=impactFrame(hit,4,false);
+      assert.ok(Math.abs(kick.x)>6 && Math.abs(kick.y)>4);
+      assert.ok(kick.depth>1 && Math.abs(rest.depth-1)<.001);
+      assert.ok(Math.abs(rest.x)+Math.abs(rest.y)<.001);
+      const still=impactFrame(hit,.031,true);
+      for (const k of ["x","y","roll","flex","dim"]) assert.equal(Math.abs(still[k]),0);
+      assert.equal(still.depth,1);
+    }
+  }
+  assert.equal(tones.size,11);
+  assert.equal(materials.size,11);
+});
+
+test("Shutter catches an airborne jumper only after the slats shut, with one rescue", () => {
+  for (const reduced of [false,true]) {
+    const j=Leap.flight(3,-1,reduced,5,()=>.9);
+    const v=shopVisit({side:-1,role:1,ghost:false,jumper:true},reduced);
+    Object.assign(v,{saved:true,phase:"slide",leap:j,deadline:j.at,position:1,age:j.launch});
+    assert.ok(shopInput(v,false));
+    assert.equal(shopInput(v,false),false);
+    const hit=Leap.slam(j,v.age,0,v.motion,()=>0);
+    assert.ok(hit.at>=j.land && hit.at>v.age+v.motion);
+    const cues=[];
+    waitShop(v,hit.delay,name=>cues.push(name));
+    assert.equal(v.phase,"rest");
+    assert.equal(v.position,0);
+    assert.deepEqual(cues,["latch"]);
+    waitShop(v,1);
+    assert.equal(v.result,"saved");
+  }
+});

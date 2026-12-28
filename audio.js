@@ -1547,7 +1547,7 @@ const fx = (() => {
       play(115, 58, 0.26, 0.072, 0.32, false, source);
       play(94, 63, 0.22, 0.045, 0.63, false, source);
     },
-    impact({ type, side, strength }) {
+    impact({ type, side, strength, material, hz, damping }) {
       if (!ac || muted) return;
       // A contact on the car itself bypasses the muffled hallway bus.
       const panel = ac.createStereoPanner();
@@ -1560,6 +1560,23 @@ const fx = (() => {
         play(218, 106, 0.52, 0.21 * power, delay + 0.016, false, target);
         knock(delay + 0.085, power * 0.18, target);
       };
+      if (type === "slam") {
+        // The frame takes the initial blow, then the fittings rattle.
+        bang(0,1.06);
+        play(hz,hz*.63,3.9/damping,.22,.012,false,target,.004);
+        play(82,33,.42,.21,.024,false,target);
+        const loose = ["lattice","mesh","slats","fold"].includes(material);
+        const count = loose ? 7 : 3;
+        for (let i=0;i<count;i++) {
+          const d=.049+i*(material==="slats"?.038:.061);
+          const level=.15*Math.exp(-i*.26);
+          play(hz*8,hz*1.4,.095,level,d,true,target,.002);
+          play(hz*3.4,hz*2.9,.18,level*.6,d,false,target,.002);
+        }
+        if (material==="timber") knock(.16,.27,target);
+        else creak(.09,.55,hz/232,.135,target);
+        return;
+      }
       if (type === "short" || type === "roof") {
         for (const d of [0, 0.04, 0.12, 0.26, 0.32])
           play(4600, 550, 0.14, random(0.18, 0.38), d, true, target, 0.005);

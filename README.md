@@ -174,6 +174,16 @@ di bab pertama menjadi 130 milidetik di tambang. Di minimarket, waspadai
 lorong setelah pelanggan masuk. Tekan ▼ sekali untuk menjatuhkan pintu.
 Pelanggan yang sudah masuk tetap terhitung selamat.
 
+### Benturan Pelompat
+
+Jika kamu menekan tombol tutup saat Pelompat masih di udara dan berhasil
+menahannya, ada peluang 35% ia menghantam pintu. Bunyi dan guncangan
+mengikuti jenis pintu. Daun lift bisa penyok, bilah minimarket melengkung,
+dan kisi tambang tertekuk. Bekasnya bertahan sampai hentian atau pengunjung
+berikutnya. Pintu tetap terkunci dan penumpang di dalam tetap selamat.
+Mode pengurangan gerak mempertahankan bunyi dan bekas benturan tanpa
+guncangan tambahan.
+
 ## Saat pintu tertahan
 
 Di semua bab, gunakan tombol tindakan yang sudah ada. Angka lantai tetap

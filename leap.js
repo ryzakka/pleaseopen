@@ -66,7 +66,7 @@ const Leap = (() => {
     const land = launch + air;
     const resume = land + .30 - .11*heat + (soft ? .24 : 0);
     const charge = (bab < 6 ? 2/3 : .5) + (soft ? .12 : 0);
-    return {identity, mimic, path, width, height, start, side, soft, span, launch, land, resume, at:resume+charge};
+    return {bab, identity, mimic, path, width, height, start, side, soft, span, launch, land, resume, at:resume+charge};
   }
 
   // The rig rolls about its chest in 3D. Keep its palms on the supporting
@@ -203,7 +203,36 @@ const Leap = (() => {
     if (hit(j.land)) cue("land");
     if (hit((j.resume+j.at)/2)) cue("scrape");
   }
-  return {flight, pose, plan, sounds};
+  // Campaign order. Door construction, resonance (Hz), damping, and
+  // the local position and radii of the buckled section, in scene pixels.
+  const doors = [
+    ["rust",   118, 5.2, 86,411,116,89],
+    ["alloy",  204, 8.1, 66,394, 92,74],
+    ["slats",  256, 6.4, 48,314,184,97],
+    ["brass",  171, 6.1, 92,416,124,82],
+    ["fold",   152, 5.6, 38,326, 96,71],
+    ["timber", 103, 6.8, 74,399,108,98],
+    ["rail",   225, 7.6, 58,384, 87,74],
+    ["enamel", 279, 8.2, 57,406, 94,95],
+    ["plate",   92, 5.7,106,393,129,84],
+    ["mesh",    81, 4.8, 63,271,165,98],
+    ["lattice", 70, 4.4, 42,276,166,138],
+  ];
+
+  // One draw at a successful CLOSE. The gameplay deadline stays untouched.
+  // These times are real seconds even on landings with a scaled actor clock.
+  function slam(j, pressed, seal, closing, random=Math.random) {
+    if (!j || pressed<j.launch || pressed>=j.land ||
+        pressed+seal>j.at+1e-9 || random()>=.35) return null;
+    const [material,hz,damping,x,y,rx,ry]=doors[j.bab-1];
+    const side=j.path==="cross" ? -j.side : j.side;
+    const delay=Math.max(closing,j.land-pressed)+.028;
+    return {type:"slam",leap:j,material,hz,damping,side,delay,
+      at:pressed+delay,seed:Math.floor(random()*10000),strength:1.12,
+      x0:x*side,y0:y+(j.path==="skim"?14:0),rx,ry};
+  }
+
+  return {flight, pose, plan, sounds, slam};
 })();
 if (typeof module !== "undefined") module.exports = Leap;
 
@@ -212,8 +241,22 @@ function leapAudio(j, before, now) {
 }
 
 function drawLeaper(g,j,time,width,height) {
+  // The latched door takes the last two steps. Keep the same body
+  // approaching the pane, then let its close-up replace it exactly once.
+  const hit = chapter!==shopId && impact?.leap===j ? impact : null;
+  const age = hit ? impactAge() : -Infinity;
+  if (age>=0) return;
   const m = Leap.pose(j,time);
   if (!m.visible) return;
+  if (hit && time>=j.land) {
+    const u=clamp(1+age/(hit.at-j.land));
+    const thrust=smooth((u-.12)/.88);
+    m.left=m.until=1-.97*thrust;
+    m.rush=thrust;
+    m.impact*=1-thrust;
+    m.air=.45*thrust;
+    m.lane=thrust*hit.x0/510;
+  }
   const z = .975 + Gait.speed*m.left;
   const light = (.45+.63*clamp(2/z))*smooth((time-j.start)/.25);
   g.save();

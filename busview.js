@@ -641,7 +641,10 @@ function renderBus() {
     : isFinite(shut)
       ? smooth((t - shut) / closing)
       : 1 - smooth(t / opening);
+  const hit=transitSlam();
+  if (hit) slamFace(ctx,hit,480,262,196);
   busDoors(closed, elapsed);
+  if (hit) buckle(ctx,hit,480,0);
   for (let i = 0; i < 300; i++) {
     const x = grainAt(208, i) * 960,
       y =
@@ -672,6 +675,7 @@ function renderBus() {
   g.fillRect(0, 0, w, h);
   g.save();
   g.translate(w / 2, h / 2);
+  if (hit) slamCamera(g,hit,0,0);
   g.rotate(sway * 0.037);
   const zoom = 1.014 + Math.abs(sway) * 0.06;
   g.scale(zoom, zoom);

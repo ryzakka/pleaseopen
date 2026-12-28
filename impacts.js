@@ -127,7 +127,22 @@ function shaftFault(closing, random = Math.random) {
   };
 }
 function impactFrame(event, age, reduced) {
-  if (!event || age < 0 || age > 2.25) return null;
+  if (!event || age < 0) return null;
+  if (event.type==="slam") {
+    // The initial kick, the latch catching and a slower cabin swing.
+    // The residual crease stays on this door until the next stop.
+    const {side,damping,hz}=event;
+    const ring=(t,w,d)=>reduced || t<0 ? 0 : Math.sin(t*w)*Math.exp(-t*d);
+    const kick=ring(age,42+hz*.08,damping)+.48*ring(age-.16,47,10);
+    const swing=ring(age,17,damping*.74);
+    const fade=reduced ? 0 : Math.exp(-age*5);
+    return {...event,age,reduced,fade,
+      x:side*(kick*14+swing*6),y:kick*12-swing*7,
+      roll:side*(.017*swing+.009*kick),flex:kick*.064,
+      dim:fade*(.52+.16*Math.cos(age*47)),
+      depth:reduced ? 1 : 1+.48*kick+.19*fade};
+  }
+  if (age > 2.25) return null;
   const { type, side, strength } = event;
   const wave = (time, rate) =>
     time > 0 ? Math.exp(-time * 7.5) * Math.sin(time * rate) : 0;
@@ -452,12 +467,13 @@ function panelDamage(g, f, side) {
 // Short-lived cabin lighting, plaster from the ceiling, and hot particles
 // from the door guide. Particle trajectories follow the same clock as sound.
 function cabinAftershock(g, f) {
-  if (f.reduced) return;
+  if (f.reduced || (f.type==="slam" && f.age>1.65)) return;
   const { age, seed, type, side, dim } = f;
   g.save();
   g.fillStyle = "rgba(2,3,5," + dim + ")";
   g.fillRect(0, 0, 960, 540);
-  const arc = type === "short" || type === "roof";
+  const arc = type === "short" || type === "roof" ||
+    ["mesh","plate","lattice"].includes(f.material);
   if (arc || type === "ram") {
     const x = 480 + side * (arc ? 246 : 137);
     const y = arc ? 0 : 77;
@@ -499,4 +515,105 @@ function cabinAftershock(g, f) {
     }
   }
   g.restore();
+}
+
+function transitSlam() {
+  return impact?.type==="slam" ? impactFrame(impact,impactAge(),reduced) : null;
+}
+
+function slamCamera(g,f,x,y) {
+  if (f.reduced) return;
+  const zoom=1+Math.abs(f.flex)*1.8+Math.abs(f.roll);
+  g.translate(x+f.x*.68,y+f.y*.8);
+  g.rotate(f.roll);
+  g.scale(zoom,zoom);
+  g.translate(-x,-y);
+}
+
+// The face hits the OUTSIDE of the door. Paint it before the mesh and
+// frames, then let it slide off the glass as the vehicle pulls away.
+const contactPortraits = new WeakMap();
+function slamFace(g,f,x,y,size) {
+  if (f.age>.59 || f.reduced) return;
+  let portrait=contactPortraits.get(f.leap.identity);
+  if (!portrait) {
+    portrait=document.createElement("canvas");
+    portrait.width=portrait.height=272;
+    const p=portrait.getContext("2d");
+    p.drawImage(...leapPhoto(f.leap.identity),0,0,272,272);
+    const mask=p.createRadialGradient(136,136,64,136,136,135);
+    mask.addColorStop(0,"#000");
+    mask.addColorStop(1,"#0000");
+    p.globalCompositeOperation="destination-in";
+    p.fillStyle=mask;
+    p.fillRect(0,0,272,272);
+    contactPortraits.set(f.leap.identity,portrait);
+  }
+  g.save();
+  const drop=smooth((f.age-.13)/.46);
+  g.globalAlpha*=1-drop;
+  g.translate(x+f.x0,y+drop*size*.61-(f.material==="mesh"?78:0));
+  g.rotate(f.side*(.08+.2*drop));
+  const r=size*(.58+.55*f.flex);
+  g.drawImage(portrait,-r,-r,2*r,2*r);
+  g.restore();
+}
+
+// A height field in door coordinates. Its gradient lights each ridge and
+// its depth bends existing rails, stripes and seams along the same folds.
+const dents = new WeakMap();
+function dentField(f) {
+  if (dents.has(f.leap)) return dents.get(f.leap);
+  const n=144;
+  const height=new Float32Array(n*n), light=new Float32Array(n*n);
+  const phase=grainAt(f.seed,4)*6.28;
+  const slat=f.material==="slats" || f.material==="mesh";
+  const rail=f.material==="lattice" || f.material==="fold";
+  for (let i=0;i<height.length;i++) {
+    const x=2*(i%n)/(n-1)-1,y=2*Math.floor(i/n)/(n-1)-1;
+    const r=Math.hypot(x,y);
+    if (r>=1) continue;
+    const angle=Math.atan2(y,x);
+    const ridge=Math.sin(angle*5+phase+r*.8)+.48*Math.sin(9*angle-phase)+.18*Math.sin(angle*12+r*8);
+    const d=r*(1+.13*ridge);
+    const crease=Math.abs(slat ? y+.16*x : rail ? x-.14*y : x+.63*y);
+    const lip=Math.max(0,1-Math.abs(d-.53)*6);
+    const z=Math.max(0,1-d)**2*(1+2*d)-.05*lip*lip;
+    height[i]=z*(1-.36*Math.min(1,crease*7))*(1-.09*ridge*r)*
+      Math.min(1,(1-r)*6);
+  }
+  for (let i=n+1;i<height.length-n-1;i++) {
+    const dx=height[i+1]-height[i-1], dy=height[i+n]-height[i-n];
+    light[i]=Math.max(-62,Math.min(83,(-dy+.44*dx)*820));
+  }
+  const field={n,height,light,slat,rail};
+  dents.set(f.leap,field);
+  return field;
+}
+
+function buckle(g,f,x,y,sx=1,sy=1) {
+  const {n,height,light,slat,rail}=dentField(f);
+  const matrix=g.getTransform();
+  const center=matrix.transformPoint({x:x+f.x0*sx,y:y+f.y0*sy});
+  const rx=Math.ceil(f.rx*sx*matrix.a),ry=Math.ceil(f.ry*sy*matrix.d);
+  const x0=Math.round(center.x)-rx,y0=Math.round(center.y)-ry;
+  const w=2*rx,h=2*ry;
+  const image=g.getImageData(x0,y0,w,h);
+  const dst=image.data, src=new Uint8ClampedArray(dst);
+  const depth=f.depth;
+  for(let v=0;v<h;v++) {
+    const row=Math.floor(v*n/h)*n;
+    for(let u=0;u<w;u++) {
+      const k=row+Math.floor(u*n/w);
+      const z=height[k]*depth;
+      if (!z) continue;
+      const dx=rx*(rail?.29:slat?.05:.16)*f.side+(u-rx)*.35;
+      const dy=ry*(slat?.32:rail?.06:.15)+(v-ry)*.35;
+      const source=4*(Math.round(v-z*dy)*w+Math.round(u-z*dx));
+      const offset=4*(v*w+u);
+      const shade=light[k]*depth*(rail?.55:1.13);
+      for(let i=0;i<3;i++) dst[offset+i]=src[source+i]+shade;
+    }
+  }
+  g.putImageData(image,x0,y0);
 }

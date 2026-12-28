@@ -1644,7 +1644,7 @@ const Leap = (() => {
     const land = launch + air;
     const resume = land + .30 - .11*heat + (soft ? .24 : 0);
     const charge = (bab < 6 ? 2/3 : .5) + (soft ? .12 : 0);
-    return {identity, mimic, path, width, height, start, side, soft, span, launch, land, resume, at:resume+charge};
+    return {bab, identity, mimic, path, width, height, start, side, soft, span, launch, land, resume, at:resume+charge};
   }
 
   // The rig rolls about its chest in 3D. Keep its palms on the supporting
@@ -1781,7 +1781,36 @@ const Leap = (() => {
     if (hit(j.land)) cue("land");
     if (hit((j.resume+j.at)/2)) cue("scrape");
   }
-  return {flight, pose, plan, sounds};
+  // Campaign order. Door construction, resonance (Hz), damping, and
+  // the local position and radii of the buckled section, in scene pixels.
+  const doors = [
+    ["rust",   118, 5.2, 86,411,116,89],
+    ["alloy",  204, 8.1, 66,394, 92,74],
+    ["slats",  256, 6.4, 48,314,184,97],
+    ["brass",  171, 6.1, 92,416,124,82],
+    ["fold",   152, 5.6, 38,326, 96,71],
+    ["timber", 103, 6.8, 74,399,108,98],
+    ["rail",   225, 7.6, 58,384, 87,74],
+    ["enamel", 279, 8.2, 57,406, 94,95],
+    ["plate",   92, 5.7,106,393,129,84],
+    ["mesh",    81, 4.8, 63,271,165,98],
+    ["lattice", 70, 4.4, 42,276,166,138],
+  ];
+
+  // One draw at a successful CLOSE. The gameplay deadline stays untouched.
+  // These times are real seconds even on landings with a scaled actor clock.
+  function slam(j, pressed, seal, closing, random=Math.random) {
+    if (!j || pressed<j.launch || pressed>=j.land ||
+        pressed+seal>j.at+1e-9 || random()>=.35) return null;
+    const [material,hz,damping,x,y,rx,ry]=doors[j.bab-1];
+    const side=j.path==="cross" ? -j.side : j.side;
+    const delay=Math.max(closing,j.land-pressed)+.028;
+    return {type:"slam",leap:j,material,hz,damping,side,delay,
+      at:pressed+delay,seed:Math.floor(random()*10000),strength:1.12,
+      x0:x*side,y0:y+(j.path==="skim"?14:0),rx,ry};
+  }
+
+  return {flight, pose, plan, sounds, slam};
 })();
 if (typeof module !== "undefined") module.exports = Leap;
 
@@ -1790,8 +1819,22 @@ function leapAudio(j, before, now) {
 }
 
 function drawLeaper(g,j,time,width,height) {
+  // The latched door takes the last two steps. Keep the same body
+  // approaching the pane, then let its close-up replace it exactly once.
+  const hit = chapter!==shopId && impact?.leap===j ? impact : null;
+  const age = hit ? impactAge() : -Infinity;
+  if (age>=0) return;
   const m = Leap.pose(j,time);
   if (!m.visible) return;
+  if (hit && time>=j.land) {
+    const u=clamp(1+age/(hit.at-j.land));
+    const thrust=smooth((u-.12)/.88);
+    m.left=m.until=1-.97*thrust;
+    m.rush=thrust;
+    m.impact*=1-thrust;
+    m.air=.45*thrust;
+    m.lane=thrust*hit.x0/510;
+  }
   const z = .975 + Gait.speed*m.left;
   const light = (.45+.63*clamp(2/z))*smooth((time-j.start)/.25);
   g.save();
@@ -4568,7 +4611,7 @@ const fx = (() => {
       play(115, 58, 0.26, 0.072, 0.32, false, source);
       play(94, 63, 0.22, 0.045, 0.63, false, source);
     },
-    impact({ type, side, strength }) {
+    impact({ type, side, strength, material, hz, damping }) {
       if (!ac || muted) return;
       // A contact on the car itself bypasses the muffled hallway bus.
       const panel = ac.createStereoPanner();
@@ -4581,6 +4624,23 @@ const fx = (() => {
         play(218, 106, 0.52, 0.21 * power, delay + 0.016, false, target);
         knock(delay + 0.085, power * 0.18, target);
       };
+      if (type === "slam") {
+        // The frame takes the initial blow, then the fittings rattle.
+        bang(0,1.06);
+        play(hz,hz*.63,3.9/damping,.22,.012,false,target,.004);
+        play(82,33,.42,.21,.024,false,target);
+        const loose = ["lattice","mesh","slats","fold"].includes(material);
+        const count = loose ? 7 : 3;
+        for (let i=0;i<count;i++) {
+          const d=.049+i*(material==="slats"?.038:.061);
+          const level=.15*Math.exp(-i*.26);
+          play(hz*8,hz*1.4,.095,level,d,true,target,.002);
+          play(hz*3.4,hz*2.9,.18,level*.6,d,false,target,.002);
+        }
+        if (material==="timber") knock(.16,.27,target);
+        else creak(.09,.55,hz/232,.135,target);
+        return;
+      }
       if (type === "short" || type === "roof") {
         for (const d of [0, 0.04, 0.12, 0.26, 0.32])
           play(4600, 550, 0.14, random(0.18, 0.38), d, true, target, 0.005);
@@ -4973,7 +5033,22 @@ function shaftFault(closing, random = Math.random) {
   };
 }
 function impactFrame(event, age, reduced) {
-  if (!event || age < 0 || age > 2.25) return null;
+  if (!event || age < 0) return null;
+  if (event.type==="slam") {
+    // The initial kick, the latch catching and a slower cabin swing.
+    // The residual crease stays on this door until the next stop.
+    const {side,damping,hz}=event;
+    const ring=(t,w,d)=>reduced || t<0 ? 0 : Math.sin(t*w)*Math.exp(-t*d);
+    const kick=ring(age,42+hz*.08,damping)+.48*ring(age-.16,47,10);
+    const swing=ring(age,17,damping*.74);
+    const fade=reduced ? 0 : Math.exp(-age*5);
+    return {...event,age,reduced,fade,
+      x:side*(kick*14+swing*6),y:kick*12-swing*7,
+      roll:side*(.017*swing+.009*kick),flex:kick*.064,
+      dim:fade*(.52+.16*Math.cos(age*47)),
+      depth:reduced ? 1 : 1+.48*kick+.19*fade};
+  }
+  if (age > 2.25) return null;
   const { type, side, strength } = event;
   const wave = (time, rate) =>
     time > 0 ? Math.exp(-time * 7.5) * Math.sin(time * rate) : 0;
@@ -5298,12 +5373,13 @@ function panelDamage(g, f, side) {
 // Short-lived cabin lighting, plaster from the ceiling, and hot particles
 // from the door guide. Particle trajectories follow the same clock as sound.
 function cabinAftershock(g, f) {
-  if (f.reduced) return;
+  if (f.reduced || (f.type==="slam" && f.age>1.65)) return;
   const { age, seed, type, side, dim } = f;
   g.save();
   g.fillStyle = "rgba(2,3,5," + dim + ")";
   g.fillRect(0, 0, 960, 540);
-  const arc = type === "short" || type === "roof";
+  const arc = type === "short" || type === "roof" ||
+    ["mesh","plate","lattice"].includes(f.material);
   if (arc || type === "ram") {
     const x = 480 + side * (arc ? 246 : 137);
     const y = arc ? 0 : 77;
@@ -5345,6 +5421,107 @@ function cabinAftershock(g, f) {
     }
   }
   g.restore();
+}
+
+function transitSlam() {
+  return impact?.type==="slam" ? impactFrame(impact,impactAge(),reduced) : null;
+}
+
+function slamCamera(g,f,x,y) {
+  if (f.reduced) return;
+  const zoom=1+Math.abs(f.flex)*1.8+Math.abs(f.roll);
+  g.translate(x+f.x*.68,y+f.y*.8);
+  g.rotate(f.roll);
+  g.scale(zoom,zoom);
+  g.translate(-x,-y);
+}
+
+// The face hits the OUTSIDE of the door. Paint it before the mesh and
+// frames, then let it slide off the glass as the vehicle pulls away.
+const contactPortraits = new WeakMap();
+function slamFace(g,f,x,y,size) {
+  if (f.age>.59 || f.reduced) return;
+  let portrait=contactPortraits.get(f.leap.identity);
+  if (!portrait) {
+    portrait=document.createElement("canvas");
+    portrait.width=portrait.height=272;
+    const p=portrait.getContext("2d");
+    p.drawImage(...leapPhoto(f.leap.identity),0,0,272,272);
+    const mask=p.createRadialGradient(136,136,64,136,136,135);
+    mask.addColorStop(0,"#000");
+    mask.addColorStop(1,"#0000");
+    p.globalCompositeOperation="destination-in";
+    p.fillStyle=mask;
+    p.fillRect(0,0,272,272);
+    contactPortraits.set(f.leap.identity,portrait);
+  }
+  g.save();
+  const drop=smooth((f.age-.13)/.46);
+  g.globalAlpha*=1-drop;
+  g.translate(x+f.x0,y+drop*size*.61-(f.material==="mesh"?78:0));
+  g.rotate(f.side*(.08+.2*drop));
+  const r=size*(.58+.55*f.flex);
+  g.drawImage(portrait,-r,-r,2*r,2*r);
+  g.restore();
+}
+
+// A height field in door coordinates. Its gradient lights each ridge and
+// its depth bends existing rails, stripes and seams along the same folds.
+const dents = new WeakMap();
+function dentField(f) {
+  if (dents.has(f.leap)) return dents.get(f.leap);
+  const n=144;
+  const height=new Float32Array(n*n), light=new Float32Array(n*n);
+  const phase=grainAt(f.seed,4)*6.28;
+  const slat=f.material==="slats" || f.material==="mesh";
+  const rail=f.material==="lattice" || f.material==="fold";
+  for (let i=0;i<height.length;i++) {
+    const x=2*(i%n)/(n-1)-1,y=2*Math.floor(i/n)/(n-1)-1;
+    const r=Math.hypot(x,y);
+    if (r>=1) continue;
+    const angle=Math.atan2(y,x);
+    const ridge=Math.sin(angle*5+phase+r*.8)+.48*Math.sin(9*angle-phase)+.18*Math.sin(angle*12+r*8);
+    const d=r*(1+.13*ridge);
+    const crease=Math.abs(slat ? y+.16*x : rail ? x-.14*y : x+.63*y);
+    const lip=Math.max(0,1-Math.abs(d-.53)*6);
+    const z=Math.max(0,1-d)**2*(1+2*d)-.05*lip*lip;
+    height[i]=z*(1-.36*Math.min(1,crease*7))*(1-.09*ridge*r)*
+      Math.min(1,(1-r)*6);
+  }
+  for (let i=n+1;i<height.length-n-1;i++) {
+    const dx=height[i+1]-height[i-1], dy=height[i+n]-height[i-n];
+    light[i]=Math.max(-62,Math.min(83,(-dy+.44*dx)*820));
+  }
+  const field={n,height,light,slat,rail};
+  dents.set(f.leap,field);
+  return field;
+}
+
+function buckle(g,f,x,y,sx=1,sy=1) {
+  const {n,height,light,slat,rail}=dentField(f);
+  const matrix=g.getTransform();
+  const center=matrix.transformPoint({x:x+f.x0*sx,y:y+f.y0*sy});
+  const rx=Math.ceil(f.rx*sx*matrix.a),ry=Math.ceil(f.ry*sy*matrix.d);
+  const x0=Math.round(center.x)-rx,y0=Math.round(center.y)-ry;
+  const w=2*rx,h=2*ry;
+  const image=g.getImageData(x0,y0,w,h);
+  const dst=image.data, src=new Uint8ClampedArray(dst);
+  const depth=f.depth;
+  for(let v=0;v<h;v++) {
+    const row=Math.floor(v*n/h)*n;
+    for(let u=0;u<w;u++) {
+      const k=row+Math.floor(u*n/w);
+      const z=height[k]*depth;
+      if (!z) continue;
+      const dx=rx*(rail?.29:slat?.05:.16)*f.side+(u-rx)*.35;
+      const dy=ry*(slat?.32:rail?.06:.15)+(v-ry)*.35;
+      const source=4*(Math.round(v-z*dy)*w+Math.round(u-z*dx));
+      const offset=4*(v*w+u);
+      const shade=light[k]*depth*(rail?.55:1.13);
+      for(let i=0;i<3;i++) dst[offset+i]=src[source+i]+shade;
+    }
+  }
+  g.putImageData(image,x0,y0);
 }
 
 ;
@@ -13911,8 +14088,11 @@ function renderRail() {
   ctx.clip();
   const forest = !moving && stop.forest;
   const signal = !moving && stop.pursuer?.signal;
+  const hit=transitSlam();
+  if (hit) slamFace(ctx,hit,480,263,202);
   railDoors(signal?.taps ? signalClosure(signal, t) : closed, forest);
   ctx.restore();
+  if (hit) buckle(ctx,hit,480,0);
   if (forest) forestCabin(forest, t);
   if (signal && t >= stop.pursuer.reveal && !isFinite(shut)) signalCabin(stop.pursuer, t);
   if (stop.pursuer && (!moving || railNearMiss(stop.pursuer, shut, seal)))
@@ -13940,6 +14120,7 @@ function renderRail() {
   g.fillStyle="#0c0c0a";
   g.fillRect(0,0,w,h);
   g.save();
+  if (hit) slamCamera(g,hit,w/2,h/2);
   let jolt = 0;
   if (!reduced) {
     if (moving && stop.ride === "brake") jolt = 6 * Math.exp(-Math.abs(u-0.86)*21);
@@ -15099,7 +15280,10 @@ function renderBus() {
     : isFinite(shut)
       ? smooth((t - shut) / closing)
       : 1 - smooth(t / opening);
+  const hit=transitSlam();
+  if (hit) slamFace(ctx,hit,480,262,196);
   busDoors(closed, elapsed);
+  if (hit) buckle(ctx,hit,480,0);
   for (let i = 0; i < 300; i++) {
     const x = grainAt(208, i) * 960,
       y =
@@ -15130,6 +15314,7 @@ function renderBus() {
   g.fillRect(0, 0, w, h);
   g.save();
   g.translate(w / 2, h / 2);
+  if (hit) slamCamera(g,hit,0,0);
   g.rotate(sway * 0.037);
   const zoom = 1.014 + Math.abs(sway) * 0.06;
   g.scale(zoom, zoom);
@@ -15356,6 +15541,7 @@ function shopInput(v, up) {
     // The emergency drop catches the slider even on the last valid frame.
     shopChange(v, "seal");
     shopMove(v, 0, .23);
+    if (v.leap) v.slam = shopLeap.slam(v.leap,v.age,0,v.motion);
     return true;
   }
   if (v.phase === "fight") {
@@ -15645,6 +15831,10 @@ function updateShop(dt) {
       el("aboard").textContent = digits(++shift.saved);
     } else fx.shop(name, visitor.side);
   });
+  if (visitor.slam && !visitor.slam.sounded && visitor.age>=visitor.slam.at) {
+    visitor.slam.sounded=true;
+    fx.impact(visitor.slam);
+  }
   if (result === "lost") {
     state = "caught";
     t = 0;
@@ -16627,6 +16817,9 @@ function renderShop() {
     shopClock(g, w * 0.5, h * 0.17, 145, "06:00");
     return;
   }
+  const hit = v.slam && impactFrame(v.slam,age-v.slam.at,reduced);
+  g.save();
+  if (hit) slamCamera(g,hit,w/2,h/2);
   const W = Math.round(w * (tall ? 0.924 : Math.max(0.565, Math.min(0.75, (0.99 * h) / w))));
   const H = Math.round(tall ? Math.min(w * 1.04, h * 0.57) : h * 0.704);
   const x = Math.round((w - W) / 2),
@@ -16679,6 +16872,7 @@ function renderShop() {
   }
   g.drawImage(img, 366, 162, 940, 663, 0, -gap, W, H);
   makerPlate(g, W * .82, H * .75 - gap, Math.min(W * .13, 76), "paper");
+  if (hit) buckle(g,hit,W/2,0,W/540,H/430);
   shopGrip(g, v, W, H, gap);
   if (v.phase==="camera") shopFeed(g,v,W,H);
   g.restore();
@@ -16686,6 +16880,7 @@ function renderShop() {
   g.fillStyle = "rgba(0,1,4," + (1 - light * 0.95) + ")";
   g.fillRect(0, 0, w, h);
 
+  g.restore();
   const px = tall ? w * 0.5 : (x + W + w) / 2;
   if (tall) {
     shopPlate(g, px, h * 0.889, w * 0.55, h * 0.137);
@@ -20028,9 +20223,11 @@ function closeLift() {
     return;
   }
   shut = t;
+  const slam = Leap.slam(stop.actors.at(-1)?.leap,shut,seal,closing);
   closeButton.classList.add("pushed");
   if (!isLift(chapter)) {
     const ghost = stop.actors.find(a => a.kind !== "H");
+    impact = slam;
     stop.grip = stop.hand && ghost && ghost.at - shut <= 1.65 && blocked(ghost);
     closeButton.disabled = true;
     el("hint").textContent = "";
@@ -20044,7 +20241,8 @@ function closeLift() {
     closing * npcRate,
     strikeHistory,
   );
-  impact = departure.hit ?? null;
+  impact = slam ?? departure.hit ?? null;
+  if (slam) departure.hold = .65*npcRate;
   if (stop.actors.some((a) => a.kind !== "H")) {
     strikeHistory.lastHit = !!impact;
     if (impact) strikeHistory.hits++;
@@ -20184,7 +20382,6 @@ function stepGame(dt) {
     outageAge = next.elapsed;
     t = next.time;
   } else t += dt;
-  if (!isLift(chapter) && state !== "caught") return busUpdate(prev);
   if (
     impact &&
     (state === "visit" || state === "travel") &&
@@ -20194,6 +20391,7 @@ function stepGame(dt) {
     impact.sounded = true;
     fx.impact(impact);
   }
+  if (!isLift(chapter) && state !== "caught") return busUpdate(prev);
   if (state === "travel") {
     if (
       departure.type === "drag" &&
@@ -20972,7 +21170,9 @@ function renderScene() {
   if (snag) drawSnag(ctx,stop.snag,snag,layout.aspect,reduced);
   const jam = wedge || (!moving && t >= opening && (stop.odd || snare));
   const play = moving ? motion.y * elevator.sway * .001 : 0;
+  if (hit?.type==="slam") slamFace(ctx,hit,480,282,253);
   elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, snag || jam, play);
+  if (hit?.type==="slam") buckle(ctx,hit,480,0);
   if (wedge && chapter !== mineId) drawWedge(ctx,wedge,stop.side,layout.aspect);
   if (snag) drawGrip(ctx,stop.snag,snag,layout.aspect,true);
   if (snare?.kind === "hook") drawChain(snare, t);
@@ -20981,6 +21181,7 @@ function renderScene() {
   ctx.restore();
   // The short pendant trails the car, pivoting at the lintel.
   const pendulum = reduced ? 0 : elevator.sway * (
+    (hit?.type==="slam" ? hit.side*.24*recoil(hit.age,16,3.9) : 0) +
     .065 * recoil(doorTime - .9, 12, 4) +
     (ride ? .078 * recoil((moving ? t - hold : t + ride.duration) - ride.brake, 10, 4) : 0)
   );

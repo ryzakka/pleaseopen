@@ -178,6 +178,7 @@ function shopInput(v, up) {
     // The emergency drop catches the slider even on the last valid frame.
     shopChange(v, "seal");
     shopMove(v, 0, .23);
+    if (v.leap) v.slam = shopLeap.slam(v.leap,v.age,0,v.motion);
     return true;
   }
   if (v.phase === "fight") {
@@ -467,6 +468,10 @@ function updateShop(dt) {
       el("aboard").textContent = digits(++shift.saved);
     } else fx.shop(name, visitor.side);
   });
+  if (visitor.slam && !visitor.slam.sounded && visitor.age>=visitor.slam.at) {
+    visitor.slam.sounded=true;
+    fx.impact(visitor.slam);
+  }
   if (result === "lost") {
     state = "caught";
     t = 0;

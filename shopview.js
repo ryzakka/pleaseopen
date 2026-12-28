@@ -930,6 +930,9 @@ function renderShop() {
     shopClock(g, w * 0.5, h * 0.17, 145, "06:00");
     return;
   }
+  const hit = v.slam && impactFrame(v.slam,age-v.slam.at,reduced);
+  g.save();
+  if (hit) slamCamera(g,hit,w/2,h/2);
   const W = Math.round(w * (tall ? 0.924 : Math.max(0.565, Math.min(0.75, (0.99 * h) / w))));
   const H = Math.round(tall ? Math.min(w * 1.04, h * 0.57) : h * 0.704);
   const x = Math.round((w - W) / 2),
@@ -982,6 +985,7 @@ function renderShop() {
   }
   g.drawImage(img, 366, 162, 940, 663, 0, -gap, W, H);
   makerPlate(g, W * .82, H * .75 - gap, Math.min(W * .13, 76), "paper");
+  if (hit) buckle(g,hit,W/2,0,W/540,H/430);
   shopGrip(g, v, W, H, gap);
   if (v.phase==="camera") shopFeed(g,v,W,H);
   g.restore();
@@ -989,6 +993,7 @@ function renderShop() {
   g.fillStyle = "rgba(0,1,4," + (1 - light * 0.95) + ")";
   g.fillRect(0, 0, w, h);
 
+  g.restore();
   const px = tall ? w * 0.5 : (x + W + w) / 2;
   if (tall) {
     shopPlate(g, px, h * 0.889, w * 0.55, h * 0.137);

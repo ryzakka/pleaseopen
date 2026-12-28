@@ -467,8 +467,11 @@ function renderRail() {
   ctx.clip();
   const forest = !moving && stop.forest;
   const signal = !moving && stop.pursuer?.signal;
+  const hit=transitSlam();
+  if (hit) slamFace(ctx,hit,480,263,202);
   railDoors(signal?.taps ? signalClosure(signal, t) : closed, forest);
   ctx.restore();
+  if (hit) buckle(ctx,hit,480,0);
   if (forest) forestCabin(forest, t);
   if (signal && t >= stop.pursuer.reveal && !isFinite(shut)) signalCabin(stop.pursuer, t);
   if (stop.pursuer && (!moving || railNearMiss(stop.pursuer, shut, seal)))
@@ -496,6 +499,7 @@ function renderRail() {
   g.fillStyle="#0c0c0a";
   g.fillRect(0,0,w,h);
   g.save();
+  if (hit) slamCamera(g,hit,w/2,h/2);
   let jolt = 0;
   if (!reduced) {
     if (moving && stop.ride === "brake") jolt = 6 * Math.exp(-Math.abs(u-0.86)*21);
