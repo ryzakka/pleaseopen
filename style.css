@@ -1057,7 +1057,7 @@ form button {
 .filmstrip {
   position:relative;
   display:grid;
-  grid-template-columns: repeat(11,minmax(0,1fr));
+  grid-template-columns: repeat(12,minmax(0,1fr));
   flex:none;
   gap:clamp(6px,.8vw,20px);
   padding:clamp(12px,1.7dvh,25px) 0;
@@ -1113,7 +1113,7 @@ form button {
 .filmstrip button:enabled:is(:hover,[aria-pressed="true"]) canvas {filter:none}
 .filmstrip button[aria-pressed="true"] {box-shadow:0 0 0 1px #c54734}
 .filmstrip button[aria-pressed="true"] span {background:#a12d20;color:#fff0db}
-#lessons {grid-template-columns: repeat(6,minmax(0,1fr))}
+#lessons {grid-template-columns: repeat(7,minmax(0,1fr))}
 #lessons canvas {object-position:50% 32%}
 #motionNotice {max-width:42ch}
 #prologue {background:#030304;overflow:hidden}
@@ -1213,7 +1213,6 @@ form button {
   #story.locked .caption {margin-bottom:5dvh}
   #story.locked #warning {font-size:clamp(13px,3.55vw,18px)}
   #chapters {grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1.4vw,12px)}
-  #chapters button:last-child {grid-column:span 2}
   #chapters button {height:clamp(46px,min(14vw,8dvh),92px)}
   .filmstrip button svg {margin-top:12px}
   .filmstrip span {padding:.12em .26em;font-size:clamp(11px,2.7vw,15px)}

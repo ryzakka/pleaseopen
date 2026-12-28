@@ -24,7 +24,7 @@ const css = read("style.css").replace(
 );
 const output = process.argv[2] || "Please-Open.html";
 const pages = path.resolve(output) === path.join(__dirname, "build/web/index.html");
-const poses = [...require("./leap.js").sheets, "grip3", "grip5", "grip7", "grip9", "grip10"];
+const poses = [...require("./dolls.js").sheets, ...require("./leap.js").sheets, "grip3", "grip5", "grip7", "grip9", "grip10"];
 const images = Object.fromEntries(
   [
     ...poses,

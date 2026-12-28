@@ -70,6 +70,7 @@ let loadFailed = false,
 Promise.all([
   lettering,
   ...[
+    ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
     "mine", "miners", "mineFaces",
@@ -212,7 +213,8 @@ function start() {
     requestAnimationFrame(frame);
     return;
   }
-  if (chapter === mineId) stops = mineRoute(seal, reduced);
+  if (chapter === dollId) stops = Dolls.route(seal,reduced);
+  else if (chapter === mineId) stops = mineRoute(seal, reduced);
   else if (chapter === siteId) stops = freightRoute(reduced, Math.random, previousOdd(chapter));
   else if (!isLift(chapter)) stops = startBus();
   else stops = directRoute(
@@ -234,7 +236,7 @@ function start() {
   planSnares(stops, chapter, reduced, haunting);
   planOmens(stops, chapter, seal, reduced, haunting);
   planHunts(stops, chapter, seal, reduced, haunting);
-  if (isLift(chapter)) {
+  if (isLift(chapter) && chapter !== dollId) {
     for (const level of stops)
       Stride.landing(level, chapter, level.rate ?? chapters[chapter].rate, roomBounds);
     Leap.plan(stops,chapterNumber(chapter),reduced,chapters[chapter].rate,haunting);
@@ -350,6 +352,15 @@ function closeLift() {
     return;
   }
   shut = t;
+  if (chapter === dollId) {
+    departure = Dolls.departure(stop,shut,seal);
+    hold = departure.hold;
+    closeButton.disabled = true;
+    closeButton.classList.add("pushed");
+    el("hint").textContent = "";
+    fx.door(false);
+    return;
+  }
   const slam = Leap.slam(stop.actors.at(-1)?.leap,shut,seal,closing);
   closeButton.classList.add("pushed");
   if (!isLift(chapter)) {
@@ -523,6 +534,7 @@ function stepGame(dt) {
     struggleAudio(stop.clash,prev,Math.min(t,shut+seal));
   if (!isLift(chapter) && state !== "caught") return busUpdate(prev);
   if (state === "travel") {
+    if (departure.type === "display") displayAudio(prev,t);
     if (
       departure.type === "drag" &&
       prev * npcRate < departure.soundAt &&
@@ -567,6 +579,7 @@ function stepGame(dt) {
   } else if (state === "caught") {
     if (t > 1.65) finish(true);
   } else if (state === "visit") {
+    if (chapter === dollId) return updateWarehouse(prev);
     if (stop.snare) {
       if (!stop.snare.abandoned) return updateSnare(stop.snare, prev, t);
       if (t >= shut + closing) leaveLanding();
@@ -1002,7 +1015,7 @@ function drawResident(a, motion, left, pose, g = ctx, shade = 1) {
 function lobby() {
   passengers.forEach((actor, i) => {
     const elapsed = lobbyTime(t) - 0.54 * i;
-    if (elapsed < 0 || elapsed > 3.4) return;
+    if (actor.helper || elapsed < 0 || elapsed > 3.4) return;
     const depth = 700 / (1 + elapsed * 1.72);
     const h =
       depth * (actor.role == null ? 1 : chapters[chapter].height[actor.role]);
@@ -1029,6 +1042,7 @@ function drawBait(bait, time) {
   ctx.restore();
 }
 function landing(floor) {
+  if (chapter === dollId) return warehouseLanding(floor);
   const leaving = state === "travel";
   const level = floor === stop.floor ? stop : stops[index + 1];
   if (level.odd)
@@ -1137,11 +1151,11 @@ function drawBoarding() {
   for (let i = stop.actors.length - 1; i >= 0; i--) {
     const actor = stop.actors[i];
     const pose = boardingPose(actor, elapsed - actor.at / npcRate);
-    if (!pose || blocked(actor)) continue;
+    if (actor.helper || !pose || blocked(actor)) continue;
     if (!painted) g.clearRect(0, 0, canvas.width, canvas.height);
     painted = true;
     const clock = elapsed * npcRate;
-    const motion = Gait.walk(actor, clock);
+    const motion = chapter === dollId ? null : Gait.walk(actor, clock);
     const a = projectLane(actor);
     const anchor = 480 + a.lane * 552 * 0.235;
     g.save();
@@ -1152,7 +1166,8 @@ function drawBoarding() {
     g.rotate(pose.lean);
     g.scale(pose.yaw, 1);
     g.translate(-anchor, -281);
-    if (a.role != null) drawLocal(a, clock, motion, null, 0, 0, g, pose.light);
+    if (chapter === dollId) drawCarrier(g,a,clock,0,pose.light);
+    else if (a.role != null) drawLocal(a, clock, motion, null, 0, 0, g, pose.light);
     else drawResident(a, motion, 0, null, g, pose.light);
     g.restore();
   }
@@ -1183,7 +1198,8 @@ function renderScene() {
     ctx.fillRect(0, 0, 960, 540);
     const shake = reduced ? 0 : Math.sin(t * 120) * 10;
     const z = reduced ? 1 : smooth(t / 0.21);
-    if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260);
+    if (chapter === dollId) dollScare(killer,shake,z);
+    else if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260);
     else if (killer.forest) forestScare(killer,t,shake);
     else if (chapter === 7) railScare(killer, z, shake);
     else if (!visitorScare(killer, z, shake)) {
@@ -1307,7 +1323,8 @@ function renderScene() {
   if (hit?.type==="slam") slamFace(ctx,hit,480,282,253);
   elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, snag || jam, play);
   if (hit?.type==="slam") buckle(ctx,hit,480,0);
-  if (wedge && chapter !== mineId) drawWedge(ctx,wedge,stop.side,layout.aspect);
+  if (wedge && chapter === dollId) drawPlasticHand(wedge);
+  else if (wedge && chapter !== mineId) drawWedge(ctx,wedge,stop.side,layout.aspect);
   if (snag) drawGrip(ctx,stop.snag,snag,layout.aspect,true);
   if (snare?.kind === "hook") drawChain(snare, t);
   if (snare?.kind === "line") drawTether(stop.mutant, snare, t);

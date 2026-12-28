@@ -51,7 +51,7 @@ function rideProfile(model, from, to, load = 0) {
   const ramp = rideRamp(duration);
   const coast = duration - ramp;
   const mass = Math.min(1, Math.max(0, load));
-  const pitch = (model === 10 ? 8.2 : model === 9 ? 9.7 : [13, 18, 15, 14, 16, 10.5][model]) / (1 + mass * 0.13);
+  const pitch = (model === 11 ? 11.4 : model === 10 ? 8.2 : model === 9 ? 9.7 : [13, 18, 15, 14, 16, 10.5][model]) / (1 + mass * 0.13);
   const seams = Array.from({ length: floors }, (_, i) => {
     const d = (i + 0.5) / floors;
     const near = Math.min(d, 1 - d) * coast;
@@ -225,8 +225,10 @@ function makeElevator(metal, atlas, cover, id) {
   // The works cage uses the industrial control housing with its own gate.
   const freight = id === siteId;
   const mine = id === mineId;
-  const model = freight || mine ? 5 : id;
-  const { glass, lamp, wash, sway } = mine
+  const warehouse = id === dollId;
+  const model = warehouse ? 2 : freight || mine ? 5 : id;
+  const { glass, lamp, wash, sway } = warehouse
+    ? {glass:{...doorGlass,width:223,height:416,top:29,shape:"bevel"},lamp:"#d3ffd6",wash:"#5b7150",sway:1.17} : mine
     ? {glass:null, lamp:"#bbf4ed", wash:"#13433b", sway:1.6} : freight
     ? {glass:null, lamp:"#ffd192", wash:"#92351e", sway:1.48}
     : cabinModels[model];
@@ -347,6 +349,16 @@ function makeElevator(metal, atlas, cover, id) {
         g.fillRect(46, y, 208, 7);
       }
     }
+    if (warehouse) {
+      g.fillStyle="#d5c89135";
+      g.fillRect(4,0,292,540);
+      g.fillStyle="#2b392f";
+      g.fillRect(0,464,300,30);
+      g.fillStyle="#c1b996";
+      g.font="bold 14px serif";
+      g.textAlign="center";
+      g.fillText(side ? "搬 送 専 用    12" : "白 銀 百 貨 店",150,485);
+    }
     g.translate(center, 0);
     panePath(g, glass, inset);
     g.clip();
@@ -369,6 +381,15 @@ function makeElevator(metal, atlas, cover, id) {
     g.fillRect(0, 0, w, h);
     g.fillStyle = "#ebe2c533";
     g.fillRect(inset + 4, inset, 1.5, h);
+    if (warehouse) {
+      g.beginPath();
+      for (let x=-h;x<w+h;x+=29) for(const s of [-1,1]) {
+        g.moveTo(x,0);g.lineTo(x+h*s,h);
+      }
+      g.lineWidth=.85;
+      g.strokeStyle="#16160dad";
+      g.stroke();
+    }
     if (glass.shape === "guarded") {
       for (const y of [94, 265]) {
         g.fillStyle = grad(g, 0, y, 0, 8, ["#090a09", "#8f8568", "#262621", "#080908"]);
@@ -928,7 +949,7 @@ function makeElevator(metal, atlas, cover, id) {
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
       for (const side of [-1, 1]) {
-        const fraction = jam ? ratchetPosition(jam, progress, reduced, side)
+        const fraction = jam?.aperture != null ? 1-jam.aperture : jam ? ratchetPosition(jam, progress, reduced, side)
           : panelMotion(progress, side, reduced);
         const gap = (panelWidth - 17) * (shutting ? 1 - fraction : fraction);
 

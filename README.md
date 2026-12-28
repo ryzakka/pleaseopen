@@ -47,7 +47,7 @@ Waktu permainan baru berjalan setelah prolog selesai. **Coba lagi**
 langsung memulai ulang permainan. Jika pengaturan kurangi gerakan aktif,
 prolog menampilkan foto diam tanpa hujan dan pergantian gambar.
 
-## Sebelas bab di kota Yomi
+## Dua belas bab di kota Yomi
 
 Pilih **Mulai bermain**,
 baca petunjuk bab, lalu tekan **Masuk lift**, **Mulai jaga**, **Naik bus**, atau **Naik KRL**. Setiap lokasi memiliki penghuni dan penampakan khas. Lift di gedung turun dari
@@ -66,6 +66,7 @@ lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 | 09 | Pabrik Industri, Pabrik Baja Kurogane | Operator tungku, teknisi mesin, juru las dan mandor |
 | 10 | Proyek Terbengkalai, Menara Kasumi | Mandor, juru ukur, juru las dan pemasang perancah |
 | 11 | Tambang Batu Bara, Tambang Kuroiwa | Penambang, teknisi, juru ledak dan sosok dari lapisan batu bara |
+| 12 | Gudang Manekin, Toserba Shirogane | Pegawai toko yang membawa manekin, kardus berisi kepala pajangan dan troli |
 
 Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
@@ -75,7 +76,7 @@ kemajuan hanya bertahan hingga halaman dimuat ulang.
 
 ## Hentian dan akhir bab
 
-Jumlah penumpang tetap di delapan bab lift. Gim mengacak lantai tujuan dan
+Jumlah penumpang tetap di sembilan bab lift. Gim mengacak lantai tujuan dan
 membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
 50 atau B50 sampai sebelum lobi atau permukaan. Lantai 00 di sekolah dan rumah sakit, jika muncul, menambah satu
 hentian. Bab 04 dan 09 masing-masing punya satu hentian tambahan di Lantai Janggal.
@@ -90,6 +91,7 @@ hentian. Bab 04 dan 09 masing-masing punya satu hentian tambahan di Lantai Jangg
 | Pabrik industri | 22 | 25–27 | 6 |
 | Proyek terbengkalai | 26 | 30–32 | Penyamar dengan empat jenis penampakan |
 | Tambang batu bara | 28 | 33–35 termasuk gangguan | Lima gangguan rem, yang terakhir di B01 |
+| Gudang manekin | 25 | 26–30 | Maksimal tiga serangan ekstrem |
 | Bus terakhir | 24 di putaran pertama, lalu bebas | 28–31, lalu 19–26 per putaran | Satu Halte Janggal per putaran dan tipuan acak |
 | KRL malam | Bebas | 8 desa, 2–3 Stasiun Janggal dan 1 stasiun akhir | Gangguan pintu, kelistrikan, dan penampakan di kaca |
 
@@ -106,16 +108,16 @@ lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan dari menu jeda
 menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
-Akhir cerita dihitung dari hasil **terakhir yang selesai** dari delapan lift dan terminal pertama bus. Rekor
+Akhir cerita dihitung dari hasil **terakhir yang selesai** dari sembilan lift dan terminal pertama bus. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah mencapai terminal bus,
 ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru.
 
 | Total selamat | Indonesia | English | 日本語 |
 | --- | --- | --- | --- |
-| 0–88 | Akhir buruk | Bad Ending | バッドエンド |
-| 89–177 | Akhir biasa | Normal Ending | ノーマルエンド |
-| 178 | Akhir sejati | True Ending | トゥルーエンド |
+| 0–101 | Akhir buruk | Bad Ending | バッドエンド |
+| 102–202 | Akhir biasa | Normal Ending | ノーマルエンド |
+| 203 | Akhir sejati | True Ending | トゥルーエンド |
 
 ## Saat penumpang disambar (Bab 07–11)
 
@@ -206,7 +208,7 @@ guncangan tambahan.
 
 ## Latihan sebelum bab janggal
 
-Di layar **Pilih bab**, pilih salah satu Bab 04–11 yang sudah terbuka.
+Di layar **Pilih bab**, pilih salah satu Bab 04–12 yang sudah terbuka.
 Tekan **Latihan** di samping tombol masuk. Kamu bisa kembali kapan saja
 tanpa mengubah rekor atau progres bab.
 
@@ -268,6 +270,26 @@ tetap tersedia untuk mencoba lagi pada tahap terakhir. Di Bab 11, waktu
 melepas tombol sekitar 356 milidetik tanpa pengurangan gerakan.
 Jeda merah tetap termasuk dalam hitungan. Sinyal panah pendek di KRL
 memakai batas tersendiri sesuai panjang urutan dan pergantian arah.
+
+## Bab 12 · Gudang Manekin
+
+Selesaikan Tambang Kuroiwa untuk membuka Shirogane. Setiap pegawai adalah
+manusia. Amati manekin yang dibawanya, termasuk kepala di tangan pegawai,
+barang di troli, dan jari yang mencuat dari kardus. Pajangan patah bisa
+aman. Kalau manekin menoleh atau menggerakkan tangan sendiri, segera tutup
+pintu. Kadang tandanya hanya terlihat sekejap.
+
+Ada 25 orang yang bisa diselamatkan. Dua pegawai yang mengangkat satu
+manekin bersama dihitung dua orang. Jika ada bawaan berhantu, pembawanya
+selalu datang paling belakang dan tidak dihitung tertinggal. Setelah
+pintu menutup, lihat apa yang terjadi di balik kaca kawat.
+
+Di satu lantai, seluruh ruang pamer berubah saat lampu padam. Tetap amati
+barang bawaan pegawai. Di lantai lain manekin bisa terjatuh lalu melompat,
+merangkak keluar dari troli, mengejar tanpa kepala, bergerak dengan sendi
+terbalik, menyeret potongan tubuhnya, atau melempar tangan untuk mengganjal
+pintu. Ikuti pola pada tombol tutup saat macet. Serangan ekstrem tidak
+berulang dalam satu perjalanan dan dipisahkan sedikitnya enam hentian.
 
 ## Bab 11 · Tambang Kuroiwa
 
@@ -834,6 +856,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `omens.js` memilih dan menggambar enam penampakan khusus sekolah, rumah sakit dan pabrik.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
 - `snare.js` mengatur serangan satpam, rantai, dan waktu ketukan pada hentian lift biasa.
+- `dolls.js` mengatur rute gudang, pose pembawa, manekin, dan adegan di balik kaca pada Bab 12.
 - `mine.js` mengatur rute B50–00, pintu kisi, penambang, dan penyamar di Bab 11.
 - `snag.js` mengatur pengaman lift barang, ketukan, dan sosok pada kisi di Bab 10.
 - `odd.js` mengatur urutan kejadian di Lantai Janggal, ketukan, gerak pintu dan waktu serangan.
@@ -852,7 +875,7 @@ Gunakan repositori `ryzakka/pleaseopen`, cabang produksi `main`, preset
 `None`, perintah build kosong, dan direktori keluaran `build/web`.
 Build Pages memisahkan `game.js`, `textures.js`, dan `style.css` agar berkas
 tetap di bawah 25 MiB dan HTML untuk pratinjau tautan tetap kecil.
-Lima berkas `grip*.webp` dan enam berkas `leap*.webp` dimuat dari
+Delapan gambar Shirogane, lima berkas `grip*.webp`, dan enam berkas `leap*.webp` dimuat dari
 direktori yang sama dengan `game.js`.
 Pada ekspor HTML mandiri, gambar tersebut tertanam di dalam HTML.
 Semua berkas di `build/web` disertakan dalam Git.

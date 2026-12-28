@@ -5,7 +5,7 @@ const advanceThreat = (typeof module === "undefined" ? Stride : require("./strid
 // A hook, a normal KRL arrow sequence or a thrown tool keeps its own pace.
 function challengePattern(bab, event, mode, reduced, random = Math.random) {
   const anomaly = mode === "odd" || mode === "forest" || mode === "cage" ||
-    event.kind === "phantom" || event.kind === "winch";
+    event.kind === "phantom" || event.kind === "winch" || event.kind === "plastic";
   return doorPattern(bab, event.fault || event.kind || mode, reduced, random, anomaly);
 }
 
@@ -31,7 +31,7 @@ function doorPattern(bab, kind, reduced, random = Math.random, anomaly = false) 
   const stages = [];
   const reactionTime = (anomaly ? .49 - .05*difficulty : .37 - .11*difficulty) * ease;
   let budget = 0;
-  const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold", "beat"];
+  const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold", "beat", "tap"];
   // The first cart teaches the brake. Later encounters mix in the relays.
   const lesson = bab === 1 && kind === "cart";
   const focus = lesson ? "tap" : random() < .65 ? emphasis[bab] : pick(["beat","tap","hold"]);

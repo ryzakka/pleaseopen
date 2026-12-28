@@ -120,7 +120,7 @@ function bindTraining() {
     id = selected;
     fx.init();
     const title = train() ? words.rail.unknown : id===6 ? words.bus.odd :
-      id===mineId ? words.training.brake : id===siteId ? words.training.cage :
+      id===dollId ? chapters[id].name : id===mineId ? words.training.brake : id===siteId ? words.training.cage :
       id===3 || id===4 ? words.odd+" · 00" : words.odd;
     slate("trainingSlate",words.chapter(digits(chapterNumber(id))),words.practice);
     el("trainingTitle").textContent = title;

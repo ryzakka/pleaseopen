@@ -4,7 +4,7 @@ const languages = {
   id: {
     tower: "Menara Sunyi",
     language: "Bahasa",
-    tagline: "Sebelas bab. Satu malam.\nAntar yang masih hidup pulang.",
+    tagline: "Dua belas bab. Satu malam.\nAntar yang masih hidup pulang.",
     headphones: "Gunakan headphone untuk pengalaman terbaik",
     start: "Mulai bermain",
     resume: "Lanjutkan",
@@ -41,6 +41,7 @@ const languages = {
       ["Minimarket", "Di Bab 03, ketuk ▲ untuk membuka 5%, 12%, lalu 25%. Ketukan keempat menerima orang. Ketuk ▼ sampai rapat untuk menolak.", "Kaki melayang, darah yang naik, atau gerakan kaki tambahan menandakan bahaya. Siapa pun bisa merunduk. Saat macet, ikuti aba-aba ▼."],
       ["Bus terakhir", "Di bab 05, naikkan sebanyak mungkin penumpang. Setiap kali mereka turun di terminal, bus berangkat lagi. Skor terus bertambah.", "Waspadai sosok yang meniru penumpang. Ketuk ikon jeda atau tekan P untuk berhenti sejenak."],
       ["KRL malam", "Di bab 07, tekan hijau untuk membuka pintu di setiap stasiun. Tunggu manusia naik. Tekan jingga untuk menutup sebelum hantu masuk.", "Spasi untuk pintu biasa. Saat disergap, ikuti lampu. Ketuk ← hijau atau → jingga sesuai urutan. Tanda Ⅱ berarti tunggu lampu menyala lagi."],
+      ["Gudang Manekin","Di Bab 12, amati barang bawaan pegawai. Manekin patah bisa aman. Waspadai kepala yang menoleh, jari yang mencengkeram, atau senyum yang muncul tiba-tiba.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
     ok: "Mengerti",
@@ -168,6 +169,7 @@ const languages = {
       "Pagi tiba. Masih ada yang menunggu di balik pintu.",
       "“Lampu di helmku masih menyala. Kalian bisa melihatnya?”",
       "“Kalian sudah melihat matahari?”",
+      "“Kalian juga melihat kepalanya menoleh?”",
     ],
     chapters: [
       {
@@ -280,6 +282,16 @@ const languages = {
         silence: "Pintu terbuka. Di bawah menara tambang, hanya kabel yang berayun.",
         ascend: "Tutup pintu untuk naik.",
       },
+      {
+        name: "Gudang Manekin",
+        site: "Toserba Shirogane",
+        intro: "Jam 05.09. Sebelum toko ditutup untuk selamanya, para pegawai harus menurunkan sisa pajangan ke lobi.",
+        warning: "Semua pegawai manusia. Amati bawaannya. Jika manekin bergerak sendiri, tutup pintu. Kalau tangan terselip, ikuti pola.",
+        outside: "Di luar toko, 25 pegawai menunggu bus pertama. Etalase itu akhirnya kosong.",
+        waiting: "Mereka menghitung ulang kartu pegawai. Ada yang belum turun.",
+        roles: ["Badan","Troli","Kardus","Tanpa kepala","Kepala","Gendongan","Terbalik","Berdua","Tiga manekin"],
+        panel: "SHIROGANE",
+      },
     ],
     endings: [
       {
@@ -302,7 +314,7 @@ const languages = {
   en: {
     tower: "The Silent Tower",
     language: "Language",
-    tagline: "Eleven chapters. One night.\nGet the living home.",
+    tagline: "Twelve chapters. One night.\nGet the living home.",
     headphones: "Headphones recommended",
     start: "Start game",
     resume: "Continue",
@@ -339,6 +351,7 @@ const languages = {
       ["Minimarket", "Chapter 03. Tap ▲ to lift the shutter to 5%, 12%, then 25%. A fourth tap admits the visitor. Tap ▼ until sealed to refuse.", "Floating feet, rising blood or extra moving shoes mean danger. Anyone can crouch. If jammed, follow the ▼ cues."],
       ["Last bus", "Pick up as many people as you can in chapter 05. Everyone gets off at the terminal, then the bus sets out again. Your score carries over.", "Watch for ghosts copying other riders. Tap pause or press P to take a break."],
       ["Night train", "In chapter 07, press green to open at each station. Let people board, then press orange to close before a ghost gets in.", "Space operates normal doors. During an attack, follow the lights. Tap ← green or → orange in order. At Ⅱ, wait for the light to return."],
+      ["Mannequin Storage","In Chapter 12, watch what the staff carry. Broken mannequins can be safe. Look for a turning head, grasping fingers or a sudden smile.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
     ok: "Got it",
@@ -466,6 +479,7 @@ const languages = {
       "Someone is still waiting outside.",
       "“My headlamp is still on. Can you see it?”",
       "“Can you see the sun yet?”",
+      "“Did you see it turn its head too?”",
     ],
     chapters: [
       {
@@ -578,6 +592,16 @@ const languages = {
         silence: "The gate opens. Only the cable sways beneath the headframe.",
         ascend: "Close the gate to ascend.",
       },
+      {
+        name: "Mannequin Storage",
+        site: "Shirogane Department Store",
+        intro: "05:09. The store closes for good at dawn. The staff are moving the last displays down to the lobby.",
+        warning: "Every worker is human. Close if a mannequin moves by itself. Follow the pattern if a hand jams the doors.",
+        outside: "All 25 employees wait for the first bus. The shop window is empty at last.",
+        waiting: "They count the time cards again. Someone is still upstairs.",
+        roles: ["Torso","Trolley","Box","Headless","Head","Piggyback","Upside down","Pair","Three dummies"],
+        panel: "SHIROGANE",
+      },
     ],
     endings: [
       {
@@ -600,7 +624,7 @@ const languages = {
   ja: {
     tower: "静寂の塔",
     language: "言語",
-    tagline: "十一の章。一つの夜。\n生きている人を家に届けろ。",
+    tagline: "十二の章。一つの夜。\n生きている人を家に届けろ。",
     headphones: "ヘッドホンでのプレイを推奨します",
     start: "ゲーム開始",
     resume: "続きから",
@@ -637,6 +661,7 @@ const languages = {
       ["閉店後", "第03章は▲で5%、12%、25%と開ける。四度目で中に入れる。断る時は閉まるまで▼を押す。", "浮いた足、上る血、余分な靴に注意。人間も幽霊もしゃがむ。止まったら▼の合図に従う。"],
       ["終バス", "第05章はできるだけ多くの人を乗せます。全員が終点で降りても、運行と乗車人数の記録は続きます。", "乗客をまねる幽霊に注意。一時停止ボタンかPキーで休憩できます。"],
       ["終電", "第07章では各駅で緑のボタンを押して扉を開けます。人が乗ったら幽霊が入る前に橙のボタンで閉めましょう。", "通常はスペースで開閉。襲われたら光るボタンを順に押す。緑は左キー、橙は右キー。Ⅱで再点灯を待つ。"],
+      ["マネキン倉庫","第12章では従業員の荷物を見ろ。壊れていても安全なことがある。振り向く首、物をつかむ指、突然の笑みに注意。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
     ok: "わかった",
@@ -764,6 +789,7 @@ const languages = {
       "外ではまだ誰かが待っている。",
       "「まだライトがついてるよ。見える？」",
       "「もう、お日さまは見えるかい」",
+      "「今、首が動いたの、見えた？」",
     ],
     chapters: [
       {
@@ -876,6 +902,16 @@ const languages = {
         silence: "扉が開く。櫓の下でワイヤーだけが揺れている。",
         ascend: "扉を閉めて上昇。",
       },
+      {
+        name: "マネキン倉庫",
+        site: "白銀百貨店",
+        intro: "午前五時九分。夜明けとともに閉店する百貨店で、従業員が最後のマネキンを一階へ運んでいる。",
+        warning: "従業員は全員人間だ。マネキンが自ら動いたら扉を閉めろ。手が挟まったら合図に従え。",
+        outside: "店の前で二十五人が始発バスを待つ。ショーウィンドウはようやく空になった。",
+        waiting: "タイムカードを数え直す。まだ誰かが上にいる。",
+        roles: ["胴体","台車","段ボール","首なし","頭部","背負い","逆さ","二人組","三体"],
+        panel: "SHIROGANE",
+      },
     ],
     endings: [
       {
@@ -898,7 +934,7 @@ const languages = {
   "zh-Hans": {
     tower: "寂静之塔",
     language: "语言",
-    tagline: "十一章故事，漫漫一夜。\n送活着的人回家。",
+    tagline: "十二章故事，漫漫一夜。\n送活着的人回家。",
     headphones: "建议佩戴耳机",
     start: "开始游戏",
     resume: "继续游戏",
@@ -935,6 +971,7 @@ const languages = {
       ["便利店", "第03章中，轻触▲将卷帘门依次升至5%、12%和25%。再按一次就会放人进来。要拒绝，就连按▼直到门完全关上。", "双脚悬空、血滴倒流或多出一双移动的鞋，都意味着危险。谁都可能蹲下。卡住时跟随▼提示。"],
       ["末班公交", "第05章中，尽量多接乘客。到终点站后，乘客全部下车，公交车会再次出发，人数继续累计。", "当心模仿其他乘客的鬼。轻触暂停按钮或按P键可暂停游戏。"],
       ["夜班电车", "第07章中，每到一站，按绿色按钮开门。等乘客上车，在鬼进来之前按橙色按钮关门。", "平时可用空格键开关车门。遇袭时按顺序点击亮起的按钮。←是绿色，→是橙色。遇到Ⅱ，等灯重新亮起。"],
+      ["人体模型仓库","第12章要观察员工搬运的模型。残缺的模型也可能安全。注意转动的头、抓紧的手指和突然出现的笑容。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。"],
     ],
     motion: "游戏中有闪烁灯光。要关闭闪烁，请在设备上开启减少动态效果，然后重新加载页面。",
     ok: "知道了",
@@ -1067,6 +1104,7 @@ const languages = {
       "门外还有人在等。",
       "“我的头灯还亮着。你看得见吗？”",
       "“你们看到太阳了吗？”",
+      "“你也看见它转头了吗？”",
     ],
     chapters: [
       {
@@ -1180,6 +1218,16 @@ const languages = {
         silence: "门开了。井架下只有钢缆在摇晃。",
         ascend: "关门上升。",
       },
+      {
+        name: "人体模型仓库",
+        site: "白银百货店",
+        intro: "清晨五点零九分。百货店即将永久歇业，员工正在把最后一批展示模型搬到一楼。",
+        warning: "员工都是人。模型自己动了就关门。如果有手卡住门，按提示操作。",
+        outside: "二十五名员工在店外等首班车。橱窗终于空了。",
+        waiting: "他们又数了一遍工牌。还有人没下来。",
+        roles: ["躯干","推车","纸箱","无头","头部","背负","倒挂","双人","三个模型"],
+        panel: "SHIROGANE",
+      },
     ],
     endings: [
       { title: "坏结局", voice: "还有那么多扇窗亮着灯。", last: "呼叫按钮的灯还在闪。" },
@@ -1190,7 +1238,7 @@ const languages = {
   ko: {
     tower: "침묵의 탑",
     language: "언어",
-    tagline: "열한 개의 이야기, 단 하룻밤.\n살아 있는 이들을 집으로 보내세요.",
+    tagline: "열두 개의 이야기, 단 하룻밤.\n살아 있는 이들을 집으로 보내세요.",
     headphones: "헤드폰 착용을 권장합니다",
     start: "게임 시작",
     resume: "이어하기",
@@ -1227,6 +1275,7 @@ const languages = {
       ["편의점", "03장에서 ▲를 누를 때마다 셔터가 5%, 12%, 25%까지 올라갑니다. 한 번 더 누르면 들어옵니다. 돌려보내려면 완전히 닫힐 때까지 ▼를 누르세요.", "떠 있는 발, 거꾸로 흐르는 피, 따로 움직이는 신발은 위험 신호입니다. 사람도 몸을 숙일 수 있습니다. 걸리면 ▼ 신호를 따르세요."],
       ["마지막 버스", "05장에서는 최대한 많은 승객을 태우세요. 종점에서 모두 내리면 버스는 다시 출발합니다. 탑승 인원은 계속 누적됩니다.", "다른 승객을 흉내 내는 귀신을 조심하세요. 일시 정지 버튼이나 P 키로 잠시 쉴 수 있습니다."],
       ["심야 전철", "07장에서는 역마다 초록색 버튼으로 문을 여세요. 사람들을 태운 뒤 귀신이 타기 전에 주황색 버튼으로 닫으세요.", "평소에는 스페이스바로 문을 조작합니다. 습격을 받으면 불이 켜진 순서대로 누르세요. ←는 초록색, →는 주황색입니다. Ⅱ에서는 다시 켜질 때까지 기다리세요."],
+      ["마네킹 창고","12장에서는 직원들이 옮기는 짐을 보세요. 부서진 마네킹도 안전할 수 있어요. 고개를 돌리거나 손가락을 움켜쥐거나 갑자기 웃는지 살피세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요."],
     ],
     motion: "불빛이 깜빡입니다. 깜빡임을 끄려면 기기에서 동작 줄이기를 켠 뒤 새로고침하세요.",
     ok: "확인",
@@ -1359,6 +1408,7 @@ const languages = {
       "아직도 누군가 밖에서 기다린다.",
       "“제 헤드램프가 아직 켜져 있어요. 보이세요?”",
       "“이제 해가 보이나요?”",
+      "“방금 고개 돌리는 거 봤어요?”",
     ],
     chapters: [
       {
@@ -1471,6 +1521,16 @@ const languages = {
         surface: "지상",
         silence: "문이 열렸다. 갱구 위로 케이블만 흔들린다.",
         ascend: "문을 닫고 올라가세요.",
+      },
+      {
+        name: "마네킹 창고",
+        site: "시로가네 백화점",
+        intro: "새벽 다섯 시 구 분. 영업을 영원히 끝내기 전 직원들이 마지막 마네킹을 로비로 옮기고 있다.",
+        warning: "직원은 모두 사람이다. 마네킹이 스스로 움직이면 문을 닫아라. 손이 끼면 신호를 따라라.",
+        outside: "직원 스물다섯 명이 가게 앞에서 첫차를 기다린다. 진열창이 마침내 비었다.",
+        waiting: "사원증을 다시 세어 본다. 아직 내려오지 않은 사람이 있다.",
+        roles: ["몸통","손수레","상자","머리 없음","머리","등에 업기","거꾸로","두 명","세 개"],
+        panel: "SHIROGANE",
       },
     ],
     endings: [

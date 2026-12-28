@@ -21,7 +21,7 @@ function chapterShots(c, missedFloors, aboard, pack) {
       (level.name ?? pack.floor(String(level.floor).padStart(2, "0"))) +
       "   ·   " +
       pack.left(people.length),
-    line: c === 10 ? pack.voices[[10,9,1,5,3,4,0][i%7]]
+    line: c === 11 && !i ? pack.voices[11] : c === 10 ? pack.voices[[10,9,1,5,3,4,0][i%7]]
       : c === 6 || (c === 9 && !i) ? pack.voices[c] : pack.voices[(i + c) % 6],
     duration: missedFloors.length > 3 ? 2.1 : 3.5,
   }));
@@ -141,6 +141,7 @@ function memoryScene() {
     g.fillStyle = shade;
     g.fillRect(0, 0, 960, 480);
     people.forEach((a, i) => {
+      if (a.helper) return;
       const frame = passengerFrame(a, 0, false);
       const [src, x, y, w, h] = frame;
       const height =
@@ -196,7 +197,7 @@ function memoryScene() {
       }
     }
   } else {
-    const tile = chapter===mineId ? 9 : chapter === 6 ? 7 : shot.lobby ? 5 : shot.exterior === siteId ? 8 : shot.exterior === 5 ? 6 : shot.exterior;
+    const tile = chapter===dollId ? (shot.lobby ? 11 : 10) : chapter===mineId ? 9 : chapter === 6 ? 7 : shot.lobby ? 5 : shot.exterior === siteId ? 8 : shot.exterior === 5 ? 6 : shot.exterior;
     refugeScene(g, tile, shot, move);
   }
   const vignette = g.createRadialGradient(480, 207, 97, 480, 207, 535);
@@ -219,6 +220,7 @@ const thresholds = [
   [480, 376], // Kisaragi terminal
   [480, 413], // Kasumi hoist
   [470, 319], // Kuroiwa pithead
+  [480, 315], [480, 338], // Shirogane storefront and lift
 ];
 function passengerFrame(actor, phase, back) {
   if (actor.role != null) return castFrame(actor, phase, false, back);
@@ -242,7 +244,7 @@ const runFrames = [
   [[152,4,224,439],[545,4,224,439],[1012,4,212,439],[1414,4,214,439],[151,446,224,441],[547,446,229,441],[1003,446,226,441],[1412,446,221,441]],
 ];
 function escapeFrame(actor, phase) {
-  if ([siteId,mineId].includes(actor.cast ?? chapter)) return castFrame(actor, phase);
+  if ([siteId,mineId,dollId].includes(actor.cast ?? chapter)) return castFrame(actor, phase);
   if (actor.cast === 6) return riderFrame(actor, phase, false, false, true);
   if (actor.chair || actor.role == null)
     return passengerFrame(actor, phase, false);
@@ -259,7 +261,8 @@ function refugeScene(g, tile, shot, move, age = t) {
   g.translate(480, 265);
   g.scale(zoom, zoom);
   g.translate(-480, -265);
-  if (tile === 9) g.drawImage(art.mine,...tileRect(art.mine,"mine",3),0,0,960,480);
+  if (tile >= 10) g.drawImage(art.shirogane,...tileRect(art.shirogane,"shirogane",tile-10),0,0,960,480);
+  else if (tile === 9) g.drawImage(art.mine,...tileRect(art.mine,"mine",3),0,0,960,480);
   else if (tile === 8) g.drawImage(art.tower, 0, 0, 960, 480);
   else if (tile === 7) {
     const strip = art.road.height / 4;
@@ -285,6 +288,7 @@ function refugeScene(g, tile, shot, move, age = t) {
     // Survivors gather on either side of the empty elevator. Seen from
     // behind, they wait for the doors to open one more time.
     shot.lobby.forEach((a, i) => {
+      if (a.helper) return;
       const rank = Math.floor(i / 6);
       const side = i % 2 ? 1 : -1;
       const place = Math.floor((i % 6) / 2);
@@ -314,6 +318,7 @@ function refugeScene(g, tile, shot, move, age = t) {
     // position, stride, body height and contact shadows at the same depth.
     const people = shot.crowd;
     for (let i = people.length - 1; i >= 0; i--) {
+      if (people[i].helper) continue;
       const a = people[i],
         side = i % 2 ? 1 : -1;
       const elapsed = time - 0.84 - i * 0.31;

@@ -12,6 +12,7 @@ const districts = [
   ["水無月通", "Minazuki-dori", "2-4-3"],
   ["霞埠頭", "Kasumi-futo", "4-9-1"],
   ["黒岩山", "Kuroiwa-yama", "2-8-4"],
+  ["白銀通", "Shirogane-dori", "5-7-2"],
 ];
 function streetAddress(n) {
   const [area, roman, block] = districts[n];
@@ -25,6 +26,7 @@ if (typeof module !== "undefined") module.exports = { streetAddress };
 
 // The same 3:2 negatives are used in the selector, strip and opening shot.
 function streetPhoto(g, n) {
+  if (n === dollId) return printTile(g,art.shirogane,0);
   if (n === mineId) return printTile(g,art.mine,3);
   if (n === siteId) {
     const img = art.tower, w = img.height * g.canvas.width / g.canvas.height;
@@ -41,7 +43,7 @@ function printTile(g, sheet, n) {
 }
 function hallPhoto(g, n) {
   if (n === shopId) return shopPhoto(g, true);
-  const [sheet, tile] = locationTile(n, [0, 1, 2, 0, 1, 1, 0, 0, null, 7, 0][n]);
+  const [sheet, tile] = locationTile(n, [0, 1, 2, 0, 1, 1, 0, 0, null, 7, 0, 3][n]);
   const image = art[sheet];
   const [x, y, w, h] = tileRect(image, sheet, tile);
   const height = w * g.canvas.height / g.canvas.width;
@@ -49,6 +51,11 @@ function hallPhoto(g, n) {
 }
 function lessonPhoto(g, page) {
   const { width: w, height: h } = g.canvas;
+  if (page === 6) {
+    hallPhoto(g,dollId);
+    for (const col of [1,4]) sprite(carrierImage(0,col),w*(col===1?.35:.65),h*1.35,h*1.31,1,g);
+    return;
+  }
   if (page === 3) return streetPhoto(g, shopId);
   if (page === 5) return streetPhoto(g, 7);
   if (page === 4) return streetPhoto(g, 6);
@@ -87,10 +94,11 @@ function setPrint(canvas, n, tutorial) {
     inscription.lang = "ja";
     frame.append(inscription);
   }
-  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電"][n]
+  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","人形"][n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = !tutorial && n===mineId ? "十一" : "一二三四五六七八九十"[tutorial ? n : chapterNumber(n)-1];
+  seal.textContent = !tutorial && n===dollId ? "十二" : !tutorial && n===mineId ? "十一" : "一二三四五六七八九十"[tutorial ? n : chapterNumber(n)-1];
+  if (seal.textContent.length > 1) seal.style.height = "2.5em";
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
   printStill(canvas, n, tutorial);
@@ -200,8 +208,8 @@ function guidePage(n) {
   const [heading, text, hint] = words.lessons[n];
   slate("lessonNo", words.step + " " + digits(n + 1), digits(pages));
   el("helpHeading").textContent = heading;
-  el("lessonTitle").textContent = n >= 3 ? chapters[[shopId, 6, 7][n - 3]].site : words.lift;
-  el("lesson").textContent = text + (n >= 4 ? " " + journeyGoal(n + 2) : "");
+  el("lessonTitle").textContent = n >= 3 ? chapters[[shopId, 6, 7, dollId][n - 3]].site : words.lift;
+  el("lesson").textContent = text + (n >= 4 && n <= 5 ? " " + journeyGoal(n + 2) : "");
   el("advice").textContent = hint;
   el("advance").textContent = n === pages - 1 ? words.ok : words.advance;
   const sample = el("sampleKey");
@@ -281,6 +289,7 @@ function lastPortrait(actor, location, faces) {
   if (actor.mask) return ["masks", actor.role, 1, 4, 2];
   if (actor.signal) return ["aoneFaces", actor.signal.id % 2, actor.signal.id >> 1, 2, 2];
   if (actor.forest) return ["lostFaces", 3, actor.role, 4, 3];
+  if (cast===11) return ["shirogane",actor.face,1,2,2];
   if (cast===10) {
     const tile=actor.pit?.collapse ? 3 : actor.role;
     return ["mineFaces",tile%2,tile>>1,2,2];
@@ -382,7 +391,7 @@ function prepareResult(lost, landing) {
   else {
     // Recompose the same evacuation for a taller print, with the first
     // runners still in frame even when the player skipped the film.
-    const tile = chapter===mineId ? 9 : missed ? 5 : chapter === siteId ? 8 : chapter === 5 ? 6 : chapter;
+    const tile = chapter===dollId ? (missed ? 11 : 10) : chapter===mineId ? 9 : missed ? 5 : chapter === siteId ? 8 : chapter === 5 ? 6 : chapter;
     const cast = missed ? { lobby: passengers } : { crowd: passengers };
     g.scale(1.25, 1.25);
     g.translate(-100, 0);

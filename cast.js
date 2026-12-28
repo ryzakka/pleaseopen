@@ -55,6 +55,7 @@ function faceMark(actor, frame, phase) {
 // front and two rear poses, or three front poses plus an apparition pair.
 function castFrame(actor, phase, ghost = false, rear = false) {
   const source = actor.cast ?? chapter;
+  if (source === dollId) return carrierFrame(actor,phase,rear);
   if (source === mineId) return minerFrame(actor,phase,ghost,rear);
   if (source === 6) return riderFrame(actor, phase, ghost, rear);
   const r = actor.role;

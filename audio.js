@@ -594,9 +594,19 @@ const fx = (() => {
       play(1550, 510, 0.28, gain * 0.92, 0.055, true, source, 0.048);
       play(312, 215, 0.21, gain * 0.4, 0.036, false, source);
     },
+    plastic(side,hard=false) {
+      if (!ac || muted) return;
+      const out=inHall(.54*side,.36);
+      play(781,362,.074,hard?.21:.10,0,false,out);
+      play(2330,517,.18,hard?.24:.09,.012,true,out);
+      if (hard) {
+        knock(.041,.18,out);
+        play(511,187,.12,.13,.14,false,out);
+      }
+    },
     building(chapter) {
       cut();
-      voice = chapter === 10 ? {type:"cage",buzz:639,flutter:7.8,hum:.93,drive:39,joint:.77,bell:315} : chapter === 9 ? {type:"cage", buzz:832, flutter:5.7, hum:.82, drive:47, joint:.66, bell:392} : chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
+      voice = chapter === 11 ? {type:"chain",buzz:1117,flutter:4.46,hum:.89,drive:61,joint:.52,bell:733} : chapter === 10 ? {type:"cage",buzz:639,flutter:7.8,hum:.93,drive:39,joint:.77,bell:315} : chapter === 9 ? {type:"cage", buzz:832, flutter:5.7, hum:.82, drive:47, joint:.66, bell:392} : chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
       if (!ac) return;
       // Retune the shared lamp even if the player switches chapters on mute.
       const now = ac.currentTime;
@@ -980,7 +990,7 @@ const fx = (() => {
         creak(0.18, 0.92, 0.72, 0.11, target);
       }
     },
-    powerCut() {
+    powerCut(restore = 1.74) {
       if (!ac) return;
       const now = ac.currentTime;
       // The fluorescent ballast cuts out completely. Leave the mechanical
@@ -989,16 +999,16 @@ const fx = (() => {
         [0, 0.08, 0.026],
         [0.17, 0.65, 0.044],
         [0.32, 0, 0.041],
-        [1.74, 1, 0.16],
+        [restore, 1, 0.16],
       ])
         ballast.gain.setTargetAtTime(volume, now + delay, tau);
       play(2420, 390, 0.23, 0.16, 0, true);
       play(1660, 590, 0.18, 0.104, 0.19, true);
       knock(0.4, 0.216);
       play(126, 35, 0.78, 0.15, 0.39);
-      knock(1.74, 0.16);
-      play(2490, 700, 0.33, 0.146, 1.78, true);
-      play(96, 152, 0.64, 0.047, 1.82, false, master, 0.14);
+      knock(restore, 0.16);
+      play(2490, 700, 0.33, 0.146, restore + .04, true);
+      play(96, 152, 0.64, 0.047, restore + .08, false, master, 0.14);
     },
     dimLamp() {
       if (!ac || muted) return;
@@ -1113,7 +1123,7 @@ const fx = (() => {
         play(119,60,.13,.085);
       } else {
         knock(0,.14);
-        play([445,578,789,0,1330,173,685,827,0,327,254][chapter],185,.13,.11);
+        play([445,578,789,0,1330,173,685,827,0,327,254,571][chapter],185,.13,.11);
       }
     },
     mineBreak(role,side,collapse) {
@@ -1140,7 +1150,7 @@ const fx = (() => {
           knock(d,.068+d*.23,out);
         }
       } else {
-        play([620,980,1440,790,1290,460,330,1970,0,286,213][id],86,.24,.096,.012,true,out);
+        play([620,980,1440,790,1290,460,330,1970,0,286,213,424][id],86,.24,.096,.012,true,out);
         knock(move==="vault" ? .316 : move==="drop" ? .265 : .14,.17,out);
       }
       if (n <= 2) play(730,2410,.21,.071,.04,true);

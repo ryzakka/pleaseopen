@@ -24,7 +24,7 @@ function beginDrill(event, kind, now) {
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
   const enemy = kind === "wedge" ? stop.actors.at(-1) : kind === "snare" && event.kind === "line" ? stop.mutant : null;
   const anchor = signal ? chaseMotion(stop.pursuer,now) :
-    enemy ? {depth:Gait.walk(enemy, now*npcRate).left} :
+    enemy ? {depth:enemy.stock ? Dolls.releaseDepth : Gait.walk(enemy, now*npcRate).left} :
     event.kind === "cart" ? {progress:twinMotion(event,now).stride/boySteps} : null;
   const path = event.path = Stride.challenge(event,kind,now,deadline,
     signal ? deadline-now : p.budget,chapter,anchor,p.anomaly);

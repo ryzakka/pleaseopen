@@ -12,6 +12,7 @@ const counterMoves = [
   ["scrape","drag"],          // shutter
   ["climb","vault"],          // hoist
   ["ratchet","blink"],        // coal shaft
+  ["crawl","vault"],         // display stockroom
 ];
 
 function planCounter(id, previous, start, random = Math.random) {

@@ -1348,7 +1348,7 @@ test("Story progress unlocks in order, remembers personal bests and keeps the tr
   progress.complete(2, 15);
   progress.complete(6, 13);
   assert.equal(progress.unlocked(), 6);
-  assert.equal(progress.best.length, 9);
+  assert.equal(progress.best.length, 10);
 });
 
 test("Each chapter has a distinct cabin and long windows inside each sliding door", () => {
@@ -1490,7 +1490,7 @@ test("All three endings use the latest completed runs, including zero survivors"
     const log = progressLog();
     assert.ok(log.available(5));
     assert.equal(log.unlocked(), 8);
-    assert.deepEqual(log.latest, [...previous,null,null,null,null]);
+    assert.deepEqual(log.latest, [...previous,null,null,null,null,null]);
     log.complete(8, 0);
     assert.equal(storyEnding(log.latest), null);
     assert.equal(storyEnding([13, 13, 13, 13]), null);
@@ -1502,6 +1502,8 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(9, 26);
     assert.equal(storyEnding(log.latest), null);
     log.complete(10, 28);
+    assert.equal(storyEnding(log.latest), null);
+    log.complete(11, 25);
     assert.equal(storyEnding(log.latest).title, "True Ending");
     log.complete(0, 12);
     assert.equal(storyEnding(progressLog().latest).title, "Normal Ending");
@@ -1513,7 +1515,8 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(6, 12);
     log.complete(9, 13);
     log.complete(10, 14);
-    assert.equal(storyEnding(log.latest).total, 89);
+    log.complete(11, 13);
+    assert.equal(storyEnding(log.latest).total, 102);
     assert.equal(storyEnding(log.latest).title, "Normal Ending");
     log.complete(2, 1);
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
@@ -2010,10 +2013,10 @@ test("Translation preserves the three endings, rescue thresholds and film frames
   for (const pack of Object.values(languages)) {
     assert.equal(storyEnding([13, 13, 13, 13], pack), null);
     for (const [counts, index] of [
-      [[13, 13, 12, 11, 0, 0, 12, 13, 14], 0],
-      [[13, 13, 13, 11, 0, 0, 12, 13, 14], 1],
-      [[13, 13, 15, 17, 20, 22, 23, 26, 28], 1],
-      [[13, 13, 15, 17, 20, 22, 24, 26, 28], 2],
+      [[13, 13, 12, 11, 0, 0, 12, 13, 14, 13], 0],
+      [[13, 13, 13, 11, 0, 0, 12, 13, 14, 13], 1],
+      [[13, 13, 15, 17, 20, 22, 23, 26, 28, 25], 1],
+      [[13, 13, 15, 17, 20, 22, 24, 26, 28, 25], 2],
     ]) {
       const ending = storyEnding(counts, pack);
       assert.equal(ending.index, index);
@@ -2810,7 +2813,7 @@ test("Each opening has a unique Japanese address matching its romanized block nu
 
 test("The illustrated guide has a title, instructions and a warning in each language", () => {
   for (const pack of Object.values(languages)) {
-    assert.equal(pack.lessons.length, 6);
+    assert.equal(pack.lessons.length, 7);
     assert.match(pack.lessons[5][1], /07/);
     for (const page of pack.lessons) {
       assert.equal(page.length, 3);
@@ -3072,15 +3075,17 @@ test("Train records do not change a completed story or the Kisaragi high score",
     assert.equal(busRecord().best, 8);
     assert.equal(busRecord("pleaseopen.rail.1").best, 72);
     const log = progressLog();
-    assert.deepEqual(log.latest, [...targets.slice(0,7),null,null]);
+    assert.deepEqual(log.latest, [...targets.slice(0,7),null,null,null]);
     log.complete(9, 26);
     assert.equal(storyEnding(log.latest), null);
     log.complete(10, 28);
+    assert.equal(storyEnding(log.latest), null);
+    log.complete(11, 25);
     log.complete(7, 25);
     log.complete(7, 72);
     assert.equal(log.available(7), true);
     assert.deepEqual(log.latest, targets);
-    assert.equal(storyEnding(log.latest).total, 178);
+    assert.equal(storyEnding(log.latest).total, 203);
   } finally {
     if (old) global.localStorage = old;
     else delete global.localStorage;
@@ -3203,12 +3208,12 @@ test("Forest close-ups match the selected spirit and reduced motion adds two sec
   }
 });
 
-test("The eleven chapters retain stable scene IDs, with bus and rail milestones in order", () => {
+test("The twelve chapters retain stable scene IDs, with bus and rail milestones in order", () => {
   const { busRecord } = require("./bus.js");
   const { campaign, following, chapterNumber, milestones } = require("./story.js");
   assert.deepEqual(campaign.map(id=>allChapters[id].name),[
     "Apartemen Tua","Apartemen Baru","Minimarket","Pusat Perbelanjaan","Bus Terakhir",
-    "Sekolah","KRL Malam","Rumah Sakit","Pabrik Industri","Proyek Terbengkalai","Tambang Batu Bara"
+    "Sekolah","KRL Malam","Rumah Sakit","Pabrik Industri","Proyek Terbengkalai","Tambang Batu Bara","Gudang Manekin"
   ]);
   assert.deepEqual(milestones,{6:25,7:32});
   const bus=busRecord(), train=busRecord("pleaseopen.rail.1");
@@ -3947,7 +3952,10 @@ test("A nine-chapter save opens Kasumi without mixing its score with train or sh
     assert.equal(storyEnding(read().latest),null);
     assert.ok(read().available(10));
     read().complete(10,28);
-    assert.equal(storyEnding(read().latest).total,178);
+    assert.ok(read().available(11));
+    assert.equal(storyEnding(read().latest), null);
+    read().complete(11,25);
+    assert.equal(storyEnding(read().latest).total,203);
   } finally {if(old)global.localStorage=old;else delete global.localStorage;}
 });
 
@@ -5165,10 +5173,10 @@ test("Kasumi's disguised worker matches a survivor until the throw", () => {
 });
 
 const Leap = require("./leap.js");
-test("Each chapter has two local uniforms and two distinct leaper portraits", () => {
+test("Chapters 1–11 have two local uniforms and two distinct leaper portraits", () => {
   const {campaign,chapters}=require("./story.js");
   const portraits=new Set();
-  for (const [index,id] of campaign.entries()) {
+  for (const [index,id] of campaign.slice(0,11).entries()) {
     const roles=new Set();
     for (const pick of [0,.99]) {
       const {identity}=Leap.flight(index+1,1,false,4,()=>pick);
@@ -5180,7 +5188,7 @@ test("Each chapter has two local uniforms and two distinct leaper portraits", ()
     }
     assert.equal(roles.size,2);
   }
-  assert.equal(portraits.size,2*campaign.length);
+  assert.equal(portraits.size,22);
 });
 
 test("All 22 leapers have five unique full-body images at their original aspect ratio", () => {
@@ -5481,7 +5489,7 @@ test("Only chapters 7–11 pair the last passenger with a pursuer, away from scr
       actors.forEach((key,i)=>calls[i+8].actors[0][key]={});
       Struggle.plan(calls,id,1,soft,{index:14,echo:16},()=>0);
       const selected=calls.flatMap((s,i)=>s.clash?[i]:[]);
-      assert.deepEqual(selected,index<6 ? [] : soft || id===7 ? [17] : [17,21]);
+      assert.deepEqual(selected,index<6 || index>10 ? [] : soft || id===7 ? [17] : [17,21]);
       assert.equal(calls.at(-1).clash,undefined);
     }
   }
@@ -5578,4 +5586,85 @@ test("Release leads into a continuous chase all the way to the door", () => {
       assert.equal(Struggle.pose(c,c.danger).rush,1);
     }
   }
+});
+
+const Dolls=require("./dolls.js");
+test("Shirogane has 25 eligible staff and a readable last delivery on every mixed floor",()=>{
+  let seed=192;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const safe=new Set(), cursed=new Set(), attacks=new Set(), cases=new Set(), counts=new Set();
+  const gallery=new Set(), tells=new Set();
+  for(let round=0;round<300;round++) {
+    const levels=Dolls.route(seal,round%2===0,random);
+    counts.add(levels.length-1);
+    assert.equal(levels[0].floor,50);
+    assert.equal(levels[0].load,undefined);
+    assert.equal(levels.at(-1).floor,1);
+    assert.ok(levels.at(-1).terminal);
+    assert.equal(levels.filter(s=>s.hall===3).length,1);
+    const used=new Set();
+    let previous=-10, rescued=0;
+    for(const [index,level] of levels.slice(0,-1).entries()) {
+      assert.ok(level.floor>levels[index+1].floor);
+      const {actors,load}=level;
+      const humans=actors.filter(a=>a.kind==="H");
+      const staff=humans.length+(load ? load.role===7 ? 2:1 : 0);
+      assert.ok(staff>=1 && staff<=3);
+      assert.ok(actors.every(a=>a.stock && a.cast===11));
+      if(level.hall===3) gallery.add(!!load);
+      rescued+=humans.length;
+      for(const a of humans) {
+        safe.add(a.role);
+        if(a.helper) assert.ok(actors.some(b=>b.role===7 && !b.helper && b.at===a.at));
+        assert.ok(Dolls.column(a,a.at-.45)<3);
+      }
+      if(!load) {
+        assert.equal(Dolls.departure(level,opening,seal).hold,0);
+        continue;
+      }
+      assert.equal(load,actors.at(-1));
+      assert.equal(humans.length,actors.length-1);
+      assert.ok(load.cue>=(humans.at(-1)?.at??opening)+.3);
+      assert.ok(Dolls.column(load,load.cue-.01)<3);
+      assert.equal(Dolls.column(load,load.cue+.34),4);
+      assert.ok(load.at-seal-load.cue>.84);
+      cursed.add(load.role);
+      tells.add(load.tell);
+      cases.add(level.scene);
+      assert.equal(Dolls.departure(level,load.at-seal,seal).type,"display");
+      assert.equal(Dolls.departure(level,load.at-seal+.01,seal).type,"leave");
+      assert.equal(!!level.wedge,load.attack==="hand");
+      if(!load.attack) continue;
+      assert.ok(!humans.length && index>=5 && index-previous>=7);
+      assert.ok(!used.has(load.attack));
+      previous=index;
+      used.add(load.attack);
+      attacks.add(load.attack);
+      assert.ok(load.run>load.drop && load.at>load.run+seal);
+    }
+    assert.equal(rescued,25);
+    assert.ok(used.size<=3);
+  }
+  assert.equal(safe.size,9);
+  assert.deepEqual(cursed,safe);
+  assert.deepEqual(attacks,new Set(Dolls.extremes));
+  assert.equal(cases.size,7);
+  assert.equal(counts.size,5);
+  assert.equal(gallery.size,2);
+  assert.equal(tells.size,3);
+});
+
+test("A plastic hand accepts only Close and the same pattern can release the gate",()=>{
+  const level=Dolls.route(seal,false,()=>.5).find(l=>l.wedge);
+  const {lastPortrait}=require("./cinema.js");
+  const wedge=level.wedge;
+  const p=challengePattern(12,wedge,"wedge",false,()=>.4);
+  assert.ok(p.anomaly);
+  assert.ok(p.stages.every(s=>!s.open && ["hold","beat","tap"].includes(s.type)));
+  wedge.patterned=true;
+  wedge.needed=p.total;
+  assert.equal(pumpCage(wedge,wedge.release-.01),false);
+  for(let i=0;i<p.total;i++)assert.ok(pumpCage(wedge,wedge.release+i*5/p.total));
+  assert.equal(snagOutcome(wedge,wedge.end),"sealed");
+  assert.equal(lastPortrait({cast:11,face:1},11)[0],"shirogane");
 });
