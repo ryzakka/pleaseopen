@@ -276,13 +276,16 @@ memakai batas tersendiri sesuai panjang urutan dan pergantian arah.
 Selesaikan Tambang Kuroiwa untuk membuka Shirogane. Setiap pegawai adalah
 manusia. Amati manekin yang dibawanya, termasuk kepala di tangan pegawai,
 barang di troli, dan jari yang mencuat dari kardus. Pajangan patah bisa
-aman. Kalau manekin menoleh atau menggerakkan tangan sendiri, segera tutup
-pintu. Kadang tandanya hanya terlihat sekejap.
+aman. Wajah manekin tetap polos. Perhatikan gerakan yang terpisah dari
+langkah pegawai. Kepala bisa miring sedikit atau kelingking berkedut hanya
+sekali. Segera tutup pintu begitu melihatnya.
 
 Ada 25 orang yang bisa diselamatkan. Dua pegawai yang mengangkat satu
 manekin bersama dihitung dua orang. Jika ada bawaan berhantu, pembawanya
 selalu datang paling belakang dan tidak dihitung tertinggal. Setelah
-pintu menutup, lihat apa yang terjadi di balik kaca kawat.
+pintu menutup, lihat apa yang terjadi di balik kaca kawat. Saat manekin
+menyerang, lampu gudang dan kabin meredup bergantian. Aktifkan pengaturan
+pengurangan gerakan pada perangkat untuk mematikan kedipan dan guncangan.
 
 Di satu lantai, seluruh ruang pamer berubah saat lampu padam. Tetap amati
 barang bawaan pegawai. Di lantai lain manekin bisa terjatuh lalu melompat,
@@ -875,7 +878,7 @@ Gunakan repositori `ryzakka/pleaseopen`, cabang produksi `main`, preset
 `None`, perintah build kosong, dan direktori keluaran `build/web`.
 Build Pages memisahkan `game.js`, `textures.js`, dan `style.css` agar berkas
 tetap di bawah 25 MiB dan HTML untuk pratinjau tautan tetap kecil.
-Delapan gambar Shirogane, lima berkas `grip*.webp`, dan enam berkas `leap*.webp` dimuat dari
+Sembilan gambar Shirogane, lima berkas `grip*.webp`, dan enam berkas `leap*.webp` dimuat dari
 direktori yang sama dengan `game.js`.
 Pada ekspor HTML mandiri, gambar tersebut tertanam di dalam HTML.
 Semua berkas di `build/web` disertakan dalam Git.

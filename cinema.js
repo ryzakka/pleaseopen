@@ -53,7 +53,8 @@ function lessonPhoto(g, page) {
   const { width: w, height: h } = g.canvas;
   if (page === 6) {
     hallPhoto(g,dollId);
-    for (const col of [1,4]) sprite(carrierImage(0,col),w*(col===1?.35:.65),h*1.35,h*1.31,1,g);
+    sprite(carrierImage(0,1),w*.34,h*1.56,h*1.53,1,g);
+    sprite(carrierImage(2,1),w*.67,h*1.56,h*1.53,1,g);
     return;
   }
   if (page === 3) return streetPhoto(g, shopId);

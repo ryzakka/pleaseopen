@@ -2,7 +2,7 @@
 // haunted. H/M is the existing door's clearance flag for the whole group.
 const Dolls = (() => {
   const releaseDepth = 2.35;
-  const sheets = ["watchers","warehouse","shirogane","carryA","carryB","carryC","after","broken"];
+  const sheets = ["watchers","warehouse","shirogane","carryA","carryB","carryC","after","broken","seized"];
   const extremes = ["pieces","head","inverted","hand","stowaway","spring"];
   const roles = {
     pieces:[0,2], head:[3], inverted:[6,7], hand:[2,3,5],
@@ -58,34 +58,39 @@ const Dolls = (() => {
         actors.push(a);
         return a;
       }
+      // A worker fills the foreground for .98 s after crossing. Use the
+      // same spacing for both loads so a delay never gives one away.
+      const spacing=()=>2.77-.25*heat+random()*.44+(soft?.18:0);
       if(pair) {
         const a=delivery(7,false);
         actors.push({...a,helper:true}); // one image, two people crossing together
       } else for(let n=0;n<staff;n++){
-        if(n) at+=1.66+random()*.54;
+        if(n) at+=spacing();
         delivery(outfit([7,...actors.map(a=>a.role)]),false);
       }
       if(danger) {
-        if(staff) at+=2.23-.36*heat+random()*.36;
+        if(staff) at+=spacing();
         const forbidden=actors.map(a=>a.role);
         if(staff===2) forbidden.push(7);
         const a=delivery(attack ? pick(roles[attack]) : outfit(forbidden),true);
         level.load=a;
         a.attack=attack;
-        // The change can be fleeting, progressive, or late. Leave the cue
-        // visible after an earlier employee clears the centre of the door.
-        a.tell=pick(["turn","flash","late"]);
-        a.cue=Math.max(staff?actors.at(-2).at+.32:1.7,at-
-          (a.tell==="late"?1.53:a.tell==="flash"?2.35:2.86)-(soft?.4:0));
+        // Only the timing varies. The worker keeps walking through the tell.
+        // Let the previous delivery pass before the one small movement.
+        a.tell=pick(["early","middle","late"]);
+        a.span=soft?.43:.28;
+        const lead={early:2.08,middle:1.78,late:1.52}[a.tell];
+        a.cue=Math.max(staff?actors.at(-2).at+.99:1.7,at-lead-(soft?.18:0));
         if(attack) {
-          a.cue=a.start+(a.tell==="late"?1.87:1.24);
+          a.cue=a.start+({early:1.26,middle:1.51,late:1.74}[a.tell]);
           a.drop=a.start+2.34;
           a.run=a.drop+(attack==="spring"?1.33:.89);
           a.at=a.run+(attack==="hand"?6.2:attack==="spring"?1.13:1.47)+(soft?.56:0);
           if(attack==="hand") level.wedge={kind:"plastic",launch:a.drop,release:a.run,
             deadline:a.at,needed:1,strokes:[],end:Infinity,lastTap:-Infinity};
         }
-        const scenes=a.trolley ? ["empty","stare","glass","drag"] :
+        const scenes=a.role===8 ? ["empty","stare","glass","struggle"] :
+          a.trolley ? ["empty","stare","glass","drag"] :
           a.role===0 ? ["grip","stare","shoulder","glass"] :
           a.role===4 ? ["drag","glass","stare","struggle"] :
           ["shoulder","glass","stare","struggle"];
@@ -107,37 +112,66 @@ const Dolls = (() => {
     return {type:"display",scene,hold:level.hold};
   }
   function column(a,time) {
-    if(time>=a.drop) return 5;
-    if(time>=a.cue){
-      const age=time-a.cue;
-      if(age<.19) return 3;
-      if(age<.64 || a.at-time<.63 || a.attack) return 4;
-      if(a.tell!=="flash" && age>.96 && age<1.49) return 3;
-    }
     return [0,1,2,1][Math.floor(Math.max(0,time-a.start)*5.1)%4];
   }
-  return {sheets,route,departure,column,extremes,releaseDepth};
+  function twitch(a,time) {
+    if(a.kind!=="M" || time<=a.cue || time>=a.cue+a.span) return 0;
+    // Quick flex, slower release. No second giveaway at the threshold.
+    const u=(time-a.cue)/a.span;
+    const k=u<.38?u/.38:(1-u)/.62;
+    return k*k*(3-2*k);
+  }
+
+  // Same fractions for the glass, the sound and the elevator suspension.
+  const beats={grab:.18,clamp:.34,cut:.42,glass:.59,drag:.61};
+  function disturbance(scene,age,hold,soft) {
+    if(soft || age<0 || age>hold+.6) return null;
+    const pulse=(elapsed,length)=>{
+      const u=elapsed/length;
+      return u<=0 || u>=1 ? 0 : Math.sin(Math.PI*u)**2;
+    };
+    // A small latch kick on every floor. The hall ballast goes first,
+    // then the light in the car dips and recovers on its own circuit.
+    const strike=scene==="glass"?beats.glass:scene==="empty"?beats.cut:beats.drag;
+    const violence=scene==="glass"?1:scene==="empty"?.46:.78;
+    const active=scene && scene!=="stare";
+    const grip=active ? age-hold*beats.clamp : -1;
+    const blow=active ? age-hold*strike : -1;
+    return {
+      latch:age,grip,blow,violence,
+      hall:Math.max(.31*pulse(age-.01,.19),.62*pulse(grip+.09,.23),
+        violence*.76*pulse(blow+.09,.21)),
+      dim:Math.max(.37*pulse(age-.1,.2),.62*pulse(grip-.025,.22),
+        violence*.93*pulse(blow-.02,.26)),
+    };
+  }
+  return {sheets,route,departure,column,twitch,disturbance,beats,extremes,releaseDepth};
 })();
 if(typeof module!=="undefined") module.exports=Dolls;
 
 
 // Pixel bounds in the transparent atlases. Rows follow the delivery roles.
 const carrierRects = [
-  [[79,14,128,318],[335,15,128,314],[591,16,127,315],[846,17,128,315],[1102,16,127,315],[1353,18,134,314]],
-  [[51,348,158,319],[314,347,152,320],[573,349,149,318],[824,349,155,318],[1080,350,156,317],[1318,350,195,317]],
-  [[58,685,146,332],[314,686,146,325],[571,687,145,330],[827,687,146,330],[1083,687,158,329],[1333,689,164,326]],
-  [[73,7,146,316],[330,7,144,310],[585,7,145,319],[841,7,162,316],[1098,7,147,316],[1331,6,170,321]],
-  [[77,352,109,311],[333,353,107,312],[589,355,109,311],[846,353,110,312],[1099,354,113,318],[1356,363,123,306]],
-  [[61,695,136,322],[318,697,135,316],[574,690,135,331],[831,686,135,328],[1089,684,136,331],[1334,684,145,336]],
-  [[51,9,147,305],[307,9,147,293],[563,9,148,303],[819,9,149,301],[1075,9,149,294],[1300,24,224,292]],
-  [[38,346,175,312],[295,349,175,306],[550,348,176,308],[806,348,176,301],[1060,351,182,303],[1311,355,194,300]],
-  [[51,691,154,320],[308,690,154,313],[564,690,155,318],[820,691,155,313],[1076,690,156,322],[1332,689,165,315]],
+  [[79,14,128,318],[335,15,128,314],[591,16,127,315]],
+  [[51,348,158,319],[314,347,152,320],[573,349,149,318]],
+  [[58,685,146,332],[314,686,146,325],[571,687,145,330]],
+  [[73,7,146,316],[330,7,144,310],[585,7,145,319]],
+  [[77,352,109,311],[333,353,107,312],[589,355,109,311]],
+  [[61,695,136,322],[318,697,135,316],[574,690,135,331]],
+  [[51,9,147,305],[307,9,147,293],[563,9,148,303]],
+  [[38,346,175,312],[295,349,175,306],[550,348,176,308]],
+  [[51,691,154,320],[308,690,154,313],[564,690,155,318]],
+];
+const seizedRects = [
+  [[156,21,164,390],[469,10,280,403],[918,23,211,391]],
+  [[109,426,242,402],[543,431,180,395],[937,426,196,401]],
+  [[56,860,334,384],[488,845,274,398],[909,847,251,397]],
 ];
 const brokenRects = [
-  [[43,54,229,187],[347,29,236,212],[654,29,229,207],[949,23,242,212],[1245,12,266,231]],
-  [[39,320,224,184],[362,288,188,216],[697,266,144,239],[952,268,241,181],[1311,263,142,250]],
-  [[13,626,287,115],[337,565,257,181],[627,555,276,182],[944,519,257,204],[1229,524,302,230]],
-  [[76,782,164,229],[381,782,166,230],[629,809,270,201],[936,834,271,168],[1272,778,227,234]],
+  [[43,46,232,195],[348,28,237,216],[654,28,230,210],[952,20,241,217],[1247,13,263,232]],
+  [[39,319,228,186],[359,288,193,217],[697,268,146,238],[951,268,244,181],[1312,264,143,250]],
+  [[14,625,287,115],[334,560,262,188],[624,554,281,183],[943,520,260,201],[1229,523,302,227]],
+  [[84,775,146,236],[385,777,158,234],[630,809,271,200],[936,832,274,171],[1270,777,230,236]],
 ];
 const afterRects = [
   [[111,4,130,257],[408,10,165,253],[710,7,144,255],[1014,5,129,256],[1325,11,111,256]],
@@ -192,35 +226,119 @@ function updateWarehouse(prev) {
 }
 
 function displayAudio(prev,now) {
-  const scene=departure.scene;
+  const scene=departure.scene, beats=Dolls.beats;
+  const side=Math.sign(stop.load.lane);
   const cue=f=>prev<hold*f && now>=hold*f;
   if(scene==="stare") {
-    if(cue(.42)) fx.plastic(stop.side);
+    if(cue(beats.cut)) fx.plastic(side);
     return;
   }
-  if(cue(.18)) fx.gasp(stop.side);
-  if(cue(.34)) fx.plastic(stop.side,true);
-  if(scene==="glass" && cue(.59)) fx.steelSlam(stop.side,.64);
-  else if(scene==="empty" && cue(.42)) fx.powerCut(hold*.25);
-  else if(scene!=="glass" && scene!=="empty" && cue(.61)) fx.drag(stop.side);
+  if(cue(beats.grab)) fx.gasp(side);
+  if(cue(beats.clamp)) {
+    fx.plastic(side,true);
+    if(scene!=="empty") fx.dimLamp();
+  }
+  if(scene==="glass" && cue(beats.glass)) fx.steelSlam(side,.64);
+  else if(scene==="empty" && cue(beats.cut)) fx.powerCut(hold*.25);
+  else if(scene!=="glass" && scene!=="empty" && cue(beats.drag)) fx.drag(side);
+}
+
+function warehouseShock(moving) {
+  if(reduced) return null;
+  const side=Math.sign(stop.load?.lane ?? stop.side);
+  if(!moving) {
+    // Only a delivery that actually breaks loose can disturb an open car.
+    const drop=stop.load?.drop;
+    if(drop==null || drop>shut || t<drop || t>=drop+.55) return null;
+    const age=t-drop;
+    const kick=recoil(age,37,8);
+    return {x:side*2*kick,y:3*kick,dim:.42*Math.abs(kick),hall:.55*Math.abs(kick)};
+  }
+  const f=Dolls.disturbance(departure.scene,t,hold,reduced);
+  if(!f) return null;
+  const latch=recoil(f.latch,37,9);
+  const grab=recoil(f.grip,42,8);
+  const slam=f.violence*recoil(f.blow,32,7);
+  return {
+    x:side*(2*latch+3*grab-5*slam),y:3*latch-3*grab+6*slam,
+    swing:side*(.05*recoil(f.grip,15,5)-.12*f.violence*recoil(f.blow,14,4)),
+    dim:f.dim,hall:f.hall,
+  };
 }
 
 function carrierImage(role,column) {
-  return [art[["carryA","carryB","carryC"][Math.floor(role/3)]],...carrierRects[role][column]];
+  // The third pose in the loose-head row already turns the head. Mirror
+  // the first step instead, for both ordinary and haunted deliveries.
+  const mirror=role===4 && column===2;
+  const sheet=art[["carryA","carryB","carryC"][Math.floor(role/3)]];
+  return [sheet,...carrierRects[role][mirror?0:column],mirror];
 }
+function seizedImage(role) {
+  return [art.seized,...seizedRects[Math.floor(role/3)][role%3]];
+}
+
+// Pivot and clipping contour in the local pixels of each walking frame.
+// Only the original photographed part rotates. The worker, the box lip,
+// adjacent busts and the rest of the stride remain on the ordinary frame.
+const deliveryJoints = [
+  // x, y, peak radians, local outline, per-step horizontal/vertical offsets
+  [99,55,-.092,"M76 0H127V56L99 58L81 53Z"],
+  [107,52,.081,"M86 1H128V39L120 53H94L86 36Z",[[6,0],[0,0],[-3,0]]],
+  [64,134,.32,"M53 129L64 131L64 138L58 151H48Z"], // little finger over cardboard
+  [137,133,.125,"M125 130L144 130V173H121Z"], // dangling fingers
+  [55,142,-.072,"M31 84H79L76 126L63 144H47L35 127Z"],
+  [39,51,-.075,"M7 0H57L61 22L54 51L37 58L11 43Z"],
+  [36,159,-.104,"M23 156H52L55 207H20L19 175Z"], // upside down
+  [93,43,.097,"M71 0H114V40L92 47L74 41Z"],
+  [78,149,-.104,"M58 106H97V145L80 155L58 146Z"],
+];
+let detailLayer;
+function deliveryImage(a,time) {
+  const col=Dolls.column(a,time);
+  const frame=carrierImage(a.role,col);
+  const amount=Dolls.twitch(a,time);
+  if(!amount) return frame;
+  if(!detailLayer) {
+    const layer=document.createElement("canvas");
+    layer.width=180;
+    layer.height=336;
+    detailLayer=layer.getContext("2d");
+  }
+  const g=detailLayer;
+  const [img,sx,sy,w,h,flip]=frame;
+  const [x,y,angle,outline,offsets]=deliveryJoints[a.role];
+  const [dx,dy]=offsets?.[col]??[0,0];
+  g.clearRect(0,0,g.canvas.width,g.canvas.height);
+  g.drawImage(img,sx,sy,w,h,0,0,w,h);
+  g.save();
+  g.translate(dx,dy);
+  g.clip(new Path2D(outline));
+  g.clearRect(-dx,-dy,w,h);
+  g.translate(x,y);
+  g.rotate(angle*amount*(flip?-1:1));
+  g.drawImage(img,sx,sy,w,h,-x-dx,-y-dy,w,h);
+  g.restore();
+  return [g.canvas,0,0,w,h,flip];
+}
+
 function carrierFrame(a,phase,back) {
   if(back) return [art.after,...afterRects[Math.floor(a.role/5)][a.role%5],Math.floor(phase/2)%2===1];
   return carrierImage(a.role,[0,1,2,1][Math.floor(phase)%4]);
 }
 
-function drawCarrier(g,a,time,left,light) {
+function carrierPose(a,time,left) {
   const {height,feet}=standingProjection(left);
   const stride=(time-a.start)*5.1;
   const bob=reduced?0:Math.sin(stride*Math.PI/2);
   const lane=projectLane(a).lane;
   const x=480+height*(lane*(.235+.23*clamp(left))+.014*bob);
   const h=height*chapters[dollId].height[a.role]*(1-.013*bob*bob);
-  sprite(carrierImage(a.role,Dolls.column(a,time)),x,feet,h,light,g);
+  return {x,feet,h};
+}
+
+function drawCarrier(g,a,time,left,light) {
+  const {x,feet,h}=carrierPose(a,time,left);
+  sprite(deliveryImage(a,time),x,feet,h,light,g);
 }
 
 function dollScare(a,shake,z) {
@@ -252,7 +370,7 @@ function brokenAttack(a,time) {
   if(age<.57 || a.attack==="stowaway") {
     ctx.save();
     ctx.globalAlpha=1-smooth((age-.27)/(a.attack==="stowaway"?1.3:.3));
-    sprite(carrierImage(a.role,5),480+side*(45+age*42),feet,height,.89);
+    sprite(seizedImage(a.role),480+side*(45+age*42),feet,height,.89);
     ctx.restore();
   }
   if(age>.23) {
@@ -295,21 +413,31 @@ function drawPlasticHand(f) {
 function displayAttack(a,age) {
   const u=clamp(age/hold), scene=departure.scene;
   const side=Math.sign(a.lane);
-  const x=480+side*127*layout.aspect;
-  const collapse=smooth((u-.32)/.47);
-  const offset=reduced?0:Math.sin(age*23)*3*Math.sin(u*Math.PI);
-  // Keep the worker moving into view from the distance at which we closed.
-  const gap=Math.max(0,(a.drop??a.at)-shut-closing);
-  const height=342/(1+.43*gap*(1-smooth(u/.32)));
-  const show=(img,h=height,dy=0)=>sprite(img,x+offset,452+dy,h,.95);
-  if(scene==="stare") return show(carrierImage(a.role,u<.41?1:u<.58?3:4));
+  const beats=Dolls.beats;
+  const collapse=smooth((u-beats.clamp)/.47);
+  const offset=reduced || scene==="stare" ? 0 : side*(
+    16*recoil(age-beats.grab*hold,24,6)-21*recoil(age-beats.clamp*hold,29,6));
+  // Start at the exact sill pose, even when the player shuts very late.
+  // The worker reels back into the pane as the mannequin seizes them.
+  const detached=a.attack && shut>=a.drop;
+  const contact=shut+closing;
+  const entry=carrierPose(a,contact,deliveryDepth(a,contact));
+  const settle=detached ? 1 : smooth(u/(entry.h>342 ? beats.clamp : beats.grab));
+  const x=entry.x+(480+side*127*layout.aspect-entry.x)*settle;
+  const height=entry.h+(342-entry.h)*settle;
+  const base=entry.feet+(452-entry.feet)*settle;
+  const show=(img,h=height,dy=0)=>sprite(img,x+offset,base+dy,h,.95);
+  if(!detached && (scene==="stare" || u<beats.grab)) {
+    const time=contact+Math.min(age,hold*beats.grab);
+    return show(carrierImage(a.role,Dolls.column(a,time)));
+  }
   if(scene==="glass") {
-    if(u<.35) {
-      if(shut<a.drop || !a.attack) show(carrierImage(a.role,5),326,420*smooth(u/.35));
+    if(u<.42) {
+      if(!detached) show(seizedImage(a.role),height,405*smooth((u-.24)/.18));
       else show([art.broken,...brokenRects[0][2]],178,245*smooth(u/.35));
     }
-    if(u>.53) {
-      const size=reduced?211:92+147*smooth((u-.53)/.076);
+    if(u>beats.glass-.075) {
+      const size=reduced?211:92+147*smooth((u-beats.glass+.075)/.075);
       const rect=brokenRects[3][1];
       ctx.drawImage(art.broken,...rect,x-size*.36,197-size/2,size*.72,size);
       sprite([art.broken,...brokenRects[3][4]],x-side*63,374,103,.89);
@@ -317,24 +445,30 @@ function displayAttack(a,age) {
     return;
   }
   if(scene==="empty") {
-    if(u<.59) show(carrierImage(a.role,u<.23?4:5));
+    if(u<.59) show(seizedImage(a.role));
     else show([art.after,...afterRects[1][4]],220);
-    ctx.fillStyle="rgba(1,2,2,"+smooth((u-.42)/.1)*(1-smooth((u-.64)/.12))+")";
+    if(reduced) return;
+    ctx.fillStyle="rgba(1,2,2,"+smooth((u-beats.cut)/.1)*(1-smooth((u-.64)/.12))+")";
     ctx.fillRect(0,0,960,540);
     return;
   }
   const rescue=scene==="drag";
-  if(u<.2) return show(carrierImage(a.role,u<.1?4:5));
+  if(u<beats.clamp) return show(seizedImage(a.role));
   if(scene==="struggle" || scene==="shoulder") {
     const drop=scene==="shoulder"?collapse:.53*collapse;
-    return show(carrierImage(a.role,5),height*(1-.12*drop),390*drop);
+    return show(seizedImage(a.role),height*(1-.12*drop),390*drop);
   }
-  const col=Math.min(4,Math.floor((u-.2)*7.4));
+  const col=Math.min(4,Math.floor((u-beats.clamp)*8.6));
+  if(!rescue && col<2) return show(seizedImage(a.role),height,35*collapse);
   const factor=(rescue?[1,1,.94,.72,.46]:[1,.98,.9,.7,.55])[col];
   show([art.after,...afterRects[rescue?3:2][col]],height*factor,240*smooth((u-.75)/.25));
 }
 
-function warehouseLanding(floor) {
+function deliveryDepth(a,clock) {
+  return a.attack ? Dolls.releaseDepth+Math.max(0,a.drop-clock)*1.25 : Math.max(0,a.at-clock);
+}
+
+function warehouseLanding(floor,shadow) {
   const level=floor===stop.floor ? stop : stops[index+1];
   const leaving=state==="travel", current=level===stop;
   const clock=!current?0:leaving?shut+closing+t:t;
@@ -358,13 +492,16 @@ function warehouseLanding(floor) {
       if(a.helper || clock<a.start || (clock>=a.at && !blocked(a))) continue;
       if(a.attack && clock>=a.drop && a.drop<=shut) brokenAttack(a,clock);
       else {
-        const left=Math.max(0,a.at-clock);
-        const depth=a.attack ? Dolls.releaseDepth+Math.max(0,a.drop-clock)*1.25 : left;
+        const depth=deliveryDepth(a,clock);
         drawCarrier(ctx,a,clock,depth,.56+.46*clamp(1.72/depth));
       }
     }
   }
   ctx.restore();
+  if(shadow>0) {
+    ctx.fillStyle="rgba(2,5,8,"+shadow+")";
+    ctx.fillRect(0,0,960,540);
+  }
   if(!reduced && blackout>=0 && blackout<.65) {
     const dim=level.hall===3 ? smooth(blackout/.12)*(1-smooth((blackout-.43)/.2)) :
       .52*Math.sin(blackout*9.6)**2;

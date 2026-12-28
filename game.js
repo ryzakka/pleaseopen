@@ -1042,7 +1042,6 @@ function drawBait(bait, time) {
   ctx.restore();
 }
 function landing(floor) {
-  if (chapter === dollId) return warehouseLanding(floor);
   const leaving = state === "travel";
   const level = floor === stop.floor ? stop : stops[index + 1];
   if (level.odd)
@@ -1247,7 +1246,8 @@ function renderScene() {
   const burst = !moving && threat && !reduced && !stop.snare?.abandoned &&
     threat.reveal < (shut+seal)*npcRate ? t-threat.reveal/npcRate : -1;
   const blow = burst>=0 && burst<.5 ? recoil(burst,39,9) : 0;
-  const shock = snag || wedge ||
+  const warehouse = chapter===dollId ? warehouseShock(moving) : null;
+  const shock = snag || wedge || warehouse ||
     (blow ? {x:stop.side*blow*5, y:blow*7, dim:Math.abs(blow)*.51} : null) ||
     (snare && !reduced ? snareShock(snare, t) : null);
   const dim = shock ? shock.dim :
@@ -1258,8 +1258,8 @@ function renderScene() {
           reduced,
         )
       : 0;
-  if ((shock || impact || stop.dimAt != null || threat) && !reduced)
-    cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0)));
+  if ((shock || impact || stop.dimAt != null || threat || chapter===dollId) && !reduced)
+    cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0, (warehouse?.dim ?? 0)*.65)));
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
   const doorTime = moving ? 1 + t / closing : progress;
@@ -1300,6 +1300,8 @@ function renderScene() {
   ctx.beginPath();
   ctx.rect(elevator.jamb, 0, elevator.width, 540);
   ctx.clip();
+  const drawLanding = chapter===dollId ?
+    floor=>warehouseLanding(floor,warehouse?.hall ?? 0) : landing;
   const position = moving ? positionAt(t) : stop.floor;
   if (moving) {
     elevator.travel(
@@ -1307,10 +1309,10 @@ function renderScene() {
       position,
       stop.floor,
       stops[index + 1],
-      landing,
+      drawLanding,
       reduced,
     );
-  } else landing(stop.floor);
+  } else drawLanding(stop.floor);
   const drop =
     moving && hit
       ? (chapter === mineId ? -1 : 1) * (stop.floor - (reduced ? Math.round(position) : position)) *
@@ -1333,6 +1335,7 @@ function renderScene() {
   // The short pendant trails the car, pivoting at the lintel.
   const pendulum = reduced ? 0 : elevator.sway * (
     (hit?.type==="slam" ? hit.side*.24*recoil(hit.age,16,3.9) : 0) +
+    (warehouse?.swing ?? 0) +
     .065 * recoil(doorTime - .9, 12, 4) +
     (ride ? .078 * recoil((moving ? t - hold : t + ride.duration) - ride.brake, 10, 4) : 0)
   );

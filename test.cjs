@@ -5624,9 +5624,9 @@ test("Shirogane has 25 eligible staff and a readable last delivery on every mixe
       }
       assert.equal(load,actors.at(-1));
       assert.equal(humans.length,actors.length-1);
-      assert.ok(load.cue>=(humans.at(-1)?.at??opening)+.3);
+      assert.ok(load.cue>=(humans.at(-1)?.at??opening)+.98);
       assert.ok(Dolls.column(load,load.cue-.01)<3);
-      assert.equal(Dolls.column(load,load.cue+.34),4);
+      assert.ok(Dolls.column(load,load.cue+.34)<3);
       assert.ok(load.at-seal-load.cue>.84);
       cursed.add(load.role);
       tells.add(load.tell);
@@ -5667,4 +5667,53 @@ test("A plastic hand accepts only Close and the same pattern can release the gat
   for(let i=0;i<p.total;i++)assert.ok(pumpCage(wedge,wedge.release+i*5/p.total));
   assert.equal(snagOutcome(wedge,wedge.end),"sealed");
   assert.equal(lastPortrait({cast:11,face:1},11)[0],"shirogane");
+});
+
+test("Each Shirogane tell is a single brief movement on an otherwise identical stride",()=>{
+  for(const soft of [false,true]) {
+    const seen=new Set();
+    for(let i=0;i<30;i++) for(const {actors,load} of Dolls.route(seal,soft)){
+      if(!load) continue;
+      seen.add(load.role);
+      const safe={...load,kind:"H"};
+      assert.equal(Dolls.twitch(safe,load.cue+.1),0);
+      assert.ok(load.span<=(soft?.45:.3));
+      assert.ok(load.cue+load.span<(load.drop??load.at-seal));
+      for(const a of actors.slice(0,-1))
+        assert.equal(boardingPose(a,load.cue-a.at),null);
+      let runs=0,prev=0,peak=0;
+      for(let time=load.start;time<(load.drop??load.at);time+=.016){
+        assert.equal(Dolls.column(load,time),Dolls.column(safe,time));
+        assert.ok(Dolls.column(load,time)<3);
+        const amount=Dolls.twitch(load,time);
+        assert.ok(amount>=0 && amount<=1);
+        if(!prev && amount) runs++;
+        peak=Math.max(peak,amount);
+        prev=amount;
+      }
+      assert.equal(runs,1);
+      assert.ok(peak>.97);
+      assert.equal(prev,0);
+    }
+    assert.equal(seen.size,9);
+  }
+});
+
+test("Shirogane lamps dip independently after latching and follow the glass strike",()=>{
+  for(const hold of [2.34,3.55]){
+    const frame=(age,soft=false)=>Dolls.disturbance("glass",age,hold,soft);
+    assert.equal(frame(-.02),null);
+    assert.ok(frame(.1).hall>frame(.1).dim);
+    assert.ok(frame(.2).dim>frame(.2).hall);
+    const impact=hold*Dolls.beats.glass;
+    assert.equal(frame(impact).blow,0);
+    assert.ok(frame(impact).hall>.65);
+    assert.ok(frame(impact+.15).dim>.8);
+    assert.equal(frame(impact,true),null);
+    assert.equal(Dolls.disturbance("stare",impact,hold,false).dim,0);
+    assert.equal(Dolls.disturbance(undefined,.1,0,false).grip,-1);
+    assert.equal(frame(hold).dim,0);
+    assert.equal(frame(hold).hall,0);
+    assert.equal(frame(hold+.7),null);
+  }
 });
