@@ -388,17 +388,20 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
   function cleared(id) {
     return milestones[id] ? record(id) >= milestones[id] : record(id) != null;
   }
+  // Chapter previews and play access must agree, including older saves
+  // where a school result can predate the bus passenger milestone.
+  function prerequisite(id) {
+    if (id === campaign[0] || id <= legacy) return null;
+    const previous = campaign[campaign.indexOf(id) - 1];
+    if (!available(previous) || !cleared(previous)) return previous;
+    if (id === 7 && !cleared(6)) return 6;
+    return null;
+  }
   function available(id) {
-    if (!campaign.includes(id)) return false;
-    if (id <= legacy) return true;
-    // A pre-shuffle school result may predate the bus. It cannot by itself
-    // satisfy the old 20-passenger requirement for train access.
-    if (id === 7 && !cleared(6)) return false;
-    const i = campaign.indexOf(id);
-    return !i || (available(campaign[i-1]) && cleared(campaign[i-1]));
+    return campaign.includes(id) && prerequisite(id) == null;
   }
   return {
-    best, latest, record, cleared, available,
+    best, latest, record, cleared, available, prerequisite,
     unlocked: () => campaign.find(id => available(id) && !cleared(id)) ?? campaign.at(-1),
     complete(id, n) {
       const i = scoreSlot(id);

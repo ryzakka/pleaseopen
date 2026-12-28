@@ -53,6 +53,9 @@ const languages = {
     pump: "Ketuk tombol tutup berulang kali!",
     descend: "Ketuk tombol tutup untuk turun.",
     chapter: (n) => "Bab " + n,
+    locked: "Terkunci",
+    finishChapter: (number, name) => "Selesaikan " + number + " · " + name + ".",
+    finishShop: (number, name) => "Bertahan hingga pukul 06.00 di " + number + " · " + name + ".",
     floor: (n) => "Lt " + n,
     lift: "Lift 03",
     record: (n, best, target = 13) => "Selamat " + n + "/" + target + " · Rekor " + best,
@@ -309,6 +312,9 @@ const languages = {
     pump: "Keep tapping the close button!",
     descend: "Tap close to go down.",
     chapter: (n) => "Chapter " + n,
+    locked: "Locked",
+    finishChapter: (number, name) => "Complete " + number + " · " + name + ".",
+    finishShop: (number, name) => "Survive until 06:00 in " + number + " · " + name + ".",
     floor: (n) => "Floor " + n,
     lift: "Elevator 03",
     record: (n, best, target = 13) => "Saved " + n + "/" + target + " · Best " + best,
@@ -565,6 +571,9 @@ const languages = {
     pump: "「閉」を押して。また押して！",
     descend: "「閉」を押して下の階へ。",
     chapter: (n) => "第" + n + "章",
+    locked: "未開放",
+    finishChapter: (number, name) => number + "「" + name + "」をクリアしてください。",
+    finishShop: (number, name) => number + "「" + name + "」で朝6時まで生き残ってください。",
     floor: (n) => n + "階",
     lift: "03号機",
     record: (n, best, target = 13) => "救出 " + n + "/" + target + " · 最高 " + best + "人",
@@ -10121,17 +10130,20 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
   function cleared(id) {
     return milestones[id] ? record(id) >= milestones[id] : record(id) != null;
   }
+  // Chapter previews and play access must agree, including older saves
+  // where a school result can predate the bus passenger milestone.
+  function prerequisite(id) {
+    if (id === campaign[0] || id <= legacy) return null;
+    const previous = campaign[campaign.indexOf(id) - 1];
+    if (!available(previous) || !cleared(previous)) return previous;
+    if (id === 7 && !cleared(6)) return 6;
+    return null;
+  }
   function available(id) {
-    if (!campaign.includes(id)) return false;
-    if (id <= legacy) return true;
-    // A pre-shuffle school result may predate the bus. It cannot by itself
-    // satisfy the old 20-passenger requirement for train access.
-    if (id === 7 && !cleared(6)) return false;
-    const i = campaign.indexOf(id);
-    return !i || (available(campaign[i-1]) && cleared(campaign[i-1]));
+    return campaign.includes(id) && prerequisite(id) == null;
   }
   return {
-    best, latest, record, cleared, available,
+    best, latest, record, cleared, available, prerequisite,
     unlocked: () => campaign.find(id => available(id) && !cleared(id)) ?? campaign.at(-1),
     complete(id, n) {
       const i = scoreSlot(id);
@@ -14742,8 +14754,7 @@ function filmstrip(tutorial, current) {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
     const direction = e.key === "ArrowRight" ? 1 : -1;
-    let next = (tutorial ? current : campaign.indexOf(current)) + direction;
-    while (nav.children[next]?.disabled) next += direction;
+    const next = (tutorial ? current : campaign.indexOf(current)) + direction;
     nav.children[next]?.click();
   };
   nav.replaceChildren();
@@ -14757,13 +14768,14 @@ function filmstrip(tutorial, current) {
     const num = document.createElement("span");
     num.textContent = digits(i + 1);
     button.append(thumb, num);
-    button.disabled = !tutorial && !logbook.available(n);
-    if (button.disabled) {
+    const locked = !tutorial && !logbook.available(n);
+    if (locked) {
+      button.className = "locked";
       button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
     } else if (!tutorial && logbook.cleared(n)) {
       button.className = "cleared";
     }
-    button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name));
+    button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name) + (locked ? ", " + words.locked : ""));
     button.setAttribute("aria-pressed", String(n === current));
     button.onclick = () => {
       if (tutorial) guidePage(n);
@@ -14777,17 +14789,29 @@ function filmstrip(tutorial, current) {
 function journeyGoal(n) {
   return words.journey(milestones[n], chapters[following(n)].name, n === 6);
 }
+function chapterRequirement(previous, n) {
+  if (milestones[previous]) {
+    const best = logbook.record(previous);
+    return words.journey(milestones[previous], chapters[n].name, previous === 6)
+      + (best ? " " + words.bus.record(best) : "");
+  }
+  const requirement = previous === shopId ? words.finishShop : words.finishChapter;
+  return requirement(words.chapter(digits(chapterNumber(previous))), chapters[previous].name);
+}
 function chapterCard(n) {
-  if (loadFailed || !logbook.available(n)) return;
+  if (loadFailed || !campaign.includes(n)) return;
   selected = n;
   const c = chapters[n];
-  slate("chapterNo", words.chapter(digits(chapterNumber(n))), c.hour.replace(".", ":"));
+  const previous = logbook.prerequisite(n);
+  const locked = previous != null;
+  el("story").classList.toggle("locked", locked);
+  slate("chapterNo", words.chapter(digits(chapterNumber(n))), locked ? words.locked : c.hour.replace(".", ":"));
   el("chapterName").textContent = c.name;
-  el("chapterText").textContent = c.intro + (milestones[n] && !logbook.available(following(n))
+  el("chapterText").textContent = locked ? "" : c.intro + (milestones[n] && !logbook.available(following(n))
     ? " " + journeyGoal(n) : "");
   el("site").textContent = c.site;
-  el("warning").textContent = c.warning;
-  el("enter").disabled = !ready;
+  el("warning").textContent = locked ? chapterRequirement(previous, n) : c.warning;
+  el("enter").disabled = locked || !ready;
   el("enter").textContent = !ready ? words.loading : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))
@@ -17733,7 +17757,7 @@ function menuLabel() {
 }
 el("start").onclick = () => chapterCard(logbook.unlocked());
 el("enter").onclick = () => {
-  if (!ready) return;
+  if (!ready || !logbook.available(selected)) return;
   chapter = selected;
   el("story").close();
   showOpening();

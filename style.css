@@ -1051,8 +1051,12 @@ form button {
   padding:.16em .55em;
   background:#0a0707ce;
 }
-.filmstrip button:disabled {cursor:default;color:#bbb2a0}
-.filmstrip button:disabled canvas {filter:grayscale(.85) brightness(.46)}
+#story.locked .panorama {filter:grayscale(1)}
+#story.locked :is(#site,#chapterText,.actions) {display:none}
+#story.locked #warning {font-size:clamp(13px,min(1.2vw,2.2dvh),23px);max-width:38ch;text-wrap:balance}
+#chapters .locked {color:#d5cdbd}
+#chapters .locked canvas {filter:grayscale(1) brightness(.63)}
+#chapters .locked:is(:hover,[aria-pressed="true"]) canvas {filter:grayscale(1) brightness(.96)}
 .filmstrip button svg {
   color:#d8ceba;
   width:clamp(17px,1.35vw,28px);
@@ -1136,7 +1140,9 @@ form button {
   .archive p,.archive p.note {font-size:clamp(11px,2.45vh,13px);line-height:1.45;margin-top:1.6vh;max-width:none}
   .actions {margin-top:2vh}
   .actions button {height:40px;font-size:14px}
-  .filmstrip button {height:13vh}
+  .filmstrip button {height:max(44px,13dvh)}
+  #chapters button svg {margin-top:14px}
+  #chapters span {font-size:11px;padding:.12em .26em}
   .filmstrip {padding-block:9px}
   .site,.slate {font-size:11px}
   #motionNotice {font-size:10px;line-height:1.3}
@@ -1167,6 +1173,11 @@ form button {
   #motionNotice {font-size:clamp(10px,2.5vw,14px);line-height:1.45}
   .filmstrip {gap:1.2vw;padding-block:1.4dvh}
   .filmstrip button {height:min(16vw,9dvh)}
+  #story.locked .panorama {height:66dvh}
+  #story.locked .caption {margin-bottom:5dvh}
+  #story.locked #warning {font-size:clamp(13px,3.55vw,18px)}
+  #chapters {grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.6vw,12px)}
+  #chapters button {height:clamp(46px,min(14vw,8dvh),92px)}
   .filmstrip button svg {margin-top:12px}
   .filmstrip span {padding:.12em .26em;font-size:clamp(11px,2.7vw,15px)}
   .negative {inset:9% 0 12%}
@@ -1182,9 +1193,17 @@ form button {
   .actions button {font-size:13px}
 }
 
+@media (orientation:portrait) and (max-height:610px) {
+  #story .caption {margin-bottom:1.8dvh}
+  #story .actions, #story p, #story p.note {margin-top:1dvh}
+  #story h3 {font-size:clamp(24px,7.65vw,28px)}
+}
 @media (orientation:landscape) and (max-height:410px) and (max-width:760px) {
   .archive .layout {padding-block:0 4px}
   .archive header button {min-height:32px}
+  #story .actions {margin-top:4px}
+  #story .actions button {height:36px}
+  #story .caption {padding-block:2px}
   .archive .caption {width:56%;padding-block:4px}
   .archive p,.archive p.note {margin-top:5px;line-height:1.34}
   .archive h3 {font-size:22px}

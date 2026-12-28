@@ -1317,7 +1317,7 @@ function menuLabel() {
 }
 el("start").onclick = () => chapterCard(logbook.unlocked());
 el("enter").onclick = () => {
-  if (!ready) return;
+  if (!ready || !logbook.available(selected)) return;
   chapter = selected;
   el("story").close();
   showOpening();

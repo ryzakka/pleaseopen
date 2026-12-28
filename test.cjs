@@ -3132,6 +3132,26 @@ test("The ten chapters retain stable scene IDs, with bus and rail milestones in 
   assert.equal(storyEnding(log.latest).total,4);
 });
 
+test("Locked previews name the unmet campaign step without unlocking it", () => {
+  const { campaign } = require("./story.js");
+  const bus = {best:19}, rail = {best:24};
+  const log = progressLog(bus, rail);
+  assert.deepEqual(campaign.map(log.prerequisite), [null, ...campaign.slice(0,-1)]);
+  assert.deepEqual(campaign.filter(log.available), [0]);
+  log.complete(9, 1);
+  assert.equal(log.record(9), null);
+  for (const id of [0, 1, 8, 2]) log.complete(id, 0);
+  assert.equal(log.prerequisite(4), 6);
+  bus.best++;
+  assert.equal(log.prerequisite(4), null);
+  log.complete(4, 0);
+  assert.equal(log.prerequisite(7), null);
+  assert.equal(log.prerequisite(3), 7);
+  rail.best++;
+  assert.equal(log.prerequisite(3), null);
+  assert.equal(log.unlocked(), 3);
+});
+
 test("Legacy readers keep prior access, and new saves remember sparse chapter IDs after reload", () => {
   const old=global.localStorage;
   const data=new Map();
@@ -3142,6 +3162,7 @@ test("Legacy readers keep prior access, and new saves remember sparse chapter ID
       const log=progressLog();
       for(let id=0;id<=n;id++)assert.ok(log.available(id));
       assert.equal(log.available(7),false);
+      assert.equal(log.prerequisite(7),n>=5?6:4);
     }
     data.set("pleaseopen.chapters.1",JSON.stringify([...rescueTargets,20]));
     const log=progressLog();

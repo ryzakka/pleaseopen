@@ -120,8 +120,7 @@ function filmstrip(tutorial, current) {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
     const direction = e.key === "ArrowRight" ? 1 : -1;
-    let next = (tutorial ? current : campaign.indexOf(current)) + direction;
-    while (nav.children[next]?.disabled) next += direction;
+    const next = (tutorial ? current : campaign.indexOf(current)) + direction;
     nav.children[next]?.click();
   };
   nav.replaceChildren();
@@ -135,13 +134,14 @@ function filmstrip(tutorial, current) {
     const num = document.createElement("span");
     num.textContent = digits(i + 1);
     button.append(thumb, num);
-    button.disabled = !tutorial && !logbook.available(n);
-    if (button.disabled) {
+    const locked = !tutorial && !logbook.available(n);
+    if (locked) {
+      button.className = "locked";
       button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
     } else if (!tutorial && logbook.cleared(n)) {
       button.className = "cleared";
     }
-    button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name));
+    button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name) + (locked ? ", " + words.locked : ""));
     button.setAttribute("aria-pressed", String(n === current));
     button.onclick = () => {
       if (tutorial) guidePage(n);
@@ -155,17 +155,29 @@ function filmstrip(tutorial, current) {
 function journeyGoal(n) {
   return words.journey(milestones[n], chapters[following(n)].name, n === 6);
 }
+function chapterRequirement(previous, n) {
+  if (milestones[previous]) {
+    const best = logbook.record(previous);
+    return words.journey(milestones[previous], chapters[n].name, previous === 6)
+      + (best ? " " + words.bus.record(best) : "");
+  }
+  const requirement = previous === shopId ? words.finishShop : words.finishChapter;
+  return requirement(words.chapter(digits(chapterNumber(previous))), chapters[previous].name);
+}
 function chapterCard(n) {
-  if (loadFailed || !logbook.available(n)) return;
+  if (loadFailed || !campaign.includes(n)) return;
   selected = n;
   const c = chapters[n];
-  slate("chapterNo", words.chapter(digits(chapterNumber(n))), c.hour.replace(".", ":"));
+  const previous = logbook.prerequisite(n);
+  const locked = previous != null;
+  el("story").classList.toggle("locked", locked);
+  slate("chapterNo", words.chapter(digits(chapterNumber(n))), locked ? words.locked : c.hour.replace(".", ":"));
   el("chapterName").textContent = c.name;
-  el("chapterText").textContent = c.intro + (milestones[n] && !logbook.available(following(n))
+  el("chapterText").textContent = locked ? "" : c.intro + (milestones[n] && !logbook.available(following(n))
     ? " " + journeyGoal(n) : "");
   el("site").textContent = c.site;
-  el("warning").textContent = c.warning;
-  el("enter").disabled = !ready;
+  el("warning").textContent = locked ? chapterRequirement(previous, n) : c.warning;
+  el("enter").disabled = locked || !ready;
   el("enter").textContent = !ready ? words.loading : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))
