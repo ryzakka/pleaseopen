@@ -4640,6 +4640,58 @@ test("The last anomaly hold retains a retry even after an early fast stage", () 
   }
 });
 
+test("Chapters 1–7 allow one missed pulse per encounter, including ordinary doors", () => {
+  for (let bab=1;bab<=7;bab++) for (const reduced of [false,true]) {
+    const ease = reduced ? 1.35 : 1;
+    const kind = bab===7 ? "relay" : bab===3 ? "shutter" : "hook";
+    // Select a random beat even in chapters that normally favour taps.
+    let seed=111;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    let played = 0;
+    for (let run=0;run<50;run++) {
+      const p = doorPattern(bab,kind,reduced,random,bab===7);
+      const i = p.stages.findIndex(s=>s.type==="beat");
+      if (i<0) continue;
+      played++;
+      const s=p.stages[i];
+      const period=bab<=3 ? 1 : bab<=6 ? .95 : .90;
+      assert.equal(s.tempo,period*ease);
+      assert.ok(Math.abs(p.tolerance*2-(period-.26)*ease)<1e-8);
+      assert.ok(p.budget>=p.stages.reduce((sum,item)=>sum+item.cost,0)+s.tempo);
+      p.index=i;
+      p.beat=s.tempo+s.lead;
+      advancePattern(p,p.beat+p.tolerance+.03);
+      assert.equal(patternPress(p,s.open),false);
+      assert.equal(p.mistakes,0);
+      assert.equal(p.hits,0);
+      assert.equal(p.speed,1);
+      assert.equal(p.surge,0);
+      advancePattern(p,p.beat-p.tolerance-p.time+.01);
+      assert.ok(crossedBeat(p,p.time-.02));
+      advancePattern(p,.55);
+      assert.ok(patternPress(p,s.open));
+      advancePattern(p,p.beat+p.tolerance-p.time+.01);
+      assert.equal(p.mistakes,1);
+      assert.ok(p.surge>0);
+    }
+    assert.ok(played>0);
+  }
+});
+
+test("Later chapters still penalize the first missed pulse and sound at the midpoint", () => {
+  for (let bab=8;bab<=11;bab++) {
+    const p=doorPattern(bab,"jam",false,()=>0,true);
+    p.index=p.stages.findIndex(s=>s.type==="beat");
+    p.beat=p.stages[p.index].tempo+p.stages[p.index].lead;
+    advancePattern(p,p.beat-p.tolerance+.01);
+    assert.equal(crossedBeat(p,0),false);
+    advancePattern(p,p.tolerance);
+    assert.equal(crossedBeat(p,p.time-.02),true);
+    advancePattern(p,p.tolerance);
+    assert.equal(p.mistakes,1);
+  }
+});
+
 test("All four station faults use a steady beat and allow time to switch sides", () => {
   let seed = 142;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -4648,20 +4700,20 @@ test("All four station faults use a steady beat and allow time to switch sides",
     for (const fault of ["pressure","power","rebound","relay"]) {
       for (let i=0;i<50;i++) {
         const p = challengePattern(7,{fault},"forest",reduced,random);
-        assert.equal(p.tolerance,.23*ease);
+        assert.ok(Math.abs(p.tolerance-.32*ease)<1e-9);
         assert.ok(p.stages.some(s=>s.type==="beat"));
         for (const [j,s] of p.stages.entries()) {
           if (s.type!=="beat") continue;
-          assert.equal(s.tempo,.75*ease);
+          assert.equal(s.tempo,.90*ease);
           const switched = j>0 && s.open!==p.stages[j-1].open;
-          assert.equal(s.lead,(switched ? .51 : .36)*ease);
+          assert.equal(s.lead,(switched ? .65 : .45)*ease);
           assert.equal(s.cost,s.pause+(s.lead+s.n*s.tempo));
         }
       }
     }
   }
-  assert.equal(challengePattern(7,{},"signal",false).station,false);
-  assert.equal(challengePattern(6,{kind:"phantom"},"snare",false).station,false);
+  assert.equal(challengePattern(7,{},"signal",false).steady,false);
+  assert.equal(challengePattern(8,{kind:"phantom"},"snare",false).steady,false);
 });
 
 test("Station audio cues fire once when green begins, including in both practice modes", () => {
@@ -4861,7 +4913,8 @@ test("The final cue cannot inherit banked seconds, even after very fast taps", (
     const remaining = last.cost+3;
     const rate = finalApproach(p,remaining,1);
     const spare = remaining/rate-last.cost;
-    assert.ok(Math.abs(spare-(.46-.34*(bab-1)/9))<1e-9);
+    const retry = bab<=7 && last.type==="beat" ? last.tempo : 0;
+    assert.ok(Math.abs(spare-(.46-.34*(bab-1)/9)-retry)<1e-9);
     assert.equal(finalApproach(p,.05,rate),rate);
     if (last.type==="tap" && last.n>1) {
       p.hits = last.n-1;

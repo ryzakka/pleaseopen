@@ -19502,9 +19502,13 @@ function doorPattern(bab, kind, reduced, random = Math.random, anomaly = false) 
   const ease = reduced ? 1.35 : 1;
   const count = (bab <= 3 ? 2 : bab <= 6 ? 3 : bab < 10 ? 4 : 5) +
     (random() < .34 ? 1 : 0) + (!anomaly && bab >= 10 && random() < .25 ? 1 : 0);
-  const station = anomaly && bab === 7;
+  // The first seven chapters use a predictable pulse. Aone's separate
+  // arrow-only signal has its own clock and never consumes a beat.
+  const steady = bab <= 7 && kind !== "signal";
+  const pulse = (bab <= 3 ? 1 : bab <= 6 ? .95 : .90) * ease;
   const beats = (anomaly ? .61 - .11*difficulty : .49 - .18*difficulty) * ease;
-  const tolerance = (station ? .23 : anomaly ? .204 - .033*difficulty : .15 - .069*difficulty) * ease;
+  const tolerance = steady ? (pulse - .26*ease)/2 :
+    (anomaly ? .204 - .033*difficulty : .15 - .069*difficulty) * ease;
   const interval = (anomaly ? .24 - .025*difficulty : .202 - .052*difficulty) * ease;
   const stages = [];
   const reactionTime = (anomaly ? .49 - .05*difficulty : .37 - .11*difficulty) * ease;
@@ -19537,16 +19541,15 @@ function doorPattern(bab, kind, reduced, random = Math.random, anomaly = false) 
     const pause = i ? (.25 + random() * .36) * ease : 0;
     const band = (anomaly ? .44 - .076*difficulty : .29 - .14*difficulty) * ease;
     const duration = (.46 + random() * .48) * ease;
-    // Keep the train at 80 bpm across all four faults. Count the longer
-    // hand-off in the pursuit budget as well as the first visual cue.
-    const trainBeat = station && type === "beat";
-    const tempo = trainBeat ? .75*ease : beats * (.95 + random() * .17);
+    const steadyBeat = steady && type === "beat";
+    const tempo = steadyBeat ? pulse : beats * (.95 + random() * .17);
     const switching = i > 0 && open !== stages[i-1].open;
-    const lead = trainBeat ? (switching ? .51 : .36)*ease :
+    const lead = steadyBeat ? (switching ? .65 : .45)*ease :
       anomaly && type === "beat" ? .24*ease : 0;
     const cost = pause + (type === "beat" ? lead + tempo*n : reactionTime +
       (type === "hold" ? duration + band*.5 : (n-1)*interval));
-    const retry = anomaly ? (type === "hold" ? duration + band + reactionTime : tempo) : 0;
+    const retry = steadyBeat ? tempo :
+      anomaly ? (type === "hold" ? duration + band + reactionTime : tempo) : 0;
     stages.push({type, n, pause, band, duration, tempo, lead, open, cost, retry});
     budget += cost;
   }
@@ -19554,9 +19557,12 @@ function doorPattern(bab, kind, reduced, random = Math.random, anomaly = false) 
   const margin = (anomaly ? .95 - .18*difficulty : .46 - .34*difficulty) * ease;
   // Reserve one retry through the final cue. A hold needs its entire
   // duration again after a miss, whereas a lost beat costs one pulse.
-  if (anomaly) budget += Math.max(...stages.map(s => s.retry)) + .59*difficulty*ease;
+  // One missed pulse can be replayed. Include it in the pursuit clock
+  // even on ordinary doors, without stacking it on the anomaly reserve.
+  budget += Math.max(...stages.map(s => s.retry));
+  if (anomaly) budget += .59*difficulty*ease;
   return {
-    stages, tolerance, reduced, anomaly, station, total: stages.reduce((n,s)=>n+s.n,0),
+    stages, tolerance, reduced, anomaly, steady, missedBeatAt: -Infinity, total: stages.reduce((n,s)=>n+s.n,0),
     interval, margin, budget: budget + margin,
     time: 0, index: 0, hits: 0, start: 0, beat: stages[0].tempo + stages[0].lead, held: null,
     mistakes: 0, speed: 1, surge: 0, errorAt: -Infinity, done: false,
@@ -19573,7 +19579,8 @@ function finalApproach(p, remaining, scale) {
   const cost = !p.hits ? s.cost : s.type === "beat"
     ? p.beat - p.time + s.tempo * (s.n - p.hits - 1)
     : (s.n - p.hits) * p.interval;
-  const reserve = p.mistakes ? 0 : s.retry;
+  const retryUsed = p.mistakes || (s.type === "beat" && isFinite(p.missedBeatAt));
+  const reserve = retryUsed ? 0 : s.retry;
   return Math.max(scale, remaining / (cost*p.speed + p.margin + reserve));
 }
 
@@ -19591,11 +19598,11 @@ function doorFault(p) {
   return false;
 }
 
-// In Aone, sound the cue as the green band opens so players reacting
+// On steady beats, sound the cue as the green band opens so players reacting
 // by ear have the same window as players watching the button.
 function crossedBeat(p, previous) {
   if (p.stages[p.index]?.type !== "beat") return false;
-  const cue = p.station ? p.beat - p.tolerance : p.beat;
+  const cue = p.steady ? p.beat - p.tolerance : p.beat;
   return previous < cue && p.time >= cue;
 }
 
@@ -19606,7 +19613,8 @@ function advancePattern(p, dt, drill) {
   const s = p.stages[p.index];
   if (s?.type === "beat" && p.time > p.beat + p.tolerance) {
     p.beat += s.tempo;
-    doorFault(p);
+    if (!p.steady || isFinite(p.missedBeatAt)) doorFault(p);
+    p.missedBeatAt = p.time;
   }
   if (p.held != null && p.time > p.held + s.duration + s.band) doorFault(p);
   return drill ? advanceThreat(drill, dt) : dt * p.speed;
@@ -19615,6 +19623,8 @@ function advancePattern(p, dt, drill) {
 function patternPress(p, open, release = false) {
   if (p.done || (release && p.held == null)) return false;
   const s = p.stages[p.index];
+  // A late touch belongs to the missed pulse, not to the next one.
+  if (p.steady && s.type === "beat" && p.time - p.missedBeatAt < .14) return false;
   if (p.time < p.start || open !== s.open) return doorFault(p);
   if (s.type === "hold") {
     if (!release) {
@@ -19647,11 +19657,11 @@ function practicePattern(bab, kind, guided, reduced, random = Math.random) {
   const p = doorPattern(bab, kind, reduced, random, true);
   if (!guided) return p;
   const ease = reduced ? 1.35 : 1;
-  p.tolerance = .25*ease;
+  p.tolerance = (p.steady ? .42 : .25)*ease;
   p.stages = ["tap","hold","beat","tap"].map((type,i,order) => ({
     type, n: [3,1,3,2][i], open:openContact(kind,i,order.length),
     pause:i ? 1.1*ease : 0, band:.65*ease, duration:.9*ease,
-    lead:type==="beat" ? .8*ease : 0, tempo:.95*ease
+    lead:type==="beat" ? .8*ease : 0, tempo:(p.steady ? 1.15 : .95)*ease
   }));
   p.total = p.stages.reduce((n,s)=>n+s.n,0);
   p.beat = p.stages[0].tempo;
@@ -20111,8 +20121,8 @@ function bindTraining() {
     source = p.held != null ? key : null;
     let error;
     if (scored) {
-      // Avoid a second tick between train pulses. Keep the stage brake.
-      if (!p.station || stage.type !== "beat" || !p.hits) fx.relayTick(id,!p.hits);
+      // Avoid a second tick between steady pulses. Keep the stage brake.
+      if (!p.steady || stage.type !== "beat" || !p.hits) fx.relayTick(id,!p.hits);
     } else if (p.time < p.start) error = "stop";
     else if (open !== stage.open) error = "arrow";
     else if (stage.type === "beat") error = "beat";

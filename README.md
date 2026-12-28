@@ -210,8 +210,15 @@ papan ketik. Keempat aba-aba bisa berganti di tengah serangan.
 - **Ikuti irama** berarti ketuk sekali tiap kali garis mencapai zona terang.
 - **Tekan tahan** berarti tahan hingga muncul **Lepas!** lalu segera lepas.
 
+Di Bab 01–07, bunyi irama menandai awal zona hijau. Ketuk sekali saat
+tombol menyala. Jarak antarketukan tetap 1 detik di Bab 01–03, 0,95 detik
+di Bab 04–06, dan 0,90 detik di Bab 07. Sekali per gangguan, jika satu
+bunyi terlewat, tunggu bunyi berikutnya. Hitungan tetap sama dan hantu
+terus mendekat tanpa menyambar. Salah tombol tetap dihitung.
+
 Angka di kanan menunjukkan tahap saat ini. Garis merah tipis menunjukkan
-sisa jarak ke pintu. Salah tombol, melewatkan irama, menekan saat jeda,
+sisa jarak ke pintu. Salah tombol, melewatkan irama setelah kesempatan
+mengulang habis, menekan saat jeda,
 atau melepas di luar zona membuat hantu menyambar lebih dekat dan makin
 cepat sampai akhir serangan. Ketukan selama jeda tidak disimpan.
 Perhatikan geraknya. Anak di apartemen bisa melompati keranjang, sosok
@@ -235,8 +242,8 @@ atau 4× bila pengurangan gerakan aktif. Mode ini juga memperlebar waktu
 respons dan meringankan hukuman.
 
 Waktu yang dihemat di awal bisa membantu mengejar ketertinggalan.
-Di luar KRL, irama pertama tiap tahap janggal mendapat tambahan 240
-milidetik untuk membaca aba-aba. Jika belum melakukan kesalahan, sebagian cadangan waktu
+Di Bab 08–11, irama pertama tiap tahap janggal mendapat tambahan 240
+milidetik untuk membaca aba-aba. Jika belum melakukan kesalahan, cadangan waktu
 tetap tersedia untuk mencoba lagi pada tahap terakhir. Di Bab 11, waktu
 melepas tombol sekitar 356 milidetik tanpa pengurangan gerakan.
 Jeda merah tetap termasuk dalam hitungan. Sinyal panah pendek di KRL
@@ -423,8 +430,8 @@ sendiri. Tunggu sampai salah satu tombol menyala.
 
 Saat muncul **Ikuti irama**, ketuk sekali tiap bunyi. Bunyi menandai awal
 zona hijau. Dalam permainan dan latihan **Pola acak**, jarak antarketukan
-tetap 0,75 detik dan zona hijau berlangsung 0,46 detik. Kamu mendapat
-tambahan 0,15 detik sebelum irama pertama jika harus berganti tombol.
+tetap 0,90 detik dan zona hijau berlangsung 0,64 detik. Kamu mendapat
+tambahan 0,20 detik sebelum irama pertama jika harus berganti tombol.
 **Panduan** dan mode pengurangan gerak tetap lebih pelan.
 
 - **Tekanan bocor.** Ikuti pola dengan tombol jingga.

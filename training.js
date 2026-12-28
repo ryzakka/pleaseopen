@@ -66,8 +66,8 @@ function bindTraining() {
     source = p.held != null ? key : null;
     let error;
     if (scored) {
-      // Avoid a second tick between train pulses. Keep the stage brake.
-      if (!p.station || stage.type !== "beat" || !p.hits) fx.relayTick(id,!p.hits);
+      // Avoid a second tick between steady pulses. Keep the stage brake.
+      if (!p.steady || stage.type !== "beat" || !p.hits) fx.relayTick(id,!p.hits);
     } else if (p.time < p.start) error = "stop";
     else if (open !== stage.open) error = "arrow";
     else if (stage.type === "beat") error = "beat";
