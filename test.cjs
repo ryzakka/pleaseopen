@@ -4941,7 +4941,7 @@ test("Each chapter has two local uniforms and two distinct leaper portraits", ()
 test("Both uniforms can walk in disguise, fold on cue or crawl from the start", () => {
   for (let bab=1;bab<=11;bab++) for (const role of [0,.99]) {
     const make=chance=>{
-      const rolls=[.52,role,chance];
+      const rolls=[.52,role,chance,.2];
       return Leap.flight(bab,-1,false,4,()=>rolls.shift());
     };
     const j=make(.1),direct=make(.9);
@@ -4974,6 +4974,77 @@ test("The shutter allows the full approach even when the impostor follows a resc
   assert.equal(direct.launch,rescue+.39);
 });
 
+// The crawler's joint coordinates are local to its supporting surface.
+function leapHands(m) {
+  const {axis:a,lane}=m;
+  return Gait.crawler(m).limbs.map(({wrist:{x,y}})=>a ?
+    {x:lane+a.x+a.c*x-a.s*y,y:a.y+a.s*x+a.c*y} : {x:lane+x,y});
+}
+
+test("Leapers use the architecture of their stops and keep both approaches available", () => {
+  for(let bab=1;bab<=11;bab++) {
+    const outdoors=bab===5 || bab===7;
+    for(const mimic of [false,true]) {
+      const moves=new Set();
+      for(let i=0;i<100;i++) {
+        const rolls=[.4,.7,mimic?.1:.8,i/100];
+        const j=Leap.flight(bab,1,false,4,()=>rolls.shift(),i%8);
+        assert.equal(j.mimic,mimic);
+        moves.add(j.path);
+        assert.ok(j.path);
+        if(mimic) assert.equal(Leap.pose(j,j.launch-.32).axis,null);
+        if(outdoors) assert.ok(["cross","skim","vault"].includes(j.path));
+      }
+      assert.ok(moves.size>=3);
+      assert.equal(moves.has("wall"),!outdoors && !mimic);
+      assert.equal(moves.has("ceiling"),!outdoors && !mimic);
+      assert.equal(moves.has("bank"),!outdoors);
+    }
+  }
+});
+
+test("Wall and ceiling grips follow the supporting plane, then release towards the sill", () => {
+  for(const side of [-1,1]) for(const bab of [1,3,6,8,9,10,11]) {
+    for(const path of ["ceiling","wall","bank"]) {
+      const j={...Leap.flight(bab,side,false,4,()=>.88),path};
+      const touch=j.launch+(path==="bank"?.38:0)*(j.land-j.launch);
+      for(const hand of leapHands(Leap.pose(j,touch))) {
+        const gap=path==="ceiling"?j.height-hand.y:j.width-side*hand.x;
+        assert.ok(Math.abs(gap-.049)<1e-7);
+      }
+      const landed=Leap.pose(j,j.land);
+      assert.equal(landed.axis,null);
+      assert.ok(Math.abs(landed.lane)<1e-8);
+      for(const hand of leapHands(landed))assert.equal(hand.y,.049);
+    }
+  }
+});
+
+test("The seven arcs stay continuous and never borrow time from the last two steps", () => {
+  for(const side of [-1,1]) {
+    const j=Leap.flight(10,side,false,3.2,()=>.9);
+    const heights=new Set();
+    for(const path of ["ceiling","wall","straight","skim","cross","bank","vault"]) {
+      j.path=path;
+      let previous=Leap.pose(j,j.launch);
+      for(let i=1;i<=160;i++) {
+        const pose=Leap.pose(j,j.launch+(j.land-j.launch)*i/160);
+        assert.ok(pose.left<previous.left);
+        assert.ok(Math.abs(pose.lane-previous.lane)<.05);
+        const hands=leapHands(pose);
+        const prior=leapHands(previous);
+        for(let h=0;h<2;h++)
+          assert.ok(Math.hypot(hands[h].x-prior[h].x,hands[h].y-prior[h].y)<.1);
+        if(i===80) heights.add(hands[0].y.toFixed(3));
+        previous=pose;
+      }
+      assert.ok(Math.abs(previous.left-1)<1e-8);
+      assert.equal(Leap.pose(j,j.at).left,0);
+    }
+    assert.equal(heights.size,7);
+  }
+});
+
 test("The leaper lands two floor intervals out, plants both palms and never retreats", () => {
   for (let bab=1; bab<=11; bab++) for (const soft of [false,true]) {
     for (const pick of [0,.45,.99]) {
@@ -4982,11 +5053,12 @@ test("The leaper lands two floor intervals out, plants both palms and never retr
       assert.equal(Leap.pose(j,j.launch).left*2,j.span);
       const landing = Leap.pose(j,j.land);
       assert.equal(landing.left*2*Stride.metres,1.5);
-      const air = Gait.crawler(Leap.pose(j,(j.land+j.launch)/2));
-      const palms = Gait.crawler(landing).limbs;
+      const air = leapHands(Leap.pose(j,(j.land+j.launch)/2));
+      const palms = leapHands(landing);
+      if (soft) assert.equal(Leap.pose(j,(j.land+j.launch)/2).axis,null);
       for (let i=0;i<2;i++) {
-        assert.ok(air.limbs[i].wrist.y>palms[i].wrist.y+.25);
-        assert.equal(palms[i].wrist.y,.049);
+        assert.ok(air[i].y>palms[i].y+.25);
+        assert.equal(palms[i].y,.049);
       }
       let prev = Infinity;
       for (let f=0;f<150;f++) {
@@ -5001,12 +5073,13 @@ test("The leaper lands two floor intervals out, plants both palms and never retr
 });
 
 test("Jump, palm impact and the last scrape each sound once even at low frame rates", () => {
-  const j=Leap.flight(11,1,false,3.2);
-  for (const fps of [12,30,60,120]) {
+  for (const path of ["wall","ceiling","bank","skim"]) for (const fps of [12,30,60,120]) {
+    const j={...Leap.flight(11,1,false,3.2),path};
     const cues=[];
     for (let i=0;i<fps*5;i++)
       Leap.sounds(j,i/fps,(i+1)/fps,name=>cues.push(name));
-    assert.deepEqual(cues,["coil","jump","land","scrape"]);
+    assert.deepEqual(cues,path==="bank" ? ["coil","jump","rebound","land","scrape"] :
+      ["coil","jump","land","scrape"]);
   }
 });
 

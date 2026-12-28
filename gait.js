@@ -758,6 +758,7 @@ const Gait = (() => {
     // and takes the landing through bent elbows. Keep ground contacts fixed.
     const air = m.air ?? 0, impact = m.impact ?? 0;
     const rise = .47 * air, plant = m.plant ?? 0;
+    const tuck=m.tuck ?? 0, reach=m.reach ?? 0, brace=m.brace ?? 0;
     const heave = mix(0.03, 0.046, rush) * Math.sin(2 * a - 0.48);
     const pelvis = {
       x: -lean * 0.041,
@@ -793,11 +794,20 @@ const Gait = (() => {
         y: 0.049 + palm.y*(1-plant) + rise + .24*air,
         z: 0.121 + palm.z*(1-plant) + .32*air,
       };
+      // Lead with one arm across the aisle. Draw the hands and knees
+      // inward on the high vault, and load the elbows against the wall.
+      wrist.x -= .08*reach + side*.15*tuck;
+      wrist.z += side*.14*reach - .14*tuck;
+      wrist.y += side*.08*reach - .1*tuck;
+      shoulder.y -= .055*brace;
       const elbow = joint(shoulder, wrist, 0.262, -1);
       elbow.x += side * (0.075 + 0.058 * Math.sin(palm.swing * Math.PI));
       const hip = { x: pelvis.x + side * 0.087, y: pelvis.y, z: pelvis.z };
       const ankle = { x: side * (0.148+.07*air), y: 0.04 + hind.y + rise + .16*air,
         z: hind.z - 0.384 - .18*air };
+      ankle.z += .37*tuck - .17*Math.abs(reach);
+      ankle.y += .16*tuck - hind.y*brace;
+      ankle.x += side*.05*brace;
       const knee = joint(hip, ankle, 0.232, 1);
       knee.x += side * 0.126;
       return { side, shoulder, elbow, wrist, hip, knee, ankle };

@@ -458,7 +458,7 @@ function updateShop(dt) {
   shift.seconds += dt;
   const result = shopTick(visitor, dt, (name,left) => {
     if (visitor.leap && name==="step") fx.step(left,visitor.side*.5);
-    else if (visitor.leap && name!=="latch") fx.leap(name,visitor.side);
+    else if (visitor.leap && name!=="latch") fx.leap(name,visitor.side,visitor.leap.path);
     else if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
     else if (name === "latch") fx.latch();
     else if (name === "board") {

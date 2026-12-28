@@ -1504,9 +1504,19 @@ const fx = (() => {
       play(247, 74, 0.2, 0.18, 0.064);
       play(980, 180, 0.32, 0.22, 0, true);
     },
-    leap(cue,side) {
+    leap(cue,side,path) {
       if (!ac || muted) return;
-      const target = inHall(cue === "coil" ? side*.45 : 0,.22);
+      const lateral = cue==="rebound" || (cue==="jump" && (path==="wall" || path==="cross"));
+      const target = inHall(lateral ? side*.79 : cue==="coil" ? side*.45 : 0,.22);
+      if (cue==="rebound") {
+        play(201,62,.115,.23,0,false,target,.002);
+        play(1980,320,.087,.17,.012,true,target);
+        return;
+      }
+      if (cue==="coil" && path==="ceiling")
+        play(2680,790,.19,.115,.052,true,target);
+      if (cue==="jump" && (path==="wall" || path==="skim"))
+        play(1560,170,.16,.16,0,true,target);
       if (cue === "coil") {
         play(1780,410,.17,.17,0,true,target);
         play(243,79,.15,.14,.034,false,target);

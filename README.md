@@ -152,6 +152,18 @@ di rumah sakit atau dua penambang dengan perlengkapan berbeda di tambang.
 Keduanya bisa langsung merangkak atau menyamar. Peluang menyamar saat
 Pelompat muncul naik dari 32% di bab pertama hingga 59% di bab terakhir.
 
+Gerakannya dipilih acak sesuai lokasi. Di apartemen tua, perhatikan kedua
+sisi lorong. Pelompat bisa merayap di dinding lalu menolak ke tengah.
+Di sekolah, rumah sakit, dan tambang, ia lebih sering bergelantungan
+terbalik lalu menjatuhkan diri sambil berputar. Di pabrik, ia bisa melompat
+dari lantai, menumpu sebentar di dinding, lalu memantul ke arahmu.
+Bunyi benturan dari samping menandai tolakan kedua.
+
+Di halte dan peron, ia menyambar menyilang, melesat rendah, atau melompat
+tinggi dengan lutut terlipat. Mode pengurangan gerak menghindari putaran
+dan pantulan. Semua lintasan berakhir di titik yang sama dan memberi waktu
+reaksi yang sama dalam satu bab dan mode.
+
 Penyamar berjalan seperti orang biasa selama dua detik. Perhatikan empat
 langkahnya. Wajahnya berubah dan tubuhnya melipat saat terdengar bunyi
 tarikan, 240 milidetik sebelum ia melompat.

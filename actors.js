@@ -28,6 +28,7 @@ function makeGhostRenderer(image) {
   }
   const texture = atlas();
   let distance, lane, light, ceiling, minX, minY, maxX, maxY;
+  let axis;
   const focal = 538;
   // Roll the articulated body around the corridor axis, keeping the
   // camera at eye level. Contact points project onto the ceiling plane.
@@ -35,6 +36,11 @@ function makeGhostRenderer(image) {
   const projectY = (y, scale) =>
     281 + (0.76 - (ceiling ? ceilingHeight - y : y)) * scale;
   function vertex(x, y, z, u, v, l) {
+    if (axis) {
+      const dx = axis.x+axis.c*x-axis.s*y;
+      y = axis.y+axis.s*x+axis.c*y;
+      x = dx;
+    }
     const scale = focal / Math.max(0.28, distance - z);
     const px = 480 + (lane + (ceiling ? -x : x)) * scale,
       py = projectY(y, scale);
@@ -448,12 +454,15 @@ function makeGhostRenderer(image) {
       [offset(head, 0.01, -0.124), 0.046, 0.043, 211, 1005, 33, cant],
     ]);
   }
-  function shadow(ctx, x, z, radius, opacity) {
+  function shadow(ctx, x, z, radius, opacity, surface=false) {
+    if (opacity<=0) return;
     const s = focal / Math.max(0.28, distance - z);
-    const y = projectY(0, s);
+    const y = projectY(surface ? axis.y+axis.s*x : 0, s);
     if (y > H + 15 || y < -15) return;
     ctx.save();
+    if (surface) x = axis.x+axis.c*x;
     ctx.translate(480 + (lane + (ceiling ? -x : x)) * s, y);
+    if (surface) ctx.rotate(-axis.angle);
     ctx.scale(radius * s, radius * s * 0.26);
     const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
     shade.addColorStop(0, "rgba(0,0,0," + opacity + ")");
@@ -465,6 +474,7 @@ function makeGhostRenderer(image) {
   depth.fill(-Infinity);
   return function render(ctx, m, x, z, level) {
     ceiling = m.ceiling;
+    axis = m.axis;
     distance = z;
     lane = x;
     light = level;
@@ -488,18 +498,16 @@ function makeGhostRenderer(image) {
       color.fill(0, start, start + w);
       depth.fill(-Infinity, start, start + w);
     }
-    shadow(ctx, 0, 0, m.crawl ? 0.41 : 0.25, 0.55 - .31*(m.air ?? 0));
+    const grounded = axis ? Math.max(0,1-m.elevation*2) : 1;
+    shadow(ctx, 0, 0, m.crawl ? 0.41 : 0.25, (0.55 - .31*(m.air ?? 0))*grounded);
     for (const limb of body.limbs) {
       const contact = m.crawl ? limb.wrist : limb.ankle;
-      shadow(
-        ctx,
-        contact.x,
-        contact.z,
-        0.095,
-        Math.max(0, 0.94 - 5 * contact.y),
-      );
+      // Occlusion under each hand follows the wall or the ceiling.
+      const surface = axis && m.elevation>.15;
+      shadow(ctx,contact.x,contact.z,.095,
+        Math.max(0,.94-5*contact.y)*(surface ? 1 : grounded),surface);
     }
-    if (!ceiling && !m.air && top + h < H) {
+    if (!ceiling && !axis && !m.air && top + h < H) {
       ctx.save();
       ctx.globalAlpha *= 0.11;
       ctx.translate(0, top + h);

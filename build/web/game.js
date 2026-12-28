@@ -1605,11 +1605,38 @@ const Leap = (() => {
      look(2,["mineFaces",0,1,2,2],"mask",.5,.95)],
   ];
 
-  function flight(bab, side, soft, launch, random = Math.random) {
+  // Width from the centreline, ceiling height, exposed approaches and
+  // attacks from the floor. A walking impostor must start on the floor.
+  // Repeated entries weight the draw. Roll once, never per frame.
+  const locations = [
+    [.84,1.44, ["wall","wall","ceiling"],    ["straight","bank","skim"]],  // old flats
+    [.96,1.53, ["wall","ceiling"],           ["bank","bank","vault","straight"]],
+    [1.03,1.55,["wall","wall","ceiling"],    ["skim","skim","bank","straight"]], // shelves
+    [1.18,1.78,["ceiling","wall"],           ["vault","cross","bank","vault"]],
+    [0,0,      [],                           ["cross","cross","skim","vault"]], // street
+    [.89,1.55, ["wall","ceiling","ceiling"], ["bank","skim","straight"]],
+    [0,0,      [],                           ["vault","cross","skim","vault"]], // platform
+    [.94,1.44, ["ceiling","ceiling","wall"], ["skim","bank","skim","straight"]],
+    [1.06,1.7, ["ceiling","wall"],           ["bank","bank","skim","vault"]],
+    [1.1,1.82, ["wall","ceiling"],           ["vault","bank","cross"]],
+    [.79,1.36, ["wall","ceiling","ceiling"], ["skim","bank","straight"]],
+  ];
+  const rebound = .38;
+  function flight(bab, side, soft, launch, random = Math.random, hall) {
     const heat = (bab - 1) / 10;
     const span = 8 + Math.floor(random()*3);
     const identity = outfits[bab-1][Math.floor(random()*2)];
     const mimic = random() < .32 + heat*.27;
+    const [width,height,surfaces,ground] = locations[bab-1];
+    // Only the first three bus stops have benches. Never cling to open air.
+    const floor = bab===5 && hall < 3 ? ["vault","vault","cross","skim"] :
+      bab===7 && [1,5,7].includes(hall) ? ["cross","skim","cross","vault"] : ground;
+    const roll = random();
+    const cling = !mimic && !soft && surfaces.length && roll<.76;
+    const pool = soft ? ["straight","skim","vault"] : cling ? surfaces : floor;
+    const bias = mimic || soft || !surfaces.length ? roll :
+      cling ? roll/.76 : (roll-.76)/.24;
+    const path = pool[Math.min(pool.length-1,Math.floor(bias*pool.length))];
     // At the shutter the aisle only becomes visible once the rescue ends.
     if (bab === 3 && mimic) launch += 1.89;
     const start = launch - (mimic ? 2.28 : 1.78);
@@ -1617,11 +1644,69 @@ const Leap = (() => {
     const land = launch + air;
     const resume = land + .30 - .11*heat + (soft ? .24 : 0);
     const charge = (bab < 6 ? 2/3 : .5) + (soft ? .12 : 0);
-    return {identity, mimic, start, side, soft, span, launch, land, resume, at:resume+charge};
+    return {identity, mimic, path, width, height, start, side, soft, span, launch, land, resume, at:resume+charge};
+  }
+
+  // The rig rolls about its chest in 3D. Keep its palms on the supporting
+  // plane until push-off, then bring every route back to the same floor tile.
+  function trajectory(j, approach, fly, arc) {
+    const {path,side,width,height} = j;
+    let lane = (1-fly)*(.35+.24*approach);
+    let roll=0, elevation=0, air=arc, brace=0, reach=0, tuck=0;
+    if (path==="wall") {
+      const grip = 1-ease(fly/.72);
+      lane = (width-.32)*(1-fly) - .38*arc;
+      elevation = (.61-.38*approach)*(1-fly);
+      roll = Math.PI/2*grip - .26*arc;
+      air *= .73;
+      reach = arc;
+    } else if (path==="ceiling") {
+      const grip = 1-ease((fly-.07)/.78);
+      lane *= 1.21;
+      elevation = (height-.64)*(1-fly*fly);
+      roll = Math.PI*grip;
+      air *= .45;
+      tuck = arc;
+    } else if (path==="bank") {
+      // Break the lateral velocity at the wall, without stopping depth travel.
+      const toWall = fly<=rebound;
+      const push = toWall ? fly/rebound : (1-fly)/(1-rebound);
+      brace = ease((push-.46)/.54);
+      lane = (toWall ? lane*(1-push) : -.3*arc*(1-push)) + (width-.32)*push;
+      roll = Math.PI/2*brace;
+      elevation = .54*push;
+      air *= 1-brace;
+      reach = arc*(1-brace);
+    } else if (path==="skim") {
+      air *= .43;
+      reach = arc;
+      roll = -.36*arc;
+      lane *= 1+.72*arc;
+    } else if (path==="cross") {
+      lane = ((width ? .68 : .96)+.18*approach)*(1-fly) - .92*arc;
+      roll = .56*arc;
+      reach = arc;
+    } else if (path==="vault") {
+      air *= 1.38;
+      tuck = arc;
+      roll = -.21*arc;
+    }
+    if (j.soft) {
+      air = Math.max(air*.45,arc*.41);
+      roll = 0;
+      reach *= .4;
+      tuck *= .4;
+    }
+    // Rotate around the moving ribcage, not the origin at the feet.
+    const pivot=.32+.47*air;
+    const c=Math.cos(roll), s=side*Math.sin(roll);
+    const axis=roll || elevation ? {c,s,x:pivot*s,y:elevation+pivot*(1-c),angle:side*roll} : null;
+    return {lane:side*lane,axis,elevation,air,brace,
+      reach:side*reach,tuck};
   }
 
   function pose(j, time) {
-    const {side, soft, span, launch, land, resume, at} = j;
+    const {span, launch, land, resume, at} = j;
     const approach = unit((launch - .28 - time)/(launch-.28-j.start));
     const disguise = j.mimic && time < launch-.24;
     const stand = j.mimic ? 1-ease((time-launch+.24)/.22) : 0;
@@ -1630,16 +1715,21 @@ const Leap = (() => {
     const run = unit((time-resume)/(at-resume));
     const spring = ease((time-launch+.28)/.19) * ease((launch-time)/.09);
     const impact = ease((time-land)/.065) * ease((resume-time)/(resume-land-.065));
-    const steps = 4*approach + (span-2)*(1-fly) + 2*(1-run);
+    // Different acceleration profiles, same depth and time at touchdown.
+    const bias = j.soft ? 0 : j.path==="ceiling" ? -.14 : j.path==="bank" ? -.1 :
+      j.path==="skim" ? .15 : j.path==="wall" ? .08 : 0;
+    const steps = 4*approach + (span-2)*(1-fly-bias*arc) + 2*(1-run);
     const phase = (1-approach)*2 + run;
+    const motion = trajectory(j,approach,fly,arc);
+    const grip = j.path==="wall" || j.path==="ceiling"
+      ? ease((time-launch+.24)/.18)*(1-ease(fly/.18)) : motion.brace;
     return {
       left:steps/2, phase, crawl:!disguise, ghost:!disguise, stand,
       walk:(1-approach)*8, identity:j.identity,
       span:.84, until:steps/2, windup:spring, rush:run,
       surge:.018*Math.sin(phase*4*Math.PI),
-      lane:side*(1-fly)*(.35+.24*approach),
-      air:arc*(soft ? .45 : 1), impact,
-      plant:ease((fly-.7)/.3)*(1-ease(run/.21)),
+      ...motion, impact,
+      plant:Math.max(grip,ease((fly-.7)/.3)*(1-ease(run/.21))),
       visible:time>=j.start,
     };
   }
@@ -1671,7 +1761,7 @@ const Leap = (() => {
     // Wait for the last passenger to clear the threshold. The opposite
     // lane keeps the wind-up readable as they turn into the cabin.
     const launch = lead ? lead.at/rate+.08+random()*.26 : 3.15+random()*.88;
-    const leap = flight(bab,side,soft,launch,random);
+    const leap = flight(bab,side,soft,launch,random,stop.hall);
     const actor = {kind:"G",form:"leaper",skin:0,crawl:true,lane:side,leap,
       start:leap.start,at:leap.at*rate,pace:rate};
     stop.actors.push(actor);
@@ -1687,6 +1777,7 @@ const Leap = (() => {
     }
     if (hit(j.launch-.24)) cue("coil");
     if (hit(j.launch)) cue("jump");
+    if (j.path==="bank" && hit(j.launch+(j.land-j.launch)*rebound)) cue("rebound");
     if (hit(j.land)) cue("land");
     if (hit((j.resume+j.at)/2)) cue("scrape");
   }
@@ -1695,7 +1786,7 @@ const Leap = (() => {
 if (typeof module !== "undefined") module.exports = Leap;
 
 function leapAudio(j, before, now) {
-  Leap.sounds(j,before,now,name=>fx.leap(name,j.side),left=>fx.step(left,j.side*.5));
+  Leap.sounds(j,before,now,name=>fx.leap(name,j.side,j.path),left=>fx.step(left,j.side*.5));
 }
 
 function drawLeaper(g,j,time,width,height) {
@@ -4434,9 +4525,19 @@ const fx = (() => {
       play(247, 74, 0.2, 0.18, 0.064);
       play(980, 180, 0.32, 0.22, 0, true);
     },
-    leap(cue,side) {
+    leap(cue,side,path) {
       if (!ac || muted) return;
-      const target = inHall(cue === "coil" ? side*.45 : 0,.22);
+      const lateral = cue==="rebound" || (cue==="jump" && (path==="wall" || path==="cross"));
+      const target = inHall(lateral ? side*.79 : cue==="coil" ? side*.45 : 0,.22);
+      if (cue==="rebound") {
+        play(201,62,.115,.23,0,false,target,.002);
+        play(1980,320,.087,.17,.012,true,target);
+        return;
+      }
+      if (cue==="coil" && path==="ceiling")
+        play(2680,790,.19,.115,.052,true,target);
+      if (cue==="jump" && (path==="wall" || path==="skim"))
+        play(1560,170,.16,.16,0,true,target);
       if (cue === "coil") {
         play(1780,410,.17,.17,0,true,target);
         play(243,79,.15,.14,.034,false,target);
@@ -8306,6 +8407,7 @@ const Gait = (() => {
     // and takes the landing through bent elbows. Keep ground contacts fixed.
     const air = m.air ?? 0, impact = m.impact ?? 0;
     const rise = .47 * air, plant = m.plant ?? 0;
+    const tuck=m.tuck ?? 0, reach=m.reach ?? 0, brace=m.brace ?? 0;
     const heave = mix(0.03, 0.046, rush) * Math.sin(2 * a - 0.48);
     const pelvis = {
       x: -lean * 0.041,
@@ -8341,11 +8443,20 @@ const Gait = (() => {
         y: 0.049 + palm.y*(1-plant) + rise + .24*air,
         z: 0.121 + palm.z*(1-plant) + .32*air,
       };
+      // Lead with one arm across the aisle. Draw the hands and knees
+      // inward on the high vault, and load the elbows against the wall.
+      wrist.x -= .08*reach + side*.15*tuck;
+      wrist.z += side*.14*reach - .14*tuck;
+      wrist.y += side*.08*reach - .1*tuck;
+      shoulder.y -= .055*brace;
       const elbow = joint(shoulder, wrist, 0.262, -1);
       elbow.x += side * (0.075 + 0.058 * Math.sin(palm.swing * Math.PI));
       const hip = { x: pelvis.x + side * 0.087, y: pelvis.y, z: pelvis.z };
       const ankle = { x: side * (0.148+.07*air), y: 0.04 + hind.y + rise + .16*air,
         z: hind.z - 0.384 - .18*air };
+      ankle.z += .37*tuck - .17*Math.abs(reach);
+      ankle.y += .16*tuck - hind.y*brace;
+      ankle.x += side*.05*brace;
       const knee = joint(hip, ankle, 0.232, 1);
       knee.x += side * 0.126;
       return { side, shoulder, elbow, wrist, hip, knee, ankle };
@@ -9475,6 +9586,7 @@ function makeGhostRenderer(image) {
   }
   const texture = atlas();
   let distance, lane, light, ceiling, minX, minY, maxX, maxY;
+  let axis;
   const focal = 538;
   // Roll the articulated body around the corridor axis, keeping the
   // camera at eye level. Contact points project onto the ceiling plane.
@@ -9482,6 +9594,11 @@ function makeGhostRenderer(image) {
   const projectY = (y, scale) =>
     281 + (0.76 - (ceiling ? ceilingHeight - y : y)) * scale;
   function vertex(x, y, z, u, v, l) {
+    if (axis) {
+      const dx = axis.x+axis.c*x-axis.s*y;
+      y = axis.y+axis.s*x+axis.c*y;
+      x = dx;
+    }
     const scale = focal / Math.max(0.28, distance - z);
     const px = 480 + (lane + (ceiling ? -x : x)) * scale,
       py = projectY(y, scale);
@@ -9895,12 +10012,15 @@ function makeGhostRenderer(image) {
       [offset(head, 0.01, -0.124), 0.046, 0.043, 211, 1005, 33, cant],
     ]);
   }
-  function shadow(ctx, x, z, radius, opacity) {
+  function shadow(ctx, x, z, radius, opacity, surface=false) {
+    if (opacity<=0) return;
     const s = focal / Math.max(0.28, distance - z);
-    const y = projectY(0, s);
+    const y = projectY(surface ? axis.y+axis.s*x : 0, s);
     if (y > H + 15 || y < -15) return;
     ctx.save();
+    if (surface) x = axis.x+axis.c*x;
     ctx.translate(480 + (lane + (ceiling ? -x : x)) * s, y);
+    if (surface) ctx.rotate(-axis.angle);
     ctx.scale(radius * s, radius * s * 0.26);
     const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
     shade.addColorStop(0, "rgba(0,0,0," + opacity + ")");
@@ -9912,6 +10032,7 @@ function makeGhostRenderer(image) {
   depth.fill(-Infinity);
   return function render(ctx, m, x, z, level) {
     ceiling = m.ceiling;
+    axis = m.axis;
     distance = z;
     lane = x;
     light = level;
@@ -9935,18 +10056,16 @@ function makeGhostRenderer(image) {
       color.fill(0, start, start + w);
       depth.fill(-Infinity, start, start + w);
     }
-    shadow(ctx, 0, 0, m.crawl ? 0.41 : 0.25, 0.55 - .31*(m.air ?? 0));
+    const grounded = axis ? Math.max(0,1-m.elevation*2) : 1;
+    shadow(ctx, 0, 0, m.crawl ? 0.41 : 0.25, (0.55 - .31*(m.air ?? 0))*grounded);
     for (const limb of body.limbs) {
       const contact = m.crawl ? limb.wrist : limb.ankle;
-      shadow(
-        ctx,
-        contact.x,
-        contact.z,
-        0.095,
-        Math.max(0, 0.94 - 5 * contact.y),
-      );
+      // Occlusion under each hand follows the wall or the ceiling.
+      const surface = axis && m.elevation>.15;
+      shadow(ctx,contact.x,contact.z,.095,
+        Math.max(0,.94-5*contact.y)*(surface ? 1 : grounded),surface);
     }
-    if (!ceiling && !m.air && top + h < H) {
+    if (!ceiling && !axis && !m.air && top + h < H) {
       ctx.save();
       ctx.globalAlpha *= 0.11;
       ctx.translate(0, top + h);
@@ -15517,7 +15636,7 @@ function updateShop(dt) {
   shift.seconds += dt;
   const result = shopTick(visitor, dt, (name,left) => {
     if (visitor.leap && name==="step") fx.step(left,visitor.side*.5);
-    else if (visitor.leap && name!=="latch") fx.leap(name,visitor.side);
+    else if (visitor.leap && name!=="latch") fx.leap(name,visitor.side,visitor.leap.path);
     else if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
     else if (name === "latch") fx.latch();
     else if (name === "board") {
