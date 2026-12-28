@@ -235,8 +235,8 @@ atau 4× bila pengurangan gerakan aktif. Mode ini juga memperlebar waktu
 respons dan meringankan hukuman.
 
 Waktu yang dihemat di awal bisa membantu mengejar ketertinggalan.
-Irama pertama tiap tahap janggal mendapat tambahan 240 milidetik untuk
-membaca aba-aba. Jika belum melakukan kesalahan, sebagian cadangan waktu
+Di luar KRL, irama pertama tiap tahap janggal mendapat tambahan 240
+milidetik untuk membaca aba-aba. Jika belum melakukan kesalahan, sebagian cadangan waktu
 tetap tersedia untuk mencoba lagi pada tahap terakhir. Di Bab 11, waktu
 melepas tombol sekitar 356 milidetik tanpa pengurangan gerakan.
 Jeda merah tetap termasuk dalam hitungan. Sinyal panah pendek di KRL
@@ -420,6 +420,12 @@ Di antara stasiun desa, KRL mengerem mendadak dua atau tiga kali per
 putaran. Ada setidaknya dua stasiun biasa di antara dua peron tak dikenal.
 Peron tambahan tidak mengurangi jumlah penumpang. Di sini, pintu terbuka
 sendiri. Tunggu sampai salah satu tombol menyala.
+
+Saat muncul **Ikuti irama**, ketuk sekali tiap bunyi. Bunyi menandai awal
+zona hijau. Dalam permainan dan latihan **Pola acak**, jarak antarketukan
+tetap 0,75 detik dan zona hijau berlangsung 0,46 detik. Kamu mendapat
+tambahan 0,15 detik sebelum irama pertama jika harus berganti tombol.
+**Panduan** dan mode pengurangan gerak tetap lebih pelan.
 
 - **Tekanan bocor.** Ikuti pola dengan tombol jingga.
 - **Listrik padam.** Gunakan hijau untuk memulihkan daya, lalu jingga.

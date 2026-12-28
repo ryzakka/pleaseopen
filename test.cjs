@@ -4565,7 +4565,7 @@ test("Rail switch deadlines contract with distance and allow extra time for redu
 });
 
 const Stride = require("./stride.js");
-const {practicePattern, challengePattern, doorPattern, advancePattern, patternPress, finalApproach, doorFault} = require("./cadence.js");
+const {crossedBeat, practicePattern, challengePattern, doorPattern, advancePattern, patternPress, finalApproach, doorFault} = require("./cadence.js");
 
 test("Guided rehearsal teaches all four actions, including every Aone contact order", () => {
   for (const [kind, order] of Object.entries({
@@ -4637,6 +4637,50 @@ test("The last anomaly hold retains a retry even after an early fast stage", () 
       assert.ok(finalApproach(p,remaining,1)>initial);
     }
     assert.ok(holds>0);
+  }
+});
+
+test("All four station faults use a steady beat and allow time to switch sides", () => {
+  let seed = 142;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (const reduced of [false,true]) {
+    const ease = reduced ? 1.35 : 1;
+    for (const fault of ["pressure","power","rebound","relay"]) {
+      for (let i=0;i<50;i++) {
+        const p = challengePattern(7,{fault},"forest",reduced,random);
+        assert.equal(p.tolerance,.23*ease);
+        assert.ok(p.stages.some(s=>s.type==="beat"));
+        for (const [j,s] of p.stages.entries()) {
+          if (s.type!=="beat") continue;
+          assert.equal(s.tempo,.75*ease);
+          const switched = j>0 && s.open!==p.stages[j-1].open;
+          assert.equal(s.lead,(switched ? .51 : .36)*ease);
+          assert.equal(s.cost,s.pause+(s.lead+s.n*s.tempo));
+        }
+      }
+    }
+  }
+  assert.equal(challengePattern(7,{},"signal",false).station,false);
+  assert.equal(challengePattern(6,{kind:"phantom"},"snare",false).station,false);
+});
+
+test("Station audio cues fire once when green begins, including in both practice modes", () => {
+  for (const p of [challengePattern(7,{fault:"pressure"},"forest",false,()=>0),
+    practicePattern(7,"relay",true,false), practicePattern(7,"power",false,false,()=>0)]) {
+    p.index = p.stages.findIndex(s=>s.type==="beat");
+    const s = p.stages[p.index];
+    p.beat = s.tempo + s.lead;
+    for (let n=0;n<s.n;n++) {
+      const before = p.time;
+      advancePattern(p,p.beat - p.tolerance - p.time - .01);
+      assert.equal(crossedBeat(p,before),false);
+      advancePattern(p,.02);
+      assert.ok(crossedBeat(p,p.time-.02));
+      advancePattern(p,.39);
+      assert.equal(crossedBeat(p,p.time-.39),false);
+      assert.ok(patternPress(p,s.open));
+    }
+    assert.equal(p.mistakes,0);
   }
 });
 

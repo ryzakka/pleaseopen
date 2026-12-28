@@ -37,7 +37,7 @@ function bindTraining() {
     advancePattern(p,Math.max(0,Math.min(.08,(now-previous)/1000)));
     previous = now;
     const beat = p.stages[p.index].type === "beat";
-    if (beat && before < p.beat && p.time >= p.beat) fx.relayTick(id);
+    if (crossedBeat(p,before)) fx.relayTick(id);
     const missed = mistakes !== p.mistakes;
     if (missed) source = null;
     render(missed ? (beat ? "beat" : "late") : null);
@@ -65,8 +65,10 @@ function bindTraining() {
     const scored = patternPress(p,open,up);
     source = p.held != null ? key : null;
     let error;
-    if (scored) fx.relayTick(id,!p.hits);
-    else if (p.time < p.start) error = "stop";
+    if (scored) {
+      // Avoid a second tick between train pulses. Keep the stage brake.
+      if (!p.station || stage.type !== "beat" || !p.hits) fx.relayTick(id,!p.hits);
+    } else if (p.time < p.start) error = "stop";
     else if (open !== stage.open) error = "arrow";
     else if (stage.type === "beat") error = "beat";
     else if (up) error = "early";

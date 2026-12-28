@@ -93,8 +93,7 @@ function update(dt) {
   if (d) {
     const previous = d.p.time;
     dt = advancePattern(d.p, dt, d);
-    if (d.kind !== "signal" && d.p.stages[d.p.index].type === "beat" &&
-        previous < d.p.beat && d.p.time >= d.p.beat) fx.relayTick(chapter);
+    if (crossedBeat(d.p,previous)) fx.relayTick(chapter);
   }
   // A lunge can span multiple sound/animation cues at low frame rates.
   while (d && dt > .08 && doorTarget()?.[0] === d.event) {
