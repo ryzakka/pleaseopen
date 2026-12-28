@@ -19,7 +19,7 @@ function doorTarget() {
 function beginDrill(event, kind, now) {
   delete event.counter;
   const signal = kind === "signal";
-  const p = doorPattern(chapterNumber(chapter), event.fault || event.kind || kind, reduced);
+  const p = challengePattern(chapterNumber(chapter), event, kind, reduced);
   const deadline = signal ? stop.pursuer.at : event.deadline;
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
   const enemy = kind === "wedge" ? stop.actors.at(-1) : kind === "snare" && event.kind === "line" ? stop.mutant : null;
@@ -27,7 +27,7 @@ function beginDrill(event, kind, now) {
     enemy ? {depth:Gait.walk(enemy, now*npcRate).left} :
     event.kind === "cart" ? {progress:twinMotion(event,now).stride/boySteps} : null;
   const path = event.path = Stride.challenge(event,kind,now,deadline,
-    signal ? deadline-now : p.budget,chapter,anchor);
+    signal ? deadline-now : p.budget,chapter,anchor,p.anomaly);
   if (enemy) {
     // Actor poses use NPC clock units. The door uses event seconds.
     enemy.track = {start:now*npcRate, end:enemy.at, attack:true, sample:clock=>path.sample(clock/npcRate)};
@@ -133,7 +133,7 @@ function paintDrill(d, now) {
   const late = p.time - p.errorAt < .26;
   if (d.faults !== p.mistakes) {
     d.faults = p.mistakes;
-    // Group button spam into one continuous attack, charging every error.
+    // Group consecutive faults into one continuous attack animation.
     if (!d.attack || p.time - d.attack.start >= .49) {
       d.attack = planCounter(chapter, d.attack, p.time);
       fx.relayFault(p.mistakes, d.attack);

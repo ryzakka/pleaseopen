@@ -1391,7 +1391,7 @@ const Stride = (() => {
   // The script owns the timestamps of door strikes, sounds and reveals.
   // Convert to real seconds once. Fit whole speed tiers to that window,
   // putting any spare time BEFORE the first step, never at the threshold.
-  function course(start, end, duration, steps = length, dash = 0, minSpeed = 1, rushTime = 0) {
+  function course(start, end, duration, steps = length, dash = 0, minSpeed = 1, rushTime = 0, continuous = false) {
     steps = Math.min(steps, duration * 12);
     const legs = [];
     let elapsed = 0, covered = 0, contacts = 0;
@@ -1412,7 +1412,11 @@ const Stride = (() => {
     const remaining = duration - burst;
     const distance = steps - 2 * fast * burst;
     const rate = distance / (2 * remaining);
-    if (rate <= minSpeed + 1e-10) {
+    // During a long anomaly, spending one step must not also skip an
+    // initial wait. Spread the slow approach across that time instead.
+    if (continuous && rate < minSpeed) {
+      leg(rate, remaining);
+    } else if (rate <= minSpeed + 1e-10) {
       const walk = seconds(distance, minSpeed);
       leg(0, remaining - walk);
       leg(minSpeed, walk);
@@ -1540,7 +1544,7 @@ const Stride = (() => {
     }
   }
 
-  function challenge(event, kind, start, end, duration, chapter, actor) {
+  function challenge(event, kind, start, end, duration, chapter, actor, anomaly = false) {
     let steps = length;
     if (kind === "shutter") steps = 4;
     if (kind === "cage") steps = 6;
@@ -1555,7 +1559,7 @@ const Stride = (() => {
     const dash = chapter >= 9 || kind === "signal" ? 6 : 4;
     // Small gaps (a hand under a shutter, someone climbing the cage)
     // start with a slower struggle, not a full-length hallway run.
-    return course(start,end,duration,steps,dash,steps < 14 ? .5 : 1);
+    return course(start,end,duration,steps,dash,steps < 14 ? .5 : 1,0,anomaly);
   }
   // A mistake spends actual floor intervals. Map the new position back
   // to the event clock, so collision and rendering cannot disagree.
@@ -1566,7 +1570,9 @@ const Stride = (() => {
     p.surge -= leap;
     const normal = now + dt * scale * p.speed;
     if (!leap && p.mistakes < 3) return normal - now;
-    const target = path.sample(normal).left - leap;
+    // The short cage climb has six steps rather than sixteen.
+    const distance = p.anomaly ? leap * path.steps / length : leap;
+    const target = path.sample(normal).left - distance;
     const rush = path.sample(now).left - dt * (p.reduced ? 8 : 12);
     const left = p.mistakes >= 3 ? Math.min(rush,target) : target;
     return (left <= 0 ? deadline + 1e-7 : Math.max(normal,path.clockAt(left))) - now;
@@ -19371,15 +19377,23 @@ function drawTether(a, s, now) {
 const advanceThreat = (typeof module === "undefined" ? Stride : require("./stride.js")).advance;
 // Each sequence uses real seconds for the hands and a separate clock for
 // the approaching figure. A mistake advances the latter, never the cue.
-function doorPattern(bab, kind, reduced, random = Math.random) {
+// Scope the extra reaction time to unlisted stops and hoist failures.
+// A hook, a normal KRL arrow sequence or a thrown tool keeps its own pace.
+function challengePattern(bab, event, mode, reduced, random = Math.random) {
+  const anomaly = mode === "odd" || mode === "forest" || mode === "cage" ||
+    event.kind === "phantom" || event.kind === "winch";
+  return doorPattern(bab, event.fault || event.kind || mode, reduced, random, anomaly);
+}
+
+function doorPattern(bab, kind, reduced, random = Math.random, anomaly = false) {
   const difficulty = (bab - 1) / 9;
   const pick = list => list[Math.floor(random() * list.length)];
   const ease = reduced ? 1.35 : 1;
   const count = (bab <= 3 ? 2 : bab <= 6 ? 3 : bab < 10 ? 4 : 5) +
-    (random() < .34 ? 1 : 0) + (bab >= 10 && random() < .25 ? 1 : 0);
-  const beats = (.49 - .18 * difficulty) * ease;
-  const tolerance = (.15 - .069 * difficulty) * ease;
-  const interval = (.202 - .052 * difficulty) * ease;
+    (random() < .34 ? 1 : 0) + (!anomaly && bab >= 10 && random() < .25 ? 1 : 0);
+  const beats = (anomaly ? .52 - .13*difficulty : .49 - .18*difficulty) * ease;
+  const tolerance = (anomaly ? .17 - .04*difficulty : .15 - .069*difficulty) * ease;
+  const interval = (anomaly ? .216 - .032*difficulty : .202 - .052*difficulty) * ease;
   const stages = [];
   let budget = 0;
   const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold", "beat"];
@@ -19406,21 +19420,23 @@ function doorPattern(bab, kind, reduced, random = Math.random) {
     const open = kind === "power" ? i === 0 : kind === "rebound" ? i === 1 :
       kind === "relay" && (count-i)%2 === 0;
     const n = type === "hold" ? 1 : type === "beat" ? 2 + Math.floor(random()*2) :
-      bab >= 8 && !relay ? pick([1, 3, 4, 5, 5, 6, 7, 9]) :
+      bab >= 8 && !relay ? pick(anomaly ? [2, 3, 4, 5, 5, 6, 7] : [1, 3, 4, 5, 5, 6, 7, 9]) :
       3 + Math.floor(random() * (bab < 4 ? 3 : 4));
     const pause = i ? (.25 + random() * .36) * ease : 0;
-    const band = (.29 - .14 * difficulty) * ease;
+    const band = (anomaly ? .36 - .08*difficulty : .29 - .14*difficulty) * ease;
     const duration = (.46 + random() * .48) * ease;
     const tempo = beats * (.95 + random() * .17);
-    const reaction = (.37 - .11 * difficulty) * ease;
+    const reaction = (anomaly ? .42 - .07*difficulty : .37 - .11*difficulty) * ease;
     const cost = pause + (type === "beat" ? tempo*n : reaction +
       (type === "hold" ? duration + band*.5 : (n-1)*interval));
     stages.push({type, n, pause, band, duration, tempo, open, cost});
     budget += cost;
   }
-  const margin = (.46 - .34*difficulty) * ease;
+  // Allow a retry on an early mistake, but still cap the last cue.
+  const margin = (anomaly ? .78 - .22*difficulty : .46 - .34*difficulty) * ease;
+  if (anomaly) budget += 1.15*ease;
   return {
-    stages, tolerance, reduced, total: stages.reduce((n,s)=>n+s.n,0),
+    stages, tolerance, reduced, anomaly, total: stages.reduce((n,s)=>n+s.n,0),
     interval, margin, budget: budget + margin,
     time: 0, index: 0, hits: 0, start: 0, beat: stages[0].tempo, held: null,
     mistakes: 0, speed: 1, surge: 0, errorAt: -Infinity, done: false,
@@ -19441,11 +19457,15 @@ function finalApproach(p, remaining, scale) {
 }
 
 function doorFault(p) {
+  // A late finger can land just after the missed pulse was charged.
+  // Reject that tap without charging the same miss a second time.
+  if (p.anomaly && p.time - p.errorAt < .14) return false;
   p.mistakes++;
   p.errorAt = p.time;
   // Spend the first two lunges in floor intervals. The third is a charge.
-  if (p.mistakes <= 2) p.surge += p.mistakes + 1;
-  p.speed = Math.min(2.8, p.speed + p.penalty);
+  if (p.mistakes <= 2) p.surge += p.mistakes + (p.anomaly ? 0 : 1);
+  const penalty = p.anomaly ? p.penalty * (p.mistakes === 1 ? .25 : .6) : p.penalty;
+  p.speed = Math.min(2.8, p.speed + penalty);
   p.held = null;
   return false;
 }
@@ -19494,7 +19514,7 @@ function patternPress(p, open, release = false) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = {finalApproach, doorPattern, doorFault, advancePattern, patternPress};
+  module.exports = {finalApproach, challengePattern, doorPattern, doorFault, advancePattern, patternPress};
 
 ;
 // Stable scene IDs, independent of the order on the chapter select screen.
@@ -19644,7 +19664,7 @@ function doorTarget() {
 function beginDrill(event, kind, now) {
   delete event.counter;
   const signal = kind === "signal";
-  const p = doorPattern(chapterNumber(chapter), event.fault || event.kind || kind, reduced);
+  const p = challengePattern(chapterNumber(chapter), event, kind, reduced);
   const deadline = signal ? stop.pursuer.at : event.deadline;
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
   const enemy = kind === "wedge" ? stop.actors.at(-1) : kind === "snare" && event.kind === "line" ? stop.mutant : null;
@@ -19652,7 +19672,7 @@ function beginDrill(event, kind, now) {
     enemy ? {depth:Gait.walk(enemy, now*npcRate).left} :
     event.kind === "cart" ? {progress:twinMotion(event,now).stride/boySteps} : null;
   const path = event.path = Stride.challenge(event,kind,now,deadline,
-    signal ? deadline-now : p.budget,chapter,anchor);
+    signal ? deadline-now : p.budget,chapter,anchor,p.anomaly);
   if (enemy) {
     // Actor poses use NPC clock units. The door uses event seconds.
     enemy.track = {start:now*npcRate, end:enemy.at, attack:true, sample:clock=>path.sample(clock/npcRate)};
@@ -19758,7 +19778,7 @@ function paintDrill(d, now) {
   const late = p.time - p.errorAt < .26;
   if (d.faults !== p.mistakes) {
     d.faults = p.mistakes;
-    // Group button spam into one continuous attack, charging every error.
+    // Group consecutive faults into one continuous attack animation.
     if (!d.attack || p.time - d.attack.start >= .49) {
       d.attack = planCounter(chapter, d.attack, p.time);
       fx.relayFault(p.mistakes, d.attack);

@@ -10,7 +10,7 @@ const Stride = (() => {
   // The script owns the timestamps of door strikes, sounds and reveals.
   // Convert to real seconds once. Fit whole speed tiers to that window,
   // putting any spare time BEFORE the first step, never at the threshold.
-  function course(start, end, duration, steps = length, dash = 0, minSpeed = 1, rushTime = 0) {
+  function course(start, end, duration, steps = length, dash = 0, minSpeed = 1, rushTime = 0, continuous = false) {
     steps = Math.min(steps, duration * 12);
     const legs = [];
     let elapsed = 0, covered = 0, contacts = 0;
@@ -31,7 +31,11 @@ const Stride = (() => {
     const remaining = duration - burst;
     const distance = steps - 2 * fast * burst;
     const rate = distance / (2 * remaining);
-    if (rate <= minSpeed + 1e-10) {
+    // During a long anomaly, spending one step must not also skip an
+    // initial wait. Spread the slow approach across that time instead.
+    if (continuous && rate < minSpeed) {
+      leg(rate, remaining);
+    } else if (rate <= minSpeed + 1e-10) {
       const walk = seconds(distance, minSpeed);
       leg(0, remaining - walk);
       leg(minSpeed, walk);
@@ -159,7 +163,7 @@ const Stride = (() => {
     }
   }
 
-  function challenge(event, kind, start, end, duration, chapter, actor) {
+  function challenge(event, kind, start, end, duration, chapter, actor, anomaly = false) {
     let steps = length;
     if (kind === "shutter") steps = 4;
     if (kind === "cage") steps = 6;
@@ -174,7 +178,7 @@ const Stride = (() => {
     const dash = chapter >= 9 || kind === "signal" ? 6 : 4;
     // Small gaps (a hand under a shutter, someone climbing the cage)
     // start with a slower struggle, not a full-length hallway run.
-    return course(start,end,duration,steps,dash,steps < 14 ? .5 : 1);
+    return course(start,end,duration,steps,dash,steps < 14 ? .5 : 1,0,anomaly);
   }
   // A mistake spends actual floor intervals. Map the new position back
   // to the event clock, so collision and rendering cannot disagree.
@@ -185,7 +189,9 @@ const Stride = (() => {
     p.surge -= leap;
     const normal = now + dt * scale * p.speed;
     if (!leap && p.mistakes < 3) return normal - now;
-    const target = path.sample(normal).left - leap;
+    // The short cage climb has six steps rather than sixteen.
+    const distance = p.anomaly ? leap * path.steps / length : leap;
+    const target = path.sample(normal).left - distance;
     const rush = path.sample(now).left - dt * (p.reduced ? 8 : 12);
     const left = p.mistakes >= 3 ? Math.min(rush,target) : target;
     return (left <= 0 ? deadline + 1e-7 : Math.max(normal,path.clockAt(left))) - now;

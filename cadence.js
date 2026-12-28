@@ -1,15 +1,23 @@
 const advanceThreat = (typeof module === "undefined" ? Stride : require("./stride.js")).advance;
 // Each sequence uses real seconds for the hands and a separate clock for
 // the approaching figure. A mistake advances the latter, never the cue.
-function doorPattern(bab, kind, reduced, random = Math.random) {
+// Scope the extra reaction time to unlisted stops and hoist failures.
+// A hook, a normal KRL arrow sequence or a thrown tool keeps its own pace.
+function challengePattern(bab, event, mode, reduced, random = Math.random) {
+  const anomaly = mode === "odd" || mode === "forest" || mode === "cage" ||
+    event.kind === "phantom" || event.kind === "winch";
+  return doorPattern(bab, event.fault || event.kind || mode, reduced, random, anomaly);
+}
+
+function doorPattern(bab, kind, reduced, random = Math.random, anomaly = false) {
   const difficulty = (bab - 1) / 9;
   const pick = list => list[Math.floor(random() * list.length)];
   const ease = reduced ? 1.35 : 1;
   const count = (bab <= 3 ? 2 : bab <= 6 ? 3 : bab < 10 ? 4 : 5) +
-    (random() < .34 ? 1 : 0) + (bab >= 10 && random() < .25 ? 1 : 0);
-  const beats = (.49 - .18 * difficulty) * ease;
-  const tolerance = (.15 - .069 * difficulty) * ease;
-  const interval = (.202 - .052 * difficulty) * ease;
+    (random() < .34 ? 1 : 0) + (!anomaly && bab >= 10 && random() < .25 ? 1 : 0);
+  const beats = (anomaly ? .52 - .13*difficulty : .49 - .18*difficulty) * ease;
+  const tolerance = (anomaly ? .17 - .04*difficulty : .15 - .069*difficulty) * ease;
+  const interval = (anomaly ? .216 - .032*difficulty : .202 - .052*difficulty) * ease;
   const stages = [];
   let budget = 0;
   const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold", "beat"];
@@ -36,21 +44,23 @@ function doorPattern(bab, kind, reduced, random = Math.random) {
     const open = kind === "power" ? i === 0 : kind === "rebound" ? i === 1 :
       kind === "relay" && (count-i)%2 === 0;
     const n = type === "hold" ? 1 : type === "beat" ? 2 + Math.floor(random()*2) :
-      bab >= 8 && !relay ? pick([1, 3, 4, 5, 5, 6, 7, 9]) :
+      bab >= 8 && !relay ? pick(anomaly ? [2, 3, 4, 5, 5, 6, 7] : [1, 3, 4, 5, 5, 6, 7, 9]) :
       3 + Math.floor(random() * (bab < 4 ? 3 : 4));
     const pause = i ? (.25 + random() * .36) * ease : 0;
-    const band = (.29 - .14 * difficulty) * ease;
+    const band = (anomaly ? .36 - .08*difficulty : .29 - .14*difficulty) * ease;
     const duration = (.46 + random() * .48) * ease;
     const tempo = beats * (.95 + random() * .17);
-    const reaction = (.37 - .11 * difficulty) * ease;
+    const reaction = (anomaly ? .42 - .07*difficulty : .37 - .11*difficulty) * ease;
     const cost = pause + (type === "beat" ? tempo*n : reaction +
       (type === "hold" ? duration + band*.5 : (n-1)*interval));
     stages.push({type, n, pause, band, duration, tempo, open, cost});
     budget += cost;
   }
-  const margin = (.46 - .34*difficulty) * ease;
+  // Allow a retry on an early mistake, but still cap the last cue.
+  const margin = (anomaly ? .78 - .22*difficulty : .46 - .34*difficulty) * ease;
+  if (anomaly) budget += 1.15*ease;
   return {
-    stages, tolerance, reduced, total: stages.reduce((n,s)=>n+s.n,0),
+    stages, tolerance, reduced, anomaly, total: stages.reduce((n,s)=>n+s.n,0),
     interval, margin, budget: budget + margin,
     time: 0, index: 0, hits: 0, start: 0, beat: stages[0].tempo, held: null,
     mistakes: 0, speed: 1, surge: 0, errorAt: -Infinity, done: false,
@@ -71,11 +81,15 @@ function finalApproach(p, remaining, scale) {
 }
 
 function doorFault(p) {
+  // A late finger can land just after the missed pulse was charged.
+  // Reject that tap without charging the same miss a second time.
+  if (p.anomaly && p.time - p.errorAt < .14) return false;
   p.mistakes++;
   p.errorAt = p.time;
   // Spend the first two lunges in floor intervals. The third is a charge.
-  if (p.mistakes <= 2) p.surge += p.mistakes + 1;
-  p.speed = Math.min(2.8, p.speed + p.penalty);
+  if (p.mistakes <= 2) p.surge += p.mistakes + (p.anomaly ? 0 : 1);
+  const penalty = p.anomaly ? p.penalty * (p.mistakes === 1 ? .25 : .6) : p.penalty;
+  p.speed = Math.min(2.8, p.speed + penalty);
   p.held = null;
   return false;
 }
@@ -124,4 +138,4 @@ function patternPress(p, open, release = false) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = {finalApproach, doorPattern, doorFault, advancePattern, patternPress};
+  module.exports = {finalApproach, challengePattern, doorPattern, doorFault, advancePattern, patternPress};

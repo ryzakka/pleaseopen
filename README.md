@@ -205,18 +205,26 @@ di sekolah bisa menjatuhkan diri dari atas, dan pekerja di proyek bisa
 menarik tubuhnya naik dengan kedua tangan. Setelah menyambar, hantu
 terus mengejar dari tempat ia mendarat. Kesalahan beruntun tetap
 mempercepat serangan meski animasi sebelumnya masih berlangsung.
-Pada pola pintu, kesalahan pertama memangkas dua langkah acuan dan
-kesalahan kedua tiga langkah lagi. Kesalahan ketiga memicu serbuan
-setidaknya 6×, atau 4× bila pengurangan gerakan aktif.
+Pada pola biasa, kesalahan pertama memangkas dua langkah acuan dan
+kesalahan kedua tiga langkah lagi. Bab awal memakai dua atau tiga tahap.
+Pola biasa di Menara Kasumi bisa mencapai tujuh tahap.
+
+Pada lantai, halte, atau stasiun janggal, lift barang yang tersangkut,
+dan gangguan rem tambang, polanya paling panjang enam tahap dengan
+maksimal tujuh ketukan per tahap. Waktu untuk mengikuti irama dan melepas
+tombol lebih panjang. Kesalahan pertama memangkas 1/16 jalur dan kesalahan
+kedua 2/16 jalur. Selama 140 milidetik setelah kesalahan, ketukan yang
+meleset tidak menambah hukuman. Ketukan yang tepat tetap diterima.
+
+Pada kedua jenis pola, kesalahan ketiga memicu serbuan setidaknya 6×,
+atau 4× bila pengurangan gerakan aktif. Mode ini juga memperlebar waktu
+respons dan meringankan hukuman.
 
 Waktu yang dihemat di awal bisa membantu mengejar ketertinggalan.
-Memasuki tahap terakhir, cadangan di luar waktu pola dibatasi dari
-460 milidetik di Bab 1 hingga sekitar 82 milidetik di Bab 11 pada mode biasa.
+Cadangan waktu dibatasi saat masuk tahap terakhir. Pada gangguan rem
+Bab 11, batasnya sekitar 536 milidetik tanpa pengurangan gerakan.
 Jeda merah tetap termasuk dalam hitungan. Sinyal panah pendek di KRL
 memakai batas tersendiri sesuai panjang urutan dan pergantian arah.
-
-Bab awal memakai dua atau tiga tahap, sedangkan Kasumi dan Kuroiwa bisa mencapai tujuh
-tahap. Mode kurangi gerakan memperlebar jendela waktu dan meredam penalti.
 
 ## Bab 11 · Tambang Kuroiwa
 
@@ -231,7 +239,7 @@ biasa, di luar 560 milidetik yang diperlukan kisi untuk menghalangi hantu.
 Jika hanya ada penyamar, hitung dari saat lampu helmnya padam. Mode kurangi
 gerakan memberi tambahan 360 milidetik.
 
-Lima gangguan rem terjadi di hentian tanpa pekerja. Ikuti 5–7 tahap pola
+Lima gangguan rem terjadi di hentian tanpa pekerja. Ikuti 5–6 tahap pola
 pada tombol tutup. Kesalahan mempercepat pengejar dan membuatnya menyambar
 tanpa mundur. Setelah rem terakhir di B01 lepas, lift naik ke permukaan.
 

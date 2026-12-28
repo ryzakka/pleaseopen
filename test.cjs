@@ -4565,7 +4565,81 @@ test("Rail switch deadlines contract with distance and allow extra time for redu
 });
 
 const Stride = require("./stride.js");
-const {doorPattern, advancePattern, patternPress, finalApproach, doorFault} = require("./cadence.js");
+const {challengePattern, doorPattern, advancePattern, patternPress, finalApproach, doorFault} = require("./cadence.js");
+
+test("Only unlisted stops and hoist failures receive the wider timing windows", () => {
+  for (const [bab, mode, event] of [
+    [1,"snare",{kind:"cart"}], [3,"shutter",{}], [7,"signal",{}],
+    [8,"snare",{kind:"line"}], [10,"wedge",{kind:"cane"}],
+  ]) {
+    assert.deepEqual(challengePattern(bab,event,mode,false,()=>0),
+      doorPattern(bab,event.kind || mode,false,()=>0));
+  }
+  for (const [bab, mode, event] of [
+    [4,"odd",{}], [5,"odd",{}], [6,"snare",{kind:"phantom"}],
+    [7,"forest",{fault:"relay"}], [8,"snare",{kind:"phantom"}],
+    [9,"odd",{}], [10,"cage",{}], [11,"wedge",{kind:"winch"}],
+  ]) {
+    for (const reduced of [false,true]) for (const roll of [0,.99]) {
+      const p = challengePattern(bab,event,mode,reduced,()=>roll);
+      assert.ok(p.anomaly && p.stages.length <= 6);
+      assert.ok(p.stages.every(s=>s.n<=7 && s.band>=.27));
+      assert.ok(p.margin>=.53 && p.tolerance>=.125);
+    }
+  }
+});
+
+test("A late tap after an anomaly beat misses once and the next pulse is playable", () => {
+  const p = challengePattern(8,{kind:"phantom"},"snare",false,()=>0);
+  assert.equal(p.stages[0].type,"beat");
+  advancePattern(p,p.beat+p.tolerance+.01);
+  advancePattern(p,.04);
+  assert.equal(patternPress(p,false),false);
+  assert.equal(p.hits,0);
+  assert.equal(p.mistakes,1);
+  assert.equal(p.surge,1);
+  advancePattern(p,p.beat-p.time);
+  assert.ok(patternPress(p,false));
+  assert.equal(patternPress(p,true),false);
+  assert.equal(p.mistakes,2);
+  assert.equal(p.surge,3);
+  advancePattern(p,.15);
+  assert.equal(patternPress(p,true),false);
+  assert.equal(p.mistakes,3);
+});
+
+test("A player can recover from an early wrong button on both long and short anomaly paths", () => {
+  for (const [bab, chapter, mode, event] of [
+    [7,7,"forest",{fault:"relay"}], [10,9,"cage",{}], [11,10,"wedge",{kind:"winch"}],
+  ]) {
+    const p = challengePattern(bab,event,mode,false,()=>0);
+    const deadline = 5;
+    const path = Stride.challenge(event,mode,0,deadline,p.budget,chapter,{depth:8},p.anomaly);
+    const d = {p,event:{path},now:0,deadline,scale:deadline/p.budget};
+    function wait(dt) {
+      while (dt>1e-8) {
+        const tick = Math.min(.016,dt);
+        d.now += advancePattern(p,tick,d);
+        assert.ok(d.now<deadline);
+        dt -= tick;
+      }
+    }
+    assert.equal(patternPress(p,!p.stages[0].open),false);
+    wait(.08);
+    assert.ok(path.sample(d.now).u < .1);
+    while (!p.done) {
+      const s = p.stages[p.index];
+      wait(s.type==="beat" ? p.beat-p.time : Math.max(0,p.start-p.time)+(p.hits ? .175 : .31));
+      if (s.type==="hold") {
+        patternPress(p,s.open);
+        wait(s.duration+.21);
+      }
+      assert.ok(patternPress(p,s.open,s.type==="hold"));
+      d.scale = finalApproach(p,deadline-d.now,d.scale);
+    }
+    assert.equal(p.mistakes,1);
+  }
+});
 
 test("Every chapter can finish its jam before impact with just the existing action buttons", () => {
   let seed = 937;
