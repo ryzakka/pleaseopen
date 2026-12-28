@@ -2942,6 +2942,7 @@ test("The guard catches an unfinished door, but never wins during the last queue
 
 const { railRoute, platforms, chaseMotion, railNearMiss } = require("./rail.js");
 test("Aone shuffles eight distinct villages, empties at Kamisato and keeps numbering", () => {
+  assert.deepEqual(railRoute(false,0,()=>0)[1].actors.map(a=>a.kind), ["G"]);
   const orders = new Set();
   for (let lap = 0; lap < 180; lap++) {
     const stops = railRoute(lap % 2 === 0, 9 * lap);
@@ -5430,5 +5431,91 @@ test("Shutter catches an airborne jumper only after the slats shut, with one res
     assert.deepEqual(cues,["latch"]);
     waitShop(v,1);
     assert.equal(v.result,"saved");
+  }
+});
+
+const Struggle = require("./struggle.js");
+test("Only chapters 7–11 pair the last passenger with a pursuer, away from scripted attacks", () => {
+  const {campaign} = require("./story.js");
+  for (const [index,id] of campaign.entries()) {
+    for (const soft of [false,true]) {
+      const calls = Array.from({length:23},()=>({actors:[{kind:"H",at:4,role:1}]}));
+      const special=["odd","forest","pursuer","snare","wedge","snag","incident"];
+      special.forEach((key,i)=>calls[i+1][key]={});
+      const actors=["leap","mutation","trip","chair","crutch","falseReflection"];
+      actors.forEach((key,i)=>calls[i+8].actors[0][key]={});
+      Struggle.plan(calls,id,1,soft,{index:14,echo:16},()=>0);
+      const selected=calls.flatMap((s,i)=>s.clash?[i]:[]);
+      assert.deepEqual(selected,index<6 ? [] : soft || id===7 ? [17] : [17,21]);
+      assert.equal(calls.at(-1).clash,undefined);
+    }
+  }
+});
+
+test("Struggles preserve rescue totals and boarding margins across train, hospital, factory, site and mine", () => {
+  const {chapters}=require("./story.js");
+  for (const id of [7,3,5,9,10]) {
+    for (const soft of [false,true]) {
+      for (let i=0;i<30;i++) {
+        const stops=id===7 ? railRoute(soft,i*11) : id===10 ? mineRoute(seal,soft) :
+          id===9 ? freightRoute(soft) : directRoute(dressRoute(route(id),id,x=>x.reverse()),id,seal,soft);
+        const original=stops.map(s=>s.actors.slice());
+        Struggle.plan(stops,id,chapters[id].rate,soft,null);
+        let last=-4, count=0;
+        for(const [k,s] of stops.entries()) {
+          const c=s.clash;
+          if (!c) continue;
+          assert.ok(k-last>=4);
+          last=k;
+          count++;
+          assert.equal(s.actors.at(-2),c.human);
+          assert.equal(s.actors.at(-1),c.spirit);
+          const humans=list=>list.filter(a=>a.kind==="H").map(a=>a.role);
+          assert.deepEqual(humans(s.actors),humans(original[k]));
+          const rate=s.rate??chapters[id].rate;
+          const gap=c.danger-c.safe;
+          assert.ok(gap>=seal+.49+(soft ? .45 : 0));
+          if(original[k].at(-1).kind!=="H")
+            assert.ok(gap*rate+1e-8>=original[k].at(-1).at-original[k].at(-2).at);
+          assert.ok(blockedByDoor(c.human.at,c.hit*rate,seal*rate));
+          assert.ok(!blockedByDoor(c.human.at,c.safe*rate,seal*rate));
+          assert.ok(blockedByDoor(c.spirit.at,(c.safe+.4)*rate,seal*rate));
+          assert.ok(!blockedByDoor(c.spirit.at,c.danger*rate,seal*rate));
+        }
+        assert.ok(count<=(id===7||soft?1:2));
+      }
+    }
+  }
+});
+
+test("The grip follows the victim, then both advance all the way to their deadlines", () => {
+  for (const id of [7,3,5,9,10]) {
+    for (const choice of [0,.8]) {
+      const calls=Array.from({length:7},()=>({actors:[{kind:"H",at:5,role:1}]}));
+      Struggle.plan(calls,id,1,false,null,()=>choice);
+      const events=calls.filter(s=>s.clash).map(s=>s.clash);
+      if(id!==7 && choice===0) {
+        assert.equal(events.length,2);
+        assert.notEqual(events[0].move,events[1].move);
+      }
+      const c=events[0];
+      for (const t of [.4,.85,1.3]) {
+        const m=Struggle.pose(c,c.hit+t);
+        assert.equal(m.grip,1);
+        assert.deepEqual(m.target,c.move==="ankle" ? m.foot : m.joint(17,-64));
+        if(c.move==="lift") assert.ok(m.rise>30);
+        if(c.move==="ankle") assert.equal(m.down,1);
+      }
+      let previous=0;
+      for(let i=1;i<=120;i++) {
+        const start=c.hit+Struggle.run;
+        const m=Struggle.pose(c,start+(c.danger-start)*i/120);
+        assert.equal(m.grip,0);
+        assert.ok(m.rush>previous);
+        previous=m.rush;
+      }
+      assert.equal(Struggle.pose(c,c.safe).dash,1);
+      assert.equal(Struggle.pose(c,c.danger).rush,1);
+    }
   }
 });

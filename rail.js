@@ -44,7 +44,7 @@ function railRoute(reduced, offset = 0, random = Math.random, history = {}) {
     const empty = n === 1 || (!chase && n > 2 && random() < 0.18 && play.at(-1)?.actors[0]?.kind !== "G");
     const people = empty ? 0 : !n ? 1 : random() < heat * 0.28 ? 3 : random() < 0.41 ? 2 : 1;
     const danger = chase || empty || (n > 1 && random() < 0.36 + heat * 0.47);
-    const ghostCount = !danger ? 0 : !chase && people < 3 && random() < heat * 0.38 ? 2 : 1;
+    const ghostCount = !danger ? 0 : n > 1 && !chase && people < 3 && random() < heat * 0.38 ? 2 : 1;
     const roles = [0,1,2,3];
     let at = 4.82 - 1.72 * heat + random() * 0.68;
     for (let j = 0; !terminal && j < people + ghostCount; j++) {
@@ -274,6 +274,10 @@ function railLane(a, m) {
 function railQueue(level, age) {
   for (let i = level.actors.length - 1; i >= 0; i--) {
     const a = level.actors[i];
+    if (a.paired) {
+      if (a.kind==="H") drawStruggleScene(level.clash,age);
+      continue;
+    }
     // The close-up replaces the figure outside as it strikes the glass.
     if (age >= a.at && (!blocked(a) || (a.chase && railNearMiss(a, shut, seal)))) continue;
     if (a.leap) {

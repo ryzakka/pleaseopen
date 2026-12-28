@@ -117,6 +117,19 @@ ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru
 | 89–177 | Akhir biasa | Normal Ending | ノーマルエンド |
 | 178 | Akhir sejati | True Ending | トゥルーエンド |
 
+## Saat penumpang disambar (Bab 07–11)
+
+Perhatikan penumpang terakhir. Ia bisa terjatuh dan diseret kakinya,
+terangkat dari lantai, atau digigit di bahu. Ia masih bisa meronta, lepas,
+lalu berlari masuk. Tunggu angka penumpang bertambah, lalu segera tutup
+pintu. Hantu yang mengejarnya bisa ikut masuk.
+
+Kejadian ini diacak di hentian biasa, maksimal sekali per putaran KRL
+dan dua kali per perjalanan lift. Di antara dua kejadian ada sedikitnya
+tiga hentian lain. Saat **Kurangi gerak** aktif, hanya satu kejadian yang
+bisa muncul. Lampu tidak berkedip selama penyergapan dan pemain mendapat
+tambahan waktu untuk menutup pintu.
+
 ## Jarak ke pintu
 
 Lintasan penuh memakai 16 langkah acuan sepanjang 75 cm, total 12 meter.

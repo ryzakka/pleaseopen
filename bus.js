@@ -318,6 +318,7 @@ let busRun;
 function nextCircuit(offset) {
   const circuit = scheduleCircuit(offset);
   Leap.plan(circuit,chapterNumber(chapter),reduced,1,null);
+  if (chapter===7) Struggle.plan(circuit,7,1,reduced);
   return circuit;
 }
 function scheduleCircuit(offset) {
@@ -421,7 +422,7 @@ function busUpdate(prev) {
   for (const a of stop.actors) {
     if (t < a.start || prev >= a.at) continue;
     if (a.leap) leapAudio(a.leap,prev,Math.min(t,shut+seal));
-    else if (t < shut + seal) {
+    else if (!a.paired && t < shut + seal) {
       const walk = a.chase ? chaseMotion : busWalk;
       const m = walk(a, t);
       if (prev < a.reveal && t >= a.reveal) {

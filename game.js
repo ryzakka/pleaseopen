@@ -236,6 +236,7 @@ function start() {
     for (const level of stops)
       Stride.landing(level, chapter, level.rate ?? chapters[chapter].rate, roomBounds);
     Leap.plan(stops,chapterNumber(chapter),reduced,chapters[chapter].rate,haunting);
+    Struggle.plan(stops,chapter,chapters[chapter].rate,reduced,haunting);
   }
   fx.building(chapter);
   index = 0;
@@ -358,7 +359,8 @@ function closeLift() {
     fx.door(false);
     return;
   }
-  departure = planDeparture(
+  // Do not replay a second abduction if the doors shut during this grip.
+  departure = stop.clash && blocked(stop.clash.human) ? {type:"leave",hold:0} : planDeparture(
     stop.actors,
     shut * npcRate,
     seal * npcRate,
@@ -515,6 +517,8 @@ function stepGame(dt) {
     impact.sounded = true;
     fx.impact(impact);
   }
+  if (state==="visit" && stop.clash && prev<shut+seal)
+    struggleAudio(stop.clash,prev,Math.min(t,shut+seal));
   if (!isLift(chapter) && state !== "caught") return busUpdate(prev);
   if (state === "travel") {
     if (
@@ -641,7 +645,7 @@ function stepGame(dt) {
       )
         fx.snap();
       if (
-        !a.hunt && !a.omen && !a.mask && (!a.act || a.act.kind === "chase") &&
+        !a.paired && !a.hunt && !a.omen && !a.mask && (!a.act || a.act.kind === "chase") &&
         a.reveal > before && a.reveal <= now && now < sealedAt
       ) {
         if (a.mutation) fx.shiftSignal(a, true);
@@ -662,7 +666,7 @@ function stepGame(dt) {
           if (step.at > now || step.at >= sealedAt) break;
           if (step.at > before) fx.wetStep(step.distance, step.side);
         }
-      } else if (now < a.at && now < sealedAt) {
+      } else if (!a.paired && now < a.at && now < sealedAt) {
         const call = a.approach?.call;
         if (before < call && now >= call) fx.plea(a.lane);
         if (
@@ -1081,6 +1085,10 @@ function landing(floor) {
       level === stop && departure?.type === "drag" && time >= departure.start;
     for (let k = level.actors.length - 1; k >= 0; k--) {
       const a = level.actors[k];
+      if (a.paired) {
+        if (a.kind==="H") drawStruggleScene(level.clash,seconds);
+        continue;
+      }
       if (drag && (a === departure.actor || a === departure.victim)) continue;
       if (a.watchAt != null || time < a.at || blocked(a)) person(a, time);
     }
