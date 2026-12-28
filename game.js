@@ -70,6 +70,7 @@ let loadFailed = false,
 Promise.all([
   lettering,
   ...[
+    "grip3", "grip5", "grip7", "grip9", "grip10",
     "mine", "miners", "mineFaces",
     "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
     "climbers", "site", "cast9", "siteFaces", "kasumi", "kasumiFaces", "minatoShift", "kuroganeShift", "minatoFaces", "kuroganeFaces", "rescue", "rescueFaces", "twins", "tower",

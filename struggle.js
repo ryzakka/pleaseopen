@@ -3,11 +3,11 @@
 // keep their own boarding times, including when the player leaves early.
 const Struggle = (() => {
   const locations = {
-    7:  {moves:["ankle","bite"], role:0, gap:1.45, light:"#ed5641"},
-    3:  {moves:["bite","ankle"], role:1, gap:1.37, light:"#9dd9c4"},
-    5:  {moves:["lift","bite"], role:2, gap:1.26, light:"#ff8a31"},
-    9:  {moves:["lift","ankle"], role:3, gap:1.16, light:"#ffe2aa"},
-    10: {moves:["ankle","bite"], role:2, gap:1.06, light:"#afc9cc"},
+    7:  {moves:["ankle","bite"], human:2, role:0, gap:1.45, light:"#ed5641"},
+    3:  {moves:["bite","ankle"], human:0, role:1, gap:1.37, light:"#9dd9c4"},
+    5:  {moves:["lift","bite"], human:0, role:2, gap:1.26, light:"#ff8a31"},
+    9:  {moves:["lift","ankle"], human:0, role:3, gap:1.16, light:"#ffe2aa"},
+    10: {moves:["ankle","bite"], human:0, role:2, gap:1.06, light:"#afc9cc"},
   };
   const ramp = x => Math.max(0,Math.min(1,x));
   const ease = x => ramp(x)**2*(3-2*ramp(x));
@@ -27,14 +27,18 @@ const Struggle = (() => {
           a.trail || a.falseReflection || a.mask || a.bind || a.form==="breach" || a.pass || a.tail)) continue;
       const pos = s.actors.findLastIndex(a=>a.kind==="H");
       if (pos<0 || s.actors[pos].role==null || s.actors[pos].chair || pos<s.actors.length-2 ||
-          s.actors.slice(0,pos).some(a=>a.kind!=="H")) continue;
+          s.actors.slice(0,pos).some(a=>a.kind!=="H" || a.role===theme.human)) continue;
       pool.push({i,pos});
     }
     const moves = theme.moves.slice();
     if (random()<.38) moves.reverse();
     const count = id===7 || soft ? 1 : random()<.65 ? 2 : 1;
     for (let n=0;n<count && pool.length;n++) {
-      const {i,pos} = pool[Math.floor(random()*pool.length)];
+      // Prefer an existing match. Cast the entire walk, struggle, boarding
+      // and ending together so nobody changes uniform halfway through.
+      const matches = pool.filter(slot=>levels[slot.i].actors[slot.pos].role===theme.human);
+      const choices = matches.length ? matches : pool;
+      const {i,pos} = choices[Math.floor(random()*choices.length)];
       const s = levels[i], v = s.actors[pos], old = s.actors[pos+1];
       const rate = s.rate ?? baseRate;
       const side = random()<.5 ? -1 : 1;
@@ -42,7 +46,7 @@ const Struggle = (() => {
       const hit = Math.max(2.32+random()*.5,lead ? lead.at/rate+.42 : 0, v.at/rate-3.3);
       const safe = hit + run + (id===10 ? 1.06 : 1.32);
       const danger = safe + Math.max((old?.at-v.at)/rate || 0, theme.gap+(soft ? .45 : 0));
-      const role = v.role;
+      const role = theme.human;
       const human = {kind:"H",cast:id,role,skin:role,lane:-side*.42,at:safe*rate,
         start:hit-1.9,runAt:hit+run,heat:v.heat,paired:true,reveal:Infinity};
       const spirit = {kind:"G",cast:id,role:theme.role,skin:theme.role,lane:side*.56,
@@ -55,206 +59,36 @@ const Struggle = (() => {
     }
   }
 
-  // Pose events are shared by both bodies. The grip follows the same joint
-  // until release, so a turn or kick cannot disconnect the hand.
+  // Both characters share a single full-body sprite during contact.
+  // The final two frames show the passenger breaking free and running.
+  const sequences = {
+    ankle: [[-.12,0],[.09,1],[.30,2],[.55,3],[.86,2],[1.10,3],[breakFree,4],[1.93,5]],
+    lift:  [[-.12,0],[.11,1],[.30,2],[.62,3],[.92,2],[1.18,3],[breakFree,4],[1.92,5]],
+    bite:  [[-.12,0],[.26,1],[.56,2],[.85,3],[1.10,2],[1.31,3],[breakFree,4],[1.91,5]],
+  };
+
   function pose(c, now) {
-    const t = now-c.hit;
-    const ankle = c.move==="ankle", lift = c.move==="lift";
-    const grab = ease((t-.06)/.29);
-    const pull = ease((t-.38)/.24)-.46*ease((t-.69)/.23)+.59*ease((t-1)/.18);
-    const fight = Math.sin(18*t)*Math.sin(7*t)*grab*(c.soft ? .15 : 1);
-    const kick = ease((t-1.26)/.22)-ease((t-1.53)/.32);
-    const release = ease((t-breakFree)/.25);
-    const recover = ease((t-1.62)/(run-1.62));
-    const grip = grab*(1-release);
-    const drop = ankle ? ease((t+.12)/.42) : lift ? ease((t-1.47)/.24) : .44*grab;
-    const down = drop*(1-recover);
-    const rise = lift ? (34+27*pull)*grip : 0;
-    const tilt = ((ankle ? -1.02 : lift ? .22 : -.35)*down +
-      (lift ? -.24 : -.13)*grip + .08*fight*(1-release) - kick*.22);
-    const x = -20 + (ankle ? 45 : 29)*pull*(1-recover) - 14*kick;
-    const hip = [x,-101+down*(ankle ? 77 : 50)-rise+4*fight*grip];
-    const joint = (u,v) => [hip[0]+u*Math.cos(tilt)-v*Math.sin(tilt),
-      hip[1]+u*Math.sin(tilt)+v*Math.cos(tilt)];
-    const foot = [hip[0]+14+61*down+14*grip-12*kick,-7-rise*.84-ankle*grip*(30+16*pull)];
-    const target = ankle ? foot : joint(17,-64);
-    const chase = ramp((t-run)/(c.danger-c.hit-run));
-    return {t,grip,down,rise,tilt,hip,joint,foot,target,kick,fight,pull,release,
-      dash:ramp((t-run)/(c.safe-c.hit-run)),rush:chase*(.63+.37*chase)};
+    const t=now-c.hit, chase=ramp((t-run)/(c.danger-c.hit-run));
+    const strip=sequences[c.move];
+    const frame=strip.findLast(([at])=>t>=at)?.[1] ?? 0;
+    const pull=ease((t-.28)/.42) + .6*ease((t-1)/.38) - .4*ease((t-.70)/.22);
+    const grip=ease((t+.12)/.42)*(1-ease((t-breakFree)/.36));
+    const drag=c.move==="ankle";
+    const strain=c.soft ? 0 : Math.sin(t*21)*grip;
+    return {
+      t,frame,
+      x:20+(drag ? 30*pull-32 : 5*pull-6)*grip+2*strain,
+      y:drag ? -12*pull*grip : 0,
+      dash:ramp((t-run)/(c.safe-c.hit-run)), rush:chase*(.63+.37*chase),
+    };
   }
   return {plan,pose,locations,breakFree,run};
 })();
-if (typeof module!=="undefined") module.exports = Struggle;
 
-// The same cast atlas supplies the walking poses, clothing and faces. In
-// contact poses work in a 200-unit standing figure with y=0 at the soles.
 function struggleFrame(a, phase, ghost, running) {
-  if (a.cast===5 && running && !ghost) return escapeFrame(a,phase);
+  if ((a.cast===3 || a.cast===5) && running && !ghost) return escapeFrame(a,phase);
   return a.cast===7 ? villageFrame(a,phase,ghost,running) :
     castFrame(a,a.cast===10 ? phase*2 : phase,ghost);
-}
-
-function struggleBody(g, c, m) {
-  const {hip,foot,joint,grip,down,kick,fight,tilt} = m;
-  const body = struggleFrame(c.human,0,false,false);
-  const monster = struggleFrame(c.spirit,0,true,true);
-  const ankle = c.move==="ankle", bite = c.move==="bite";
-  const offset = c.id===10 ? [-10,-17,-5][c.human.role] : 0;
-  const skin = "#ab9079";
-  const cloth = c.id===3 ? "#a5a49b" : c.id===7 ? "#554845" :
-    c.id===9 && !c.human.role ? "#995029" : "#53524d";
-  function piece(frame,x,y,w,h,dx,dy,dw,dh) {
-    const [im,sx,sy,sw,sh] = frame, u = sh/200;
-    g.drawImage(im,sx+sw/2+x*u,sy+y*u,w*u,h*u,dx,dy,dw,dh);
-  }
-  function limb(a,b,r,t,color,fabric) {
-    const length = Math.hypot(b[0]-a[0],b[1]-a[1]);
-    g.save();
-    g.translate(...a);
-    g.rotate(Math.atan2(a[0]-b[0],b[1]-a[1]));
-    g.beginPath();
-    g.moveTo(-r,-2);
-    g.quadraticCurveTo(0,-r*1.2,r,-2);
-    g.lineTo(t,length);
-    g.quadraticCurveTo(0,length+t*1.33,-t,length);
-    g.closePath();
-    g.fillStyle=color;
-    g.fill();
-    if (fabric) {
-      g.save();
-      g.clip();
-      piece(body,offset-10,fabric==="legs" ? 99 : 44,20,47,-r,-4,2*r,length+10);
-      g.restore();
-    }
-    const fold=g.createLinearGradient(-r,0,r,0);
-    fold.addColorStop(0,"#0a0809ae");
-    fold.addColorStop(.28,"#ffe6bf12");
-    fold.addColorStop(.57,"#120b0854");
-    fold.addColorStop(1,"#080606d6");
-    g.fillStyle=fold;
-    g.fill();
-    g.strokeStyle="#0e090966";
-    g.lineWidth=.9;
-    g.stroke();
-    for (let i=1;!fabric && i<5;i++) {
-      g.beginPath();
-      g.moveTo(-t,length*i/5);
-      g.lineTo(t*.7,length*i/5+(i%2?3:-4));
-      g.stroke();
-    }
-    g.restore();
-  }
-  // Solve a two-link joint in the image plane. Extend the apparition's
-  // forearms once the victim plants a boot and pulls against the grip.
-  function bend(a,b,span,side) {
-    const x=b[0]-a[0], y=b[1]-a[1], d=Math.hypot(x,y)||1;
-    const arc=side*Math.sqrt(Math.max(0,span*span-d*d*.25))/d;
-    return [(a[0]+b[0])*.5-y*arc,(a[1]+b[1])*.5+x*arc];
-  }
-  const lunge=smooth((m.t+.34)/.66), off=m.release;
-  const attack=lunge*(1-off);
-  const gx=84 + 92*(1-lunge) - (ankle ? -13 : bite ? 28 : 8)*attack + fight*5*grip - 13*off;
-  const gy=-12 - (1-lunge)*(c.move==="lift"?160:28) - 6*attack;
-  const aim=m.target;
-  const headX=gx+(aim[0]+(bite ? 8 : 3)-gx)*(bite ? grip : .13*attack);
-  const headY=gy-162+(ankle ? 107 : 0)*attack+fight*4*grip;
-  const neck=[headX,headY+(aim[1]-headY)*grip*(bite ? 1 : .12)];
-  const shoulder=[neck[0]+6,neck[1]+26];
-  const appear=smooth((m.t+.12)/.27);
-  g.save();
-  g.globalAlpha*=appear;
-  if (c.id===9) {
-    // The old safety line is still fastened to the harness.
-    g.strokeStyle="#17120e";
-    g.lineWidth=4;
-    g.beginPath();g.moveTo(128,-475);g.lineTo(...shoulder);g.stroke();
-    g.strokeStyle="#857763";
-    g.lineWidth=1;
-    g.stroke();
-  }
-  // The spine pitches forward before the jaw reaches the shoulder.
-  g.save();
-  g.translate(gx,gy);
-  const angle=Math.atan2(neck[0]-gx,gy-neck[1]);
-  g.rotate(angle);
-  const length=Math.hypot(neck[0]-gx,gy-neck[1]);
-  const width=monster[3]*200/monster[4];
-  piece(monster,-width/2,40,width,160,-width*.44,18-length,width*.88,length-18);
-  g.restore();
-  function claw(target,far) {
-    const elbow=bend(shoulder,target,39,far?-1:1);
-    limb(shoulder,elbow,10,6,"#393031");
-    limb(elbow,target,6,3,"#665958");
-    for(let i=-2;i<=2;i++) {
-      const point=[target[0]-9+i,target[1]+i*3];
-      limb(target,point,1.9,1.2,"#937e70");
-      limb(point,[point[0]-1,point[1]+5],1,.4,"#b9aa91");
-    }
-  }
-  const wrist=[gx-26+(aim[0]+5-gx+26)*grip,gy-74+(aim[1]-gy+74)*grip];
-  if(grip>0) claw(wrist,true);
-  g.restore();
-  const farFoot=[hip[0]-14-down*14-30*kick,-7-m.rise*.78-43*kick-7*grip*fight];
-  for (const [leg,end] of [[-1,farFoot],[1,foot]]) {
-    const root=[hip[0]+leg*11,hip[1]-4];
-    const knee=bend(root,end,49,leg===1 ? -1 : 1);
-    const pants=c.id===3 && c.human.role>0 ? "#9d9990" : "#3f3d3c";
-    limb(root,knee,13,10,pants,"legs");
-    limb(knee,end,10,7,pants,"legs");
-    limb(end,[end[0]-leg*3-4,end[1]+3],7,5,"#201b19");
-  }
-  g.save();
-  g.translate(...hip);
-  g.rotate(tilt);
-  // Crop inside the sleeves so the elbows can brace against the floor.
-  g.beginPath();
-  g.moveTo(-24,10);g.lineTo(-19,-52);g.lineTo(-26,-69);
-  g.lineTo(0,-85);g.lineTo(26,-69);g.lineTo(19,-50);g.lineTo(24,10);
-  g.clip();
-  piece(body,offset-30,19,60,92,-30,-82,60,92);
-  g.restore();
-  for (const side of [-1,1]) {
-    const root=joint(side*19,-61);
-    const brace=side<0 && ankle ? down : 0;
-    const reach=side===1 ? 1 : .4;
-    const hand=[root[0]+side*(9+24*grip+9*fight*grip)-27*brace,
-      (root[1]+61-grip*(50+24*reach+fight*12))*(1-brace)-brace*5];
-    const elbow=bend(root,hand,32,side);
-    limb(root,elbow,9,6,cloth,"sleeve");
-    limb(elbow,hand,6,4,cloth,"sleeve");
-    const palm=[hand[0]+side*3,hand[1]+(grip>.5 && !brace ? -6 : 3)];
-    limb(hand,palm,4.8,3.5,skin);
-    for(let i=-1;i<=2;i++) limb([palm[0]+i*1.6,palm[1]],
-      [palm[0]+side*3+i*2,palm[1]+(grip>.5&&!brace ? -5 : 2)],1,.65,skin);
-  }
-  g.save();
-  g.translate(...joint(0,-69));
-  g.rotate(tilt-.43*grip+.16*fight*grip);
-  piece(body,offset-23,0,46,36,-23,-32,46,36);
-  g.restore();
-  // Clench and release the jaw independently from the body.
-  g.save();
-  g.globalAlpha*=appear;
-  g.translate(...neck);
-  g.rotate(-.22-(bite ? .65 : .28)*grip+.11*fight*grip);
-  const cx=c.id===5?-10:c.id===9?-9:c.id===7?-9:0;
-  piece(monster,cx-24,0,48,42,-29,-30,58,51);
-  if(bite && grip>.04) {
-    const gap=3+10*(1-smooth((m.t-.33)/.13)) + 3*Math.sin(m.t*21)**2;
-    g.fillStyle="#1b0808";
-    g.beginPath();g.ellipse(0,1,8,gap,0,0,Math.PI*2);g.fill();
-    for(let i=-2;i<=2;i++) {
-      g.fillStyle="#c8b390";
-      g.fillRect(i*2.6-1,2-gap+Math.abs(i),1.6,3);
-    }
-  }
-  g.restore();
-  if(grip>0) {
-    g.save();
-    g.globalAlpha*=smooth(grip*3);
-    claw([wrist[0]+3,wrist[1]+(ankle?2:9)],false);
-    g.restore();
-  }
 }
 
 function struggleLight(g,c,m) {
@@ -297,33 +131,68 @@ function struggleLight(g,c,m) {
   g.restore();
 }
 
-// Composite the two figures once, before dimming them and reflecting them
-// together in the tiles. Avoid applying a canvas filter to individual joints.
-let struggleLayer;
+// Source rectangles include the complete silhouettes. Ground the pair at
+// the lower edge of each drawing, using its own scale for a crouch or fall.
+const struggleStrips = {
+  10: {
+    ankle: [
+      [21,26,323,309,199], [384,113,291,224,135], [727,103,333,244,129],
+      [17,447,330,257,133], [372,397,358,306,164], [757,375,319,328,198],
+    ],
+    bite: [
+      [62,733,262,338,199], [417,739,263,329,194], [768,766,279,302,157],
+      [52,1104,265,328,166], [367,1101,325,331,182], [739,1102,334,339,199],
+    ],
+  },
+  3: {
+    ankle: [
+      [16,25,318,314,199], [374,116,328,222,135], [733,121,329,230,129],
+      [8,448,344,254,133], [370,442,340,253,164], [763,388,309,324,198],
+    ],
+    bite: [
+      [71,734,224,349,199], [434,734,224,346,194], [790,780,268,299,157],
+      [53,1113,265,325,166], [386,1117,323,324,182], [753,1103,306,340,199],
+    ],
+  },
+  5: {
+    lift: [
+      [78,21,235,343,208], [407,25,262,338,204], [760,15,276,345,222],
+      [29,368,309,353,228], [365,379,331,348,198], [746,389,289,338,198],
+    ],
+    bite: [
+      [54,729,277,357,199], [387,741,334,344,194], [769,763,305,326,157],
+      [42,1102,306,344,166], [361,1101,344,343,182], [713,1116,369,326,199],
+    ],
+  },
+  7: {
+    ankle: [
+      [33,20,304,313,199], [381,94,311,225,135], [730,89,333,251,129],
+      [22,416,315,276,133], [375,416,332,267,164], [751,385,316,311,198],
+    ],
+    bite: [
+      [73,742,212,333,199], [416,740,245,334,194], [767,785,279,276,157],
+      [54,1113,267,323,166], [375,1124,336,312,182], [749,1102,308,335,199],
+    ],
+  },
+  9: {
+    lift: [
+      [65,12,263,346,208], [405,16,271,342,204], [767,3,279,354,222],
+      [59,365,261,354,228], [369,380,354,341,198], [753,416,324,306,198],
+    ],
+    ankle: [
+      [22,743,319,325,199], [362,832,338,234,135], [738,811,332,250,129],
+      [17,1171,325,254,133], [364,1163,349,255,164], [762,1106,309,324,198],
+    ],
+  },
+};
+
+if (typeof module!=="undefined") module.exports = {...Struggle, strips:struggleStrips};
+
 function strugglePair(g,c,m) {
-  if (!struggleLayer) {
-    struggleLayer=document.createElement("canvas");
-    struggleLayer.width=480;
-    struggleLayer.height=464;
-  }
-  const layer=struggleLayer.getContext("2d");
-  layer.setTransform(1,0,0,1,200,448);
-  layer.clearRect(-200,-448,480,464);
-  struggleBody(layer,c,m);
-  g.save();
-  g.scale(107,12);
-  const shadow=g.createRadialGradient(0,0,0,0,0,1);
-  shadow.addColorStop(0,"#070509dc");shadow.addColorStop(1,"#07050900");
-  g.fillStyle=shadow;
-  g.fillRect(-1,-1,2,2);
-  g.restore();
-  g.save();
-  g.scale(1,-.78);
-  g.globalAlpha*=.11;
-  g.drawImage(struggleLayer,-200,-448);
-  g.restore();
-  g.filter="brightness("+(c.soft ? .86 : .86-.22*Math.exp(-9*Math.abs(m.t-.28)))+")";
-  g.drawImage(struggleLayer,-200,-448);
+  const [sx,sy,w,h,height]=struggleStrips[c.id][c.move][m.frame];
+  const rect=[art["grip"+c.id],sx,sy,w,h];
+  const dip=c.soft ? 0 : .19*Math.exp(-9*Math.abs(m.t-.28));
+  sprite(rect,m.x,m.y,height,.83-dip,g);
 }
 
 function drawStruggleScene(c, seconds) {
@@ -378,6 +247,14 @@ function drawStruggleScene(c, seconds) {
       const size=early?200/(2.36-1.36*u):rail?200+181*u*u:200/(1-u*.638);
       const y=early?(size-200)*(rail ? .38 : .76):rail?66*u*u:(size-200)*.76;
       const x=early?-20-18*(1-u):rail?-20*(1-u):-size*.10;
+      if (early && time>-.54) {
+        const lunge=smooth((time+.54)/.42);
+        g.save();
+        g.globalAlpha*=lunge;
+        sprite(struggleFrame(spirit,4*lunge,true,true),123-54*lunge,-53+37*lunge,
+          121+58*lunge,.52+.22*lunge);
+        g.restore();
+      }
       const rect=struggleFrame(human,phase,false,!early);
       g.globalAlpha*=early?smooth(u*5):1;
       sprite(rect,x+2*Math.sin(phase*1.57),y-3*Math.abs(Math.sin(phase*1.57)),size*h,.51+.39*(early?u:1));

@@ -124,6 +124,11 @@ terangkat dari lantai, atau digigit di bahu. Ia masih bisa meronta, lepas,
 lalu berlari masuk. Tunggu angka penumpang bertambah, lalu segera tutup
 pintu. Hantu yang mengejarnya bisa ikut masuk.
 
+Setiap lokasi memakai sepasang karakter khusus saat penyergapan. Enam
+gambar per gerakan menampilkan korban dan hantu bersama, dari kontak
+pertama hingga korban berlari. Pakaian mereka tetap sama saat mendekati
+pintu, bergumul, dan berpisah.
+
 Kejadian ini diacak di hentian biasa, maksimal sekali per putaran KRL
 dan dua kali per perjalanan lift. Di antara dua kejadian ada sedikitnya
 tiga hentian lain. Saat **Kurangi gerak** aktif, hanya satu kejadian yang
@@ -845,6 +850,8 @@ Gunakan repositori `ryzakka/pleaseopen`, cabang produksi `main`, preset
 `None`, perintah build kosong, dan direktori keluaran `build/web`.
 Build Pages memisahkan `game.js`, `textures.js`, dan `style.css` agar berkas
 tetap di bawah 25 MiB dan HTML untuk pratinjau tautan tetap kecil.
+Lima berkas `grip*.webp` dimuat dari direktori yang sama dengan `game.js`.
+Pada ekspor HTML mandiri, gambar tersebut tertanam di dalam HTML.
 Semua berkas di `build/web` disertakan dalam Git.
 
 WhatsApp dan Threads membaca metadata Open Graph di awal `index.html`.

@@ -5471,7 +5471,11 @@ test("Struggles preserve rescue totals and boarding margins across train, hospit
           assert.equal(s.actors.at(-2),c.human);
           assert.equal(s.actors.at(-1),c.spirit);
           const humans=list=>list.filter(a=>a.kind==="H").map(a=>a.role);
-          assert.deepEqual(humans(s.actors),humans(original[k]));
+          const expected=humans(original[k]);
+          expected[expected.length-1]=Struggle.locations[id].human;
+          assert.deepEqual(humans(s.actors),expected);
+          assert.equal(c.spirit.role,Struggle.locations[id].role);
+          assert.equal(humans(s.actors).filter(role=>role===c.human.role).length,1);
           const rate=s.rate??chapters[id].rate;
           const gap=c.danger-c.safe;
           assert.ok(gap>=seal+.49+(soft ? .45 : 0));
@@ -5488,7 +5492,35 @@ test("Struggles preserve rescue totals and boarding margins across train, hospit
   }
 });
 
-test("The grip follows the victim, then both advance all the way to their deadlines", () => {
+test("Every ambush uses six complete paired poses from a local transparent atlas", () => {
+  for (const [id,theme] of Object.entries(Struggle.locations)) {
+    const data=require("node:fs").readFileSync(require.resolve("./assets/grip"+id+".webp"));
+    assert.equal(data.toString("ascii",8,16),"WEBPVP8X");
+    assert.ok(data[20]&16);
+    const width=data.readUIntLE(24,3)+1, height=data.readUIntLE(27,3)+1;
+    for (const move of theme.moves) {
+      const frames=Struggle.strips[id][move];
+      assert.equal(frames.length,6);
+      for (const [x,y,w,h,size] of frames) {
+        assert.ok(x>=0 && y>=0 && w>0 && h>0 && size>0);
+        assert.ok(x+w<=width && y+h<=height);
+      }
+      for(const soft of [false,true]) {
+        const seen=new Set();
+        const c={id,move,soft,hit:3,safe:6.5,danger:8};
+        for(let i=-3;i<Struggle.run*30;i++) {
+          const m=Struggle.pose(c,c.hit+i/30);
+          assert.ok(Number.isFinite(m.x+m.y));
+          assert.equal(m.frame>=4,i/30>=Struggle.breakFree);
+          seen.add(m.frame);
+        }
+        assert.deepEqual([...seen],[0,1,2,3,4,5]);
+      }
+    }
+  }
+});
+
+test("Release leads into a continuous chase all the way to the door", () => {
   for (const id of [7,3,5,9,10]) {
     for (const choice of [0,.8]) {
       const calls=Array.from({length:7},()=>({actors:[{kind:"H",at:5,role:1}]}));
@@ -5499,18 +5531,11 @@ test("The grip follows the victim, then both advance all the way to their deadli
         assert.notEqual(events[0].move,events[1].move);
       }
       const c=events[0];
-      for (const t of [.4,.85,1.3]) {
-        const m=Struggle.pose(c,c.hit+t);
-        assert.equal(m.grip,1);
-        assert.deepEqual(m.target,c.move==="ankle" ? m.foot : m.joint(17,-64));
-        if(c.move==="lift") assert.ok(m.rise>30);
-        if(c.move==="ankle") assert.equal(m.down,1);
-      }
       let previous=0;
       for(let i=1;i<=120;i++) {
         const start=c.hit+Struggle.run;
         const m=Struggle.pose(c,start+(c.danger-start)*i/120);
-        assert.equal(m.grip,0);
+        assert.equal(m.frame,5);
         assert.ok(m.rush>previous);
         previous=m.rush;
       }
