@@ -548,7 +548,7 @@ function shopFeed(g,v,W,H) {
   g.fillStyle="#040809c7";
   g.fillRect(0,0,W,size*2.15);
   g.fillRect(0,H-size*2.26,W,size*2.26);
-  g.font="bold "+size+"px Mono, Japanese, monospace";
+  g.font="bold "+size+"px Mono, "+uiScript+", monospace";
   g.textAlign="left";
   g.fillStyle="#dbded0";
   g.fillText("B1  CAM "+digits([3,7,12,16][v.aisle]),size*.77,size*1.42);

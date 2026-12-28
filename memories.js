@@ -30,7 +30,7 @@ function chapterShots(c, missedFloors, aboard, pack) {
     tag:
       site.site +
       "   /   " +
-      (c === 6 ? "TERMINAL" : pack.lobby) +
+      (c === 6 ? pack.bus.terminal : pack.lobby) +
       "   ·   " +
       pack.survivors +
       "  " +

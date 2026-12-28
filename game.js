@@ -1460,7 +1460,7 @@ document.onvisibilitychange = () => {
 };
 
 const languageKey = "pleaseopen.language";
-let words;
+let words, uiScript;
 function updateLoading() {
   el("loading").textContent = loadFailed
     ? location.protocol === "file:" ? words.offline : words.error
@@ -1475,6 +1475,9 @@ function applyLanguage(code) {
   chapters = chapterList(words);
   el("language").value = code;
   document.documentElement.lang = code;
+  // Canvas labels use the same regional glyphs as the menu.
+  uiScript = code === "zh-Hans" ? "Chinese" : code === "ko" ? "Korean" : "Japanese";
+  document.documentElement.style.setProperty("--cjk", uiScript);
   document.title = "Please Open — " + words.tower;
   for (const node of document.querySelectorAll("[data-text]")) {
     const parts = words[node.dataset.text].split("**");

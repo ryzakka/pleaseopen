@@ -878,7 +878,7 @@ function makeElevator(metal, atlas, cover, id) {
       }
       detail(g, 1577, 474, 47, 56, panel - 12, 461, 24, 29);
       g.fillStyle = "#b6aa93";
-      g.font = "11px Mono, Japanese";
+      g.font = "11px Mono, " + uiScript;
       g.textAlign = "center";
       g.fillText(words.capacity(chapters[id].target), panel, 505, 99);
     }

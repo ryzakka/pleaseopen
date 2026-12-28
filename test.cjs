@@ -1939,11 +1939,12 @@ test("Wet steps alternate, grow nearer and leave time to seal the lift", () => {
 });
 
 const languages = require("./languages.js");
-test("All three languages cover every menu, control and story field", () => {
+test("All five languages cover every menu, control and story field", () => {
   const html = require("node:fs").readFileSync(require.resolve("./index.html"), "utf8");
   const keys = [...html.matchAll(/data-(?:text|label)="(\w+)"/g)].map((m) => m[1]);
-  const options = [...html.matchAll(/<option value="(\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(options, ["id", "en", "ja"]);
+  const options = [...html.matchAll(/<option value="([\w-]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(options, ["id", "en", "ja", "zh-Hans", "ko"]);
+  assert.deepEqual(Object.keys(languages), options);
   function check(value, reference, path) {
     assert.equal(typeof value, typeof reference, path);
     if (typeof value === "object") {
@@ -1979,6 +1980,24 @@ test("All three languages cover every menu, control and story field", () => {
     pack.chapters.forEach((c, i) => assert.equal(c.roles.length, allChapters[i].height.length));
     assert.match(pack.record(7, 11), /7.*11/);
     assert.match(pack.destination(42), /42/);
+  }
+});
+
+test("Simplified Chinese and Korean cover chapter locks, urgent actions and endings", () => {
+  for (const [code, script] of [["zh-Hans", /\p{Script=Han}/u], ["ko", /\p{Script=Hangul}/u]]) {
+    const pack = languages[code];
+    for (const label of [pack.start, pack.locked, pack.shop.slide, pack.shop.tail(3),
+      pack.rail.tap(false, 6), pack.bus.terminal, pack.strain(4), pack.lost,
+      ...pack.chapters.flatMap(c => [c.name, c.intro, c.warning, ...c.roles]),
+      ...pack.voices, ...pack.endings.flatMap(e => [e.title, e.voice, e.last])]) {
+      assert.match(label, script);
+    }
+    assert.match(pack.finishShop(pack.chapter("03"), pack.chapters[8].name), /03.*06:00/);
+    for (const [target, site, bus] of [[20, 4, true], [25, 3, false]]) {
+      const name = pack.chapters[site].name;
+      const goal = pack.journey(target, name, bus);
+      assert.ok(goal.includes(String(target)) && goal.includes(name));
+    }
   }
 });
 

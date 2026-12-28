@@ -25,7 +25,8 @@ Suara mengikuti pengaturan gim dan izin putar otomatis peramban.
 
 ## Bahasa
 
-Di kanan bawah menu utama, pilih **Indonesia**, **English**, atau **日本語**
+Di kanan bawah menu utama, pilih **Indonesia**, **English**, **日本語**,
+**简体中文** (Mandarin Sederhana), atau **한국어** (Korea)
 lewat ikon globe. Bahasa awal adalah Indonesia. Pilihan ini berlaku untuk
 menu, panduan, panel lift, petunjuk, takarir, hasil, dan semua akhir cerita.
 Logo *Please Open* dan papan di dalam ilustrasi tetap seperti aslinya.
@@ -579,8 +580,9 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `memories.js` menampilkan akhir bab dan epilog dengan latar di `assets/refuge.webp` dan `assets/yard.webp`, pose lari di `assets/escape.webp` dan `assets/rush.webp`, serta penumpang yang tercatat selama perjalanan.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.
-- `languages.js` memuat teks untuk ketiga bahasa. Saat menambah aksara Jepang,
-  perbarui juga subset Noto Serif CJK JP Regular di `assets/japanese.woff`
+- `languages.js` memuat teks untuk lima bahasa. Saat menambah aksara, perbarui
+  subset Noto Serif CJK Regular yang sesuai di `assets/` (`japanese.woff` untuk JP,
+  `chinese.woff` untuk SC, dan `korean.woff` untuk KR)
   agar huruf baru tersedia luring. Lisensinya ada di `assets/mincho-LICENSE.txt`.
 - `footprints.js` menggambar jejak basah berdasarkan jadwal langkah di `route.js`.
 - `seated.js` memakai 16 pose tubuh utuh per karakter dari `seat2.webp`, `seat3.webp`, `seat4.webp`, dan `seat5.webp` untuk gerakan menoleh, bangkit, menerkam, dan merangkak.
@@ -605,7 +607,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `actors.js` memproyeksikan bagian tubuh hantu bertekstur ke layar dengan memperhitungkan kedalaman.
 - `audio.js` memadukan sintesis Web Audio, gema stereo dan 23 cuplikan dari `soundeffect.zip` dalam `assets/foley.wav`. Bank ini juga memuat dua pengumuman minimarket dengan suara sintetis Mei (lihat `assets/mei-LICENSE.txt`). Daftar sumber dan waktu potongan ada di `assets/foley.txt`. Gim tetap memakai sintesis bila rekaman belum siap. Langkah mengikuti posisi dan kecepatan NPC. Suara acak dari lorong bisa muncul tanpa hantu.
 - `assets/` memuat ilustrasi dan sprite yang dibuat untuk gim ini dengan bantuan AI,
-  serta font Anton, Noto Serif CJK JP (subset) dan IBM Plex Mono beserta lisensinya.
+  serta font Anton, Noto Serif CJK JP, SC dan KR (subset) dan IBM Plex Mono beserta lisensinya.
 - `node --test test.cjs` menguji rute, batas waktu, gerak lift, langkah NPC, audio, dan tata letak kabin. Gunakan Node.js 20 atau lebih baru.
 - `node bundle.cjs` menghasilkan satu berkas HTML mandiri untuk dimainkan luring.
 

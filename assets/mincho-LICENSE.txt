@@ -1,4 +1,4 @@
-Noto Serif CJK JP, subset for Please Open
+Noto Serif CJK JP, SC and KR, subsets for Please Open
 © 2017-2024 Adobe (http://www.adobe.com/).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

@@ -638,7 +638,7 @@ form button {
 #skip {
   color:#d8cbb5;
   border:none;
-  font:clamp(12px,1.12vw,20px) Mono,Japanese;
+  font:clamp(12px,1.12vw,20px) Mono,var(--cjk, Japanese);
   white-space:nowrap;
   height:44px;
   background:transparent;
@@ -666,7 +666,7 @@ form button {
 }
 .credits {width:88%;text-align:center}
 #subtitle {
-  font:clamp(17px,min(2.05vw,3.5dvh),38px)/1.38 Mincho,Japanese,serif;
+  font:clamp(17px,min(2.05vw,3.5dvh),38px)/1.38 Mincho,var(--cjk, Japanese),serif;
   text-wrap:balance;
   color:#e4dcca;
 }
@@ -702,6 +702,23 @@ form button {
   font-family: Japanese;
   src: url(assets/japanese.woff);
   unicode-range: U+3000-9FFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: Chinese;
+  src: url(assets/chinese.woff) format("woff");
+  unicode-range: U+3000-9FFF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: Korean;
+  src: url(assets/korean.woff) format("woff");
+  unicode-range: U+3000-303F, U+AC00-D7A3;
+}
+[lang="ja"] {--cjk:Japanese}
+#language option:lang(zh) {font-family:Chinese,serif}
+#language option:lang(ko) {font-family:Korean,serif}
+:lang(ko):is(.intro p,.archive h3,.archive p,#hint,#subtitle) {
+  word-break:keep-all;
+  overflow-wrap:anywhere;
 }
 .brand {
   text-transform: uppercase;
@@ -743,7 +760,7 @@ form button {
   border-radius: 0;
   padding: 0 2.4rem 0 2.6rem;
   min-height: 44px;
-  font: clamp(13px, 1vw, 17px) Mono, Japanese, monospace;
+  font: clamp(13px, 1vw, 17px) Mono, var(--cjk, Japanese), Japanese, Chinese, Korean, monospace;
   color: inherit;
   cursor: pointer;
 }
@@ -755,15 +772,15 @@ form button {
   color: var(--white);
   background: #171312;
 }
-:root:lang(ja),
-:lang(ja):is(.brand, dialog p, ol, #reelSite, #skip, #hint, #cabSite) {
-  font-family: Mono, Japanese, serif;
+:root:is(:lang(ja),:lang(zh),:lang(ko)),
+:is(:lang(ja),:lang(zh),:lang(ko)):is(.brand, dialog p, ol, #reelSite, #skip, #hint, #cabSite) {
+  font-family: Mono, var(--cjk, Japanese), serif;
   line-break: strict;
 }
-:lang(ja):is(button, h2, #subtitle) {
-  font-family: Mincho, Japanese, serif;
+:is(:lang(ja),:lang(zh),:lang(ko)):is(button, h2, #subtitle) {
+  font-family: Mincho, var(--cjk, Japanese), serif;
 }
-:lang(ja):is(#result button, #story button) {
+:is(:lang(ja),:lang(zh),:lang(ko)):is(#result button, #story button) {
   white-space: nowrap;
 }
 @media (max-width: 600px) {
@@ -940,7 +957,7 @@ form button {
 }
 .archive header {justify-content:space-between}
 .archive h2, .archive header button, .slate, .site {
-  font:clamp(13px,1.08vw,22px)/1.3 Mono,Japanese,monospace;
+  font:clamp(13px,1.08vw,22px)/1.3 Mono,var(--cjk, Japanese),monospace;
   letter-spacing:.19em;
   text-transform:uppercase;
   margin:0;
@@ -971,7 +988,7 @@ form button {
 }
 .slate i {width:3.8em;height:1px;background:currentColor;opacity:.75}
 .archive h3 {
-  font:clamp(36px,min(4.45vw,8dvh),105px)/1.07 Mincho,Japanese,serif;
+  font:clamp(36px,min(4.45vw,8dvh),105px)/1.07 Mincho,var(--cjk, Japanese),serif;
   text-transform:uppercase;
   text-wrap:balance;
   margin:.25em 0 .23em -.04em;
@@ -984,7 +1001,7 @@ form button {
   letter-spacing:.17em;
 }
 .archive p {
-  font:clamp(14px,min(1.18vw,2.06dvh),24px)/1.65 Mono,Japanese,monospace;
+  font:clamp(14px,min(1.18vw,2.06dvh),24px)/1.65 Mono,var(--cjk, Japanese),monospace;
   color:#d3cfc2;
   max-width:46ch;
   margin:2.7dvh 0 0;
@@ -1105,7 +1122,7 @@ form button {
   margin:.25em 0;
 }
 #addressJP {
-  font:clamp(16px,1.45vw,32px) Mono,Japanese;
+  font:clamp(16px,1.45vw,32px) Mono,var(--cjk, Japanese);
   letter-spacing:.17em;
 }
 #address {margin-top:.6em; color:#d7cbb5;font-size:clamp(13px,1.04vw,22px);letter-spacing:.1em}
@@ -1116,7 +1133,7 @@ form button {
   height:max(44px,6dvh);
   border:0;
   background:#030304a8;
-  font:clamp(12px,1.12vw,22px) Mono,Japanese;
+  font:clamp(12px,1.12vw,22px) Mono,var(--cjk, Japanese);
 }
 #prologue[open] .negative {animation:exterior 6.4s both}
 #prologue[open] #location {animation:credit 6.4s both}
@@ -1253,7 +1270,7 @@ form button {
   gap:1.5em;
   align-items:center;
   color:#c2b49f;
-  font:clamp(11px,1vw,18px)/1.5 Mono,Japanese;
+  font:clamp(11px,1vw,18px)/1.5 Mono,var(--cjk, Japanese);
   text-transform:uppercase;
   letter-spacing:.16em;
 }
@@ -1439,7 +1456,7 @@ form button {
   bottom:max(3dvh,env(safe-area-inset-bottom));
   min-height:44px;
   padding:0 10px;
-  font:clamp(12px,1vw,16px) Mono,Japanese,monospace;
+  font:clamp(12px,1vw,16px) Mono,var(--cjk, Japanese),monospace;
   color:#c1b5a4;
   border:0;
   background:transparent;
