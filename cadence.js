@@ -9,16 +9,22 @@ function challengePattern(bab, event, mode, reduced, random = Math.random) {
   return doorPattern(bab, event.fault || event.kind || mode, reduced, random, anomaly);
 }
 
+function openContact(kind, i, count) {
+  return kind === "power" ? i === 0 : kind === "rebound" ? i === 1 :
+    kind === "relay" && (count-i)%2 === 0;
+}
+
 function doorPattern(bab, kind, reduced, random = Math.random, anomaly = false) {
   const difficulty = (bab - 1) / 9;
   const pick = list => list[Math.floor(random() * list.length)];
   const ease = reduced ? 1.35 : 1;
   const count = (bab <= 3 ? 2 : bab <= 6 ? 3 : bab < 10 ? 4 : 5) +
     (random() < .34 ? 1 : 0) + (!anomaly && bab >= 10 && random() < .25 ? 1 : 0);
-  const beats = (anomaly ? .52 - .13*difficulty : .49 - .18*difficulty) * ease;
-  const tolerance = (anomaly ? .17 - .04*difficulty : .15 - .069*difficulty) * ease;
-  const interval = (anomaly ? .216 - .032*difficulty : .202 - .052*difficulty) * ease;
+  const beats = (anomaly ? .61 - .11*difficulty : .49 - .18*difficulty) * ease;
+  const tolerance = (anomaly ? .204 - .033*difficulty : .15 - .069*difficulty) * ease;
+  const interval = (anomaly ? .24 - .025*difficulty : .202 - .052*difficulty) * ease;
   const stages = [];
+  const reactionTime = (anomaly ? .49 - .05*difficulty : .37 - .11*difficulty) * ease;
   let budget = 0;
   const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold", "beat"];
   // The first cart teaches the brake. Later encounters mix in the relays.
@@ -41,28 +47,31 @@ function doorPattern(bab, kind, reduced, random = Math.random, anomaly = false) 
     [types[n], types[count-1]] = [types[count-1], types[n]];
   }
   for (const [i, type] of types.entries()) {
-    const open = kind === "power" ? i === 0 : kind === "rebound" ? i === 1 :
-      kind === "relay" && (count-i)%2 === 0;
+    const open = openContact(kind, i, count);
     const n = type === "hold" ? 1 : type === "beat" ? 2 + Math.floor(random()*2) :
       bab >= 8 && !relay ? pick(anomaly ? [2, 3, 4, 5, 5, 6, 7] : [1, 3, 4, 5, 5, 6, 7, 9]) :
       3 + Math.floor(random() * (bab < 4 ? 3 : 4));
     const pause = i ? (.25 + random() * .36) * ease : 0;
-    const band = (anomaly ? .36 - .08*difficulty : .29 - .14*difficulty) * ease;
+    const band = (anomaly ? .44 - .076*difficulty : .29 - .14*difficulty) * ease;
     const duration = (.46 + random() * .48) * ease;
     const tempo = beats * (.95 + random() * .17);
-    const reaction = (anomaly ? .42 - .07*difficulty : .37 - .11*difficulty) * ease;
-    const cost = pause + (type === "beat" ? tempo*n : reaction +
+    // Allow time to read the first pulse, especially after a KRL switch.
+    const lead = anomaly && type === "beat" ? .24*ease : 0;
+    const cost = pause + (type === "beat" ? lead + tempo*n : reactionTime +
       (type === "hold" ? duration + band*.5 : (n-1)*interval));
-    stages.push({type, n, pause, band, duration, tempo, open, cost});
+    const retry = anomaly ? (type === "hold" ? duration + band + reactionTime : tempo) : 0;
+    stages.push({type, n, pause, band, duration, tempo, lead, open, cost, retry});
     budget += cost;
   }
-  // Allow a retry on an early mistake, but still cap the last cue.
-  const margin = (anomaly ? .78 - .22*difficulty : .46 - .34*difficulty) * ease;
-  if (anomaly) budget += 1.15*ease;
+  // Give long, late-chapter approaches more room for the first lunge.
+  const margin = (anomaly ? .95 - .18*difficulty : .46 - .34*difficulty) * ease;
+  // Reserve one retry through the final cue. A hold needs its entire
+  // duration again after a miss, whereas a lost beat costs one pulse.
+  if (anomaly) budget += Math.max(...stages.map(s => s.retry)) + .59*difficulty*ease;
   return {
     stages, tolerance, reduced, anomaly, total: stages.reduce((n,s)=>n+s.n,0),
     interval, margin, budget: budget + margin,
-    time: 0, index: 0, hits: 0, start: 0, beat: stages[0].tempo, held: null,
+    time: 0, index: 0, hits: 0, start: 0, beat: stages[0].tempo + stages[0].lead, held: null,
     mistakes: 0, speed: 1, surge: 0, errorAt: -Infinity, done: false,
     penalty: (.115 + .095*difficulty) / ease,
   };
@@ -77,7 +86,8 @@ function finalApproach(p, remaining, scale) {
   const cost = !p.hits ? s.cost : s.type === "beat"
     ? p.beat - p.time + s.tempo * (s.n - p.hits - 1)
     : (s.n - p.hits) * p.interval;
-  return Math.max(scale, remaining / (cost*p.speed + p.margin));
+  const reserve = p.mistakes ? 0 : s.retry;
+  return Math.max(scale, remaining / (cost*p.speed + p.margin + reserve));
 }
 
 function doorFault(p) {
@@ -88,7 +98,7 @@ function doorFault(p) {
   p.errorAt = p.time;
   // Spend the first two lunges in floor intervals. The third is a charge.
   if (p.mistakes <= 2) p.surge += p.mistakes + (p.anomaly ? 0 : 1);
-  const penalty = p.anomaly ? p.penalty * (p.mistakes === 1 ? .25 : .6) : p.penalty;
+  const penalty = p.anomaly ? p.penalty * (p.mistakes === 1 ? .15 : .6) : p.penalty;
   p.speed = Math.min(2.8, p.speed + penalty);
   p.held = null;
   return false;
@@ -131,11 +141,27 @@ function patternPress(p, open, release = false) {
     if (!next) p.done = true;
     else {
       p.start = p.time + next.pause;
-      p.beat = p.start + next.tempo;
+      p.beat = p.start + next.tempo + next.lead;
     }
   }
   return true;
 }
 
+// Practice has no pursuer or deadline. Both drills use the live input rules.
+function practicePattern(bab, kind, guided, reduced, random = Math.random) {
+  const p = doorPattern(bab, kind, reduced, random, true);
+  if (!guided) return p;
+  const ease = reduced ? 1.35 : 1;
+  p.tolerance = .25*ease;
+  p.stages = ["tap","hold","beat","tap"].map((type,i,order) => ({
+    type, n: [3,1,3,2][i], open:openContact(kind,i,order.length),
+    pause:i ? 1.1*ease : 0, band:.65*ease, duration:.9*ease,
+    lead:type==="beat" ? .8*ease : 0, tempo:.95*ease
+  }));
+  p.total = p.stages.reduce((n,s)=>n+s.n,0);
+  p.beat = p.stages[0].tempo;
+  return p;
+}
+
 if (typeof module !== "undefined")
-  module.exports = {finalApproach, challengePattern, doorPattern, doorFault, advancePattern, patternPress};
+  module.exports = {practicePattern, finalApproach, challengePattern, doorPattern, doorFault, advancePattern, patternPress};

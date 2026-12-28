@@ -222,9 +222,9 @@ function railTerminalReady() {
   return lobbyTime(t) >= (passengers.length ? last + 3.4 : 0.5);
 }
 
-function railKeys() {
+function railKeys(left = el("openKey"), right = el("key")) {
   for (const open of [true, false]) {
-    const g = el(open ? "openKey" : "key").getContext("2d");
+    const g = (open ? left : right).getContext("2d");
     g.clearRect(0, 0, 192, 192);
     for (const [r, colors] of [
       [95, ["#eee5c1","#736d5c","#211e18","#aca48a"]],

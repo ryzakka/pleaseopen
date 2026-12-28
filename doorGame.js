@@ -152,6 +152,12 @@ function paintDrill(d, now) {
       cab.dataset.signal === "green" ? "open" : "close";
     return;
   }
+  const box = el("cadence");
+  box.style.setProperty("--life", 1 - event.path.sample(now).u);
+  paintCue(p,chapter,cab,box,el("cadenceCue"),el("cadenceSteps"));
+}
+
+function paintCue(p, chapter, panel, box, title, steps) {
   const stage = p.stages[p.index];
   const wait = p.time < p.start;
   const pressing = p.held != null;
@@ -165,22 +171,21 @@ function paintDrill(d, now) {
   const left = stage.n - p.hits;
   const sign = stage.open ? "← " : chapter === 7 ? "→ " : chapter === shopId ? "▼ " : "";
   const message = (wait ? "" : sign) + text + (!wait && stage.type !== "hold" ? "  ×" + left : "");
-  const box = el("cadence");
   box.hidden = false;
-  const title = el("cadenceCue");
   if (title.textContent !== message) title.textContent = message;
-  cab.dataset.drill = action;
-  cab.dataset.contact = wait || action === "beat" ? "stop" : stage.open ? "open" : "close";
+  panel.dataset.drill = action;
+  panel.dataset.contact = wait || action === "beat" ? "stop" : stage.open ? "open" : "close";
+  const pulse = stage.tempo + (!p.hits && p.beat < p.start + stage.tempo*2 ? stage.lead : 0);
   const value = wait ? 1 - (p.start-p.time)/stage.pause :
-    beat ? 1 - (p.beat+p.tolerance-p.time)/(stage.tempo+p.tolerance) :
+    beat ? 1 - (p.beat+p.tolerance-p.time)/(pulse+p.tolerance) :
     stage.type === "hold" ? elapsed/(stage.duration+stage.band) : p.hits/stage.n;
-  const band = wait ? 1 : beat ? 1-2*p.tolerance/(stage.tempo+p.tolerance) :
+  const band = wait ? 1 : beat ? 1-2*p.tolerance/(pulse+p.tolerance) :
     stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : 1;
   box.style.setProperty("--band", band*100+"%");
   box.style.setProperty("--fill", clamp(value));
-  box.style.setProperty("--life", 1 - event.path.sample(now).u);
-  const steps = (p.index+1) + " / " + p.stages.length;
-  if (el("cadenceSteps").textContent !== steps) el("cadenceSteps").textContent = steps;
+  const count = (p.index+1) + " / " + p.stages.length;
+  if (steps.textContent !== count) steps.textContent = count;
+  return action;
 }
 
 // Pointer capture lets a finger drift off the button during a hold. A

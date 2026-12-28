@@ -12,6 +12,27 @@ const languages = {
     guide: "Cara bermain",
     advance: "Berikutnya",
     step: "Petunjuk",
+    practice: "Latihan",
+    training: {
+      guide: "Panduan",
+      mix: "Pola acak",
+      brake: "Rem tambang",
+      cage: "Lift tersangkut",
+      safe: "Tanpa batas waktu. Salah tekan boleh diulang.",
+      tap: "Ketuk tombol yang menyala sebanyak angka yang tersisa.",
+      stop: "Berhenti saat merah. Tunggu petunjuk berikutnya.",
+      hold: "Tahan tombol sampai muncul “Lepas!”, lalu angkat jari.",
+      beat: "Ketuk sekali setiap kali garis masuk zona hijau.",
+      early: "Terlalu cepat. Tahan sampai muncul “Lepas!”.",
+      late: "Terlambat. Tahan lagi dan lepas tepat saat hijau.",
+      arrow: "Ikuti arah panah. Hijau di kiri, jingga di kanan.",
+      done: "Pola selesai. Coba pola acak dengan tempo bab ini.",
+      pressure: "Macet",
+      power: "Padam",
+      rebound: "Pantul",
+      relay: "Relai",
+      complete: "Pola selesai. Kamu siap kembali ke pilihan bab.",
+    },
     cadence: {tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tekan tahan", keep: "Tahan…", release: "Lepas!"},
     lessons: [
       ["Tunggu penumpang", "Pintu terbuka sendiri. Antar penghuni dari lantai 50 ke lobi. Biarkan mereka masuk sampai angka penumpang bertambah.", "Yang tertinggal menentukan akhir bab. Jika satu hantu masuk, permainan berakhir."],
@@ -289,6 +310,27 @@ const languages = {
     guide: "How to play",
     advance: "Next",
     step: "Step",
+    practice: "Practice",
+    training: {
+      guide: "Guided",
+      mix: "Shuffle",
+      brake: "Mine brake",
+      cage: "Stalled cage",
+      safe: "No time limit. Retry any missed cue.",
+      tap: "Tap the lit button as many times as shown.",
+      stop: "Stop on red. Wait for the next cue.",
+      hold: "Hold the button until “Release!” appears, then let go.",
+      beat: "Tap once each time the bar enters the green zone.",
+      early: "Too soon. Keep holding until “Release!” appears.",
+      late: "Too late. Hold again and release on green.",
+      arrow: "Follow the arrow. Green on the left, orange on the right.",
+      done: "Pattern complete. Try a random one at chapter speed.",
+      pressure: "Jam",
+      power: "Blackout",
+      rebound: "Rebound",
+      relay: "Relay",
+      complete: "Pattern complete. You can return to chapter select.",
+    },
     cadence: {tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Press and hold", keep: "Hold…", release: "Release!"},
     lessons: [
       ["Let people in", "Doors open automatically. Bring people down from floor 50 to the lobby. Wait for the passenger count to rise as each person boards.", "Who you leave behind changes the ending. If a single ghost enters, the game is over."],
@@ -566,6 +608,27 @@ const languages = {
     guide: "遊び方",
     advance: "次へ",
     step: "手順",
+    practice: "練習",
+    training: {
+      guide: "ガイド",
+      mix: "ランダム",
+      brake: "巻上機の故障",
+      cage: "停止した荷物リフト",
+      safe: "時間制限なし。失敗してもやり直せます。",
+      tap: "光るボタンを表示された回数だけ押す。",
+      stop: "赤の間は押さず、次の合図を待つ。",
+      hold: "「離せ！」が出るまで押し続け、指を離す。",
+      beat: "バーが緑の範囲に入るたびに一度だけ押す。",
+      early: "早すぎます。「離せ！」まで長押し。",
+      late: "遅すぎます。もう一度長押しし、緑で離す。",
+      arrow: "矢印に従う。左は緑、右は橙。",
+      done: "練習完了。本番の速さでランダムに挑戦。",
+      pressure: "故障",
+      power: "停電",
+      rebound: "反動",
+      relay: "リレー",
+      complete: "練習完了。章選択に戻れます。",
+    },
     cadence: {tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
     lessons: [
       ["人を乗せる", "扉は自動で開きます。50階からロビーまで人を送り届けます。人が乗り込んで、人数が増えるのを待ちましょう。", "誰を残したかで結末が変わります。幽霊が一体でも乗るとゲームオーバーです。"],
@@ -843,6 +906,27 @@ const languages = {
     guide: "玩法说明",
     advance: "下一页",
     step: "指引",
+    practice: "练习",
+    training: {
+      guide: "引导",
+      mix: "随机练习",
+      brake: "矿井制动故障",
+      cage: "货梯卡住",
+      safe: "不限时。失误后可重试。",
+      tap: "按显示的次数点击亮起的按钮。",
+      stop: "红色时停手，等待下一个提示。",
+      hold: "按住按钮，出现“松开！”时立即松手。",
+      beat: "每次进度条进入绿色区域时按一下。",
+      early: "太早了。按住直到出现“松开！”。",
+      late: "太晚了。重新按住，变绿时松手。",
+      arrow: "跟随箭头。左边是绿色，右边是橙色。",
+      done: "练习完成。试试本章速度的随机练习。",
+      pressure: "卡门",
+      power: "停电",
+      rebound: "回弹",
+      relay: "继电器",
+      complete: "练习完成。可以返回章节选择。",
+    },
     cadence: {tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
     lessons: [
       ["让乘客进来", "电梯门会自动打开。把乘客从50楼送到大堂。每进来一个人，确认乘客人数增加后再关门。", "留下了谁，会影响结局。只要有一个鬼混进来，游戏就会结束。"],
@@ -1114,6 +1198,27 @@ const languages = {
     guide: "게임 방법",
     advance: "다음",
     step: "단계",
+    practice: "연습",
+    training: {
+      guide: "기본 연습",
+      mix: "무작위",
+      brake: "광산 제동기 고장",
+      cage: "화물 승강기 정지",
+      safe: "시간 제한 없이 실수해도 다시 할 수 있어요.",
+      tap: "불이 켜진 버튼을 표시된 횟수만큼 누르세요.",
+      stop: "빨간색일 때는 누르지 말고 다음 신호를 기다리세요.",
+      hold: "버튼을 꾹 누르다가 초록색으로 바뀌면 손을 떼세요.",
+      beat: "막대가 초록색 구간에 들어갈 때마다 한 번씩 누르세요.",
+      early: "너무 빨라요. 초록색이 될 때까지 계속 누르세요.",
+      late: "늦었어요. 다시 누르고 초록색이 되면 손을 떼세요.",
+      arrow: "화살표를 따라 왼쪽은 초록색, 오른쪽은 주황색을 누르세요.",
+      done: "연습 완료. 이 장의 실제 속도로 무작위 패턴에 도전하세요.",
+      pressure: "문 고장",
+      power: "정전",
+      rebound: "반동",
+      relay: "릴레이",
+      complete: "연습 완료. 장 선택 화면으로 돌아갈 수 있어요.",
+    },
     cadence: {tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르세요", keep: "유지…", release: "놓으세요!"},
     lessons: [
       ["승객 태우기", "문은 자동으로 열립니다. 50층부터 로비까지 사람들을 데려가세요. 한 명씩 탈 때마다 승객 수가 늘어나는지 확인하세요.", "누구를 남겨 두고 가느냐에 따라 결말이 달라집니다. 귀신이 하나라도 타면 게임이 끝납니다."],
@@ -13849,9 +13954,9 @@ function railTerminalReady() {
   return lobbyTime(t) >= (passengers.length ? last + 3.4 : 0.5);
 }
 
-function railKeys() {
+function railKeys(left = el("openKey"), right = el("key")) {
   for (const open of [true, false]) {
-    const g = el(open ? "openKey" : "key").getContext("2d");
+    const g = (open ? left : right).getContext("2d");
     g.clearRect(0, 0, 192, 192);
     for (const [r, colors] of [
       [95, ["#eee5c1","#736d5c","#211e18","#aca48a"]],
@@ -17092,6 +17197,7 @@ function chapterCard(n) {
   el("site").textContent = c.site;
   el("warning").textContent = locked ? chapterRequirement(previous, n) : c.warning;
   el("enter").disabled = locked || !ready;
+  el("practice").hidden = locked || !ready || chapterNumber(n) < 4;
   el("enter").textContent = !ready ? words.loading : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))
@@ -19385,16 +19491,22 @@ function challengePattern(bab, event, mode, reduced, random = Math.random) {
   return doorPattern(bab, event.fault || event.kind || mode, reduced, random, anomaly);
 }
 
+function openContact(kind, i, count) {
+  return kind === "power" ? i === 0 : kind === "rebound" ? i === 1 :
+    kind === "relay" && (count-i)%2 === 0;
+}
+
 function doorPattern(bab, kind, reduced, random = Math.random, anomaly = false) {
   const difficulty = (bab - 1) / 9;
   const pick = list => list[Math.floor(random() * list.length)];
   const ease = reduced ? 1.35 : 1;
   const count = (bab <= 3 ? 2 : bab <= 6 ? 3 : bab < 10 ? 4 : 5) +
     (random() < .34 ? 1 : 0) + (!anomaly && bab >= 10 && random() < .25 ? 1 : 0);
-  const beats = (anomaly ? .52 - .13*difficulty : .49 - .18*difficulty) * ease;
-  const tolerance = (anomaly ? .17 - .04*difficulty : .15 - .069*difficulty) * ease;
-  const interval = (anomaly ? .216 - .032*difficulty : .202 - .052*difficulty) * ease;
+  const beats = (anomaly ? .61 - .11*difficulty : .49 - .18*difficulty) * ease;
+  const tolerance = (anomaly ? .204 - .033*difficulty : .15 - .069*difficulty) * ease;
+  const interval = (anomaly ? .24 - .025*difficulty : .202 - .052*difficulty) * ease;
   const stages = [];
+  const reactionTime = (anomaly ? .49 - .05*difficulty : .37 - .11*difficulty) * ease;
   let budget = 0;
   const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold", "beat"];
   // The first cart teaches the brake. Later encounters mix in the relays.
@@ -19417,28 +19529,31 @@ function doorPattern(bab, kind, reduced, random = Math.random, anomaly = false) 
     [types[n], types[count-1]] = [types[count-1], types[n]];
   }
   for (const [i, type] of types.entries()) {
-    const open = kind === "power" ? i === 0 : kind === "rebound" ? i === 1 :
-      kind === "relay" && (count-i)%2 === 0;
+    const open = openContact(kind, i, count);
     const n = type === "hold" ? 1 : type === "beat" ? 2 + Math.floor(random()*2) :
       bab >= 8 && !relay ? pick(anomaly ? [2, 3, 4, 5, 5, 6, 7] : [1, 3, 4, 5, 5, 6, 7, 9]) :
       3 + Math.floor(random() * (bab < 4 ? 3 : 4));
     const pause = i ? (.25 + random() * .36) * ease : 0;
-    const band = (anomaly ? .36 - .08*difficulty : .29 - .14*difficulty) * ease;
+    const band = (anomaly ? .44 - .076*difficulty : .29 - .14*difficulty) * ease;
     const duration = (.46 + random() * .48) * ease;
     const tempo = beats * (.95 + random() * .17);
-    const reaction = (anomaly ? .42 - .07*difficulty : .37 - .11*difficulty) * ease;
-    const cost = pause + (type === "beat" ? tempo*n : reaction +
+    // Allow time to read the first pulse, especially after a KRL switch.
+    const lead = anomaly && type === "beat" ? .24*ease : 0;
+    const cost = pause + (type === "beat" ? lead + tempo*n : reactionTime +
       (type === "hold" ? duration + band*.5 : (n-1)*interval));
-    stages.push({type, n, pause, band, duration, tempo, open, cost});
+    const retry = anomaly ? (type === "hold" ? duration + band + reactionTime : tempo) : 0;
+    stages.push({type, n, pause, band, duration, tempo, lead, open, cost, retry});
     budget += cost;
   }
-  // Allow a retry on an early mistake, but still cap the last cue.
-  const margin = (anomaly ? .78 - .22*difficulty : .46 - .34*difficulty) * ease;
-  if (anomaly) budget += 1.15*ease;
+  // Give long, late-chapter approaches more room for the first lunge.
+  const margin = (anomaly ? .95 - .18*difficulty : .46 - .34*difficulty) * ease;
+  // Reserve one retry through the final cue. A hold needs its entire
+  // duration again after a miss, whereas a lost beat costs one pulse.
+  if (anomaly) budget += Math.max(...stages.map(s => s.retry)) + .59*difficulty*ease;
   return {
     stages, tolerance, reduced, anomaly, total: stages.reduce((n,s)=>n+s.n,0),
     interval, margin, budget: budget + margin,
-    time: 0, index: 0, hits: 0, start: 0, beat: stages[0].tempo, held: null,
+    time: 0, index: 0, hits: 0, start: 0, beat: stages[0].tempo + stages[0].lead, held: null,
     mistakes: 0, speed: 1, surge: 0, errorAt: -Infinity, done: false,
     penalty: (.115 + .095*difficulty) / ease,
   };
@@ -19453,7 +19568,8 @@ function finalApproach(p, remaining, scale) {
   const cost = !p.hits ? s.cost : s.type === "beat"
     ? p.beat - p.time + s.tempo * (s.n - p.hits - 1)
     : (s.n - p.hits) * p.interval;
-  return Math.max(scale, remaining / (cost*p.speed + p.margin));
+  const reserve = p.mistakes ? 0 : s.retry;
+  return Math.max(scale, remaining / (cost*p.speed + p.margin + reserve));
 }
 
 function doorFault(p) {
@@ -19464,7 +19580,7 @@ function doorFault(p) {
   p.errorAt = p.time;
   // Spend the first two lunges in floor intervals. The third is a charge.
   if (p.mistakes <= 2) p.surge += p.mistakes + (p.anomaly ? 0 : 1);
-  const penalty = p.anomaly ? p.penalty * (p.mistakes === 1 ? .25 : .6) : p.penalty;
+  const penalty = p.anomaly ? p.penalty * (p.mistakes === 1 ? .15 : .6) : p.penalty;
   p.speed = Math.min(2.8, p.speed + penalty);
   p.held = null;
   return false;
@@ -19507,14 +19623,30 @@ function patternPress(p, open, release = false) {
     if (!next) p.done = true;
     else {
       p.start = p.time + next.pause;
-      p.beat = p.start + next.tempo;
+      p.beat = p.start + next.tempo + next.lead;
     }
   }
   return true;
 }
 
+// Practice has no pursuer or deadline. Both drills use the live input rules.
+function practicePattern(bab, kind, guided, reduced, random = Math.random) {
+  const p = doorPattern(bab, kind, reduced, random, true);
+  if (!guided) return p;
+  const ease = reduced ? 1.35 : 1;
+  p.tolerance = .25*ease;
+  p.stages = ["tap","hold","beat","tap"].map((type,i,order) => ({
+    type, n: [3,1,3,2][i], open:openContact(kind,i,order.length),
+    pause:i ? 1.1*ease : 0, band:.65*ease, duration:.9*ease,
+    lead:type==="beat" ? .8*ease : 0, tempo:.95*ease
+  }));
+  p.total = p.stages.reduce((n,s)=>n+s.n,0);
+  p.beat = p.stages[0].tempo;
+  return p;
+}
+
 if (typeof module !== "undefined")
-  module.exports = {finalApproach, challengePattern, doorPattern, doorFault, advancePattern, patternPress};
+  module.exports = {practicePattern, finalApproach, challengePattern, doorPattern, doorFault, advancePattern, patternPress};
 
 ;
 // Stable scene IDs, independent of the order on the chapter select screen.
@@ -19797,6 +19929,12 @@ function paintDrill(d, now) {
       cab.dataset.signal === "green" ? "open" : "close";
     return;
   }
+  const box = el("cadence");
+  box.style.setProperty("--life", 1 - event.path.sample(now).u);
+  paintCue(p,chapter,cab,box,el("cadenceCue"),el("cadenceSteps"));
+}
+
+function paintCue(p, chapter, panel, box, title, steps) {
   const stage = p.stages[p.index];
   const wait = p.time < p.start;
   const pressing = p.held != null;
@@ -19810,22 +19948,21 @@ function paintDrill(d, now) {
   const left = stage.n - p.hits;
   const sign = stage.open ? "← " : chapter === 7 ? "→ " : chapter === shopId ? "▼ " : "";
   const message = (wait ? "" : sign) + text + (!wait && stage.type !== "hold" ? "  ×" + left : "");
-  const box = el("cadence");
   box.hidden = false;
-  const title = el("cadenceCue");
   if (title.textContent !== message) title.textContent = message;
-  cab.dataset.drill = action;
-  cab.dataset.contact = wait || action === "beat" ? "stop" : stage.open ? "open" : "close";
+  panel.dataset.drill = action;
+  panel.dataset.contact = wait || action === "beat" ? "stop" : stage.open ? "open" : "close";
+  const pulse = stage.tempo + (!p.hits && p.beat < p.start + stage.tempo*2 ? stage.lead : 0);
   const value = wait ? 1 - (p.start-p.time)/stage.pause :
-    beat ? 1 - (p.beat+p.tolerance-p.time)/(stage.tempo+p.tolerance) :
+    beat ? 1 - (p.beat+p.tolerance-p.time)/(pulse+p.tolerance) :
     stage.type === "hold" ? elapsed/(stage.duration+stage.band) : p.hits/stage.n;
-  const band = wait ? 1 : beat ? 1-2*p.tolerance/(stage.tempo+p.tolerance) :
+  const band = wait ? 1 : beat ? 1-2*p.tolerance/(pulse+p.tolerance) :
     stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : 1;
   box.style.setProperty("--band", band*100+"%");
   box.style.setProperty("--fill", clamp(value));
-  box.style.setProperty("--life", 1 - event.path.sample(now).u);
-  const steps = (p.index+1) + " / " + p.stages.length;
-  if (el("cadenceSteps").textContent !== steps) el("cadenceSteps").textContent = steps;
+  const count = (p.index+1) + " / " + p.stages.length;
+  if (steps.textContent !== count) steps.textContent = count;
+  return action;
 }
 
 // Pointer capture lets a finger drift off the button during a hold. A
@@ -19891,6 +20028,156 @@ function bindDoorActions() {
     e.preventDefault();
     finish(e.code);
   },true);
+}
+
+;
+// A rehearsal owns only its cue clock. It never enters the route, starts a
+// pursuit, or writes to the player's record.
+function bindTraining() {
+  const dialog = el("trainer");
+  const left = el("practiceOpen"), right = el("practiceClose");
+  const meter = el("practiceMeter"), hint = el("trainingHint");
+  const faults = el("trainingFaults");
+  const guidedButton = el("practiceReset"), mixButton = el("practiceMix");
+  let p, id, fault, guided, source, previous, frameId;
+  const train = () => id === 7;
+
+  function render(feedback) {
+    if (p.done) {
+      dialog.dataset.contact = "done";
+      dialog.dataset.drill = "done";
+      meter.style.setProperty("--fill",1);
+      meter.style.setProperty("--band","0%");
+      el("practiceCue").textContent = "✓";
+      hint.textContent = guided ? words.training.done : words.training.complete;
+      hint.classList.remove("miss");
+      return;
+    }
+    const action = paintCue(p,id,dialog,meter,el("practiceCue"),el("practiceSteps"));
+    // Keep the correction visible until the next attempt or stage.
+    const stage = p.stages[p.index];
+    const help = action === "stop" ? "stop" : stage.type;
+    if (feedback || hint.dataset.help !== help) {
+      hint.dataset.help = help;
+      hint.textContent = words.training[feedback || help];
+      hint.classList.toggle("miss", !!feedback);
+    }
+  }
+
+  function tick(now) {
+    if (!dialog.open || !p || p.done) return;
+    const before = p.time, mistakes = p.mistakes;
+    advancePattern(p,Math.max(0,Math.min(.08,(now-previous)/1000)));
+    previous = now;
+    const beat = p.stages[p.index].type === "beat";
+    if (beat && before < p.beat && p.time >= p.beat) fx.relayTick(id);
+    const missed = mistakes !== p.mistakes;
+    if (missed) source = null;
+    render(missed ? (beat ? "beat" : "late") : null);
+    frameId = requestAnimationFrame(tick);
+  }
+
+  function begin(slow) {
+    cancelAnimationFrame(frameId);
+    guided = slow;
+    guidedButton.setAttribute("aria-pressed",guided);
+    mixButton.setAttribute("aria-pressed",!guided);
+    for (const b of faults.children) b.setAttribute("aria-pressed",b.value===fault);
+    el("trainingMode").textContent = (train() ? words.rail[fault]+" " : "")+words.training.safe;
+    p = practicePattern(chapterNumber(id),fault,guided,reduced);
+    source = null;
+    delete hint.dataset.help;
+    render();
+    previous = performance.now();
+    frameId = requestAnimationFrame(tick);
+  }
+
+  function input(open, up, key) {
+    if (!dialog.open || !p || p.done || (up && key !== source)) return;
+    const stage = p.stages[p.index];
+    const scored = patternPress(p,open,up);
+    source = p.held != null ? key : null;
+    let error;
+    if (scored) fx.relayTick(id,!p.hits);
+    else if (p.time < p.start) error = "stop";
+    else if (open !== stage.open) error = "arrow";
+    else if (stage.type === "beat") error = "beat";
+    else if (up) error = "early";
+    delete hint.dataset.help;
+    render(error);
+  }
+
+  function cancel() {
+    if (p) p.held = null;
+    source = null;
+  }
+  for (const button of [left,right]) {
+    const open = button === left;
+    button.oncontextmenu = e => e.preventDefault();
+    button.onpointerdown = e => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      input(open,false,e.pointerId);
+    };
+    button.onpointerup = e => input(open,true,e.pointerId);
+    button.onlostpointercapture = button.onpointercancel = e => {
+      if (source === e.pointerId) cancel();
+    };
+  }
+  dialog.onkeydown = e => {
+    const arrows = train() && ["ArrowLeft","ArrowRight"].includes(e.code);
+    const contact = [left,right].includes(e.target);
+    if (!arrows && e.code !== "Space" && !(contact && e.code === "Enter")) return;
+    e.preventDefault();
+    if (!e.repeat) input(e.code==="ArrowLeft" || (e.code==="Enter" && e.target===left),false,e.code);
+  };
+  dialog.onkeyup = e => {
+    if (source === e.code && p) input(p.stages[p.index].open,true,e.code);
+  };
+  window.addEventListener("blur",cancel);
+  document.addEventListener("visibilitychange",cancel);
+  guidedButton.onclick = () => begin(true);
+  mixButton.onclick = () => begin(false);
+  el("practiceBack").onclick = () => dialog.close();
+  dialog.onclose = () => {
+    if (dialog.open) return;
+    cancelAnimationFrame(frameId);
+    p = null;
+  };
+
+  el("practice").onclick = () => {
+    if (!ready || !logbook.available(selected) || chapterNumber(selected)<4) return;
+    id = selected;
+    fx.init();
+    const title = train() ? words.rail.unknown : id===6 ? words.bus.odd :
+      id===mineId ? words.training.brake : id===siteId ? words.training.cage :
+      id===3 || id===4 ? words.odd+" · 00" : words.odd;
+    slate("trainingSlate",words.chapter(digits(chapterNumber(id))),words.practice);
+    el("trainingTitle").textContent = title;
+    guidedButton.textContent = words.training.guide;
+    mixButton.textContent = words.training.mix;
+    faults.hidden = left.hidden = !train();
+    faults.replaceChildren();
+    fault = "odd";
+    const canvas = right.firstElementChild;
+    if (train()) {
+      fault = "pressure";
+      for (const name of ["pressure","power","rebound","relay"]) {
+        const b = document.createElement("button");
+        b.textContent = words.training[name];
+        b.value = name;
+        b.onclick = () => { fault = name; begin(guided); };
+        faults.append(b);
+      }
+      railKeys(left.firstElementChild,canvas);
+    } else if (id===6) busButton(canvas);
+    else makeElevator(art.lift,art.interiors,art.cover,id).paintClose(canvas);
+    left.setAttribute("aria-label",words.rail.open);
+    right.setAttribute("aria-label",(train() ? words.rail : id===6 ? words.bus : words).close);
+    begin(true);
+    dialog.showModal();
+  };
 }
 
 ;
@@ -21291,6 +21578,7 @@ el("advance").onclick = () => {
 el("skipIntro").onclick = finishOpening;
 el("prologue").oncancel = finishOpening;
 bindDoorActions();
+bindTraining();
 // Space is handled on keydown. A focused button can also emit a synthetic
 // click on keyup after a touch, buying an extra tooth on the safety catch.
 closeButton.onkeyup = event => {

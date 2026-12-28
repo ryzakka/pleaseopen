@@ -1,0 +1,148 @@
+// A rehearsal owns only its cue clock. It never enters the route, starts a
+// pursuit, or writes to the player's record.
+function bindTraining() {
+  const dialog = el("trainer");
+  const left = el("practiceOpen"), right = el("practiceClose");
+  const meter = el("practiceMeter"), hint = el("trainingHint");
+  const faults = el("trainingFaults");
+  const guidedButton = el("practiceReset"), mixButton = el("practiceMix");
+  let p, id, fault, guided, source, previous, frameId;
+  const train = () => id === 7;
+
+  function render(feedback) {
+    if (p.done) {
+      dialog.dataset.contact = "done";
+      dialog.dataset.drill = "done";
+      meter.style.setProperty("--fill",1);
+      meter.style.setProperty("--band","0%");
+      el("practiceCue").textContent = "✓";
+      hint.textContent = guided ? words.training.done : words.training.complete;
+      hint.classList.remove("miss");
+      return;
+    }
+    const action = paintCue(p,id,dialog,meter,el("practiceCue"),el("practiceSteps"));
+    // Keep the correction visible until the next attempt or stage.
+    const stage = p.stages[p.index];
+    const help = action === "stop" ? "stop" : stage.type;
+    if (feedback || hint.dataset.help !== help) {
+      hint.dataset.help = help;
+      hint.textContent = words.training[feedback || help];
+      hint.classList.toggle("miss", !!feedback);
+    }
+  }
+
+  function tick(now) {
+    if (!dialog.open || !p || p.done) return;
+    const before = p.time, mistakes = p.mistakes;
+    advancePattern(p,Math.max(0,Math.min(.08,(now-previous)/1000)));
+    previous = now;
+    const beat = p.stages[p.index].type === "beat";
+    if (beat && before < p.beat && p.time >= p.beat) fx.relayTick(id);
+    const missed = mistakes !== p.mistakes;
+    if (missed) source = null;
+    render(missed ? (beat ? "beat" : "late") : null);
+    frameId = requestAnimationFrame(tick);
+  }
+
+  function begin(slow) {
+    cancelAnimationFrame(frameId);
+    guided = slow;
+    guidedButton.setAttribute("aria-pressed",guided);
+    mixButton.setAttribute("aria-pressed",!guided);
+    for (const b of faults.children) b.setAttribute("aria-pressed",b.value===fault);
+    el("trainingMode").textContent = (train() ? words.rail[fault]+" " : "")+words.training.safe;
+    p = practicePattern(chapterNumber(id),fault,guided,reduced);
+    source = null;
+    delete hint.dataset.help;
+    render();
+    previous = performance.now();
+    frameId = requestAnimationFrame(tick);
+  }
+
+  function input(open, up, key) {
+    if (!dialog.open || !p || p.done || (up && key !== source)) return;
+    const stage = p.stages[p.index];
+    const scored = patternPress(p,open,up);
+    source = p.held != null ? key : null;
+    let error;
+    if (scored) fx.relayTick(id,!p.hits);
+    else if (p.time < p.start) error = "stop";
+    else if (open !== stage.open) error = "arrow";
+    else if (stage.type === "beat") error = "beat";
+    else if (up) error = "early";
+    delete hint.dataset.help;
+    render(error);
+  }
+
+  function cancel() {
+    if (p) p.held = null;
+    source = null;
+  }
+  for (const button of [left,right]) {
+    const open = button === left;
+    button.oncontextmenu = e => e.preventDefault();
+    button.onpointerdown = e => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      input(open,false,e.pointerId);
+    };
+    button.onpointerup = e => input(open,true,e.pointerId);
+    button.onlostpointercapture = button.onpointercancel = e => {
+      if (source === e.pointerId) cancel();
+    };
+  }
+  dialog.onkeydown = e => {
+    const arrows = train() && ["ArrowLeft","ArrowRight"].includes(e.code);
+    const contact = [left,right].includes(e.target);
+    if (!arrows && e.code !== "Space" && !(contact && e.code === "Enter")) return;
+    e.preventDefault();
+    if (!e.repeat) input(e.code==="ArrowLeft" || (e.code==="Enter" && e.target===left),false,e.code);
+  };
+  dialog.onkeyup = e => {
+    if (source === e.code && p) input(p.stages[p.index].open,true,e.code);
+  };
+  window.addEventListener("blur",cancel);
+  document.addEventListener("visibilitychange",cancel);
+  guidedButton.onclick = () => begin(true);
+  mixButton.onclick = () => begin(false);
+  el("practiceBack").onclick = () => dialog.close();
+  dialog.onclose = () => {
+    if (dialog.open) return;
+    cancelAnimationFrame(frameId);
+    p = null;
+  };
+
+  el("practice").onclick = () => {
+    if (!ready || !logbook.available(selected) || chapterNumber(selected)<4) return;
+    id = selected;
+    fx.init();
+    const title = train() ? words.rail.unknown : id===6 ? words.bus.odd :
+      id===mineId ? words.training.brake : id===siteId ? words.training.cage :
+      id===3 || id===4 ? words.odd+" · 00" : words.odd;
+    slate("trainingSlate",words.chapter(digits(chapterNumber(id))),words.practice);
+    el("trainingTitle").textContent = title;
+    guidedButton.textContent = words.training.guide;
+    mixButton.textContent = words.training.mix;
+    faults.hidden = left.hidden = !train();
+    faults.replaceChildren();
+    fault = "odd";
+    const canvas = right.firstElementChild;
+    if (train()) {
+      fault = "pressure";
+      for (const name of ["pressure","power","rebound","relay"]) {
+        const b = document.createElement("button");
+        b.textContent = words.training[name];
+        b.value = name;
+        b.onclick = () => { fault = name; begin(guided); };
+        faults.append(b);
+      }
+      railKeys(left.firstElementChild,canvas);
+    } else if (id===6) busButton(canvas);
+    else makeElevator(art.lift,art.interiors,art.cover,id).paintClose(canvas);
+    left.setAttribute("aria-label",words.rail.open);
+    right.setAttribute("aria-label",(train() ? words.rail : id===6 ? words.bus : words).close);
+    begin(true);
+    dialog.showModal();
+  };
+}

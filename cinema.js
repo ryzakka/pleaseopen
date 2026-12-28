@@ -180,6 +180,7 @@ function chapterCard(n) {
   el("site").textContent = c.site;
   el("warning").textContent = locked ? chapterRequirement(previous, n) : c.warning;
   el("enter").disabled = locked || !ready;
+  el("practice").hidden = locked || !ready || chapterNumber(n) < 4;
   el("enter").textContent = !ready ? words.loading : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))

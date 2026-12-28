@@ -184,6 +184,20 @@ berikutnya. Pintu tetap terkunci dan penumpang di dalam tetap selamat.
 Mode pengurangan gerak mempertahankan bunyi dan bekas benturan tanpa
 guncangan tambahan.
 
+## Latihan sebelum bab janggal
+
+Di layar **Pilih bab**, pilih salah satu Bab 04–11 yang sudah terbuka.
+Tekan **Latihan** di samping tombol masuk. Kamu bisa kembali kapan saja
+tanpa mengubah rekor atau progres bab.
+
+- **Panduan** memperagakan ketukan, jeda merah, tekan-tahan, dan irama
+  dalam empat tahap pelan. Ikuti aba-aba pada tombol yang menyala.
+- **Pola acak** memakai tempo dan variasi bab yang dipilih. Tidak ada
+  pengejar atau batas waktu keseluruhan. Ulangi bagian yang meleset.
+- Di KRL, pilih **Macet**, **Padam**, **Pantul**, atau **Relai**. Gunakan
+  panah kiri untuk tombol hijau dan kanan untuk jingga. Spasi menutup pintu.
+- Ketuk **Pilih bab** untuk kembali, lalu tekan tombol masuk jika sudah siap.
+
 ## Saat pintu tertahan
 
 Di semua bab, gunakan tombol tindakan yang sudah ada. Angka lantai tetap
@@ -221,8 +235,10 @@ atau 4× bila pengurangan gerakan aktif. Mode ini juga memperlebar waktu
 respons dan meringankan hukuman.
 
 Waktu yang dihemat di awal bisa membantu mengejar ketertinggalan.
-Cadangan waktu dibatasi saat masuk tahap terakhir. Pada gangguan rem
-Bab 11, batasnya sekitar 536 milidetik tanpa pengurangan gerakan.
+Irama pertama tiap tahap janggal mendapat tambahan 240 milidetik untuk
+membaca aba-aba. Jika belum melakukan kesalahan, sebagian cadangan waktu
+tetap tersedia untuk mencoba lagi pada tahap terakhir. Di Bab 11, waktu
+melepas tombol sekitar 356 milidetik tanpa pengurangan gerakan.
 Jeda merah tetap termasuk dalam hitungan. Sinyal panah pendek di KRL
 memakai batas tersendiri sesuai panjang urutan dan pergantian arah.
 

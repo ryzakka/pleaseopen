@@ -211,10 +211,34 @@
           <p class="note" id="warning"></p>
           <div class="actions">
             <button id="enter" class="primary" autofocus></button>
+            <button id="practice" data-text="practice" hidden></button>
             <span id="record"></span>
           </div>
         </div>
         <nav class="filmstrip" id="chapters" data-label="select"></nav>
+      </div>
+    </dialog>
+    <dialog id="trainer" aria-labelledby="trainingTitle">
+      <div class="slate" id="trainingSlate"></div>
+      <h2 id="trainingTitle"></h2>
+      <div id="trainingFaults" hidden></div>
+      <p id="trainingMode"></p>
+      <section class="console">
+        <div id="practiceMeter">
+          <span id="practiceSteps"></span>
+          <strong id="practiceCue" role="status"></strong>
+          <div class="timing"></div>
+        </div>
+        <div class="contacts">
+          <button id="practiceOpen" hidden><canvas width="192" height="192"></canvas></button>
+          <button id="practiceClose" autofocus><canvas width="192" height="192"></canvas></button>
+        </div>
+      </section>
+      <p id="trainingHint" role="status"></p>
+      <div class="buttons">
+        <button id="practiceReset"></button>
+        <button id="practiceMix"></button>
+        <button class="primary" id="practiceBack" data-text="select"></button>
       </div>
     </dialog>
     <dialog id="help" class="archive" data-label="guide">
@@ -337,6 +361,7 @@
     <script src="cadence.js"></script>
     <script src="counter.js"></script>
     <script src="doorGame.js"></script>
+    <script src="training.js"></script>
     <script src="game.js"></script>
   </body>
 </html>

@@ -1395,6 +1395,7 @@ el("advance").onclick = () => {
 el("skipIntro").onclick = finishOpening;
 el("prologue").oncancel = finishOpening;
 bindDoorActions();
+bindTraining();
 // Space is handled on keydown. A focused button can also emit a synthetic
 // click on keyup after a touch, buying an extra tooth on the safety catch.
 closeButton.onkeyup = event => {

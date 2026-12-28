@@ -4565,7 +4565,80 @@ test("Rail switch deadlines contract with distance and allow extra time for redu
 });
 
 const Stride = require("./stride.js");
-const {challengePattern, doorPattern, advancePattern, patternPress, finalApproach, doorFault} = require("./cadence.js");
+const {practicePattern, challengePattern, doorPattern, advancePattern, patternPress, finalApproach, doorFault} = require("./cadence.js");
+
+test("Guided rehearsal teaches all four actions, including every Aone contact order", () => {
+  for (const [kind, order] of Object.entries({
+    odd:"0000", pressure:"0000", power:"1000", rebound:"0100", relay:"1010",
+  })) {
+    const p = practicePattern(kind==="odd" ? 11 : 7,kind,true,false);
+    assert.equal(p.stages.map(s=>Number(s.open)).join(""),order);
+    assert.deepEqual(p.stages.map(s=>s.type),["tap","hold","beat","tap"]);
+    for (const [i,s] of p.stages.entries()) {
+      if (i) {
+        assert.ok(p.start > p.time);
+        assert.equal(patternPress(p,s.open),false);
+        advancePattern(p,s.pause+.01);
+      }
+      if (s.type === "hold") {
+        patternPress(p,s.open);
+        advancePattern(p,s.duration-.05);
+        assert.equal(patternPress(p,s.open,true),false);
+        assert.equal(p.index,i);
+        patternPress(p,s.open);
+        advancePattern(p,s.duration+.35);
+        assert.ok(patternPress(p,s.open,true));
+      } else {
+        for (let n=0;n<s.n;n++) {
+          if (s.type === "beat") advancePattern(p,p.beat-p.time);
+          assert.ok(patternPress(p,s.open));
+        }
+      }
+    }
+    assert.ok(p.done);
+  }
+});
+
+test("Random practice has the chapter's live cadence, including reduced motion", () => {
+  for (const [bab, mode, event] of [
+    [4,"odd",{}], [5,"odd",{}], [6,"snare",{kind:"phantom"}],
+    ...["pressure","power","rebound","relay"].map(fault=>[7,"forest",{fault}]),
+    [8,"snare",{kind:"phantom"}], [9,"odd",{}],
+    ...["fall","cut","counterweight"].map(fault=>[10,"cage",{fault}]),
+    [11,"wedge",{kind:"winch"}],
+  ]) {
+    for (const reduced of [false,true]) {
+      const live = challengePattern(bab,event,mode,reduced,()=>.22);
+      const practice = practicePattern(bab,mode==="forest" ? event.fault : "odd",false,reduced,()=>.22);
+      assert.deepEqual(practice.stages,live.stages);
+      assert.equal(practice.tolerance,live.tolerance);
+      assert.ok(live.stages.every(s=>s.type!=="beat" || s.lead>=.24));
+    }
+  }
+});
+
+test("The last anomaly hold retains a retry even after an early fast stage", () => {
+  for (const [bab,mode,event] of [[7,"forest",{fault:"pressure"}],
+    [10,"cage",{fault:"cut"}], [11,"wedge",{kind:"winch"}]]) {
+    let seed = 737;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    let holds = 0;
+    for (let i=0;i<100;i++) {
+      const p = challengePattern(bab,event,mode,false,random);
+      const last = p.stages.at(-1);
+      if (last.type !== "hold") continue;
+      holds++;
+      p.index = p.stages.length-1;
+      assert.ok(last.band>=.35);
+      const remaining = last.cost+6;
+      const initial = finalApproach(p,remaining,1);
+      assert.ok(remaining/initial > last.cost+last.duration+last.band+.39);
+      doorFault(p);
+      assert.ok(finalApproach(p,remaining,1)>initial);
+    }
+    assert.ok(holds>0);
+  }
+});
 
 test("Only unlisted stops and hoist failures receive the wider timing windows", () => {
   for (const [bab, mode, event] of [
