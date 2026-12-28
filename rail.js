@@ -4,7 +4,29 @@ const platforms = [
   "YUNOSAWA", "MIYAMAE", "TAKINO", "SHIOHAMA", "FURUKAWA",
   "KOSAKA", "MITANI", "SHIRANE", "KAMISATO",
 ];
-function railRoute(reduced, offset = 0, random = Math.random) {
+// Draw spaced calls without replacement. A terminal separates circuits, but
+// the deck survives it so the next village cannot repeat the last ambush.
+function railAmbushes(offset, random, history) {
+  const count = 2 + (random() < offset / (offset + 9) ? 1 : 0);
+  const calls = new Map();
+  let first = offset ? 0 : 2;
+  for (let left = count; left; left--) {
+    const last = 7 - 2 * (left - 1);
+    const slot = first + Math.floor(random() * (last - first + 1));
+    const deck = history.chases ??= { pool: [] };
+    if (!deck.pool.length) deck.pool = ["shadow", "blackout", "flank"];
+    const choices = deck.pool.filter(k => k !== deck.last && ![...calls.values()].includes(k));
+    const kind = choices[Math.floor(random() * choices.length)];
+    deck.pool.splice(deck.pool.indexOf(kind), 1);
+    deck.last = kind;
+    calls.set(slot, kind);
+    first = slot + 2;
+  }
+  return calls;
+}
+
+function railRoute(reduced, offset = 0, random = Math.random, history = {}) {
+  const calls = railAmbushes(offset, random, history);
   const take = bag => bag.splice(Math.floor(random() * bag.length), 1)[0];
   const halls = [0,1,2,3,4,5,6,7];
   const play = [];
@@ -13,29 +35,44 @@ function railRoute(reduced, offset = 0, random = Math.random) {
   let lastTrick = -3, lastSign = -2, lastRole = -1;
   for (let i = 0; i <= 8; i++) {
     const n = offset + i;
-    const heat = n / (n + 19);
+    const heat = n / (n + 11);
+    const chase = calls.get(i);
     const terminal = i === 8;
     const hall = terminal ? 8 : !n ? halls.shift() : take(halls);
     const side = random() < 0.5 ? 1 : -1;
     const actors = [];
-    const empty = n === 1 || (n > 2 && random() < 0.2 && play.at(-1)?.actors[0]?.kind !== "G");
+    const empty = n === 1 || (!chase && n > 2 && random() < 0.18 && play.at(-1)?.actors[0]?.kind !== "G");
     const people = empty ? 0 : !n ? 1 : random() < heat * 0.28 ? 3 : random() < 0.41 ? 2 : 1;
-    const danger = empty || (n > 1 && random() < 0.35 + heat * 0.6);
-    const ghostCount = !danger ? 0 : people < 3 && random() < heat * 0.31 ? 2 : 1;
+    const danger = chase || empty || (n > 1 && random() < 0.36 + heat * 0.47);
+    const ghostCount = !danger ? 0 : !chase && people < 3 && random() < heat * 0.38 ? 2 : 1;
     const roles = [0,1,2,3];
-    let at = 4.82 - 1.57 * heat + random() * 0.76;
+    let at = 4.82 - 1.72 * heat + random() * 0.68;
     for (let j = 0; !terminal && j < people + ghostCount; j++) {
       const ghost = j >= people;
       const lane = j % 2 ? -side : side;
       const start = 1.04 + j * (0.62 - 0.23 * heat) + random() * 0.18;
       if (j) at += !ghost ? 1.62 - 0.45 * heat :
-        j > people ? 0.34 : 1.88 - 0.8 * heat + random() * 0.21 + (reduced ? 0.4 : 0);
+        j > people ? 0.34 : 1.68 - 0.6 * heat + random() * 0.19 + (reduced ? 0.4 : 0);
       let role = take(roles);
       if (!j && lastRole === role) {
         role = take(roles);
         roles.push(lastRole);
       }
       if (!j) lastRole = role;
+      if (ghost && chase) {
+        const leader = actors[j - 1];
+        // At least 540 ms to press after the final boarding, on top of
+        // the 560 ms the doors need to block entry.
+        at = leader.at + 1.42 - .32 * heat + random() * .08 + (reduced ? .48 : 0);
+        const reveal = at - (1.72 - .32 * heat + (reduced ? .48 : 0));
+        if (chase === "shadow") role = leader.role;
+        leader.runAt = leader.at - (chase === "blackout" ? .87 : 1.24);
+        actors.push({
+          kind: "G", cast: 7, role, lane, chase, heat, start, at, reveal, runAt: reveal,
+          offset: 0, flank: lane,
+        });
+        continue;
+      }
       let trick;
       if (ghost && j === people && n > 3 && i - lastTrick >= 3 && random() < 0.33 + heat * 0.46) {
         trick = take(tricks);
@@ -52,16 +89,102 @@ function railRoute(reduced, offset = 0, random = Math.random) {
         flank: j ? lane : 0,
       });
     }
-    const ride = n > 1 && i - lastSign >= 3 && random() < 0.47 ? take(signs) : null;
+    const ride = !chase && n > 1 && i - lastSign >= 3 && random() < 0.47 ? take(signs) : null;
     if (ride) lastSign = i;
     play.push({
+      pursuer: chase ? actors.at(-1) : null,
       chapter: 7, hall, name: platforms[hall], number: n + 1, terminal, actors,
       side, ride, road: 1 + Math.floor(random() * 3), duration: 4.5 + random() * 0.9 - heat,
     });
   }
   return play;
 }
-if (typeof module !== "undefined") module.exports = { railRoute, platforms };
+// Time and footsteps follow the same path. The pursuer stays outside the
+// doorway until its own arrival, independently of the boarding animation.
+function chaseMotion(a, time) {
+  const bound = v => Math.min(1, Math.max(0, v));
+  const since = time - a.reveal;
+  const advance = bound((time - a.start) / (a.reveal - a.start));
+  const sprint = bound(since / (a.at - a.reveal));
+  const shadow = a.chase === "shadow", flank = a.chase === "flank";
+  const rush = a.at - a.reveal;
+  const startDepth = flank ? .46 : shadow ? .65 : .57;
+  const approach = flank ? 0 : shadow ? advance :
+    .44 * Math.min(1, advance * 1.7) + .56 * bound(1 + since / .36);
+  const u = startDepth * approach + (flank && since >= 0 ? startDepth : 0)
+    + (1 - startDepth) * sprint;
+  const lit = bound((advance - .08) * 2);
+  // A double slips out on the side opposite the escaping passenger.
+  const shift = shadow ? 102 * bound(1 + since / .41) :
+    flank ? 204 - 108 * bound(since / .34) : 82;
+  return {
+    u, phase: approach * 11 + sprint * rush * (10 + 2 * a.heat),
+    running: since >= 0, ghost: since >= 0, hidden: flank && since < 0,
+    light: (shadow ? .56 : .86) * lit + (since >= 0 ? .26 : 0),
+    x: 480 + a.lane * shift * (1 - sprint ** 2),
+  };
+}
+
+function railNearMiss(a, shut, seal) {
+  return !!a && a.at - shut >= seal - 1e-9 && a.at - shut <= 1.05;
+}
+
+if (typeof module !== "undefined") module.exports = { railRoute, platforms, chaseMotion, railNearMiss };
+
+// Use the stop clock on both sides of departure. A late save can strike
+// the window just as the train starts moving, never on the next platform.
+function updateRailChase(a, prev) {
+  const base = state === "travel" ? shut + closing : 0;
+  const crossed = at => base + prev < at && base + t >= at;
+  if (railNearMiss(a, shut, seal) && crossed(a.at)) fx.steelSlam(a.lane, 1);
+  if (state !== "visit" || isFinite(shut)) return;
+  if (crossed(a.reveal - .68)) fx.railWarning(a.chase, a.lane);
+  if (crossed(a.reveal + .31)) fx.railPanic(.4, a.lane);
+  if (crossed(a.reveal + .68)) fx.railPanic(.8, a.lane);
+}
+
+// One detail from the actual pursuer's portrait, always behind glass.
+function railGlass(a, x, y, size, alpha) {
+  const col = a.role % 2, row = a.role >> 1;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(art.railGhosts, col*627+4, row*627+4, 619,619,
+    x-size/2,y-size/2,size,size);
+  const mist = ctx.createRadialGradient(x,y,24,x,y,size*.5);
+  mist.addColorStop(0, "#17242218");
+  mist.addColorStop(1, "#050a0be5");
+  ctx.fillStyle = mist;
+  ctx.fillRect(x-size/2,y-size/2,size,size);
+  ctx.restore();
+}
+
+function railChaseLight(a, age) {
+  const since = age - a.reveal;
+  const impact = age - a.at;
+  const alarm = smooth((since + .64) / .24) * smooth((.44 - impact) / .43);
+  if (alarm <= 0) return;
+  ctx.save();
+  if (a.chase === "blackout") {
+    // Restore light before the sprint. Never hide the actual close window.
+    const cut = smooth((since + .65)/.15) * smooth(-since/.15);
+    ctx.fillStyle = "rgba(0,3,9," + cut * (reduced ? .27 : .96) + ")";
+    ctx.fillRect(0,0,960,540);
+  }
+  ctx.globalAlpha = alarm;
+  oddGlow(480+a.lane*144,124,134,"#b51a126e");
+  oddGlow(480+a.lane*119,471,94,"#c1311c48");
+  if (railNearMiss(a, shut, seal) && impact >= 0 && impact < .44) {
+    // The pane finishes sliding while the blocked figure hits the glass.
+    const closure = smooth((age - shut) / closing);
+    const x = 480 + a.lane * (79 + 159 * (1 - closure));
+    ctx.beginPath();
+    ctx.roundRect(x-58,133,116,207,10);
+    ctx.clip();
+    const slip = reduced ? 0 : 88 * (impact / .44) ** 2;
+    railGlass(a,x,225 + slip,244, smooth(impact/.07)*.9);
+  }
+  ctx.restore();
+}
 
 function openRailDoors() {
   if (state === "visit" && stop.forest) return pressForest(true);
@@ -120,19 +243,28 @@ function railScare(actor, zoom, shake) {
     480 - size / 2 + shake, 270 - size / 2, size, size);
 }
 
+function railLane(a, m) {
+  const spread = smooth((m.u - 0.18) / 0.32) * (1 - smooth((m.u - 0.72) / 0.28));
+  const flank = a.trick === "swerve" && !reduced ?
+    a.lane * (2 * smooth((m.u - 0.32) / 0.24) - 1) : a.flank;
+  return 480 + a.offset * (1 - smooth(m.u)) * (1 - spread) + 69 * flank * spread;
+}
+
 function railQueue(level, age) {
   for (let i = level.actors.length - 1; i >= 0; i--) {
     const a = level.actors[i];
-    if (age >= a.at && !blocked(a)) continue;
-    const m = busWalk(a, Math.min(age, a.at));
-    if (m.hidden && !reduced) continue;
+    // The close-up replaces the figure outside as it strikes the glass.
+    if (age >= a.at && (!blocked(a) || (a.chase && railNearMiss(a, shut, seal)))) continue;
+    const m = a.chase ? chaseMotion(a, age) : busWalk(a, Math.min(age, a.at));
+    if (m.hidden && (a.chase || !reduced)) continue;
     const p = m.u / (1 + (1 - m.u) * 1.55);
     const stride = Math.sin(m.phase * Math.PI / 2);
     const h = (133 + 202 * p) * chapters[7].height[a.role];
-    const spread = smooth((m.u - 0.18) / 0.32) * (1 - smooth((m.u - 0.72) / 0.28));
-    const flank = a.trick === "swerve" && !reduced ?
-      a.lane * (2 * smooth((m.u - 0.32) / 0.24) - 1) : a.flank;
-    const x = 480 + a.offset * (1 - smooth(m.u)) * (1 - spread) + 69 * flank * spread;
+    let x = m.x ?? railLane(a, m);
+    if (a.chase === "shadow" && age < a.reveal) {
+      const leader = level.actors[i - 1];
+      x += (railLane(leader, busWalk(leader, age)) - 480) * smooth((a.reveal - age) / .41);
+    }
     const feet = 385 + 87 * p;
     const rect = villageFrame(a, m.phase, m.ghost, m.running);
     const size = h * (1 - (m.running ? 0.046 : 0.014) * stride * stride);
@@ -200,6 +332,16 @@ function railLandscape(moving, u, elapsed) {
       ctx.fillStyle = "#594738";
       ctx.fillRect(x+1,111,3,320);
       ctx.fillRect(x,275,15,16);
+    }
+  }
+  if (!moving && stop.pursuer?.chase === "flank") {
+    // The knocking face streaks past the side light. The cue in the door
+    // itself is independent of the side windows cropped on narrow screens.
+    const a = stop.pursuer;
+    const f = (elapsed - a.reveal + .69) / .68;
+    if (f > 0 && f < 1) {
+      const x = 480 + a.lane * (reduced ? 379 : 470 - 260 * f);
+      railGlass(a,x,227,196,.72 * smooth(f*5) * smooth((1-f)*5));
     }
   }
   if (!moving) railPlatform(stop, 0, elapsed, busRun.clock);
@@ -298,6 +440,8 @@ function renderRail() {
   railDoors(closed, forest);
   ctx.restore();
   if (forest) forestCabin(forest, t);
+  if (stop.pursuer && (!moving || railNearMiss(stop.pursuer, shut, seal)))
+    railChaseLight(stop.pursuer, elapsed);
   const level = moving ? stops[index+1] : stop;
   ctx.save();
   ctx.textAlign="center";
@@ -324,7 +468,11 @@ function renderRail() {
   let jolt = 0;
   if (!reduced) {
     if (moving && stop.ride === "brake") jolt = 6 * Math.exp(-Math.abs(u-0.86)*21);
-    if (forest) jolt = 6 * Math.exp(-Math.abs(t-forest.release+0.52)*12)
+    if (railNearMiss(stop.pursuer, shut, seal) && elapsed >= stop.pursuer.at)
+      jolt = 5 * Math.exp(-(elapsed - stop.pursuer.at)*11);
+    if (forest?.bounce != null && t >= forest.bounce)
+      jolt += 5 * Math.exp(-(t - forest.bounce)*9);
+    if (forest) jolt += 6 * Math.exp(-Math.abs(t-forest.release+0.52)*12)
       + 2 * Math.exp(-(t-forest.last)*13);
   }
   g.translate(w/2 + jolt*Math.sin(t*49),h/2+shake*1.6*Math.sin(t*24)+jolt*Math.cos(t*55));

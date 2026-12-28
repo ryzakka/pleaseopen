@@ -2935,7 +2935,7 @@ test("The guard catches an unfinished door, but never wins during the last queue
   }
 });
 
-const { railRoute, platforms } = require("./rail.js");
+const { railRoute, platforms, chaseMotion, railNearMiss } = require("./rail.js");
 test("Aone shuffles eight distinct villages, empties at Kamisato and keeps numbering", () => {
   const orders = new Set();
   for (let lap = 0; lap < 180; lap++) {
@@ -2976,8 +2976,9 @@ test("Every rail passenger can board before the first pursuer, even deep into su
             assert.ok(a.start > opening && a.at > a.start);
             assert.equal(a.cast, 7);
             assert.ok(allChapters[7].height[a.role]);
-            assert.equal(busWalk(a, 0).light, 0);
-            assert.ok(busWalk(a, a.at).u > 0.999);
+            const walk = a.chase ? chaseMotion : busWalk;
+            assert.equal(walk(a, 0).light, 0);
+            assert.ok(walk(a, a.at).u > 0.999);
             previous = a.at;
             if (a.kind === "H") {
               assert.ok(!seenGhost);
@@ -2987,12 +2988,67 @@ test("Every rail passenger can board before the first pursuer, even deep into su
             seenGhost = true;
             assert.ok(a.at - lastHuman > seal + 0.5);
             assert.ok(a.at - a.reveal > seal + 0.8);
-            const pose = busWalk(a, a.at - seal - 0.45);
+            const pose = walk(a, a.at - seal - 0.45);
             assert.ok(pose.ghost && !pose.hidden);
             assert.deepEqual(lastPortrait(a, 7), ["railGhosts", a.role % 2, a.role >> 1, 2, 2]);
           }
         }
       }
+    }
+  }
+});
+
+test("Aone varies ambushes across terminals and keeps the first two lessons clear", () => {
+  const history = {}, types = new Set(), counts = new Set();
+  let previous, seed = 318;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let lap = 0; lap < 100; lap++) {
+    const route = railRoute(false, lap * 11, random, history);
+    const calls = route.filter(s => s.pursuer);
+    counts.add(calls.length);
+    assert.equal(new Set(calls.map(s => s.pursuer.chase)).size, calls.length);
+    if (!lap) {
+      assert.equal(calls.length, 2);
+      assert.ok(calls[0].number >= 3);
+    }
+    for (const [i, s] of calls.entries()) {
+      if (i) assert.ok(s.number - calls[i-1].number >= 2);
+      const a = s.pursuer, leader = s.actors.at(-2);
+      assert.equal(s.actors.at(-1), a);
+      assert.equal(a.kind, "G");
+      assert.equal(leader.kind, "H");
+      assert.ok(leader.runAt < a.reveal && a.reveal < leader.at);
+      assert.ok(a.at - leader.at >= seal + .54);
+      if (a.chase === "shadow") assert.equal(a.role, leader.role);
+      assert.notEqual(a.chase, previous);
+      previous = a.chase;
+      types.add(previous);
+    }
+  }
+  assert.deepEqual(types, new Set(["flank", "blackout", "shadow"]));
+  assert.deepEqual(counts, new Set([2, 3]));
+});
+
+test("Aone attacks cover ground, reveal in time and strike only after a narrow save", () => {
+  for (const offset of [0, 11, 9000]) {
+    const calls = reduced => railRoute(reduced, offset, () => .2).filter(s => s.pursuer);
+    const slow = calls(true);
+    for (const [i, s] of calls(false).entries()) {
+      const a = s.pursuer, b = slow[i].pursuer;
+      assert.ok(Math.abs(b.reveal - a.reveal) < 1e-8);
+      assert.ok(Math.abs(b.at - a.at - .48) < 1e-8);
+      let last = 0;
+      for (let t = a.start; t < a.at; t += .025) {
+        const m = chaseMotion(a, t);
+        assert.ok(m.u >= last && m.u <= 1);
+        if (t >= a.reveal) assert.ok(!m.hidden && m.ghost && m.running);
+        last = m.u;
+      }
+      assert.ok(last > .98);
+      assert.equal(railNearMiss(a, Infinity, seal), false);
+      assert.equal(railNearMiss(a, a.at - 1.1, seal), false);
+      assert.equal(railNearMiss(a, a.at - seal, seal), true);
+      assert.equal(railNearMiss(a, a.at - seal + .01, seal), false);
     }
   }
 });
@@ -3058,8 +3114,27 @@ test("The forest adds two or three spaced calls while keeping all nine stations 
   assert.ok(combos.size > 80);
 });
 
+test("Both brakes spring back once without erasing the emergency reset taps", () => {
+  for (const reduced of [true, false]) {
+    const e = forestEvent({role:1, side:-1, fault:"rebound"}, 1, reduced, () => .3);
+    assert.deepEqual(e.groups, [6, 3, 11]);
+    let time = e.release;
+    for (let i = 0; i < 6; i++) assert.ok(forestTap(e, time += .2, false));
+    const bounce = e.bounce;
+    assert.deepEqual(forestCue(e), {i:1,left:3,green:true});
+    for (const side of [-1,1]) {
+      const held = forestClosure(e, bounce, side, reduced);
+      assert.ok(held > .78);
+      assert.ok(forestClosure(e, bounce + .55, side, reduced) < held - .35);
+    }
+    for (let i = 0; i < 3; i++) assert.ok(forestTap(e, time += .28, true));
+    assert.equal(e.bounce, bounce);
+    assert.deepEqual(forestCue(e), {i:2,left:11,green:false});
+  }
+});
+
 test("Switch cues reject the wrong key, change at the correct count and seal both leaves", () => {
-  for (const fault of ["relay","pressure","power"]) {
+  for (const fault of ["relay","pressure","power","rebound"]) {
     for (const reduced of [true,false]) {
       for (const roll of [0.17,0.97]) {
         const e = forestEvent({role:0,side:1,fault},1,reduced,()=>roll);

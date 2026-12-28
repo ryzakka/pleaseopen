@@ -1052,6 +1052,22 @@ const fx = (() => {
         play(153,54,0.39,0.18);
       }
     },
+    railWarning(kind, side) {
+      if (!ac || muted) return;
+      const ear = inHall(side * .74, .32);
+      if (kind === "flank") {
+        knock(0, .16, ear);
+        knock(.17, .24, ear);
+        play(2040, 470, .42, .14, .2, true, ear, .1);
+      } else if (kind === "blackout") {
+        play(1380, 59, .24, .21, 0, true);
+        play(91, 32, .54, .18);
+        knock(.57, .19);
+      } else {
+        // A second set of soles drifts out of step with the runner.
+        for (const d of [0,.23,.39]) play(645, 147, .2, .17, d, true, ear);
+      }
+    },
     railPanic(p, side) {
       if (!ac || muted) return;
       const ear = inHall(side*(1-p)*0.67,0.38);

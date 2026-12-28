@@ -21,7 +21,7 @@ function forestCalls(stops, history, reduced, random = Math.random) {
       const hall = draw("backdrops", [0,1,2]);
       const role = draw("spirits", [0,1,2]);
       const omen = draw("omens", ["train","glass","march","dark"]);
-      const fault = draw("faults", ["pressure","power","relay"]);
+      const fault = draw("faults", ["pressure","power","relay","rebound"]);
       const side = random() < 0.5 ? 1 : -1;
       const forest = forestEvent({hall, role, omen, fault, side}, heat, reduced, random);
       // Cut the motor early, before revealing anything on the destination blind.
@@ -46,6 +46,7 @@ function forestEvent(spec, heat, reduced, random = Math.random) {
   // the left door brake. Orange engages the closing motor.
   const groups = fault === "pressure" ? [14 + extra + Math.floor(random() * 3)] :
     fault === "power" ? [5, 9 + extra] :
+    fault === "rebound" ? [6, 3, 7 + extra] :
     random() < 0.5 ? [4, 3, 5 + extra] : [3, 4, 3, 3 + extra];
   const release = 3.9 + random() * 0.62;
   const total = groups.reduce((sum,n) => n + sum, 0);
@@ -84,7 +85,9 @@ function forestTap(e, now, green) {
   if (forestStep(e, now) !== "active" || forestCue(e).green !== green) return false;
   e.last = now;
   e.leak = now + 0.85;
-  if (++e.taps === e.total) e.end = now + 0.39;
+  e.taps++;
+  if (e.fault === "rebound" && e.taps === e.groups[0]) e.bounce = now + .14;
+  if (e.taps === e.total) e.end = now + 0.39;
   return true;
 }
 
@@ -123,6 +126,7 @@ function updateForest(e, prev, now) {
   if (crossed(e.release - 1.13)) fx.door(true, 0.62);
   if (crossed(e.release - 0.52)) fx.steelSlam(e.side, 2);
   if (crossed(e.release)) fx.jamClick(false);
+  if (crossed(e.bounce)) fx.steelSlam(e.side, 1);
   if (outcome === "active") {
     const beats = [0.05,0.18,0.31,0.43,0.54,0.64,0.73,0.81,0.88,0.94,0.98];
     for (const beat of beats)
@@ -158,6 +162,16 @@ function forestClosure(e, now, side, reduced) {
   const count = e.total - 1 - (e.fault === "power" ? e.groups[0] : 0);
   let u = taps / count;
   if (e.fault === "relay") u = easing(1.2 * u - (side === e.side ? 0.2 : 0));
+  // One brake kicks back first. Green holds the emergency release,
+  // orange drives the doors shut again. The counter never loses a tap.
+  if (e.fault === "rebound") {
+    const [first, reset, final] = e.groups;
+    const recoil = e.bounce == null ? 0 : easing((now - e.bounce -
+      (side === e.side ? 0 : .09)) / (reduced ? .42 : .23));
+    const pushed = easing(taps / first);
+    const recovery = easing((taps - first - reset) / (final - 1));
+    u = pushed - recoil * (side === e.side ? .95 : .57) * (1 - recovery);
+  }
   const slip = reduced ? 0 : (1-bite)*0.031*Math.sin(19*bite);
   const held = jam + u * (0.81 - jam) + slip;
   return held + (1-held)*easing(1 - (e.end-now)/0.39);
@@ -290,15 +304,17 @@ function forestPlatform(e, dx, time, visiting) {
     // The hood advances in sudden strides. The monk freezes mid-prayer.
     // The mask crosses the platform and drops almost to the floor.
     const stride = Math.max(0,age)*(1.5+3.2*p);
+    const kick = e.bounce == null || reduced ? 0 : smooth((time - e.bounce)/.26);
     const lunge = reduced ? p : e.role === 0 ? (Math.floor(p*4)+smooth((p*4%1)*1.65))/4 :
       e.role === 1 ? 0.39*smooth(p*2.55)+0.61*smooth((p-0.57)/0.43) : p;
     const phase = e.role === 1 && p<0.57 ? 0 : Math.floor(stride)%2;
     const pose = p<0.45 ? phase : 2+phase;
-    const height = 138 + 276*lunge;
+    const surge = lunge + (1-lunge)*kick*.49;
+    const height = 138 + 276*surge;
     const x = 480 + (reduced ? 0 : e.side * (1-p) *
       (e.role === 2 ? 76*Math.sin(p*12) : 9*Math.sin(stride*Math.PI)));
     ctx.globalAlpha = smooth((age+0.64)/0.34);
-    forestSpirit(e,pose,x,405+81*lunge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
+    forestSpirit(e,kick>.5 ? 2+phase : pose,x,405+81*surge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
     ctx.globalAlpha = 1;
   }
   ctx.restore();
@@ -323,6 +339,13 @@ function forestCabin(e, now) {
   ctx.fillRect(0,0,960,540);
   ctx.globalAlpha = fading;
   if (age > -0.7) {
+    if (e.bounce != null && !reduced) {
+      const after = now - e.bounce;
+      if (after >= 0 && after < .5) {
+        ctx.fillStyle = "rgba(1,6,8," + .65 * (1 - smooth(after/.5)) + ")";
+        ctx.fillRect(0,0,960,540);
+      }
+    }
     oddGlow(480,72,140, dark ? "#ba211d9c" : "#c038184f");
     if (dark) oddGlow(480,401,183,"#ae211849");
   }

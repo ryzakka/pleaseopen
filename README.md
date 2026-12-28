@@ -223,6 +223,19 @@ Jarak waktu antara penumpang dan pengejar menyusut seiring bertambahnya
 jumlah stasiun. Rekor jumlah penumpang yang naik disimpan secara terpisah
 di `pleaseopen.rail.1`. Rekor KRL tidak mengubah skor epilog.
 
+Di putaran pertama, dua desa menjadi lokasi pengejaran jarak dekat.
+Pada putaran selanjutnya, peluang mendapat pengejaran ketiga makin tinggi.
+Setiap pengejaran dalam satu putaran berbeda dan diselingi minimal satu desa.
+
+- **Peniru** bersembunyi di belakang penumpang terakhir dengan pakaian yang sama.
+- **Sergapan samping** diawali ketukan di kaca. Perhatikan cahaya merah di tepi pintu.
+- **Pemadaman** membuat pengejar mendadak lebih dekat saat lampu pulih.
+
+Saat penumpang terakhir naik, segera tekan jingga. Di putaran lanjut,
+waktu untuk bereaksi bisa tinggal sekitar setengah detik. Pilihan kurangi
+gerakan menambah 0,48 detik untuk ketiga pengejaran ini. Benturan di kaca
+setelah pintu berhasil menghalangi hantu berarti penumpang sudah aman.
+
 ### Stasiun Janggal
 
 Di antara stasiun desa, KRL mengerem mendadak dua atau tiga kali per
@@ -236,6 +249,8 @@ sendiri. Tunggu sampai salah satu tombol menyala.
   jingga untuk menutup pintu.
 - **Relai terganggu.** Ikuti tiga atau empat rangkaian ketukan. Tombol
   yang harus ditekan berganti setiap kali angka turun ke nol.
+- **Pintu memantul.** Setelah enam ketukan jingga, pintu tersentak terbuka
+  lagi. Ketuk hijau tiga kali, lalu jingga 7–11 kali sesuai indikator.
 
 Tombol **←** mewakili hijau dan **→** atau **Spasi** mewakili jingga.
 Menahan tombol tidak dihitung berulang kali. Indikator di atas pintu

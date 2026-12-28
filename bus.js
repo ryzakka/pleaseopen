@@ -315,7 +315,7 @@ const busScore = busRecord();
 const railScore = busRecord("pleaseopen.rail.1");
 let busRun;
 function nextCircuit(offset) {
-  return chapter === 7 ? forestCalls(railRoute(reduced, offset), busRun.history, reduced)
+  return chapter === 7 ? forestCalls(railRoute(reduced, offset, Math.random, busRun.history), busRun.history, reduced)
     : busRoute(reduced, previousOdd(6), Math.random, offset, busRun.history);
 }
 function startBus() {
@@ -379,6 +379,7 @@ function busArrive() {
 
 function busUpdate(prev) {
   if (state === "exit") return terminalUpdate(prev);
+  if (stop.pursuer) updateRailChase(stop.pursuer, prev);
   if (state === "travel") {
     if (prev < travel * 0.37 && t >= travel * 0.37 && stop.ride) {
       if (chapter === 7) fx.railSign(stop.ride);
@@ -396,14 +397,15 @@ function busUpdate(prev) {
   for (const a of stop.actors) {
     if (t < a.start || prev >= a.at) continue;
     if (t < shut + seal) {
-      const m = busWalk(a, t);
+      const walk = a.chase ? chaseMotion : busWalk;
+      const m = walk(a, t);
       if (prev < a.reveal && t >= a.reveal) {
         if (chapter === 7 || a.face === "crooked") fx.unmask(a.lane);
         else if (a.trick === "vanish") fx.busInside("tap", a.lane);
       }
-      if (prev < a.runAt && t >= a.runAt) fx.gasp(a.lane);
+      if (!a.chase && prev < a.runAt && t >= a.runAt) fx.gasp(a.lane);
       if (
-        Math.floor(m.phase / 2) !== Math.floor(busWalk(a, prev).phase / 2)
+        Math.floor(m.phase / 2) !== Math.floor(walk(a, prev).phase / 2)
       )
         fx.step((1 - m.u) * 4, a.lane * (1 - m.u), m.running);
     }
