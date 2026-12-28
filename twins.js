@@ -52,7 +52,9 @@ function twinMotion(s,time,depth=0) {
   const run = Math.max(0,now-s.contact);
   const u = Math.max(0,now-s.push)/(s.deadline-s.push);
   // Advance along the same path used by the shoes, footsteps and shadow.
-  const approach = u*(.85+.15*u);
+  const path = s.path;
+  const approach = path && now >= path.start
+    ? 1 - path.sample(now).left / path.length : u*(.85+.15*u);
   const progress = approach + (1-approach)*depth;
   const stride = boySteps*progress;
   const walk = Math.max(0,now-s.contact-.62);
@@ -67,8 +69,7 @@ function updateTwins(s,prev,now) {
   if (crossed(s.contact-.12)) fx.toyLaugh(s.side);
   if (crossed(s.contact)) fx.toyImpact();
   if (isFinite(s.end)) return;
-  const depth = counterDepth(counterPose(s),.36);
-  const m = twinMotion(s,now,depth), before = twinMotion(s,prev,depth);
+  const m = twinMotion(s,now), before = twinMotion(s,prev);
   if (Math.floor(m.stride)>Math.floor(before.stride))
     fx.step(m.distance,m.lane*.53,true);
   if (Math.floor(m.walk/.61)>Math.floor(before.walk/.61))
@@ -125,7 +126,7 @@ function drawBoy(s,m) {
 
 function drawTwins(s,time) {
   const c = counterPose(s);
-  const motion = twinMotion(s,time,counterDepth(c,.36));
+  const motion = twinMotion(s,time);
   if (c) {
     // Clear the rim of the toy cart in one bound, knees up on takeoff.
     motion.floor += motion.height*c.dy;

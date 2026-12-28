@@ -139,9 +139,7 @@ function drawSignalSpirit(a, m, x, feet, p, age) {
   const u = clamp((age - a.reveal) / (a.at - a.reveal));
   const c = counterPose(s);
   if (c) {
-    const depth = counterDepth(c,.74);
-    x = 480 + (x-480)*(1-depth) + 265*c.dx;
-    p += (1-p)*depth;
+    x += 265*c.dx;
     feet = Math.max(385+87*p+163*c.dy, 223+274*p);
     ctx.save();
     ctx.globalAlpha *= c.alpha;

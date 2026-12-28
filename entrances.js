@@ -35,7 +35,8 @@ function entrancePose(a, time) {
   const swing = open - 0.022 * rebound;
   // Traverse the sill once, turning on the second planted step. The lane
   // takes over gradually as the visitor faces the player.
-  const across = Math.min(1, Math.max(0, elapsed / 1.56));
+  const progress = a.track?.sample(time).u;
+  const across = Math.min(1, progress == null ? Math.max(0, elapsed / 1.56) : progress * 1.8);
   const out = across === 1 ? 1 : across * (1.15 + across * (0.7 - 0.85 * across));
   const local = near - 32;
   return {
@@ -56,7 +57,7 @@ function entrancePose(a, time) {
     // Project the actor from the midpoint of the room threshold.
     doorwayHeight: (sill - lintel + (bottom - top)) / 2,
     threshold: (sill + bottom) / 2,
-    fraction: Math.min(1, Math.max(0, elapsed / (a.at - e.emerge))),
+    fraction: progress ?? Math.min(1, Math.max(0, elapsed / (a.at - e.emerge))),
   };
 }
 

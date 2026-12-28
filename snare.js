@@ -118,12 +118,10 @@ function updateSnare(s, prev, now) {
   if (crossed(contact)) fx.dimLamp();
   if (crossed(release)) { fx.jamClick(false); if (hook) fx.rush(); }
   if (!cart && now >= release && active) {
-    const age = now - release;
-    const period = hook || line ? 0.17 : 0.43;
-    const step = Math.floor(age / period);
-    if (crossed(release + step * period)) {
-      fx.step((s.deadline - now) * 0.68, 0, hook || line);
-      if (hook && step > 0 && step % 6 === 0) fx.rush();
+    if (s.path) {
+      const m = s.path.sample(now);
+      if (Math.floor(m.contacts) > Math.floor(s.path.sample(prev).contacts))
+        fx.step(m.left/2,0,m.speed>=2);
     }
   } else if (s.kind === "grab" && !isFinite(s.end)) {
     const fleeing = now > contact + 2;
@@ -158,17 +156,16 @@ function guardPose(s, time) {
   const u = clamp(run / (s.deadline - s.release));
   let x = 0, h, frame;
   if (time >= s.release) {
-    // Each rush covers most of its distance on the first two footfalls.
-    const cycle = run / 1.02;
-    const f = cycle % 1;
-    const advance = reduced || !hook ? u :
-      u + (smooth(f / 0.48) - f) * 0.72 * 1.02 / (s.deadline - s.release);
-    h = hook ? 172 + 395 * Math.min(1, advance) : 231 + 327 * u * (0.38 + 0.62 * u);
-    x = hook ? 17 * Math.sin(cycle * Math.PI) * (1 - u) : -39 * (1 - smooth(u * 2.6));
-    frame = hook ? 4 + Math.floor(run * 11.76) % 4 : Math.floor(run / 0.43) % 2;
-    if (!reduced) h += Math.sin(run * (hook ? 37 : 14.6)) * 3;
+    const motion = s.path?.sample(time);
+    const stride = motion?.contacts ?? 0;
+    const progress = motion?.u ?? u;
+    const base = hook ? 98 : 231;
+    h = 558 / (1 + (558/base-1)*(1-progress));
+    x = hook ? 17*Math.sin(stride*Math.PI/2)*(1-progress) : -39*(1-smooth(progress*2.6));
+    frame = hook ? 4 + Math.floor(stride*2)%4 : Math.floor(stride)%2;
+    if (!reduced) h -= Math.sin(stride*Math.PI)**2 * 3;
   } else if (hook) {
-    h = 119 + Math.min(time, 1.5) * 36;
+    h = 70 + Math.min(time, 1.5) * 18.67;
     frame = age < -0.87 ? Math.floor(time / 0.48) % 2 : age < -0.43 ? 2 : 3;
   } else if (age < 0) {
     const rush = smooth((age + 0.92) / 0.92);
@@ -186,10 +183,8 @@ function guardPose(s, time) {
   }
   const c = counterPose(s);
   if (c) {
-    const depth = counterDepth(c,.42);
-    h += Math.max(0,567-h)*depth;
-    x = x*(1-depth) + h*c.dx*.68;
-    frame = 4+c.step%4;
+    x += h*c.dx*.68;
+    if (c.active) frame = 4+c.step%4;
   }
   const feet = Math.max(h+12,281+h*(.76+(c?.dy ?? 0)));
   return { x, h, frame, feet, c };

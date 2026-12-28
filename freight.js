@@ -383,11 +383,8 @@ function drawCasualty(g,a,clock,m,x,y,h,light) {
   const c = m.ghost && counterPose(stop?.wedge);
   if (c) {
     // Push off the good foot or swing into the grille on the jammed cable.
-    const depth = counterDepth(c,.46);
-    x = 480+(x-480)*(1-depth) + h*c.dx*.7;
-    const reach = Math.max(0,520-h)*depth;
-    y += reach*.76+h*c.dy;
-    h += reach;
+    x += h*c.dx*.7;
+    y += h*c.dy;
     // Keep the face between the two freight shutters during the jump.
     y = Math.max(y, h+129*c.force);
     g.translate(x,y-h*.52);
@@ -555,13 +552,13 @@ function drawWedge(g,f,side,aspect) {
   if (f.snap>=1) return;
   const {flight:p,crush,age,kick,snap}=f;
   const dx = side*(139-23*crush);
-  const from = (side*15+27)/aspect;
+  const from = (side*8+13)/aspect;
   const x = 480+from*(1-p)+dx*p;
   const y = 270+90*(1-p)-107*4*p*(1-p)+snap*175;
   // Both rubber stops bear against a moving rail. The rod tips as the
   // gap narrows, then drops clear the moment the final tooth lets go.
   const gap = (.59-.285*crush+.016*kick)*532;
-  const length = 117*(1-p)+330*p;
+  const length = 56*(1-p)+330*p;
   const angle = side*(Math.acos(gap/330)*p+snap*1.4);
   g.save();
   g.translate(x,y);

@@ -108,7 +108,7 @@ function chaseMotion(a, time) {
   let sprint = bound(since / (a.at - a.reveal));
   // Cover the platform in a burst, then close the last metre in a second
   // bound. Footfalls follow actual distance even during the feints.
-  if (a.signal && !a.signal.reduced) {
+  if (!a.platform && a.signal && !a.signal.reduced) {
     const q = sprint;
     switch (a.signal.id) {
       case 0: sprint = 1 - (1 - q) ** 2; break;
@@ -122,14 +122,20 @@ function chaseMotion(a, time) {
   const startDepth = flank ? .46 : shadow ? .65 : .57;
   const approach = flank ? 0 : shadow ? advance :
     .44 * Math.min(1, advance * 1.7) + .56 * bound(1 + since / .36);
-  const u = startDepth * approach + (flank && since >= 0 ? startDepth : 0)
+  let u = startDepth * approach + (flank && since >= 0 ? startDepth : 0)
     + (1 - startDepth) * sprint;
+  const path = time >= a.signal?.path?.start ? a.signal.path : a.platform;
+  const motion = path && time >= path.start ? path.sample(time) : null;
+  if (motion) {
+    u = 1 - motion.left / path.length;
+    sprint = bound((u-startDepth)/(1-startDepth));
+  }
   const lit = bound((advance - .08) * 2);
   // A double slips out on the side opposite the escaping passenger.
   const shift = shadow ? 102 * bound(1 + since / .41) :
     flank ? 204 - 108 * bound(since / .34) : 82;
   return {
-    u, phase: approach * 11 + sprint * rush * (10 + 2 * a.heat),
+    u, phase: motion ? (path.phase ?? 11) + 2 * motion.contacts : approach * 11 + sprint * rush * (10 + 2 * a.heat),
     running: since >= 0, ghost: since >= 0, hidden: flank && since < 0,
     light: (shadow ? .56 : .86) * lit + (since >= 0 ? .26 : 0),
     x: 480 + a.lane * shift * (1 - sprint ** 2),

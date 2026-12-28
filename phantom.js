@@ -78,12 +78,12 @@ function phantomHall(level) {
   const jam = level.snare;
   const age = level !== stop || !jam ? 0 : state === "travel" ? jam.lastTap : t;
   const u = jam ? clamp((age - jam.release) / (jam.deadline - jam.release)) : 0;
-  const run = reduced ? u : u - Math.sin(6*Math.PI*u) * .042;
+  const run = jam?.path?.sample(age).u ?? u;
   const depth = run / (2.6 - 1.6*run);
   const pose = castFrame({role:chapter === 3 ? 1 : 0}, run*44, true);
   const sway = reduced ? 0 : Math.sin(run * 11) * 53;
   const c = counterPose(jam);
-  const reach = depth + (1-depth)*counterDepth(c,.56);
+  const reach = depth;
   const cx = 480 + (zoom * [[33,7,16,0],[12,11,10,9]][row][col] + sway)*(1-reach);
   const h = 102 + reach*393, feet = 313 + reach*256;
   const light = .38 + run*.65 + (1-run)*.34*counterDepth(c,1);

@@ -4564,6 +4564,7 @@ test("Rail switch deadlines contract with distance and allow extra time for redu
   assert.ok(Math.abs(late.reveal - slow.reveal - .31) < 1e-8);
 });
 
+const Stride = require("./stride.js");
 const {doorPattern, advancePattern, patternPress, finalApproach, doorFault} = require("./cadence.js");
 
 test("Every chapter can finish its jam before impact with just the existing action buttons", () => {
@@ -4695,7 +4696,9 @@ test("Faults stack even during a lunge and never move a hold or beat target", ()
   doorFault(p);
   doorFault(p);
   assert.ok(p.speed>speed && p.mistakes===3);
-  assert.ok(advancePattern(p,.4)>.95);
+  const path = Stride.course(0,8,8);
+  const d = {p,now:0,deadline:8,event:{path},scale:1};
+  assert.ok(advancePattern(p,.4,d)>.95);
   assert.equal(p.surge,0);
 });
 
@@ -4826,5 +4829,92 @@ test("Pit apparitions reveal only at the signal, gain ground and keep their own 
     assert.ok(shots[0].tag.includes("B50"));
     assert.ok(shots[1].tag.includes(pack.chapters[10].surface));
     assert.equal(shots[1].line,pack.chapters[10].silence);
+  }
+});
+
+test("A full approach covers 12 metres and ends on the threshold at each speed tier", () => {
+  assert.equal(Stride.length * Stride.metres,12);
+  const times = [16,8,16/3,4,8/3,2,4/3];
+  for (const [i,speed] of Stride.speeds.entries()) {
+    const dt = Stride.seconds(Stride.length,speed);
+    assert.equal(dt,times[i]);
+    const path = Stride.course(2,2+dt,dt,16,0,speed);
+    for (let f=0;f<100;f++) {
+      const pos = path.sample(2+dt*f/100);
+      assert.equal(pos.speed,speed);
+      assert.ok(Math.abs(pos.left-16*(1-f/100))<1e-8);
+    }
+    assert.equal(path.sample(2+dt).left,0);
+  }
+});
+
+test("Walking and footfall cues agree in real time regardless of the lift clock", () => {
+  for (const rate of [.79,1,1.36]) {
+    const a = {kind:"H",skin:0,at:4.3};
+    Stride.landing({actors:[a]},0,rate,roomBounds);
+    assert.equal(a.at,8*rate);
+    for (let n=0;n<=16;n++) {
+      const t = rate*n/2;
+      assert.equal(Gait.step(a,t),n);
+      assert.ok(Math.abs(2*Gait.walk(a,t).left-(16-n))<1e-8);
+    }
+  }
+});
+
+test("Long patterns wait at the far end and all rushes reach the door on the deadline", () => {
+  for (const duration of [1.15,2.3,4.7,7,12]) {
+    const path = Stride.challenge({},'forest',2,7,duration,7);
+    let prev = path.steps;
+    for (let n=0;n<200;n++) {
+      const t = 2+n/40;
+      const {speed,left,contacts} = path.sample(t);
+      assert.ok(left<=prev && left>0);
+      if (speed) assert.ok(Math.abs(path.clockAt(left)-t)<1e-8);
+      else {
+        assert.equal(contacts,0);
+        assert.equal(left,path.steps);
+      }
+      prev=left;
+    }
+    assert.equal(path.sample(7).left,0);
+    assert.ok(path.sample(7-.1*5/duration).left>=.79999);
+  }
+});
+
+test("Faults consume real steps, keep their gains and end in a full charge across frame rates", () => {
+  for (const fps of [30,60,120]) {
+    const p=doorPattern(1,"cart",false,()=>.7);
+    const path=Stride.course(0,8,8);
+    const d={p,event:{path},now:0,scale:1,deadline:8};
+    function run(frames) {
+      for (let n=0;n<frames;n++) {
+        const before = path.sample(d.now).left;
+        d.now += advancePattern(p,1/fps,d);
+        assert.ok(path.sample(d.now).left<before);
+      }
+    }
+    for (const gain of [2,3]) {
+      doorFault(p);
+      const initial=path.sample(d.now).left;
+      run(fps/2);
+      assert.ok(Math.abs(initial-path.sample(d.now).left-p.speed-gain)<1e-8);
+    }
+    doorFault(p);
+    run(fps/2);
+    assert.ok(path.sample(d.now).left<3);
+    while (d.now<8) run(1);
+    assert.ok(p.time<1.8);
+  }
+});
+
+test("Kasumi's disguised worker matches a survivor until the throw", () => {
+  const levels=freightRoute(false,()=>.31);
+  for (const level of levels) Stride.landing(level,9,level.rate,roomBounds);
+  const pair = levels.map(l=>l.actors[0]).filter(a=>a?.crutch);
+  const worker = pair.find(a=>a.kind==="H"), ghost = pair.find(a=>a.kind==="M");
+  for (let t=0;t<ghost.reveal/ghost.pace;t+=.05) {
+    const one=Gait.walk(worker,t*worker.pace), two=Gait.walk(ghost,t*ghost.pace);
+    assert.ok(Math.abs(one.left-two.left)<1e-8);
+    assert.ok(Math.abs(one.phase-two.phase)<1e-8);
   }
 });

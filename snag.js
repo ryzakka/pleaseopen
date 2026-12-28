@@ -34,7 +34,7 @@ function snagFrame(s, now, reduced) {
   const ease = v => { const p=bound(v); return p*p*(3-2*p); };
   const age = now-s.jam;
   const struggle = now-s.release;
-  const danger = bound(struggle/(s.deadline-s.release));
+  const danger = s.path?.sample(now).u ?? bound(struggle/(s.deadline-s.release));
   const sealed = now-s.end;
   const fade = 1-ease(sealed/.51);
   let teeth=0, strain=0;
@@ -165,7 +165,7 @@ function drawSnag(g,s,f,aspect,reduced) {
     // Keep the eye line in the opening on both wide and narrow screens.
     const actor=s.figure.role;
     const c = counterPose(s);
-    const w=(rush ? 355+125*entry : 458)+44*f.danger+97*lunge+320*counterDepth(c,244/320);
+    const w=(rush ? 235+55*entry : 290)+220*f.danger+184*lunge;
     const breath=reduced ? 0 : Math.sin(u*4)*3;
     let x=0, y=270, tilt=0;
     if (swing) {

@@ -48,7 +48,7 @@ function mineRoute(seal, reduced, random = Math.random) {
     const at=jam ? rush+5.3 : (people ? arrival : reveal)+seal+margin;
     const ghost={kind:"M",cast:10,role,skin:role,form:"pit",lane:side*(mask ? (people===2 ? -.42 : .42) : -.67),
       at:at*rate, reveal:(jam?1.22:reveal)*rate, rushAt:rush*rate,
-      pit:{jam, reduced, depth:jam?4.6:people?1.6:2.65,side,rate,collapse:floor===1}};
+      pit:{jam, reduced, depth:jam?8:people?1.6:2.65,side,rate,collapse:floor===1}};
     level.actors.push(ghost);
     level.breach=ghost;
     if (jam) {
@@ -174,11 +174,6 @@ function coalFace() {
 
 function drawMiner(g,a,m,x,y,h,light) {
   const c=m.ghost && a.pit?.jam ? counterPose(stop.wedge) : null;
-  const depth=counterDepth(c,.57);
-  const reach=(560-h)*depth;
-  x=480+(x-480)*(1-depth);
-  y+=.76*reach;
-  h+=reach;
   const beat=Math.sin(m.phase*Math.PI/2);
   const ghost=m.ghost&&!m.rear;
   if (ghost && !reduced) {
@@ -204,7 +199,7 @@ function drawMiner(g,a,m,x,y,h,light) {
     glow.addColorStop(0,"#ffffd6fa");glow.addColorStop(.17,"#ffde99aa");glow.addColorStop(1,"#ffc87100");
     g.fillStyle=glow;g.fillRect(headX-h*.18,lampY-h*.18,h*.36,h*.36);
   } else if (ghost && a.pit.collapse) {
-    const size=h*(.29+.16*m.u+.09*depth);
+    const size=h*(.29+.18*m.u);
     g.drawImage(coalFace(),headX-size/2,y-h*.86-size/2,size,size);
   }
   g.restore();

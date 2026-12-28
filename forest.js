@@ -128,10 +128,11 @@ function updateForest(e, prev, now) {
   if (crossed(e.release)) fx.jamClick(false);
   if (crossed(e.bounce)) fx.steelSlam(e.side, 1);
   if (outcome === "active") {
-    const beats = [0.05,0.18,0.31,0.43,0.54,0.64,0.73,0.81,0.88,0.94,0.98];
-    for (const beat of beats)
-      if (crossed(e.release + beat * (e.deadline - e.release)))
-        fx.railPanic(beat, e.side);
+    if (e.path) {
+      const m = e.path.sample(now);
+      if (Math.floor(m.contacts) > Math.floor(e.path.sample(prev).contacts))
+        fx.railPanic(m.u,e.side);
+    }
     if (crossed(e.release + (e.deadline-e.release)*0.57)) fx.unmask(e.side);
     if (crossed(e.release + (e.deadline-e.release)*0.81)) fx.rush();
   }
@@ -303,15 +304,13 @@ function forestPlatform(e, dx, time, visiting) {
   } else {
     // The hood advances in sudden strides. The monk freezes mid-prayer.
     // The mask crosses the platform and drops almost to the floor.
-    const stride = Math.max(0,age)*(1.5+3.2*p);
-    const kick = e.bounce == null || reduced ? 0 : smooth((time - e.bounce)/.26);
-    const lunge = reduced ? p : e.role === 0 ? (Math.floor(p*4)+smooth((p*4%1)*1.65))/4 :
-      e.role === 1 ? 0.39*smooth(p*2.55)+0.61*smooth((p-0.57)/0.43) : p;
-    const phase = e.role === 1 && p<0.57 ? 0 : Math.floor(stride)%2;
-    const pose = p<0.45 ? phase : 2+phase;
+    const motion = e.path?.sample(time);
+    const stride = motion?.contacts ?? 0;
+    const phase = Math.floor(stride)%2;
     const c = counterPose(e);
-    const depth = counterDepth(c,.85);
-    const surge = lunge + (1-lunge)*Math.max(kick*.49,depth);
+    const progress = motion?.u ?? 0;
+    const surge = progress / (3 - 2*progress);
+    const pose = progress < .45 ? phase : 2+phase;
     const height = 138 + 276*surge;
     const x = 480 + (reduced ? 0 : e.side * (1-p) *
       (e.role === 2 ? 76*Math.sin(p*12) : 9*Math.sin(stride*Math.PI)));
@@ -321,11 +320,11 @@ function forestPlatform(e, dx, time, visiting) {
       ctx.save();
       ctx.globalAlpha *= c.alpha;
       const feet = Math.max(405+81*surge+height*c.dy, 95+height);
-      ctx.translate(480+(x-480)*(1-depth)+height*c.dx*.54,feet-height*.5);
+      ctx.translate(x+height*c.dx*.54,feet-height*.5);
       ctx.rotate(c.roll*.57);
       forestSpirit(e,2+(c.active ? c.step%2 : Math.floor(stride)%2),0,height*.5,height,.74+.42*surge,c.side<0);
       ctx.restore();
-    } else forestSpirit(e,kick>.5 ? 2+phase : pose,x,405+81*surge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
+    } else forestSpirit(e,pose,x,405+81*surge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
     ctx.globalAlpha = 1;
   }
   ctx.restore();

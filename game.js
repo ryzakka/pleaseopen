@@ -232,6 +232,10 @@ function start() {
   planSnares(stops, chapter, reduced, haunting);
   planOmens(stops, chapter, seal, reduced, haunting);
   planHunts(stops, chapter, seal, reduced, haunting);
+  if (isLift(chapter)) {
+    for (const level of stops)
+      Stride.landing(level, chapter, level.rate ?? chapters[chapter].rate, roomBounds);
+  }
   fx.building(chapter);
   index = 0;
   passengers = [];
@@ -262,6 +266,7 @@ function arrive() {
   borrowFace(stop, passengers);
   if (stop.scare) lastScare = stop.scare;
   npcRate = stop.rate ?? chapters[chapter].rate;
+  if (!isLift(chapter)) Stride.landing(stop, chapter, npcRate);
   impact = null;
   departure = null;
   hold = 0;

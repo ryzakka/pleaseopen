@@ -676,10 +676,13 @@ function shopSlider(g, v, W, H) {
 
 function shopThreshold(g, v, W, H) {
   const c = counterPose(v);
+  // The shutter is already within arm's reach. Track the crawl under
+  // the slats up to the breach, independent of how many taps were paid.
+  const advance = v.path?.sample(v.age).u ?? 0;
   if (c && !v.alarm) {
     // Lunge through the slit on alternating elbows. The shutter still
     // occludes the eyes and hands as it descends.
-    const lunge = counterDepth(c,.72);
+    const lunge = advance;
     shopBody(g, {
       role: shopAttacker(v), pose:6, ghost:true, age:v.age,
       reach: .81 + .18*(c.move === "drag" ? lunge : c.beat),
@@ -695,13 +698,13 @@ function shopThreshold(g, v, W, H) {
     // This actor belongs to the pursuer, never to the rescued customer.
     const elapsed=v.age-v.phaseAt;
     const rush=v.pursued ? 1 : smooth((elapsed-.08)/.52);
-    const progress=v.pursued ? v.taps/v.required : 0;
+    const progress=v.pursued ? advance : 0;
     if (rush>0) shopBody(g,{
       role:v.follower, pose:6, ghost:true, age:v.age,
-      reach:(.96-.33*progress)*rush,
-      scale:H*(.43+.7*rush-.22*progress),
+      reach:(.76+.24*progress)*rush,
+      scale:H*(.43+.7*rush+.55*progress),
       x:W*(.5-v.side*(.47-.41*rush)),
-      floor:H*(.66+.295*rush-.055*progress)
+      floor:H*(.66+.295*rush+.061*progress)
     });
     return;
   }
@@ -710,7 +713,7 @@ function shopThreshold(g, v, W, H) {
   const sway = reduced ? 0 : Math.sin(age * 3.5);
   const kneel = smooth(pose / 6);
   const crossing = walk * walk;
-  const lunge = smooth((rush - 0.35) / 0.65);
+  const lunge = v.path ? .45*advance : smooth((rush - 0.35) / 0.65);
   const ambush = v.breach && v.double;
   const struggle = v.required > 0;
   const snatch = v.ghost || struggle;
@@ -742,7 +745,7 @@ function shopThreshold(g, v, W, H) {
         pose: 6,
         reach: c ? .83 + i*c.beat*.16 : 0.84 + i * sway * 0.15,
         ghost: true,
-        scale: Math.min(H * 0.99, W * 0.87)*(1+.5*counterDepth(c,.74)),
+        scale: Math.min(H * 0.99, W * 0.87)*(1+.5*advance),
         x: ax,
         floor: H * 0.956,
         age,

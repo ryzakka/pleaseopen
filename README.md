@@ -117,6 +117,28 @@ ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru
 | 89–177 | Akhir biasa | Normal Ending | ノーマルエンド |
 | 178 | Akhir sejati | True Ending | トゥルーエンド |
 
+## Jarak ke pintu
+
+Lintasan penuh memakai 16 langkah acuan sepanjang 75 cm, total 12 meter.
+Jalan biasa menempuh dua langkah acuan per detik. Langkah lari lebih panjang,
+jadi jumlah bunyi pijakan bisa berbeda.
+
+| Gerak | Kecepatan | Waktu untuk 12 m |
+| --- | ---: | ---: |
+| Lambat | 0,5× | 16 dtk |
+| Jalan | 1× | 8 dtk |
+| Bergegas | 1,5× | 5,33 dtk |
+| Lari | 2× | 4 dtk |
+| Lari cepat | 3× | 2,67 dtk |
+| Sprint | 4× | 2 dtk |
+| Sambaran | 6× | 1,33 dtk |
+
+Waktu di tabel berlaku pada kecepatan tetap. Pintu kamar, bangku halte
+dan celah pintu gulung bisa memperpendek lintasan. Adegan penyamaran,
+jatuh dan pengejaran berkelompok tetap memakai urutan aksinya sendiri.
+Saat pintu macet, sosok bisa menunggu di kejauhan sebelum mengejar.
+Posisi, pijakan dan waktu tiba mengikuti lintasan di `stride.js`.
+
 ## Saat pintu tertahan
 
 Di semua bab, gunakan tombol tindakan yang sudah ada. Angka lantai tetap
@@ -130,7 +152,7 @@ papan ketik. Keempat aba-aba bisa berganti di tengah serangan.
 - **Tekan tahan** berarti tahan hingga muncul **Lepas!** lalu segera lepas.
 
 Angka di kanan menunjukkan tahap saat ini. Garis merah tipis menunjukkan
-waktu yang tersisa. Salah tombol, melewatkan irama, menekan saat jeda,
+sisa jarak ke pintu. Salah tombol, melewatkan irama, menekan saat jeda,
 atau melepas di luar zona membuat hantu menyambar lebih dekat dan makin
 cepat sampai akhir serangan. Ketukan selama jeda tidak disimpan.
 Perhatikan geraknya. Anak di apartemen bisa melompati keranjang, sosok
@@ -138,6 +160,9 @@ di sekolah bisa menjatuhkan diri dari atas, dan pekerja di proyek bisa
 menarik tubuhnya naik dengan kedua tangan. Setelah menyambar, hantu
 terus mengejar dari tempat ia mendarat. Kesalahan beruntun tetap
 mempercepat serangan meski animasi sebelumnya masih berlangsung.
+Pada pola pintu, kesalahan pertama memangkas dua langkah acuan dan
+kesalahan kedua tiga langkah lagi. Kesalahan ketiga memicu serbuan
+setidaknya 6×, atau 4× bila pengurangan gerakan aktif.
 
 Waktu yang dihemat di awal bisa membantu mengejar ketertinggalan.
 Memasuki tahap terakhir, cadangan di luar waktu pola dibatasi dari

@@ -77,9 +77,7 @@ function mutationPortrait(g, actor, x, y, size) {
 // Both tethers originate on the attacking body, not its old position.
 function linePose(c,x,y,h) {
   if (!c) return {x,y,h};
-  const depth = counterDepth(c,.52);
-  const reach = Math.max(0,552-h)*depth;
-  return {x:480+(x-480)*(1-depth)+h*c.dx*.68, y:y+reach*.67+h*c.dy, h:h+reach};
+  return {x:x+h*c.dx*.68, y:y+h*c.dy, h};
 }
 
 // The disguise tears from the face down. Both bodies keep the same floor

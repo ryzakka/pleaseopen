@@ -296,8 +296,11 @@ const Gait = (() => {
     const sprint = Math.max(0, (time - lead.at) / (a.at - lead.at));
     const emerge = ease((age + 0.42) / 0.48);
     const behind =
-      age >= 0 ? 0 : lead.panic ? flee(lead, time).left : lead.at - time;
-    const left = behind + 0.68 * (1 - sprint * (0.5 + 0.5 * sprint));
+      age >= 0 ? 0 : walk(lead,time).left ?? lead.at - time;
+    // Keep running beyond the worker's shoulder. A long decision window
+    // requires a longer lead, not more cycles at arm's length.
+    const gap = a.tail.gap ?? .68;
+    const left = behind + gap * (1 - sprint * (0.5 + 0.5 * sprint));
     const lane = mix(lead.lane * 0.89, a.lane, emerge) * (1 - ease(sprint));
     return {
       left,
@@ -407,9 +410,10 @@ const Gait = (() => {
     }
     if (a.crutch) {
       const walk = Math.min(time,a.reveal ?? time);
-      const start = walk / a.pace * 1.33;
+      const start = walk / a.pace * (a.throwDepth ? 1 : 1.33);
       if (!ghost) return {
-        ghost, phase:start*4, left:(a.kind==="H" ? remaining : a.reveal-time+2.42)*.73,
+        ghost, phase:start*4, left:a.kind==="H" ? remaining*.73 :
+          a.throwDepth != null ? (a.reveal-time)/a.pace + a.throwDepth : (a.reveal-time+2.42)*.73,
       };
       // Flight, then a broken rhythm of short and long hops. Feet land at
       // integer contacts, including the very last one at the threshold.
@@ -418,7 +422,7 @@ const Gait = (() => {
       const beat = beats*u*(.72+.28*u);
       const hop = beat+.095*Math.sin(Math.PI*beat);
       const distance = (Math.floor(hop)+ease(cycle(hop)))/beats;
-      return {ghost, sprite:true, phase:hop*4, hop, left:2.42*.73*(1-distance),
+      return {ghost, sprite:true, phase:hop*4, hop, left:(a.throwDepth ?? 2.42*.73)*(1-distance),
         still:time<a.rushAt};
     }
     if (a.form==="runner") {
@@ -466,12 +470,40 @@ const Gait = (() => {
       running: time >= a.rushAt, strides: 0, still: ghost && time < a.rushAt,
     };
   }
+  // Keep the chapter's pose, lane and transformation cues. Advance the
+  // feet, projection and foley together, including the frame of impact.
   function walk(a, time) {
+    const m = poseAt(a,time);
+    const path = a.track;
+    if (!path || time < path.start) return m;
+    const pos = path.sample(time);
+    m.left = pos.left / 2;
+    m.still = !pos.speed;
+    m.running = pos.speed >= 2;
+    m.strides = 0;
+    m.phase = pos.contacts * 2;
+    if (time > path.end) m.phase += (time-path.end) * 4;
+    if (m.hop != null) m.hop = pos.contacts;
+    if (m.distance != null) {
+      m.distance = m.left * speed;
+      if (a.role != null) m.sprite = true;
+      else {
+        m.phase = a.skin * .237 + .17 - m.distance / m.span;
+        m.surge = (m.crawl ? .029 : .019) * Math.sin(m.phase * tau * 2);
+        m.running = false;
+      }
+    }
+    if (path.attack) {
+      m.u = pos.u;
+      m.arc = Math.sin(Math.PI * pos.u);
+    }
+    return m;
+  }
+  function poseAt(a, time) {
     if (a.pit) {
       const {depth,rate,side,reduced} = a.pit;
       const u = Math.max(0,Math.min(1,(time-a.rushAt)/(a.at-a.rushAt)));
-      const advance = a.role===0 ? u*u : a.role===1 ? 1-(1-u)**2
-        : u-.05*Math.sin(6*Math.PI*u);
+      const advance = a.role===0 ? u*u : a.role===1 ? u : u-.05*Math.sin(6*Math.PI*u);
       const cross = !reduced && a.role===2 ? side*.72*Math.sin(u*2*Math.PI) : 0;
       return {ghost:time>=a.reveal, running:time>=a.rushAt, u, strides:0, sprite:true,
         left:depth*(1-advance)+Math.max(0,a.rushAt-time)*.75,
@@ -590,6 +622,8 @@ const Gait = (() => {
   }
   function step(a, time) {
     const m = walk(a, time);
+    if (a.track && time >= a.track.start && (m.distance == null || m.sprite))
+      return Math.floor(m.phase / 2 + 1e-8);
     if (m.hop!=null) return Math.floor(m.hop);
     if (a.hunt) return m.contact;
     if (m.fall)

@@ -1,3 +1,4 @@
+const advanceThreat = (typeof module === "undefined" ? Stride : require("./stride.js")).advance;
 // Each sequence uses real seconds for the hands and a separate clock for
 // the approaching figure. A mistake advances the latter, never the cue.
 function doorPattern(bab, kind, reduced, random = Math.random) {
@@ -72,7 +73,8 @@ function finalApproach(p, remaining, scale) {
 function doorFault(p) {
   p.mistakes++;
   p.errorAt = p.time;
-  p.surge += p.penalty * 1.8;
+  // Spend the first two lunges in floor intervals. The third is a charge.
+  if (p.mistakes <= 2) p.surge += p.mistakes + 1;
   p.speed = Math.min(2.8, p.speed + p.penalty);
   p.held = null;
   return false;
@@ -80,7 +82,7 @@ function doorFault(p) {
 
 // A miss costs a beat, not the entire phrase. No tap can be banked
 // during a red interval, and a hold scores only on release.
-function advancePattern(p, dt) {
+function advancePattern(p, dt, drill) {
   p.time += dt;
   const s = p.stages[p.index];
   if (s?.type === "beat" && p.time > p.beat + p.tolerance) {
@@ -88,9 +90,7 @@ function advancePattern(p, dt) {
     doorFault(p);
   }
   if (p.held != null && p.time > p.held + s.duration + s.band) doorFault(p);
-  const lunge = Math.min(p.surge, dt * 1.95);
-  p.surge -= lunge;
-  return dt * p.speed + lunge;
+  return drill ? advanceThreat(drill, dt) : dt * p.speed;
 }
 
 function patternPress(p, open, release = false) {

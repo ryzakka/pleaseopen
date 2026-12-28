@@ -22,7 +22,24 @@ function beginDrill(event, kind, now) {
   const p = doorPattern(chapterNumber(chapter), event.fault || event.kind || kind, reduced);
   const deadline = signal ? stop.pursuer.at : event.deadline;
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
+  const enemy = kind === "wedge" ? stop.actors.at(-1) : kind === "snare" && event.kind === "line" ? stop.mutant : null;
+  const anchor = signal ? chaseMotion(stop.pursuer,now) :
+    enemy ? {depth:Gait.walk(enemy, now*npcRate).left} :
+    event.kind === "cart" ? {progress:twinMotion(event,now).stride/boySteps} : null;
+  const path = event.path = Stride.challenge(event,kind,now,deadline,
+    signal ? deadline-now : p.budget,chapter,anchor);
+  if (enemy) {
+    // Actor poses use NPC clock units. The door uses event seconds.
+    enemy.track = {start:now*npcRate, end:enemy.at, attack:true, sample:clock=>path.sample(clock/npcRate)};
+  }
+  if (kind === "odd") {
+    const marks = event.trail;
+    for (const [i,mark] of marks.entries())
+      mark.at = path.clockAt(path.steps*(1-i/marks.length));
+    event.run = marks[0].at;
+  }
   if (signal) {
+    path.phase = anchor.phase;
     // These pursuers already supply their own short left/right sequences.
     // A three-arrow sprint can last only 620 ms. Reserve enough of
     // that approach for the impact pose to register after a first miss.
@@ -75,7 +92,7 @@ function update(dt) {
   const d = drill;
   if (d) {
     const previous = d.p.time;
-    dt = advancePattern(d.p, dt)*d.scale;
+    dt = advancePattern(d.p, dt, d);
     if (d.kind !== "signal" && d.p.stages[d.p.index].type === "beat" &&
         previous < d.p.beat && d.p.time >= d.p.beat) fx.relayTick(chapter);
   }
@@ -161,7 +178,7 @@ function paintDrill(d, now) {
     stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : 1;
   box.style.setProperty("--band", band*100+"%");
   box.style.setProperty("--fill", clamp(value));
-  box.style.setProperty("--life", clamp((d.deadline-now)/(p.budget*d.scale*p.speed)));
+  box.style.setProperty("--life", 1 - event.path.sample(now).u);
   const steps = (p.index+1) + " / " + p.stages.length;
   if (el("cadenceSteps").textContent !== steps) el("cadenceSteps").textContent = steps;
 }

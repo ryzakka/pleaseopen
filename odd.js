@@ -389,8 +389,8 @@ function oddAttack(event, time) {
   if (c) {
     // An invisible set of tracks now has a body. Keep the rush behind
     // the moving panes, even if the mistake precedes the first footprint.
-    const u = clamp((time-event.release)/(event.deadline-event.release));
-    const reach = u*u + (1-u*u)*counterDepth(c,.68);
+    const u = event.path.sample(time).u;
+    const reach = u/(4-3*u);
     const h = 112 + 415*reach;
     const feet = 301 + 275*reach;
     const light = .35+.41*reach+.29*counterDepth(c,1)+.1*c.force;
@@ -413,7 +413,7 @@ function oddAttack(event, time) {
   const i = trail.findLastIndex(mark => time >= mark.at);
   const mark = trail[i];
   const next = trail[i + 1]?.at ?? event.deadline;
-  const phase = i + (time - mark.at) / (next - mark.at);
+  const phase = event.path ? 14*event.path.sample(time).u : i + (time - mark.at) / (next - mark.at);
   if (attack === "ceiling") {
     const h = 520 / (1 + (14 - phase) * 0.35);
     const x = 480 + (reduced ? 0 : Math.sin(phase * Math.PI / 2) * h * 0.047);

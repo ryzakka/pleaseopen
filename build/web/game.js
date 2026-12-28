@@ -1379,6 +1379,202 @@ const languages = {
 if (typeof module !== "undefined") module.exports = languages;
 
 ;
+// One unit is a 75 cm floor interval. A contact is an actual footfall:
+// runners cover more floor per contact, children take shorter strides.
+const Stride = (() => {
+  const length = 16, metres = .75;
+  const speeds = [.5, 1, 1.5, 2, 3, 4, 6];
+  const bound = x => Math.max(0, Math.min(1, x));
+  const seconds = (steps, speed) => steps / (2 * speed);
+  const stride = speed => speed <= 1 ? 1 : 1 + .38 * (speed - 1);
+
+  // The script owns the timestamps of door strikes, sounds and reveals.
+  // Convert to real seconds once. Fit whole speed tiers to that window,
+  // putting any spare time BEFORE the first step, never at the threshold.
+  function course(start, end, duration, steps = length, dash = 0, minSpeed = 1, rushTime = 0) {
+    steps = Math.min(steps, duration * 12);
+    const legs = [];
+    let elapsed = 0, covered = 0, contacts = 0;
+    function leg(speed, time) {
+      if (time < 1e-9) return;
+      const distance = speed * 2 * time;
+      legs.push({speed, time, elapsed, covered, contacts, distance});
+      elapsed += time;
+      covered += distance;
+      contacts += distance / stride(speed);
+    }
+    const average = steps / (2 * duration);
+    // Start the rush at the scripted cue or reserve the last quarter. Sometimes
+    // the whole course can be a sprint. No deceleration on final approach.
+    const fast = Math.max(dash, speeds.find(v => v >= average) ?? 6);
+    const fraction = rushTime > 0 ? Math.min(.72, 2 * fast * rushTime / steps) : .25;
+    const burst = dash ? seconds(steps * fraction, fast) : 0;
+    const remaining = duration - burst;
+    const distance = steps - 2 * fast * burst;
+    const rate = distance / (2 * remaining);
+    if (rate <= minSpeed + 1e-10) {
+      const walk = seconds(distance, minSpeed);
+      leg(0, remaining - walk);
+      leg(minSpeed, walk);
+    } else {
+      const hi = speeds.find(v => v >= rate - 1e-10) ?? 6;
+      const lo = speeds[speeds.indexOf(hi) - 1];
+      const run = remaining * bound((rate - lo) / (hi - lo));
+      leg(lo, remaining - run);
+      leg(hi, run);
+    }
+    leg(fast, burst);
+    function sample(clock) {
+      const age = bound((clock - start) / (end - start)) * duration;
+      const l = legs.find(s => age < s.elapsed + s.time) ?? legs.at(-1);
+      const moved = Math.max(0, age - l.elapsed) * 2 * l.speed;
+      const left = clock >= end ? 0 : Math.max(0, steps - l.covered - moved);
+      return {left, u: 1 - left/steps, speed: clock < start ? 0 : l.speed,
+        contacts: l.contacts + moved / stride(l.speed)};
+    }
+    // Inverse of the same curve for footprints and physical lunges.
+    function clockAt(left) {
+      const travelled = steps - Math.max(0, left);
+      const l = legs.find(s => s.speed && s.covered + s.distance >= travelled) ?? legs.at(-1);
+      return start + (end-start) * bound((l.elapsed + seconds(travelled-l.covered,l.speed)) / duration);
+    }
+    return {start, end, duration, steps, length, sample, clockAt};
+  }
+
+  // A doorway shortens the actual path. Its width supplies the sideways
+  // part of the first stride, and its apparent height supplies depth.
+  function roomSteps([near,far,lintel,top,sill,bottom]) {
+    const height = .82 * (sill-lintel+bottom-top)/2;
+    return Math.hypot((552/height-1)/.43, (300-(near+far)/2)/height * 2.3);
+  }
+
+  function landing(level, chapter, rate, roomBounds) {
+    if (!level.actors.length || level.odd || level.phantom || level.forest) return;
+    if (level.snare) {
+      if (level.snare.kind === "line") level.mutant.mutation.depth = 5.5;
+      return;
+    }
+    if (level.wedge) {
+      const a = level.actors.at(-1);
+      // Leave the approach clear while the projectile crosses the hall.
+      if (a.bind) a.depth = 5.7;
+      if (a.crutch) a.throwDepth = seconds(length,1) - a.reveal/rate;
+      return;
+    }
+    if (chapter === 6 || chapter === 7) {
+      for (const a of level.actors) {
+        if (a.chase) {
+          const duration = a.at-a.reveal;
+          const initial = a.chase==="flank" ? .46 : a.chase==="shadow" ? .65 : .57;
+          a.platform = course(a.reveal,a.at,duration,length*(1-initial),4);
+          continue;
+        }
+        const dt = a.at - a.start;
+        if (!(dt > 0)) continue;
+        const run = Math.max(0,a.at - a.runAt);
+        // A seated passenger starts on the platform, closer than a
+        // street crossing. Keep the exact scheduled boarding gap.
+        const far = a.approach === "crosswalk" || a.approach === "alley";
+        const span = far ? length : Math.min(length, 2 * (dt + run * (1 + a.heat)));
+        a.track = course(a.start,a.at,dt,span,run ? (a.heat > .6 ? 3 : 2) : 0,1,run);
+      }
+      return;
+    }
+    const ordinary = a => a.kind === "H" && !a.entry && !a.panic && !a.act &&
+      !a.approach && !a.trip && !a.chair && !a.seat && !a.crutch && !a.omen;
+    // Unscripted walks can set their own arrival. Mixed groups preserve
+    // the authored rescue margins and use faster tiers to cover the hall.
+    if (!level.incident && !level.bait && level.actors.every(ordinary)) {
+      const pace = chapter < 2 ? 1 : chapter < 5 ? 1.5 : 2;
+      const delta = seconds(length,pace) * rate - level.actors[0].at;
+      for (const a of level.actors) a.at += delta;
+    }
+    for (const a of level.actors) {
+      if (a.track || !Number.isFinite(a.at)) continue;
+      if (a.entry?.emerge != null) {
+        const dt = (a.at-a.entry.emerge)/rate;
+        const steps = roomSteps(roomBounds(a.entry));
+        a.track = course(a.entry.emerge,a.at,dt,steps,a.rushAt ? 3 : 0,.5);
+        continue;
+      }
+      if (a.tail?.lead) a.tail.gap = 1.5*(a.at-a.tail.lead.at)/rate;
+      if (a.act?.launch != null) {
+        const {kind,launch} = a.act;
+        const duration = (a.at-launch)/rate;
+        // Keep the second glimpse closer than the first. A pursuer
+        // behind a passenger must never back away as the lane clears.
+        if (["shadow","vanish","chase"].includes(kind)) {
+          const limit = kind === "vanish" ? 1.85 : kind === "chase" ? 2.92 : 3.5;
+          a.act.near = Math.min(limit,1.5*duration);
+        }
+        a.track = course(launch,a.at,duration,2*a.act.near,3,.5);
+        continue;
+      }
+      if (a.act || a.hunt ||
+          a.panic || a.approach || a.tail?.lead || a.pass || a.grab || a.trail ||
+          a.omen || a.seat || a.watchAt != null || a.pauseAt != null) continue;
+      if (a.crutch && level.actors.length === 1) {
+        a.at = seconds(length,1)*rate;
+        a.track = course(0,a.at,a.at/rate);
+        continue;
+      }
+      if (a.chair || a.crutch) {
+        a.track = course(0,a.at,a.at/rate,Math.min(length,a.at/rate),0,.5);
+        continue;
+      }
+      if (a.mutation || a.form === "breach") {
+        const dt = (a.at-a.rushAt)/rate;
+        const speed = chapter >= 9 ? 4 : 3;
+        const steps = Math.min(10,2*speed*dt);
+        if (a.mutation) a.mutation.depth = steps/2;
+        else a.depth = steps/2;
+        a.track = course(a.rushAt,a.at,dt,steps,speed);
+        a.track.attack = true;
+        continue;
+      }
+      const duration = a.at / rate;
+      if (!(duration > 0)) continue;
+      const dash = a.kind === "H" || a.rushAt == null ? 0 : chapter >= 9 ? 6 : 4;
+      a.track = course(0,a.at,duration,length,dash,1,dash ? (a.at-a.rushAt)/rate : 0);
+    }
+  }
+
+  function challenge(event, kind, start, end, duration, chapter, actor) {
+    let steps = length;
+    if (kind === "shutter") steps = 4;
+    if (kind === "cage") steps = 6;
+    if (kind === "signal") steps = length * (1 - actor.u);
+    if (kind === "snare") {
+      if (event.kind === "cart") steps *= 1 - actor.progress;
+      if (event.kind === "grab") steps = 4;
+      if (event.kind === "hook") steps = 11;
+      if (event.kind === "line") steps = actor.depth * 2;
+    }
+    if (kind === "wedge") steps = actor.depth * 2;
+    const dash = chapter >= 9 || kind === "signal" ? 6 : 4;
+    // Small gaps (a hand under a shutter, someone climbing the cage)
+    // start with a slower struggle, not a full-length hallway run.
+    return course(start,end,duration,steps,dash,steps < 14 ? .5 : 1);
+  }
+  // A mistake spends actual floor intervals. Map the new position back
+  // to the event clock, so collision and rendering cannot disagree.
+  function advance(d, dt) {
+    const {p, event:{path}, now, deadline} = d;
+    const scale = d.scale;
+    const leap = Math.min(p.surge,dt * (p.reduced ? 8 : 15));
+    p.surge -= leap;
+    const normal = now + dt * scale * p.speed;
+    if (!leap && p.mistakes < 3) return normal - now;
+    const target = path.sample(normal).left - leap;
+    const rush = path.sample(now).left - dt * (p.reduced ? 8 : 12);
+    const left = p.mistakes >= 3 ? Math.min(rush,target) : target;
+    return (left <= 0 ? deadline + 1e-7 : Math.max(normal,path.clockAt(left))) - now;
+  }
+  return {length, metres, speeds, seconds, course, landing, challenge, advance};
+})();
+if (typeof module !== "undefined") module.exports = Stride;
+
+;
 // The doors and motor use real seconds. Actor cues, motion and deadlines
 // share one clock from the instant the doors begin opening.
 let npcRate = 0.8;
@@ -5217,8 +5413,8 @@ function oddAttack(event, time) {
   if (c) {
     // An invisible set of tracks now has a body. Keep the rush behind
     // the moving panes, even if the mistake precedes the first footprint.
-    const u = clamp((time-event.release)/(event.deadline-event.release));
-    const reach = u*u + (1-u*u)*counterDepth(c,.68);
+    const u = event.path.sample(time).u;
+    const reach = u/(4-3*u);
     const h = 112 + 415*reach;
     const feet = 301 + 275*reach;
     const light = .35+.41*reach+.29*counterDepth(c,1)+.1*c.force;
@@ -5241,7 +5437,7 @@ function oddAttack(event, time) {
   const i = trail.findLastIndex(mark => time >= mark.at);
   const mark = trail[i];
   const next = trail[i + 1]?.at ?? event.deadline;
-  const phase = i + (time - mark.at) / (next - mark.at);
+  const phase = event.path ? 14*event.path.sample(time).u : i + (time - mark.at) / (next - mark.at);
   if (attack === "ceiling") {
     const h = 520 / (1 + (14 - phase) * 0.35);
     const x = 480 + (reduced ? 0 : Math.sin(phase * Math.PI / 2) * h * 0.047);
@@ -5338,7 +5534,9 @@ function twinMotion(s,time,depth=0) {
   const run = Math.max(0,now-s.contact);
   const u = Math.max(0,now-s.push)/(s.deadline-s.push);
   // Advance along the same path used by the shoes, footsteps and shadow.
-  const approach = u*(.85+.15*u);
+  const path = s.path;
+  const approach = path && now >= path.start
+    ? 1 - path.sample(now).left / path.length : u*(.85+.15*u);
   const progress = approach + (1-approach)*depth;
   const stride = boySteps*progress;
   const walk = Math.max(0,now-s.contact-.62);
@@ -5353,8 +5551,7 @@ function updateTwins(s,prev,now) {
   if (crossed(s.contact-.12)) fx.toyLaugh(s.side);
   if (crossed(s.contact)) fx.toyImpact();
   if (isFinite(s.end)) return;
-  const depth = counterDepth(counterPose(s),.36);
-  const m = twinMotion(s,now,depth), before = twinMotion(s,prev,depth);
+  const m = twinMotion(s,now), before = twinMotion(s,prev);
   if (Math.floor(m.stride)>Math.floor(before.stride))
     fx.step(m.distance,m.lane*.53,true);
   if (Math.floor(m.walk/.61)>Math.floor(before.walk/.61))
@@ -5411,7 +5608,7 @@ function drawBoy(s,m) {
 
 function drawTwins(s,time) {
   const c = counterPose(s);
-  const motion = twinMotion(s,time,counterDepth(c,.36));
+  const motion = twinMotion(s,time);
   if (c) {
     // Clear the rim of the toy cart in one bound, knees up on takeoff.
     motion.floor += motion.height*c.dy;
@@ -5595,12 +5792,10 @@ function updateSnare(s, prev, now) {
   if (crossed(contact)) fx.dimLamp();
   if (crossed(release)) { fx.jamClick(false); if (hook) fx.rush(); }
   if (!cart && now >= release && active) {
-    const age = now - release;
-    const period = hook || line ? 0.17 : 0.43;
-    const step = Math.floor(age / period);
-    if (crossed(release + step * period)) {
-      fx.step((s.deadline - now) * 0.68, 0, hook || line);
-      if (hook && step > 0 && step % 6 === 0) fx.rush();
+    if (s.path) {
+      const m = s.path.sample(now);
+      if (Math.floor(m.contacts) > Math.floor(s.path.sample(prev).contacts))
+        fx.step(m.left/2,0,m.speed>=2);
     }
   } else if (s.kind === "grab" && !isFinite(s.end)) {
     const fleeing = now > contact + 2;
@@ -5635,17 +5830,16 @@ function guardPose(s, time) {
   const u = clamp(run / (s.deadline - s.release));
   let x = 0, h, frame;
   if (time >= s.release) {
-    // Each rush covers most of its distance on the first two footfalls.
-    const cycle = run / 1.02;
-    const f = cycle % 1;
-    const advance = reduced || !hook ? u :
-      u + (smooth(f / 0.48) - f) * 0.72 * 1.02 / (s.deadline - s.release);
-    h = hook ? 172 + 395 * Math.min(1, advance) : 231 + 327 * u * (0.38 + 0.62 * u);
-    x = hook ? 17 * Math.sin(cycle * Math.PI) * (1 - u) : -39 * (1 - smooth(u * 2.6));
-    frame = hook ? 4 + Math.floor(run * 11.76) % 4 : Math.floor(run / 0.43) % 2;
-    if (!reduced) h += Math.sin(run * (hook ? 37 : 14.6)) * 3;
+    const motion = s.path?.sample(time);
+    const stride = motion?.contacts ?? 0;
+    const progress = motion?.u ?? u;
+    const base = hook ? 98 : 231;
+    h = 558 / (1 + (558/base-1)*(1-progress));
+    x = hook ? 17*Math.sin(stride*Math.PI/2)*(1-progress) : -39*(1-smooth(progress*2.6));
+    frame = hook ? 4 + Math.floor(stride*2)%4 : Math.floor(stride)%2;
+    if (!reduced) h -= Math.sin(stride*Math.PI)**2 * 3;
   } else if (hook) {
-    h = 119 + Math.min(time, 1.5) * 36;
+    h = 70 + Math.min(time, 1.5) * 18.67;
     frame = age < -0.87 ? Math.floor(time / 0.48) % 2 : age < -0.43 ? 2 : 3;
   } else if (age < 0) {
     const rush = smooth((age + 0.92) / 0.92);
@@ -5663,10 +5857,8 @@ function guardPose(s, time) {
   }
   const c = counterPose(s);
   if (c) {
-    const depth = counterDepth(c,.42);
-    h += Math.max(0,567-h)*depth;
-    x = x*(1-depth) + h*c.dx*.68;
-    frame = 4+c.step%4;
+    x += h*c.dx*.68;
+    if (c.active) frame = 4+c.step%4;
   }
   const feet = Math.max(h+12,281+h*(.76+(c?.dy ?? 0)));
   return { x, h, frame, feet, c };
@@ -5851,12 +6043,12 @@ function phantomHall(level) {
   const jam = level.snare;
   const age = level !== stop || !jam ? 0 : state === "travel" ? jam.lastTap : t;
   const u = jam ? clamp((age - jam.release) / (jam.deadline - jam.release)) : 0;
-  const run = reduced ? u : u - Math.sin(6*Math.PI*u) * .042;
+  const run = jam?.path?.sample(age).u ?? u;
   const depth = run / (2.6 - 1.6*run);
   const pose = castFrame({role:chapter === 3 ? 1 : 0}, run*44, true);
   const sway = reduced ? 0 : Math.sin(run * 11) * 53;
   const c = counterPose(jam);
-  const reach = depth + (1-depth)*counterDepth(c,.56);
+  const reach = depth;
   const cx = 480 + (zoom * [[33,7,16,0],[12,11,10,9]][row][col] + sway)*(1-reach);
   const h = 102 + reach*393, feet = 313 + reach*256;
   const light = .38 + run*.65 + (1-run)*.34*counterDepth(c,1);
@@ -7427,8 +7619,11 @@ const Gait = (() => {
     const sprint = Math.max(0, (time - lead.at) / (a.at - lead.at));
     const emerge = ease((age + 0.42) / 0.48);
     const behind =
-      age >= 0 ? 0 : lead.panic ? flee(lead, time).left : lead.at - time;
-    const left = behind + 0.68 * (1 - sprint * (0.5 + 0.5 * sprint));
+      age >= 0 ? 0 : walk(lead,time).left ?? lead.at - time;
+    // Keep running beyond the worker's shoulder. A long decision window
+    // requires a longer lead, not more cycles at arm's length.
+    const gap = a.tail.gap ?? .68;
+    const left = behind + gap * (1 - sprint * (0.5 + 0.5 * sprint));
     const lane = mix(lead.lane * 0.89, a.lane, emerge) * (1 - ease(sprint));
     return {
       left,
@@ -7538,9 +7733,10 @@ const Gait = (() => {
     }
     if (a.crutch) {
       const walk = Math.min(time,a.reveal ?? time);
-      const start = walk / a.pace * 1.33;
+      const start = walk / a.pace * (a.throwDepth ? 1 : 1.33);
       if (!ghost) return {
-        ghost, phase:start*4, left:(a.kind==="H" ? remaining : a.reveal-time+2.42)*.73,
+        ghost, phase:start*4, left:a.kind==="H" ? remaining*.73 :
+          a.throwDepth != null ? (a.reveal-time)/a.pace + a.throwDepth : (a.reveal-time+2.42)*.73,
       };
       // Flight, then a broken rhythm of short and long hops. Feet land at
       // integer contacts, including the very last one at the threshold.
@@ -7549,7 +7745,7 @@ const Gait = (() => {
       const beat = beats*u*(.72+.28*u);
       const hop = beat+.095*Math.sin(Math.PI*beat);
       const distance = (Math.floor(hop)+ease(cycle(hop)))/beats;
-      return {ghost, sprite:true, phase:hop*4, hop, left:2.42*.73*(1-distance),
+      return {ghost, sprite:true, phase:hop*4, hop, left:(a.throwDepth ?? 2.42*.73)*(1-distance),
         still:time<a.rushAt};
     }
     if (a.form==="runner") {
@@ -7597,12 +7793,40 @@ const Gait = (() => {
       running: time >= a.rushAt, strides: 0, still: ghost && time < a.rushAt,
     };
   }
+  // Keep the chapter's pose, lane and transformation cues. Advance the
+  // feet, projection and foley together, including the frame of impact.
   function walk(a, time) {
+    const m = poseAt(a,time);
+    const path = a.track;
+    if (!path || time < path.start) return m;
+    const pos = path.sample(time);
+    m.left = pos.left / 2;
+    m.still = !pos.speed;
+    m.running = pos.speed >= 2;
+    m.strides = 0;
+    m.phase = pos.contacts * 2;
+    if (time > path.end) m.phase += (time-path.end) * 4;
+    if (m.hop != null) m.hop = pos.contacts;
+    if (m.distance != null) {
+      m.distance = m.left * speed;
+      if (a.role != null) m.sprite = true;
+      else {
+        m.phase = a.skin * .237 + .17 - m.distance / m.span;
+        m.surge = (m.crawl ? .029 : .019) * Math.sin(m.phase * tau * 2);
+        m.running = false;
+      }
+    }
+    if (path.attack) {
+      m.u = pos.u;
+      m.arc = Math.sin(Math.PI * pos.u);
+    }
+    return m;
+  }
+  function poseAt(a, time) {
     if (a.pit) {
       const {depth,rate,side,reduced} = a.pit;
       const u = Math.max(0,Math.min(1,(time-a.rushAt)/(a.at-a.rushAt)));
-      const advance = a.role===0 ? u*u : a.role===1 ? 1-(1-u)**2
-        : u-.05*Math.sin(6*Math.PI*u);
+      const advance = a.role===0 ? u*u : a.role===1 ? u : u-.05*Math.sin(6*Math.PI*u);
       const cross = !reduced && a.role===2 ? side*.72*Math.sin(u*2*Math.PI) : 0;
       return {ghost:time>=a.reveal, running:time>=a.rushAt, u, strides:0, sprite:true,
         left:depth*(1-advance)+Math.max(0,a.rushAt-time)*.75,
@@ -7721,6 +7945,8 @@ const Gait = (() => {
   }
   function step(a, time) {
     const m = walk(a, time);
+    if (a.track && time >= a.track.start && (m.distance == null || m.sprite))
+      return Math.floor(m.phase / 2 + 1e-8);
     if (m.hop!=null) return Math.floor(m.hop);
     if (a.hunt) return m.contact;
     if (m.fall)
@@ -8439,7 +8665,8 @@ function entrancePose(a, time) {
   const swing = open - 0.022 * rebound;
   // Traverse the sill once, turning on the second planted step. The lane
   // takes over gradually as the visitor faces the player.
-  const across = Math.min(1, Math.max(0, elapsed / 1.56));
+  const progress = a.track?.sample(time).u;
+  const across = Math.min(1, progress == null ? Math.max(0, elapsed / 1.56) : progress * 1.8);
   const out = across === 1 ? 1 : across * (1.15 + across * (0.7 - 0.85 * across));
   const local = near - 32;
   return {
@@ -8460,7 +8687,7 @@ function entrancePose(a, time) {
     // Project the actor from the midpoint of the room threshold.
     doorwayHeight: (sill - lintel + (bottom - top)) / 2,
     threshold: (sill + bottom) / 2,
-    fraction: Math.min(1, Math.max(0, elapsed / (a.at - e.emerge))),
+    fraction: progress ?? Math.min(1, Math.max(0, elapsed / (a.at - e.emerge))),
   };
 }
 
@@ -12285,10 +12512,11 @@ function updateForest(e, prev, now) {
   if (crossed(e.release)) fx.jamClick(false);
   if (crossed(e.bounce)) fx.steelSlam(e.side, 1);
   if (outcome === "active") {
-    const beats = [0.05,0.18,0.31,0.43,0.54,0.64,0.73,0.81,0.88,0.94,0.98];
-    for (const beat of beats)
-      if (crossed(e.release + beat * (e.deadline - e.release)))
-        fx.railPanic(beat, e.side);
+    if (e.path) {
+      const m = e.path.sample(now);
+      if (Math.floor(m.contacts) > Math.floor(e.path.sample(prev).contacts))
+        fx.railPanic(m.u,e.side);
+    }
     if (crossed(e.release + (e.deadline-e.release)*0.57)) fx.unmask(e.side);
     if (crossed(e.release + (e.deadline-e.release)*0.81)) fx.rush();
   }
@@ -12460,15 +12688,13 @@ function forestPlatform(e, dx, time, visiting) {
   } else {
     // The hood advances in sudden strides. The monk freezes mid-prayer.
     // The mask crosses the platform and drops almost to the floor.
-    const stride = Math.max(0,age)*(1.5+3.2*p);
-    const kick = e.bounce == null || reduced ? 0 : smooth((time - e.bounce)/.26);
-    const lunge = reduced ? p : e.role === 0 ? (Math.floor(p*4)+smooth((p*4%1)*1.65))/4 :
-      e.role === 1 ? 0.39*smooth(p*2.55)+0.61*smooth((p-0.57)/0.43) : p;
-    const phase = e.role === 1 && p<0.57 ? 0 : Math.floor(stride)%2;
-    const pose = p<0.45 ? phase : 2+phase;
+    const motion = e.path?.sample(time);
+    const stride = motion?.contacts ?? 0;
+    const phase = Math.floor(stride)%2;
     const c = counterPose(e);
-    const depth = counterDepth(c,.85);
-    const surge = lunge + (1-lunge)*Math.max(kick*.49,depth);
+    const progress = motion?.u ?? 0;
+    const surge = progress / (3 - 2*progress);
+    const pose = progress < .45 ? phase : 2+phase;
     const height = 138 + 276*surge;
     const x = 480 + (reduced ? 0 : e.side * (1-p) *
       (e.role === 2 ? 76*Math.sin(p*12) : 9*Math.sin(stride*Math.PI)));
@@ -12478,11 +12704,11 @@ function forestPlatform(e, dx, time, visiting) {
       ctx.save();
       ctx.globalAlpha *= c.alpha;
       const feet = Math.max(405+81*surge+height*c.dy, 95+height);
-      ctx.translate(480+(x-480)*(1-depth)+height*c.dx*.54,feet-height*.5);
+      ctx.translate(x+height*c.dx*.54,feet-height*.5);
       ctx.rotate(c.roll*.57);
       forestSpirit(e,2+(c.active ? c.step%2 : Math.floor(stride)%2),0,height*.5,height,.74+.42*surge,c.side<0);
       ctx.restore();
-    } else forestSpirit(e,kick>.5 ? 2+phase : pose,x,405+81*surge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
+    } else forestSpirit(e,pose,x,405+81*surge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
     ctx.globalAlpha = 1;
   }
   ctx.restore();
@@ -12727,9 +12953,7 @@ function drawSignalSpirit(a, m, x, feet, p, age) {
   const u = clamp((age - a.reveal) / (a.at - a.reveal));
   const c = counterPose(s);
   if (c) {
-    const depth = counterDepth(c,.74);
-    x = 480 + (x-480)*(1-depth) + 265*c.dx;
-    p += (1-p)*depth;
+    x += 265*c.dx;
     feet = Math.max(385+87*p+163*c.dy, 223+274*p);
     ctx.save();
     ctx.globalAlpha *= c.alpha;
@@ -12897,7 +13121,7 @@ function chaseMotion(a, time) {
   let sprint = bound(since / (a.at - a.reveal));
   // Cover the platform in a burst, then close the last metre in a second
   // bound. Footfalls follow actual distance even during the feints.
-  if (a.signal && !a.signal.reduced) {
+  if (!a.platform && a.signal && !a.signal.reduced) {
     const q = sprint;
     switch (a.signal.id) {
       case 0: sprint = 1 - (1 - q) ** 2; break;
@@ -12911,14 +13135,20 @@ function chaseMotion(a, time) {
   const startDepth = flank ? .46 : shadow ? .65 : .57;
   const approach = flank ? 0 : shadow ? advance :
     .44 * Math.min(1, advance * 1.7) + .56 * bound(1 + since / .36);
-  const u = startDepth * approach + (flank && since >= 0 ? startDepth : 0)
+  let u = startDepth * approach + (flank && since >= 0 ? startDepth : 0)
     + (1 - startDepth) * sprint;
+  const path = time >= a.signal?.path?.start ? a.signal.path : a.platform;
+  const motion = path && time >= path.start ? path.sample(time) : null;
+  if (motion) {
+    u = 1 - motion.left / path.length;
+    sprint = bound((u-startDepth)/(1-startDepth));
+  }
   const lit = bound((advance - .08) * 2);
   // A double slips out on the side opposite the escaping passenger.
   const shift = shadow ? 102 * bound(1 + since / .41) :
     flank ? 204 - 108 * bound(since / .34) : 82;
   return {
-    u, phase: approach * 11 + sprint * rush * (10 + 2 * a.heat),
+    u, phase: motion ? (path.phase ?? 11) + 2 * motion.contacts : approach * 11 + sprint * rush * (10 + 2 * a.heat),
     running: since >= 0, ghost: since >= 0, hidden: flank && since < 0,
     light: (shadow ? .56 : .86) * lit + (since >= 0 ? .26 : 0),
     x: 480 + a.lane * shift * (1 - sprint ** 2),
@@ -13585,7 +13815,8 @@ function busWalk(a, time) {
   const stride = elapsed + run * boost;
   const total = a.at - a.start + boost * Math.max(0, a.at - a.runAt);
   const since = time - a.reveal;
-  const walked = Math.min(1, stride / total);
+  const path = a.track?.sample(time);
+  const walked = path?.u ?? Math.min(1, stride / total);
   let u = walked;
   // The gap hides a burst of movement, never the last warning.
   const blink = a.trick === "vanish";
@@ -13598,8 +13829,8 @@ function busWalk(a, time) {
     u,
     light: lit * lit * (3 - 2 * lit),
     waiting: time <= a.start,
-    phase: elapsed * (5.6 + a.heat) + run * (3.2 + a.heat * 1.5),
-    running: run > 0,
+    phase: path ? path.contacts * 2 : elapsed * (5.6 + a.heat) + run * (3.2 + a.heat * 1.5),
+    running: path ? path.speed >= 2 : run > 0,
     ghost: since >= 0 || falseStart,
     hidden: blink && since > -0.4 && since < 0,
     feint: falseStart,
@@ -14792,9 +15023,10 @@ function shopTick(v, dt, cue = () => {}) {
     const resistance = (1 - v.taps / v.required) * (v.alarm ? 0.28 : 0.17);
     const wanted = Math.min(0.68, Math.max(v.pressure, resistance) + 0.07);
     v.position += (wanted - v.position) * Math.min(1, dt * 9);
+    const step = Math.floor(v.path ? v.path.sample(v.age).contacts : elapsed * 2.6);
     if (v.age >= v.deadline) v.result = "lost";
-    else if (Math.floor(elapsed * 2.6) !== v.step) {
-      v.step = Math.floor(elapsed * 2.6);
+    else if (step !== v.step) {
+      v.step = step;
       cue("beat");
     }
   } else if (v.phase === "admit") {
@@ -15673,10 +15905,13 @@ function shopSlider(g, v, W, H) {
 
 function shopThreshold(g, v, W, H) {
   const c = counterPose(v);
+  // The shutter is already within arm's reach. Track the crawl under
+  // the slats up to the breach, independent of how many taps were paid.
+  const advance = v.path?.sample(v.age).u ?? 0;
   if (c && !v.alarm) {
     // Lunge through the slit on alternating elbows. The shutter still
     // occludes the eyes and hands as it descends.
-    const lunge = counterDepth(c,.72);
+    const lunge = advance;
     shopBody(g, {
       role: shopAttacker(v), pose:6, ghost:true, age:v.age,
       reach: .81 + .18*(c.move === "drag" ? lunge : c.beat),
@@ -15692,13 +15927,13 @@ function shopThreshold(g, v, W, H) {
     // This actor belongs to the pursuer, never to the rescued customer.
     const elapsed=v.age-v.phaseAt;
     const rush=v.pursued ? 1 : smooth((elapsed-.08)/.52);
-    const progress=v.pursued ? v.taps/v.required : 0;
+    const progress=v.pursued ? advance : 0;
     if (rush>0) shopBody(g,{
       role:v.follower, pose:6, ghost:true, age:v.age,
-      reach:(.96-.33*progress)*rush,
-      scale:H*(.43+.7*rush-.22*progress),
+      reach:(.76+.24*progress)*rush,
+      scale:H*(.43+.7*rush+.55*progress),
       x:W*(.5-v.side*(.47-.41*rush)),
-      floor:H*(.66+.295*rush-.055*progress)
+      floor:H*(.66+.295*rush+.061*progress)
     });
     return;
   }
@@ -15707,7 +15942,7 @@ function shopThreshold(g, v, W, H) {
   const sway = reduced ? 0 : Math.sin(age * 3.5);
   const kneel = smooth(pose / 6);
   const crossing = walk * walk;
-  const lunge = smooth((rush - 0.35) / 0.65);
+  const lunge = v.path ? .45*advance : smooth((rush - 0.35) / 0.65);
   const ambush = v.breach && v.double;
   const struggle = v.required > 0;
   const snatch = v.ghost || struggle;
@@ -15739,7 +15974,7 @@ function shopThreshold(g, v, W, H) {
         pose: 6,
         reach: c ? .83 + i*c.beat*.16 : 0.84 + i * sway * 0.15,
         ghost: true,
-        scale: Math.min(H * 0.99, W * 0.87)*(1+.5*counterDepth(c,.74)),
+        scale: Math.min(H * 0.99, W * 0.87)*(1+.5*advance),
         x: ax,
         floor: H * 0.956,
         age,
@@ -16447,7 +16682,7 @@ function mineRoute(seal, reduced, random = Math.random) {
     const at=jam ? rush+5.3 : (people ? arrival : reveal)+seal+margin;
     const ghost={kind:"M",cast:10,role,skin:role,form:"pit",lane:side*(mask ? (people===2 ? -.42 : .42) : -.67),
       at:at*rate, reveal:(jam?1.22:reveal)*rate, rushAt:rush*rate,
-      pit:{jam, reduced, depth:jam?4.6:people?1.6:2.65,side,rate,collapse:floor===1}};
+      pit:{jam, reduced, depth:jam?8:people?1.6:2.65,side,rate,collapse:floor===1}};
     level.actors.push(ghost);
     level.breach=ghost;
     if (jam) {
@@ -16573,11 +16808,6 @@ function coalFace() {
 
 function drawMiner(g,a,m,x,y,h,light) {
   const c=m.ghost && a.pit?.jam ? counterPose(stop.wedge) : null;
-  const depth=counterDepth(c,.57);
-  const reach=(560-h)*depth;
-  x=480+(x-480)*(1-depth);
-  y+=.76*reach;
-  h+=reach;
   const beat=Math.sin(m.phase*Math.PI/2);
   const ghost=m.ghost&&!m.rear;
   if (ghost && !reduced) {
@@ -16603,7 +16833,7 @@ function drawMiner(g,a,m,x,y,h,light) {
     glow.addColorStop(0,"#ffffd6fa");glow.addColorStop(.17,"#ffde99aa");glow.addColorStop(1,"#ffc87100");
     g.fillStyle=glow;g.fillRect(headX-h*.18,lampY-h*.18,h*.36,h*.36);
   } else if (ghost && a.pit.collapse) {
-    const size=h*(.29+.16*m.u+.09*depth);
+    const size=h*(.29+.18*m.u);
     g.drawImage(coalFace(),headX-size/2,y-h*.86-size/2,size,size);
   }
   g.restore();
@@ -16997,11 +17227,8 @@ function drawCasualty(g,a,clock,m,x,y,h,light) {
   const c = m.ghost && counterPose(stop?.wedge);
   if (c) {
     // Push off the good foot or swing into the grille on the jammed cable.
-    const depth = counterDepth(c,.46);
-    x = 480+(x-480)*(1-depth) + h*c.dx*.7;
-    const reach = Math.max(0,520-h)*depth;
-    y += reach*.76+h*c.dy;
-    h += reach;
+    x += h*c.dx*.7;
+    y += h*c.dy;
     // Keep the face between the two freight shutters during the jump.
     y = Math.max(y, h+129*c.force);
     g.translate(x,y-h*.52);
@@ -17169,13 +17396,13 @@ function drawWedge(g,f,side,aspect) {
   if (f.snap>=1) return;
   const {flight:p,crush,age,kick,snap}=f;
   const dx = side*(139-23*crush);
-  const from = (side*15+27)/aspect;
+  const from = (side*8+13)/aspect;
   const x = 480+from*(1-p)+dx*p;
   const y = 270+90*(1-p)-107*4*p*(1-p)+snap*175;
   // Both rubber stops bear against a moving rail. The rod tips as the
   // gap narrows, then drops clear the moment the final tooth lets go.
   const gap = (.59-.285*crush+.016*kick)*532;
-  const length = 117*(1-p)+330*p;
+  const length = 56*(1-p)+330*p;
   const angle = side*(Math.acos(gap/330)*p+snap*1.4);
   g.save();
   g.translate(x,y);
@@ -17401,7 +17628,7 @@ function snagFrame(s, now, reduced) {
   const ease = v => { const p=bound(v); return p*p*(3-2*p); };
   const age = now-s.jam;
   const struggle = now-s.release;
-  const danger = bound(struggle/(s.deadline-s.release));
+  const danger = s.path?.sample(now).u ?? bound(struggle/(s.deadline-s.release));
   const sealed = now-s.end;
   const fade = 1-ease(sealed/.51);
   let teeth=0, strain=0;
@@ -17532,7 +17759,7 @@ function drawSnag(g,s,f,aspect,reduced) {
     // Keep the eye line in the opening on both wide and narrow screens.
     const actor=s.figure.role;
     const c = counterPose(s);
-    const w=(rush ? 355+125*entry : 458)+44*f.danger+97*lunge+320*counterDepth(c,244/320);
+    const w=(rush ? 235+55*entry : 290)+220*f.danger+184*lunge;
     const breath=reduced ? 0 : Math.sin(u*4)*3;
     let x=0, y=270, tilt=0;
     if (swing) {
@@ -18358,9 +18585,7 @@ function mutationPortrait(g, actor, x, y, size) {
 // Both tethers originate on the attacking body, not its old position.
 function linePose(c,x,y,h) {
   if (!c) return {x,y,h};
-  const depth = counterDepth(c,.52);
-  const reach = Math.max(0,552-h)*depth;
-  return {x:480+(x-480)*(1-depth)+h*c.dx*.68, y:y+reach*.67+h*c.dy, h:h+reach};
+  return {x:x+h*c.dx*.68, y:y+h*c.dy, h};
 }
 
 // The disguise tears from the face down. Both bodies keep the same floor
@@ -18474,6 +18699,7 @@ function drawTether(a, s, now) {
 }
 
 ;
+const advanceThreat = (typeof module === "undefined" ? Stride : require("./stride.js")).advance;
 // Each sequence uses real seconds for the hands and a separate clock for
 // the approaching figure. A mistake advances the latter, never the cue.
 function doorPattern(bab, kind, reduced, random = Math.random) {
@@ -18548,7 +18774,8 @@ function finalApproach(p, remaining, scale) {
 function doorFault(p) {
   p.mistakes++;
   p.errorAt = p.time;
-  p.surge += p.penalty * 1.8;
+  // Spend the first two lunges in floor intervals. The third is a charge.
+  if (p.mistakes <= 2) p.surge += p.mistakes + 1;
   p.speed = Math.min(2.8, p.speed + p.penalty);
   p.held = null;
   return false;
@@ -18556,7 +18783,7 @@ function doorFault(p) {
 
 // A miss costs a beat, not the entire phrase. No tap can be banked
 // during a red interval, and a hold scores only on release.
-function advancePattern(p, dt) {
+function advancePattern(p, dt, drill) {
   p.time += dt;
   const s = p.stages[p.index];
   if (s?.type === "beat" && p.time > p.beat + p.tolerance) {
@@ -18564,9 +18791,7 @@ function advancePattern(p, dt) {
     doorFault(p);
   }
   if (p.held != null && p.time > p.held + s.duration + s.band) doorFault(p);
-  const lunge = Math.min(p.surge, dt * 1.95);
-  p.surge -= lunge;
-  return dt * p.speed + lunge;
+  return drill ? advanceThreat(drill, dt) : dt * p.speed;
 }
 
 function patternPress(p, open, release = false) {
@@ -18753,7 +18978,24 @@ function beginDrill(event, kind, now) {
   const p = doorPattern(chapterNumber(chapter), event.fault || event.kind || kind, reduced);
   const deadline = signal ? stop.pursuer.at : event.deadline;
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
+  const enemy = kind === "wedge" ? stop.actors.at(-1) : kind === "snare" && event.kind === "line" ? stop.mutant : null;
+  const anchor = signal ? chaseMotion(stop.pursuer,now) :
+    enemy ? {depth:Gait.walk(enemy, now*npcRate).left} :
+    event.kind === "cart" ? {progress:twinMotion(event,now).stride/boySteps} : null;
+  const path = event.path = Stride.challenge(event,kind,now,deadline,
+    signal ? deadline-now : p.budget,chapter,anchor);
+  if (enemy) {
+    // Actor poses use NPC clock units. The door uses event seconds.
+    enemy.track = {start:now*npcRate, end:enemy.at, attack:true, sample:clock=>path.sample(clock/npcRate)};
+  }
+  if (kind === "odd") {
+    const marks = event.trail;
+    for (const [i,mark] of marks.entries())
+      mark.at = path.clockAt(path.steps*(1-i/marks.length));
+    event.run = marks[0].at;
+  }
   if (signal) {
+    path.phase = anchor.phase;
     // These pursuers already supply their own short left/right sequences.
     // A three-arrow sprint can last only 620 ms. Reserve enough of
     // that approach for the impact pose to register after a first miss.
@@ -18806,7 +19048,7 @@ function update(dt) {
   const d = drill;
   if (d) {
     const previous = d.p.time;
-    dt = advancePattern(d.p, dt)*d.scale;
+    dt = advancePattern(d.p, dt, d);
     if (d.kind !== "signal" && d.p.stages[d.p.index].type === "beat" &&
         previous < d.p.beat && d.p.time >= d.p.beat) fx.relayTick(chapter);
   }
@@ -18892,7 +19134,7 @@ function paintDrill(d, now) {
     stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : 1;
   box.style.setProperty("--band", band*100+"%");
   box.style.setProperty("--fill", clamp(value));
-  box.style.setProperty("--life", clamp((d.deadline-now)/(p.budget*d.scale*p.speed)));
+  box.style.setProperty("--life", 1 - event.path.sample(now).u);
   const steps = (p.index+1) + " / " + p.stages.length;
   if (el("cadenceSteps").textContent !== steps) el("cadenceSteps").textContent = steps;
 }
@@ -19197,6 +19439,10 @@ function start() {
   planSnares(stops, chapter, reduced, haunting);
   planOmens(stops, chapter, seal, reduced, haunting);
   planHunts(stops, chapter, seal, reduced, haunting);
+  if (isLift(chapter)) {
+    for (const level of stops)
+      Stride.landing(level, chapter, level.rate ?? chapters[chapter].rate, roomBounds);
+  }
   fx.building(chapter);
   index = 0;
   passengers = [];
@@ -19227,6 +19473,7 @@ function arrive() {
   borrowFace(stop, passengers);
   if (stop.scare) lastScare = stop.scare;
   npcRate = stop.rate ?? chapters[chapter].rate;
+  if (!isLift(chapter)) Stride.landing(stop, chapter, npcRate);
   impact = null;
   departure = null;
   hold = 0;

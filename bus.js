@@ -272,7 +272,8 @@ function busWalk(a, time) {
   const stride = elapsed + run * boost;
   const total = a.at - a.start + boost * Math.max(0, a.at - a.runAt);
   const since = time - a.reveal;
-  const walked = Math.min(1, stride / total);
+  const path = a.track?.sample(time);
+  const walked = path?.u ?? Math.min(1, stride / total);
   let u = walked;
   // The gap hides a burst of movement, never the last warning.
   const blink = a.trick === "vanish";
@@ -285,8 +286,8 @@ function busWalk(a, time) {
     u,
     light: lit * lit * (3 - 2 * lit),
     waiting: time <= a.start,
-    phase: elapsed * (5.6 + a.heat) + run * (3.2 + a.heat * 1.5),
-    running: run > 0,
+    phase: path ? path.contacts * 2 : elapsed * (5.6 + a.heat) + run * (3.2 + a.heat * 1.5),
+    running: path ? path.speed >= 2 : run > 0,
     ghost: since >= 0 || falseStart,
     hidden: blink && since > -0.4 && since < 0,
     feint: falseStart,

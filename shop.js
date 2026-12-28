@@ -287,9 +287,10 @@ function shopTick(v, dt, cue = () => {}) {
     const resistance = (1 - v.taps / v.required) * (v.alarm ? 0.28 : 0.17);
     const wanted = Math.min(0.68, Math.max(v.pressure, resistance) + 0.07);
     v.position += (wanted - v.position) * Math.min(1, dt * 9);
+    const step = Math.floor(v.path ? v.path.sample(v.age).contacts : elapsed * 2.6);
     if (v.age >= v.deadline) v.result = "lost";
-    else if (Math.floor(elapsed * 2.6) !== v.step) {
-      v.step = Math.floor(elapsed * 2.6);
+    else if (step !== v.step) {
+      v.step = step;
       cue("beat");
     }
   } else if (v.phase === "admit") {
