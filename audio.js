@@ -596,7 +596,7 @@ const fx = (() => {
     },
     building(chapter) {
       cut();
-      voice = chapter === 9 ? {type:"cage", buzz:832, flutter:5.7, hum:.82, drive:47, joint:.66, bell:392} : chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
+      voice = chapter === 10 ? {type:"cage",buzz:639,flutter:7.8,hum:.93,drive:39,joint:.77,bell:315} : chapter === 9 ? {type:"cage", buzz:832, flutter:5.7, hum:.82, drive:47, joint:.66, bell:392} : chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
       if (!ac) return;
       // Retune the shared lamp even if the player switches chapters on mute.
       const now = ac.currentTime;
@@ -1113,8 +1113,19 @@ const fx = (() => {
         play(119,60,.13,.085);
       } else {
         knock(0,.14);
-        play([445,578,789,0,1330,173,685,827,0,327][chapter],185,.13,.11);
+        play([445,578,789,0,1330,173,685,827,0,327,254][chapter],185,.13,.11);
       }
+    },
+    mineBreak(role,side,collapse) {
+      if (!ac || muted) return;
+      const out=inHall(side*.5,.46);
+      for (let i=0;i<(collapse?10:4);i++) {
+        const delay=i*.044;
+        play(2400-i*115,158,.105,.083,delay,true,out);
+        knock(delay,.088,out);
+      }
+      play([164,372,97][role],38,.47,.18,.03,false,out);
+      play(802,123,.48,.11,.05,true,out);
     },
     relayFault(n, attack) {
       if (!ac || muted) return;
@@ -1129,7 +1140,7 @@ const fx = (() => {
           knock(d,.068+d*.23,out);
         }
       } else {
-        play([620,980,1440,790,1290,460,330,1970,0,286][id],86,.24,.096,.012,true,out);
+        play([620,980,1440,790,1290,460,330,1970,0,286,213][id],86,.24,.096,.012,true,out);
         knock(move==="vault" ? .316 : move==="drop" ? .265 : .14,.17,out);
       }
       if (n <= 2) play(730,2410,.21,.071,.04,true);

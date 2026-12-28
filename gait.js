@@ -467,6 +467,17 @@ const Gait = (() => {
     };
   }
   function walk(a, time) {
+    if (a.pit) {
+      const {depth,rate,side,reduced} = a.pit;
+      const u = Math.max(0,Math.min(1,(time-a.rushAt)/(a.at-a.rushAt)));
+      const advance = a.role===0 ? u*u : a.role===1 ? 1-(1-u)**2
+        : u-.05*Math.sin(6*Math.PI*u);
+      const cross = !reduced && a.role===2 ? side*.72*Math.sin(u*2*Math.PI) : 0;
+      return {ghost:time>=a.reveal, running:time>=a.rushAt, u, strides:0, sprite:true,
+        left:depth*(1-advance)+Math.max(0,a.rushAt-time)*.75,
+        lane:(a.lane+cross)*(1-advance),
+        phase:Math.min(time,a.rushAt)*6.3 + Math.max(0,time-a.rushAt)*12/rate};
+    }
     if (a.mutation) return mutationMotion(a, time);
     if (a.cast===9 && (a.form==="breach" || a.crutch || a.portrait!=null)) return siteMotion(a,time);
     if (a.hunt) return huntMotion(a,time);

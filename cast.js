@@ -40,6 +40,7 @@ const faceMarks = [
 ];
 function faceMark(actor, frame, phase) {
   const source = actor.cast ?? chapter;
+  if (source === mineId) return minerHead(actor,frame);
   const pair = source === siteId ? [
     [828,49,1010,48], [813,403,1019,405],
     [827,769,1011,769], [811,1125,1015,1123],
@@ -54,6 +55,7 @@ function faceMark(actor, frame, phase) {
 // front and two rear poses, or three front poses plus an apparition pair.
 function castFrame(actor, phase, ghost = false, rear = false) {
   const source = actor.cast ?? chapter;
+  if (source === mineId) return minerFrame(actor,phase,ghost,rear);
   if (source === 6) return riderFrame(actor, phase, ghost, rear);
   const r = actor.role;
   const beat = Math.floor(phase) & 3;
@@ -174,6 +176,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const step = 0.014 * stride * Math.sin(phase * Math.PI);
   const light = (0.38 + 0.68 * clamp(height / 340)) * (pose?.light ?? 1);
   if (motion.hidden) return;
+  if (actor.cast === mineId) return drawMiner(g,actor,motion,x,y,h,light*shade);
   if (actor.mutation) return drawMutation(g, actor, motion, x, y, h, light * shade);
   if (actor.cast===siteId && (actor.form==="breach" || actor.crutch || actor.portrait!=null))
     return drawCasualty(g,actor,clock,motion,x,y,h,light*shade);

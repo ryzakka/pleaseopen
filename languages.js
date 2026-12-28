@@ -4,7 +4,7 @@ const languages = {
   id: {
     tower: "Menara Sunyi",
     language: "Bahasa",
-    tagline: "Sepuluh bab. Satu malam.\nAntar yang masih hidup pulang.",
+    tagline: "Sebelas bab. Satu malam.\nAntar yang masih hidup pulang.",
     headphones: "Gunakan headphone untuk pengalaman terbaik",
     start: "Mulai bermain",
     resume: "Lanjutkan",
@@ -146,6 +146,7 @@ const languages = {
       "“Masih ada yang menunggu di peron.”",
       "Pagi tiba. Masih ada yang menunggu di balik pintu.",
       "“Lampu di helmku masih menyala. Kalian bisa melihatnya?”",
+      "“Kalian sudah melihat matahari?”",
     ],
     chapters: [
       {
@@ -245,6 +246,19 @@ const languages = {
         roles: ["Mandor", "Juru ukur", "Juru las", "Pemasang perancah"],
         panel: "KASUMI",
       },
+      {
+        name: "Tambang Batu Bara",
+        site: "Tambang Kuroiwa",
+        intro: "05.02. Kabel utama putus. Satu lift darurat masih bisa mengangkat 28 pekerja dari B50 ke permukaan.",
+        warning: "Lampu helm yang padam menandai hantu. Tutup segera setelah pekerja terakhir masuk. Saat rem macet, ikuti pola.",
+        outside: "Fajar menyentuh menara tambang. Dua puluh delapan lampu helm padam bersama.",
+        waiting: "Mereka meletakkan helm di tanah. Dari bawah, seseorang masih mengetuk pipa.",
+        roles: ["Penambang", "Teknisi", "Juru ledak"],
+        panel: "KUROIWA",
+        surface: "Permukaan",
+        silence: "Pintu terbuka. Di bawah menara tambang, hanya kabel yang berayun.",
+        ascend: "Tutup pintu untuk naik.",
+      },
     ],
     endings: [
       {
@@ -267,7 +281,7 @@ const languages = {
   en: {
     tower: "The Silent Tower",
     language: "Language",
-    tagline: "Ten chapters. One night.\nGet the living home.",
+    tagline: "Eleven chapters. One night.\nGet the living home.",
     headphones: "Headphones recommended",
     start: "Start game",
     resume: "Continue",
@@ -409,6 +423,7 @@ const languages = {
       "“Someone is still waiting on the platform.”",
       "Someone is still waiting outside.",
       "“My headlamp is still on. Can you see it?”",
+      "“Can you see the sun yet?”",
     ],
     chapters: [
       {
@@ -508,6 +523,19 @@ const languages = {
         roles: ["Foreman", "Surveyor", "Welder", "Scaffolder"],
         panel: "KASUMI",
       },
+      {
+        name: "Coal Mine",
+        site: "Kuroiwa Mine",
+        intro: "05:02. The main cable snapped. One emergency cage can still carry 28 miners from B50 to the surface.",
+        warning: "Watch for a dead headlamp. Close as the last miner boards. Follow the pattern if the brake jams.",
+        outside: "Dawn reaches the headframe. All 28 lamps go out together.",
+        waiting: "They set their helmets down. Someone below is still tapping on a pipe.",
+        roles: ["Miner", "Mechanic", "Blaster"],
+        panel: "KUROIWA",
+        surface: "Surface",
+        silence: "The gate opens. Only the cable sways beneath the headframe.",
+        ascend: "Close the gate to ascend.",
+      },
     ],
     endings: [
       {
@@ -530,7 +558,7 @@ const languages = {
   ja: {
     tower: "静寂の塔",
     language: "言語",
-    tagline: "十の章。一つの夜。\n生きている人を家に届けろ。",
+    tagline: "十一の章。一つの夜。\n生きている人を家に届けろ。",
     headphones: "ヘッドホンでのプレイを推奨します",
     start: "ゲーム開始",
     resume: "続きから",
@@ -672,6 +700,7 @@ const languages = {
       "「まだホームで誰かが待っている。」",
       "外ではまだ誰かが待っている。",
       "「まだライトがついてるよ。見える？」",
+      "「もう、お日さまは見えるかい」",
     ],
     chapters: [
       {
@@ -771,6 +800,19 @@ const languages = {
         roles: ["職長", "測量士", "溶接工", "鳶職人"],
         panel: "KASUMI",
       },
+      {
+        name: "炭鉱",
+        site: "黒岩炭鉱",
+        intro: "午前五時二分。主索が切れた。非常用の巻上機で地下五十階から二十八人を地上へ。",
+        warning: "ヘッドライトが消えたら幽霊だ。最後の作業員が乗った瞬間に閉めろ。ブレーキが固まったら合図に従え。",
+        outside: "朝日が立坑櫓を照らす。二十八個の明かりが一斉に消えた。",
+        waiting: "皆がヘルメットを置いた。坑底からまだ管を叩く音がする。",
+        roles: ["鉱員", "整備士", "発破係"],
+        panel: "KUROIWA",
+        surface: "地上",
+        silence: "扉が開く。櫓の下でワイヤーだけが揺れている。",
+        ascend: "扉を閉めて上昇。",
+      },
     ],
     endings: [
       {
@@ -793,7 +835,7 @@ const languages = {
   "zh-Hans": {
     tower: "寂静之塔",
     language: "语言",
-    tagline: "十章故事，漫漫一夜。\n送活着的人回家。",
+    tagline: "十一章故事，漫漫一夜。\n送活着的人回家。",
     headphones: "建议佩戴耳机",
     start: "开始游戏",
     resume: "继续游戏",
@@ -940,6 +982,7 @@ const languages = {
       "“站台上还有人在等。”",
       "门外还有人在等。",
       "“我的头灯还亮着。你看得见吗？”",
+      "“你们看到太阳了吗？”",
     ],
     chapters: [
       {
@@ -1040,6 +1083,19 @@ const languages = {
         roles: ["工头", "测量员", "焊工", "架子工"],
         panel: "霞之塔",
       },
+      {
+        name: "煤矿",
+        site: "黑岩煤矿",
+        intro: "清晨五点零二分。主缆断了。只剩一台应急罐笼，得把二十八名矿工从地下五十层送到地面。",
+        warning: "头灯熄灭的是鬼。最后一名矿工进来就关门。制动器卡住时按提示操作。",
+        outside: "晨光洒上井架，二十八盏头灯一同熄灭了。",
+        waiting: "大家放下安全帽。井底还有人在敲管道。",
+        roles: ["矿工", "机修工", "爆破工"],
+        panel: "黑岩",
+        surface: "地面",
+        silence: "门开了。井架下只有钢缆在摇晃。",
+        ascend: "关门上升。",
+      },
     ],
     endings: [
       { title: "坏结局", voice: "还有那么多扇窗亮着灯。", last: "呼叫按钮的灯还在闪。" },
@@ -1050,7 +1106,7 @@ const languages = {
   ko: {
     tower: "침묵의 탑",
     language: "언어",
-    tagline: "열 개의 이야기, 단 하룻밤.\n살아 있는 이들을 집으로 보내세요.",
+    tagline: "열한 개의 이야기, 단 하룻밤.\n살아 있는 이들을 집으로 보내세요.",
     headphones: "헤드폰 착용을 권장합니다",
     start: "게임 시작",
     resume: "이어하기",
@@ -1197,6 +1253,7 @@ const languages = {
       "“승강장에 아직 기다리는 사람이 있어요.”",
       "아직도 누군가 밖에서 기다린다.",
       "“제 헤드램프가 아직 켜져 있어요. 보이세요?”",
+      "“이제 해가 보이나요?”",
     ],
     chapters: [
       {
@@ -1296,6 +1353,19 @@ const languages = {
         warning: "가까이 온 작업자의 얼굴을 살피세요. 목발을 짚은 사람도 있습니다. 철문이 걸리면 신호에 따라 닫기 버튼을 누르세요.",
         roles: ["작업반장", "측량사", "용접공", "비계공"],
         panel: "가스미",
+      },
+      {
+        name: "탄광",
+        site: "구로이와 탄광",
+        intro: "새벽 다섯 시 이 분. 주 케이블이 끊어졌다. 비상 승강기로 지하 50층에서 광부 28명을 지상으로 옮겨라.",
+        warning: "헬멧 불이 꺼지면 귀신이다. 마지막 광부가 타는 즉시 문을 닫아라. 제동기가 걸리면 신호를 따라라.",
+        outside: "새벽빛이 탑에 닿자 전등 스물여덟 개가 일제히 꺼졌다.",
+        waiting: "다들 헬멧을 내려놓았다. 아직도 갱도 아래에서 누군가 관을 두드린다.",
+        roles: ["광부", "정비사", "발파공"],
+        panel: "구로이와",
+        surface: "지상",
+        silence: "문이 열렸다. 갱구 위로 케이블만 흔들린다.",
+        ascend: "문을 닫고 올라가세요.",
       },
     ],
     endings: [

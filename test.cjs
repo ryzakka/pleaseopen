@@ -1348,7 +1348,7 @@ test("Story progress unlocks in order, remembers personal bests and keeps the tr
   progress.complete(2, 15);
   progress.complete(6, 13);
   assert.equal(progress.unlocked(), 6);
-  assert.equal(progress.best.length, 8);
+  assert.equal(progress.best.length, 9);
 });
 
 test("Each chapter has a distinct cabin and long windows inside each sliding door", () => {
@@ -1490,7 +1490,7 @@ test("All three endings use the latest completed runs, including zero survivors"
     const log = progressLog();
     assert.ok(log.available(5));
     assert.equal(log.unlocked(), 8);
-    assert.deepEqual(log.latest, [...previous,null,null,null]);
+    assert.deepEqual(log.latest, [...previous,null,null,null,null]);
     log.complete(8, 0);
     assert.equal(storyEnding(log.latest), null);
     assert.equal(storyEnding([13, 13, 13, 13]), null);
@@ -1500,6 +1500,8 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(6, 24);
     assert.equal(storyEnding(log.latest), null);
     log.complete(9, 26);
+    assert.equal(storyEnding(log.latest), null);
+    log.complete(10, 28);
     assert.equal(storyEnding(log.latest).title, "True Ending");
     log.complete(0, 12);
     assert.equal(storyEnding(progressLog().latest).title, "Normal Ending");
@@ -1510,7 +1512,8 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(5, 11);
     log.complete(6, 12);
     log.complete(9, 13);
-    assert.equal(storyEnding(log.latest).total, 75);
+    log.complete(10, 14);
+    assert.equal(storyEnding(log.latest).total, 89);
     assert.equal(storyEnding(log.latest).title, "Normal Ending");
     log.complete(2, 1);
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
@@ -2007,10 +2010,10 @@ test("Translation preserves the three endings, rescue thresholds and film frames
   for (const pack of Object.values(languages)) {
     assert.equal(storyEnding([13, 13, 13, 13], pack), null);
     for (const [counts, index] of [
-      [[13, 13, 12, 11, 0, 0, 12, 13], 0],
-      [[13, 13, 13, 11, 0, 0, 12, 13], 1],
-      [[13, 13, 15, 17, 20, 22, 23, 26], 1],
-      [[13, 13, 15, 17, 20, 22, 24, 26], 2],
+      [[13, 13, 12, 11, 0, 0, 12, 13, 14], 0],
+      [[13, 13, 13, 11, 0, 0, 12, 13, 14], 1],
+      [[13, 13, 15, 17, 20, 22, 23, 26, 28], 1],
+      [[13, 13, 15, 17, 20, 22, 24, 26, 28], 2],
     ]) {
       const ending = storyEnding(counts, pack);
       assert.equal(ending.index, index);
@@ -3068,13 +3071,15 @@ test("Train records do not change a completed story or the Kisaragi high score",
     assert.equal(busRecord().best, 8);
     assert.equal(busRecord("pleaseopen.rail.1").best, 72);
     const log = progressLog();
-    assert.deepEqual(log.latest, [...targets.slice(0,7),null]);
+    assert.deepEqual(log.latest, [...targets.slice(0,7),null,null]);
     log.complete(9, 26);
+    assert.equal(storyEnding(log.latest), null);
+    log.complete(10, 28);
     log.complete(7, 25);
     log.complete(7, 72);
     assert.equal(log.available(7), true);
     assert.deepEqual(log.latest, targets);
-    assert.equal(storyEnding(log.latest).total, 150);
+    assert.equal(storyEnding(log.latest).total, 178);
   } finally {
     if (old) global.localStorage = old;
     else delete global.localStorage;
@@ -3197,12 +3202,12 @@ test("Forest close-ups match the selected spirit and reduced motion adds two sec
   }
 });
 
-test("The ten chapters retain stable scene IDs, with bus and rail milestones in order", () => {
+test("The eleven chapters retain stable scene IDs, with bus and rail milestones in order", () => {
   const { busRecord } = require("./bus.js");
   const { campaign, following, chapterNumber, milestones } = require("./story.js");
   assert.deepEqual(campaign.map(id=>allChapters[id].name),[
     "Apartemen Tua","Apartemen Baru","Minimarket","Pusat Perbelanjaan","Bus Terakhir",
-    "Sekolah","KRL Malam","Rumah Sakit","Pabrik Industri","Proyek Terbengkalai"
+    "Sekolah","KRL Malam","Rumah Sakit","Pabrik Industri","Proyek Terbengkalai","Tambang Batu Bara"
   ]);
   assert.deepEqual(milestones,{6:25,7:32});
   const bus=busRecord(), train=busRecord("pleaseopen.rail.1");
@@ -3938,7 +3943,10 @@ test("A nine-chapter save opens Kasumi without mixing its score with train or sh
     assert.equal(read().record(7),33);
     assert.equal(read().record(8),15);
     assert.equal(read().record(9),26);
-    assert.equal(storyEnding(read().latest).total,150);
+    assert.equal(storyEnding(read().latest),null);
+    assert.ok(read().available(10));
+    read().complete(10,28);
+    assert.equal(storyEnding(read().latest).total,178);
   } finally {if(old)global.localStorage=old;else delete global.localStorage;}
 });
 
@@ -4273,7 +4281,7 @@ test("Kasumi crutch bluff shares gait, leaves two isolated jams, and demands sus
 const {planTwins,twinMotion} = require("./twins.js");
 test("Only the apartments reserve a single cart jam without losing a resident or stacking attacks",()=>{
   const floors=new Set(), sides=new Set();
-  for (let c=0;c<10;c++) {
+  for (let c=0;c<allChapters.length;c++) {
     if (c>1) {
       const untouched=[];
       planTwins(untouched,c,false,()=>assert.fail("unrelated chapter rolled the cart"));
@@ -4562,7 +4570,7 @@ test("Every chapter can finish its jam before impact with just the existing acti
   let seed = 937;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const modes = new Set();
-  for (let bab=1; bab<=10; bab++) for (const reduced of [true,false]) {
+  for (let bab=1; bab<=11; bab++) for (const reduced of [true,false]) {
     for (let n=0; n<110; n++) {
       const kind = bab===7 ? ["pressure","power","relay","rebound"][n%4] : bab<=2 ? "cart" : "jam";
       const p = doorPattern(bab, kind, reduced, random);
@@ -4577,7 +4585,7 @@ test("Every chapter can finish its jam before impact with just the existing acti
         if (i) assert.ok(p.start > p.time);
         pass(p.start-p.time);
         for (let k=0; k<s.n; k++) {
-          pass(s.type==="beat" ? p.beat-p.time : k ? .15 : .26);
+          pass(s.type==="beat" ? p.beat-p.time : bab===11 ? (k ? .14 : .235) : k ? .15 : .26);
           if (s.type==="hold") {
             assert.equal(patternPress(p,s.open),false);
             pass(s.duration + s.band / 2);
@@ -4653,7 +4661,7 @@ test("The final cue cannot inherit banked seconds, even after very fast taps", (
   let seed = 73;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const types = new Set();
-  for (let bab=1; bab<=10; bab++) for (let i=0; i<100; i++) {
+  for (let bab=1; bab<=11; bab++) for (let i=0; i<100; i++) {
     const p = doorPattern(bab,"jam",false,random);
     p.index = p.stages.length-1;
     const last = p.stages[p.index];
@@ -4720,7 +4728,7 @@ test("Counterattacks keep their ground through recovery, skipped frames and repe
   for (const id of campaign) for (const pick of [0,.99]) {
     const first = planCounter(id,null,0,()=>pick);
     const next = planCounter(id,first,.49);
-    for (const fraction of [.36,.42,.46,.52,.56,.68,.72,.74,.85]) {
+    for (const fraction of [.36,.42,.46,.52,.56,.57,.68,.72,.74,.85]) {
       const depth = (attack,time) => counterDepth(counterFrame(attack,time),fraction);
       assert.equal(depth(first,-.01),0);
       const peak = depth(first,.25);
@@ -4754,4 +4762,69 @@ test("The boy lands farther down the corridor and keeps running from that tile",
     last=m;
   }
   assert.equal(position(3.4).distance,0);
+});
+
+const {mineRoute} = require("./mine.js");
+test("Kuroiwa ascends from B50, never strands a miner at a relay and only unloads on the surface", () => {
+  let seed=92;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  for (const reduced of [false,true]) for (let n=0;n<200;n++) {
+    const route=mineRoute(seal,reduced,random);
+    assert.ok(route.length>=34 && route.length<=36);
+    assert.equal(route[0].floor,50);
+    assert.equal(route.at(-1).floor,0);
+    assert.ok(route.at(-1).terminal && route.at(-2).wedge);
+    assert.equal(route.flatMap(s=>s.actors).filter(a=>a.kind==="H").length,28);
+    let jams=0, ambushes=0;
+    for(const [i,s] of route.slice(0,-1).entries()) {
+      assert.ok(s.floor>route[i+1].floor && !s.terminal);
+      assert.notEqual(s.hall,route[i+1].hall);
+      if (!s.breach) continue;
+      assert.equal(s.actors.at(-1),s.breach);
+      if (s.wedge) {
+        assert.equal(s.actors.length,1);
+        assert.ok(s.wedge.launch<s.wedge.release && s.wedge.deadline>s.wedge.release);
+        jams++;
+        continue;
+      }
+      const last=s.actors.at(-2);
+      if(last) ambushes++;
+      const cue=(last?.at??s.breach.reveal)/s.rate;
+      const arrival=s.breach.at/s.rate;
+      const margin=arrival-seal-cue-(reduced ? .36 : 0);
+      assert.ok(margin>=.17 && margin<=.357);
+      assert.ok(blockedByDoor(arrival,cue+.16,seal));
+      assert.ok(!blockedByDoor(arrival,arrival-seal+.001,seal));
+    }
+    assert.equal(jams,5);
+    assert.equal(ambushes,17);
+  }
+});
+
+test("Pit apparitions reveal only at the signal, gain ground and keep their own portraits", () => {
+  const {lastPortrait}=require("./cinema.js");
+  const stops=mineRoute(seal,false,()=>.39);
+  const seen=new Set();
+  for (const {breach:a} of stops) {
+    if (!a) continue;
+    assert.equal(Gait.walk(a,a.reveal-.001).ghost,false);
+    assert.ok(Gait.walk(a,a.reveal).ghost);
+    let distance=Infinity;
+    for (let i=0;i<=100;i++) {
+      const m=Gait.walk(a,a.at*i/100);
+      assert.ok(m.left<=distance+1e-8);
+      distance=m.left;
+    }
+    assert.ok(distance<1e-8);
+    const tile=a.pit.collapse?3:a.role;
+    assert.deepEqual(lastPortrait(a,10),["mineFaces",tile%2,tile>>1,2,2]);
+    seen.add(tile);
+  }
+  assert.equal(seen.size,4);
+  for(const pack of Object.values(languages)){
+    const shots=chapterShots(10,[{level:stops[0],people:stops[0].actors}],[],pack);
+    assert.ok(shots[0].tag.includes("B50"));
+    assert.ok(shots[1].tag.includes(pack.chapters[10].surface));
+    assert.equal(shots[1].line,pack.chapters[10].silence);
+  }
 });

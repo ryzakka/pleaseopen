@@ -51,7 +51,7 @@ function rideProfile(model, from, to, load = 0) {
   const ramp = rideRamp(duration);
   const coast = duration - ramp;
   const mass = Math.min(1, Math.max(0, load));
-  const pitch = (model === 9 ? 9.7 : [13, 18, 15, 14, 16, 10.5][model]) / (1 + mass * 0.13);
+  const pitch = (model === 10 ? 8.2 : model === 9 ? 9.7 : [13, 18, 15, 14, 16, 10.5][model]) / (1 + mass * 0.13);
   const seams = Array.from({ length: floors }, (_, i) => {
     const d = (i + 0.5) / floors;
     const near = Math.min(d, 1 - d) * coast;
@@ -224,8 +224,10 @@ if (typeof module !== "undefined")
 function makeElevator(metal, atlas, cover, id) {
   // The works cage uses the industrial control housing with its own gate.
   const freight = id === siteId;
-  const model = freight ? 5 : id;
-  const { glass, lamp, wash, sway } = freight
+  const mine = id === mineId;
+  const model = freight || mine ? 5 : id;
+  const { glass, lamp, wash, sway } = mine
+    ? {glass:null, lamp:"#bbf4ed", wash:"#13433b", sway:1.6} : freight
     ? {glass:null, lamp:"#ffd192", wash:"#92351e", sway:1.48}
     : cabinModels[model];
   const detail = (g, sx, sy, sw, sh, x, y, w, h) =>
@@ -456,7 +458,7 @@ function makeElevator(metal, atlas, cover, id) {
   // Both the fixed keys and the live switch use the same turned metal,
   // recessed bezel and engraved markings at different physical sizes.
   function drawKey(g, x, y, n, active = false) {
-    const [low, mid, high] = freight ? ["#5b2418","#cf7542","#ffd99b"] : [
+    const [low, mid, high] = mine ? ["#122522","#42726a","#accdb8"] : freight ? ["#5b2418","#cf7542","#ffd99b"] : [
       ["#4b4034", "#a99d85", "#e5daca"],
       ["#384049", "#9fadb4", "#e9eeee"],
       ["#503b25", "#c49d59", "#ede0b9"],
@@ -499,7 +501,7 @@ function makeElevator(metal, atlas, cover, id) {
     if (n !== null) {
       g.font = "bold 12px Mono";
       g.textAlign = "center";
-      g.fillText(String(n), 0, 4);
+      g.fillText(mine && !n ? "G" : String(n), 0, 4);
     } else {
       const symbol = new Path2D(
         freight ? "M-6 -8L0 -1.7L6 -8Z M-6 8L0 1.7L6 8Z M-6 -.7H6V.7H-6Z" : "M-8 -6L-1.7 0L-8 6Z M8 -6L1.7 0L8 6Z M-.7 -6H.7V6H-.7Z",
@@ -527,7 +529,7 @@ function makeElevator(metal, atlas, cover, id) {
     canvas.height = h * 3;
     canvas.setAttribute(
       "aria-label",
-      next == null ? words.arrived : words.destination(next),
+      mine && !next ? chapters[id].surface : next == null ? words.arrived : words.destination(mine ? "B"+digits(next) : next),
     );
     const g = canvas.getContext("2d");
     g.scale(3, 3);
@@ -799,7 +801,7 @@ function makeElevator(metal, atlas, cover, id) {
         g.textAlign = "center";
         g.fillStyle = "#401b0e";
         g.font = "bold 12px Japanese";
-        g.fillText(freight ? "積載制限" : "安全第一", 0, -22);
+        g.fillText(mine ? "火気厳禁" : freight ? "積載制限" : "安全第一", 0, -22);
         if (freight) {
           g.font = "bold 14px Mono";
           g.fillText("2.5 t", 0, 7);
@@ -808,7 +810,7 @@ function makeElevator(metal, atlas, cover, id) {
           field("#24352c", -16, -3, 32, 12);
         }
         g.font = "bold 10px Mono";
-        g.fillText(freight ? "KSM-10" : "K-03", 0, 34);
+        g.fillText(mine ? "黒岩 11" : freight ? "KSM-10" : "K-03", 0, 34);
         g.restore();
         return;
       }
@@ -884,8 +886,8 @@ function makeElevator(metal, atlas, cover, id) {
     }
     inset(...layout.readout);
   }
-  const gate = freight && makeFreightGate(metal, surface, grad, bolt, caution);
-  const panels = freight ? null : [panel(0), panel(1)],
+  const gate = mine ? makeMineGate(surface,grad,bolt) : freight && makeFreightGate(metal, surface, grad, bolt, caution);
+  const panels = gate ? null : [panel(0), panel(1)],
     walls = [shaft(false), shaft(true)];
   // The red service light in the cover hangs just behind the lintel.
   const bulb = surface(300, 132);
@@ -969,7 +971,7 @@ function makeElevator(metal, atlas, cover, id) {
     shaftLight(g, position, from, to) {
       const floor = Math.round(position);
       if (floor >= from || floor <= to) return;
-      const y = (position - floor) * storey + 202;
+      const y = (mine ? floor-position : position-floor) * storey + 202;
       const strength = Math.min(1, (y + 125) / 180, (540 - y) / 115);
       if (strength <= 0) return;
       const spill = g.createRadialGradient(604, y, 50, 604, y, 238);
@@ -986,7 +988,7 @@ function makeElevator(metal, atlas, cover, id) {
       return "radial-gradient(ellipse 47% 32% at 69% " + (y/5.4).toFixed(1) +
         "%, rgba(" + color + "," + (.115*strength).toFixed(3) + "),transparent)";
     },
-    descend(g, position, from, destination, landing, reduced) {
+    travel(g, position, from, destination, landing, reduced) {
       // Keep the floor markers but suppress scrolling for reduced motion.
       if (reduced) position = Math.round(position);
       // At most two levels intersect the viewport at once.
@@ -995,7 +997,7 @@ function makeElevator(metal, atlas, cover, id) {
         floor >= Math.floor(position);
         floor--
       ) {
-        const y = Math.round((position - floor) * storey);
+        const y = Math.round((mine ? floor-position : position-floor) * storey);
         if (y >= 540 || y <= -storey) continue;
         g.save();
         g.translate(0, y);
@@ -1024,6 +1026,10 @@ function makeElevator(metal, atlas, cover, id) {
           g.clip();
           landing(floor);
         } else {
+          if (mine) {
+            g.drawImage(art.mine,...tileRect(art.mine,"mine",floor%3),jamb,0,600,540);
+            g.fillStyle="#050709bb";g.fillRect(jamb,0,600,540);
+          }
           if (freight) {
             // The cage passes open, unstaffed decks between scheduled calls.
             const tile = [1,5,7][floor%3];
@@ -1038,7 +1044,7 @@ function makeElevator(metal, atlas, cover, id) {
           g.fillStyle = "#d1c69e";
           g.textAlign = "center";
           g.fillText(
-            String(travelNumber(floor, destination)).padStart(2, "0"),
+            (mine ? "B" : "") + String(travelNumber(floor, destination)).padStart(2, "0"),
             480 - panelWidth * 0.43,
             219,
           );

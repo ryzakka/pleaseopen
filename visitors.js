@@ -319,6 +319,13 @@ function visitorScare(actor, z, shake) {
     twinScare(ctx,z,shake);
     return true;
   }
+  if (actor.cast === mineId) {
+    const tile = actor.pit?.collapse ? 3 : actor.role;
+    const w = art.mineFaces.width/2, size=590+z*260;
+    ctx.drawImage(art.mineFaces,tile%2*w+2,(tile>>1)*w+2,w-4,w-4,
+      480+shake-size/2,270-size*.45,size,size);
+    return true;
+  }
   if (actor.cast === siteId) {
     const tile = actor.portrait ?? actor.role;
     const image = actor.form==="breach" ? art.kasumiFaces : actor.portrait==null ? art.siteFaces : art.rescueFaces;

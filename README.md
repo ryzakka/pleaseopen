@@ -47,12 +47,11 @@ Waktu permainan baru berjalan setelah prolog selesai. **Coba lagi**
 langsung memulai ulang permainan. Jika pengaturan kurangi gerakan aktif,
 prolog menampilkan foto diam tanpa hujan dan pergantian gambar.
 
-## Sepuluh bab di kota Yomi
+## Sebelas bab di kota Yomi
 
 Pilih **Mulai bermain**,
-baca petunjuk bab, lalu tekan **Masuk lift**, **Mulai jaga**, **Naik bus**, atau **Naik KRL**. Setiap gedung dengan lift memiliki delapan lorong
-serta penghuni dan penampakan khas. Lift 03 berganti rupa di tiap gedung dan selalu
-memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
+baca petunjuk bab, lalu tekan **Masuk lift**, **Mulai jaga**, **Naik bus**, atau **Naik KRL**. Setiap lokasi memiliki penghuni dan penampakan khas. Lift di gedung turun dari
+lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 
 | Bab | Lokasi | Sosok yang dapat ditemui |
 | --- | --- | --- |
@@ -66,6 +65,7 @@ memulai perjalanan di lantai 50, bahkan di sekolah tiga lantai.
 | 08 | Rumah Sakit, Bangsal Minato | Dokter, perawat, pasien kecelakaan dan operasi, kakek dan nenek berkursi roda |
 | 09 | Pabrik Industri, Pabrik Baja Kurogane | Operator tungku, teknisi mesin, juru las dan mandor |
 | 10 | Proyek Terbengkalai, Menara Kasumi | Mandor, juru ukur, juru las dan pemasang perancah |
+| 11 | Tambang Batu Bara, Tambang Kuroiwa | Penambang, teknisi, juru ledak dan sosok dari lapisan batu bara |
 
 Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
@@ -75,9 +75,9 @@ kemajuan hanya bertahan hingga halaman dimuat ulang.
 
 ## Hentian dan akhir bab
 
-Jumlah penumpang tetap di tujuh bab lift. Gim mengacak lantai tujuan dan
+Jumlah penumpang tetap di delapan bab lift. Gim mengacak lantai tujuan dan
 membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
-50 sampai sebelum lobi. Lantai 00 di sekolah dan rumah sakit, jika muncul, menambah satu
+50 atau B50 sampai sebelum lobi atau permukaan. Lantai 00 di sekolah dan rumah sakit, jika muncul, menambah satu
 hentian. Bab 04 dan 09 masing-masing punya satu hentian tambahan di Lantai Janggal.
 
 | Bab | Penumpang | Hentian biasa | Maksimal serangan khusus |
@@ -89,6 +89,7 @@ hentian. Bab 04 dan 09 masing-masing punya satu hentian tambahan di Lantai Jangg
 | Sekolah | 20 | 21–23 | 5 |
 | Pabrik industri | 22 | 25–27 | 6 |
 | Proyek terbengkalai | 26 | 30–32 | Penyamar dengan empat jenis penampakan |
+| Tambang batu bara | 28 | 33–35 termasuk gangguan | Lima gangguan rem, yang terakhir di B01 |
 | Bus terakhir | 24 di putaran pertama, lalu bebas | 28–31, lalu 19–26 per putaran | Satu Halte Janggal per putaran dan tipuan acak |
 | KRL malam | Bebas | 8 desa, 2–3 Stasiun Janggal dan 1 stasiun akhir | Gangguan pintu, kelistrikan, dan penampakan di kaca |
 
@@ -105,16 +106,16 @@ lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan dari menu jeda
 menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
-Akhir cerita dihitung dari hasil **terakhir yang selesai** dari tujuh lift dan terminal pertama bus. Rekor
+Akhir cerita dihitung dari hasil **terakhir yang selesai** dari delapan lift dan terminal pertama bus. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah mencapai terminal bus,
 ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru.
 
 | Total selamat | Indonesia | English | 日本語 |
 | --- | --- | --- | --- |
-| 0–74 | Akhir buruk | Bad Ending | バッドエンド |
-| 75–149 | Akhir biasa | Normal Ending | ノーマルエンド |
-| 150 | Akhir sejati | True Ending | トゥルーエンド |
+| 0–88 | Akhir buruk | Bad Ending | バッドエンド |
+| 89–177 | Akhir biasa | Normal Ending | ノーマルエンド |
+| 178 | Akhir sejati | True Ending | トゥルーエンド |
 
 ## Saat pintu tertahan
 
@@ -140,12 +141,29 @@ mempercepat serangan meski animasi sebelumnya masih berlangsung.
 
 Waktu yang dihemat di awal bisa membantu mengejar ketertinggalan.
 Memasuki tahap terakhir, cadangan di luar waktu pola dibatasi dari
-460 milidetik di Bab 1 hingga 120 milidetik di Bab 10 pada mode biasa.
+460 milidetik di Bab 1 hingga sekitar 82 milidetik di Bab 11 pada mode biasa.
 Jeda merah tetap termasuk dalam hitungan. Sinyal panah pendek di KRL
 memakai batas tersendiri sesuai panjang urutan dan pergantian arah.
 
-Bab awal memakai dua atau tiga tahap, sedangkan Kasumi bisa mencapai tujuh
+Bab awal memakai dua atau tiga tahap, sedangkan Kasumi dan Kuroiwa bisa mencapai tujuh
 tahap. Mode kurangi gerakan memperlebar jendela waktu dan meredam penalti.
+
+## Bab 11 · Tambang Kuroiwa
+
+Selesaikan Menara Kasumi untuk membuka tambang. Pintu kisi membuka sendiri
+di setiap hentian. Amati lampu helm di terowongan kayu, lorong banjir, dan
+ruang mesin. Lampu yang padam menandakan penyamar. Sosok itu bisa menghilang
+sejenak, melompat, atau menerjang dari samping.
+
+Dalam 17 pengejaran, tutup pintu begitu angka penumpang bertambah untuk
+pekerja terakhir. Waktu reaksi tersisa sekitar 170–360 milidetik pada mode
+biasa, di luar 560 milidetik yang diperlukan kisi untuk menghalangi hantu.
+Jika hanya ada penyamar, hitung dari saat lampu helmnya padam. Mode kurangi
+gerakan memberi tambahan 360 milidetik.
+
+Lima gangguan rem terjadi di hentian tanpa pekerja. Ikuti 5–7 tahap pola
+pada tombol tutup. Kesalahan mempercepat pengejar dan membuatnya menyambar
+tanpa mundur. Setelah rem terakhir di B01 lepas, lift naik ke permukaan.
 
 ## Bab 10 · Menara Kasumi
 
@@ -689,6 +707,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `omens.js` memilih dan menggambar enam penampakan khusus sekolah, rumah sakit dan pabrik.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
 - `snare.js` mengatur serangan satpam, rantai, dan waktu ketukan pada hentian lift biasa.
+- `mine.js` mengatur rute B50–00, pintu kisi, penambang, dan penyamar di Bab 11.
 - `snag.js` mengatur pengaman lift barang, ketukan, dan sosok pada kisi di Bab 10.
 - `odd.js` mengatur urutan kejadian di Lantai Janggal, ketukan, gerak pintu dan waktu serangan.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.

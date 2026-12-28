@@ -1057,7 +1057,7 @@ form button {
 .filmstrip {
   position:relative;
   display:grid;
-  grid-template-columns: repeat(10,minmax(0,1fr));
+  grid-template-columns: repeat(11,minmax(0,1fr));
   flex:none;
   gap:clamp(6px,.8vw,20px);
   padding:clamp(12px,1.7dvh,25px) 0;
@@ -1212,7 +1212,8 @@ form button {
   #story.locked .panorama {height:66dvh}
   #story.locked .caption {margin-bottom:5dvh}
   #story.locked #warning {font-size:clamp(13px,3.55vw,18px)}
-  #chapters {grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.6vw,12px)}
+  #chapters {grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1.4vw,12px)}
+  #chapters button:last-child {grid-column:span 2}
   #chapters button {height:clamp(46px,min(14vw,8dvh),92px)}
   .filmstrip button svg {margin-top:12px}
   .filmstrip span {padding:.12em .26em;font-size:clamp(11px,2.7vw,15px)}

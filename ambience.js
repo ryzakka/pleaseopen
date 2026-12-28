@@ -226,6 +226,7 @@ const atmosphere = (() => {
 
   function draw(g, level, time, reduced) {
     const { hall, floor, ambience } = level;
+    if (level.chapter === 10) return mineAir(g,level,time,reduced);
     if (level.chapter === 9) {
       if (hall !== 3) lighting(g, level, time, reduced);
       return drawSiteWeather(g, level, time, reduced);

@@ -5,13 +5,13 @@ function doorPattern(bab, kind, reduced, random = Math.random) {
   const pick = list => list[Math.floor(random() * list.length)];
   const ease = reduced ? 1.35 : 1;
   const count = (bab <= 3 ? 2 : bab <= 6 ? 3 : bab < 10 ? 4 : 5) +
-    (random() < .34 ? 1 : 0) + (bab === 10 && random() < .25 ? 1 : 0);
+    (random() < .34 ? 1 : 0) + (bab >= 10 && random() < .25 ? 1 : 0);
   const beats = (.49 - .18 * difficulty) * ease;
   const tolerance = (.15 - .069 * difficulty) * ease;
   const interval = (.202 - .052 * difficulty) * ease;
   const stages = [];
   let budget = 0;
-  const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold"];
+  const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold", "beat"];
   // The first cart teaches the brake. Later encounters mix in the relays.
   const lesson = bab === 1 && kind === "cart";
   const focus = lesson ? "tap" : random() < .65 ? emphasis[bab] : pick(["beat","tap","hold"]);

@@ -70,6 +70,7 @@ let loadFailed = false,
 Promise.all([
   lettering,
   ...[
+    "mine", "miners", "mineFaces",
     "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
     "climbers", "site", "cast9", "siteFaces", "kasumi", "kasumiFaces", "minatoShift", "kuroganeShift", "minatoFaces", "kuroganeFaces", "rescue", "rescueFaces", "twins", "tower",
     "lift",
@@ -209,7 +210,10 @@ function start() {
     requestAnimationFrame(frame);
     return;
   }
-  stops = chapter === siteId ? freightRoute(reduced, Math.random, previousOdd(chapter)) : !isLift(chapter) ? startBus() : directRoute(
+  if (chapter === mineId) stops = mineRoute(seal, reduced);
+  else if (chapter === siteId) stops = freightRoute(reduced, Math.random, previousOdd(chapter));
+  else if (!isLift(chapter)) stops = startBus();
+  else stops = directRoute(
     dressRoute(route(chapter), chapter, shuffled),
     chapter,
     seal,
@@ -220,7 +224,7 @@ function start() {
   if (isLift(chapter)) el("capacity").textContent = "/" + chapters[chapter].target;
   el("pauseBus").hidden = isLift(chapter);
   el("pauseBus").setAttribute("aria-label", words.bus.pause);
-  if (isLift(chapter) && chapter !== siteId) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
+  if (chapter < 6) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
   planTwins(stops, chapter, reduced);
   haunting = chapter >= 6 ? null : planHaunting(stops, reduced);
 
@@ -241,8 +245,8 @@ function start() {
 }
 function showFloor(floor) {
   const label = digits(floor);
-  el("floor").textContent = label;
-  if (isLift(chapter)) drawIndicator(label);
+  el("floor").textContent = chapter === mineId ? (floor ? "B"+label : chapters[chapter].surface) : label;
+  if (isLift(chapter)) drawIndicator(label, chapter === mineId);
 }
 function showDestination() {
   if (!layout || !isLift(chapter)) return;
@@ -269,7 +273,7 @@ function arrive() {
   if (stop.ambience) fx.wing(stop.ambience, stop.side);
   t = 0;
   shut = Infinity;
-  state = stop.terminal || stop.floor === 1 ? "exit" : "visit";
+  state = stop.terminal || (chapter !== mineId && stop.floor === 1) ? "exit" : "visit";
   if (!isLift(chapter)) busArrive();
   else showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
   if (stop.odd) rememberOdd(chapter, stop.odd);
@@ -370,7 +374,7 @@ function finish(lost) {
   state = "result";
   const c = chapters[chapter];
   const landing = stop.odd || (lost && killer?.snag) ? words.odd : stop.name ?? words.floor(digits(stop.floor));
-  prepareResult(lost, lost ? landing : words.lobby);
+  prepareResult(lost, lost ? landing : c.surface ?? words.lobby);
   el("summary").textContent = lost
     ? words.breach(passengers.length)
     : words.score(passengers.length, missed);
@@ -384,7 +388,7 @@ function finish(lost) {
     logbook.complete(chapter, passengers.length);
     menuLabel();
     const ending = storyEnding(logbook.latest, words);
-    el("clue").textContent = missed ? (passengers.length ? c.waiting : words.silence) : c.outside;
+    el("clue").textContent = missed ? (passengers.length ? c.waiting : c.silence ?? words.silence) : c.outside;
     const total = logbook.latest.reduce((n, v) => n + v, 0);
     el("summary").textContent += " " + words.total(total, !!ending, rescueTotal);
     if (ending) el("summary").textContent += " " + ending.title;
@@ -565,7 +569,7 @@ function stepGame(dt) {
       fx.anomaly(event.kind, stop.side);
     }
     if (!reduced && !isFinite(shut)) {
-      const paper = (chapter !== siteId && stop.hall === 1 && stop.ambience !== "furnace") || stop.ambience === "paper";
+      const paper = (chapter < 6 && stop.hall === 1 && stop.ambience !== "furnace") || stop.ambience === "paper";
       const beat = paper ? 1 : stop.hall;
       if (
         (paper ||
@@ -634,6 +638,7 @@ function stepGame(dt) {
         if (a.mutation) fx.shiftSignal(a, true);
         else if (a.form==="fold") fx.snap();
         else if (a.form==="split") fx.unmask(a.lane);
+        else if (chapter === mineId) fx.mineBreak(a.role,a.lane,a.pit.collapse);
         else if (chapter === siteId) fx.siteReveal(a.role, a.lane);
         else if (a.approach || a.act) fx.unmask(a.lane);
         else if (a.form === "neck") fx.snap();
@@ -718,7 +723,7 @@ function stepGame(dt) {
       el("hint").textContent =
         now < stop.actors[0].at
           ? words.wait
-          : words.descend;
+          : chapters[chapter].ascend ?? words.descend;
     }
   }
 }
@@ -800,7 +805,7 @@ function person(actor, time = t * npcRate) {
   ctx.restore();
 }
 function drawPerson(a, actor, time) {
-  if (chapter !== siteId && impact?.actor === actor && time >= a.at) return;
+  if (chapter < 6 && impact?.actor === actor && time >= a.at) return;
   const stopAt =
     departure?.type === "watch" && departure.actor === actor
       ? departure.stopAt
@@ -1034,7 +1039,7 @@ function landing(floor) {
   if (chapter === 5 && (hall === 1 || hall === 3))
     makerPlate(ctx, 480, hall === 1 ? 87 : 113, 42, "stencil");
   const depthShade = ctx.createRadialGradient(480, 267, 10, 480, 267, 360);
-  depthShade.addColorStop(0, "#04030ad1");
+  depthShade.addColorStop(0, chapter === mineId ? "#04030a63" : "#04030ad1");
   depthShade.addColorStop(0.55, "#07050c62");
   depthShade.addColorStop(1, "#07080e33");
   ctx.fillStyle = depthShade;
@@ -1055,7 +1060,7 @@ function landing(floor) {
       ctx.restore();
     }
   } else {
-    if (!leaving && level.breach && level.breach.reveal < (shut+seal)*npcRate)
+    if (!leaving && chapter === siteId && level.breach && level.breach.reveal < (shut+seal)*npcRate)
       breachLight(level.breach,time);
     if (!leaving && haunting?.echo === index) distantFollower(ctx, haunting, t);
     if (visitor) room(ctx, image, visitor.entry, entrancePose(visitor, time));
@@ -1258,7 +1263,7 @@ function renderScene() {
   ctx.clip();
   const position = moving ? positionAt(t) : stop.floor;
   if (moving) {
-    elevator.descend(
+    elevator.travel(
       ctx,
       position,
       stop.floor,
@@ -1269,7 +1274,7 @@ function renderScene() {
   } else landing(stop.floor);
   const drop =
     moving && hit
-      ? (stop.floor - (reduced ? Math.round(position) : position)) *
+      ? (chapter === mineId ? -1 : 1) * (stop.floor - (reduced ? Math.round(position) : position)) *
         elevator.storey
       : 0;
   const apparition = moving && hauntingFrame(haunting, index, t - hold);
@@ -1277,7 +1282,7 @@ function renderScene() {
   const jam = wedge || (!moving && t >= opening && (stop.odd || snare));
   const play = moving ? motion.y * elevator.sway * .001 : 0;
   elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, snag || jam, play);
-  if (wedge) drawWedge(ctx,wedge,stop.side,layout.aspect);
+  if (wedge && chapter !== mineId) drawWedge(ctx,wedge,stop.side,layout.aspect);
   if (snag) drawGrip(ctx,stop.snag,snag,layout.aspect,true);
   if (snare?.kind === "hook") drawChain(snare, t);
   if (snare?.kind === "line") drawTether(stop.mutant, snare, t);
