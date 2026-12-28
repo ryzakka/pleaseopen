@@ -658,8 +658,25 @@ function shopSigns(g, v, x, y, h, sway) {
 
 // Draw the visitor once, in world space. Only a rescue or breach crosses
 // the threshold. At all other times the shutter and sill occlude the body.
+// Slide across the tiles first, then turn towards the viewer. Keep moving
+// behind the descending slats on a save. Only a late miss crosses the sill.
+function shopSlider(g, v, W, H) {
+  const run = clamp((v.age - v.slideAt) / (v.deadline - v.slideAt));
+  const inside = v.phase === "slide" ? clamp((v.age - v.deadline) / .38) : 0;
+  const lateral = (1 - run) ** 3;
+  const depth = .4 * run + .6 * run * run;
+  const x = W * (.5 + v.side * (.61 * lateral - .11 * Math.sin(Math.PI * run)));
+  const floor = H * (.79 + .176 * depth + .228 * inside);
+  const scale = H * (.48 + .43 * depth + inside * 1.57);
+  shopBody(g, {
+    role: v.slider, ghost: true, pose: 6, age: v.age,
+    reach: .35 + run * .53 + inside * .12, x, floor, scale,
+  });
+}
+
 function shopThreshold(g, v, W, H) {
   if (v.saved) {
+    if (v.slideAt != null) return shopSlider(g, v, W, H);
     if (v.follower == null) return;
     // During automatic closure a second body races into the narrowing gap.
     // This actor belongs to the pursuer, never to the rescued customer.
@@ -810,7 +827,7 @@ function shopLight(g, v, x, y, W, H, gap) {
     h = g.canvas.height;
   const tall = layout.tall;
   const time = reduced ? 0 : shift.seconds;
-  const panic = v.phase === "fight" || v.breach;
+  const panic = v.phase === "fight" || v.phase === "slide" || v.breach;
   const pulse = reduced ? 0.4 : (1 + Math.sin(time * (panic ? 6.2 : 1.69))) / 2;
   const floor = y + H;
   const red = tall ? w * 0.137 : x * 0.258;
@@ -918,7 +935,8 @@ function renderShop() {
     g.drawImage(img, 366, 0, 940, 941, x, 0, W, h);
   }
   const gap = Math.min(H, Math.max(0, Math.round(v.position * H + shake)));
-  const crossing = v.phase === "admit" && (v.breach || gap === H);
+  const slipped = v.phase === "slide" && age >= v.deadline;
+  const crossing = slipped || (v.phase === "admit" && (v.breach || gap === H));
   g.save();
   g.translate(x, y);
   g.beginPath();
@@ -963,7 +981,9 @@ function renderShop() {
     g.save();
     g.translate(x, y);
     g.beginPath();
-    g.rect(-x, gap === H ? -y : H - gap, w, h);
+    // The head clears the bottom rail a little after the fingertips.
+    const clearance = slipped ? H * smooth((age - v.deadline) / .21) : 0;
+    g.rect(-x, gap === H ? -y : H - gap - clearance, w, h + clearance);
     g.clip();
     shopThreshold(g, v, W, H);
     g.restore();

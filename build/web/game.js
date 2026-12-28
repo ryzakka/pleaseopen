@@ -82,6 +82,7 @@ const languages = {
       feeds: ["Kasir 03", "Lorong pendingin", "Area bermain", "Gudang belakang"],
       skipFeed: "▲ / ▼ Lewati",
       tail: n => "Ada yang menyusul!  ▼ "+n+"×",
+      slide: "▼ Tutup sekarang!",
       knock: "Ada ketukan…",
       cart: "Roda troli berdecit…",
       up: "▲ Intip dari bawah",
@@ -337,6 +338,7 @@ const languages = {
       feeds: ["Checkout 03", "Freezer aisle", "Game corner", "Loading bay"],
       skipFeed: "▲ / ▼ Skip",
       tail: n => "Something followed!  ▼ "+n+"×",
+      slide: "▼ Close now!",
       knock: "A knock…",
       cart: "Wheels squeak…",
       up: "▲ Look underneath",
@@ -592,6 +594,7 @@ const languages = {
       feeds: ["レジ 03", "冷凍食品売場", "ゲームコーナー", "搬入口"],
       skipFeed: "▲ / ▼ スキップ",
       tail: n => "何かが追ってきた！ ▼ "+n+"回",
+      slide: "▼ 今すぐ閉めろ！",
       knock: "誰かが叩いている…",
       cart: "車輪の音…",
       up: "▲ 下をのぞく",
@@ -2422,6 +2425,12 @@ const fx = (() => {
       else if(name==="palm") {
         play(160,55,.12,.082,0,false,ear);
         play(780,210,.095,.074,0,true,ear);
+      } else if(name==="skid") {
+        // Fabric skidding across tile, from the edge of the doorway inward.
+        ear.pan.setValueAtTime(side * .78, ac.currentTime);
+        ear.pan.linearRampToValueAtTime(0, ac.currentTime + .47);
+        play(2450, 370, .58, .16, 0, true, ear, .12);
+        play(430, 95, .47, .14, .03, true, ear, .1);
       } else if(name==="drag") {
         play(820,170,.34,.068,0,true,ear,.07);
         play(136,60,.14,.063,.32,false,ear);
@@ -13220,6 +13229,24 @@ function shopNight(random = Math.random) {
     const host = pick(eligible);
     host.follower = (host.role + 1 + Math.floor(random()*5))%6;
   }
+  // A low slide tests one quick decision, separate from the longer grip
+  // struggle. Leave a quiet visit around each ambush and space repeats out.
+  const slides = queue.filter((v, i) => v.hour > 0 && !v.ghost && !v.double &&
+    !v.camera && v.follower == null &&
+    [queue[i-1], queue[i+1]].every(next => next && !next.alarm &&
+      next.follower == null && next.trick !== "grip"));
+  if (slides.length) {
+    const first = pick(slides);
+    first.slider = (first.role + 1 + Math.floor(random() * 5)) % 6;
+    if (random() < .38) {
+      const index = queue.indexOf(first);
+      const others = slides.filter(v => v.side !== first.side && Math.abs(queue.indexOf(v) - index) >= 8);
+      if (others.length) {
+        const second = pick(others);
+        second.slider = pick([0,1,2,3,4,5].filter(role => role !== second.role && role !== first.slider));
+      }
+    }
+  }
   return queue;
 }
 
@@ -13264,7 +13291,7 @@ function shopStruggle(v) {
 }
 function shopCan(v, up) {
   if (v.phase === "camera") return true;
-  if (v.phase === "fight") return !up && v.age < v.deadline;
+  if (v.phase === "fight" || v.phase === "slide") return !up && v.age < v.deadline;
   if (v.phase !== "peek" || v.age < v.moveAt + v.motion || v.age >= v.deadline) return false;
   if (!up) return v.level > 0;
   return v.level < 3 || v.age >= v.moveAt + v.motion + 0.45;
@@ -13273,6 +13300,12 @@ function shopInput(v, up) {
   if (!shopCan(v, up)) return false;
   if (v.phase === "camera") {
     shopChange(v, "knock");
+    return true;
+  }
+  if (v.phase === "slide") {
+    // The emergency drop catches the slider even on the last valid frame.
+    shopChange(v, "seal");
+    shopMove(v, 0, .23);
     return true;
   }
   if (v.phase === "fight") {
@@ -13303,6 +13336,7 @@ function shopPace(v) {
   return v.ghost ? 0.18 : 0.225;
 }
 function shopAttacker(v) {
+  if (v.slideAt != null) return v.slider;
   if (v.pursued) return v.follower;
   return v.double && v.breach ? (v.role + 1) % 6 : v.role;
 }
@@ -13327,6 +13361,15 @@ function shopTick(v, dt, cue = () => {}) {
   const elapsed = v.age - v.phaseAt;
   const motion = Math.min(1, Math.max(0, (v.age - v.moveAt) / v.motion));
   const slide = motion * motion * (3 - 2 * motion);
+  if (v.phase === "slide") {
+    // The motor coasts to a stop with just enough clearance for a prone body.
+    const coast = Math.max(0, 1 - elapsed / .68);
+    const gap = shutterStops[3];
+    v.position = gap + (v.from - gap) * coast * coast;
+    if (crossed(v.deadline)) cue("palm");
+    if (v.age >= v.deadline + .38) v.result = "lost";
+    return v.result;
+  }
   if (v.phase !== "fight") v.position = v.from + (shutterStops[v.level] - v.from) * slide;
   if (v.phase === "knock") {
     if (crossed(0.16)) cue(v.alarm ? "announce" : v.trick === "cart" ? "cart" : "knock");
@@ -13400,6 +13443,12 @@ function shopTick(v, dt, cue = () => {}) {
         cue("lower");
       }
     }
+  } else if (v.phase === "seal" && v.saved && v.slider != null && v.slideAt == null && elapsed >= .21) {
+    shopChange(v, "slide");
+    v.from = v.position;
+    v.slideAt = v.age;
+    v.deadline = v.age + 1.31 - v.hour * .06 + (v.reduced ? .65 : 0);
+    cue("skid");
   } else if (v.phase === "seal" && v.saved && v.follower!=null && !v.pursued && v.position<=.24) {
     v.pursued = true;
     v.pressure = .105;
@@ -13468,6 +13517,7 @@ function shopControls() {
   const text =
     state !== "visit" || v.phase === "camera"
       ? ""
+      : v.phase === "slide" ? (shopCan(v, false) ? w.slide : "")
       : v.phase === "fight"
         ? (v.pursued ? w.tail : w.tap)(v.required - v.taps)
         : v.phase === "knock"
@@ -13520,7 +13570,7 @@ function updateShop(dt) {
   }
   shift.seconds += dt;
   const result = shopTick(visitor, dt, (name) => {
-    if (name === "lower") fx.roll(visitor.follower == null ? .84 : .59, false, 0);
+    if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
     else if (name === "latch") fx.latch();
     else if (name === "board") {
       shift.queue[shift.index].entered = true;
@@ -14237,8 +14287,25 @@ function shopSigns(g, v, x, y, h, sway) {
 
 // Draw the visitor once, in world space. Only a rescue or breach crosses
 // the threshold. At all other times the shutter and sill occlude the body.
+// Slide across the tiles first, then turn towards the viewer. Keep moving
+// behind the descending slats on a save. Only a late miss crosses the sill.
+function shopSlider(g, v, W, H) {
+  const run = clamp((v.age - v.slideAt) / (v.deadline - v.slideAt));
+  const inside = v.phase === "slide" ? clamp((v.age - v.deadline) / .38) : 0;
+  const lateral = (1 - run) ** 3;
+  const depth = .4 * run + .6 * run * run;
+  const x = W * (.5 + v.side * (.61 * lateral - .11 * Math.sin(Math.PI * run)));
+  const floor = H * (.79 + .176 * depth + .228 * inside);
+  const scale = H * (.48 + .43 * depth + inside * 1.57);
+  shopBody(g, {
+    role: v.slider, ghost: true, pose: 6, age: v.age,
+    reach: .35 + run * .53 + inside * .12, x, floor, scale,
+  });
+}
+
 function shopThreshold(g, v, W, H) {
   if (v.saved) {
+    if (v.slideAt != null) return shopSlider(g, v, W, H);
     if (v.follower == null) return;
     // During automatic closure a second body races into the narrowing gap.
     // This actor belongs to the pursuer, never to the rescued customer.
@@ -14389,7 +14456,7 @@ function shopLight(g, v, x, y, W, H, gap) {
     h = g.canvas.height;
   const tall = layout.tall;
   const time = reduced ? 0 : shift.seconds;
-  const panic = v.phase === "fight" || v.breach;
+  const panic = v.phase === "fight" || v.phase === "slide" || v.breach;
   const pulse = reduced ? 0.4 : (1 + Math.sin(time * (panic ? 6.2 : 1.69))) / 2;
   const floor = y + H;
   const red = tall ? w * 0.137 : x * 0.258;
@@ -14497,7 +14564,8 @@ function renderShop() {
     g.drawImage(img, 366, 0, 940, 941, x, 0, W, h);
   }
   const gap = Math.min(H, Math.max(0, Math.round(v.position * H + shake)));
-  const crossing = v.phase === "admit" && (v.breach || gap === H);
+  const slipped = v.phase === "slide" && age >= v.deadline;
+  const crossing = slipped || (v.phase === "admit" && (v.breach || gap === H));
   g.save();
   g.translate(x, y);
   g.beginPath();
@@ -14542,7 +14610,9 @@ function renderShop() {
     g.save();
     g.translate(x, y);
     g.beginPath();
-    g.rect(-x, gap === H ? -y : H - gap, w, h);
+    // The head clears the bottom rail a little after the fingertips.
+    const clearance = slipped ? H * smooth((age - v.deadline) / .21) : 0;
+    g.rect(-x, gap === H ? -y : H - gap - clearance, w, h + clearance);
     g.clip();
     shopThreshold(g, v, W, H);
     g.restore();

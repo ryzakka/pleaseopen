@@ -507,6 +507,12 @@ const fx = (() => {
       else if(name==="palm") {
         play(160,55,.12,.082,0,false,ear);
         play(780,210,.095,.074,0,true,ear);
+      } else if(name==="skid") {
+        // Fabric skidding across tile, from the edge of the doorway inward.
+        ear.pan.setValueAtTime(side * .78, ac.currentTime);
+        ear.pan.linearRampToValueAtTime(0, ac.currentTime + .47);
+        play(2450, 370, .58, .16, 0, true, ear, .12);
+        play(430, 95, .47, .14, .03, true, ear, .1);
       } else if(name==="drag") {
         play(820,170,.34,.068,0,true,ear,.07);
         play(136,60,.14,.063,.32,false,ear);

@@ -3373,6 +3373,71 @@ test("A pursuer only grabs after a rescue, with one boarding and the right attac
   }
 });
 
+test("Slides are spaced out, separate from the grip, and skip tutorial and double visitors",()=>{
+  let repeats=0,seed=306;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  for(let n=0;n<250;n++){
+    const night=shopNight(random);
+    const attacks=night.map((v,i)=>v.slider==null?-1:i).filter(i=>i>=0);
+    assert.ok(attacks.length>=1 && attacks.length<=2);
+    if(attacks.length===2){
+      repeats++;
+      assert.ok(attacks[1]-attacks[0]>=8);
+      assert.notEqual(night[attacks[0]].side,night[attacks[1]].side);
+      assert.notEqual(night[attacks[0]].slider,night[attacks[1]].slider);
+    }
+    for(const i of attacks){
+      const v=night[i];
+      assert.ok(v.hour>0 && !v.ghost && !v.double && !v.camera && v.follower==null);
+      assert.ok(v.slider!==v.role && v.slider>=0 && v.slider<6);
+      for(const next of [night[i-1],night[i+1]])
+        assert.ok(!next.alarm && next.follower==null && next.trick!=="grip");
+    }
+  }
+  assert.ok(repeats>0 && repeats<250);
+});
+
+test("A sliding ghost needs a single timely drop after boarding and slips inside on a miss",()=>{
+  const {shopAttacker}=require("./shop.js");
+  for(const action of ["refuse","instant","late","fail","reduced"]){
+    const v=waitingShop({hour:5,role:2,slider:0,reduced:action==="reduced"});
+    const sounds=[];
+    const wait=seconds=>waitShop(v,seconds,c=>sounds.push(c));
+    shopInput(v,true);wait(.3);
+    if(action==="refuse"){
+      shopInput(v,false);wait(3);
+      assert.equal(v.result,"missed");
+      assert.ok(!sounds.includes("board") && !sounds.includes("skid"));
+      continue;
+    }
+    for(let i=0;i<2;i++){shopInput(v,true);wait(.32);}
+    wait(.5);
+    shopInput(v,true);wait(2.15);
+    assert.ok(v.saved && !shopInput(v,false));
+    wait(.2);
+    assert.equal(v.phase,"slide");
+    assert.ok(!shopInput(v,true) && shopCan(v,false));
+    assert.ok(Math.abs(v.deadline-v.slideAt-(v.reduced?1.66:1.01))<1e-6);
+    if(action!=="instant"){
+      wait(v.deadline-v.age-.012);
+      assert.equal(v.position,.25);
+    }
+    if(action==="fail"){
+      wait(.05);
+      assert.ok(!shopInput(v,false) && !v.result);
+      assert.equal(shopAttacker(v),0);
+    }else{
+      assert.ok(shopInput(v,false) && !shopInput(v,false));
+      wait(.25);
+      assert.equal(v.position,0);
+    }
+    wait(3);
+    assert.equal(v.result,action==="fail"?"lost":"saved");
+    assert.deepEqual(sounds.filter(c=>["board","skid","palm","latch"].includes(c)),
+      ["board","skid",action==="fail"?"palm":"latch"]);
+  }
+});
+
 test("A full shift is winnable at modest tap speed with and without reduced motion",()=>{
   for(let n=0;n<20;n++){
     let saved=0,time="00:00";
@@ -3382,7 +3447,7 @@ test("A full shift is winnable at modest tap speed with and without reduced moti
         waitShop(v,.29);
         assert.ok(shopTime(v)>=time);
         time=shopTime(v);
-        if(v.phase==="fight")shopInput(v,false);
+        if(v.phase==="fight" || v.phase==="slide")shopInput(v,false);
         if(v.phase!=="peek")continue;
         if(v.level<3 && (!v.ghost || v.peak<3))shopInput(v,true);
         else if(v.ghost)shopInput(v,false);

@@ -91,6 +91,24 @@ function shopNight(random = Math.random) {
     const host = pick(eligible);
     host.follower = (host.role + 1 + Math.floor(random()*5))%6;
   }
+  // A low slide tests one quick decision, separate from the longer grip
+  // struggle. Leave a quiet visit around each ambush and space repeats out.
+  const slides = queue.filter((v, i) => v.hour > 0 && !v.ghost && !v.double &&
+    !v.camera && v.follower == null &&
+    [queue[i-1], queue[i+1]].every(next => next && !next.alarm &&
+      next.follower == null && next.trick !== "grip"));
+  if (slides.length) {
+    const first = pick(slides);
+    first.slider = (first.role + 1 + Math.floor(random() * 5)) % 6;
+    if (random() < .38) {
+      const index = queue.indexOf(first);
+      const others = slides.filter(v => v.side !== first.side && Math.abs(queue.indexOf(v) - index) >= 8);
+      if (others.length) {
+        const second = pick(others);
+        second.slider = pick([0,1,2,3,4,5].filter(role => role !== second.role && role !== first.slider));
+      }
+    }
+  }
   return queue;
 }
 
@@ -135,7 +153,7 @@ function shopStruggle(v) {
 }
 function shopCan(v, up) {
   if (v.phase === "camera") return true;
-  if (v.phase === "fight") return !up && v.age < v.deadline;
+  if (v.phase === "fight" || v.phase === "slide") return !up && v.age < v.deadline;
   if (v.phase !== "peek" || v.age < v.moveAt + v.motion || v.age >= v.deadline) return false;
   if (!up) return v.level > 0;
   return v.level < 3 || v.age >= v.moveAt + v.motion + 0.45;
@@ -144,6 +162,12 @@ function shopInput(v, up) {
   if (!shopCan(v, up)) return false;
   if (v.phase === "camera") {
     shopChange(v, "knock");
+    return true;
+  }
+  if (v.phase === "slide") {
+    // The emergency drop catches the slider even on the last valid frame.
+    shopChange(v, "seal");
+    shopMove(v, 0, .23);
     return true;
   }
   if (v.phase === "fight") {
@@ -174,6 +198,7 @@ function shopPace(v) {
   return v.ghost ? 0.18 : 0.225;
 }
 function shopAttacker(v) {
+  if (v.slideAt != null) return v.slider;
   if (v.pursued) return v.follower;
   return v.double && v.breach ? (v.role + 1) % 6 : v.role;
 }
@@ -198,6 +223,15 @@ function shopTick(v, dt, cue = () => {}) {
   const elapsed = v.age - v.phaseAt;
   const motion = Math.min(1, Math.max(0, (v.age - v.moveAt) / v.motion));
   const slide = motion * motion * (3 - 2 * motion);
+  if (v.phase === "slide") {
+    // The motor coasts to a stop with just enough clearance for a prone body.
+    const coast = Math.max(0, 1 - elapsed / .68);
+    const gap = shutterStops[3];
+    v.position = gap + (v.from - gap) * coast * coast;
+    if (crossed(v.deadline)) cue("palm");
+    if (v.age >= v.deadline + .38) v.result = "lost";
+    return v.result;
+  }
   if (v.phase !== "fight") v.position = v.from + (shutterStops[v.level] - v.from) * slide;
   if (v.phase === "knock") {
     if (crossed(0.16)) cue(v.alarm ? "announce" : v.trick === "cart" ? "cart" : "knock");
@@ -271,6 +305,12 @@ function shopTick(v, dt, cue = () => {}) {
         cue("lower");
       }
     }
+  } else if (v.phase === "seal" && v.saved && v.slider != null && v.slideAt == null && elapsed >= .21) {
+    shopChange(v, "slide");
+    v.from = v.position;
+    v.slideAt = v.age;
+    v.deadline = v.age + 1.31 - v.hour * .06 + (v.reduced ? .65 : 0);
+    cue("skid");
   } else if (v.phase === "seal" && v.saved && v.follower!=null && !v.pursued && v.position<=.24) {
     v.pursued = true;
     v.pressure = .105;
@@ -339,6 +379,7 @@ function shopControls() {
   const text =
     state !== "visit" || v.phase === "camera"
       ? ""
+      : v.phase === "slide" ? (shopCan(v, false) ? w.slide : "")
       : v.phase === "fight"
         ? (v.pursued ? w.tail : w.tap)(v.required - v.taps)
         : v.phase === "knock"
@@ -391,7 +432,7 @@ function updateShop(dt) {
   }
   shift.seconds += dt;
   const result = shopTick(visitor, dt, (name) => {
-    if (name === "lower") fx.roll(visitor.follower == null ? .84 : .59, false, 0);
+    if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
     else if (name === "latch") fx.latch();
     else if (name === "board") {
       shift.queue[shift.index].entered = true;
