@@ -276,6 +276,10 @@ function railQueue(level, age) {
     const a = level.actors[i];
     // The close-up replaces the figure outside as it strikes the glass.
     if (age >= a.at && (!blocked(a) || (a.chase && railNearMiss(a, shut, seal)))) continue;
+    if (a.leap) {
+      drawLeaper(ctx,a.leap,Math.min(age,a.at));
+      continue;
+    }
     const m = a.chase ? chaseMotion(a, age) : busWalk(a, Math.min(age, a.at));
     if (m.hidden && (a.chase || !reduced)) continue;
     const p = m.u / (1 + (1 - m.u) * 1.55);

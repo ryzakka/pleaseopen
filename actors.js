@@ -422,7 +422,7 @@ function makeGhostRenderer(image) {
       color.fill(0, start, start + w);
       depth.fill(-Infinity, start, start + w);
     }
-    shadow(ctx, 0, 0, m.crawl ? 0.41 : 0.25, 0.55);
+    shadow(ctx, 0, 0, m.crawl ? 0.41 : 0.25, 0.55 - .31*(m.air ?? 0));
     for (const limb of body.limbs) {
       const contact = m.crawl ? limb.wrist : limb.ankle;
       shadow(
@@ -433,7 +433,7 @@ function makeGhostRenderer(image) {
         Math.max(0, 0.94 - 5 * contact.y),
       );
     }
-    if (!ceiling && top + h < H) {
+    if (!ceiling && !m.air && top + h < H) {
       ctx.save();
       ctx.globalAlpha *= 0.11;
       ctx.translate(0, top + h);

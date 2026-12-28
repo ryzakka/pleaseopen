@@ -82,6 +82,7 @@ const Stride = (() => {
     }
     if (chapter === 6 || chapter === 7) {
       for (const a of level.actors) {
+        if (a.leap) continue;
         if (a.chase) {
           const duration = a.at-a.reveal;
           const initial = a.chase==="flank" ? .46 : a.chase==="shadow" ? .65 : .57;

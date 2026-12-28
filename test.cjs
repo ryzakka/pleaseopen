@@ -4918,3 +4918,85 @@ test("Kasumi's disguised worker matches a survivor until the throw", () => {
     assert.ok(Math.abs(one.phase-two.phase)<1e-8);
   }
 });
+
+const Leap = require("./leap.js");
+test("The leaper lands two floor intervals out, plants both palms and never retreats", () => {
+  for (let bab=1; bab<=11; bab++) for (const soft of [false,true]) {
+    for (const pick of [0,.45,.99]) {
+      const j = Leap.flight(bab,-1,soft,3.2,()=>pick);
+      assert.ok([8,9,10].includes(j.span));
+      assert.equal(Leap.pose(j,j.launch).left*2,j.span);
+      const landing = Leap.pose(j,j.land);
+      assert.equal(landing.left*2*Stride.metres,1.5);
+      const air = Gait.crawler(Leap.pose(j,(j.land+j.launch)/2));
+      const palms = Gait.crawler(landing).limbs;
+      for (let i=0;i<2;i++) {
+        assert.ok(air.limbs[i].wrist.y>palms[i].wrist.y+.25);
+        assert.equal(palms[i].wrist.y,.049);
+      }
+      let prev = Infinity;
+      for (let f=0;f<150;f++) {
+        const m=Leap.pose(j,j.launch-1.78+(j.at-j.launch+1.78)*f/150);
+        assert.ok(m.left<=prev && m.left>0);
+        prev=m.left;
+      }
+      assert.equal(Leap.pose(j,j.at).left,0);
+      assert.ok(j.at-j.land>seal);
+    }
+  }
+});
+
+test("Jump, palm impact and the last scrape each sound once even at low frame rates", () => {
+  const j=Leap.flight(11,1,false,3.2);
+  for (const fps of [12,30,60,120]) {
+    const cues=[];
+    for (let i=0;i<fps*5;i++)
+      Leap.sounds(j,i/fps,(i+1)/fps,name=>cues.push(name));
+    assert.deepEqual(cues,["coil","jump","land","scrape"]);
+  }
+});
+
+test("A leap preserves every boarding and its real seal deadline across lift and transit speeds", () => {
+  const {lastPortrait} = require("./cinema.js");
+  for (const rate of [.72,1,1.33]) for (const bab of [1,5,7,11]) {
+    const human={kind:"H",at:5*rate,lane:-1};
+    const safe={rate,actors:[human,{kind:"G"}]};
+    const special=["snare","odd","pursuer","wedge","forest","incident","snag","mutant"]
+      .map(key=>({[key]:{},actors:[{kind:"G"}]}));
+    const stops=[{}, {}, ...special, safe, {}];
+    const ghost=Leap.plan(stops,bab,false,rate,null,()=>0);
+    assert.deepEqual(safe.actors,[human,ghost]);
+    assert.ok(special.every(s=>!s.actors[0].leap));
+    assert.ok(ghost.leap.launch>human.at/rate);
+    assert.deepEqual(lastPortrait(ghost,10,[]),["specter"]);
+    const latest=ghost.leap.at-seal;
+    assert.ok(latest>ghost.leap.land);
+    assert.ok(blockedByDoor(ghost.at,latest*rate,seal*rate));
+    assert.ok(!blockedByDoor(ghost.at,(latest+.001)*rate,seal*rate));
+  }
+});
+
+test("The jumping shopper attacks only after a rescue and leaves its score intact", () => {
+  const {shopAttacker}=require("./shop.js");
+  for (const close of [true,false]) {
+    const item=shopNight(()=>.42).find(v=>v.jumper);
+    assert.ok(!item.ghost && !item.double && item.slider==null && item.follower==null);
+    const v=shopVisit(item,false), events=[];
+    const advance=dt=>waitShop(v,dt,name=>events.push(name));
+    advance(v.delay+.1);
+    for(let i=0;i<4;i++){
+      assert.ok(shopInput(v,true));
+      advance(i===2?.71:.25);
+    }
+    advance(1.85);
+    assert.ok(v.saved && v.leap && !shopCan(v,true));
+    assert.equal(shopAttacker(v),"leaper");
+    advance(v.leap.land-v.age+.01);
+    assert.ok(shopCan(v,false));
+    assert.deepEqual(events.filter(e=>["board","jump","land"].includes(e)),["board","jump","land"]);
+    if(close)assert.ok(shopInput(v,false));
+    advance(1.2);
+    assert.equal(v.result,close?"saved":"lost");
+    assert.equal(events.filter(e=>e==="board").length,1);
+  }
+});

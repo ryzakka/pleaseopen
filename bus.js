@@ -316,6 +316,11 @@ const busScore = busRecord();
 const railScore = busRecord("pleaseopen.rail.1");
 let busRun;
 function nextCircuit(offset) {
+  const circuit = scheduleCircuit(offset);
+  Leap.plan(circuit,chapterNumber(chapter),reduced,1,null);
+  return circuit;
+}
+function scheduleCircuit(offset) {
   if (chapter !== 7) return busRoute(reduced, previousOdd(6), Math.random, offset, busRun.history);
   const villages = railRoute(reduced, offset, Math.random, busRun.history);
   planRailSignals(villages, busRun.history, reduced);
@@ -415,7 +420,8 @@ function busUpdate(prev) {
   else if (t >= opening && !isFinite(shut)) closeButton.disabled = false;
   for (const a of stop.actors) {
     if (t < a.start || prev >= a.at) continue;
-    if (t < shut + seal) {
+    if (a.leap) leapAudio(a.leap,prev,Math.min(t,shut+seal));
+    else if (t < shut + seal) {
       const walk = a.chase ? chaseMotion : busWalk;
       const m = walk(a, t);
       if (prev < a.reveal && t >= a.reveal) {

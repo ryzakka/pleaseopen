@@ -754,20 +754,24 @@ const Gait = (() => {
     const a = phase * tau;
     const lift = ease(1 - until / 0.98);
     const lean = Math.sin(a - 0.34);
+    // A leaper compresses on the front palms, tucks its knees in flight
+    // and takes the landing through bent elbows. Keep ground contacts fixed.
+    const air = m.air ?? 0, impact = m.impact ?? 0;
+    const rise = .47 * air, plant = m.plant ?? 0;
     const heave = mix(0.03, 0.046, rush) * Math.sin(2 * a - 0.48);
     const pelvis = {
       x: -lean * 0.041,
-      y: 0.3 - heave * 0.5,
+      y: 0.3 - heave * 0.5 + rise - (m.air != null ? .11*windup : 0) - .13*impact,
       z: -0.285 + surge,
     };
     const chest = {
       x: lean * 0.043,
-      y: 0.364 + heave + lift * 0.108 - windup * 0.085,
+      y: 0.364 + heave + lift * 0.108 - windup * 0.085 + rise - .16*impact,
       z: surge + 0.04 * rush - 0.05 * windup,
     };
     const head = {
       x: chest.x + Math.sin(a - 0.76) * 0.022,
-      y: chest.y + 0.042 + lift * 0.105,
+      y: chest.y + 0.042 + lift * 0.105 + .104*air - .07*impact,
       z: chest.z + 0.128 + 0.043 * rush,
     };
     const limbs = [-1, 1].map((side) => {
@@ -785,14 +789,15 @@ const Gait = (() => {
         z: chest.z + side * 0.055 * Math.cos(a),
       };
       const wrist = {
-        x: side * (0.194 + 0.07 * Math.sin(palm.swing * Math.PI)),
-        y: 0.049 + palm.y,
-        z: 0.121 + palm.z,
+        x: side * (0.194 + 0.07 * Math.sin(palm.swing * Math.PI) + .108*air + .074*impact),
+        y: 0.049 + palm.y*(1-plant) + rise + .24*air,
+        z: 0.121 + palm.z*(1-plant) + .32*air,
       };
       const elbow = joint(shoulder, wrist, 0.262, -1);
       elbow.x += side * (0.075 + 0.058 * Math.sin(palm.swing * Math.PI));
       const hip = { x: pelvis.x + side * 0.087, y: pelvis.y, z: pelvis.z };
-      const ankle = { x: side * 0.148, y: 0.04 + hind.y, z: hind.z - 0.384 };
+      const ankle = { x: side * (0.148+.07*air), y: 0.04 + hind.y + rise + .16*air,
+        z: hind.z - 0.384 - .18*air };
       const knee = joint(hip, ankle, 0.232, 1);
       knee.x += side * 0.126;
       return { side, shoulder, elbow, wrist, hip, knee, ankle };

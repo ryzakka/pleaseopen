@@ -1504,6 +1504,20 @@ const fx = (() => {
       play(247, 74, 0.2, 0.18, 0.064);
       play(980, 180, 0.32, 0.22, 0, true);
     },
+    leap(cue,side) {
+      if (!ac || muted) return;
+      const target = inHall(cue === "coil" ? side*.45 : 0,.22);
+      if (cue === "coil") {
+        play(1780,410,.17,.17,0,true,target);
+        play(243,79,.15,.14,.034,false,target);
+      } else if (cue === "jump") {
+        play(98,45,.23,.2,0,false,target);
+        play(490,2250,.33,.24,0,true,target,.05);
+      } else if (cue === "land") {
+        play(139,36,.37,.39,0,false,target,.003);
+        for (const delay of [0,.039]) play(1730,124,.14,.29,delay,true,target,.003);
+      } else play(950,114,.14,.18,0,true,target);
+    },
     rush() {
       // A short rasp and a low impact as the ghost pushes off.
       play(165, 43, 0.42, 0.28);

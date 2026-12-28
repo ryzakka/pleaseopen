@@ -1379,6 +1379,8 @@ form button {
   padding:5px 10px;height:auto!important; color:#e9dfc7;
 }
 #cab[data-chapter="8"].portrait #hint {width:96%!important;top:29%!important;bottom:auto}
+#cab[data-chapter="8"]:not(.portrait) #hint.leap {top:12%!important}
+#cab[data-chapter="8"].portrait #hint.leap {top:16%!important}
 #cab[data-chapter="8"].portrait #count {left:3%!important;bottom:9%}
 #cab[data-chapter="8"] :is(#key,#openKey) {box-shadow:0 2px 5px #0009}
 #cab[data-chapter="8"] button:enabled #openKey {box-shadow:0 0 13px #efd48890}

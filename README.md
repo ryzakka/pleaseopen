@@ -139,6 +139,20 @@ jatuh dan pengejaran berkelompok tetap memakai urutan aksinya sendiri.
 Saat pintu macet, sosok bisa menunggu di kejauhan sebelum mengejar.
 Posisi, pijakan dan waktu tiba mengikuti lintasan di `stride.js`.
 
+### Pelompat
+
+Di sebelas bab, Pelompat bisa muncul di satu hentian acak per perjalanan
+atau putaran. Ia merendahkan tubuh, melompat dari jarak 8–10 langkah
+dan mendarat dengan kedua telapak tangan tepat dua langkah (1,5 meter)
+dari pintu. Setelah itu ia merangkak langsung ke ambang. Jika ada penumpang,
+ia baru melompat setelah penumpang terakhir masuk.
+
+Tutup pintu begitu ia melompat. Pada mode biasa, setelah ia mendarat,
+sisa waktu untuk menekan tombol di lift menyusut dari sekitar 407 milidetik
+di bab pertama menjadi 130 milidetik di tambang. Di minimarket, waspadai
+lorong setelah pelanggan masuk. Tekan ▼ sekali untuk menjatuhkan pintu.
+Pelanggan yang sudah masuk tetap terhitung selamat.
+
 ## Saat pintu tertahan
 
 Di semua bab, gunakan tombol tindakan yang sudah ada. Angka lantai tetap

@@ -1463,6 +1463,7 @@ const Stride = (() => {
     }
     if (chapter === 6 || chapter === 7) {
       for (const a of level.actors) {
+        if (a.leap) continue;
         if (a.chase) {
           const duration = a.at-a.reveal;
           const initial = a.chase==="flank" ? .46 : a.chase==="shadow" ? .65 : .57;
@@ -1573,6 +1574,115 @@ const Stride = (() => {
   return {length, metres, speeds, seconds, course, landing, challenge, advance};
 })();
 if (typeof module !== "undefined") module.exports = Stride;
+
+;
+// A single travelling apparition. Distances are 75 cm floor intervals,
+// timestamps are real seconds, including on lifts with a faster NPC clock.
+const Leap = (() => {
+  const unit = x => Math.max(0,Math.min(1,x));
+  const ease = x => unit(x)**2 * (3 - 2*unit(x));
+
+  function flight(bab, side, soft, launch, random = Math.random) {
+    const heat = (bab - 1) / 10;
+    const span = 8 + Math.floor(random()*3);
+    const air = .52 - .12*heat + (soft ? .14 : 0);
+    const land = launch + air;
+    const resume = land + .30 - .11*heat + (soft ? .24 : 0);
+    const charge = (bab < 6 ? 2/3 : .5) + (soft ? .12 : 0);
+    return {side, soft, span, launch, land, resume, at:resume+charge};
+  }
+
+  function pose(j, time) {
+    const {side, soft, span, launch, land, resume, at} = j;
+    const approach = unit((launch - .28 - time)/1.5);
+    const fly = unit((time-launch)/(land-launch));
+    const arc = 4*fly*(1-fly);
+    const run = unit((time-resume)/(at-resume));
+    const spring = ease((time-launch+.28)/.19) * ease((launch-time)/.09);
+    const impact = ease((time-land)/.065) * ease((resume-time)/(resume-land-.065));
+    const steps = 4*approach + (span-2)*(1-fly) + 2*(1-run);
+    const phase = (1-approach)*2 + run;
+    return {
+      left:steps/2, phase, crawl:true, ghost:true,
+      span:.84, until:steps/2, windup:spring, rush:run,
+      surge:.018*Math.sin(phase*4*Math.PI),
+      lane:side*(1-fly)*(.35+.24*approach),
+      air:arc*(soft ? .45 : 1), impact,
+      plant:ease((fly-.7)/.3)*(1-ease(run/.21)),
+      visible:time>=launch-1.78,
+    };
+  }
+
+  // Reserve an ordinary encounter once per route. Do not take a slot
+  // from a jam, a masked chase, a story beat or a platform signal.
+  function plan(stops, bab, soft, baseRate, haunting, random = Math.random) {
+    const slots = [];
+    for (let i=2;i<stops.length-1;i++) {
+      const s = stops[i];
+      if (!s.actors.length || s.terminal || s.pursuer || s.echo || s.snare ||
+          s.odd || s.forest || s.phantom || s.wedge || s.snag || s.bait ||
+          s.mutant || s.incident || s.scare || s.hand ||
+          (haunting && [haunting.index,haunting.echo].includes(i))) continue;
+      const last = s.actors.at(-1);
+      if (s.actors.slice(0,-1).some(a=>a.kind!=="H")) continue;
+      if (s.actors.some(a=>a.hunt || a.omen || a.act || a.trip || a.grab ||
+          a.trail || a.pass || a.crutch || a.falseReflection || a.watchAt!=null)) continue;
+      if (last.kind!=="H" && (last.entry || last.panic || last.tail || last.approach?.borrow ||
+          last.trick || last.seat || last.mask || last.form==="breach")) continue;
+      slots.push(s);
+    }
+    if (!slots.length) return;
+    const stop = slots[Math.floor(random()*slots.length)];
+    const rate = stop.rate ?? baseRate;
+    if (stop.actors.at(-1).kind !== "H") stop.actors.pop();
+    const lead = stop.actors.at(-1);
+    const side = -Math.sign(lead?.lane || stop.side || 1);
+    // Wait for the last passenger to clear the threshold. The opposite
+    // lane keeps the wind-up readable as they turn into the cabin.
+    const launch = lead ? lead.at/rate+.08+random()*.26 : 3.15+random()*.88;
+    const leap = flight(bab,side,soft,launch,random);
+    const actor = {kind:"G",form:"leaper",skin:0,crawl:true,lane:side,leap,
+      start:launch-1.78,at:leap.at*rate,pace:rate};
+    stop.actors.push(actor);
+    if (stop.breach) delete stop.breach;
+    return actor;
+  }
+
+  function sounds(j, before, now, cue) {
+    const hit = t => before<t && t<=now;
+    if (hit(j.launch-.24)) cue("coil");
+    if (hit(j.launch)) cue("jump");
+    if (hit(j.land)) cue("land");
+    if (hit((j.resume+j.at)/2)) cue("scrape");
+  }
+  return {flight, pose, plan, sounds};
+})();
+if (typeof module !== "undefined") module.exports = Leap;
+
+function leapAudio(j, before, now) {
+  Leap.sounds(j,before,now,name=>fx.leap(name,j.side));
+}
+
+function drawLeaper(g,j,time,width,height) {
+  const m = Leap.pose(j,time);
+  if (!m.visible) return;
+  const z = .975 + Gait.speed*m.left;
+  const light = (.49+.71*clamp(2/z))*smooth((time-j.launch+1.78)/.25);
+  g.save();
+  if (chapter === shopId) {
+    // The open shutter has its own camera and sill.
+    const k = Math.min(width/390,height/360);
+    g.translate(width/2,height*.94);
+    g.scale(k,k);
+    g.translate(-480,-515);
+  } else if (!isLift(chapter)) {
+    g.translate(480,452);
+    g.scale(.68,.68);
+    g.translate(-480,-515);
+  } else actorSpace();
+  renderGhost(g,m,m.lane,z,light);
+  g.restore();
+}
 
 ;
 // The doors and motor use real seconds. Actor cues, motion and deadlines
@@ -4223,6 +4333,20 @@ const fx = (() => {
       play(247, 74, 0.2, 0.18, 0.064);
       play(980, 180, 0.32, 0.22, 0, true);
     },
+    leap(cue,side) {
+      if (!ac || muted) return;
+      const target = inHall(cue === "coil" ? side*.45 : 0,.22);
+      if (cue === "coil") {
+        play(1780,410,.17,.17,0,true,target);
+        play(243,79,.15,.14,.034,false,target);
+      } else if (cue === "jump") {
+        play(98,45,.23,.2,0,false,target);
+        play(490,2250,.33,.24,0,true,target,.05);
+      } else if (cue === "land") {
+        play(139,36,.37,.39,0,false,target,.003);
+        for (const delay of [0,.039]) play(1730,124,.14,.29,delay,true,target,.003);
+      } else play(950,114,.14,.18,0,true,target);
+    },
     rush() {
       // A short rasp and a low impact as the ghost pushes off.
       play(165, 43, 0.42, 0.28);
@@ -4572,7 +4696,7 @@ function planDeparture(
   if (actor.watchAt == null && !blockedByDoor(actor.at, shut, seal))
     return { type: "breach", hold: 0 };
   // A sealed doorway stops the invisible visitor without a visible strike.
-  if (actor.trail) return { type: "leave", hold: 0 };
+  if (actor.trail || actor.leap) return { type: "leave", hold: 0 };
   const victim = actors.findLast(
     (a) => a.kind === "H" && blockedByDoor(a.at, shut, seal),
   );
@@ -8077,20 +8201,24 @@ const Gait = (() => {
     const a = phase * tau;
     const lift = ease(1 - until / 0.98);
     const lean = Math.sin(a - 0.34);
+    // A leaper compresses on the front palms, tucks its knees in flight
+    // and takes the landing through bent elbows. Keep ground contacts fixed.
+    const air = m.air ?? 0, impact = m.impact ?? 0;
+    const rise = .47 * air, plant = m.plant ?? 0;
     const heave = mix(0.03, 0.046, rush) * Math.sin(2 * a - 0.48);
     const pelvis = {
       x: -lean * 0.041,
-      y: 0.3 - heave * 0.5,
+      y: 0.3 - heave * 0.5 + rise - (m.air != null ? .11*windup : 0) - .13*impact,
       z: -0.285 + surge,
     };
     const chest = {
       x: lean * 0.043,
-      y: 0.364 + heave + lift * 0.108 - windup * 0.085,
+      y: 0.364 + heave + lift * 0.108 - windup * 0.085 + rise - .16*impact,
       z: surge + 0.04 * rush - 0.05 * windup,
     };
     const head = {
       x: chest.x + Math.sin(a - 0.76) * 0.022,
-      y: chest.y + 0.042 + lift * 0.105,
+      y: chest.y + 0.042 + lift * 0.105 + .104*air - .07*impact,
       z: chest.z + 0.128 + 0.043 * rush,
     };
     const limbs = [-1, 1].map((side) => {
@@ -8108,14 +8236,15 @@ const Gait = (() => {
         z: chest.z + side * 0.055 * Math.cos(a),
       };
       const wrist = {
-        x: side * (0.194 + 0.07 * Math.sin(palm.swing * Math.PI)),
-        y: 0.049 + palm.y,
-        z: 0.121 + palm.z,
+        x: side * (0.194 + 0.07 * Math.sin(palm.swing * Math.PI) + .108*air + .074*impact),
+        y: 0.049 + palm.y*(1-plant) + rise + .24*air,
+        z: 0.121 + palm.z*(1-plant) + .32*air,
       };
       const elbow = joint(shoulder, wrist, 0.262, -1);
       elbow.x += side * (0.075 + 0.058 * Math.sin(palm.swing * Math.PI));
       const hip = { x: pelvis.x + side * 0.087, y: pelvis.y, z: pelvis.z };
-      const ankle = { x: side * 0.148, y: 0.04 + hind.y, z: hind.z - 0.384 };
+      const ankle = { x: side * (0.148+.07*air), y: 0.04 + hind.y + rise + .16*air,
+        z: hind.z - 0.384 - .18*air };
       const knee = joint(hip, ankle, 0.232, 1);
       knee.x += side * 0.126;
       return { side, shoulder, elbow, wrist, hip, knee, ankle };
@@ -9623,7 +9752,7 @@ function makeGhostRenderer(image) {
       color.fill(0, start, start + w);
       depth.fill(-Infinity, start, start + w);
     }
-    shadow(ctx, 0, 0, m.crawl ? 0.41 : 0.25, 0.55);
+    shadow(ctx, 0, 0, m.crawl ? 0.41 : 0.25, 0.55 - .31*(m.air ?? 0));
     for (const limb of body.limbs) {
       const contact = m.crawl ? limb.wrist : limb.ankle;
       shadow(
@@ -9634,7 +9763,7 @@ function makeGhostRenderer(image) {
         Math.max(0, 0.94 - 5 * contact.y),
       );
     }
-    if (!ceiling && top + h < H) {
+    if (!ceiling && !m.air && top + h < H) {
       ctx.save();
       ctx.globalAlpha *= 0.11;
       ctx.translate(0, top + h);
@@ -13289,6 +13418,10 @@ function railQueue(level, age) {
     const a = level.actors[i];
     // The close-up replaces the figure outside as it strikes the glass.
     if (age >= a.at && (!blocked(a) || (a.chase && railNearMiss(a, shut, seal)))) continue;
+    if (a.leap) {
+      drawLeaper(ctx,a.leap,Math.min(age,a.at));
+      continue;
+    }
     const m = a.chase ? chaseMotion(a, age) : busWalk(a, Math.min(age, a.at));
     if (m.hidden && (a.chase || !reduced)) continue;
     const p = m.u / (1 + (1 - m.u) * 1.55);
@@ -13859,6 +13992,11 @@ const busScore = busRecord();
 const railScore = busRecord("pleaseopen.rail.1");
 let busRun;
 function nextCircuit(offset) {
+  const circuit = scheduleCircuit(offset);
+  Leap.plan(circuit,chapterNumber(chapter),reduced,1,null);
+  return circuit;
+}
+function scheduleCircuit(offset) {
   if (chapter !== 7) return busRoute(reduced, previousOdd(6), Math.random, offset, busRun.history);
   const villages = railRoute(reduced, offset, Math.random, busRun.history);
   planRailSignals(villages, busRun.history, reduced);
@@ -13958,7 +14096,8 @@ function busUpdate(prev) {
   else if (t >= opening && !isFinite(shut)) closeButton.disabled = false;
   for (const a of stop.actors) {
     if (t < a.start || prev >= a.at) continue;
-    if (t < shut + seal) {
+    if (a.leap) leapAudio(a.leap,prev,Math.min(t,shut+seal));
+    else if (t < shut + seal) {
       const walk = a.chase ? chaseMotion : busWalk;
       const m = walk(a, t);
       if (prev < a.reveal && t >= a.reveal) {
@@ -14497,6 +14636,7 @@ function shadeRider([img, x, y, w, h, flip], exposure) {
 }
 
 function busPerson(a, age, hall) {
+  if (a.leap) return drawLeaper(ctx,a.leap,age);
   const m = busWalk(a, age);
   if (m.hidden && !reduced) return;
   const far = a.approach === "crosswalk" || a.approach === "alley";
@@ -14736,6 +14876,7 @@ function renderBus() {
 ;
 // One shift. Every hour has three rescues, with shorter pauses and more
 // apparitions as dawn approaches. Only resolve an interval after the gate seals.
+const shopLeap = typeof module === "undefined" ? Leap : require("./leap.js");
 const shutterStops = [0, 0.05, 0.12, 0.25, 1];
 function shopNight(random = Math.random) {
   const pick = (list) => list[Math.floor(random() * list.length)];
@@ -14845,6 +14986,15 @@ function shopNight(random = Math.random) {
       }
     }
   }
+  // A different rescue opens the full-height lane for a jump. Leave
+  // the two teaching visits and every existing slide / tail intact.
+  const rescues = queue.filter(v => v.hour && !v.ghost && !v.double &&
+    v.slider == null && v.follower == null && !v.camera);
+  const quiet = rescues.filter(v => {
+    const i = queue.indexOf(v);
+    return [queue[i-1],queue[i+1]].every(n=>!n || (!n.alarm && n.slider==null && n.follower==null));
+  });
+  if (rescues.length) pick(quiet.length ? quiet : rescues).jumper = true;
   return queue;
 }
 
@@ -14934,6 +15084,7 @@ function shopPace(v) {
   return v.ghost ? 0.18 : 0.225;
 }
 function shopAttacker(v) {
+  if (v.leap) return "leaper";
   if (v.slideAt != null) return v.slider;
   if (v.pursued) return v.follower;
   return v.double && v.breach ? (v.role + 1) % 6 : v.role;
@@ -14959,6 +15110,11 @@ function shopTick(v, dt, cue = () => {}) {
   const elapsed = v.age - v.phaseAt;
   const motion = Math.min(1, Math.max(0, (v.age - v.moveAt) / v.motion));
   const slide = motion * motion * (3 - 2 * motion);
+  if (v.phase === "slide" && v.leap) {
+    shopLeap.sounds(v.leap,before,v.age,cue);
+    if (v.age >= v.deadline) v.result = "lost";
+    return v.result;
+  }
   if (v.phase === "slide") {
     // The motor coasts to a stop with just enough clearance for a prone body.
     const coast = Math.max(0, 1 - elapsed / .68);
@@ -15037,6 +15193,12 @@ function shopTick(v, dt, cue = () => {}) {
       if (crossed(v.phaseAt + 1.67)) cue("board");
       if (elapsed >= 2.03) {
         v.saved = true;
+        if (v.jumper) {
+          shopChange(v,"slide");
+          v.leap = shopLeap.flight(3,v.side,v.reduced,v.age+.39);
+          v.deadline = v.leap.at;
+          return;
+        }
         shopChange(v, "seal");
         shopMove(v, 0, 0.84);
         cue("lower");
@@ -15113,6 +15275,7 @@ function shopControls() {
     w = words.shop;
   el("railOpen").disabled = state !== "visit" || !shopCan(v, true);
   closeButton.disabled = state !== "visit" || !shopCan(v, false);
+  el("hint").classList.toggle("leap",!!v.leap && v.phase==="slide");
   const text =
     state !== "visit" || v.phase === "camera"
       ? ""
@@ -15169,7 +15332,10 @@ function updateShop(dt) {
   }
   shift.seconds += dt;
   const result = shopTick(visitor, dt, (name) => {
-    if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
+    if (visitor.leap) {
+      if (name === "latch") fx.latch();
+      else fx.leap(name,visitor.side);
+    } else if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
     else if (name === "latch") fx.latch();
     else if (name === "board") {
       shift.queue[shift.index].entered = true;
@@ -15181,7 +15347,7 @@ function updateShop(dt) {
     state = "caught";
     t = 0;
     cab.classList.add("breach");
-    fx.alarm(null, shopAttacker(visitor) % 3);
+    fx.alarm(null, visitor.leap ? null : shopAttacker(visitor) % 3);
   } else if (result) {
     if (result === "missed") {
       shift.missed++;
@@ -15276,6 +15442,10 @@ function shopPhoto(g, inside) {
   g.drawImage(img, (img.width - width) / 2, inside ? 0 : 630, width, height, 0, 0, w, h);
 }
 function shopFace(g, role, x, y, size) {
+  if (role === "leaper") {
+    g.drawImage(art.ghosts,406,810,428,444,x-size/2,y-size*.84,size,size*444/428);
+    return;
+  }
   const img = role < 3 ? art.shopFaces : art.shopMasks;
   const n = img.width / 3;
   g.drawImage(
@@ -15921,6 +16091,7 @@ function shopThreshold(g, v, W, H) {
     return;
   }
   if (v.saved) {
+    if (v.leap) return drawLeaper(g,v.leap,Math.min(v.age,v.deadline),W,H);
     if (v.slideAt != null) return shopSlider(g, v, W, H);
     if (v.follower == null) return;
     // During automatic closure a second body races into the narrowing gap.
@@ -16180,7 +16351,7 @@ function renderShop() {
     g.drawImage(img, 366, 0, 940, 941, x, 0, W, h);
   }
   const gap = Math.min(H, Math.max(0, Math.round(v.position * H + shake)));
-  const slipped = v.phase === "slide" && age >= v.deadline;
+  const slipped = !v.leap && v.phase === "slide" && age >= v.deadline;
   const crossing = slipped || (v.phase === "admit" && (v.breach || gap === H));
   g.save();
   g.translate(x, y);
@@ -16509,6 +16680,7 @@ function finishOpening() {
 // Match the order of visitorScare: a disguised resident's final role
 // takes priority over the approach animation, including borrowed faces.
 function lastPortrait(actor, location, faces) {
+  if (actor.leap) return ["specter"];
   if (actor.mutation) return [actor.cast === 3 ? "minatoFaces" : "kuroganeFaces", actor.role % 2, actor.role >> 1, 2, 2];
   if (actor.form==="cartBoy") return ["twins",2,3,4,4];
   if (actor.hunt) return ["huntFaces", actor.hunt.chapter - 2, actor.hunt.row, 4, 3];
@@ -19442,6 +19614,7 @@ function start() {
   if (isLift(chapter)) {
     for (const level of stops)
       Stride.landing(level, chapter, level.rate ?? chapters[chapter].rate, roomBounds);
+    Leap.plan(stops,chapterNumber(chapter),reduced,chapters[chapter].rate,haunting);
   }
   fx.building(chapter);
   index = 0;
@@ -19858,7 +20031,9 @@ function stepGame(dt) {
         else if (a.seat || a.form === "grin") fx.unmask(a.lane);
         else fx.rattle();
       }
-      if (a.trail) {
+      if (a.leap) {
+        leapAudio(a.leap,prev,Math.min(t,shut+seal));
+      } else if (a.trail) {
         for (const step of a.trail) {
           if (step.at > now || step.at >= sealedAt) break;
           if (step.at > before) fx.wetStep(step.distance, step.side);
@@ -20029,6 +20204,7 @@ function drawPerson(a, actor, time) {
   const left = outside ? Math.max(a.at - time, 0.04) : a.at - time;
   if (left < 0) return;
   let clock = outside ? Math.min(time, a.at - 0.04) : time;
+  if (a.leap) return drawLeaper(ctx,a.leap,clock/a.pace);
   if (a.act && a.act.launch == null && outageAge < 0.58)
     clock = Math.min(clock, a.act.start - 0.001);
   if (a.trail) {
@@ -20374,7 +20550,7 @@ function renderScene() {
     const shake = reduced ? 0 : Math.sin(t * 120) * 10;
     const z = reduced ? 1 : smooth(t / 0.21);
     if (killer.forest) forestScare(killer,t,shake);
-    else if (chapter === 7) railScare(killer, z, shake);
+    else if (chapter === 7 && !killer.leap) railScare(killer, z, shake);
     else if (!visitorScare(killer, z, shake)) {
       const h = killer.crawl ? 490 + z * 540 : 1080 + z * 1220;
       // The impact cut uses the original close-up portrait.

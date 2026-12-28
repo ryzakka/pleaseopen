@@ -235,6 +235,7 @@ function start() {
   if (isLift(chapter)) {
     for (const level of stops)
       Stride.landing(level, chapter, level.rate ?? chapters[chapter].rate, roomBounds);
+    Leap.plan(stops,chapterNumber(chapter),reduced,chapters[chapter].rate,haunting);
   }
   fx.building(chapter);
   index = 0;
@@ -651,7 +652,9 @@ function stepGame(dt) {
         else if (a.seat || a.form === "grin") fx.unmask(a.lane);
         else fx.rattle();
       }
-      if (a.trail) {
+      if (a.leap) {
+        leapAudio(a.leap,prev,Math.min(t,shut+seal));
+      } else if (a.trail) {
         for (const step of a.trail) {
           if (step.at > now || step.at >= sealedAt) break;
           if (step.at > before) fx.wetStep(step.distance, step.side);
@@ -822,6 +825,7 @@ function drawPerson(a, actor, time) {
   const left = outside ? Math.max(a.at - time, 0.04) : a.at - time;
   if (left < 0) return;
   let clock = outside ? Math.min(time, a.at - 0.04) : time;
+  if (a.leap) return drawLeaper(ctx,a.leap,clock/a.pace);
   if (a.act && a.act.launch == null && outageAge < 0.58)
     clock = Math.min(clock, a.act.start - 0.001);
   if (a.trail) {
@@ -1167,7 +1171,7 @@ function renderScene() {
     const shake = reduced ? 0 : Math.sin(t * 120) * 10;
     const z = reduced ? 1 : smooth(t / 0.21);
     if (killer.forest) forestScare(killer,t,shake);
-    else if (chapter === 7) railScare(killer, z, shake);
+    else if (chapter === 7 && !killer.leap) railScare(killer, z, shake);
     else if (!visitorScare(killer, z, shake)) {
       const h = killer.crawl ? 490 + z * 540 : 1080 + z * 1220;
       // The impact cut uses the original close-up portrait.

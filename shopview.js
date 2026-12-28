@@ -47,6 +47,10 @@ function shopPhoto(g, inside) {
   g.drawImage(img, (img.width - width) / 2, inside ? 0 : 630, width, height, 0, 0, w, h);
 }
 function shopFace(g, role, x, y, size) {
+  if (role === "leaper") {
+    g.drawImage(art.ghosts,406,810,428,444,x-size/2,y-size*.84,size,size*444/428);
+    return;
+  }
   const img = role < 3 ? art.shopFaces : art.shopMasks;
   const n = img.width / 3;
   g.drawImage(
@@ -692,6 +696,7 @@ function shopThreshold(g, v, W, H) {
     return;
   }
   if (v.saved) {
+    if (v.leap) return drawLeaper(g,v.leap,Math.min(v.age,v.deadline),W,H);
     if (v.slideAt != null) return shopSlider(g, v, W, H);
     if (v.follower == null) return;
     // During automatic closure a second body races into the narrowing gap.
@@ -951,7 +956,7 @@ function renderShop() {
     g.drawImage(img, 366, 0, 940, 941, x, 0, W, h);
   }
   const gap = Math.min(H, Math.max(0, Math.round(v.position * H + shake)));
-  const slipped = v.phase === "slide" && age >= v.deadline;
+  const slipped = !v.leap && v.phase === "slide" && age >= v.deadline;
   const crossing = slipped || (v.phase === "admit" && (v.breach || gap === H));
   g.save();
   g.translate(x, y);

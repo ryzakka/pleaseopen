@@ -1,5 +1,6 @@
 // One shift. Every hour has three rescues, with shorter pauses and more
 // apparitions as dawn approaches. Only resolve an interval after the gate seals.
+const shopLeap = typeof module === "undefined" ? Leap : require("./leap.js");
 const shutterStops = [0, 0.05, 0.12, 0.25, 1];
 function shopNight(random = Math.random) {
   const pick = (list) => list[Math.floor(random() * list.length)];
@@ -109,6 +110,15 @@ function shopNight(random = Math.random) {
       }
     }
   }
+  // A different rescue opens the full-height lane for a jump. Leave
+  // the two teaching visits and every existing slide / tail intact.
+  const rescues = queue.filter(v => v.hour && !v.ghost && !v.double &&
+    v.slider == null && v.follower == null && !v.camera);
+  const quiet = rescues.filter(v => {
+    const i = queue.indexOf(v);
+    return [queue[i-1],queue[i+1]].every(n=>!n || (!n.alarm && n.slider==null && n.follower==null));
+  });
+  if (rescues.length) pick(quiet.length ? quiet : rescues).jumper = true;
   return queue;
 }
 
@@ -198,6 +208,7 @@ function shopPace(v) {
   return v.ghost ? 0.18 : 0.225;
 }
 function shopAttacker(v) {
+  if (v.leap) return "leaper";
   if (v.slideAt != null) return v.slider;
   if (v.pursued) return v.follower;
   return v.double && v.breach ? (v.role + 1) % 6 : v.role;
@@ -223,6 +234,11 @@ function shopTick(v, dt, cue = () => {}) {
   const elapsed = v.age - v.phaseAt;
   const motion = Math.min(1, Math.max(0, (v.age - v.moveAt) / v.motion));
   const slide = motion * motion * (3 - 2 * motion);
+  if (v.phase === "slide" && v.leap) {
+    shopLeap.sounds(v.leap,before,v.age,cue);
+    if (v.age >= v.deadline) v.result = "lost";
+    return v.result;
+  }
   if (v.phase === "slide") {
     // The motor coasts to a stop with just enough clearance for a prone body.
     const coast = Math.max(0, 1 - elapsed / .68);
@@ -301,6 +317,12 @@ function shopTick(v, dt, cue = () => {}) {
       if (crossed(v.phaseAt + 1.67)) cue("board");
       if (elapsed >= 2.03) {
         v.saved = true;
+        if (v.jumper) {
+          shopChange(v,"slide");
+          v.leap = shopLeap.flight(3,v.side,v.reduced,v.age+.39);
+          v.deadline = v.leap.at;
+          return;
+        }
         shopChange(v, "seal");
         shopMove(v, 0, 0.84);
         cue("lower");
@@ -377,6 +399,7 @@ function shopControls() {
     w = words.shop;
   el("railOpen").disabled = state !== "visit" || !shopCan(v, true);
   closeButton.disabled = state !== "visit" || !shopCan(v, false);
+  el("hint").classList.toggle("leap",!!v.leap && v.phase==="slide");
   const text =
     state !== "visit" || v.phase === "camera"
       ? ""
@@ -433,7 +456,10 @@ function updateShop(dt) {
   }
   shift.seconds += dt;
   const result = shopTick(visitor, dt, (name) => {
-    if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
+    if (visitor.leap) {
+      if (name === "latch") fx.latch();
+      else fx.leap(name,visitor.side);
+    } else if (name === "lower") fx.roll(visitor.slider != null ? .45 : visitor.follower == null ? .84 : .59, false, 0);
     else if (name === "latch") fx.latch();
     else if (name === "board") {
       shift.queue[shift.index].entered = true;
@@ -445,7 +471,7 @@ function updateShop(dt) {
     state = "caught";
     t = 0;
     cab.classList.add("breach");
-    fx.alarm(null, shopAttacker(visitor) % 3);
+    fx.alarm(null, visitor.leap ? null : shopAttacker(visitor) % 3);
   } else if (result) {
     if (result === "missed") {
       shift.missed++;

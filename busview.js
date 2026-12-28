@@ -480,6 +480,7 @@ function shadeRider([img, x, y, w, h, flip], exposure) {
 }
 
 function busPerson(a, age, hall) {
+  if (a.leap) return drawLeaper(ctx,a.leap,age);
   const m = busWalk(a, age);
   if (m.hidden && !reduced) return;
   const far = a.approach === "crosswalk" || a.approach === "alley";
