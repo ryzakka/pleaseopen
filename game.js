@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   ...[
     "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
-    "climbers", "site", "cast9", "siteFaces", "kasumi", "kasumiFaces", "rescue", "rescueFaces", "twins", "tower",
+    "climbers", "site", "cast9", "siteFaces", "kasumi", "kasumiFaces", "minatoShift", "kuroganeShift", "minatoFaces", "kuroganeFaces", "rescue", "rescueFaces", "twins", "tower",
     "lift",
     "cover",
     "placesA",
@@ -223,6 +223,7 @@ function start() {
   planTwins(stops, chapter, reduced);
   haunting = chapter >= 6 ? null : planHaunting(stops, reduced);
 
+  planMutations(stops, chapter, seal, reduced, haunting);
   planSnares(stops, chapter, reduced, haunting);
   planOmens(stops, chapter, seal, reduced, haunting);
   planHunts(stops, chapter, seal, reduced, haunting);
@@ -306,8 +307,8 @@ function closeLift() {
   }
   if (stop.snare) {
     const s = stop.snare;
-    if (s.kind === "grab" && t < s.contact) {
-      // Leaving before the attack still costs the player this passenger.
+    if ((s.kind === "grab" || s.kind === "line") && t < s.contact) {
+      // A line can be dodged. Escaping a grab early costs the passenger.
       s.abandoned = true;
       shut = t;
       departure = { type: "leave", hold: 0 };
@@ -583,9 +584,12 @@ function update(dt) {
       if (before < stop.bait.cross && now >= stop.bait.cross) fx.gasp(slow.lane);
     }
     for (const a of stop.actors) {
-      if (a.form==="breach" && !isFinite(shut)) {
+      if ((a.form === "breach" || a.mutation) && !isFinite(shut)) {
         const cue=a.reveal-.34*npcRate;
-        if (before<cue && now>=cue) fx.siteWarning(a.role,a.lane);
+        if (before < cue && now >= cue) {
+          if (a.mutation) fx.shiftSignal(a, false);
+          else fx.siteWarning(a.role, a.lane);
+        }
       }
       if (a.watchAt != null && now >= a.watchAt) continue;
       if (a.omen && now < sealedAt) {
@@ -622,7 +626,8 @@ function update(dt) {
         !a.hunt && !a.omen && !a.mask && (!a.act || a.act.kind === "chase") &&
         a.reveal > before && a.reveal <= now && now < sealedAt
       ) {
-        if (a.form==="fold") fx.snap();
+        if (a.mutation) fx.shiftSignal(a, true);
+        else if (a.form==="fold") fx.snap();
         else if (a.form==="split") fx.unmask(a.lane);
         else if (chapter === siteId) fx.siteReveal(a.role, a.lane);
         else if (a.approach || a.act) fx.unmask(a.lane);
@@ -1189,8 +1194,9 @@ function renderScene() {
   const snare = !moving && !stop.snare?.abandoned && stop.snare;
   const wedge = !moving && stop.wedge && t>=stop.wedge.launch &&
     (shut===Infinity || stop.wedge.end<Infinity) && wedgeFrame(stop.wedge,t,reduced);
-  const burst = !moving && stop.breach && !reduced &&
-    stop.breach.reveal < (shut+seal)*npcRate ? t-stop.breach.reveal/npcRate : -1;
+  const threat = stop.breach || stop.mutant;
+  const burst = !moving && threat && !reduced && !stop.snare?.abandoned &&
+    threat.reveal < (shut+seal)*npcRate ? t-threat.reveal/npcRate : -1;
   const blow = burst>=0 && burst<.5 ? recoil(burst,39,9) : 0;
   const shock = snag || wedge ||
     (blow ? {x:stop.side*blow*5, y:blow*7, dim:Math.abs(blow)*.51} : null) ||
@@ -1203,7 +1209,7 @@ function renderScene() {
           reduced,
         )
       : 0;
-  if ((shock || impact || stop.dimAt != null || stop.breach) && !reduced)
+  if ((shock || impact || stop.dimAt != null || threat) && !reduced)
     cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0)));
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
@@ -1269,6 +1275,7 @@ function renderScene() {
   if (wedge) drawWedge(ctx,wedge,stop.side,layout.aspect);
   if (snag) drawGrip(ctx,stop.snag,snag,layout.aspect,true);
   if (snare?.kind === "hook") drawChain(snare, t);
+  if (snare?.kind === "line") drawTether(stop.mutant, snare, t);
   if (apparition?.kind === "reflection") cabinShadow(ctx, apparition);
   ctx.restore();
   // The short pendant trails the car, pivoting at the lintel.

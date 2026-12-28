@@ -440,7 +440,34 @@ const Gait = (() => {
       left:Math.max(0,a.reveal-time)+.57*(1-u)*(1+.62*u*u),
       phase:(Math.min(time,a.reveal)+a.skin*.07)*5.2 + Math.max(0,age)*7.7};
   }
+  function mutationMotion(a, time) {
+    const {rate, depth, reduced} = a.mutation;
+    const u = Math.max(0, Math.min(1, (time - a.rushAt) / (a.at - a.rushAt)));
+    const ward = a.cast === 3;
+    let advance = u, dodge = 0;
+    if (!reduced) {
+      if (a.role === 0) advance = ward ? u * (.4 + .6 * u) : u * (1.7 - .7 * u);
+      if (a.role === 2) {
+        // The patient breaks sideways. The welder jumps ahead during the arc.
+        dodge = (ward ? .88 : .38) * Math.sin(u * 2 * Math.PI);
+        advance = ward ? u : .55 * u + .45 * ease((u - .22) / .16);
+      }
+      if (a.role === 3)
+        advance = ward ? .5 * u + .5 * ease((u - .36) / .14) :
+          u - .045 * Math.sin(6 * Math.PI * u);
+    }
+    const ghost = time >= a.reveal;
+    const phase = (Math.min(time, a.reveal) + a.skin * .07) * 5.2 +
+      advance * (a.at - a.rushAt) / rate * 11.7;
+    return {
+      ghost, phase, age: (time - a.reveal) / rate, u, sprite: true,
+      left: Math.max(0, a.reveal - time) + depth * (1 - advance),
+      lane: a.lane * (1 - ease(u)) + dodge * Math.sign(a.lane),
+      running: time >= a.rushAt, strides: 0, still: ghost && time < a.rushAt,
+    };
+  }
   function walk(a, time) {
+    if (a.mutation) return mutationMotion(a, time);
     if (a.cast===9 && (a.form==="breach" || a.crutch || a.portrait!=null)) return siteMotion(a,time);
     if (a.hunt) return huntMotion(a,time);
     if (a.omen) {

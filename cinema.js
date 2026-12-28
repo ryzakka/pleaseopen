@@ -269,6 +269,7 @@ function finishOpening() {
 // Match the order of visitorScare: a disguised resident's final role
 // takes priority over the approach animation, including borrowed faces.
 function lastPortrait(actor, location, faces) {
+  if (actor.mutation) return [actor.cast === 3 ? "minatoFaces" : "kuroganeFaces", actor.role % 2, actor.role >> 1, 2, 2];
   if (actor.form==="cartBoy") return ["twins",2,3,4,4];
   if (actor.hunt) return ["huntFaces", actor.hunt.chapter - 2, actor.hunt.row, 4, 3];
   if (actor.omen) return ["omenFaces", actor.omen.chapter - 3, actor.omen.row, 3, 2];

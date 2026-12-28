@@ -311,6 +311,10 @@ function grinFrame(a, m, frame) {
   return [visitorLayer, 0, 0, w, h + margin, flip];
 }
 function visitorScare(actor, z, shake) {
+  if (actor.mutation) {
+    mutationPortrait(ctx, actor, 480 + shake, 270, 625 + z * 185);
+    return true;
+  }
   if (actor.form==="cartBoy") {
     twinScare(ctx,z,shake);
     return true;

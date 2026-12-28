@@ -37,7 +37,7 @@ function planSnares(stops, chapter, reduced, haunting, random = Math.random) {
       const s = stops[i];
       if (haunting && [haunting.index, haunting.index + 1, haunting.echo].includes(i)) continue;
       if (stops.slice(i - 1, i + 2).some(a => a.phantom || a.snare)) continue;
-      if (s.snare || s.phantom || s.scare || s.bait || s.incident || s.actors.some(a =>
+      if (s.mutant || s.snare || s.phantom || s.scare || s.bait || s.incident || s.actors.some(a =>
         a.seat || a.trail || a.trip || a.falseReflection || a.tail || a.act || a.grab)) continue;
       const count = s.actors.filter(a => a.kind === "H").length;
       if (count === (kind === "hook" ? 0 : 1)) choices.push(i);
@@ -76,7 +76,8 @@ function updateSnare(s, prev, now) {
   const { contact, release } = s;
   const crossed = at => prev < at && now >= at;
   const cart = s.kind === "cart";
-  const early = s.kind === "grab" && now < contact;
+  const line = s.kind === "line";
+  const early = (line || s.kind === "grab") && now < contact;
   const active = now >= release && !isFinite(s.end);
   closeButton.disabled = !(early && now >= opening || active);
   closeButton.classList.toggle("pushed", now - s.lastTap < 0.085);
@@ -89,7 +90,19 @@ function updateSnare(s, prev, now) {
   }
   if (el("hint").textContent !== label) el("hint").textContent = label;
   if (cart) updateTwins(s, prev, now);
-  else if (hook) {
+  else if (line) {
+    const a = stop.mutant;
+    const reveal = a.reveal / npcRate;
+    if (crossed(reveal - .34)) fx.shiftSignal(a, false);
+    if (crossed(reveal)) fx.shiftSignal(a, true);
+    if (crossed(contact)) {
+      if (a.cast === 3) fx.drag(.5);
+      else fx.chain(true);
+      fx.rush();
+    }
+    if (now < reveal && Gait.step(a, prev * npcRate) !== Gait.step(a, now * npcRate))
+      fx.step(a.mutation.depth + reveal - now, a.lane, false);
+  } else if (hook) {
     if (crossed(contact - 0.43)) fx.chain(false);
     if (crossed(contact)) fx.chain(true);
   } else {
@@ -104,10 +117,10 @@ function updateSnare(s, prev, now) {
   if (crossed(release)) { fx.jamClick(false); if (hook) fx.rush(); }
   if (!cart && now >= release && active) {
     const age = now - release;
-    const period = hook ? 0.17 : 0.43;
+    const period = hook || line ? 0.17 : 0.43;
     const step = Math.floor(age / period);
     if (crossed(release + step * period)) {
-      fx.step((s.deadline - now) * 0.68, 0, hook);
+      fx.step((s.deadline - now) * 0.68, 0, hook || line);
       if (hook && step > 0 && step % 6 === 0) fx.rush();
     }
   } else if (s.kind === "grab" && !isFinite(s.end)) {
@@ -177,6 +190,7 @@ function drawSnare(level, time) {
   const s = level.snare;
   if (s.kind === "cart") return drawTwins(s,time);
   const now = Math.min(time, isFinite(s.end) ? s.lastTap : s.deadline);
+  if (s.kind === "line") return person(level.mutant, now * level.rate);
   const paint = ({ x, h, frame, feet }, alpha) => {
     ctx.globalAlpha = alpha;
     sprite([art.snare, ...guardFrames[frame]], 480 + x, feet, h, Math.min(1.14, 0.34 + h / 420));

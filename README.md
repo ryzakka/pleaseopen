@@ -538,6 +538,23 @@ Di lima lift sebelumnya, wujud asli masih terlihat di lorong. Makin jauh
 perjalanan, makin sering sosok pengejar menyamar dan makin cepat langkah
 terakhirnya. Waktu penutupan di lantai biasa tetap sama.
 
+### Penyamar Minato dan Kurogane
+
+Di Bab 08 dan 09, beberapa sosok tampak biasa sampai penumpang terakhir
+hampir masuk. Perubahan dimulai dari wajah. Dengarkan isyarat pendek
+dan perhatikan siapa yang masih di luar ketika angka penumpang bertambah.
+
+- **Minato** — Bunyi monitor mendahului terjangan dokter berkepala lampu
+  operasi. Pasien berbalut perban bergerak zigzag. Pasien berwajah terbalik
+  mendadak lebih dekat setelah lampu padam sesaat.
+- **Kurogane** — Operator tungku menyala dan melesat, juru las berpindah
+  dalam percikan listrik, dan mandor berwajah tiga maju mengikuti hentakan mesin.
+
+Saat perawat atau teknisi datang sendirian, tekan tutup sebelum selang infus
+atau rantai mencapai pintu. Jika tersangkut, ikuti hitungan ketukan di layar
+sampai pintu rapat. Mode kurangi gerakan memperpanjang waktu reaksi dan
+meniadakan kilatan, guncangan, dan lompatan jarak pada serangan ini.
+
 ### Pertemuan khusus di tiga gedung
 
 Di sekolah, perhatikan guru yang membaca buku absen dan murid yang membungkuk

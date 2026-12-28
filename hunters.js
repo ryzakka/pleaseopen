@@ -56,7 +56,7 @@ function planHunts(stops, chapter, seal, reduced, haunting, random = Math.random
       !a ||
       a.kind === "H" ||
       a.panic ||
-      s.snare ||
+      s.mutant || s.snare ||
       s.phantom ||
       s.odd ||
       s.incident ||

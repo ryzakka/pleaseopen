@@ -4363,3 +4363,104 @@ test("The boy runs out of the far corridor, passes the cart and accelerates into
     assert.equal(twinMotion(s,s.deadline).distance,0);
   }
 });
+
+const { planMutations } = require("./mutation.js");
+
+test("Minato and Kurogane reserve distinct, spaced disguises without moving a rescue", () => {
+  const { planOmens } = require("./omens.js");
+  const { planHunts } = require("./hunters.js");
+  for (const id of [0, 1, 2, 4, 6, 7, 8, 9])
+    planMutations([], id, seal, false, null, () => assert.fail("unrelated route"));
+  for (const id of [3, 5]) for (const reduced of [false, true]) {
+    for (let run = 0; run < 100; run++) {
+      const stops = directRoute(dressRoute(route(id), id, a => a.reverse()), id, seal, reduced);
+      insertPhantom(stops, id, reduced);
+      const haunting = planHaunting(stops, reduced);
+      const humans = () => stops.flatMap(s => s.actors.filter(a => a.kind === "H"));
+      const before = humans().map(a => [a, a.at]);
+      planMutations(stops, id, seal, reduced, haunting);
+      assert.deepEqual(humans().map(a => [a, a.at]), before);
+      const reserved = stops.map(s => s.mutant);
+      planSnares(stops, id, reduced, haunting);
+      planOmens(stops, id, seal, reduced, haunting);
+      planHunts(stops, id, seal, reduced, haunting);
+      const roles = new Set();
+      let previous = 0;
+      for (const [i, actor] of reserved.entries()) {
+        if (!actor) continue;
+        const s = stops[i];
+        assert.ok(i >= previous + 2 && i < stops.length - 1);
+        previous = i;
+        assert.ok(!roles.has(actor.role));
+        roles.add(actor.role);
+        assert.equal(actor, s.actors.at(-1));
+        assert.ok(!s.scare && !s.odd && !s.phantom && !s.bait && !s.incident);
+        assert.ok(!actor.omen && !actor.hunt && !actor.mask);
+        assert.ok(actor.reveal / s.rate - .34 > opening);
+        assert.ok(actor.reveal < actor.rushAt && actor.rushAt < actor.at);
+        assert.ok(Number.isFinite(actor.lane));
+        if (s.snare) {
+          assert.equal(s.snare.kind, "line");
+          assert.equal(s.actors.length, 1);
+        }
+        const lead = s.actors.at(-2);
+        if (!lead) continue;
+        assert.equal(lead.kind, "H");
+        assert.ok(actor.reveal < lead.at);
+        const latest = actor.at - seal * s.rate;
+        const margin = (latest - lead.at) / s.rate;
+        const min = (id === 3 ? .51 : .38) + (reduced ? .55 : 0);
+        assert.ok(margin >= min && margin < min + .18);
+        assert.ok(blockedByDoor(actor.at, latest, seal * s.rate));
+        assert.ok(!blockedByDoor(actor.at, latest + .001, seal * s.rate));
+      }
+    }
+  }
+});
+
+function mutationSet(id, reduced) {
+  const stops = Array.from({length: 12}, (_, i) => ({
+    side: 1, rate: 1.09, actors: i === 2 ? [{kind: "G"}] : [{kind: "H", lane: -1, at: 4.4}],
+  }));
+  planMutations(stops, id, seal, reduced, null, () => 0);
+  return stops.filter(s => s.mutant);
+}
+
+test("All eight mutations begin as people, keep advancing, and end on the right close-up", () => {
+  const { lastPortrait } = require("./cinema.js");
+  for (const id of [3, 5]) for (const reduced of [false, true]) {
+    const floors = mutationSet(id, reduced);
+    assert.equal(new Set(floors.map(s => s.mutant.role)).size, 4);
+    for (const {mutant: a} of floors) {
+      assert.equal(Gait.walk(a, a.reveal - .001).ghost, false);
+      assert.ok(Gait.walk(a, a.reveal).still);
+      let last = Infinity;
+      for (let j = 0; j <= 100; j++) {
+        const m = Gait.walk(a, a.rushAt + j / 100 * (a.at - a.rushAt));
+        assert.ok(m.running && m.ghost && m.left < last && m.left >= 0);
+        last = m.left;
+      }
+      assert.ok(last < 1e-8);
+      assert.deepEqual(lastPortrait(a, id), [id === 3 ? "minatoFaces" : "kuroganeFaces",
+        a.role % 2, a.role >> 1, 2, 2]);
+    }
+  }
+});
+
+test("The IV line and machine chain allow early escape, then demand a complete tap sequence", () => {
+  for (const id of [3, 5]) for (const reduced of [false, true]) {
+    const {snare: s, mutant: a, rate} = mutationSet(id, reduced)[0];
+    assert.equal(a.role, 1);
+    assert.equal(s.required, id === 3 ? 9 : 12);
+    assert.equal(a.at, s.deadline * rate);
+    assert.equal(a.rushAt, s.contact * rate);
+    assert.ok(s.contact - a.reveal / rate >= (reduced ? .61 : .33));
+    assert.equal(tapSnare(s, s.contact - .01), false);
+    for (let k = 0; k < s.required - 1; k++) assert.ok(tapSnare(s, s.release + .25 + k * .2));
+    assert.equal(snareOutcome(s, s.deadline), "caught");
+    assert.equal(tapSnare(s, s.deadline), false);
+    assert.ok(tapSnare(s, s.deadline - .01));
+    assert.equal(snareOutcome(s, s.deadline), "closing");
+    assert.equal(snareOutcome(s, s.end), "sealed");
+  }
+});

@@ -196,6 +196,7 @@ function glassPortrait(g, actor) {
   g.fillStyle = "#050505";
   g.fillRect(-160, -390, 320, 840);
   if (actor.hunt) drawHuntFace(g, actor, 0, 0, 326);
+  else if (actor.mutation) mutationPortrait(g, actor, 0, 0, 350);
   else if (actor.mask) {
     g.translate(0, 24);
     workerPortrait(g, actor.role, false, 304);

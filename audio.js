@@ -833,6 +833,39 @@ const fx = (() => {
       play(280,2650,.45,.19,0,true,master,.2);
       play(1450,440,.34,.094,.12);
     },
+    shiftSignal(a, reveal) {
+      if (!ac || muted) return;
+      const out = inHall(a.lane * .58, .29);
+      if (a.cast === 3) {
+        if (a.role === 0) { // cardiac monitor
+          for (const delay of reveal ? [0] : [0, .16])
+            play(1010, reveal ? 860 : 1010, reveal ? .46 : .09, .058, delay, false, out);
+        } else if (a.role === 1) {
+          play(740, reveal ? 155 : 1930, .32, .14, 0, true, out);
+          creak(.04, .28, 1.8, .086, out);
+        } else if (a.role === 2) {
+          for (let j = 0; j < (reveal ? 5 : 2); j++) knock(j * .069, .104, out);
+        } else {
+          play(1720, 54, .21, .16, 0, true, out);
+          if (reveal) play(215, 35, .64, .17, .24, false, out);
+        }
+      } else if (a.role === 0) {
+        play(115, 43, .59, .14, 0, false, out);
+        play(410, 1930, .46, .16, 0, true, out, .09);
+      } else if (a.role === 1) {
+        creak(0, .36, 1.4, .12, out);
+        for (let j = 0; j < 4; j++) knock(j * .081, .095, out);
+      } else if (a.role === 2) {
+        for (let j = 0; j < (reveal ? 8 : 3); j++)
+          play(3960, 462, .082, .12, j * .067, true, out);
+      } else {
+        for (const delay of reveal ? [0, .34, .68] : [0]) {
+          knock(delay, .15, out);
+          play(151, 37, .24, .15, delay, false, out);
+        }
+      }
+      if (reveal) play(173, 39, .46, .16, 0, false, out);
+    },
     siteWarning(role,lane) {
       if (!ac || muted) return;
       const out=inHall(lane*.67,.3);

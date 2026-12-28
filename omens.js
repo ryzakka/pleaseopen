@@ -24,7 +24,7 @@ function planOmens(stops, chapter, seal, reduced, haunting, random = Math.random
     if (
       s.odd ||
       s.phantom ||
-      s.snare ||
+      s.mutant || s.snare ||
       s.scare ||
       s.bait ||
       s.incident ||
