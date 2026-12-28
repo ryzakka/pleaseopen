@@ -4154,7 +4154,85 @@ test("Kasumi pairs keep a short positive lead, and late disguises hold up to the
         last=m.left;
       }
     }
-    assert.deepEqual(forms,new Set(["throw","accident","runner","fold","split"]));
+    assert.deepEqual(forms,new Set(["throw","accident","runner","fold","split","breach"]));
+  }
+});
+
+test("Kasumi reveals four trades in different orders, without displacing workers or shaft incidents",()=>{
+  const {lastPortrait}=require("./cinema.js");
+  let seed=761;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  const orders=new Set(), counts=new Set(), kinds=new Set();
+  for (let run=0;run<200;run++) {
+    const reduced=!!(run%2);
+    const route=freightRoute(reduced,random);
+    const attacks=route.filter(s=>s.breach);
+    assert.deepEqual(new Set(attacks.map(s=>s.breach.role)),new Set([0,1,2,3]));
+    counts.add(attacks.length);
+    orders.add(attacks.map(s=>s.breach.role).join(""));
+    const jams=attacks.filter(s=>s.wedge);
+    assert.ok(jams.length===1 || jams.length===2);
+    for(const [i,s] of attacks.entries()) {
+      const a=s.breach;
+      assert.ok(!s.snag && !s.dimAt && !s.actors.some(c=>c.crutch));
+      assert.equal(s.actors.at(-1),a);
+      if(i) {
+        assert.notEqual(a.role,attacks[i-1].breach.role);
+        assert.ok(route.indexOf(s)-route.indexOf(attacks[i-1])>=2);
+      }
+      assert.deepEqual(lastPortrait(a,9),["kasumiFaces",a.role%2,a.role>>1,2,2]);
+      const leading=s.actors.at(-2);
+      if (s.wedge) {
+        assert.ok(!leading && a.bind===s.wedge.kind);
+        assert.equal(a.at,s.rate*s.wedge.deadline);
+        kinds.add(a.bind);
+      }
+      if (leading) {
+        assert.ok(leading.at>a.reveal && a.at-leading.at>(seal+.33)*s.rate);
+        assert.equal(leading.kind,"H");
+      }
+      const initial=Gait.walk(a,a.reveal-.01);
+      assert.equal(initial.ghost,false);
+      assert.equal(initial.phase,Gait.walk({...a,kind:"H",form:null},a.reveal-.01).phase);
+      assert.equal(Gait.walk(a,a.reveal).ghost,true);
+      assert.equal(Gait.walk(a,a.rushAt).left,a.depth);
+      let last=Infinity;
+      for(let t=0;t<a.at;t+=.048) {
+        const m=Gait.walk(a,t);
+        assert.ok(m.left<=last && m.left>0);
+        if(leading && t<leading.at)assert.ok(m.left>leading.at-t);
+        last=m.left;
+      }
+      assert.equal(Gait.walk(a,a.at).left,0);
+    }
+  }
+  assert.ok(orders.size>20);
+  assert.deepEqual(counts,new Set([4,5]));
+  assert.deepEqual(kinds,new Set(["blades","cable"]));
+});
+
+test("Kasumi blades and cables seal on the last buffered tap, only the cable kicks back",()=>{
+  const {breachGate}=require("./freight.js");
+  for (const reduced of [false,true]) for(let i=0;i<40;i++){
+    const jams=freightRoute(reduced).filter(s=>s.wedge?.kind);
+    for(const {wedge:w} of jams){
+      const gap=t=>breachGate(w.kind,t,w.needed,1,0,reduced);
+      assert.equal(breachGate(w.kind,0,w.needed,0,0,reduced),1);
+      assert.equal(gap(w.needed),0);
+      const mid=Math.floor(w.needed/2);
+      assert.equal(gap(mid)>gap(mid-1),w.kind==="cable");
+      for(let n=0;n<w.needed;n+=.125)assert.ok(gap(n)>0 && gap(n)<1);
+      assert.equal(pumpCage(w,w.release-.01),false);
+      const late=structuredClone(w);
+      for(let n=0;n<w.needed;n++) {
+        assert.ok(pumpCage(w,w.release+.5+n*(reduced?.38:.25)));
+        assert.ok(pumpCage(late,w.deadline-.05));
+      }
+      assert.equal(snagOutcome(w,w.end-.01),"jam");
+      assert.equal(snagOutcome(w,w.deadline),"sealed");
+      assert.equal(snagOutcome(late,late.deadline),"caught");
+      assert.equal(pumpCage(w,w.deadline),false);
+    }
   }
 });
 
@@ -4163,7 +4241,7 @@ test("Kasumi crutch bluff shares gait, leaves two isolated jams, and demands sus
     const route=freightRoute(reduced);
     const safe=route.filter(s=>s.actors[0]?.crutch && !s.wedge);
     assert.ok(safe.length===2 || safe.length===3);
-    const jams=route.filter(s=>s.wedge);
+    const jams=route.filter(s=>s.wedge && s.actors[0].crutch);
     assert.equal(jams.length,2);
     assert.ok(route.indexOf(jams[1])-route.indexOf(jams[0])>=3);
     for (const s of jams) {

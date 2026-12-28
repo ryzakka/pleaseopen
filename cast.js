@@ -174,7 +174,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const step = 0.014 * stride * Math.sin(phase * Math.PI);
   const light = (0.38 + 0.68 * clamp(height / 340)) * (pose?.light ?? 1);
   if (motion.hidden) return;
-  if (actor.cast===siteId && (actor.crutch || actor.portrait!=null))
+  if (actor.cast===siteId && (actor.form==="breach" || actor.crutch || actor.portrait!=null))
     return drawCasualty(g,actor,clock,motion,x,y,h,light*shade);
   if (chapter === 5 && motion.fall)
     return workerFall(actor, clock, motion, x, feet, h, light);

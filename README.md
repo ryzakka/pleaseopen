@@ -124,6 +124,24 @@ pekerja melintasi ambang dan perhatikan siapa yang menyusul. Wajah yang
 menghilang di bawah helm, jejak hitam di pipi, percikan dari topeng las
 dan jerat tali di dada menandai korban kecelakaan yang kembali.
 
+Ada empat atau lima penyamaran khusus dalam satu perjalanan. Perhatikan
+perubahan tubuh saat pekerja mendekat. Potret saat kalah mengikuti wujud
+yang berhasil menembus kisi.
+
+- Lampu kerja meredup sebelum wajah **mandor** membelah. Setelah sesaat
+  diam, ia melesat ke lift.
+- Bayangan **juru ukur** menyapu dinding. Lehernya menjulur dari samping
+  pekerja lain sebelum ia berbelok ke tengah.
+- Topeng **juru las** membuka seperti rahang besi. Bilahnya bisa menahan
+  kedua sisi kisi. Ketuk tutup 10–12 kali sesuai petunjuk.
+- **Pemasang perancah** menumbuhkan kepala kedua dan sepasang lengan.
+  Jika kabelnya melilit kisi, ketuk tutup 13–15 kali. Teruskan saat
+  kabel pertama putus dan pintu memantul. Ketukan yang masuk tetap dihitung.
+
+Bilah atau kabel mengganjal pintu satu atau dua kali per perjalanan,
+hanya di lantai tanpa pekerja selamat. Pada lantai berpenghuni, satu
+ketukan tetap cukup untuk menutup pintu setelah orang terakhir masuk.
+
 ## Bab 03 · Minimarket Minazuki
 
 Selesaikan Apartemen Baru. Di balik pintu gulung, jaga toko sampai pukul

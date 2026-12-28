@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   ...[
     "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
-    "climbers", "site", "cast9", "siteFaces", "rescue", "rescueFaces", "twins", "tower",
+    "climbers", "site", "cast9", "siteFaces", "kasumi", "kasumiFaces", "rescue", "rescueFaces", "twins", "tower",
     "lift",
     "cover",
     "placesA",
@@ -583,6 +583,10 @@ function update(dt) {
       if (before < stop.bait.cross && now >= stop.bait.cross) fx.gasp(slow.lane);
     }
     for (const a of stop.actors) {
+      if (a.form==="breach" && !isFinite(shut)) {
+        const cue=a.reveal-.34*npcRate;
+        if (before<cue && now>=cue) fx.siteWarning(a.role,a.lane);
+      }
       if (a.watchAt != null && now >= a.watchAt) continue;
       if (a.omen && now < sealedAt) {
         for (const moment of ["pause","cue","launch"]) {
@@ -1041,6 +1045,8 @@ function landing(floor) {
       ctx.restore();
     }
   } else {
+    if (!leaving && level.breach && level.breach.reveal < (shut+seal)*npcRate)
+      breachLight(level.breach,time);
     if (!leaving && haunting?.echo === index) distantFollower(ctx, haunting, t);
     if (visitor) room(ctx, image, visitor.entry, entrancePose(visitor, time));
     if (level.bait && time >= level.bait.cross) drawBait(level.bait, time);
@@ -1183,7 +1189,12 @@ function renderScene() {
   const snare = !moving && !stop.snare?.abandoned && stop.snare;
   const wedge = !moving && stop.wedge && t>=stop.wedge.launch &&
     (shut===Infinity || stop.wedge.end<Infinity) && wedgeFrame(stop.wedge,t,reduced);
-  const shock = snag || wedge || (snare && !reduced ? snareShock(snare, t) : null);
+  const burst = !moving && stop.breach && !reduced &&
+    stop.breach.reveal < (shut+seal)*npcRate ? t-stop.breach.reveal/npcRate : -1;
+  const blow = burst>=0 && burst<.5 ? recoil(burst,39,9) : 0;
+  const shock = snag || wedge ||
+    (blow ? {x:stop.side*blow*5, y:blow*7, dim:Math.abs(blow)*.51} : null) ||
+    (snare && !reduced ? snareShock(snare, t) : null);
   const dim = shock ? shock.dim :
     stop.dimAt < shut * npcRate
       ? lampDip(
@@ -1192,7 +1203,7 @@ function renderScene() {
           reduced,
         )
       : 0;
-  if ((shock || impact || stop.dimAt != null) && !reduced)
+  if ((shock || impact || stop.dimAt != null || stop.breach) && !reduced)
     cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0)));
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;

@@ -389,6 +389,22 @@ const Gait = (() => {
   function siteMotion(a, time) {
     const ghost = time >= a.reveal;
     const remaining = Math.max(0,a.at-time);
+    if (a.form==="breach") {
+      const age = (time-a.reveal)/a.pace;
+      const u = Math.min(1,Math.max(0,(time-a.rushAt)/(a.at-a.rushAt)));
+      // The boots plant as the silhouette tears. A lunge, a lateral sweep,
+      // the welder's ratcheting claws and a rope-assisted leap have
+      // different travel curves. Each reaches the sill on the lethal beat.
+      const reach = [u*u, u*(1.55-.55*u),
+        u-.038*Math.sin(8*Math.PI*u), u*(.58+.42*u)][a.role];
+      const phase = (Math.min(time,a.reveal)+a.skin*.07)*5.2 +
+        reach*(a.bind ? 18 : 9);
+      const arc = Math.sin(Math.PI*u);
+      const sweep = a.role===1 && !a.reduced ? .42*Math.sin(2*Math.PI*u) : 0;
+      const lane = a.lane*(1-ease(u)) + Math.sign(a.lane)*sweep*(1-u);
+      return {ghost, sprite:true, age, lane, phase, left:Math.max(0,a.reveal-time)+a.depth*(1-reach),
+        still:ghost && time<a.rushAt, running:time>=a.rushAt, strides:0, arc, u};
+    }
     if (a.crutch) {
       const walk = Math.min(time,a.reveal ?? time);
       const start = walk / a.pace * 1.33;
@@ -425,7 +441,7 @@ const Gait = (() => {
       phase:(Math.min(time,a.reveal)+a.skin*.07)*5.2 + Math.max(0,age)*7.7};
   }
   function walk(a, time) {
-    if (a.cast===9 && (a.crutch || a.portrait!=null)) return siteMotion(a,time);
+    if (a.cast===9 && (a.form==="breach" || a.crutch || a.portrait!=null)) return siteMotion(a,time);
     if (a.hunt) return huntMotion(a,time);
     if (a.omen) {
       const {pause, cue, launch, rate, name} = a.omen;

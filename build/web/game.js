@@ -3276,6 +3276,23 @@ const fx = (() => {
       play(280,2650,.45,.19,0,true,master,.2);
       play(1450,440,.34,.094,.12);
     },
+    siteWarning(role,lane) {
+      if (!ac || muted) return;
+      const out=inHall(lane*.67,.3);
+      if (role===0) {
+        play(2370,85,.23,.13,0,true,out);
+        play(117,35,.55,.17,.25,false,out);
+      } else if (role===1) {
+        play(940,2800,.38,.1,0,true,out,.12);
+        play(1580,220,.52,.12,.26,true,inHall(-lane*.7,.32));
+      } else if (role===2) {
+        play(385,116,.34,.13,0,false,out);
+        creak(.16,.32,1.65,.1,out);
+      } else {
+        knock(0,.12,out);
+        knock(.16,.15,inHall(-lane*.67,.3));
+      }
+    },
     siteReveal(role, lane) {
       if (!ac || muted) return;
       const out = inHall(lane * .45, .31);
@@ -7223,6 +7240,22 @@ const Gait = (() => {
   function siteMotion(a, time) {
     const ghost = time >= a.reveal;
     const remaining = Math.max(0,a.at-time);
+    if (a.form==="breach") {
+      const age = (time-a.reveal)/a.pace;
+      const u = Math.min(1,Math.max(0,(time-a.rushAt)/(a.at-a.rushAt)));
+      // The boots plant as the silhouette tears. A lunge, a lateral sweep,
+      // the welder's ratcheting claws and a rope-assisted leap have
+      // different travel curves. Each reaches the sill on the lethal beat.
+      const reach = [u*u, u*(1.55-.55*u),
+        u-.038*Math.sin(8*Math.PI*u), u*(.58+.42*u)][a.role];
+      const phase = (Math.min(time,a.reveal)+a.skin*.07)*5.2 +
+        reach*(a.bind ? 18 : 9);
+      const arc = Math.sin(Math.PI*u);
+      const sweep = a.role===1 && !a.reduced ? .42*Math.sin(2*Math.PI*u) : 0;
+      const lane = a.lane*(1-ease(u)) + Math.sign(a.lane)*sweep*(1-u);
+      return {ghost, sprite:true, age, lane, phase, left:Math.max(0,a.reveal-time)+a.depth*(1-reach),
+        still:ghost && time<a.rushAt, running:time>=a.rushAt, strides:0, arc, u};
+    }
     if (a.crutch) {
       const walk = Math.min(time,a.reveal ?? time);
       const start = walk / a.pace * 1.33;
@@ -7259,7 +7292,7 @@ const Gait = (() => {
       phase:(Math.min(time,a.reveal)+a.skin*.07)*5.2 + Math.max(0,age)*7.7};
   }
   function walk(a, time) {
-    if (a.cast===9 && (a.crutch || a.portrait!=null)) return siteMotion(a,time);
+    if (a.cast===9 && (a.form==="breach" || a.crutch || a.portrait!=null)) return siteMotion(a,time);
     if (a.hunt) return huntMotion(a,time);
     if (a.omen) {
       const {pause, cue, launch, rate, name} = a.omen;
@@ -9388,7 +9421,7 @@ function visitorScare(actor, z, shake) {
   }
   if (actor.cast === siteId) {
     const tile = actor.portrait ?? actor.role;
-    const image = actor.portrait==null ? art.siteFaces : art.rescueFaces;
+    const image = actor.form==="breach" ? art.kasumiFaces : actor.portrait==null ? art.siteFaces : art.rescueFaces;
     const side = image.width/2;
     const size = 615 + z*206;
     ctx.drawImage(image,(tile%2)*side+4,(tile>>1)*side+4,
@@ -10895,7 +10928,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   const step = 0.014 * stride * Math.sin(phase * Math.PI);
   const light = (0.38 + 0.68 * clamp(height / 340)) * (pose?.light ?? 1);
   if (motion.hidden) return;
-  if (actor.cast===siteId && (actor.crutch || actor.portrait!=null))
+  if (actor.cast===siteId && (actor.form==="breach" || actor.crutch || actor.portrait!=null))
     return drawCasualty(g,actor,clock,motion,x,y,h,light*shade);
   if (chapter === 5 && motion.fall)
     return workerFall(actor, clock, motion, x, feet, h, light);
@@ -15643,6 +15676,7 @@ function lastPortrait(actor, location, faces) {
   const cast = actor.cast ?? location;
   if (actor.mask) return ["masks", actor.role, 1, 4, 2];
   if (actor.forest) return ["lostFaces", 3, actor.role, 4, 3];
+  if (cast===9 && actor.form==="breach") return ["kasumiFaces",actor.role%2,actor.role>>1,2,2];
   if (cast===9 && actor.portrait!=null)
     return ["rescueFaces",actor.portrait%2,actor.portrait>>1,2,2];
   if (cast === 9) return ["siteFaces", actor.role % 2, actor.role >> 1, 2, 2];
@@ -15898,6 +15932,67 @@ function freightRoute(reduced, random = Math.random, previous) {
       needed:8+n+Math.floor(random()*2), strokes:[], end:Infinity, restart:Infinity, lastTap:-Infinity,
     };
   });
+  // Reserve the two-handed attacks for unoccupied decks. A worker can
+  // never be stranded by a scripted jam, even on a paired landing.
+  const empty = mix(vacant.filter(i => !throws.includes(i)));
+  const locks = mix([2,3]);
+  const chosen = [];
+  function breach(i, role, bind) {
+    const level = route[i], {rate,side,actors} = level;
+    if (actors.at(-1).kind === "M") actors.pop();
+    const lead = actors.at(-1);
+    const gap = 1.045 - i/count*.13 + random()*.14 + (reduced ? .82 : 0);
+    const reveal = lead ? lead.at - (.18 + random()*.14)*rate : (2.04 + random()*.74)*rate;
+    const depth = bind ? 2.24 : lead ? 1.13 : 1.46;
+    const a = {
+      kind:"M", form:"breach", cast:9, role, skin:role, reveal, depth, pace:rate, reduced,
+      lane:lead ? -Math.sign(lead.lane)*.77 : side*.43,
+      rushAt:reveal + rate*(bind ? .46 : .2),
+      at:lead ? lead.at+rate*gap : reveal+rate*(1.41+random()*.27+(reduced ? .82 : 0)),
+    };
+    if (role===1) a.facing = Math.sign(a.lane);
+    if (bind) {
+      const launch = reveal/rate, release = launch+.46;
+      const needed = (role===2 ? 10 : 13) + Math.floor(3*i/count);
+      const deadline = release + .62 + needed/(reduced ? 2.5 : 3.86);
+      a.at = deadline*rate;
+      a.bind = role===2 ? "blades" : "cable";
+      level.wedge = {kind:a.bind, launch, release, needed, deadline,
+        strokes:[], end:Infinity, lastTap:-Infinity};
+    }
+    delete level.dimAt;
+    level.breach = a;
+    actors.push(a);
+    chosen.push(i);
+  }
+  const clearOfJam = i => throws.every(j => Math.abs(i-j)>1) && !slots.includes(i-1);
+  const first = empty.find(i => i>=3 && clearOfJam(i)) ?? empty.at(-1);
+  breach(first, locks.pop(), true);
+  const second = empty.find(i => i>=3 && clearOfJam(i) && Math.abs(i-first)>=6);
+  if (second != null && random()<.6) breach(second,locks.pop(),true);
+
+  // Retain an example of each older disguise. Spread the other changes
+  // across the building, with a chance of one encore late in the descent.
+  const keep = new Set();
+  const candidates = mix(route.flatMap((s,i) => {
+    if (i<2 || s.snag || s.wedge || s.actors[0]?.crutch || s.floor===1) return [];
+    const form = s.actors.at(-1).form;
+    if (form && !keep.has(form)) { keep.add(form); return []; }
+    return [i];
+  }));
+  for (const role of mix([0,1,...locks])) {
+    const distance = i => Math.min(...chosen.map(j=>Math.abs(j-i)));
+    const i = candidates.find(i=>distance(i)>=4) ?? candidates.find(i=>distance(i)>=2)
+      ?? candidates.find(i=>distance(i)>0);
+    breach(i,role,false);
+  }
+  const late = candidates.find(i=>i>=count*.55 && chosen.every(j=>Math.abs(i-j)>=4));
+  if (late!=null && random()<.53) {
+    const order = chosen.slice().sort((a,b)=>a-b);
+    const adjacent = [order.filter(i=>i<late).at(-1), order.find(i=>i>late)];
+    const role = mix([0,1,2,3]).find(r=>!adjacent.some(i=>route[i]?.breach.role===r));
+    breach(late,role,false);
+  }
   return route;
 }
 
@@ -15911,7 +16006,7 @@ function freightGap(progress, shutting, reduced) {
     - .013*Math.sin(Math.PI*Math.max(0,p-.92)/.08);
   return Math.max(0,Math.min(1,shutting ? 1-travel : travel));
 }
-if (typeof module !== "undefined") module.exports = { freightRoute, freightGap };
+if (typeof module !== "undefined") module.exports = { freightRoute, freightGap, breachGate };
 
 function makeFreightGate(metal, surface, grad, bolt, caution) {
   function leaf(top) {
@@ -16077,8 +16172,15 @@ function drawCasualty(g,a,clock,m,x,y,h,light) {
   // The surveyor doubles over into the opening even on a narrow phone.
   if (a.form==="fold" && m.ghost)
     x -= smooth(age/.24)*(x-480+h*.19);
+  // Keep the extended neck inside the narrower mobile opening.
+  if (a.facing && m.ghost) {
+    const room = 264*layout.aspect - .33*h;
+    x -= a.facing*smooth(age/.18)*Math.max(0,(x-480)*a.facing-room);
+  }
   g.translate(x,y);
-  if (a.crutch) {
+  if (a.form==="breach") {
+    drawBreach(g,a,m,h,light);
+  } else if (a.crutch) {
     const p = (m.hop ?? m.phase/4)%1;
     const lift = m.ghost ? 4*p*(1-p) : 0;
     const lean = m.ghost ? .065*Math.sin(Math.PI*m.hop) : .024*wave;
@@ -16185,10 +16287,14 @@ function drawFold(g,frame,size,light,age,wave) {
 // This jam runs on the landing clock in real seconds, independent of the
 // floor's NPC speed. Share the cage pawl's buffered input and seal deadline.
 function updateWedge(s,prev,now) {
-  if (prev<s.launch) fx.throwCrutch();
+  if (!s.kind && prev<s.launch) fx.throwCrutch();
   if (prev<s.release && now>=s.release) fx.chain(true);
   for (const [i,step] of s.strokes.entries())
     if (prev<=step.start && now>step.start) fx.hoistTooth(i%5);
+  if (s.kind==="cable") {
+    const snap=s.strokes[Math.floor(s.needed/2)-1]?.end;
+    if (prev<snap && now>=snap) fx.steelSlam(stop.side,1);
+  }
   const left = s.needed-s.strokes.length;
   closeButton.disabled = now<s.release || !left;
   closeButton.classList.toggle("pushed",now-s.lastTap<.085);
@@ -16211,13 +16317,16 @@ function wedgeFrame(s,now,reduced) {
   const crush = clamp(teeth/s.needed);
   const snap = smooth(teeth-s.needed+1);
   const age = Math.max(0,now-s.release);
-  const strike = reduced ? 0 : Math.sin(age*35)*Math.exp(-7*age);
-  return {flight,crush,snap,age, kick,
-    aperture:(1-.41*smooth(flight)-.285*crush+.016*kick)*(1-snap),
+  const snapAge = now-(s.strokes[Math.floor(s.needed/2)-1]?.end ?? Infinity);
+  const backlash = s.kind==="cable" && snapAge>=0 ? recoil(snapAge,35,8) : 0;
+  const strike = reduced ? 0 : Math.sin(age*35)*Math.exp(-7*age)+backlash;
+  return {flight,crush,snap,age,kick,kind:s.kind,broken:teeth>=Math.floor(s.needed/2),
+    aperture:s.kind ? breachGate(s.kind,teeth,s.needed,flight,kick,reduced) : (1-.41*smooth(flight)-.285*crush+.016*kick)*(1-snap),
     x:4*strike,y:7*strike-1.7*kick,dim:Math.abs(strike)+kick*.17};
 }
 
 function drawWedge(g,f,side,aspect) {
+  if (f.kind) return drawBinding(g,f);
   if (f.snap>=1) return;
   const {flight:p,crush,age,kick,snap}=f;
   const dx = side*(139-23*crush);
@@ -16263,6 +16372,157 @@ function drawWedge(g,f,side,aspect) {
   g.fillStyle="#b9975e";
   for(let i=0;i<3;i++) g.fillRect(-10,-length*.27+4+i*6,20,3);
   g.restore();
+}
+
+// The change starts at the helmet and runs down through the harness.
+// Clip both poses on the same irregular seam to keep the planted feet.
+function drawBreach(g,a,m,h,light) {
+  const {age,phase,arc,u} = m;
+  const wave = Math.sin(phase*Math.PI/2);
+  const born = smooth(age/(reduced ? .26 : .19));
+  const row = Math.floor(phase/2)&1;
+  const [left,right] = [[6,372],[376,741],[743,1143],[1146,1535]][a.role];
+  const form = [art.kasumi,left,row*512+2,right-left,507,a.facing===1];
+  const lift = !reduced && a.role===3 ? h*arc*.18 : 0;
+  const lean = reduced ? 0 : [wave*.03,arc*.046*(a.facing ?? 1),0,-arc*.14][a.role]*born;
+  const size = h*(1+.014*Math.sin(phase*Math.PI));
+  const seam = (1-born)*size;
+  g.save();
+  g.translate(0,-lift);
+  g.rotate(lean+.008*wave);
+  if (born<1) {
+    g.save();
+    g.beginPath();
+    g.rect(-h,-seam,h*2,h);
+    g.clip();
+    sprite(castFrame(a,phase),0,0,size,light,g);
+    g.restore();
+  }
+  if (born>0) {
+    g.save();
+    if (born<1) {
+      g.beginPath();
+      g.moveTo(-h,-h*1.3);
+      for(let i=0;i<=20;i++)
+        g.lineTo(h*(i/10-1),-seam+h*(i%2?.045:.005));
+      g.lineTo(h,-h*1.3);
+      g.clip();
+    }
+    // Weight drops onto the front boot, then the upper body surges.
+    const reach = 1+.025*wave*wave+.08*u;
+    sprite(form,0,0,size*reach,light*1.1,g);
+    if (!reduced && a.role===2) {
+      for (const side of [-1,1]) {
+        const x = side*size*.32;
+        oddGlow(x,-size*.58,22,"#f1832a48");
+        for(let i=0;i<9;i++) {
+          const p = (age*3+i*.317)%1;
+          g.fillStyle=i%3 ? "#c06327af" : "#ffdb9a";
+          g.fillRect(x+side*39*p*Math.sin(i*8),-size*.58+109*p*p-26*p,1,2+p*3);
+        }
+      }
+    }
+    g.restore();
+  }
+  g.restore();
+}
+
+// As the first cable breaks, its partner takes up the load. The gate
+// springs back, but every valid stroke still advances the ratchet.
+function breachGate(kind, teeth, count, flight, kick, reduced) {
+  const ease = value => {
+    const t = Math.max(0,Math.min(1,value));
+    return t*t*(3-2*t);
+  };
+  const p=teeth/count;
+  const cable=kind==="cable";
+  const load=Math.floor(count/2);
+  const pull=cable ? ease((teeth-load+1)/.7)*(1-ease((teeth-load)/3)) : 0;
+  const gap=1-.21*ease(flight)-.50*p+.19*pull;
+  return (gap+(reduced?0:kick*.012))*(1-ease(teeth-count+1));
+}
+
+function drawBinding(g,f) {
+  if (f.snap>=1) return;
+  const cable=f.kind==="cable", p=smooth(f.flight);
+  const gap=f.aperture*266;
+  g.save();
+  g.globalAlpha=p*(1-f.snap);
+  for(const sign of [-1,1]) {
+    if (cable && sign<0 && f.broken) continue;
+    const x=480+sign*(55+151*p);
+    const y=270-gap, bottom=270+gap;
+    if (cable) {
+      const line=new Path2D();
+      const tension=37*(1-p)+5*f.kick;
+      line.moveTo(x+sign*47,y-18);
+      line.bezierCurveTo(x-sign*41,y-31,x-sign*36,y+14,x,y+10);
+      line.quadraticCurveTo(x+sign*(86+tension),270,x-sign*20,bottom+12);
+      line.bezierCurveTo(x+sign*14,bottom+30,x+sign*21,bottom-18,x-sign*15,bottom-8);
+      line.quadraticCurveTo(x+sign*tension,270,480+sign*(39+f.crush*42),245);
+      g.lineCap="round";
+      for(const [width,color] of [[12,"#0a0807"],[8,"#423428"],[5,"#8d704d"],[3,"#251e18"]]){
+        g.lineWidth=width;
+        g.strokeStyle=color;
+        g.setLineDash(width===5?[2,4]:[]);
+        g.stroke(line);
+      }
+    } else {
+      // Opposing barbs bite into the top and bottom rails.
+      for(const d of [-1,1]) {
+        g.save();
+        g.translate(x,270);
+        g.scale(sign,d);
+        const steel=g.createLinearGradient(-35,0,39,0);
+        for(const [at,c] of [[0,"#231d19"],[.36,"#836550"],[.5,"#372620"],[.8,"#11100f"],[1,"#5a5043"]])
+          steel.addColorStop(at,c);
+        g.fillStyle=steel;
+        g.strokeStyle="#100d0c";
+        g.lineWidth=4;
+        g.beginPath();
+        g.moveTo(-35,-11);
+        g.quadraticCurveTo(46,gap*.52,3,gap+31);
+        g.quadraticCurveTo(72,gap*.5,15,-15);
+        g.closePath();g.stroke();g.fill();
+        g.strokeStyle="#c59b74";
+        g.lineWidth=1.5;
+        g.beginPath();g.moveTo(-35,-11);g.quadraticCurveTo(46,gap*.52,3,gap+31);g.stroke();
+        if (!reduced) {
+          oddGlow(14,gap,31+f.kick*19,"#dc611052");
+          for(let i=0;i<9;i++) {
+            const q=(f.age*3+.173*i)%1;
+            g.fillStyle=i%2?"#ffac52":"#ffdd93";
+            g.fillRect(15-q*61*Math.sin(i),gap-29*q+58*q*q*d,1.5,4);
+          }
+        }
+        g.restore();
+      }
+    }
+  }
+  g.restore();
+}
+
+// A blown work lamp cues the foreman. The surveyor throws a long shadow
+// across the hoist before her neck snaps back towards the doorway.
+function breachLight(a,time) {
+  const age=(time-a.reveal)/a.pace;
+  if (age<-.37 || age>1.2) return;
+  const strength=smooth((age+.37)/.25)*(1-smooth((age-.26)/.94));
+  ctx.save();
+  ctx.globalAlpha=strength*(reduced?.35:1);
+  if (a.role===0) {
+    ctx.fillStyle="rgba(2,2,5,"+(.75*(1-smooth((age+.08)/.14)))+")";
+    ctx.fillRect(180,0,600,540);
+    oddGlow(480,128,293,"#b3361670");
+    oddGlow(490,483,142,"#a6382136");
+  } else if (a.role===1 && !reduced) {
+    const p=smooth((age+.33)/.82);
+    const x=480+Math.sign(a.lane)*(495-990*p);
+    ctx.filter="brightness(.05) blur(3px)";
+    ctx.globalAlpha*=.68;
+    ctx.drawImage(art.kasumi,376,2,365,507,x-200,35,400,580);
+  }
+  ctx.restore();
 }
 
 ;
@@ -17245,7 +17505,7 @@ Promise.all([
   lettering,
   ...[
     "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
-    "climbers", "site", "cast9", "siteFaces", "rescue", "rescueFaces", "twins", "tower",
+    "climbers", "site", "cast9", "siteFaces", "kasumi", "kasumiFaces", "rescue", "rescueFaces", "twins", "tower",
     "lift",
     "cover",
     "placesA",
@@ -17757,6 +18017,10 @@ function update(dt) {
       if (before < stop.bait.cross && now >= stop.bait.cross) fx.gasp(slow.lane);
     }
     for (const a of stop.actors) {
+      if (a.form==="breach" && !isFinite(shut)) {
+        const cue=a.reveal-.34*npcRate;
+        if (before<cue && now>=cue) fx.siteWarning(a.role,a.lane);
+      }
       if (a.watchAt != null && now >= a.watchAt) continue;
       if (a.omen && now < sealedAt) {
         for (const moment of ["pause","cue","launch"]) {
@@ -18215,6 +18479,8 @@ function landing(floor) {
       ctx.restore();
     }
   } else {
+    if (!leaving && level.breach && level.breach.reveal < (shut+seal)*npcRate)
+      breachLight(level.breach,time);
     if (!leaving && haunting?.echo === index) distantFollower(ctx, haunting, t);
     if (visitor) room(ctx, image, visitor.entry, entrancePose(visitor, time));
     if (level.bait && time >= level.bait.cross) drawBait(level.bait, time);
@@ -18357,7 +18623,12 @@ function renderScene() {
   const snare = !moving && !stop.snare?.abandoned && stop.snare;
   const wedge = !moving && stop.wedge && t>=stop.wedge.launch &&
     (shut===Infinity || stop.wedge.end<Infinity) && wedgeFrame(stop.wedge,t,reduced);
-  const shock = snag || wedge || (snare && !reduced ? snareShock(snare, t) : null);
+  const burst = !moving && stop.breach && !reduced &&
+    stop.breach.reveal < (shut+seal)*npcRate ? t-stop.breach.reveal/npcRate : -1;
+  const blow = burst>=0 && burst<.5 ? recoil(burst,39,9) : 0;
+  const shock = snag || wedge ||
+    (blow ? {x:stop.side*blow*5, y:blow*7, dim:Math.abs(blow)*.51} : null) ||
+    (snare && !reduced ? snareShock(snare, t) : null);
   const dim = shock ? shock.dim :
     stop.dimAt < shut * npcRate
       ? lampDip(
@@ -18366,7 +18637,7 @@ function renderScene() {
           reduced,
         )
       : 0;
-  if ((shock || impact || stop.dimAt != null) && !reduced)
+  if ((shock || impact || stop.dimAt != null || stop.breach) && !reduced)
     cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0)));
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;

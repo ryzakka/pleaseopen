@@ -317,7 +317,7 @@ function visitorScare(actor, z, shake) {
   }
   if (actor.cast === siteId) {
     const tile = actor.portrait ?? actor.role;
-    const image = actor.portrait==null ? art.siteFaces : art.rescueFaces;
+    const image = actor.form==="breach" ? art.kasumiFaces : actor.portrait==null ? art.siteFaces : art.rescueFaces;
     const side = image.width/2;
     const size = 615 + z*206;
     ctx.drawImage(image,(tile%2)*side+4,(tile>>1)*side+4,

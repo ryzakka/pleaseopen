@@ -833,6 +833,23 @@ const fx = (() => {
       play(280,2650,.45,.19,0,true,master,.2);
       play(1450,440,.34,.094,.12);
     },
+    siteWarning(role,lane) {
+      if (!ac || muted) return;
+      const out=inHall(lane*.67,.3);
+      if (role===0) {
+        play(2370,85,.23,.13,0,true,out);
+        play(117,35,.55,.17,.25,false,out);
+      } else if (role===1) {
+        play(940,2800,.38,.1,0,true,out,.12);
+        play(1580,220,.52,.12,.26,true,inHall(-lane*.7,.32));
+      } else if (role===2) {
+        play(385,116,.34,.13,0,false,out);
+        creak(.16,.32,1.65,.1,out);
+      } else {
+        knock(0,.12,out);
+        knock(.16,.15,inHall(-lane*.67,.3));
+      }
+    },
     siteReveal(role, lane) {
       if (!ac || muted) return;
       const out = inHall(lane * .45, .31);
