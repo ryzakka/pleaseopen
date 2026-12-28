@@ -288,55 +288,9 @@ function makeGhostRenderer(image) {
       ]);
     }
   }
-  // Crown, temples, cheekbones and chin each have their own cross
-  // section. Helmet brims stay rigid while the longer hair trails the head.
-  function leapHead(m,head,angle) {
-    const kind = m.identity.shape;
-    const brim = ["cap","helmet","straw","torch","mask","gear"].includes(kind);
-    const rigid = brim || ["lamp","steel","nurse"].includes(kind);
-    const hair = ["wave","hair","torch","nurse"].includes(kind);
-    const radius = (rigid ? .113 : .096) * (1-.26*m.stand);
-    const height = radius*(rigid ? 1.09 : 1.23);
-    const roll = (rigid ? .10 : .24)*Math.sin(angle-.48) + m.impact*.21;
-    const profile = kind==="lamp" ? [.22,.76,.95,1,.94,.71,.22] :
-      brim ? [.49,.81,.90,kind==="straw"?1.39:1.09,.77,.67,.3] :
-      rigid ? [.68,.95,1,.98,.89,.72,.38] :
-      [.45,.83,.98,1,.94,.76,.35];
-    const rows = profile.map((width,i)=>{
-      const f = [0,.14,.31,.39,.67,.88,1][i], y = height*(1-2*f);
-      const w = width*radius;
-      return [offset(head,-roll*y,y,brim&&i===3?.034:0),w,.075,
-        120,2+251*f,117*Math.min(1,width),roll*w];
-    });
-    mesh(rows,m.costume);
-    if (hair) {
-      for (const side of [-1,1]) {
-        for (let n=0;n<3;n++) {
-          const u = side < 0 ? 164 : 275;
-          const x = side*radius*(.73+.11*n);
-          const sway = .043*Math.sin(angle+n)*(.3+m.air);
-          const length = (kind==="hair"?.34:.23) - .025*n;
-          mesh([
-            [offset(head,x,.047),.023,.03,u,113,15],
-            [offset(head,x*1.13,-.06,-.01),.022,.031,u,167,11],
-            [offset(head,x*1.26+sway,-length*.72,-.055-.09*m.air),.012,.017,u,245,9],
-            [offset(head,x*1.41+sway,-length,-.086-.17*m.air),.001,0,u,328,2],
-          ]);
-        }
-      }
-    }
-  }
-
-  function skitter(body,m) {
+  function skitter(body) {
     const { pelvis, chest, head, limbs, lean, angle } = body;
-    const cloth = m.costume;
-    if (cloth) mesh([
-      [offset(chest,0,.085),.103,.068,312,2,48],
-      [chest,.159,.093,312,43,69,.034*lean],
-      [offset(chest,0,-.094),.127,.073,312,104,66],
-      [offset(pelvis,0,-.071),.121,.069,312,153,63],
-    ],cloth);
-    else mesh([
+    mesh([
       [offset(chest, 0, 0.08), 0.106, 0.067, 209, 989, 34],
       [chest, 0.152, 0.093, 204, 1012, 64, 0.034 * lean],
       [offset(chest, 0, -0.082), 0.113, 0.065, 199, 1040, 58],
@@ -344,42 +298,23 @@ function makeGhostRenderer(image) {
     ]);
     for (const { side, hip, knee, ankle, shoulder, elbow, wrist } of limbs) {
       const q = -side;
-      if (cloth) {
-        mesh([
-          [offset(hip,0,.05),.054,.067,310,158,58],
-          [hip,.065,.055,310,174,61],
-          [knee,.06,.06,310,202,64],
-          [ankle,.038,.039,310,237,48],
-          [offset(ankle,0,-.04,.063),.05,.034,310,254,51],
-        ],cloth);
-        const seam = 312+side*43;
-        mesh([
-          [offset(shoulder,0,.046),.039,.04,seam,6,21*q],
-          [shoulder,.056,.05,seam,27,24*q],
-          [between(shoulder,elbow,.54),.05,.045,seam,76,21*q],
-          [elbow,.042,.042,seam,101,19*q],
-          [between(elbow,wrist,.71),.035,.035,seam,137,19*q],
-          [wrist,.028,.029,seam,153,18*q],
-        ],cloth);
-      } else {
-        mesh([
-          [offset(hip, 0, 0.061), 0.049, 0.063, 110, 914, 35],
-          [hip, 0.068, 0.055, 86, 947, 41],
-          [offset(knee, 0, 0.043), 0.057, 0.058, 63, 901, 41],
-          [knee, 0.062, 0.059, 53, 933, 40],
-          [between(knee, ankle, 0.48), 0.041, 0.043, 54, 974, 26],
-          [ankle, 0.036, 0.034, 276, 1106, 24],
-          [offset(ankle, 0, -0.04, 0.063), 0.047, 0.033, 277, 1134, 35],
-        ]);
-        mesh([
-          [offset(shoulder, 0, 0.046), 0.037, 0.04, 133, 912, 15 * q],
-          [shoulder, 0.052, 0.049, 123, 937, 22 * q],
-          [between(shoulder, elbow, 0.44), 0.046, 0.043, 101, 967, 19 * q],
-          [elbow, 0.038, 0.04, 68, 1024, 22 * q],
-          [between(elbow, wrist, 0.25), 0.034, 0.034, 71, 1052, 23 * q],
-          [wrist, 0.023, 0.025, 96, 1141, 15 * q],
-        ]);
-      }
+      mesh([
+        [offset(hip, 0, 0.061), 0.049, 0.063, 110, 914, 35],
+        [hip, 0.068, 0.055, 86, 947, 41],
+        [offset(knee, 0, 0.043), 0.057, 0.058, 63, 901, 41],
+        [knee, 0.062, 0.059, 53, 933, 40],
+        [between(knee, ankle, 0.48), 0.041, 0.043, 54, 974, 26],
+        [ankle, 0.036, 0.034, 276, 1106, 24],
+        [offset(ankle, 0, -0.04, 0.063), 0.047, 0.033, 277, 1134, 35],
+      ]);
+      mesh([
+        [offset(shoulder, 0, 0.046), 0.037, 0.04, 133, 912, 15 * q],
+        [shoulder, 0.052, 0.049, 123, 937, 22 * q],
+        [between(shoulder, elbow, 0.44), 0.046, 0.043, 101, 967, 19 * q],
+        [elbow, 0.038, 0.04, 68, 1024, 22 * q],
+        [between(elbow, wrist, 0.25), 0.034, 0.034, 71, 1052, 23 * q],
+        [wrist, 0.023, 0.025, 96, 1141, 15 * q],
+      ]);
       mesh([
         [offset(wrist, 0, 0.028), 0.031, 0.02, 96, 1127, 19 * q],
         [offset(wrist, 0, -0.008, 0.025), 0.063, 0.027, 87, 1154, 44 * q],
@@ -401,7 +336,6 @@ function makeGhostRenderer(image) {
         ],
       ]);
     }
-    if (cloth) return leapHead(m,head,angle);
     if (ceiling) {
       mesh([
         [offset(head, 0, 0.158, 0.028), 0.044, 0.024, 216, 12, 32],
@@ -484,7 +418,7 @@ function makeGhostRenderer(image) {
     maxX = 0;
     minY = H;
     maxY = 0;
-    if (m.crawl) skitter(body,m);
+    if (m.crawl) skitter(body);
     else wraith(body);
     const left = Math.max(0, Math.floor(minX)),
       top = Math.max(0, Math.floor(minY));

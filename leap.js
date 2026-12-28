@@ -4,27 +4,27 @@ const Leap = (() => {
   const unit = x => Math.max(0,Math.min(1,x));
   const ease = x => unit(x)**2 * (3 - 2*unit(x));
 
-  // Each pair follows campaign order. The regular walk and the cloth
-  // on the rig both use the same uniform. Portrait indices are independent.
-  const look = (role, portrait, shape, center=.5, width=.86, height=.98) =>
-    ({role,portrait,shape,center,width,height});
-  const local = (row,role,shape) => look(role,["last",role,row,4,5],shape);
+  // Keep the original walking uniforms and scare portraits. The row is
+  // also used for the complete attack sequence in the local atlas.
+  let nextRow=0;
+  const look = (role,portrait) => ({role,portrait,row:nextRow++});
+  const local = (row,role) => look(role,["last",role,row,4,5]);
   const outfits = [
-    [local(0,0,"hair"),local(0,1,"bare")],
-    [local(1,0,"wave"),local(1,1,"helmet")],
-    [look(0,["shopFaces",0,1,3,3],"hair"),look(3,["shopMasks",0,1,3,2],"cap")],
-    [local(2,0,"wave"),local(2,3,"cap")],
-    [look(0,["lastBus",0,0,4,2],"hood"),look(7,["lastBus",3,1,4,2],"cap")],
-    [local(4,0,"hair"),local(4,1,"wave")],
-    [look(1,["railGhosts",1,0,2,2],"straw",.5,.97),look(2,["railGhosts",0,1,2,2],"cap")],
-    [look(0,["minatoFaces",0,0,2,2],"lamp",.47,.77,.74),
-     look(1,["minatoFaces",1,0,2,2],"nurse",.49,.76,.83)],
-    [look(2,["kuroganeFaces",0,1,2,2],"steel",.5,.76,.93),
-     look(0,["kuroganeFaces",1,0,2,2],"gear",.5,.71)],
-    [look(0,["siteFaces",0,0,2,2],"helmet",.49,.69,.89),
-     look(3,["siteFaces",1,1,2,2],"wrap",.54,.85,.82)],
-    [look(1,["mineFaces",1,0,2,2],"torch",.54,.87),
-     look(2,["mineFaces",0,1,2,2],"mask",.5,.95)],
+    [local(0,0),local(0,1)],
+    [local(1,0),local(1,1)],
+    [look(0,["shopFaces",0,1,3,3]),look(3,["shopMasks",0,1,3,2])],
+    [local(2,0),local(2,3)],
+    [look(0,["lastBus",0,0,4,2]),look(7,["lastBus",3,1,4,2])],
+    [local(4,0),local(4,1)],
+    [look(1,["railGhosts",1,0,2,2]),look(2,["railGhosts",0,1,2,2])],
+    [look(0,["minatoFaces",0,0,2,2]),
+     look(1,["minatoFaces",1,0,2,2])],
+    [look(2,["kuroganeFaces",0,1,2,2]),
+     look(0,["kuroganeFaces",1,0,2,2])],
+    [look(0,["siteFaces",0,0,2,2]),
+     look(3,["siteFaces",1,1,2,2])],
+    [look(1,["mineFaces",1,0,2,2]),
+     look(2,["mineFaces",0,1,2,2])],
   ];
 
   // Width from the centreline, ceiling height, exposed approaches and
@@ -69,7 +69,7 @@ const Leap = (() => {
     return {bab, identity, mimic, path, width, height, start, side, soft, span, launch, land, resume, at:resume+charge};
   }
 
-  // The rig rolls about its chest in 3D. Keep its palms on the supporting
+  // The full pose turns around the chest. Keep its palms on the supporting
   // plane until push-off, then bring every route back to the same floor tile.
   function trajectory(j, approach, fly, arc) {
     const {path,side,width,height} = j;
@@ -232,7 +232,70 @@ const Leap = (() => {
       x0:x*side,y0:y+(j.path==="skim"?14:0),rx,ry};
   }
 
-  return {flight, pose, plan, sounds, slam};
+  // Sprite rows follow the campaign cast. Each sheet covers two chapters
+  // (one for Kuroiwa). Coordinates include toes, headwear and fingertips.
+  const strips = [
+    [[10,105,223,169], [285,75,252,205], [568,7,228,257], [800,70,287,173], [1106,116,271,156]],
+    [[21,391,209,182], [284,360,249,216], [567,287,222,282], [799,340,283,184], [1102,398,281,167]],
+    [[17,667,214,176], [290,628,232,217], [569,573,217,260], [808,617,279,192], [1112,680,264,168]],
+    [[19,951,205,157], [291,898,245,214], [567,835,212,274], [810,879,266,203], [1094,944,295,166]],
+    [[38,89,220,186], [301,57,246,217], [583,4,218,268], [851,61,255,179], [1116,101,284,171]],
+    [[25,372,232,182], [297,327,246,227], [573,277,230,282], [834,332,271,184], [1119,385,276,175]],
+    [[32,653,219,178], [294,607,246,222], [581,558,222,276], [836,613,269,186], [1123,665,273,166]],
+    [[32,941,230,174], [305,891,238,224], [583,839,222,276], [834,897,271,191], [1119,949,276,168]],
+    [[36,85,204,183], [313,52,222,228], [584,2,221,259], [844,46,255,198], [1117,85,277,181]],
+    [[36,380,209,174], [317,321,218,234], [584,279,223,263], [841,315,262,208], [1122,375,270,178]],
+    [[23,654,229,179], [305,608,238,229], [585,562,222,260], [844,592,256,218], [1118,641,280,185]],
+    [[31,932,217,179], [310,877,231,240], [585,838,219,267], [840,871,262,202], [1119,931,271,179]],
+    [[37,78,204,193], [320,60,215,210], [585,8,228,253], [851,48,250,179], [1126,75,261,191]],
+    [[26,369,224,179], [324,327,212,228], [588,280,219,258], [842,322,271,191], [1127,372,260,178]],
+    [[27,639,227,190], [307,611,226,218], [583,564,233,259], [845,604,267,181], [1127,654,261,175]],
+    [[27,919,224,195], [314,884,226,229], [594,843,218,253], [843,872,268,187], [1129,918,260,195]],
+    [[23,109,213,173], [296,44,236,248], [587,5,221,265], [846,54,257,188], [1122,106,276,174]],
+    [[38,387,204,168], [299,320,223,243], [588,286,221,257], [847,325,259,203], [1125,387,270,167]],
+    [[32,664,202,168], [305,591,227,245], [589,564,219,253], [845,599,264,214], [1121,669,275,165]],
+    [[25,942,221,166], [305,860,221,253], [590,844,226,264], [845,875,264,188], [1119,932,273,181]],
+    [[62,160,284,222], [426,81,331,304], [823,10,336,351], [1216,71,351,280], [1598,112,370,264]],
+    [[62,548,284,232], [433,463,328,323], [819,393,345,377], [1208,455,372,280], [1596,513,375,266]],
+  ];
+  const sheets = ["leap1","leap3","leap5","leap7","leap9","leap11"];
+  // Local space is measured from the contact plane. A wall and a ceiling
+  // use the same palm line as a floor, rotated around the chest in flight.
+  function drawing(j,m,time) {
+    const fly=unit((time-j.launch)/(j.land-j.launch));
+    const crawl=Math.floor(m.phase*4);
+    let frame, mirror=j.side;
+    if (time<=j.launch) {
+      const coil=time>=j.launch-.19;
+      frame=coil ? 0 : crawl%2 || j.mimic ? 1 : 4;
+      if (!coil && (crawl&2)) mirror*=-1;
+    } else if (time<j.land) {
+      // A bank plants the hands again before the second push.
+      if (m.brace>.72) frame=4;
+      else if (j.path==="bank") frame=fly<.17 || (fly>rebound && fly<.63) ? 2 : 3;
+      else if (j.path==="skim" || j.path==="cross") frame=fly<.22 ? 1 : 3;
+      else frame=fly<(j.path==="vault" ? .63 : .43) ? 2 : 3;
+    } else if (!m.rush) {
+      frame=m.impact>.61 ? 0 : 4;
+    } else {
+      frame=m.rush>.76 ? 3 : m.rush>.34 && m.rush<.49 ? 4 : 1;
+      if(m.rush>=.49) mirror*=-1;
+    }
+    const rect=strips[j.identity.row][frame];
+    const [,,w,h]=rect;
+    // Fit both spans with one scale. Never stretch a limb or the face.
+    const width=[.70,.79,.74,.94,.88][frame];
+    const height=[.55,.68,.84,.62,.54][frame];
+    const size=Math.min(width/w,height/h)*(1+.38*m.rush*m.rush);
+    const air=m.air*.47;
+    const angle=m.axis?.angle ?? 0;
+    const x=m.lane+(m.axis?.x ?? 0)-Math.sin(angle)*air;
+    const y=(m.axis?.y ?? 0)+Math.cos(angle)*air+.25*m.rush*m.rush;
+    return {sheet:sheets[(j.bab-1)>>1],rect,frame,mirror,x,y,angle,
+      width:w*size,height:h*size};
+  }
+
+  return {flight, pose, plan, sounds, slam, drawing, sheets};
 })();
 if (typeof module !== "undefined") module.exports = Leap;
 
@@ -282,8 +345,7 @@ function drawLeaper(g,j,time,width,height) {
     const stride = Math.sin(m.walk*Math.PI/2);
     sprite(frame,480+h*(m.lane+.012*stride),feet,h*(1-.013*stride*stride),light,g);
   } else {
-    m.costume = leapCostume(j.identity);
-    renderGhost(g,m,m.lane,z,light);
+    drawLeapSprite(g,j,m,time,z,light);
   }
   g.restore();
 }
@@ -319,24 +381,46 @@ function drawLeapFace(g,j,x,y,size) {
   g.restore();
 }
 
-// Assemble a small UV atlas once per identity. Sample real fabric from
-// the walk cycle for the sleeves, torso and trousers of the articulated rig.
-const leapClothes = new Map();
-function leapCostume(identity) {
-  if (leapClothes.has(identity)) return leapClothes.get(identity);
-  const sheet = document.createElement("canvas");
-  sheet.width=384;
-  sheet.height=256;
-  const g=sheet.getContext("2d");
-  const [face,x,y,w,h]=leapPhoto(identity);
-  g.drawImage(face,x+w*(identity.center-identity.width/2),y,w*identity.width,h*identity.height,0,0,240,256);
-  const [body,sx,sy,sw,sh]=leapUniform(identity.role,0);
-  const cx=sx+sw/2;
-  g.fillStyle="#272421";
-  g.fillRect(240,0,144,256);
-  g.drawImage(body,cx-sh*.098,sy+sh*.16,sh*.196,sh*.34,240,0,144,156);
-  g.drawImage(body,cx-sh*.076,sy+sh*.52,sh*.065,sh*.38,240,156,144,100);
-  const map = g.getImageData(0,0,384,256);
-  leapClothes.set(identity,map);
-  return map;
+// Place the intact frame in the same perspective as the ordinary walk.
+// Keep the cast shadow on the floor while the figure leaves its surface.
+function drawLeapSprite(g,j,m,time,z,light) {
+  const p=Leap.drawing(j,m,time);
+  const scale=538/z;
+  const width=p.width*scale, height=p.height*scale;
+  const img=art[p.sheet];
+  const grounded=1-clamp((m.elevation+m.air)*1.5);
+  function shade(x,y,w,h,alpha) {
+    if(alpha<=0) return;
+    g.save();
+    g.translate(x,y);
+    g.scale(w,h);
+    const fade=g.createRadialGradient(0,0,0,0,0,1);
+    fade.addColorStop(0,"#000");
+    fade.addColorStop(1,"#0000");
+    g.globalAlpha*=alpha;
+    g.fillStyle=fade;
+    g.fillRect(-1,-1,2,2);
+    g.restore();
+  }
+  shade(480+m.lane*scale,281+.76*scale,.43*scale,.065*scale, .21+.52*grounded);
+  g.save();
+  g.translate(480+p.x*scale,281+(.76-p.y)*scale);
+  g.rotate(-p.angle);
+  g.scale(p.mirror,1);
+  const contact=1-clamp(m.air*5+m.rush*1.8);
+  if (contact>0) {
+    const spread=p.frame===4 ? .35 : .26;
+    for(const side of [-1,1])
+      shade(side*spread*width,0,.105*scale,.022*scale,.8*contact);
+  }
+  g.filter="brightness("+light.toFixed(2)+")";
+  if (grounded>0 && !p.angle && contact>0) {
+    g.save();
+    g.globalAlpha*=.105*contact*grounded;
+    g.scale(1,-.78);
+    g.drawImage(img,...p.rect,-width/2,-height,width,height);
+    g.restore();
+  }
+  g.drawImage(img,...p.rect,-width/2,-height,width,height);
+  g.restore();
 }

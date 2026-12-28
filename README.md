@@ -167,7 +167,9 @@ ia baru melompat setelah penumpang terakhir masuk.
 
 Setiap bab punya dua sosok Pelompat setempat, misalnya dokter dan perawat
 di rumah sakit atau dua penambang dengan perlengkapan berbeda di tambang.
-Keduanya bisa langsung merangkak atau menyamar. Peluang menyamar saat
+Tiap sosok punya lima gambar tubuh utuh untuk merunduk, merangkak,
+melompat, menerkam, dan mendarat. Saat menyamar, ia memakai animasi
+jalan NPC setempat. Peluang menyamar saat
 Pelompat muncul naik dari 32% di bab pertama hingga 59% di bab terakhir.
 
 Gerakannya dipilih acak sesuai lokasi. Di apartemen tua, perhatikan kedua
@@ -850,7 +852,8 @@ Gunakan repositori `ryzakka/pleaseopen`, cabang produksi `main`, preset
 `None`, perintah build kosong, dan direktori keluaran `build/web`.
 Build Pages memisahkan `game.js`, `textures.js`, dan `style.css` agar berkas
 tetap di bawah 25 MiB dan HTML untuk pratinjau tautan tetap kecil.
-Lima berkas `grip*.webp` dimuat dari direktori yang sama dengan `game.js`.
+Lima berkas `grip*.webp` dan enam berkas `leap*.webp` dimuat dari
+direktori yang sama dengan `game.js`.
 Pada ekspor HTML mandiri, gambar tersebut tertanam di dalam HTML.
 Semua berkas di `build/web` disertakan dalam Git.
 

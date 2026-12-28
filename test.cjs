@@ -5183,6 +5183,34 @@ test("Each chapter has two local uniforms and two distinct leaper portraits", ()
   assert.equal(portraits.size,2*campaign.length);
 });
 
+test("All 22 leapers have five unique full-body images at their original aspect ratio", () => {
+  const sizes=new Map();
+  for(const sheet of Leap.sheets) {
+    const data=require("node:fs").readFileSync(require.resolve("./assets/"+sheet+".webp"));
+    assert.equal(data.toString("ascii",8,16),"WEBPVP8X");
+    assert.ok(data[20]&16);
+    sizes.set(sheet,[data.readUIntLE(24,3)+1,data.readUIntLE(27,3)+1]);
+  }
+  const frames=new Set();
+  for(let bab=1;bab<=11;bab++) for(const pick of [0,.99]) {
+    const rolls=[.4,pick,.98,.05];
+    const j=Leap.flight(bab,1,false,4,()=>rolls.shift());
+    j.path="straight";
+    const times=[j.launch,j.resume+(j.at-j.resume)*.1,
+      j.launch+(j.land-j.launch)*.33,j.launch+(j.land-j.launch)*.73,j.land];
+    for(const [frame,time] of times.entries()) {
+      const p=Leap.drawing(j,Leap.pose(j,time),time);
+      assert.equal(p.frame,frame);
+      assert.equal(p.sheet,"leap"+(bab%2 ? bab : bab-1));
+      const [x,y,w,h]=p.rect, [width,height]=sizes.get(p.sheet);
+      assert.ok(x>=0 && y>=0 && w>0 && h>0 && x+w<=width && y+h<=height);
+      assert.ok(Math.abs(p.width/p.height-w/h)<1e-8);
+      frames.add([p.sheet,...p.rect].join("/"));
+    }
+  }
+  assert.equal(frames.size,110);
+});
+
 test("Both uniforms can walk in disguise, fold on cue or crawl from the start", () => {
   for (let bab=1;bab<=11;bab++) for (const role of [0,.99]) {
     const make=chance=>{
@@ -5253,11 +5281,18 @@ test("Wall and ceiling grips follow the supporting plane, then release towards t
     for(const path of ["ceiling","wall","bank"]) {
       const j={...Leap.flight(bab,side,false,4,()=>.88),path};
       const touch=j.launch+(path==="bank"?.38:0)*(j.land-j.launch);
+      const grip=Leap.drawing(j,Leap.pose(j,touch),touch);
+      assert.equal(grip.frame,path==="bank"?4:0);
+      assert.ok(Math.abs(path==="ceiling" ? j.height-grip.y : j.width-side*grip.x)<1e-7);
       for(const hand of leapHands(Leap.pose(j,touch))) {
         const gap=path==="ceiling"?j.height-hand.y:j.width-side*hand.x;
         assert.ok(Math.abs(gap-.049)<1e-7);
       }
       const landed=Leap.pose(j,j.land);
+      const sprite=Leap.drawing(j,landed,j.land);
+      assert.equal(sprite.frame,4);
+      assert.equal(sprite.y,0);
+      assert.equal(sprite.angle,0);
       assert.equal(landed.axis,null);
       assert.ok(Math.abs(landed.lane)<1e-8);
       for(const hand of leapHands(landed))assert.equal(hand.y,.049);

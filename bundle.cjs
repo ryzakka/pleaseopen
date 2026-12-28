@@ -24,10 +24,10 @@ const css = read("style.css").replace(
 );
 const output = process.argv[2] || "Please-Open.html";
 const pages = path.resolve(output) === path.join(__dirname, "build/web/index.html");
-const pairs = ["grip3", "grip5", "grip7", "grip9", "grip10"];
+const poses = [...require("./leap.js").sheets, "grip3", "grip5", "grip7", "grip9", "grip10"];
 const images = Object.fromEntries(
   [
-    ...pairs,
+    ...poses,
     "mine", "miners", "mineFaces",
     "huntSwing", "huntScuttle", "huntLimp", "huntFaces", "turn0", "turn1", "turn2", "omen3", "omen4", "omen5", "omenFaces", "aisles", "stock", "shopWall", "shopMall", "shopFaces", "shopMasks", "shopCast", "shopStaff", "shopProps", "crawl0", "crawl1", "crawl2", "crawl3", "crawl4", "crawl5",
     "climbers", "site", "cast9", "siteFaces", "kasumi", "kasumiFaces", "minatoShift", "kuroganeShift", "minatoFaces", "kuroganeFaces", "rescue", "rescueFaces", "twins", "tower",
@@ -96,7 +96,7 @@ const pageFile = (name) => path.join(path.dirname(output), name);
 if (pages) {
   // Keep these full-pose atlases independently cacheable and out of
   // the two nearly full Pages bundles. Standalone HTML still embeds them.
-  for (const key of pairs) {
+  for (const key of poses) {
     const file = key + ".webp";
     fs.copyFileSync(path.join(__dirname, "assets", file), pageFile(file));
     images[key] = file;
