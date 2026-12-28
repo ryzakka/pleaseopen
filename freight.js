@@ -380,6 +380,19 @@ function drawCasualty(g,a,clock,m,x,y,h,light) {
   const age = (clock-a.reveal)/a.pace;
   const wave = Math.sin(m.phase*Math.PI/2);
   g.save();
+  const c = m.ghost && counterPose(stop?.wedge);
+  if (c) {
+    // Push off the good foot or swing into the grille on the jammed cable.
+    x = 480+(x-480)*(1-c.force) + h*c.dx*.7;
+    const reach = (520-h)*.46*c.force;
+    y += reach*.76+h*c.dy;
+    h += reach;
+    // Keep the face between the two freight shutters during the jump.
+    y = Math.max(y, h+129*c.force);
+    g.translate(x,y-h*.52);
+    g.rotate(c.roll);
+    g.translate(-x,h*.52-y);
+  }
   // The surveyor doubles over into the opening even on a narrow phone.
   if (a.form==="fold" && m.ghost)
     x -= smooth(age/.24)*(x-480+h*.19);

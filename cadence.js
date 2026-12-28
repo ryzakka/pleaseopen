@@ -6,9 +6,9 @@ function doorPattern(bab, kind, reduced, random = Math.random) {
   const ease = reduced ? 1.35 : 1;
   const count = (bab <= 3 ? 2 : bab <= 6 ? 3 : bab < 10 ? 4 : 5) +
     (random() < .34 ? 1 : 0) + (bab === 10 && random() < .25 ? 1 : 0);
-  const beats = (.55 - .19 * difficulty) * ease;
-  const tolerance = (.19 - .07 * difficulty) * ease;
-  const interval = (.235 - .078 * difficulty) * ease;
+  const beats = (.49 - .18 * difficulty) * ease;
+  const tolerance = (.15 - .069 * difficulty) * ease;
+  const interval = (.202 - .052 * difficulty) * ease;
   const stages = [];
   let budget = 0;
   const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold"];
@@ -37,28 +37,42 @@ function doorPattern(bab, kind, reduced, random = Math.random) {
     const n = type === "hold" ? 1 : type === "beat" ? 2 + Math.floor(random()*2) :
       bab >= 8 && !relay ? pick([1, 3, 4, 5, 5, 6, 7, 9]) :
       3 + Math.floor(random() * (bab < 4 ? 3 : 4));
-    const pause = i ? (.32 + random() * .48) * ease : 0;
-    const band = (.36 - .17 * difficulty) * ease;
+    const pause = i ? (.25 + random() * .36) * ease : 0;
+    const band = (.29 - .14 * difficulty) * ease;
     const duration = (.46 + random() * .48) * ease;
     const tempo = beats * (.95 + random() * .17);
-    stages.push({type, n, pause, band, duration, tempo, open});
-    const reaction = (.49 - .19 * difficulty) * ease;
-    budget += pause + (type === "beat" ? tempo*n : reaction +
-      (type === "hold" ? duration + band*.55 : (n-1)*interval));
+    const reaction = (.37 - .11 * difficulty) * ease;
+    const cost = pause + (type === "beat" ? tempo*n : reaction +
+      (type === "hold" ? duration + band*.5 : (n-1)*interval));
+    stages.push({type, n, pause, band, duration, tempo, open, cost});
+    budget += cost;
   }
+  const margin = (.46 - .34*difficulty) * ease;
   return {
     stages, tolerance, reduced, total: stages.reduce((n,s)=>n+s.n,0),
-    budget: budget + (.94 - .59 * difficulty) * ease,
+    interval, margin, budget: budget + margin,
     time: 0, index: 0, hits: 0, start: 0, beat: stages[0].tempo, held: null,
     mistakes: 0, speed: 1, surge: 0, errorAt: -Infinity, done: false,
-    penalty: (.09 + .085*difficulty) / ease,
+    penalty: (.115 + .095*difficulty) / ease,
   };
+}
+
+// Fast hands can save time for recovery, but cannot bank whole seconds
+// before the last cue. Tighten the approach rate, never jump the clock.
+// Leave the final red pause intact and never undo a previous penalty.
+function finalApproach(p, remaining, scale) {
+  if (p.done || p.index !== p.stages.length - 1) return scale;
+  const s = p.stages[p.index];
+  const cost = !p.hits ? s.cost : s.type === "beat"
+    ? p.beat - p.time + s.tempo * (s.n - p.hits - 1)
+    : (s.n - p.hits) * p.interval;
+  return Math.max(scale, remaining / (cost*p.speed + p.margin));
 }
 
 function doorFault(p) {
   p.mistakes++;
   p.errorAt = p.time;
-  p.surge += p.penalty * 1.55;
+  p.surge += p.penalty * 1.8;
   p.speed = Math.min(2.8, p.speed + p.penalty);
   p.held = null;
   return false;
@@ -74,7 +88,7 @@ function advancePattern(p, dt) {
     doorFault(p);
   }
   if (p.held != null && p.time > p.held + s.duration + s.band) doorFault(p);
-  const lunge = Math.min(p.surge, dt * 1.8);
+  const lunge = Math.min(p.surge, dt * 1.95);
   p.surge -= lunge;
   return dt * p.speed + lunge;
 }
@@ -110,4 +124,4 @@ function patternPress(p, open, release = false) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = {doorPattern, doorFault, advancePattern, patternPress};
+  module.exports = {finalApproach, doorPattern, doorFault, advancePattern, patternPress};

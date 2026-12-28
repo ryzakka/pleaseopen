@@ -23,6 +23,9 @@ function beginDrill(event, kind, now) {
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
   if (signal) {
     // These pursuers already supply their own short left/right sequences.
+    // A three-arrow sprint can last only 620 ms. Reserve enough of
+    // that approach for the impact pose to register after a first miss.
+    p.penalty *= Math.min(1,(deadline-now)/2);
     p.stages = [];
     return d;
   }
@@ -95,6 +98,7 @@ function drillAction(open, release, source) {
     if (cue?.ready && cue.green === open) pressSignal(open);
     else doorFault(p);
   } else if (patternPress(p,open,release)) {
+    d.scale = finalApproach(p, d.deadline - d.now, d.scale);
     if (kind === "forest") {
       pressForest(open);
       // Waiting for the next prescribed pulse must never undo a relay.
@@ -107,12 +111,17 @@ function drillAction(open, release, source) {
 
 function paintDrill(d, now) {
   const {event, p, kind} = d;
+  d.now = now;
   const late = p.time - p.errorAt < .26;
   if (d.faults !== p.mistakes) {
     d.faults = p.mistakes;
-    fx.relayFault(p.mistakes);
-    if (!reduced && el("view").animate)
-      el("view").animate([{translate:"0 0"},{translate:"-4px 2px"},{translate:"3px -2px"},{translate:"0 0"}], 175);
+    // Group button spam into one continuous attack, charging every error.
+    if (!d.attack || p.time - d.attack.start >= .49) {
+      d.attack = planCounter(chapter, d.attack, p.time);
+      fx.relayFault(p.mistakes, d.attack);
+      if (!reduced && el("view").animate)
+        el("view").animate([{translate:"0 0"},{translate:"-4px 2px"},{translate:"3px -2px"},{translate:"0 0"}], 175);
+    }
   }
   if (late) cab.dataset.recoil = "1";
   else delete cab.dataset.recoil;
@@ -150,7 +159,7 @@ function paintDrill(d, now) {
     stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : 1;
   box.style.setProperty("--band", band*100+"%");
   box.style.setProperty("--fill", clamp(value));
-  box.style.setProperty("--life", clamp((d.deadline-now)/(p.budget*d.scale)));
+  box.style.setProperty("--life", clamp((d.deadline-now)/(p.budget*d.scale*p.speed)));
   const steps = (p.index+1) + " / " + p.stages.length;
   if (el("cadenceSteps").textContent !== steps) el("cadenceSteps").textContent = steps;
 }

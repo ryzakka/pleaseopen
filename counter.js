@@ -1,0 +1,99 @@
+// Stable scene IDs, independent of the order on the chapter select screen.
+// The same physical response drives the actor, anything tied to it and sound.
+const counterMoves = [
+  ["vault","sidestep"],       // old stairwell
+  ["blink","vault"],          // mirrored landing
+  ["crawl","drop"],           // mall
+  ["crawl","convulse"],       // ward
+  ["drop","crawl"],           // school
+  ["ratchet","crawl"],        // factory
+  ["sidestep","vault"],       // bus steps
+  ["blink","drop"],           // rural platform
+  ["scrape","drag"],          // shutter
+  ["climb","vault"],          // hoist
+];
+
+function planCounter(id, previous, start, random = Math.random) {
+  const moves = counterMoves[id];
+  const move = previous ? moves[Number(previous.move === moves[0])] : moves[Math.floor(random()*2)];
+  const side = previous ? -previous.side : random() < .5 ? -1 : 1;
+  return {id, move, side, start};
+}
+
+function counterMotion(attack, time) {
+  const {move, side, start} = attack;
+  const age = time-start;
+  if (age < 0 || age >= .56) return null;
+  const ramp = (a,b) => {
+    const p = Math.min(1, Math.max(0,(age-a)/(b-a)));
+    return p*p*(3-2*p);
+  };
+  const strike = ramp(0,.17)*(1-ramp(.31,.56));
+  const jump = Math.min(1,Math.max(0,(age-.038)/.29));
+  const arc = 4*jump*(1-jump);
+  const beat = Math.sin(age*37);
+  let dx = 0, dy = 0, roll = 0, alpha = 1, force = strike;
+  switch (move) {
+    case "vault":
+      dy = .08*ramp(0,.04)*(1-ramp(.04,.10)) - .34*arc + .065*ramp(.29,.34)*strike;
+      dx = -.18*arc;
+      roll = -.19*arc;
+      break;
+    case "sidestep":
+      dx = .39*(ramp(0,.095)-2*ramp(.095,.24)+ramp(.24,.54));
+      dy = -.12*arc;
+      roll = -.61*dx;
+      break;
+    case "blink":
+      alpha = 1-.94*ramp(0,.05)*(1-ramp(.095,.15));
+      dx = .36*(ramp(0,.06)-ramp(.07,.2));
+      force = ramp(.095,.14)*(1-ramp(.33,.56));
+      roll = .26*force;
+      dy = -.1*force;
+      break;
+    case "drop":
+      dy = -.69*ramp(0,.105)*(1-ramp(.11,.275)) + .09*strike;
+      dx = .22*arc;
+      roll = .39*arc;
+      break;
+    case "convulse":
+    case "ratchet":
+      force = (.53*ramp(0,.065)+.47*ramp(.18,.235))*(1-ramp(.32,.56));
+      dx = (.12+.09*beat)*force;
+      dy = move === "convulse" ? (.045*beat-.07)*strike : -.18*arc;
+      roll = .25*beat*force;
+      break;
+    case "climb":
+      dx = .14*beat*strike;
+      dy = -.27*strike;
+      roll = -.14*strike;
+      break;
+    case "drag":
+      dx = .21*(ramp(0,.10)-ramp(.11,.29));
+      dy = .06*strike;
+      break;
+    case "scrape":
+    case "crawl":
+      dx = .09*beat*strike;
+      dy = .018*Math.cos(age*37)*strike;
+      break;
+  }
+  return {move, age, side, force, dx:dx*side, dy, roll:roll*side, alpha,
+    step:Math.floor(age*15), beat};
+}
+
+if (typeof module !== "undefined") module.exports = {planCounter, counterMotion};
+
+function counterPose(event) {
+  if (reduced || !drill?.attack || drill.event !== event) return null;
+  return counterMotion(drill.attack, drill.p.time);
+}
+
+// Use the actual five poses of each building's pursuer. Plant the wrists
+// on the floor as the head dives, then advance on alternating palms.
+function counterCrawl(c,x,feet,h,light) {
+  const key = [0,2,1,4,3,2,4,1,0][c.step];
+  const frame = huntFrames[1][(chapter-2)*5+key];
+  const height = h*(.46 + .025*c.beat + .11*c.force);
+  sprite([art.huntScuttle,...frame],x+h*c.dx,Math.min(563,feet+h*c.dy),height,light);
+}

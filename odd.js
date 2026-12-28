@@ -281,7 +281,7 @@ function oddHall(level, time) {
   ctx.save();
   actorSpace();
   if (scene) oddScene(event, scene, age);
-  if (time >= event.run) oddAttack(event, time);
+  if (time >= event.release) oddAttack(event, time);
   ctx.restore();
 }
 
@@ -385,6 +385,29 @@ function rollingShutter(drop) {
 
 function oddAttack(event, time) {
   const { attack, trail, figure } = event;
+  const c = counterPose(event);
+  if (c) {
+    // An invisible set of tracks now has a body. Keep the rush behind
+    // the moving panes, even if the mistake precedes the first footprint.
+    const u = clamp((time-event.release)/(event.deadline-event.release));
+    const reach = u*u + (1-u*u)*.68*c.force;
+    const h = 112 + 415*reach;
+    const feet = 301 + 275*reach;
+    const light = .35+.69*c.force;
+    if (attack === "prints") drawFootprints(ctx, trail, time);
+    ctx.globalAlpha *= smooth(c.age/.055)*smooth((.56-c.age)/.115);
+    if (c.move === "crawl") return counterCrawl(c,480,feet,h,light);
+    const bus = chapter === 6;
+    const frame = bus ? riderFrame(figure,c.step,true,false,true)
+      : c.move === "drop" ? [art.huntSwing,...huntFrames[0][c.age < .13 ? 2 : 4]]
+      : [art.kuroganeShift,384*figure.role+2,512*(c.step%2)+2,380,505];
+    const landing = Math.max(feet+h*c.dy,h+(bus ? 13 : 0));
+    ctx.translate(480+h*c.dx*.62,landing-h*.5);
+    ctx.rotate(c.roll*.58);
+    sprite(frame,0,h*.5,h,light);
+    return;
+  }
+  if (time < event.run) return;
   if (attack === "prints") return drawFootprints(ctx, trail, time);
   const i = trail.findLastIndex(mark => time >= mark.at);
   const mark = trail[i];

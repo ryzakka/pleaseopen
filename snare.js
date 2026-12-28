@@ -184,8 +184,14 @@ function guardPose(s, time) {
     h = 231;
     x = -39;
   }
-  const feet = 281 + 0.76 * h;
-  return { x, h, frame, feet };
+  const c = counterPose(s);
+  if (c) {
+    h += (561-h)*.42*c.force;
+    x = x*(1-c.force) + h*c.dx*.68;
+    frame = 4+c.step%4;
+  }
+  const feet = Math.max(h+12,281+h*(.76+(c?.dy ?? 0)));
+  return { x, h, frame, feet, c };
 }
 
 function drawSnare(level, time) {
@@ -193,8 +199,9 @@ function drawSnare(level, time) {
   if (s.kind === "cart") return drawTwins(s,time);
   const now = Math.min(time, isFinite(s.end) ? s.lastTap : s.deadline);
   if (s.kind === "line") return person(level.mutant, now * level.rate);
-  const paint = ({ x, h, frame, feet }, alpha) => {
-    ctx.globalAlpha = alpha;
+  const paint = ({ x, h, frame, feet, c }, alpha) => {
+    ctx.globalAlpha = alpha*(c?.alpha ?? 1);
+    // The guard retains the hook in his fist even during a low charge.
     sprite([art.snare, ...guardFrames[frame]], 480 + x, feet, h, Math.min(1.14, 0.34 + h / 420));
   };
   ctx.save();

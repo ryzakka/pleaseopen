@@ -132,6 +132,16 @@ Angka di kanan menunjukkan tahap saat ini. Garis merah tipis menunjukkan
 waktu yang tersisa. Salah tombol, melewatkan irama, menekan saat jeda,
 atau melepas di luar zona membuat hantu menyambar lebih dekat dan makin
 cepat sampai akhir serangan. Ketukan selama jeda tidak disimpan.
+Perhatikan geraknya. Anak di apartemen bisa melompati keranjang, sosok
+di sekolah bisa menjatuhkan diri dari atas, dan pekerja di proyek bisa
+menarik tubuhnya naik dengan kedua tangan. Kesalahan beruntun tetap
+mempercepat serangan meski animasi sebelumnya masih berlangsung.
+
+Waktu yang dihemat di awal bisa membantu mengejar ketertinggalan.
+Memasuki tahap terakhir, cadangan di luar waktu pola dibatasi dari
+460 milidetik di Bab 1 hingga 120 milidetik di Bab 10 pada mode biasa.
+Jeda merah tetap termasuk dalam hitungan. Sinyal panah pendek di KRL
+memakai batas tersendiri sesuai panjang urutan dan pergantian arah.
 
 Bab awal memakai dua atau tiga tahap, sedangkan Kasumi bisa mencapai tujuh
 tahap. Mode kurangi gerakan memperlebar jendela waktu dan meredam penalti.

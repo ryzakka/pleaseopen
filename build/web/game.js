@@ -3569,12 +3569,23 @@ const fx = (() => {
         play([445,578,789,0,1330,173,685,827,0,327][chapter],185,.13,.11);
       }
     },
-    relayFault(n) {
+    relayFault(n, attack) {
       if (!ac || muted) return;
-      play(1870,130,.18,.21,0,true);
-      play(170,38,.37,.19);
-      knock(.055,.16);
-      if (n <= 3) play(730,2410,.23,.105,.04,true);
+      const {move, side, id} = attack;
+      const out = inHall(side*.39,.23);
+      play(1870,130,.15,.14,0,true);
+      play(170,38,.31,.16);
+      if (move === "crawl" || move === "climb" || id === 8) {
+        // Palms scraping tile or fingers rattling the shutter/mesh.
+        for (const d of [0,.094,.19,.27]) {
+          play(id===8 ? 2130 : 950,240,.13,.078,d,true,out);
+          knock(d,.068+d*.23,out);
+        }
+      } else {
+        play([620,980,1440,790,1290,460,330,1970,0,286][id],86,.24,.096,.012,true,out);
+        knock(move==="vault" ? .316 : move==="drop" ? .265 : .14,.17,out);
+      }
+      if (n <= 2) play(730,2410,.21,.071,.04,true);
     },
     signalThreat(id, side) {
       if (!ac || muted) return;
@@ -5017,7 +5028,7 @@ function oddHall(level, time) {
   ctx.save();
   actorSpace();
   if (scene) oddScene(event, scene, age);
-  if (time >= event.run) oddAttack(event, time);
+  if (time >= event.release) oddAttack(event, time);
   ctx.restore();
 }
 
@@ -5121,6 +5132,29 @@ function rollingShutter(drop) {
 
 function oddAttack(event, time) {
   const { attack, trail, figure } = event;
+  const c = counterPose(event);
+  if (c) {
+    // An invisible set of tracks now has a body. Keep the rush behind
+    // the moving panes, even if the mistake precedes the first footprint.
+    const u = clamp((time-event.release)/(event.deadline-event.release));
+    const reach = u*u + (1-u*u)*.68*c.force;
+    const h = 112 + 415*reach;
+    const feet = 301 + 275*reach;
+    const light = .35+.69*c.force;
+    if (attack === "prints") drawFootprints(ctx, trail, time);
+    ctx.globalAlpha *= smooth(c.age/.055)*smooth((.56-c.age)/.115);
+    if (c.move === "crawl") return counterCrawl(c,480,feet,h,light);
+    const bus = chapter === 6;
+    const frame = bus ? riderFrame(figure,c.step,true,false,true)
+      : c.move === "drop" ? [art.huntSwing,...huntFrames[0][c.age < .13 ? 2 : 4]]
+      : [art.kuroganeShift,384*figure.role+2,512*(c.step%2)+2,380,505];
+    const landing = Math.max(feet+h*c.dy,h+(bus ? 13 : 0));
+    ctx.translate(480+h*c.dx*.62,landing-h*.5);
+    ctx.rotate(c.roll*.58);
+    sprite(frame,0,h*.5,h,light);
+    return;
+  }
+  if (time < event.run) return;
   if (attack === "prints") return drawFootprints(ctx, trail, time);
   const i = trail.findLastIndex(mark => time >= mark.at);
   const mark = trail[i];
@@ -5282,14 +5316,25 @@ function drawBoy(s,m) {
   // Bank into the bend and straighten for the final dash.
   const lean = -s.side*.095*Math.sin(2*Math.PI*stride/boySteps);
   ctx.translate(x,feet-height*.55);
-  ctx.rotate(lean);
+  const c = m.attack;
+  if (c) ctx.globalAlpha *= c.alpha;
+  ctx.rotate(lean + (c?.roll ?? 0));
   ctx.translate(0,height*.55);
-  sprite([art.twins,...boyFrames[frame]],0,0,height,light);
+  sprite([art.twins,...boyFrames[c && c.dy < -.15 ? (c.side>0 ? 2 : 0) : frame]],0,0,height,light);
   ctx.restore();
 }
 
 function drawTwins(s,time) {
   const motion = twinMotion(s,time);
+  const c = counterPose(s);
+  if (c) {
+    // Clear the rim of the toy cart in one bound, knees up on takeoff.
+    const reach = (1-motion.height/616)*c.force;
+    motion.height += 139*reach;
+    motion.floor += 93*reach + motion.height*c.dy;
+    motion.lane = motion.lane*(1-c.force) + 2*c.dx;
+    motion.attack = c;
+  }
   const {now,run,walk} = motion;
   const flight = clamp((now-s.push)/.44);
   const laugh = now>=s.contact-.12 && walk===0;
@@ -5533,8 +5578,14 @@ function guardPose(s, time) {
     h = 231;
     x = -39;
   }
-  const feet = 281 + 0.76 * h;
-  return { x, h, frame, feet };
+  const c = counterPose(s);
+  if (c) {
+    h += (561-h)*.42*c.force;
+    x = x*(1-c.force) + h*c.dx*.68;
+    frame = 4+c.step%4;
+  }
+  const feet = Math.max(h+12,281+h*(.76+(c?.dy ?? 0)));
+  return { x, h, frame, feet, c };
 }
 
 function drawSnare(level, time) {
@@ -5542,8 +5593,9 @@ function drawSnare(level, time) {
   if (s.kind === "cart") return drawTwins(s,time);
   const now = Math.min(time, isFinite(s.end) ? s.lastTap : s.deadline);
   if (s.kind === "line") return person(level.mutant, now * level.rate);
-  const paint = ({ x, h, frame, feet }, alpha) => {
-    ctx.globalAlpha = alpha;
+  const paint = ({ x, h, frame, feet, c }, alpha) => {
+    ctx.globalAlpha = alpha*(c?.alpha ?? 1);
+    // The guard retains the hook in his fist even during a low charge.
     sprite([art.snare, ...guardFrames[frame]], 480 + x, feet, h, Math.min(1.14, 0.34 + h / 420));
   };
   ctx.save();
@@ -5719,8 +5771,20 @@ function phantomHall(level) {
   const depth = run / (2.6 - 1.6*run);
   const pose = castFrame({role:chapter === 3 ? 1 : 0}, run*44, true);
   const sway = reduced ? 0 : Math.sin(run * 11) * 53;
-  sprite(pose, 480 + (zoom * [[33,7,16,0],[12,11,10,9]][row][col] + sway)*(1-run),
-    313 + depth*256, 102 + depth*393, .38 + run*.65);
+  const c = counterPose(jam);
+  const reach = depth + (1-depth)*.56*(c?.force ?? 0);
+  const cx = 480 + (zoom * [[33,7,16,0],[12,11,10,9]][row][col] + sway)*(1-reach);
+  const h = 102 + reach*393, feet = 313 + reach*256;
+  const light = .38 + run*.65 + .34*(c?.force ?? 0);
+  if (c?.move === "crawl") counterCrawl(c,cx,feet,h,light);
+  else if (c) {
+    const diving = c.move === "drop";
+    const frame = diving ? [art.huntSwing,...huntFrames[0][(chapter-2)*5+(c.age < .14 ? 2 : 4)]]
+      : castFrame({role:1},c.step*2,true);
+    ctx.translate(cx+c.dx*h*.69,feet+c.dy*h-.5*h);
+    ctx.rotate(c.roll*.62);
+    sprite(frame,0,.5*h,diving ? h*.82 : h,light);
+  } else sprite(pose,cx,feet,h,light);
   ctx.restore();
 }
 
@@ -12275,12 +12339,22 @@ function forestPlatform(e, dx, time, visiting) {
       e.role === 1 ? 0.39*smooth(p*2.55)+0.61*smooth((p-0.57)/0.43) : p;
     const phase = e.role === 1 && p<0.57 ? 0 : Math.floor(stride)%2;
     const pose = p<0.45 ? phase : 2+phase;
-    const surge = lunge + (1-lunge)*kick*.49;
+    const c = counterPose(e);
+    const surge = lunge + (1-lunge)*Math.max(kick*.49,(c?.force ?? 0)*.85);
     const height = 138 + 276*surge;
     const x = 480 + (reduced ? 0 : e.side * (1-p) *
       (e.role === 2 ? 76*Math.sin(p*12) : 9*Math.sin(stride*Math.PI)));
     ctx.globalAlpha = smooth((age+0.64)/0.34);
-    forestSpirit(e,kick>.5 ? 2+phase : pose,x,405+81*surge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
+    if (c) {
+      // The mask dives off the platform, the others break their vigil.
+      ctx.save();
+      ctx.globalAlpha *= c.alpha;
+      const feet = Math.max(405+81*surge+height*c.dy, 95+height);
+      ctx.translate(480+(x-480)*(1-c.force)+height*c.dx*.54,feet-height*.5);
+      ctx.rotate(c.roll*.57);
+      forestSpirit(e,2+c.step%2,0,height*.5,height,.74+.42*surge,c.side<0);
+      ctx.restore();
+    } else forestSpirit(e,kick>.5 ? 2+phase : pose,x,405+81*surge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
     ctx.globalAlpha = 1;
   }
   ctx.restore();
@@ -12413,8 +12487,8 @@ function planRailSignals(stops, history, reduced, random = Math.random) {
     const changes = keys.filter((k, i) => i && keys[i-1] !== k).length;
     const live = s.actors.at(-2).at;
     const preview = .76 - .14 * heat + (reduced ? .31 : 0);
-    const window = .54 - .21 * heat + (keys.length - 1) * (.205 - .04 * heat)
-      + changes * .12 + pause + (pause ? .17 : 0) + (reduced ? .85 : 0);
+    const window = .43 - .13 * heat + (keys.length - 1) * (.185 - .025 * heat)
+      + changes * .115 + pause + (pause ? .045 : 0) + (reduced ? .85 : 0);
     a.reveal = a.runAt = live - preview;
     a.at = live + window;
     a.signal = {id, live, keys, pause, taps: 0, last: -Infinity, resume: -Infinity,
@@ -12523,7 +12597,15 @@ function updateSignal(a, prev) {
 function drawSignalSpirit(a, m, x, feet, p, age) {
   const s = a.signal, id = s.id;
   const u = clamp((age - a.reveal) / (a.at - a.reveal));
-  const pose = Math.floor(m.phase / 2) % 2;
+  const c = counterPose(s);
+  if (c) {
+    x = 480 + (x-480)*(1-c.force) + 265*c.dx;
+    p += (1-p)*.74*c.force;
+    feet = Math.max(385+87*p+163*c.dy, 223+274*p);
+    ctx.save();
+    ctx.globalAlpha *= c.alpha;
+  }
+  const pose = c ? c.step%2 : Math.floor(m.phase / 2) % 2;
   const h = (127 + 274 * p) * (1 - .035 * Math.sin(m.phase * Math.PI / 2) ** 2);
   const frame = [art.aoneRush, 384 * id + 2, 512 * pose + 2, 380, 508];
   if (!s.reduced && id === 3) {
@@ -12555,6 +12637,7 @@ function drawSignalSpirit(a, m, x, feet, p, age) {
     }
     ctx.restore();
   }
+  if (c) ctx.restore();
 }
 
 function signalCabin(a, now) {
@@ -14148,7 +14231,7 @@ function busAnomaly(time) {
       ctx.restore();
     }
   } else if (s) oddScene(event, s, age);
-  if (time >= event.run) oddAttack(event, time);
+  if (time >= event.release) oddAttack(event, time);
   ctx.restore();
 }
 
@@ -15460,6 +15543,19 @@ function shopSlider(g, v, W, H) {
 }
 
 function shopThreshold(g, v, W, H) {
+  const c = counterPose(v);
+  if (c && !v.alarm) {
+    // Lunge through the slit on alternating elbows. The shutter still
+    // occludes the eyes and hands as it descends.
+    const lunge = c.force;
+    shopBody(g, {
+      role: shopAttacker(v), pose:6, ghost:true, age:v.age,
+      reach: .81 + .18*(c.move === "drag" ? lunge : c.beat),
+      scale: H*(1.09+.49*lunge), x: W*(.5+c.dx*.79),
+      floor: H*(.961 + .042*lunge + c.dy)
+    });
+    return;
+  }
   if (v.saved) {
     if (v.slideAt != null) return shopSlider(g, v, W, H);
     if (v.follower == null) return;
@@ -15512,9 +15608,9 @@ function shopThreshold(g, v, W, H) {
       shopBody(g, {
         role: (role + i + 6) % 6,
         pose: 6,
-        reach: 0.84 + i * sway * 0.15,
+        reach: c ? .83 + i*c.beat*.16 : 0.84 + i * sway * 0.15,
         ghost: true,
-        scale: Math.min(H * 0.99, W * 0.87),
+        scale: Math.min(H * 0.99, W * 0.87)*(1+(c?.force ?? 0)*.37),
         x: ax,
         floor: H * 0.956,
         age,
@@ -16548,6 +16644,19 @@ function drawCasualty(g,a,clock,m,x,y,h,light) {
   const age = (clock-a.reveal)/a.pace;
   const wave = Math.sin(m.phase*Math.PI/2);
   g.save();
+  const c = m.ghost && counterPose(stop?.wedge);
+  if (c) {
+    // Push off the good foot or swing into the grille on the jammed cable.
+    x = 480+(x-480)*(1-c.force) + h*c.dx*.7;
+    const reach = (520-h)*.46*c.force;
+    y += reach*.76+h*c.dy;
+    h += reach;
+    // Keep the face between the two freight shutters during the jump.
+    y = Math.max(y, h+129*c.force);
+    g.translate(x,y-h*.52);
+    g.rotate(c.roll);
+    g.translate(-x,h*.52-y);
+  }
   // The surveyor doubles over into the opening even on a narrow phone.
   if (a.form==="fold" && m.ghost)
     x -= smooth(age/.24)*(x-480+h*.19);
@@ -17071,7 +17180,8 @@ function drawSnag(g,s,f,aspect,reduced) {
   if (entry>0) {
     // Keep the eye line in the opening on both wide and narrow screens.
     const actor=s.figure.role;
-    const w=(rush ? 355+125*entry : 458)+44*f.danger+97*lunge;
+    const c = counterPose(s);
+    const w=(rush ? 355+125*entry : 458)+44*f.danger+97*lunge+244*(c?.force ?? 0);
     const breath=reduced ? 0 : Math.sin(u*4)*3;
     let x=0, y=270, tilt=0;
     if (swing) {
@@ -17090,6 +17200,11 @@ function drawSnag(g,s,f,aspect,reduced) {
       if (!reduced) tilt=s.side*.093*Math.sin(u*5)*(1-f.danger);
     }
     g.save();
+    if (c) {
+      x += 267*c.dx;
+      y += (swing ? -1 : 1)*Math.min(121,260*f.aperture)*c.dy;
+      tilt += c.roll;
+    }
     g.translate(480,y+breath+(swing?-1:1)*(1-f.fade)*440);
     g.scale(1/aspect,1);
     g.translate(x,0);
@@ -17117,9 +17232,11 @@ function drawGrip(g,s,f,aspect,front) {
     const lead=side===s.side;
     const grip=smooth((u+(lead?1.84:1.22))/.55);
     if (!grip) continue;
-    const height=143+13*f.danger;
+    const c = counterPose(s);
+    const pull = c ? c.force*(1+side*c.beat)*.5 : 0;
+    const height=143+13*f.danger+47*pull;
     const span=Math.min(300*aspect-39,lead ? 138 : 121);
-    const x=side*(span+5*Math.sin((lead?2:4)+f.danger*3));
+    const x=side*(span+5*Math.sin((lead?2:4)+f.danger*3)-38*pull);
     const y=f.aperture*266;
     const hook=smooth(f.aperture/.091);
     const lift=grip*hook;
@@ -17887,6 +18004,13 @@ function mutationPortrait(g, actor, x, y, size) {
     x - size / 2, y - size * .44, size, size);
 }
 
+// Both tethers originate on the attacking body, not its old position.
+function linePose(c,x,y,h) {
+  if (!c) return {x,y,h};
+  const reach = (552-h)*.52*c.force;
+  return {x:480+(x-480)*(1-c.force)+h*c.dx*.68, y:y+reach*.67+h*c.dy, h:h+reach};
+}
+
 // The disguise tears from the face down. Both bodies keep the same floor
 // contact throughout the change, including the reflection in the tiles.
 function drawMutation(g, actor, m, x, y, h, light) {
@@ -17897,7 +18021,13 @@ function drawMutation(g, actor, m, x, y, h, light) {
     sprite(human, x, y, h, light, g);
     return;
   }
-  const row = (Math.floor(m.phase) & 2) >> 1;
+  const c = counterPose(stop?.snare);
+  ({x,y,h} = linePose(c,x,y,h));
+  if (c?.move === "crawl") {
+    counterCrawl(c,x-h*c.dx,Math.min(551,y),h,light*1.23);
+    return;
+  }
+  const row = c ? c.step%2 : (Math.floor(m.phase) & 2) >> 1;
   const frame = [ward ? art.minatoShift : art.kuroganeShift, role * 384 + 2, row * 512 + 2, 380, 505];
   const change = smooth(m.age / .18);
   const pulse = reduced ? 0 : Math.sin(m.phase * Math.PI);
@@ -17967,10 +18097,13 @@ function drawTether(a, s, now) {
   const h = height * chapters[a.cast].height[a.role];
   const center = 480 + height * projectLane(m).lane * .235;
   const tube = a.cast === 3;
+  const c = counterPose(s);
+  const body = linePose(c,center,feet,h);
   ctx.save();
   actorSpace();
   for (const side of [-1, 1]) {
-    const x = center + side * h * .15, y = feet - h * .61;
+    const x = body.x + side * body.h * .15;
+    const y = c?.move === "crawl" ? Math.min(551,body.y)-body.h*.2 : body.y-body.h*.61;
     const gap = (elevator.width / 2 - 17) * (1 - ratchetPosition(s, now, reduced, side));
     const tx = x + (480 + side * gap * layout.aspect - x) * flight;
     const ty = y + (346 - y) * flight - 58 * Math.sin(Math.PI * flight) + drop * 235;
@@ -17997,9 +18130,9 @@ function doorPattern(bab, kind, reduced, random = Math.random) {
   const ease = reduced ? 1.35 : 1;
   const count = (bab <= 3 ? 2 : bab <= 6 ? 3 : bab < 10 ? 4 : 5) +
     (random() < .34 ? 1 : 0) + (bab === 10 && random() < .25 ? 1 : 0);
-  const beats = (.55 - .19 * difficulty) * ease;
-  const tolerance = (.19 - .07 * difficulty) * ease;
-  const interval = (.235 - .078 * difficulty) * ease;
+  const beats = (.49 - .18 * difficulty) * ease;
+  const tolerance = (.15 - .069 * difficulty) * ease;
+  const interval = (.202 - .052 * difficulty) * ease;
   const stages = [];
   let budget = 0;
   const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold"];
@@ -18028,28 +18161,42 @@ function doorPattern(bab, kind, reduced, random = Math.random) {
     const n = type === "hold" ? 1 : type === "beat" ? 2 + Math.floor(random()*2) :
       bab >= 8 && !relay ? pick([1, 3, 4, 5, 5, 6, 7, 9]) :
       3 + Math.floor(random() * (bab < 4 ? 3 : 4));
-    const pause = i ? (.32 + random() * .48) * ease : 0;
-    const band = (.36 - .17 * difficulty) * ease;
+    const pause = i ? (.25 + random() * .36) * ease : 0;
+    const band = (.29 - .14 * difficulty) * ease;
     const duration = (.46 + random() * .48) * ease;
     const tempo = beats * (.95 + random() * .17);
-    stages.push({type, n, pause, band, duration, tempo, open});
-    const reaction = (.49 - .19 * difficulty) * ease;
-    budget += pause + (type === "beat" ? tempo*n : reaction +
-      (type === "hold" ? duration + band*.55 : (n-1)*interval));
+    const reaction = (.37 - .11 * difficulty) * ease;
+    const cost = pause + (type === "beat" ? tempo*n : reaction +
+      (type === "hold" ? duration + band*.5 : (n-1)*interval));
+    stages.push({type, n, pause, band, duration, tempo, open, cost});
+    budget += cost;
   }
+  const margin = (.46 - .34*difficulty) * ease;
   return {
     stages, tolerance, reduced, total: stages.reduce((n,s)=>n+s.n,0),
-    budget: budget + (.94 - .59 * difficulty) * ease,
+    interval, margin, budget: budget + margin,
     time: 0, index: 0, hits: 0, start: 0, beat: stages[0].tempo, held: null,
     mistakes: 0, speed: 1, surge: 0, errorAt: -Infinity, done: false,
-    penalty: (.09 + .085*difficulty) / ease,
+    penalty: (.115 + .095*difficulty) / ease,
   };
+}
+
+// Fast hands can save time for recovery, but cannot bank whole seconds
+// before the last cue. Tighten the approach rate, never jump the clock.
+// Leave the final red pause intact and never undo a previous penalty.
+function finalApproach(p, remaining, scale) {
+  if (p.done || p.index !== p.stages.length - 1) return scale;
+  const s = p.stages[p.index];
+  const cost = !p.hits ? s.cost : s.type === "beat"
+    ? p.beat - p.time + s.tempo * (s.n - p.hits - 1)
+    : (s.n - p.hits) * p.interval;
+  return Math.max(scale, remaining / (cost*p.speed + p.margin));
 }
 
 function doorFault(p) {
   p.mistakes++;
   p.errorAt = p.time;
-  p.surge += p.penalty * 1.55;
+  p.surge += p.penalty * 1.8;
   p.speed = Math.min(2.8, p.speed + p.penalty);
   p.held = null;
   return false;
@@ -18065,7 +18212,7 @@ function advancePattern(p, dt) {
     doorFault(p);
   }
   if (p.held != null && p.time > p.held + s.duration + s.band) doorFault(p);
-  const lunge = Math.min(p.surge, dt * 1.8);
+  const lunge = Math.min(p.surge, dt * 1.95);
   p.surge -= lunge;
   return dt * p.speed + lunge;
 }
@@ -18101,7 +18248,108 @@ function patternPress(p, open, release = false) {
 }
 
 if (typeof module !== "undefined")
-  module.exports = {doorPattern, doorFault, advancePattern, patternPress};
+  module.exports = {finalApproach, doorPattern, doorFault, advancePattern, patternPress};
+
+;
+// Stable scene IDs, independent of the order on the chapter select screen.
+// The same physical response drives the actor, anything tied to it and sound.
+const counterMoves = [
+  ["vault","sidestep"],       // old stairwell
+  ["blink","vault"],          // mirrored landing
+  ["crawl","drop"],           // mall
+  ["crawl","convulse"],       // ward
+  ["drop","crawl"],           // school
+  ["ratchet","crawl"],        // factory
+  ["sidestep","vault"],       // bus steps
+  ["blink","drop"],           // rural platform
+  ["scrape","drag"],          // shutter
+  ["climb","vault"],          // hoist
+];
+
+function planCounter(id, previous, start, random = Math.random) {
+  const moves = counterMoves[id];
+  const move = previous ? moves[Number(previous.move === moves[0])] : moves[Math.floor(random()*2)];
+  const side = previous ? -previous.side : random() < .5 ? -1 : 1;
+  return {id, move, side, start};
+}
+
+function counterMotion(attack, time) {
+  const {move, side, start} = attack;
+  const age = time-start;
+  if (age < 0 || age >= .56) return null;
+  const ramp = (a,b) => {
+    const p = Math.min(1, Math.max(0,(age-a)/(b-a)));
+    return p*p*(3-2*p);
+  };
+  const strike = ramp(0,.17)*(1-ramp(.31,.56));
+  const jump = Math.min(1,Math.max(0,(age-.038)/.29));
+  const arc = 4*jump*(1-jump);
+  const beat = Math.sin(age*37);
+  let dx = 0, dy = 0, roll = 0, alpha = 1, force = strike;
+  switch (move) {
+    case "vault":
+      dy = .08*ramp(0,.04)*(1-ramp(.04,.10)) - .34*arc + .065*ramp(.29,.34)*strike;
+      dx = -.18*arc;
+      roll = -.19*arc;
+      break;
+    case "sidestep":
+      dx = .39*(ramp(0,.095)-2*ramp(.095,.24)+ramp(.24,.54));
+      dy = -.12*arc;
+      roll = -.61*dx;
+      break;
+    case "blink":
+      alpha = 1-.94*ramp(0,.05)*(1-ramp(.095,.15));
+      dx = .36*(ramp(0,.06)-ramp(.07,.2));
+      force = ramp(.095,.14)*(1-ramp(.33,.56));
+      roll = .26*force;
+      dy = -.1*force;
+      break;
+    case "drop":
+      dy = -.69*ramp(0,.105)*(1-ramp(.11,.275)) + .09*strike;
+      dx = .22*arc;
+      roll = .39*arc;
+      break;
+    case "convulse":
+    case "ratchet":
+      force = (.53*ramp(0,.065)+.47*ramp(.18,.235))*(1-ramp(.32,.56));
+      dx = (.12+.09*beat)*force;
+      dy = move === "convulse" ? (.045*beat-.07)*strike : -.18*arc;
+      roll = .25*beat*force;
+      break;
+    case "climb":
+      dx = .14*beat*strike;
+      dy = -.27*strike;
+      roll = -.14*strike;
+      break;
+    case "drag":
+      dx = .21*(ramp(0,.10)-ramp(.11,.29));
+      dy = .06*strike;
+      break;
+    case "scrape":
+    case "crawl":
+      dx = .09*beat*strike;
+      dy = .018*Math.cos(age*37)*strike;
+      break;
+  }
+  return {move, age, side, force, dx:dx*side, dy, roll:roll*side, alpha,
+    step:Math.floor(age*15), beat};
+}
+
+if (typeof module !== "undefined") module.exports = {planCounter, counterMotion};
+
+function counterPose(event) {
+  if (reduced || !drill?.attack || drill.event !== event) return null;
+  return counterMotion(drill.attack, drill.p.time);
+}
+
+// Use the actual five poses of each building's pursuer. Plant the wrists
+// on the floor as the head dives, then advance on alternating palms.
+function counterCrawl(c,x,feet,h,light) {
+  const key = [0,2,1,4,3,2,4,1,0][c.step];
+  const frame = huntFrames[1][(chapter-2)*5+key];
+  const height = h*(.46 + .025*c.beat + .11*c.force);
+  sprite([art.huntScuttle,...frame],x+h*c.dx,Math.min(563,feet+h*c.dy),height,light);
+}
 
 ;
 // The latch continues to use the original event clock (including sounds,
@@ -18129,6 +18377,9 @@ function beginDrill(event, kind, now) {
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
   if (signal) {
     // These pursuers already supply their own short left/right sequences.
+    // A three-arrow sprint can last only 620 ms. Reserve enough of
+    // that approach for the impact pose to register after a first miss.
+    p.penalty *= Math.min(1,(deadline-now)/2);
     p.stages = [];
     return d;
   }
@@ -18201,6 +18452,7 @@ function drillAction(open, release, source) {
     if (cue?.ready && cue.green === open) pressSignal(open);
     else doorFault(p);
   } else if (patternPress(p,open,release)) {
+    d.scale = finalApproach(p, d.deadline - d.now, d.scale);
     if (kind === "forest") {
       pressForest(open);
       // Waiting for the next prescribed pulse must never undo a relay.
@@ -18213,12 +18465,17 @@ function drillAction(open, release, source) {
 
 function paintDrill(d, now) {
   const {event, p, kind} = d;
+  d.now = now;
   const late = p.time - p.errorAt < .26;
   if (d.faults !== p.mistakes) {
     d.faults = p.mistakes;
-    fx.relayFault(p.mistakes);
-    if (!reduced && el("view").animate)
-      el("view").animate([{translate:"0 0"},{translate:"-4px 2px"},{translate:"3px -2px"},{translate:"0 0"}], 175);
+    // Group button spam into one continuous attack, charging every error.
+    if (!d.attack || p.time - d.attack.start >= .49) {
+      d.attack = planCounter(chapter, d.attack, p.time);
+      fx.relayFault(p.mistakes, d.attack);
+      if (!reduced && el("view").animate)
+        el("view").animate([{translate:"0 0"},{translate:"-4px 2px"},{translate:"3px -2px"},{translate:"0 0"}], 175);
+    }
   }
   if (late) cab.dataset.recoil = "1";
   else delete cab.dataset.recoil;
@@ -18256,7 +18513,7 @@ function paintDrill(d, now) {
     stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : 1;
   box.style.setProperty("--band", band*100+"%");
   box.style.setProperty("--fill", clamp(value));
-  box.style.setProperty("--life", clamp((d.deadline-now)/(p.budget*d.scale)));
+  box.style.setProperty("--life", clamp((d.deadline-now)/(p.budget*d.scale*p.speed)));
   const steps = (p.index+1) + " / " + p.stages.length;
   if (el("cadenceSteps").textContent !== steps) el("cadenceSteps").textContent = steps;
 }

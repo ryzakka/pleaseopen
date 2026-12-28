@@ -164,7 +164,8 @@ function drawSnag(g,s,f,aspect,reduced) {
   if (entry>0) {
     // Keep the eye line in the opening on both wide and narrow screens.
     const actor=s.figure.role;
-    const w=(rush ? 355+125*entry : 458)+44*f.danger+97*lunge;
+    const c = counterPose(s);
+    const w=(rush ? 355+125*entry : 458)+44*f.danger+97*lunge+244*(c?.force ?? 0);
     const breath=reduced ? 0 : Math.sin(u*4)*3;
     let x=0, y=270, tilt=0;
     if (swing) {
@@ -183,6 +184,11 @@ function drawSnag(g,s,f,aspect,reduced) {
       if (!reduced) tilt=s.side*.093*Math.sin(u*5)*(1-f.danger);
     }
     g.save();
+    if (c) {
+      x += 267*c.dx;
+      y += (swing ? -1 : 1)*Math.min(121,260*f.aperture)*c.dy;
+      tilt += c.roll;
+    }
     g.translate(480,y+breath+(swing?-1:1)*(1-f.fade)*440);
     g.scale(1/aspect,1);
     g.translate(x,0);
@@ -210,9 +216,11 @@ function drawGrip(g,s,f,aspect,front) {
     const lead=side===s.side;
     const grip=smooth((u+(lead?1.84:1.22))/.55);
     if (!grip) continue;
-    const height=143+13*f.danger;
+    const c = counterPose(s);
+    const pull = c ? c.force*(1+side*c.beat)*.5 : 0;
+    const height=143+13*f.danger+47*pull;
     const span=Math.min(300*aspect-39,lead ? 138 : 121);
-    const x=side*(span+5*Math.sin((lead?2:4)+f.danger*3));
+    const x=side*(span+5*Math.sin((lead?2:4)+f.danger*3)-38*pull);
     const y=f.aperture*266;
     const hook=smooth(f.aperture/.091);
     const lift=grip*hook;

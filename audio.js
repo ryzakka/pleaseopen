@@ -1116,12 +1116,23 @@ const fx = (() => {
         play([445,578,789,0,1330,173,685,827,0,327][chapter],185,.13,.11);
       }
     },
-    relayFault(n) {
+    relayFault(n, attack) {
       if (!ac || muted) return;
-      play(1870,130,.18,.21,0,true);
-      play(170,38,.37,.19);
-      knock(.055,.16);
-      if (n <= 3) play(730,2410,.23,.105,.04,true);
+      const {move, side, id} = attack;
+      const out = inHall(side*.39,.23);
+      play(1870,130,.15,.14,0,true);
+      play(170,38,.31,.16);
+      if (move === "crawl" || move === "climb" || id === 8) {
+        // Palms scraping tile or fingers rattling the shutter/mesh.
+        for (const d of [0,.094,.19,.27]) {
+          play(id===8 ? 2130 : 950,240,.13,.078,d,true,out);
+          knock(d,.068+d*.23,out);
+        }
+      } else {
+        play([620,980,1440,790,1290,460,330,1970,0,286][id],86,.24,.096,.012,true,out);
+        knock(move==="vault" ? .316 : move==="drop" ? .265 : .14,.17,out);
+      }
+      if (n <= 2) play(730,2410,.21,.071,.04,true);
     },
     signalThreat(id, side) {
       if (!ac || muted) return;

@@ -74,6 +74,13 @@ function mutationPortrait(g, actor, x, y, size) {
     x - size / 2, y - size * .44, size, size);
 }
 
+// Both tethers originate on the attacking body, not its old position.
+function linePose(c,x,y,h) {
+  if (!c) return {x,y,h};
+  const reach = (552-h)*.52*c.force;
+  return {x:480+(x-480)*(1-c.force)+h*c.dx*.68, y:y+reach*.67+h*c.dy, h:h+reach};
+}
+
 // The disguise tears from the face down. Both bodies keep the same floor
 // contact throughout the change, including the reflection in the tiles.
 function drawMutation(g, actor, m, x, y, h, light) {
@@ -84,7 +91,13 @@ function drawMutation(g, actor, m, x, y, h, light) {
     sprite(human, x, y, h, light, g);
     return;
   }
-  const row = (Math.floor(m.phase) & 2) >> 1;
+  const c = counterPose(stop?.snare);
+  ({x,y,h} = linePose(c,x,y,h));
+  if (c?.move === "crawl") {
+    counterCrawl(c,x-h*c.dx,Math.min(551,y),h,light*1.23);
+    return;
+  }
+  const row = c ? c.step%2 : (Math.floor(m.phase) & 2) >> 1;
   const frame = [ward ? art.minatoShift : art.kuroganeShift, role * 384 + 2, row * 512 + 2, 380, 505];
   const change = smooth(m.age / .18);
   const pulse = reduced ? 0 : Math.sin(m.phase * Math.PI);
@@ -154,10 +167,13 @@ function drawTether(a, s, now) {
   const h = height * chapters[a.cast].height[a.role];
   const center = 480 + height * projectLane(m).lane * .235;
   const tube = a.cast === 3;
+  const c = counterPose(s);
+  const body = linePose(c,center,feet,h);
   ctx.save();
   actorSpace();
   for (const side of [-1, 1]) {
-    const x = center + side * h * .15, y = feet - h * .61;
+    const x = body.x + side * body.h * .15;
+    const y = c?.move === "crawl" ? Math.min(551,body.y)-body.h*.2 : body.y-body.h*.61;
     const gap = (elevator.width / 2 - 17) * (1 - ratchetPosition(s, now, reduced, side));
     const tx = x + (480 + side * gap * layout.aspect - x) * flight;
     const ty = y + (346 - y) * flight - 58 * Math.sin(Math.PI * flight) + drop * 235;

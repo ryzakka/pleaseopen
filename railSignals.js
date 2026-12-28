@@ -27,8 +27,8 @@ function planRailSignals(stops, history, reduced, random = Math.random) {
     const changes = keys.filter((k, i) => i && keys[i-1] !== k).length;
     const live = s.actors.at(-2).at;
     const preview = .76 - .14 * heat + (reduced ? .31 : 0);
-    const window = .54 - .21 * heat + (keys.length - 1) * (.205 - .04 * heat)
-      + changes * .12 + pause + (pause ? .17 : 0) + (reduced ? .85 : 0);
+    const window = .43 - .13 * heat + (keys.length - 1) * (.185 - .025 * heat)
+      + changes * .115 + pause + (pause ? .045 : 0) + (reduced ? .85 : 0);
     a.reveal = a.runAt = live - preview;
     a.at = live + window;
     a.signal = {id, live, keys, pause, taps: 0, last: -Infinity, resume: -Infinity,
@@ -137,7 +137,15 @@ function updateSignal(a, prev) {
 function drawSignalSpirit(a, m, x, feet, p, age) {
   const s = a.signal, id = s.id;
   const u = clamp((age - a.reveal) / (a.at - a.reveal));
-  const pose = Math.floor(m.phase / 2) % 2;
+  const c = counterPose(s);
+  if (c) {
+    x = 480 + (x-480)*(1-c.force) + 265*c.dx;
+    p += (1-p)*.74*c.force;
+    feet = Math.max(385+87*p+163*c.dy, 223+274*p);
+    ctx.save();
+    ctx.globalAlpha *= c.alpha;
+  }
+  const pose = c ? c.step%2 : Math.floor(m.phase / 2) % 2;
   const h = (127 + 274 * p) * (1 - .035 * Math.sin(m.phase * Math.PI / 2) ** 2);
   const frame = [art.aoneRush, 384 * id + 2, 512 * pose + 2, 380, 508];
   if (!s.reduced && id === 3) {
@@ -169,6 +177,7 @@ function drawSignalSpirit(a, m, x, feet, p, age) {
     }
     ctx.restore();
   }
+  if (c) ctx.restore();
 }
 
 function signalCabin(a, now) {

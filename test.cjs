@@ -4556,7 +4556,7 @@ test("Rail switch deadlines contract with distance and allow extra time for redu
   assert.ok(Math.abs(late.reveal - slow.reveal - .31) < 1e-8);
 });
 
-const {doorPattern, advancePattern, patternPress} = require("./cadence.js");
+const {doorPattern, advancePattern, patternPress, finalApproach, doorFault} = require("./cadence.js");
 
 test("Every chapter can finish its jam before impact with just the existing action buttons", () => {
   let seed = 937;
@@ -4566,8 +4566,8 @@ test("Every chapter can finish its jam before impact with just the existing acti
     for (let n=0; n<110; n++) {
       const kind = bab===7 ? ["pressure","power","relay","rebound"][n%4] : bab<=2 ? "cart" : "jam";
       const p = doorPattern(bab, kind, reduced, random);
-      let cost = 0, hits = 0;
-      const pass = dt => cost += advancePattern(p,dt);
+      let cost = 0, hits = 0, scale = 1;
+      const pass = dt => cost += advancePattern(p,dt)*scale;
       assert.ok(p.stages.length >= 2 && p.stages.length <= 7);
       assert.ok(!p.stages.at(-1).open);
       for (const [i,s] of p.stages.entries()) {
@@ -4583,6 +4583,7 @@ test("Every chapter can finish its jam before impact with just the existing acti
             pass(s.duration + s.band / 2);
           }
           assert.ok(patternPress(p,s.open,s.type==="hold"));
+          scale = finalApproach(p,p.budget-cost,scale);
           hits++;
         }
       }
@@ -4646,4 +4647,69 @@ test("Off-beat and wrong-switch taps never pay a tooth, missed beats retry at th
   assert.ok(patternPress(p,false));
   assert.equal(p.hits,1);
   assert.equal(patternPress(p,false),false);
+});
+
+test("The final cue cannot inherit banked seconds, even after very fast taps", () => {
+  let seed = 73;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const types = new Set();
+  for (let bab=1; bab<=10; bab++) for (let i=0; i<100; i++) {
+    const p = doorPattern(bab,"jam",false,random);
+    p.index = p.stages.length-1;
+    const last = p.stages[p.index];
+    types.add(last.type);
+    const remaining = last.cost+3;
+    const rate = finalApproach(p,remaining,1);
+    const spare = remaining/rate-last.cost;
+    assert.ok(Math.abs(spare-(.46-.34*(bab-1)/9))<1e-9);
+    assert.equal(finalApproach(p,.05,rate),rate);
+    if (last.type==="tap" && last.n>1) {
+      p.hits = last.n-1;
+      const closing = finalApproach(p,remaining,rate);
+      assert.ok(Math.abs(remaining/closing-p.interval-p.margin)<1e-9);
+    }
+  }
+  assert.equal(types.size,3);
+});
+
+test("Faults stack even during a lunge and never move a hold or beat target", () => {
+  const p=doorPattern(10,"cage",false,()=>0);
+  const beat=p.beat;
+  const normal=doorPattern(1,"cart",false,()=>0);
+  const slow=doorPattern(10,"cage",true,()=>0);
+  for (const q of [normal,p,slow]) doorFault(q);
+  const debit=advancePattern(p,.2);
+  assert.ok(debit>advancePattern(normal,.2));
+  assert.ok(debit>advancePattern(slow,.2));
+  assert.equal(p.beat,beat);
+  assert.ok(Math.abs(p.tolerance-.081)<1e-9);
+  const speed=p.speed;
+  doorFault(p);
+  doorFault(p);
+  assert.ok(p.speed>speed && p.mistakes===3);
+  assert.ok(advancePattern(p,.4)>.95);
+  assert.equal(p.surge,0);
+});
+
+test("Every door has distinct counterattacks with bounded poses and alternating sides", () => {
+  const {campaign} = require("./story.js");
+  const {planCounter,counterMotion} = require("./counter.js");
+  for (const id of campaign) {
+    const first = planCounter(id,null,0,()=>0);
+    const next = planCounter(id,first,1,()=>0);
+    assert.notEqual(first.move,next.move);
+    assert.equal(first.side,-next.side);
+    assert.equal(planCounter(id,null,0,()=>.99).move,next.move);
+    for (const a of [first,next]) {
+      assert.equal(counterMotion(a,a.start-.01),null);
+      assert.equal(counterMotion(a,a.start+.57),null);
+      assert.ok(counterMotion(a,a.start+.23).force>.93);
+      for (let i=0;i<56;i++) {
+        const c=counterMotion(a,a.start+i/100);
+        assert.ok(c.step>=0 && c.step<=8);
+        assert.ok(c.alpha>=0 && c.alpha<=1);
+        assert.ok(Math.abs(c.dx)<.5 && Math.abs(c.dy)<.7 && Math.abs(c.roll)<.5);
+      }
+    }
+  }
 });

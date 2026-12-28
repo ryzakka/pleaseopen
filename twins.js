@@ -112,14 +112,25 @@ function drawBoy(s,m) {
   // Bank into the bend and straighten for the final dash.
   const lean = -s.side*.095*Math.sin(2*Math.PI*stride/boySteps);
   ctx.translate(x,feet-height*.55);
-  ctx.rotate(lean);
+  const c = m.attack;
+  if (c) ctx.globalAlpha *= c.alpha;
+  ctx.rotate(lean + (c?.roll ?? 0));
   ctx.translate(0,height*.55);
-  sprite([art.twins,...boyFrames[frame]],0,0,height,light);
+  sprite([art.twins,...boyFrames[c && c.dy < -.15 ? (c.side>0 ? 2 : 0) : frame]],0,0,height,light);
   ctx.restore();
 }
 
 function drawTwins(s,time) {
   const motion = twinMotion(s,time);
+  const c = counterPose(s);
+  if (c) {
+    // Clear the rim of the toy cart in one bound, knees up on takeoff.
+    const reach = (1-motion.height/616)*c.force;
+    motion.height += 139*reach;
+    motion.floor += 93*reach + motion.height*c.dy;
+    motion.lane = motion.lane*(1-c.force) + 2*c.dx;
+    motion.attack = c;
+  }
   const {now,run,walk} = motion;
   const flight = clamp((now-s.push)/.44);
   const laugh = now>=s.contact-.12 && walk===0;

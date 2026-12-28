@@ -574,7 +574,7 @@ function busAnomaly(time) {
       ctx.restore();
     }
   } else if (s) oddScene(event, s, age);
-  if (time >= event.run) oddAttack(event, time);
+  if (time >= event.release) oddAttack(event, time);
   ctx.restore();
 }
 
