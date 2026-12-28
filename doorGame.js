@@ -1,0 +1,221 @@
+// The latch continues to use the original event clock (including sounds,
+// boarding, hit detection and animations). Only an active jam changes speed.
+let drill = null;
+function doorTarget() {
+  if (state === "travel" && stop.snag && t-hold >= stop.snag.release)
+    return [stop.snag, "cage", t-hold];
+  if (state !== "visit") return;
+  if (chapter === shopId) {
+    if (visitor.phase === "fight") return [visitor, "shutter", visitor.age];
+    return;
+  }
+  if (isFinite(shut)) return;
+  if (activeSignal() && t >= stop.pursuer.signal.live)
+    return [stop.pursuer.signal, "signal", t];
+  for (const [s, kind] of [[stop.snare,"snare"],[stop.wedge,"wedge"],[stop.odd,"odd"],[stop.forest,"forest"]])
+    if (s && !s.abandoned && t >= s.release) return [s, kind, t];
+}
+
+function beginDrill(event, kind, now) {
+  const signal = kind === "signal";
+  const p = doorPattern(chapterNumber(chapter), event.fault || event.kind || kind, reduced);
+  const deadline = signal ? stop.pursuer.at : event.deadline;
+  const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
+  if (signal) {
+    // These pursuers already supply their own short left/right sequences.
+    p.stages = [];
+    return d;
+  }
+  if (kind === "forest") {
+    const counts = [];
+    for (const [i, stage] of p.stages.entries()) {
+      if (!i || stage.open !== p.stages[i-1].open) counts.push(0);
+      counts[counts.length-1] += stage.n;
+    }
+    event.groups = counts;
+    event.total = p.total;
+  } else if (kind === "cage" || kind === "wedge") {
+    event.needed = p.total;
+    event.patterned = true;
+  } else if (kind === "odd") {
+    event.gear = Array.from({length:p.total}, (_,i) => [(i+1)/p.total, .103]);
+  } else {
+    event.required = p.total;
+  }
+  return d;
+}
+
+function resetDrill() {
+  drill = null;
+  delete cab.dataset.drill;
+  delete cab.dataset.contact;
+  delete cab.dataset.recoil;
+  el("cadence").hidden = true;
+}
+
+function syncDrill() {
+  const target = doorTarget();
+  if (!target || isFinite(target[0].end) || target[0].done) {
+    if (drill) resetDrill();
+    return;
+  }
+  const [event, kind, now] = target;
+  if (drill?.event !== event) {
+    resetDrill();
+    drill = beginDrill(event, kind, now);
+  }
+  paintDrill(drill, now);
+}
+
+function update(dt) {
+  const d = drill;
+  if (d) {
+    const previous = d.p.time;
+    dt = advancePattern(d.p, dt)*d.scale;
+    if (d.kind !== "signal" && d.p.stages[d.p.index].type === "beat" &&
+        previous < d.p.beat && d.p.time >= d.p.beat) fx.relayTick(chapter);
+  }
+  // A lunge can span multiple sound/animation cues at low frame rates.
+  while (d && dt > .08 && doorTarget()?.[0] === d.event) {
+    stepGame(.08);
+    dt -= .08;
+  }
+  stepGame(dt);
+  syncDrill();
+}
+
+function drillAction(open, release, source) {
+  const d = drill;
+  if (!d || busPause.open) return;
+  const {p, kind, event} = d;
+  if (release && d.source !== source) return;
+  if (kind === "signal") {
+    if (release) return;
+    const cue = signalCue(stop.pursuer,t);
+    if (cue?.ready && cue.green === open) pressSignal(open);
+    else doorFault(p);
+  } else if (patternPress(p,open,release)) {
+    if (kind === "forest") {
+      pressForest(open);
+      // Waiting for the next prescribed pulse must never undo a relay.
+      event.leak = Infinity;
+    } else closeLift();
+    if (!p.done && !p.hits) fx.relayTick(chapter, true);
+  } else if (p.held != null) d.source = source;
+  syncDrill();
+}
+
+function paintDrill(d, now) {
+  const {event, p, kind} = d;
+  const late = p.time - p.errorAt < .26;
+  if (d.faults !== p.mistakes) {
+    d.faults = p.mistakes;
+    fx.relayFault(p.mistakes);
+    if (!reduced && el("view").animate)
+      el("view").animate([{translate:"0 0"},{translate:"-4px 2px"},{translate:"3px -2px"},{translate:"0 0"}], 175);
+  }
+  if (late) cab.dataset.recoil = "1";
+  else delete cab.dataset.recoil;
+  // Keep both existing train contacts live, even when the wrong one is dark.
+  closeButton.disabled = false;
+  if (chapter === 7 || chapter === shopId) el("railOpen").disabled = false;
+  if (kind === "signal") {
+    cab.dataset.contact = cab.dataset.signal === "wait" ? "stop" :
+      cab.dataset.signal === "green" ? "open" : "close";
+    return;
+  }
+  const stage = p.stages[p.index];
+  const wait = p.time < p.start;
+  const pressing = p.held != null;
+  const elapsed = pressing ? p.time - p.held : 0;
+  const beat = stage.type === "beat";
+  const lit = beat && Math.abs(p.time-p.beat) <= p.tolerance;
+  const action = wait ? "stop" : beat ? (lit ? "now" : "beat") :
+    stage.type === "tap" ? "tap" : !pressing ? "hold" : elapsed >= stage.duration ? "release" : "keep";
+  const label = words.cadence;
+  const text = label[action];
+  const left = stage.n - p.hits;
+  const sign = stage.open ? "← " : chapter === 7 ? "→ " : chapter === shopId ? "▼ " : "";
+  const message = (wait ? "" : sign) + text + (!wait && stage.type !== "hold" ? "  ×" + left : "");
+  const box = el("cadence");
+  box.hidden = false;
+  const title = el("cadenceCue");
+  if (title.textContent !== message) title.textContent = message;
+  cab.dataset.drill = action;
+  cab.dataset.contact = wait || action === "beat" ? "stop" : stage.open ? "open" : "close";
+  const value = wait ? 1 - (p.start-p.time)/stage.pause :
+    beat ? 1 - (p.beat+p.tolerance-p.time)/(stage.tempo+p.tolerance) :
+    stage.type === "hold" ? elapsed/(stage.duration+stage.band) : p.hits/stage.n;
+  const band = wait ? 1 : beat ? 1-2*p.tolerance/(stage.tempo+p.tolerance) :
+    stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : 1;
+  box.style.setProperty("--band", band*100+"%");
+  box.style.setProperty("--fill", clamp(value));
+  box.style.setProperty("--life", clamp((d.deadline-now)/(p.budget*d.scale)));
+  const steps = (p.index+1) + " / " + p.stages.length;
+  if (el("cadenceSteps").textContent !== steps) el("cadenceSteps").textContent = steps;
+}
+
+// Pointer capture lets a finger drift off the button during a hold. A
+// cancelled contact never fires the latch or leaks into the next encounter.
+function bindDoorActions() {
+  const contacts = new Map();
+  function cancel(id) {
+    if (drill?.source === id) drill.p.held = null;
+    contacts.delete(id);
+  }
+  function finish(id) {
+    const c = contacts.get(id);
+    if (!c) return;
+    contacts.delete(id);
+    if (c.drill === drill && drill) drillAction(c.open, true, id);
+  }
+  function suspend() {
+    for (const id of contacts.keys()) cancel(id);
+  }
+  window.addEventListener("blur", suspend);
+  document.addEventListener("visibilitychange", suspend);
+  el("pauseBus").addEventListener("click", suspend);
+  for (const [button,open] of [[closeButton,false],[el("railOpen"),true]]) {
+    for (const name of ["contextmenu","dragstart","selectstart"])
+      button.addEventListener(name, e => e.preventDefault());
+    button.addEventListener("pointerdown", e => {
+      if (!drill || e.button !== 0 || busPause.open) return;
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      contacts.set(e.pointerId,{open,drill});
+      drillAction(open,false,e.pointerId);
+    });
+    button.addEventListener("pointerup", e => finish(e.pointerId));
+    for (const name of ["pointercancel","lostpointercapture"])
+      button.addEventListener(name, e => cancel(e.pointerId));
+    button.onclick = e => {
+      if (drill) {
+        // A physical click has already been consumed on pointerdown.
+        if (!e.detail) drillAction(open,false,"click");
+        return;
+      }
+      if (!open) closeLift();
+      else if (chapter === shopId) pressShop(true);
+      else openRailDoors();
+      syncDrill();
+    };
+  }
+  document.addEventListener("keydown", e => {
+    if (!drill || busPause.open) return;
+    const open = chapter === 7 ? "ArrowLeft" : "ArrowUp";
+    const close = chapter === 7 ? "ArrowRight" : "ArrowDown";
+    if (e.code !== "Space" && !(e.code === "Enter" && [closeButton,el("railOpen")].includes(e.target)) &&
+        !([7,shopId].includes(chapter) && (e.code === open || e.code === close))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.repeat || contacts.has(e.code)) return;
+    const green = e.code === open || (e.code === "Enter" && e.target === el("railOpen"));
+    contacts.set(e.code,{open:green,drill});
+    drillAction(green,false,e.code);
+  },true);
+  document.addEventListener("keyup", e => {
+    if (!contacts.has(e.code)) return;
+    e.preventDefault();
+    finish(e.code);
+  },true);
+}

@@ -90,7 +90,9 @@ function updateSnare(s, prev, now) {
   }
   if (el("hint").textContent !== label) el("hint").textContent = label;
   if (cart) updateTwins(s, prev, now);
-  else if (line) {
+  else if (s.kind === "phantom") {
+    if (crossed(release)) fx.rush();
+  } else if (line) {
     const a = stop.mutant;
     const reveal = a.reveal / npcRate;
     if (crossed(reveal - .34)) fx.shiftSignal(a, false);

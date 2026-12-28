@@ -4555,3 +4555,95 @@ test("Rail switch deadlines contract with distance and allow extra time for redu
   assert.ok(Math.abs(slow.at - late.at - .85) < 1e-8);
   assert.ok(Math.abs(late.reveal - slow.reveal - .31) < 1e-8);
 });
+
+const {doorPattern, advancePattern, patternPress} = require("./cadence.js");
+
+test("Every chapter can finish its jam before impact with just the existing action buttons", () => {
+  let seed = 937;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const modes = new Set();
+  for (let bab=1; bab<=10; bab++) for (const reduced of [true,false]) {
+    for (let n=0; n<110; n++) {
+      const kind = bab===7 ? ["pressure","power","relay","rebound"][n%4] : bab<=2 ? "cart" : "jam";
+      const p = doorPattern(bab, kind, reduced, random);
+      let cost = 0, hits = 0;
+      const pass = dt => cost += advancePattern(p,dt);
+      assert.ok(p.stages.length >= 2 && p.stages.length <= 7);
+      assert.ok(!p.stages.at(-1).open);
+      for (const [i,s] of p.stages.entries()) {
+        modes.add(s.type);
+        assert.equal(p.index,i);
+        if (bab!==7) assert.equal(s.open,false);
+        if (i) assert.ok(p.start > p.time);
+        pass(p.start-p.time);
+        for (let k=0; k<s.n; k++) {
+          pass(s.type==="beat" ? p.beat-p.time : k ? .15 : .26);
+          if (s.type==="hold") {
+            assert.equal(patternPress(p,s.open),false);
+            pass(s.duration + s.band / 2);
+          }
+          assert.ok(patternPress(p,s.open,s.type==="hold"));
+          hits++;
+        }
+      }
+      assert.equal(hits,p.total);
+      assert.equal(p.mistakes,0);
+      assert.ok(p.done && cost < p.budget);
+      assert.equal(patternPress(p,false),false);
+    }
+  }
+  assert.equal(modes.size,3);
+});
+
+test("A red interval rejects surplus taps and accelerates the threat without moving the cue", () => {
+  const p = doorPattern(1,"cart",false,()=>.7);
+  for (let i=0;i<p.stages[0].n;i++) assert.ok(patternPress(p,false));
+  const target=p.start;
+  assert.equal(patternPress(p,false),false);
+  assert.equal(p.hits,0);
+  assert.equal(p.mistakes,1);
+  assert.ok(advancePattern(p,.07)>.07);
+  assert.equal(p.start,target);
+  assert.equal(p.time,.07);
+  const speed=p.speed;
+  assert.equal(patternPress(p,false),false);
+  assert.ok(p.speed>speed);
+  advancePattern(p,target-p.time+.01);
+  assert.ok(patternPress(p,false));
+});
+
+test("Only release inside the hold band counts and an overlong press faults exactly once", () => {
+  const p=doorPattern(10,"cage",false,()=>0);
+  const stage=p.stages[0];
+  assert.equal(stage.type,"hold");
+  patternPress(p,false);
+  advancePattern(p,stage.duration/2);
+  assert.equal(patternPress(p,false,true),false);
+  patternPress(p,false);
+  advancePattern(p,stage.duration+stage.band+.05);
+  assert.equal(p.held,null);
+  assert.equal(patternPress(p,false,true),false);
+  assert.equal(p.mistakes,2);
+  assert.equal(p.index,0);
+  patternPress(p,false);
+  advancePattern(p,stage.duration+.05);
+  assert.ok(patternPress(p,false,true));
+  assert.equal(p.index,1);
+});
+
+test("Off-beat and wrong-switch taps never pay a tooth, missed beats retry at the next pulse", () => {
+  const p=doorPattern(8,"snare",false,()=>0);
+  const stage=p.stages[0];
+  assert.equal(stage.type,"beat");
+  const beat=p.beat;
+  assert.equal(patternPress(p,false),false);
+  advancePattern(p,beat+p.tolerance+.01);
+  assert.equal(p.beat,beat+stage.tempo);
+  assert.equal(p.mistakes,2);
+  advancePattern(p,p.beat-p.time);
+  assert.equal(patternPress(p,true),false);
+  assert.equal(p.hits,0);
+  assert.ok(patternPress(p,false));
+  assert.equal(p.hits,1);
+  assert.equal(patternPress(p,false),false);
+});

@@ -463,6 +463,7 @@ function shopStats(dawn = false) {
   return words.shop.stats(dawn ? "06:00" : shopTime(visitor), shift.saved, shift.missed);
 }
 function finishShop(outcome) {
+  resetDrill();
   const dawn = outcome === "dawn",
     lost = outcome === "lost",
     w = words.shop;

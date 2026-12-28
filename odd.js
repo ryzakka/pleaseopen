@@ -80,16 +80,17 @@ const ratchet = [
   [0.69, 0.39], [0.83, 0.43], [1, 0.41],
 ];
 function tapRatchet(event, now) {
-  if (now >= event.deadline || event.strokes.length === ratchet.length) return;
+  const gear = event.gear ?? ratchet;
+  if (now >= event.deadline || event.strokes.length === gear.length) return;
   event.lastTap = now;
   if (now < event.release) return;
   // Buffer fast taps. Each one buys exactly one stroke, never an instant seal.
   const i = event.strokes.length;
-  const start = Math.max(now, event.strokes.at(-1)?.end ?? 0);
-  const [to, duration] = ratchet[i];
-  const end = start + duration;
-  event.strokes.push({ start, end, from: ratchet[i - 1]?.[0] ?? 0, to });
-  if (i + 1 === ratchet.length) event.end = end;
+  const start = event.gear ? now : Math.max(now, event.strokes.at(-1)?.end ?? 0);
+  const [to, duration] = gear[i];
+  const end = event.gear ? Math.min(event.deadline, start + duration) : start + duration;
+  event.strokes.push({ start, end, from: gear[i - 1]?.[0] ?? 0, to });
+  if (i + 1 === gear.length) event.end = end;
   return true;
 }
 
@@ -217,11 +218,11 @@ function updateOdd(event, prev, now) {
     event.shown = code;
   }
   const attempts = event.strokes.length;
-  closeButton.disabled = now < opening || attempts === ratchet.length;
+  closeButton.disabled = now < opening || attempts === (event.gear ?? ratchet).length;
   closeButton.classList.toggle("pushed", now - event.lastTap < 0.105);
   const label = now < 2.85 ? (chapter === 6 ? words.bus.odd : words.odd) :
     now < release ? (now - event.lastTap < 0.85 ? words.jam : "") :
-    attempts === ratchet.length ? "" : words.pump;
+    attempts === (event.gear ?? ratchet).length ? "" : words.pump;
   if (el("hint").textContent !== label) el("hint").textContent = label;
 
   const outcome = oddOutcome(event, now);

@@ -1102,6 +1102,27 @@ const fx = (() => {
         play(153,54,0.39,0.18);
       }
     },
+    relayTick(chapter, brake = false) {
+      if (!ac || muted) return;
+      if (brake) {
+        knock(0,.13);
+        play(260,58,.18,.12);
+      } else if (chapter === 3 || chapter === 8) {
+        const hz = chapter === 3 ? 990 : 1490;
+        play(hz,hz,.085,.075);
+        play(119,60,.13,.085);
+      } else {
+        knock(0,.14);
+        play([445,578,789,0,1330,173,685,827,0,327][chapter],185,.13,.11);
+      }
+    },
+    relayFault(n) {
+      if (!ac || muted) return;
+      play(1870,130,.18,.21,0,true);
+      play(170,38,.37,.19);
+      knock(.055,.16);
+      if (n <= 3) play(730,2410,.23,.105,.04,true);
+    },
     signalThreat(id, side) {
       if (!ac || muted) return;
       const out = inHall(side * .62, .34);

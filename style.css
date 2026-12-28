@@ -1522,3 +1522,68 @@ form button {
   background:#eb583c;
   box-shadow:0 0 6px #ec3b26;
 }
+
+/* The switch rim, not an extra control, carries the relay indication. */
+#cab :is(#close,#railOpen,#key,#openKey) {
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-user-drag:none;
+}
+#cab[data-drill] #hint {visibility:hidden}
+#cab[data-contact] :is(#key,#openKey) {
+  filter:brightness(.48)!important;
+  box-shadow:none!important;
+}
+#cab[data-contact="close"] #close #key,
+#cab[data-contact="open"] #railOpen #openKey {
+  filter:brightness(1.32) drop-shadow(0 0 5px #f7ac56)!important;
+}
+#cab[data-contact="open"] #railOpen #openKey {
+  filter:brightness(1.38) drop-shadow(0 0 6px #75e886)!important;
+}
+#cab[data-contact="stop"] #close #key,
+#cab[data-contact="stop"] #railOpen #openKey {
+  filter:brightness(.63) drop-shadow(0 0 7px #e02c1c)!important;
+}
+#cadence {
+  --ink:#ffca81;
+  --hot:#ffad4d;
+  z-index:6;
+  left:50%; bottom:5%;
+  transform:translateX(-50%);
+  width:min(304px,68vw,55vh);
+  padding:8px 16px 12px;
+  color:var(--ink);
+  font: bold clamp(13px,2.45vh,18px)/1.3 Mono;
+  background:linear-gradient(90deg,#100c0ace,#0c0908fa 30% 70%,#100c0ace);
+  border-block:1px solid #af95664d;
+  pointer-events:none;
+  text-shadow:0 0 7px #d96a3766;
+}
+#cab.portrait #cadence {bottom:19%}
+#cab[data-chapter="8"] #cadence {bottom:auto;top:22%}
+#cab:not(.portrait):is([data-chapter="6"],[data-chapter="7"]) #cadence {bottom:1%}
+#cab[data-drill="stop"] #cadence {--ink:#ff8770;--hot:#d03929}
+#cab:is([data-drill="release"],[data-drill="now"],[data-contact="open"]) #cadence {
+  --ink:#b4efab;--hot:#a9e480;
+}
+#cadenceSteps {float:right;font-size:.75em;color:#bcac93;line-height:1.8}
+#cadence .timing {
+  margin-top:5px;
+  height:7px;
+  background:linear-gradient(90deg,#514739 var(--band),#71ae7e var(--band));
+}
+#cadence .timing::before,#cadence::after {
+  content:"";display:block;height:100%;transform-origin:left;
+  transform:scaleX(var(--fill));background:var(--hot);
+}
+#cadence::after {
+  position:absolute;bottom:2px;left:6%;width:88%;height:2px;
+  background:#de4b31;transform:scaleX(var(--life));
+}
+#cab[data-recoil]::after {
+  content:"";position:absolute;inset:0;z-index:7;pointer-events:none;
+  box-shadow:inset 0 0 9vh #af201fab;
+}

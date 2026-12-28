@@ -12,11 +12,12 @@ const languages = {
     guide: "Cara bermain",
     advance: "Berikutnya",
     step: "Petunjuk",
+    cadence: {tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tekan tahan", keep: "Tahan…", release: "Lepas!"},
     lessons: [
       ["Tunggu penumpang", "Pintu terbuka sendiri. Antar penghuni dari lantai 50 ke lobi. Biarkan mereka masuk sampai angka penumpang bertambah.", "Yang tertinggal menentukan akhir bab. Jika satu hantu masuk, permainan berakhir."],
       ["Kenali hantu", "Perhatikan mata, leher, dan senyum. Waspadai langkah tanpa sosok, perempuan dengan boneka, dan murid yang merayap.", "Hantu bisa ikut meminta tolong. Mulai bab 04, sosok yang duduk membelakangimu bisa tiba-tiba menerkam."],
-      ["Tutup pintu", "Ketuk tombol dua segitiga atau tekan spasi. Pintu perlu waktu untuk merapat. Tutup juga saat lorong kosong agar lift turun.", "Jika pintu macet, tunggu petunjuk lalu ketuk berulang kali."],
-      ["Minimarket", "Di Bab 03, ketuk ▲ untuk membuka 5%, 12%, lalu 25%. Ketukan keempat menerima orang. Ketuk ▼ sampai rapat untuk menolak.", "Kaki melayang, darah yang naik, atau gerakan kaki tambahan menandakan bahaya. Siapa pun bisa merunduk. Saat pintu macet, ketuk ▼ cepat."],
+      ["Tutup pintu", "Ketuk tombol dua segitiga atau tekan spasi. Pintu perlu waktu untuk merapat. Tutup juga saat lorong kosong agar lift turun.", "Saat macet, ikuti hitungan. Berhenti saat merah. Ketuk sesuai irama atau tahan dan lepas di zona terang. Salah tekan mempercepat hantu."],
+      ["Minimarket", "Di Bab 03, ketuk ▲ untuk membuka 5%, 12%, lalu 25%. Ketukan keempat menerima orang. Ketuk ▼ sampai rapat untuk menolak.", "Kaki melayang, darah yang naik, atau gerakan kaki tambahan menandakan bahaya. Siapa pun bisa merunduk. Saat macet, ikuti aba-aba ▼."],
       ["Bus terakhir", "Di bab 05, naikkan sebanyak mungkin penumpang. Setiap kali mereka turun di terminal, bus berangkat lagi. Skor terus bertambah.", "Waspadai sosok yang meniru penumpang. Ketuk ikon jeda atau tekan P untuk berhenti sejenak."],
       ["KRL malam", "Di bab 07, tekan hijau untuk membuka pintu di setiap stasiun. Tunggu manusia naik. Tekan jingga untuk menutup sebelum hantu masuk.", "Spasi untuk pintu biasa. Saat disergap, ikuti lampu. Ketuk ← hijau atau → jingga sesuai urutan. Tanda Ⅱ berarti tunggu lampu menyala lagi."],
     ],
@@ -104,7 +105,7 @@ const languages = {
       ready: "Bersiap", hold: "Tunggu lampu",
       unknown: "Stasiun Janggal",
       power: "Listrik padam. Pulihkan daya!",
-      pressure: "Pintu macet. Terus ketuk!",
+      pressure: "Pintu macet. Ikuti pola!",
       relay: "Ikuti tombol yang menyala!",
       rebound: "Pintu akan memantul! Ikuti lampu.",
       tap: (green,n) => (green ? "Ketuk hijau ← " : "Ketuk jingga → ") + n + "×",
@@ -213,7 +214,7 @@ const languages = {
         "intro": "Sopirnya tak ada. Setiap kali penumpang turun di terminal, bus berangkat lagi.",
         "outside": "Bus terakhir menepi. Di bawah lampu terminal, semua penumpang pulang bersama.",
         "waiting": "Mereka masih menoleh setiap kali mendengar desis rem.",
-        "warning": "Perhatikan mata dan senyum mereka. Hantu bisa meniru orang di depannya. Tutup pintu untuk berangkat. Jika macet, tunggu petunjuk lalu ketuk berulang kali.",
+        "warning": "Perhatikan mata dan senyum mereka. Hantu bisa meniru orang di depannya. Tutup pintu untuk berangkat. Jika macet, ikuti pola dan berhenti saat merah.",
         "roles": [
           "Perempuan berjas hujan",
           "Kakek bertopi",
@@ -233,14 +234,14 @@ const languages = {
         roles: ["Perempuan berkimono", "Petani", "Kepala stasiun", "Warga desa"],
         panel: "AONE",
       },
-      {"name": "Minimarket", "site": "Minazuki · B1", "intro": "Pintu mal terkunci. Ada yang mengetuk dari lorong. Lindungi mereka yang masih hidup sampai pukul 06.00.", "warning": "Ketuk ▲ sampai ¼. Periksa kaki dan bayangan. ▲ lagi untuk menerima, ▼ untuk menolak. Jika pintu tertahan, ketuk ▼ cepat.", "outside": "Pagi tiba. Mereka keluar bersama.", "waiting": "Pagi tiba. Masih ada yang menunggu di balik pintu.", "roles": ["Kasir", "Karyawan", "Nenek", "Satpam", "Petugas kebersihan", "Kurir"], "panel": "MINAZUKI"},
+      {"name": "Minimarket", "site": "Minazuki · B1", "intro": "Pintu mal terkunci. Ada yang mengetuk dari lorong. Lindungi mereka yang masih hidup sampai pukul 06.00.", "warning": "Ketuk ▲ sampai ¼. Periksa kaki dan bayangan. ▲ lagi untuk menerima, ▼ untuk menolak. Jika tertahan, ikuti aba-aba ▼.", "outside": "Pagi tiba. Mereka keluar bersama.", "waiting": "Pagi tiba. Masih ada yang menunggu di balik pintu.", "roles": ["Kasir", "Karyawan", "Nenek", "Satpam", "Petugas kebersihan", "Kurir"], "panel": "MINAZUKI"},
       {
         name: "Proyek Terbengkalai",
         site: "Menara Kasumi",
         intro: "Pekerjaan berhenti setelah perancah runtuh. Menjelang fajar, radio mandor memanggil 26 pekerja untuk turun.",
         outside: "Di balik pagar proyek, mandor menghitung lagi. Kali ini semua helm ada di sana.",
         waiting: "Mereka menunggu di bawah perancah. Dari atas, terdengar ketukan pada besi.",
-        warning: "Awasi wajah mereka sampai dekat. Ada pekerja yang perlu tongkat. Jika kisi terganjal, ketuk tutup secepatnya sampai rapat.",
+        warning: "Awasi wajah mereka sampai dekat. Ada pekerja yang perlu tongkat. Jika kisi terganjal, ikuti pola pada tombol tutup.",
         roles: ["Mandor", "Juru ukur", "Juru las", "Pemasang perancah"],
         panel: "KASUMI",
       },
@@ -274,11 +275,12 @@ const languages = {
     guide: "How to play",
     advance: "Next",
     step: "Step",
+    cadence: {tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Press and hold", keep: "Hold…", release: "Release!"},
     lessons: [
       ["Let people in", "Doors open automatically. Bring people down from floor 50 to the lobby. Wait for the passenger count to rise as each person boards.", "Who you leave behind changes the ending. If a single ghost enters, the game is over."],
       ["Spot the ghost", "Check their eyes, necks and smiles. Watch for footprints without a body, a woman carrying a doll and a crawling student.", "Ghosts may beg for help. From chapter 04, a seated figure facing away can suddenly turn and lunge."],
-      ["Close the doors", "Tap the two inward triangles or press Space. Allow time for the doors to shut. Close them even when the hall is empty to keep going.", "If the doors jam, wait for the prompt and tap repeatedly."],
-      ["Minimarket", "Chapter 03. Tap ▲ to lift the shutter to 5%, 12%, then 25%. A fourth tap admits the visitor. Tap ▼ until sealed to refuse.", "Floating feet, rising blood or extra moving shoes mean danger. Anyone can crouch. Tap ▼ fast if the gate jams."],
+      ["Close the doors", "Tap the two inward triangles or press Space. Allow time for the doors to shut. Close them even when the hall is empty to keep going.", "Match the count and stop on red. Tap on the beat, or hold and release in the bright zone. Mistakes speed up the ghost."],
+      ["Minimarket", "Chapter 03. Tap ▲ to lift the shutter to 5%, 12%, then 25%. A fourth tap admits the visitor. Tap ▼ until sealed to refuse.", "Floating feet, rising blood or extra moving shoes mean danger. Anyone can crouch. If jammed, follow the ▼ cues."],
       ["Last bus", "Pick up as many people as you can in chapter 05. Everyone gets off at the terminal, then the bus sets out again. Your score carries over.", "Watch for ghosts copying other riders. Tap pause or press P to take a break."],
       ["Night train", "In chapter 07, press green to open at each station. Let people board, then press orange to close before a ghost gets in.", "Space operates normal doors. During an attack, follow the lights. Tap ← green or → orange in order. At Ⅱ, wait for the light to return."],
     ],
@@ -366,7 +368,7 @@ const languages = {
       ready: "Get ready", hold: "Wait for the light",
       unknown: "Lost Station",
       power: "Blackout. Restore power!",
-      pressure: "Door jam. Keep tapping!",
+      pressure: "Door jam. Follow the pattern!",
       relay: "Follow the lit switch!",
       rebound: "Doors will spring back! Follow the light.",
       tap: (green,n) => (green ? "Tap green ← " : "Tap orange → ") + n + "×",
@@ -475,7 +477,7 @@ const languages = {
         "intro": "The driver’s seat is empty. Every time the passengers get off at the terminal, the bus sets off again.",
         "outside": "The last bus pulls in. Under the terminal lights, they all head home together.",
         "waiting": "They still turn at every hiss of the brakes.",
-        "warning": "Check their eyes and smiles. A ghost can copy the person ahead. Press close to leave. If the doors jam, wait for the signal and tap repeatedly.",
+        "warning": "Check their eyes and smiles. A ghost can copy the person ahead. Press close to leave. If the doors jam, follow the pattern and stop on red.",
         "roles": [
           "Woman in a raincoat",
           "Elderly man in a cap",
@@ -495,14 +497,14 @@ const languages = {
         roles: ["Woman in kimono", "Farmer", "Stationmaster", "Villager"],
         panel: "AONE",
       },
-      {"name": "Minimarket", "site": "Minazuki · B1", "intro": "The mall is locked. Someone is knocking from the arcade. Shelter the living until 06:00.", "warning": "Tap ▲ up to ¼. Check feet and shadows. ▲ again lets them in. ▼ turns them away. Tap ▼ quickly if the gate jams.", "outside": "At dawn everyone leaves together.", "waiting": "Someone is still waiting outside.", "roles": ["Cashier", "Office worker", "Grandmother", "Guard", "Cleaner", "Courier"], "panel": "MINAZUKI"},
+      {"name": "Minimarket", "site": "Minazuki · B1", "intro": "The mall is locked. Someone is knocking from the arcade. Shelter the living until 06:00.", "warning": "Tap ▲ up to ¼. Check feet and shadows. ▲ again lets them in. ▼ turns them away. Follow the ▼ cues if the gate jams.", "outside": "At dawn everyone leaves together.", "waiting": "Someone is still waiting outside.", "roles": ["Cashier", "Office worker", "Grandmother", "Guard", "Cleaner", "Courier"], "panel": "MINAZUKI"},
       {
         name: "Abandoned High-Rise",
         site: "Kasumi Tower",
         intro: "The scaffold collapse shut the site down. Just before dawn the foreman called 26 workers down over the radio.",
         outside: "Beyond the fence the foreman counts the helmets again. Everyone is here.",
         waiting: "They wait under the scaffolding. A tapping sound travels down the steel.",
-        warning: "Watch their faces up close. Some workers need a crutch. If the gate jams, tap close rapidly until it seals.",
+        warning: "Watch their faces up close. Some workers need a crutch. If the gate jams, follow the cues on the close switch.",
         roles: ["Foreman", "Surveyor", "Welder", "Scaffolder"],
         panel: "KASUMI",
       },
@@ -536,11 +538,12 @@ const languages = {
     guide: "遊び方",
     advance: "次へ",
     step: "手順",
+    cadence: {tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
     lessons: [
       ["人を乗せる", "扉は自動で開きます。50階からロビーまで人を送り届けます。人が乗り込んで、人数が増えるのを待ちましょう。", "誰を残したかで結末が変わります。幽霊が一体でも乗るとゲームオーバーです。"],
       ["幽霊を見抜く", "目や首、口元に注目。姿のない足跡、人形を抱えた女、床をはう生徒に気をつけてください。", "幽霊も助けを求めます。第04章からは、背を向けて座る人が振り向いて襲うこともあります。"],
-      ["扉を閉める", "三角形が向かい合うボタンかスペースキーを押します。閉まるまで時間がかかります。廊下が空でも閉めて下へ進みましょう。", "扉が動かないときは、合図を待ってから何度も押してください。"],
-      ["閉店後", "第03章は▲で5%、12%、25%と開ける。四度目で中に入れる。断る時は閉まるまで▼を押す。", "浮いた足、上る血、余分な靴に注意。人間も幽霊もしゃがむ。止まったら▼を連打。"],
+      ["扉を閉める", "三角形が向かい合うボタンかスペースキーを押します。閉まるまで時間がかかります。廊下が空でも閉めて下へ進みましょう。", "表示回数だけ押す。赤で止める。拍に合わせるか、長押しして光る範囲で離す。間違うと霊が加速する。"],
+      ["閉店後", "第03章は▲で5%、12%、25%と開ける。四度目で中に入れる。断る時は閉まるまで▼を押す。", "浮いた足、上る血、余分な靴に注意。人間も幽霊もしゃがむ。止まったら▼の合図に従う。"],
       ["終バス", "第05章はできるだけ多くの人を乗せます。全員が終点で降りても、運行と乗車人数の記録は続きます。", "乗客をまねる幽霊に注意。一時停止ボタンかPキーで休憩できます。"],
       ["終電", "第07章では各駅で緑のボタンを押して扉を開けます。人が乗ったら幽霊が入る前に橙のボタンで閉めましょう。", "通常はスペースで開閉。襲われたら光るボタンを順に押す。緑は左キー、橙は右キー。Ⅱで再点灯を待つ。"],
     ],
@@ -628,7 +631,7 @@ const languages = {
       ready: "準備", hold: "点灯を待て",
       unknown: "幻の駅",
       power: "停電。電源を復旧せよ！",
-      pressure: "扉が動かない。連打！",
+      pressure: "扉が動かない。合図に従え！",
       relay: "光るボタンを押せ！",
       rebound: "扉が跳ね返る！光るボタンを押せ！",
       tap: (green,n) => (green ? "緑を連打 ← " : "橙を連打 → ") + n + "回",
@@ -737,7 +740,7 @@ const languages = {
         "intro": "運転席は空だ。終点で乗客が降りると、バスはまた走り出す。",
         "outside": "終点に着いた。バスを降りて、みんなで家路につく。",
         "waiting": "ブレーキの音がするたびに、誰かが振り返る。",
-        "warning": "目と笑みに注意。幽霊は前の人に化けることもある。「閉」で出発。扉が動かないときは、合図が出たら何度も押そう。",
+        "warning": "目と笑みに注意。幽霊は前の人に化けることもある。「閉」で出発。扉が動かないときは合図に従い、赤で止めよう。",
         "roles": [
           "雨の女",
           "老人",
@@ -757,14 +760,14 @@ const languages = {
         roles: ["着物の女性", "農夫", "駅長", "村人"],
         panel: "AONE",
       },
-      {"name": "閉店後", "site": "みなづき地下店", "intro": "地下街は封鎖された。シャッターの向こうから音がする。朝六時まで生きている人を守れ。", "warning": "▲で四分の一まで開けて足元を見る。もう一度▲で中に入れる。▼で断る。挟まれたら▼を連打。", "outside": "夜が明けた。皆で外へ出た。", "waiting": "外ではまだ誰かが待っている。", "roles": ["店員", "会社員", "老婦人", "警備員", "清掃員", "配達員"], "panel": "MINAZUKI"},
+      {"name": "閉店後", "site": "みなづき地下店", "intro": "地下街は封鎖された。シャッターの向こうから音がする。朝六時まで生きている人を守れ。", "warning": "▲で四分の一まで開けて足元を見る。もう一度▲で中に入れる。▼で断る。挟まれたら▼の合図に従う。", "outside": "夜が明けた。皆で外へ出た。", "waiting": "外ではまだ誰かが待っている。", "roles": ["店員", "会社員", "老婦人", "警備員", "清掃員", "配達員"], "panel": "MINAZUKI"},
       {
         name: "廃工事現場",
         site: "霞タワー",
         intro: "足場の崩落で工事は止まった。明け方、無線から職長の声がした。「二十六人、全員降りろ」",
         outside: "工事柵の外で職長がヘルメットを数え直す。今度は全員そろっている。",
         waiting: "足場の下で待ち続ける。上の階から鉄を叩く音がする。",
-        warning: "近づくまで顔を見ろ。杖が必要な作業員もいる。扉が引っかかったら閉まるまで「閉」を連打しろ。",
+        warning: "近づくまで顔を見ろ。杖が必要な作業員もいる。扉が引っかかったら合図に合わせて「閉」を押せ。",
         roles: ["職長", "測量士", "溶接工", "鳶職人"],
         panel: "KASUMI",
       },
@@ -798,11 +801,12 @@ const languages = {
     guide: "玩法说明",
     advance: "下一页",
     step: "指引",
+    cadence: {tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
     lessons: [
       ["让乘客进来", "电梯门会自动打开。把乘客从50楼送到大堂。每进来一个人，确认乘客人数增加后再关门。", "留下了谁，会影响结局。只要有一个鬼混进来，游戏就会结束。"],
       ["辨认鬼魂", "留意眼睛、脖子和笑容。当心凭空出现的脚印、抱着玩偶的女人和爬行的学生。", "鬼也会求救。从第04章起，背对你坐着的人可能突然转身扑来。"],
-      ["关上电梯门", "轻触两个三角形相对的按钮，或按空格键。关门需要时间。即使走廊里没人，也要关门才能继续下行。", "如果门卡住了，等提示出现后快速连点关门按钮。"],
-      ["便利店", "第03章中，轻触▲将卷帘门依次升至5%、12%和25%。再按一次就会放人进来。要拒绝，就连按▼直到门完全关上。", "双脚悬空、血滴倒流或多出一双移动的鞋，都意味着危险。谁都可能蹲下。门卡住时快速连点▼。"],
+      ["关上电梯门", "轻触两个三角形相对的按钮，或按空格键。关门需要时间。即使走廊里没人，也要关门才能继续下行。", "按显示次数点击，红灯时停手。跟着节拍点击，或长按并在亮区松开。按错会让鬼加速。"],
+      ["便利店", "第03章中，轻触▲将卷帘门依次升至5%、12%和25%。再按一次就会放人进来。要拒绝，就连按▼直到门完全关上。", "双脚悬空、血滴倒流或多出一双移动的鞋，都意味着危险。谁都可能蹲下。卡住时跟随▼提示。"],
       ["末班公交", "第05章中，尽量多接乘客。到终点站后，乘客全部下车，公交车会再次出发，人数继续累计。", "当心模仿其他乘客的鬼。轻触暂停按钮或按P键可暂停游戏。"],
       ["夜班电车", "第07章中，每到一站，按绿色按钮开门。等乘客上车，在鬼进来之前按橙色按钮关门。", "平时可用空格键开关车门。遇袭时按顺序点击亮起的按钮。←是绿色，→是橙色。遇到Ⅱ，等灯重新亮起。"],
     ],
@@ -891,7 +895,7 @@ const languages = {
       ready: "准备", hold: "等灯亮起",
       unknown: "诡异车站",
       power: "停电了。快恢复供电！",
-      pressure: "门卡住了。快连点！",
+      pressure: "门卡住了。按提示操作！",
       relay: "按亮起的按钮！",
       rebound: "门会弹开！按亮起的按钮！",
       tap: (green, n) => (green ? "连点绿色 ← " : "连点橙色 → ") + n + "次",
@@ -1004,7 +1008,7 @@ const languages = {
         intro: "驾驶座上空无一人。每次乘客在终点站下车后，公交车就会再次出发。",
         outside: "末班车进站了。终点站的灯光下，大家一起走上回家的路。",
         waiting: "每次听到刹车的嘶响，他们还是会回头。",
-        warning: "留意眼睛和笑容。鬼会模仿前面的乘客。关门发车。如果门卡住，等信号出现后快速连点。",
+        warning: "留意眼睛和笑容。鬼会模仿前面的乘客。关门发车。门卡住时按提示操作，红灯停手。",
         roles: ["穿雨衣的女人", "戴帽子的老人", "快递员", "系红围巾的女人", "上班族", "穿夹克的老婆婆", "学生", "售票员"],
         panel: "如月",
       },
@@ -1020,7 +1024,7 @@ const languages = {
         name: "便利店",
         site: "水无月 · 地下一层",
         intro: "商场已经上锁。外面的商店街传来敲门声。保护活人，撑到早上06:00。",
-        warning: "按▲把门升到四分之一，观察脚和影子。再按▲放人进来，按▼拒绝。门卡住时快速连点▼。",
+        warning: "按▲把门升到四分之一，观察脚和影子。再按▲放人进来，按▼拒绝。门卡住时按▼提示操作。",
         outside: "天亮了，大家一起离开了便利店。",
         waiting: "门外还有人在等。",
         roles: ["收银员", "上班族", "老奶奶", "保安", "清洁工", "快递员"],
@@ -1032,7 +1036,7 @@ const languages = {
         intro: "脚手架倒塌后，工地就停工了。天快亮时，工头用对讲机叫二十六名工人下楼。",
         outside: "围栏外，工头又数了一遍安全帽。人都到齐了。",
         waiting: "他们在脚手架下等着。敲击声顺着钢架一路传了下来。",
-        warning: "等工人走近，看清他们的脸。有些人需要拄拐。铁门卡住时，快速连点关门按钮，直到门完全关上。",
+        warning: "等工人走近，看清他们的脸。有些人需要拄拐。铁门卡住时，按提示操作关门按钮。",
         roles: ["工头", "测量员", "焊工", "架子工"],
         panel: "霞之塔",
       },
@@ -1054,11 +1058,12 @@ const languages = {
     guide: "게임 방법",
     advance: "다음",
     step: "단계",
+    cadence: {tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르세요", keep: "유지…", release: "놓으세요!"},
     lessons: [
       ["승객 태우기", "문은 자동으로 열립니다. 50층부터 로비까지 사람들을 데려가세요. 한 명씩 탈 때마다 승객 수가 늘어나는지 확인하세요.", "누구를 남겨 두고 가느냐에 따라 결말이 달라집니다. 귀신이 하나라도 타면 게임이 끝납니다."],
       ["귀신 알아보기", "눈과 목, 입가를 살피세요. 주인 없는 발자국, 인형을 안은 여자, 기어 오는 학생을 조심하세요.", "귀신도 살려 달라고 애원합니다. 04장부터는 등을 보이고 앉아 있던 사람이 갑자기 돌아서서 달려들기도 합니다."],
-      ["문 닫기", "삼각형 두 개가 마주 보는 버튼이나 스페이스바를 누르세요. 문이 닫히기까지 시간이 걸립니다. 복도가 비어 있어도 문을 닫아야 내려갑니다.", "문이 걸리면 신호를 기다렸다가 닫기 버튼을 연타하세요."],
-      ["편의점", "03장에서 ▲를 누를 때마다 셔터가 5%, 12%, 25%까지 올라갑니다. 한 번 더 누르면 들어옵니다. 돌려보내려면 완전히 닫힐 때까지 ▼를 누르세요.", "떠 있는 발, 거꾸로 흐르는 피, 따로 움직이는 신발은 위험 신호입니다. 사람도 몸을 숙일 수 있습니다. 셔터가 걸리면 ▼를 연타하세요."],
+      ["문 닫기", "삼각형 두 개가 마주 보는 버튼이나 스페이스바를 누르세요. 문이 닫히기까지 시간이 걸립니다. 복도가 비어 있어도 문을 닫아야 내려갑니다.", "표시된 횟수만큼 누르고 빨간불에 멈추세요. 박자에 맞추거나 길게 눌렀다가 밝은 구간에서 놓으세요. 실수하면 귀신이 빨라집니다."],
+      ["편의점", "03장에서 ▲를 누를 때마다 셔터가 5%, 12%, 25%까지 올라갑니다. 한 번 더 누르면 들어옵니다. 돌려보내려면 완전히 닫힐 때까지 ▼를 누르세요.", "떠 있는 발, 거꾸로 흐르는 피, 따로 움직이는 신발은 위험 신호입니다. 사람도 몸을 숙일 수 있습니다. 걸리면 ▼ 신호를 따르세요."],
       ["마지막 버스", "05장에서는 최대한 많은 승객을 태우세요. 종점에서 모두 내리면 버스는 다시 출발합니다. 탑승 인원은 계속 누적됩니다.", "다른 승객을 흉내 내는 귀신을 조심하세요. 일시 정지 버튼이나 P 키로 잠시 쉴 수 있습니다."],
       ["심야 전철", "07장에서는 역마다 초록색 버튼으로 문을 여세요. 사람들을 태운 뒤 귀신이 타기 전에 주황색 버튼으로 닫으세요.", "평소에는 스페이스바로 문을 조작합니다. 습격을 받으면 불이 켜진 순서대로 누르세요. ←는 초록색, →는 주황색입니다. Ⅱ에서는 다시 켜질 때까지 기다리세요."],
     ],
@@ -1147,7 +1152,7 @@ const languages = {
       ready: "준비", hold: "불이 켜질 때까지 대기",
       unknown: "수상한 역",
       power: "정전이다. 전원을 복구해!",
-      pressure: "문이 걸렸다. 계속 연타하세요!",
+      pressure: "문이 걸렸다. 신호를 따르세요!",
       relay: "불이 켜진 버튼을 누르세요!",
       rebound: "문이 튕겨 열립니다! 불빛을 따라 누르세요.",
       tap: (green, n) => (green ? "초록색 ← " : "주황색 → ") + n + "회 연타",
@@ -1260,7 +1265,7 @@ const languages = {
         intro: "운전석은 비어 있다. 종점에서 승객들이 모두 내릴 때마다 버스는 다시 출발한다.",
         outside: "막차가 들어온다. 종점의 불빛 아래 모두 함께 집으로 향한다.",
         waiting: "브레이크에서 바람 빠지는 소리가 날 때마다 아직도 뒤를 돌아본다.",
-        warning: "눈과 미소를 살피세요. 귀신이 앞사람을 흉내 낼 수 있습니다. 문을 닫으면 출발합니다. 문이 걸리면 신호에 맞춰 연타하세요.",
+        warning: "눈과 미소를 살피세요. 귀신이 앞사람을 흉내 낼 수 있습니다. 문을 닫으면 출발합니다. 문이 걸리면 신호에 따르고 빨간불에 멈추세요.",
         roles: ["우비를 입은 여자", "모자를 쓴 할아버지", "택배 기사", "빨간 목도리를 두른 여자", "회사원", "재킷을 입은 할머니", "학생", "버스 안내원"],
         panel: "기사라기",
       },
@@ -1276,7 +1281,7 @@ const languages = {
         name: "편의점",
         site: "미나즈키 · 지하 1층",
         intro: "쇼핑몰 문이 잠겼다. 상가 쪽에서 누군가 문을 두드린다. 아침 6시까지 살아 있는 사람들을 지켜야 한다.",
-        warning: "▲로 셔터를 ¼까지 올려 발과 그림자를 확인하세요. ▲를 한 번 더 누르면 들이고, ▼를 누르면 거절합니다. 걸리면 ▼를 연타하세요.",
+        warning: "▲로 셔터를 ¼까지 올려 발과 그림자를 확인하세요. ▲를 한 번 더 누르면 들이고, ▼를 누르면 거절합니다. 걸리면 ▼ 신호를 따르세요.",
         outside: "날이 밝자 다 함께 밖으로 나간다.",
         waiting: "아직도 누군가 밖에서 기다린다.",
         roles: ["계산원", "회사원", "할머니", "경비원", "청소부", "택배 기사"],
@@ -1288,7 +1293,7 @@ const languages = {
         intro: "비계가 무너진 뒤 공사가 중단됐다. 동이 트기 직전, 반장이 무전으로 작업자 스물여섯 명을 아래로 불렀다.",
         outside: "울타리 밖에서 반장이 안전모를 다시 센다. 모두 여기 있다.",
         waiting: "비계 아래에서 사람들이 기다린다. 철골을 타고 무언가 두드리는 소리가 내려온다.",
-        warning: "가까이 온 작업자의 얼굴을 살피세요. 목발을 짚은 사람도 있습니다. 철문이 걸리면 완전히 닫힐 때까지 닫기 버튼을 연타하세요.",
+        warning: "가까이 온 작업자의 얼굴을 살피세요. 목발을 짚은 사람도 있습니다. 철문이 걸리면 신호에 따라 닫기 버튼을 누르세요.",
         roles: ["작업반장", "측량사", "용접공", "비계공"],
         panel: "가스미",
       },
@@ -3550,6 +3555,27 @@ const fx = (() => {
         play(153,54,0.39,0.18);
       }
     },
+    relayTick(chapter, brake = false) {
+      if (!ac || muted) return;
+      if (brake) {
+        knock(0,.13);
+        play(260,58,.18,.12);
+      } else if (chapter === 3 || chapter === 8) {
+        const hz = chapter === 3 ? 990 : 1490;
+        play(hz,hz,.085,.075);
+        play(119,60,.13,.085);
+      } else {
+        knock(0,.14);
+        play([445,578,789,0,1330,173,685,827,0,327][chapter],185,.13,.11);
+      }
+    },
+    relayFault(n) {
+      if (!ac || muted) return;
+      play(1870,130,.18,.21,0,true);
+      play(170,38,.37,.19);
+      knock(.055,.16);
+      if (n <= 3) play(730,2410,.23,.105,.04,true);
+    },
     signalThreat(id, side) {
       if (!ac || muted) return;
       const out = inHall(side * .62, .34);
@@ -4790,16 +4816,17 @@ const ratchet = [
   [0.69, 0.39], [0.83, 0.43], [1, 0.41],
 ];
 function tapRatchet(event, now) {
-  if (now >= event.deadline || event.strokes.length === ratchet.length) return;
+  const gear = event.gear ?? ratchet;
+  if (now >= event.deadline || event.strokes.length === gear.length) return;
   event.lastTap = now;
   if (now < event.release) return;
   // Buffer fast taps. Each one buys exactly one stroke, never an instant seal.
   const i = event.strokes.length;
-  const start = Math.max(now, event.strokes.at(-1)?.end ?? 0);
-  const [to, duration] = ratchet[i];
-  const end = start + duration;
-  event.strokes.push({ start, end, from: ratchet[i - 1]?.[0] ?? 0, to });
-  if (i + 1 === ratchet.length) event.end = end;
+  const start = event.gear ? now : Math.max(now, event.strokes.at(-1)?.end ?? 0);
+  const [to, duration] = gear[i];
+  const end = event.gear ? Math.min(event.deadline, start + duration) : start + duration;
+  event.strokes.push({ start, end, from: gear[i - 1]?.[0] ?? 0, to });
+  if (i + 1 === gear.length) event.end = end;
   return true;
 }
 
@@ -4927,11 +4954,11 @@ function updateOdd(event, prev, now) {
     event.shown = code;
   }
   const attempts = event.strokes.length;
-  closeButton.disabled = now < opening || attempts === ratchet.length;
+  closeButton.disabled = now < opening || attempts === (event.gear ?? ratchet).length;
   closeButton.classList.toggle("pushed", now - event.lastTap < 0.105);
   const label = now < 2.85 ? (chapter === 6 ? words.bus.odd : words.odd) :
     now < release ? (now - event.lastTap < 0.85 ? words.jam : "") :
-    attempts === ratchet.length ? "" : words.pump;
+    attempts === (event.gear ?? ratchet).length ? "" : words.pump;
   if (el("hint").textContent !== label) el("hint").textContent = label;
 
   const outcome = oddOutcome(event, now);
@@ -5412,7 +5439,9 @@ function updateSnare(s, prev, now) {
   }
   if (el("hint").textContent !== label) el("hint").textContent = label;
   if (cart) updateTwins(s, prev, now);
-  else if (line) {
+  else if (s.kind === "phantom") {
+    if (crossed(release)) fx.rush();
+  } else if (line) {
     const a = stop.mutant;
     const reveal = a.reveal / npcRate;
     if (crossed(reveal - .34)) fx.shiftSignal(a, false);
@@ -5655,6 +5684,18 @@ function travelNumber(floor, destination) {
   return destination.phantom ? Math.max(floor, destination.floor + 2) : floor;
 }
 
+// Floor 00 in the school and hospital has no passenger to sacrifice.
+function awakenPhantom(level) {
+  if (level.snare) return;
+  const role = level.chapter === 3 ? 1 : 0;
+  const release = 1.85 + Math.random() * .6;
+  const deadline = release + 4.3;
+  level.actors.push({kind:"G", cast:level.chapter, role, skin:role, lane:0, at:deadline});
+  level.rate = 1;
+  level.snare = {kind:"phantom", contact:release, release, deadline, required:12,
+    taps:0, lastTap:-Infinity, end:Infinity, strokes:[]};
+}
+
 function phantomHall(level) {
   const tile = art.void.width / 3;
   const col = level.chapter - 2, row = Number(level.hall === 7);
@@ -5671,8 +5712,15 @@ function phantomHall(level) {
   const x = 480 + zoom * [[33, 7, 16, 0], [2, 7, 24]][row][col];
   ctx.save();
   actorSpace();
-  const pose = castFrame({ role: [1, 3, 1][col] }, 0, true);
-  sprite(pose, 480 + (x - 480) * layout.aspect, 313, 102, 0.38);
+  const jam = level.snare;
+  const age = level !== stop || !jam ? 0 : state === "travel" ? jam.lastTap : t;
+  const u = jam ? clamp((age - jam.release) / (jam.deadline - jam.release)) : 0;
+  const run = reduced ? u : u - Math.sin(6*Math.PI*u) * .042;
+  const depth = run / (2.6 - 1.6*run);
+  const pose = castFrame({role:chapter === 3 ? 1 : 0}, run*44, true);
+  const sway = reduced ? 0 : Math.sin(run * 11) * 53;
+  sprite(pose, 480 + (zoom * [[33,7,16,0],[12,11,10,9]][row][col] + sway)*(1-run),
+    313 + depth*256, 102 + depth*393, .38 + run*.65);
   ctx.restore();
 }
 
@@ -13505,6 +13553,7 @@ function busStats() {
 }
 
 function endBus(lost) {
+  resetDrill();
   fx.stopEffects();
   state = "result";
   if (chapter === 7) clearSignal();
@@ -14707,6 +14756,7 @@ function shopStats(dawn = false) {
   return words.shop.stats(dawn ? "06:00" : shopTime(visitor), shift.saved, shift.missed);
 }
 function finishShop(outcome) {
+  resetDrill();
   const dawn = outcome === "dawn",
     lost = outcome === "lost",
     w = words.shop;
@@ -16859,8 +16909,8 @@ function breachLight(a,time) {
 // A closed contact, not the final keypress, determines who wins.
 function pumpCage(s, now) {
   if (now < s.release || now >= s.deadline || s.strokes.length >= s.needed) return false;
-  const start = Math.max(now, s.strokes.at(-1)?.end ?? 0);
-  const duration = [.17,.21,.13,.18][s.strokes.length%4];
+  const start = s.patterned ? now : Math.max(now, s.strokes.at(-1)?.end ?? 0);
+  const duration = s.patterned ? Math.min(.095,s.deadline-now) : [.17,.21,.13,.18][s.strokes.length%4];
   s.strokes.push({ start, end:start+duration });
   s.lastTap = now;
   if (s.strokes.length === s.needed) s.end = start+duration;
@@ -17939,6 +17989,344 @@ function drawTether(a, s, now) {
 }
 
 ;
+// Each sequence uses real seconds for the hands and a separate clock for
+// the approaching figure. A mistake advances the latter, never the cue.
+function doorPattern(bab, kind, reduced, random = Math.random) {
+  const difficulty = (bab - 1) / 9;
+  const pick = list => list[Math.floor(random() * list.length)];
+  const ease = reduced ? 1.35 : 1;
+  const count = (bab <= 3 ? 2 : bab <= 6 ? 3 : bab < 10 ? 4 : 5) +
+    (random() < .34 ? 1 : 0) + (bab === 10 && random() < .25 ? 1 : 0);
+  const beats = (.55 - .19 * difficulty) * ease;
+  const tolerance = (.19 - .07 * difficulty) * ease;
+  const interval = (.235 - .078 * difficulty) * ease;
+  const stages = [];
+  let budget = 0;
+  const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold"];
+  // The first cart teaches the brake. Later encounters mix in the relays.
+  const lesson = bab === 1 && kind === "cart";
+  const focus = lesson ? "tap" : random() < .65 ? emphasis[bab] : pick(["beat","tap","hold"]);
+  const types = ["tap", focus];
+  if (count >= 4) {
+    for (const type of ["beat", "hold"]) if (!types.includes(type)) types.push(type);
+  }
+  while (types.length < count) types.push(lesson ? "tap" : pick(["tap", "tap", "beat", "hold"]));
+  // Keep an orange motor stroke at the end of every two-brake reset.
+  const relay = ["power", "rebound", "relay"].includes(kind);
+  if (relay && !types.includes("hold")) types[0] = "hold";
+  for (let i = types.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i+1));
+    [types[i], types[j]] = [types[j], types[i]];
+  }
+  if (relay) {
+    const n = types.indexOf("tap");
+    [types[n], types[count-1]] = [types[count-1], types[n]];
+  }
+  for (const [i, type] of types.entries()) {
+    const open = kind === "power" ? i === 0 : kind === "rebound" ? i === 1 :
+      kind === "relay" && (count-i)%2 === 0;
+    const n = type === "hold" ? 1 : type === "beat" ? 2 + Math.floor(random()*2) :
+      bab >= 8 && !relay ? pick([1, 3, 4, 5, 5, 6, 7, 9]) :
+      3 + Math.floor(random() * (bab < 4 ? 3 : 4));
+    const pause = i ? (.32 + random() * .48) * ease : 0;
+    const band = (.36 - .17 * difficulty) * ease;
+    const duration = (.46 + random() * .48) * ease;
+    const tempo = beats * (.95 + random() * .17);
+    stages.push({type, n, pause, band, duration, tempo, open});
+    const reaction = (.49 - .19 * difficulty) * ease;
+    budget += pause + (type === "beat" ? tempo*n : reaction +
+      (type === "hold" ? duration + band*.55 : (n-1)*interval));
+  }
+  return {
+    stages, tolerance, reduced, total: stages.reduce((n,s)=>n+s.n,0),
+    budget: budget + (.94 - .59 * difficulty) * ease,
+    time: 0, index: 0, hits: 0, start: 0, beat: stages[0].tempo, held: null,
+    mistakes: 0, speed: 1, surge: 0, errorAt: -Infinity, done: false,
+    penalty: (.09 + .085*difficulty) / ease,
+  };
+}
+
+function doorFault(p) {
+  p.mistakes++;
+  p.errorAt = p.time;
+  p.surge += p.penalty * 1.55;
+  p.speed = Math.min(2.8, p.speed + p.penalty);
+  p.held = null;
+  return false;
+}
+
+// A miss costs a beat, not the entire phrase. No tap can be banked
+// during a red interval, and a hold scores only on release.
+function advancePattern(p, dt) {
+  p.time += dt;
+  const s = p.stages[p.index];
+  if (s?.type === "beat" && p.time > p.beat + p.tolerance) {
+    p.beat += s.tempo;
+    doorFault(p);
+  }
+  if (p.held != null && p.time > p.held + s.duration + s.band) doorFault(p);
+  const lunge = Math.min(p.surge, dt * 1.8);
+  p.surge -= lunge;
+  return dt * p.speed + lunge;
+}
+
+function patternPress(p, open, release = false) {
+  if (p.done || (release && p.held == null)) return false;
+  const s = p.stages[p.index];
+  if (p.time < p.start || open !== s.open) return doorFault(p);
+  if (s.type === "hold") {
+    if (!release) {
+      if (p.held != null) return doorFault(p);
+      p.held = p.time;
+      return false;
+    }
+    const elapsed = p.time - p.held;
+    p.held = null;
+    if (elapsed < s.duration || elapsed > s.duration + s.band) return doorFault(p);
+  }
+  if (s.type === "beat") {
+    if (Math.abs(p.time - p.beat) > p.tolerance) return doorFault(p);
+    p.beat += s.tempo;
+  }
+  if (++p.hits === s.n) {
+    p.hits = 0;
+    const next = p.stages[++p.index];
+    if (!next) p.done = true;
+    else {
+      p.start = p.time + next.pause;
+      p.beat = p.start + next.tempo;
+    }
+  }
+  return true;
+}
+
+if (typeof module !== "undefined")
+  module.exports = {doorPattern, doorFault, advancePattern, patternPress};
+
+;
+// The latch continues to use the original event clock (including sounds,
+// boarding, hit detection and animations). Only an active jam changes speed.
+let drill = null;
+function doorTarget() {
+  if (state === "travel" && stop.snag && t-hold >= stop.snag.release)
+    return [stop.snag, "cage", t-hold];
+  if (state !== "visit") return;
+  if (chapter === shopId) {
+    if (visitor.phase === "fight") return [visitor, "shutter", visitor.age];
+    return;
+  }
+  if (isFinite(shut)) return;
+  if (activeSignal() && t >= stop.pursuer.signal.live)
+    return [stop.pursuer.signal, "signal", t];
+  for (const [s, kind] of [[stop.snare,"snare"],[stop.wedge,"wedge"],[stop.odd,"odd"],[stop.forest,"forest"]])
+    if (s && !s.abandoned && t >= s.release) return [s, kind, t];
+}
+
+function beginDrill(event, kind, now) {
+  const signal = kind === "signal";
+  const p = doorPattern(chapterNumber(chapter), event.fault || event.kind || kind, reduced);
+  const deadline = signal ? stop.pursuer.at : event.deadline;
+  const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
+  if (signal) {
+    // These pursuers already supply their own short left/right sequences.
+    p.stages = [];
+    return d;
+  }
+  if (kind === "forest") {
+    const counts = [];
+    for (const [i, stage] of p.stages.entries()) {
+      if (!i || stage.open !== p.stages[i-1].open) counts.push(0);
+      counts[counts.length-1] += stage.n;
+    }
+    event.groups = counts;
+    event.total = p.total;
+  } else if (kind === "cage" || kind === "wedge") {
+    event.needed = p.total;
+    event.patterned = true;
+  } else if (kind === "odd") {
+    event.gear = Array.from({length:p.total}, (_,i) => [(i+1)/p.total, .103]);
+  } else {
+    event.required = p.total;
+  }
+  return d;
+}
+
+function resetDrill() {
+  drill = null;
+  delete cab.dataset.drill;
+  delete cab.dataset.contact;
+  delete cab.dataset.recoil;
+  el("cadence").hidden = true;
+}
+
+function syncDrill() {
+  const target = doorTarget();
+  if (!target || isFinite(target[0].end) || target[0].done) {
+    if (drill) resetDrill();
+    return;
+  }
+  const [event, kind, now] = target;
+  if (drill?.event !== event) {
+    resetDrill();
+    drill = beginDrill(event, kind, now);
+  }
+  paintDrill(drill, now);
+}
+
+function update(dt) {
+  const d = drill;
+  if (d) {
+    const previous = d.p.time;
+    dt = advancePattern(d.p, dt)*d.scale;
+    if (d.kind !== "signal" && d.p.stages[d.p.index].type === "beat" &&
+        previous < d.p.beat && d.p.time >= d.p.beat) fx.relayTick(chapter);
+  }
+  // A lunge can span multiple sound/animation cues at low frame rates.
+  while (d && dt > .08 && doorTarget()?.[0] === d.event) {
+    stepGame(.08);
+    dt -= .08;
+  }
+  stepGame(dt);
+  syncDrill();
+}
+
+function drillAction(open, release, source) {
+  const d = drill;
+  if (!d || busPause.open) return;
+  const {p, kind, event} = d;
+  if (release && d.source !== source) return;
+  if (kind === "signal") {
+    if (release) return;
+    const cue = signalCue(stop.pursuer,t);
+    if (cue?.ready && cue.green === open) pressSignal(open);
+    else doorFault(p);
+  } else if (patternPress(p,open,release)) {
+    if (kind === "forest") {
+      pressForest(open);
+      // Waiting for the next prescribed pulse must never undo a relay.
+      event.leak = Infinity;
+    } else closeLift();
+    if (!p.done && !p.hits) fx.relayTick(chapter, true);
+  } else if (p.held != null) d.source = source;
+  syncDrill();
+}
+
+function paintDrill(d, now) {
+  const {event, p, kind} = d;
+  const late = p.time - p.errorAt < .26;
+  if (d.faults !== p.mistakes) {
+    d.faults = p.mistakes;
+    fx.relayFault(p.mistakes);
+    if (!reduced && el("view").animate)
+      el("view").animate([{translate:"0 0"},{translate:"-4px 2px"},{translate:"3px -2px"},{translate:"0 0"}], 175);
+  }
+  if (late) cab.dataset.recoil = "1";
+  else delete cab.dataset.recoil;
+  // Keep both existing train contacts live, even when the wrong one is dark.
+  closeButton.disabled = false;
+  if (chapter === 7 || chapter === shopId) el("railOpen").disabled = false;
+  if (kind === "signal") {
+    cab.dataset.contact = cab.dataset.signal === "wait" ? "stop" :
+      cab.dataset.signal === "green" ? "open" : "close";
+    return;
+  }
+  const stage = p.stages[p.index];
+  const wait = p.time < p.start;
+  const pressing = p.held != null;
+  const elapsed = pressing ? p.time - p.held : 0;
+  const beat = stage.type === "beat";
+  const lit = beat && Math.abs(p.time-p.beat) <= p.tolerance;
+  const action = wait ? "stop" : beat ? (lit ? "now" : "beat") :
+    stage.type === "tap" ? "tap" : !pressing ? "hold" : elapsed >= stage.duration ? "release" : "keep";
+  const label = words.cadence;
+  const text = label[action];
+  const left = stage.n - p.hits;
+  const sign = stage.open ? "← " : chapter === 7 ? "→ " : chapter === shopId ? "▼ " : "";
+  const message = (wait ? "" : sign) + text + (!wait && stage.type !== "hold" ? "  ×" + left : "");
+  const box = el("cadence");
+  box.hidden = false;
+  const title = el("cadenceCue");
+  if (title.textContent !== message) title.textContent = message;
+  cab.dataset.drill = action;
+  cab.dataset.contact = wait || action === "beat" ? "stop" : stage.open ? "open" : "close";
+  const value = wait ? 1 - (p.start-p.time)/stage.pause :
+    beat ? 1 - (p.beat+p.tolerance-p.time)/(stage.tempo+p.tolerance) :
+    stage.type === "hold" ? elapsed/(stage.duration+stage.band) : p.hits/stage.n;
+  const band = wait ? 1 : beat ? 1-2*p.tolerance/(stage.tempo+p.tolerance) :
+    stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : 1;
+  box.style.setProperty("--band", band*100+"%");
+  box.style.setProperty("--fill", clamp(value));
+  box.style.setProperty("--life", clamp((d.deadline-now)/(p.budget*d.scale)));
+  const steps = (p.index+1) + " / " + p.stages.length;
+  if (el("cadenceSteps").textContent !== steps) el("cadenceSteps").textContent = steps;
+}
+
+// Pointer capture lets a finger drift off the button during a hold. A
+// cancelled contact never fires the latch or leaks into the next encounter.
+function bindDoorActions() {
+  const contacts = new Map();
+  function cancel(id) {
+    if (drill?.source === id) drill.p.held = null;
+    contacts.delete(id);
+  }
+  function finish(id) {
+    const c = contacts.get(id);
+    if (!c) return;
+    contacts.delete(id);
+    if (c.drill === drill && drill) drillAction(c.open, true, id);
+  }
+  function suspend() {
+    for (const id of contacts.keys()) cancel(id);
+  }
+  window.addEventListener("blur", suspend);
+  document.addEventListener("visibilitychange", suspend);
+  el("pauseBus").addEventListener("click", suspend);
+  for (const [button,open] of [[closeButton,false],[el("railOpen"),true]]) {
+    for (const name of ["contextmenu","dragstart","selectstart"])
+      button.addEventListener(name, e => e.preventDefault());
+    button.addEventListener("pointerdown", e => {
+      if (!drill || e.button !== 0 || busPause.open) return;
+      e.preventDefault();
+      button.setPointerCapture(e.pointerId);
+      contacts.set(e.pointerId,{open,drill});
+      drillAction(open,false,e.pointerId);
+    });
+    button.addEventListener("pointerup", e => finish(e.pointerId));
+    for (const name of ["pointercancel","lostpointercapture"])
+      button.addEventListener(name, e => cancel(e.pointerId));
+    button.onclick = e => {
+      if (drill) {
+        // A physical click has already been consumed on pointerdown.
+        if (!e.detail) drillAction(open,false,"click");
+        return;
+      }
+      if (!open) closeLift();
+      else if (chapter === shopId) pressShop(true);
+      else openRailDoors();
+      syncDrill();
+    };
+  }
+  document.addEventListener("keydown", e => {
+    if (!drill || busPause.open) return;
+    const open = chapter === 7 ? "ArrowLeft" : "ArrowUp";
+    const close = chapter === 7 ? "ArrowRight" : "ArrowDown";
+    if (e.code !== "Space" && !(e.code === "Enter" && [closeButton,el("railOpen")].includes(e.target)) &&
+        !([7,shopId].includes(chapter) && (e.code === open || e.code === close))) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.repeat || contacts.has(e.code)) return;
+    const green = e.code === open || (e.code === "Enter" && e.target === el("railOpen"));
+    contacts.set(e.code,{open:green,drill});
+    drillAction(green,false,e.code);
+  },true);
+  document.addEventListener("keyup", e => {
+    if (!contacts.has(e.code)) return;
+    e.preventDefault();
+    finish(e.code);
+  },true);
+}
+
+;
 const el = (id) => document.getElementById(id);
 const scene = document.createElement("canvas");
 scene.width = 960;
@@ -18113,6 +18501,7 @@ function start() {
   if (!ready) return;
   fx.init();
   if (state !== "menu" && state !== "result") return;
+  resetDrill();
   el("loading").textContent = "";
   el("result").close();
   el("menu").hidden = true;
@@ -18194,6 +18583,7 @@ function showDestination() {
 }
 function arrive() {
   stop = stops[index];
+  if (stop.phantom && !stop.odd) awakenPhantom(stop);
   borrowFace(stop, passengers);
   if (stop.scare) lastScare = stop.scare;
   npcRate = stop.rate ?? chapters[chapter].rate;
@@ -18268,10 +18658,10 @@ function closeLift() {
     return;
   }
   if (stop.odd) {
-    if (t < stop.odd.deadline && stop.odd.strokes.length < ratchet.length) {
+    if (t < stop.odd.deadline && stop.odd.strokes.length < (stop.odd.gear ?? ratchet).length) {
       const engaged = tapRatchet(stop.odd, t);
       fx.jamClick(engaged);
-      if (stop.odd.strokes.length === ratchet.length) closeButton.disabled = true;
+      if (stop.odd.strokes.length === (stop.odd.gear ?? ratchet).length) closeButton.disabled = true;
     }
     return;
   }
@@ -18304,6 +18694,7 @@ function closeLift() {
   fx.door(false);
 }
 function finish(lost) {
+  resetDrill();
   if (!isLift(chapter)) return endBus(lost);
   state = "result";
   const c = chapters[chapter];
@@ -18405,7 +18796,7 @@ function boardPassenger(a) {
       600,
     );
 }
-function update(dt) {
+function stepGame(dt) {
   if (chapter === shopId) return updateShop(dt);
   if (chapter === 7) busRun.clock += dt;
   if (state === "platform") return;
@@ -19311,8 +19702,7 @@ el("advance").onclick = () => {
 };
 el("skipIntro").onclick = finishOpening;
 el("prologue").oncancel = finishOpening;
-el("railOpen").onclick = () => chapter === shopId ? pressShop(true) : openRailDoors();
-closeButton.onclick = closeLift;
+bindDoorActions();
 // Space is handled on keydown. A focused button can also emit a synthetic
 // click on keyup after a touch, buying an extra tooth on the safety catch.
 closeButton.onkeyup = event => {

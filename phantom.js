@@ -47,6 +47,18 @@ function travelNumber(floor, destination) {
   return destination.phantom ? Math.max(floor, destination.floor + 2) : floor;
 }
 
+// Floor 00 in the school and hospital has no passenger to sacrifice.
+function awakenPhantom(level) {
+  if (level.snare) return;
+  const role = level.chapter === 3 ? 1 : 0;
+  const release = 1.85 + Math.random() * .6;
+  const deadline = release + 4.3;
+  level.actors.push({kind:"G", cast:level.chapter, role, skin:role, lane:0, at:deadline});
+  level.rate = 1;
+  level.snare = {kind:"phantom", contact:release, release, deadline, required:12,
+    taps:0, lastTap:-Infinity, end:Infinity, strokes:[]};
+}
+
 function phantomHall(level) {
   const tile = art.void.width / 3;
   const col = level.chapter - 2, row = Number(level.hall === 7);
@@ -63,8 +75,15 @@ function phantomHall(level) {
   const x = 480 + zoom * [[33, 7, 16, 0], [2, 7, 24]][row][col];
   ctx.save();
   actorSpace();
-  const pose = castFrame({ role: [1, 3, 1][col] }, 0, true);
-  sprite(pose, 480 + (x - 480) * layout.aspect, 313, 102, 0.38);
+  const jam = level.snare;
+  const age = level !== stop || !jam ? 0 : state === "travel" ? jam.lastTap : t;
+  const u = jam ? clamp((age - jam.release) / (jam.deadline - jam.release)) : 0;
+  const run = reduced ? u : u - Math.sin(6*Math.PI*u) * .042;
+  const depth = run / (2.6 - 1.6*run);
+  const pose = castFrame({role:chapter === 3 ? 1 : 0}, run*44, true);
+  const sway = reduced ? 0 : Math.sin(run * 11) * 53;
+  sprite(pose, 480 + (zoom * [[33,7,16,0],[12,11,10,9]][row][col] + sway)*(1-run),
+    313 + depth*256, 102 + depth*393, .38 + run*.65);
   ctx.restore();
 }
 

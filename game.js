@@ -172,6 +172,7 @@ function start() {
   if (!ready) return;
   fx.init();
   if (state !== "menu" && state !== "result") return;
+  resetDrill();
   el("loading").textContent = "";
   el("result").close();
   el("menu").hidden = true;
@@ -253,6 +254,7 @@ function showDestination() {
 }
 function arrive() {
   stop = stops[index];
+  if (stop.phantom && !stop.odd) awakenPhantom(stop);
   borrowFace(stop, passengers);
   if (stop.scare) lastScare = stop.scare;
   npcRate = stop.rate ?? chapters[chapter].rate;
@@ -327,10 +329,10 @@ function closeLift() {
     return;
   }
   if (stop.odd) {
-    if (t < stop.odd.deadline && stop.odd.strokes.length < ratchet.length) {
+    if (t < stop.odd.deadline && stop.odd.strokes.length < (stop.odd.gear ?? ratchet).length) {
       const engaged = tapRatchet(stop.odd, t);
       fx.jamClick(engaged);
-      if (stop.odd.strokes.length === ratchet.length) closeButton.disabled = true;
+      if (stop.odd.strokes.length === (stop.odd.gear ?? ratchet).length) closeButton.disabled = true;
     }
     return;
   }
@@ -363,6 +365,7 @@ function closeLift() {
   fx.door(false);
 }
 function finish(lost) {
+  resetDrill();
   if (!isLift(chapter)) return endBus(lost);
   state = "result";
   const c = chapters[chapter];
@@ -464,7 +467,7 @@ function boardPassenger(a) {
       600,
     );
 }
-function update(dt) {
+function stepGame(dt) {
   if (chapter === shopId) return updateShop(dt);
   if (chapter === 7) busRun.clock += dt;
   if (state === "platform") return;
@@ -1370,8 +1373,7 @@ el("advance").onclick = () => {
 };
 el("skipIntro").onclick = finishOpening;
 el("prologue").oncancel = finishOpening;
-el("railOpen").onclick = () => chapter === shopId ? pressShop(true) : openRailDoors();
-closeButton.onclick = closeLift;
+bindDoorActions();
 // Space is handled on keydown. A focused button can also emit a synthetic
 // click on keyup after a touch, buying an extra tooth on the safety catch.
 closeButton.onkeyup = event => {

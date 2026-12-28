@@ -116,6 +116,26 @@ ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru
 | 75–149 | Akhir biasa | Normal Ending | ノーマルエンド |
 | 150 | Akhir sejati | True Ending | トゥルーエンド |
 
+## Saat pintu tertahan
+
+Di semua bab, gunakan tombol tindakan yang sudah ada. Angka lantai tetap
+sebagai indikator. Gunakan **Spasi** untuk menutup, **▼** di minimarket
+atau tombol yang ditunjuk panah di KRL. Sentuh, klik kiri, atau gunakan
+papan ketik. Keempat aba-aba bisa berganti di tengah serangan.
+
+- **Ketuk ×n** berarti tepat sebanyak angka yang tersisa.
+- **Jangan ketuk** berarti berhenti sampai garis jeda merah penuh.
+- **Ikuti irama** berarti ketuk sekali tiap kali garis mencapai zona terang.
+- **Tekan tahan** berarti tahan hingga muncul **Lepas!** lalu segera lepas.
+
+Angka di kanan menunjukkan tahap saat ini. Garis merah tipis menunjukkan
+waktu yang tersisa. Salah tombol, melewatkan irama, menekan saat jeda,
+atau melepas di luar zona membuat hantu menyambar lebih dekat dan makin
+cepat sampai akhir serangan. Ketukan selama jeda tidak disimpan.
+
+Bab awal memakai dua atau tiga tahap, sedangkan Kasumi bisa mencapai tujuh
+tahap. Mode kurangi gerakan memperlebar jendela waktu dan meredam penalti.
+
 ## Bab 10 · Menara Kasumi
 
 Capai lobi Pabrik Industri untuk membuka proyek yang terbengkalai. Pintu
@@ -133,9 +153,9 @@ yang berhasil menembus kisi.
 - Bayangan **juru ukur** menyapu dinding. Lehernya menjulur dari samping
   pekerja lain sebelum ia berbelok ke tengah.
 - Topeng **juru las** membuka seperti rahang besi. Bilahnya bisa menahan
-  kedua sisi kisi. Ketuk tutup 10–12 kali sesuai petunjuk.
+  kedua sisi kisi. Ikuti petunjuk tombol tutup.
 - **Pemasang perancah** menumbuhkan kepala kedua dan sepasang lengan.
-  Jika kabelnya melilit kisi, ketuk tutup 13–15 kali. Teruskan saat
+  Jika kabelnya melilit kisi, ikuti aba-aba. Teruskan saat
   kabel pertama putus dan pintu memantul. Ketukan yang masuk tetap dihitung.
 
 Bilah atau kabel mengganjal pintu satu atau dua kali per perjalanan,
@@ -152,7 +172,7 @@ bisa pergi atau memaksa masuk jika tak ditanggapi.
 - Ketuk **▲** atau panah atas untuk membuka 5%, 12%, lalu 25%. Setelah jeda
   singkat, ketukan keempat membuka penuh. Pintu kembali turun setelah orang masuk.
 - Ketuk **▼**, panah bawah atau spasi untuk menurunkan satu tingkat. Pintu
-  yang tertutup rapat mengakhiri pertemuan. Jika tersangkut, ketuk berkali-kali.
+  yang tertutup rapat mengakhiri pertemuan. Jika tersangkut, ikuti pola pada tombol ▼.
 - Perhatikan kaki melayang, sendi tertekuk, gerakan tambahan dan tetesan yang
   naik. Orang maupun hantu bisa berlutut, merangkak, lalu menjulurkan
   tangan ke bawah pintu. Amati sepatu sebelum wajah mereka muncul.
@@ -221,7 +241,7 @@ bus atau terlihat di kaca. Gangguan saat bus melaju tidak perlu ditanggapi.
 Setelah melewati kolong rel yang gelap, bus berhenti sekali di **Halte
 Janggal**. Lampu jalan bisa padam satu per satu, sosok yang membelakangi
 bus bisa menoleh bersamaan dan ketukan bisa berpindah di kaca. Setelah
-petunjuk muncul, ketuk tujuh kali agar pintu yang kehilangan tekanan
+petunjuk muncul, ikuti pola agar pintu yang kehilangan tekanan
 udara menutup sepenuhnya. Bus tetap diam sampai pintu rapat.
 
 ## Bab 07 · KRL Malam · Jalur Aone
@@ -278,19 +298,15 @@ putaran. Ada setidaknya dua stasiun biasa di antara dua peron tak dikenal.
 Peron tambahan tidak mengurangi jumlah penumpang. Di sini, pintu terbuka
 sendiri. Tunggu sampai salah satu tombol menyala.
 
-- **Tekanan bocor.** Ketuk jingga terus. Jika terhenti selama 0,85 detik,
-  pintu mulai bergeser terbuka lagi.
-- **Listrik padam.** Ketuk hijau lima kali untuk memulihkan daya, lalu
-  jingga untuk menutup pintu.
-- **Relai terganggu.** Ikuti tiga atau empat rangkaian ketukan. Tombol
-  yang harus ditekan berganti setiap kali angka turun ke nol.
-- **Pintu memantul.** Setelah enam ketukan jingga, pintu tersentak terbuka
-  lagi. Ketuk hijau tiga kali, lalu jingga 7–11 kali sesuai indikator.
+- **Tekanan bocor.** Ikuti pola dengan tombol jingga.
+- **Listrik padam.** Gunakan hijau untuk memulihkan daya, lalu jingga.
+- **Relai terganggu.** Ganti tombol setelah tiap tahap sesuai panah.
+- **Pintu memantul.** Gunakan jingga, lalu hijau saat pintu memantul,
+  dan kembali ke jingga sampai pintu rapat.
 
 Tombol **←** mewakili hijau dan **→** atau **Spasi** mewakili jingga.
-Menahan tombol tidak dihitung berulang kali. Indikator di atas pintu
-menunjukkan sisa ketukan, tahap dan waktu. Ketukan terakhir harus diterima
-sebelum waktu habis. Pilihan kurangi gerakan memberi tambahan dua detik.
+Salah tombol membuat sosok mendekat lebih cepat, termasuk di peron biasa
+ketika urutan panah sudah aktif.
 
 Latar peron, sosok, penampakan awal dan kerusakan diacak secara terpisah.
 Setelah pintu rapat, kereta melanjutkan rute semula. Jika gagal, foto
@@ -381,7 +397,7 @@ jumlah penumpang, atau hasil permainan. Mode kurangi gerakan melewatinya.
 Di sekolah dan rumah sakit, indikator bisa mengulang satu angka tiga kali saat lift terus
 turun, lalu menampilkan **00**. Tombol tujuan tetap menyala. Di balik pintu
 ada lorong dari lantai 50 dengan lampu padam dan sosok diam di ujungnya.
-Tidak ada penumpang di sini. Tekan tutup untuk melanjutkan ke tujuan semula.
+Tidak ada penumpang di sini. Saat sosok mulai mengejar, ikuti aba-aba untuk mengunci pintu.
 
 Peluang awal per perjalanan adalah 19% di rumah sakit dan 24% di sekolah.
 Gim menyisipkan paling banyak satu pemberhentian, hanya jika ada jarak
@@ -408,15 +424,12 @@ melintas dari kedua sisi. Jejak kaki kadang justru menjauh dari lift.
 
 Serangan terakhir bisa berupa jejak basah yang mendekat, pelari yang
 hilang timbul, atau sosok terbalik yang bergerak di langit-langit.
-Di pusat perbelanjaan, serangan berlangsung sekitar 1,2 detik lebih lama daripada di
-pabrik. Gim menyimpan pembuka dan serangan terakhir per bab di peramban
+Waktu reaksi di pabrik lebih sempit daripada di pusat perbelanjaan. Gim menyimpan pembuka dan serangan terakhir per bab di peramban
 agar keduanya berganti saat bermain lagi. Jika penyimpanan diblokir,
 riwayat ini bertahan sampai halaman dimuat ulang.
 
-Tombol semula macet. Saat petunjuk muncul, ketuk tombol tutup atau tekan
-spasi **tujuh kali**. Menahan tombol hanya dihitung sekali. Tiap ketukan
-menggerakkan pintu sebagian. Ketukan cepat bisa diantrekan, tetapi mekanisme
-pintu perlu sekitar 2,8 detik untuk menutup rapat. Jika sosok mencapai lift
+Tombol semula macet. Setelah aba-aba muncul, ikuti pola untuk menutup
+pintu sedikit demi sedikit. Jika sosok mencapai lift
 lebih dahulu, ia masuk dan permainan berakhir. Jika berhasil,
 lift kembali menuju lantai biasa. Mode kurangi gerakan meredam perubahan
 cahaya dan gerakan, menahan angka di **--**, serta memberi waktu tambahan.
@@ -434,11 +447,9 @@ dari bawah, berayun terbalik atau menyergap dari samping. Gangguan dan
 arah serangan diacak terpisah. Masing-masing hanya muncul sekali dalam
 satu perjalanan. Ada sedikitnya empat hentian biasa di antaranya.
 
-Tunggu petunjuk, lalu ketuk tombol tutup atau tekan spasi **8–11 kali**.
-Angka di layar menunjukkan sisa ketukan. Tiap ketukan menarik kisi satu
-takik. Pengunci perlu waktu untuk mencapai takik terakhir. Jika berhasil,
+Tiap langkah yang benar menarik kisi satu takik. Jika berhasil,
 lift melanjutkan perjalanan ke tujuan yang masih menyala. Mode kurangi
-gerakan meredam pemadaman, meniadakan guncangan dan menambah waktu 1,65 detik.
+gerakan meredam pemadaman, meniadakan guncangan dan menambah waktu respons.
 
 ## Serangan satpam di lift
 
@@ -447,14 +458,14 @@ Setiap jenis muncul paling banyak sekali per perjalanan. Keduanya makin
 sering terjadi di bab lanjut dan selalu diselingi hentian lain.
 
 - **Kait.** Satpam melempar kait ke daun pintu lalu berlari dalam beberapa
-  lonjakan. Ketuk 14–20 kali sesuai bab untuk melepaskan kait.
+  lonjakan. Ikuti pola untuk melepaskan kait.
 - **Penyergapan.** Satpam mengejar penumpang yang lambat dan menariknya
   hingga berlutut. Menutup lebih awal akan meninggalkan orang itu.
   Saat penyergapan, pemain membeku selama hampir tiga detik. Begitu
-  korban masuk dan petunjuk muncul, ketuk 10–15 kali sebelum satpam tiba.
+  korban masuk dan petunjuk muncul, selesaikan pola sebelum satpam tiba.
 
 Petunjuk menunjukkan sisa ketukan. Ketukan terakhir harus diterima sebelum
-hantu mencapai ambang pintu. Mode kurangi gerakan memberi tambahan 1,5 detik
+hantu mencapai ambang pintu. Mode kurangi gerakan memberi waktu tambahan
 dan meniadakan getaran serta kedipan selama serangan.
 
 ## Cara bermain

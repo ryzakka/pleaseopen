@@ -2,8 +2,8 @@
 // A closed contact, not the final keypress, determines who wins.
 function pumpCage(s, now) {
   if (now < s.release || now >= s.deadline || s.strokes.length >= s.needed) return false;
-  const start = Math.max(now, s.strokes.at(-1)?.end ?? 0);
-  const duration = [.17,.21,.13,.18][s.strokes.length%4];
+  const start = s.patterned ? now : Math.max(now, s.strokes.at(-1)?.end ?? 0);
+  const duration = s.patterned ? Math.min(.095,s.deadline-now) : [.17,.21,.13,.18][s.strokes.length%4];
   s.strokes.push({ start, end:start+duration });
   s.lastTap = now;
   if (s.strokes.length === s.needed) s.end = start+duration;

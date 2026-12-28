@@ -452,6 +452,7 @@ function busStats() {
 }
 
 function endBus(lost) {
+  resetDrill();
   fx.stopEffects();
   state = "result";
   if (chapter === 7) clearSignal();
