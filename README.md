@@ -342,9 +342,10 @@ sekali. Segera tutup pintu begitu melihatnya.
 
 Dua hentian acak menampilkan panggung putar, satu dengan balerina dan satu
 dengan pasangan berdansa. Panggung tetap di tempatnya saat pegawai masuk
-lift. Biarkan pegawai pengiring masuk jika hanya
-dudukan yang berputar. Segera tutup jika pergelangan tangan balerina turun
-atau penari bergaun merah menoleh dari pasangannya. Setiap panggung bisa
+lift. Pintu terkunci selama tujuh detik sejak mulai terbuka. Amati penari
+selama hitung mundur. Jika pergelangan tangan balerina turun atau penari
+bergaun merah menoleh dari pasangannya, tutup begitu tombol menyala.
+Jika hanya dudukan yang berputar, biarkan pegawai masuk. Setiap panggung bisa
 aman atau berhantu. Ada sedikitnya empat hentian lain di antara keduanya.
 
 Kotak musik mengikuti putaran dudukan. Sesekali roda tersendat dan nada

@@ -105,6 +105,7 @@ const languages = {
     shock: "Kau membeku ketakutan…",
     strain: n => "Ketuk cepat! " + n + "× lagi",
     pump: "Ketuk tombol tutup berulang kali!",
+    stageLock: "Pintu terkunci",
     descend: "Ketuk tombol tutup untuk turun.",
     chapter: (n) => "Bab " + n,
     locked: "Terkunci",
@@ -447,6 +448,7 @@ const languages = {
     shock: "Anda terpaku ketakutan…",
     strain: n => "Ketuk pantas! " + n + "× lagi",
     pump: "Ketuk butang tutup berkali-kali!",
+    stageLock: "Pintu dikunci",
     descend: "Ketuk butang tutup untuk turun.",
     chapter: n => "Bab " + n,
     locked: "Terkunci",
@@ -754,6 +756,7 @@ const languages = {
     shock: "Frozen in fear…",
     strain: n => "Tap fast! " + n + " left",
     pump: "Keep tapping the close button!",
+    stageLock: "Door locked",
     descend: "Tap close to go down.",
     chapter: (n) => "Chapter " + n,
     locked: "Locked",
@@ -1096,6 +1099,7 @@ const languages = {
     shock: "恐怖で動けない…",
     strain: n => "連打！ あと" + n + "回",
     pump: "「閉」を押して。また押して！",
+    stageLock: "扉ロック中",
     descend: "「閉」を押して下の階へ。",
     chapter: (n) => "第" + n + "章",
     locked: "未開放",
@@ -1438,6 +1442,7 @@ const languages = {
     shock: "吓得动弹不得…",
     strain: n => "快连点！还剩" + n + "次",
     pump: "继续连点关门按钮！",
+    stageLock: "门已锁定",
     descend: "按关门按钮下行。",
     chapter: n => "第" + n + "章",
     locked: "尚未解锁",
@@ -1774,6 +1779,7 @@ const languages = {
     shock: "공포에 몸이 굳었다…",
     strain: n => "연타하세요! " + n + "번 더",
     pump: "닫기 버튼을 계속 연타하세요!",
+    stageLock: "문 잠김",
     descend: "닫기 버튼을 눌러 내려가세요.",
     chapter: n => "제" + n + "장",
     locked: "잠김",
@@ -4118,6 +4124,16 @@ const yomiClips = {
   coughD: [120761, 1742],
 };
 
+// Per-recording trims in dB before distance, room and event gains. Equal
+// peaks in the bank hide the 2.6 LU difference between the two music boxes.
+const yomiTrimDb = {
+  ballet: 3.6, waltz: 1,
+  child: -3, shriek: -2.5, shout: -2,
+  stormB: -1, stormC: 1.5, swell: -1, rise: .7,
+  runnerDoor: 2.5, can: 2, drip: 1.5, ironB: 1, ironD: 1.5,
+  coughB: 1.5, coughD: 2,
+};
+
 // These are location cues, independent of the identity of the next visitor.
 // One draw leaves silence between the rarer noises.
 const roomRecordings = {
@@ -4149,7 +4165,7 @@ function clipWindow(name, rate = 1, limit = Infinity, elapsed = 0) {
 }
 if (typeof module !== "undefined")
   module.exports = {
-    stepMix, roomTones, liftSounds, clips, yomiClips, roomRecording, clipWindow,
+    stepMix, roomTones, liftSounds, clips, yomiClips, yomiTrimDb, roomRecording, clipWindow,
   };
 
 const fx = (() => {
@@ -4204,6 +4220,7 @@ const fx = (() => {
     const span = clipWindow(name, rate, limit, elapsed);
     if (!span) return false;
     const { start, duration } = span;
+    if (yomiTrimDb[name]) volume *= 10 ** (yomiTrimDb[name] / 20);
     const src = ac.createBufferSource();
     src.buffer = sound;
     src.playbackRate.value = rate;
@@ -19444,6 +19461,7 @@ if (typeof module!=="undefined") module.exports={mineRoute};
 // haunted. H/M is the existing door's clearance flag for the whole group.
 const Dolls = (() => {
   const releaseDepth = 2.35;
+  const stageLock = 7;
   const sheets = ["ballet","waltz","velvetHall","watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
   const extremes = ["pieces","head","inverted","hand","stowaway","spring"];
   const roles = {
@@ -19557,14 +19575,14 @@ const Dolls = (() => {
       if(i===gallery || random()<.24) level.flicker=1.34+random()*.33;
       return level;
     });
-    exhibits(levels,soft,random);
+    exhibits(levels,soft,random,seal);
     levels.push({chapter:11,rate:1,hall:4,actors:[],floor:1,terminal:true});
     return levels;
   }
   // Use two existing solo calls. Preserve the staff roster count, first
   // delivery, blackout gallery and all emergency encounters. A turntable
   // can be safe or haunted independently of its dance and rotation.
-  function exhibits(levels,soft,random) {
+  function exhibits(levels,soft,random,seal) {
     const calls=[];
     levels.forEach((s,i)=>{
       if(i>=2 && s.hall!==3 && !s.load?.attack && s.actors.length===1)
@@ -19588,8 +19606,11 @@ const Dolls = (() => {
       a.spin=random()<.5 ? -1 : 1;
       a.start=0;
       a.span=(soft ? 1.04 : .84)+random()*.1;
-      a.cue=3.48+random()*1.28;
-      a.at=a.cue+a.span+1.92+random()*.36+(soft?.48:0);
+      // Count from the opening motor. Finish the tell before the release,
+      // then leave a full second for the player plus time to seal the gap.
+      s.stageUnlock=stageLock;
+      a.cue=stageLock-a.span-.32-random()*1.38;
+      a.at=stageLock+seal+1.04+random()*.18+(soft?.14:0);
       if(s.load) s.scene="glass";
       // Even a double catch clears before the observation window.
       a.stalls=[];
@@ -19748,11 +19769,20 @@ const afterRects = [
   [[86,769,141,251],[358,771,171,247],[584,776,263,242],[913,789,272,228],[1244,772,253,246]],
 ];
 
+function stageHint() {
+  const remaining=Math.ceil(stop.stageUnlock-t);
+  const text=remaining>0 && !Dolls.stageDarkness(stop.actors[0],t)
+    ? words.stageLock+"  0:"+digits(remaining) : "";
+  const hint=el("hint");
+  if(hint.textContent!==text) hint.textContent=text;
+}
+
 // One time base for the goods, footsteps and collision with the sill.
 // Hands that catch in the door use the standard cadence and fault clock.
 function updateWarehouse(prev) {
-  if(t>=opening && prev<opening) closeButton.disabled=false;
   const crossing=mark=>prev<mark && t>=mark;
+  if(stop.stageUnlock && prev<stop.stageUnlock) stageHint();
+  if(crossing(stop.stageUnlock ?? opening)) closeButton.disabled=false;
   if(stop.wedge && t>=stop.wedge.launch && !isFinite(shut)) {
     updateWedge(stop.wedge,prev,t);
     if(isFinite(shut)) {
@@ -23849,7 +23879,10 @@ function arrive() {
   else showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
   if (stop.odd && !logbook.testing) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
-  if (chapter === dollId && stop.actors[0]?.stage) fx.exhibit(stop.actors[0].stage);
+  if (stop.stageUnlock) {
+    stageHint();
+    fx.exhibit(stop.actors[0].stage);
+  }
   showDestination();
   if (isLift(chapter)) el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
@@ -23879,7 +23912,7 @@ function closeLift() {
     fx.door(false);
     return;
   }
-  if (state !== "visit" || t < opening || isFinite(shut)) return;
+  if (state !== "visit" || t < (stop.stageUnlock ?? opening) || isFinite(shut)) return;
   if (stop.wedge && t>=stop.wedge.launch) {
     if (pumpCage(stop.wedge,t)) fx.jamClick(true);
     return;

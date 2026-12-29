@@ -6040,6 +6040,7 @@ test("Two Shirogane exhibits use separated single calls without displacing the g
     const stops=Dolls.route(seal,run%2===0,random);
     const events=stops.filter(s=>s.hall===5);
     assert.equal(events.length,2);
+    assert.deepEqual(stops.filter(s=>s.stageUnlock!=null),events);
     assert.ok(stops.indexOf(events[0])>=2);
     assert.ok(stops.indexOf(events[1])-stops.indexOf(events[0])>=5);
     assert.equal(stops.filter(s=>s.hall===3).length,1);
@@ -6052,8 +6053,12 @@ test("Two Shirogane exhibits use separated single calls without displacing the g
       const a=s.actors[0];
       assert.ok(!a.attack && !s.wedge && !s.flicker);
       assert.equal(!!s.load,a.kind==="M");
+      assert.equal(s.stageUnlock,7);
+      assert.ok(a.cue+a.span<s.stageUnlock);
       assert.ok(a.at-seal-a.cue-a.span>1.35);
-      if(s.load) assert.equal(Dolls.departure(s,a.cue+a.span,seal).scene,"glass");
+      assert.ok(blockedByDoor(a.at,s.stageUnlock+1,seal));
+      assert.ok(a.at<=clipWindow(a.stage).duration);
+      if(s.load) assert.equal(Dolls.departure(s,s.stageUnlock,seal).scene,"glass");
     }
   }
   assert.deepEqual(orders,new Set(["ballet","waltz"]));
@@ -6565,6 +6570,16 @@ test("Yomi bank follows the source cuts with padding between cues", () => {
   // Constant 80 kbps, allowing one header and the encoder padding.
   const bytes = fs.statSync(require.resolve("./assets/yomi.mp3")).size;
   assert.ok(Math.abs(bytes - cursor * 10) < 2048);
+});
+
+test("Yomi trims match the two music boxes without boosting scare peaks", () => {
+  const { yomiTrimDb } = require("./audio.js");
+  for (const [key, trim] of Object.entries(yomiTrimDb)) {
+    assert.ok(yomiClips[key] && Math.abs(trim)<=4);
+  }
+  // Integrated loudness measured on the decoded 8.93 s bank excerpts.
+  assert.ok(Math.abs((-20.5+yomiTrimDb.ballet)-(-17.9+yomiTrimDb.waltz))<.5);
+  for (const key of ["child","shout","shriek"]) assert.ok(yomiTrimDb[key]<0);
 });
 
 test("Room sounds have quiet intervals and select clips for their location", () => {

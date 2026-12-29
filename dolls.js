@@ -2,6 +2,7 @@
 // haunted. H/M is the existing door's clearance flag for the whole group.
 const Dolls = (() => {
   const releaseDepth = 2.35;
+  const stageLock = 7;
   const sheets = ["ballet","waltz","velvetHall","watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
   const extremes = ["pieces","head","inverted","hand","stowaway","spring"];
   const roles = {
@@ -115,14 +116,14 @@ const Dolls = (() => {
       if(i===gallery || random()<.24) level.flicker=1.34+random()*.33;
       return level;
     });
-    exhibits(levels,soft,random);
+    exhibits(levels,soft,random,seal);
     levels.push({chapter:11,rate:1,hall:4,actors:[],floor:1,terminal:true});
     return levels;
   }
   // Use two existing solo calls. Preserve the staff roster count, first
   // delivery, blackout gallery and all emergency encounters. A turntable
   // can be safe or haunted independently of its dance and rotation.
-  function exhibits(levels,soft,random) {
+  function exhibits(levels,soft,random,seal) {
     const calls=[];
     levels.forEach((s,i)=>{
       if(i>=2 && s.hall!==3 && !s.load?.attack && s.actors.length===1)
@@ -146,8 +147,11 @@ const Dolls = (() => {
       a.spin=random()<.5 ? -1 : 1;
       a.start=0;
       a.span=(soft ? 1.04 : .84)+random()*.1;
-      a.cue=3.48+random()*1.28;
-      a.at=a.cue+a.span+1.92+random()*.36+(soft?.48:0);
+      // Count from the opening motor. Finish the tell before the release,
+      // then leave a full second for the player plus time to seal the gap.
+      s.stageUnlock=stageLock;
+      a.cue=stageLock-a.span-.32-random()*1.38;
+      a.at=stageLock+seal+1.04+random()*.18+(soft?.14:0);
       if(s.load) s.scene="glass";
       // Even a double catch clears before the observation window.
       a.stalls=[];
@@ -306,11 +310,20 @@ const afterRects = [
   [[86,769,141,251],[358,771,171,247],[584,776,263,242],[913,789,272,228],[1244,772,253,246]],
 ];
 
+function stageHint() {
+  const remaining=Math.ceil(stop.stageUnlock-t);
+  const text=remaining>0 && !Dolls.stageDarkness(stop.actors[0],t)
+    ? words.stageLock+"  0:"+digits(remaining) : "";
+  const hint=el("hint");
+  if(hint.textContent!==text) hint.textContent=text;
+}
+
 // One time base for the goods, footsteps and collision with the sill.
 // Hands that catch in the door use the standard cadence and fault clock.
 function updateWarehouse(prev) {
-  if(t>=opening && prev<opening) closeButton.disabled=false;
   const crossing=mark=>prev<mark && t>=mark;
+  if(stop.stageUnlock && prev<stop.stageUnlock) stageHint();
+  if(crossing(stop.stageUnlock ?? opening)) closeButton.disabled=false;
   if(stop.wedge && t>=stop.wedge.launch && !isFinite(shut)) {
     updateWedge(stop.wedge,prev,t);
     if(isFinite(shut)) {

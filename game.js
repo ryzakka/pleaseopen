@@ -300,7 +300,10 @@ function arrive() {
   else showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
   if (stop.odd && !logbook.testing) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
-  if (chapter === dollId && stop.actors[0]?.stage) fx.exhibit(stop.actors[0].stage);
+  if (stop.stageUnlock) {
+    stageHint();
+    fx.exhibit(stop.actors[0].stage);
+  }
   showDestination();
   if (isLift(chapter)) el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
@@ -330,7 +333,7 @@ function closeLift() {
     fx.door(false);
     return;
   }
-  if (state !== "visit" || t < opening || isFinite(shut)) return;
+  if (state !== "visit" || t < (stop.stageUnlock ?? opening) || isFinite(shut)) return;
   if (stop.wedge && t>=stop.wedge.launch) {
     if (pumpCage(stop.wedge,t)) fx.jamClick(true);
     return;

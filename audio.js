@@ -180,6 +180,16 @@ const yomiClips = {
   coughD: [120761, 1742],
 };
 
+// Per-recording trims in dB before distance, room and event gains. Equal
+// peaks in the bank hide the 2.6 LU difference between the two music boxes.
+const yomiTrimDb = {
+  ballet: 3.6, waltz: 1,
+  child: -3, shriek: -2.5, shout: -2,
+  stormB: -1, stormC: 1.5, swell: -1, rise: .7,
+  runnerDoor: 2.5, can: 2, drip: 1.5, ironB: 1, ironD: 1.5,
+  coughB: 1.5, coughD: 2,
+};
+
 // These are location cues, independent of the identity of the next visitor.
 // One draw leaves silence between the rarer noises.
 const roomRecordings = {
@@ -211,7 +221,7 @@ function clipWindow(name, rate = 1, limit = Infinity, elapsed = 0) {
 }
 if (typeof module !== "undefined")
   module.exports = {
-    stepMix, roomTones, liftSounds, clips, yomiClips, roomRecording, clipWindow,
+    stepMix, roomTones, liftSounds, clips, yomiClips, yomiTrimDb, roomRecording, clipWindow,
   };
 
 const fx = (() => {
@@ -266,6 +276,7 @@ const fx = (() => {
     const span = clipWindow(name, rate, limit, elapsed);
     if (!span) return false;
     const { start, duration } = span;
+    if (yomiTrimDb[name]) volume *= 10 ** (yomiTrimDb[name] / 20);
     const src = ac.createBufferSource();
     src.buffer = sound;
     src.playbackRate.value = rate;
