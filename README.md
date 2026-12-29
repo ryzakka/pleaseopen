@@ -52,8 +52,10 @@ Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
 
 ## Panduan dan prolog
 
-**Cara bermain** memuat enam cuplikan bergambar. Ketuk foto untuk
-berpindah halaman atau pilih **Berikutnya**. Di pemilihan bab, foto
+**Cara bermain** memuat tujuh cuplikan bergambar. Tiga panduan dasar
+tersedia sejak awal. Panduan minimarket, bus, KRL, dan manekin terbuka
+bersamaan dengan bab 03, 05, 07, dan 12. Tombol **Berikutnya** dan panah
+melewati panduan bergembok. Di pemilihan bab, foto
 bergembok menandai lokasi yang terkunci. Saat foto dipilih dengan
 papan ketik, gunakan panah kiri dan kanan untuk berpindah.
 
@@ -231,8 +233,8 @@ menyala. Setiap masukan yang benar merapatkan pintu sedikit demi sedikit.
 Garis merah di bawah petunjuk menunjukkan sisa jarak hantu ke pintu.
 Salah ketuk membuatnya makin cepat. Jika hantu sampai lebih dulu,
 latihan otomatis mengulang pola yang sama setelah sekitar setengah detik.
-Ketuk nomor di sebelah **Latihan** untuk berpindah bab. Semua bab boleh
-dicoba tanpa membuka bab yang terkunci atau mengubah rekor.
+Ketuk nomor di sebelah **Latihan** untuk berpindah ke bab yang sudah
+terbuka. Latihan tidak mengubah rekor.
 
 - Ikon panah melingkar mengulang empat tahap pelan dalam **Panduan**.
   Berhenti saat merah, tahan hingga diminta melepas, dan ketuk sesuai irama.

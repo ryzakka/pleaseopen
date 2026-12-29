@@ -131,8 +131,8 @@ function filmstrip(tutorial, current) {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
     const direction = e.key === "ArrowRight" ? 1 : -1;
-    const next = (tutorial ? current : campaign.indexOf(current)) + direction;
-    nav.children[next]?.click();
+    const next = tutorial ? logbook.nextLesson(current, direction) : campaign.indexOf(current) + direction;
+    if (next != null) nav.children[next]?.click();
   };
   nav.replaceChildren();
   frames.forEach((frame, i) => {
@@ -145,8 +145,9 @@ function filmstrip(tutorial, current) {
     const num = document.createElement("span");
     num.textContent = digits(i + 1);
     button.append(thumb, num);
-    const locked = !tutorial && !logbook.available(n);
+    const locked = tutorial ? !logbook.lessonAvailable(n) : !logbook.available(n);
     if (locked) {
+      button.disabled = tutorial;
       button.className = "locked";
       button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
     } else if (!tutorial && logbook.cleared(n)) {
@@ -204,10 +205,10 @@ function chapterCard(n) {
 }
 function lessonForChapter(id) {
   const special = lessonChapters.indexOf(id);
-  return special < 0 ? 2 : special + 3;
+  return special < 0 ? 2 : special;
 }
 function guidePage(n) {
-  if (loadFailed) return;
+  if (loadFailed || !logbook.lessonAvailable(n)) return;
   lessonIndex = n;
   const fromChapter = el("story").open;
   el("guideBack").querySelector("span").textContent = fromChapter ? words.select : words.menu;
@@ -216,10 +217,12 @@ function guidePage(n) {
   const [heading, text, hint] = words.lessons[n];
   slate("lessonNo", words.step + " " + digits(n + 1), digits(pages));
   el("helpHeading").textContent = heading;
-  el("lessonTitle").textContent = n >= 3 ? chapters[lessonChapters[n - 3]].site : words.lift;
+  el("lessonTitle").textContent = chapters[lessonChapters[n]]?.site ?? words.lift;
   el("lesson").textContent = text + (n >= 4 && n <= 5 ? " " + journeyGoal(n + 2) : "");
   el("advice").textContent = hint;
-  el("advance").textContent = n === pages - 1 ? words.ok : words.advance;
+  const next = logbook.nextLesson(n);
+  el("advance").textContent = next == null ? words.ok : words.advance;
+  el("advance").onclick = () => next == null ? el("help").close() : guidePage(next);
   const sample = el("sampleKey");
   sample.hidden = !ready || n !== 2;
   if (!sample.hidden)

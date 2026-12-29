@@ -12195,7 +12195,8 @@ const shopId = 8;
 const siteId = 9;
 const mineId = 10;
 const dollId = 11;
-const lessonChapters = [shopId, 6, 7, dollId];
+// The first three lessons teach the shared controls, then each needs its own chapter.
+const lessonChapters = [null, null, null, shopId, 6, 7, dollId];
 const isLift = id => id < 6 || id === siteId || id === mineId || id === dollId;
 const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId, mineId, dollId];
 const chapterNumber = id => campaign.indexOf(id) + 1;
@@ -12603,6 +12604,17 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   function available(id) {
     return campaign.includes(id) && prerequisite(id) == null;
   }
+  function lessonAvailable(page) {
+    const id = lessonChapters[page];
+    return id === null || available(id);
+  }
+  function nextLesson(page, direction = 1) {
+    // Older saves can have access to the bus before the shop.
+    for (let i = page + direction; i >= 0 && i < lessonChapters.length; i += direction) {
+      if (lessonAvailable(i)) return i;
+    }
+    return null;
+  }
   function save() {
     if (testing) return;
     try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy, priorUnlocks })); } catch {}
@@ -12617,6 +12629,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   }
   return {
     testing, bus, rail, best, latest, record, cleared, available, prerequisite,
+    lessonAvailable, nextLesson,
     unlocked: () => campaign.find(id => available(id) && !cleared(id)) ?? campaign.at(-1),
     complete(id, n) {
       const i = scoreSlot(id);
@@ -17839,8 +17852,8 @@ function filmstrip(tutorial, current) {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
     const direction = e.key === "ArrowRight" ? 1 : -1;
-    const next = (tutorial ? current : campaign.indexOf(current)) + direction;
-    nav.children[next]?.click();
+    const next = tutorial ? logbook.nextLesson(current, direction) : campaign.indexOf(current) + direction;
+    if (next != null) nav.children[next]?.click();
   };
   nav.replaceChildren();
   frames.forEach((frame, i) => {
@@ -17853,8 +17866,9 @@ function filmstrip(tutorial, current) {
     const num = document.createElement("span");
     num.textContent = digits(i + 1);
     button.append(thumb, num);
-    const locked = !tutorial && !logbook.available(n);
+    const locked = tutorial ? !logbook.lessonAvailable(n) : !logbook.available(n);
     if (locked) {
+      button.disabled = tutorial;
       button.className = "locked";
       button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
     } else if (!tutorial && logbook.cleared(n)) {
@@ -17912,10 +17926,10 @@ function chapterCard(n) {
 }
 function lessonForChapter(id) {
   const special = lessonChapters.indexOf(id);
-  return special < 0 ? 2 : special + 3;
+  return special < 0 ? 2 : special;
 }
 function guidePage(n) {
-  if (loadFailed) return;
+  if (loadFailed || !logbook.lessonAvailable(n)) return;
   lessonIndex = n;
   const fromChapter = el("story").open;
   el("guideBack").querySelector("span").textContent = fromChapter ? words.select : words.menu;
@@ -17924,10 +17938,12 @@ function guidePage(n) {
   const [heading, text, hint] = words.lessons[n];
   slate("lessonNo", words.step + " " + digits(n + 1), digits(pages));
   el("helpHeading").textContent = heading;
-  el("lessonTitle").textContent = n >= 3 ? chapters[lessonChapters[n - 3]].site : words.lift;
+  el("lessonTitle").textContent = chapters[lessonChapters[n]]?.site ?? words.lift;
   el("lesson").textContent = text + (n >= 4 && n <= 5 ? " " + journeyGoal(n + 2) : "");
   el("advice").textContent = hint;
-  el("advance").textContent = n === pages - 1 ? words.ok : words.advance;
+  const next = logbook.nextLesson(n);
+  el("advance").textContent = next == null ? words.ok : words.advance;
+  el("advance").onclick = () => next == null ? el("help").close() : guidePage(next);
   const sample = el("sampleKey");
   sample.hidden = !ready || n !== 2;
   if (!sample.hidden)
@@ -21841,6 +21857,7 @@ function bindTraining() {
 
   function configure() {
     const [id,kind] = picker.value.split("-");
+    if (!id || !logbook.available(Number(id))) return;
     chapter = Number(id);
     fault = kind || (chapter === 7 ? "relay" : chapter === shopId ? "shutter" : "odd");
     el("trainingNumber").textContent = digits(chapterNumber(chapter));
@@ -21879,15 +21896,19 @@ function bindTraining() {
   };
 
   el("practice").onclick = () => {
-    if (!ready || state !== "menu") return;
+    if (!ready || state !== "menu" || !logbook.lessonAvailable(lessonIndex)) return;
     fx.init();
     origin = chapter;
     const from = el("story").open ? selected : logbook.unlocked();
-    const initial = lessonChapters[lessonIndex - 3] ?? (lessonChapters.includes(from) ? 0 : from);
+    const initial = lessonChapters[lessonIndex] ?? (lessonChapters.includes(from) ? 0 : from);
     picker.replaceChildren();
     for (const id of campaign) {
       const title = digits(chapterNumber(id))+" · "+chapters[id].name;
-      if (id === 7) {
+      if (!logbook.available(id)) {
+        const locked = new Option(title+" · "+words.locked, String(id));
+        locked.disabled = true;
+        picker.add(locked);
+      } else if (id === 7) {
         for (const kind of ["relay","pressure","power","rebound"])
           picker.add(new Option(title+" · "+words.training[kind],kind === "relay" ? "7" : "7-"+kind));
       } else picker.add(new Option(title,String(id)));
@@ -23638,10 +23659,6 @@ el("epilogue").onclick = () => {
 el("guide").onclick = () => guidePage(0);
 el("chapterGuide").onclick = () => guidePage(lessonForChapter(selected));
 el("guideBack").onclick = () => el("help").close();
-el("advance").onclick = () => {
-  if (lessonIndex + 1 < words.lessons.length) guidePage(lessonIndex + 1);
-  else el("help").close();
-};
 el("skipIntro").onclick = finishOpening;
 el("prologue").oncancel = finishOpening;
 bindDoorActions();

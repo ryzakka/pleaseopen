@@ -1432,10 +1432,6 @@ el("epilogue").onclick = () => {
 el("guide").onclick = () => guidePage(0);
 el("chapterGuide").onclick = () => guidePage(lessonForChapter(selected));
 el("guideBack").onclick = () => el("help").close();
-el("advance").onclick = () => {
-  if (lessonIndex + 1 < words.lessons.length) guidePage(lessonIndex + 1);
-  else el("help").close();
-};
 el("skipIntro").onclick = finishOpening;
 el("prologue").oncancel = finishOpening;
 bindDoorActions();

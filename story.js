@@ -7,7 +7,8 @@ const shopId = 8;
 const siteId = 9;
 const mineId = 10;
 const dollId = 11;
-const lessonChapters = [shopId, 6, 7, dollId];
+// The first three lessons teach the shared controls, then each needs its own chapter.
+const lessonChapters = [null, null, null, shopId, 6, 7, dollId];
 const isLift = id => id < 6 || id === siteId || id === mineId || id === dollId;
 const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId, mineId, dollId];
 const chapterNumber = id => campaign.indexOf(id) + 1;
@@ -415,6 +416,17 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   function available(id) {
     return campaign.includes(id) && prerequisite(id) == null;
   }
+  function lessonAvailable(page) {
+    const id = lessonChapters[page];
+    return id === null || available(id);
+  }
+  function nextLesson(page, direction = 1) {
+    // Older saves can have access to the bus before the shop.
+    for (let i = page + direction; i >= 0 && i < lessonChapters.length; i += direction) {
+      if (lessonAvailable(i)) return i;
+    }
+    return null;
+  }
   function save() {
     if (testing) return;
     try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy, priorUnlocks })); } catch {}
@@ -429,6 +441,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   }
   return {
     testing, bus, rail, best, latest, record, cleared, available, prerequisite,
+    lessonAvailable, nextLesson,
     unlocked: () => campaign.find(id => available(id) && !cleared(id)) ?? campaign.at(-1),
     complete(id, n) {
       const i = scoreSlot(id);

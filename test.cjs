@@ -2811,6 +2811,26 @@ test("Each opening has a unique Japanese address matching its romanized block nu
   }
 });
 
+test("Guide lessons follow playable chapters, including both travel milestones and tester access", () => {
+  const { campaign } = require("./story.js");
+  const log = progressLog();
+  const unlockAt = [1, 1, 1, 3, 5, 7, 12];
+  for (const [index, id] of campaign.entries()) {
+    const available = unlockAt.filter(first => first <= index + 1).length;
+    for (const page of unlockAt.keys()) assert.equal(log.lessonAvailable(page), page < available);
+    assert.equal(log.nextLesson(available - 1), null);
+    assert.equal(log.nextLesson(0, -1), null);
+    assert.equal(log.nextLesson(available - 1, -1), available - 2);
+    assert.equal(log.unlocked(), id);
+    if (id === 6) log.bus.best = 25;
+    else if (id === 7) log.rail.best = 32;
+    else log.complete(id, 1);
+  }
+  const tester = progressLog(undefined, undefined, true);
+  for (const page of unlockAt.keys()) assert.ok(tester.lessonAvailable(page));
+  assert.ok(!tester.lessonAvailable(unlockAt.length));
+});
+
 test("The illustrated guide has a title, instructions and a warning in each language", () => {
   for (const pack of Object.values(languages)) {
     assert.equal(pack.lessons.length, 7);
@@ -3312,10 +3332,17 @@ test("Legacy readers keep prior access, and new saves remember sparse chapter ID
       assert.equal(log.prerequisite(7),n>=5?6:4);
     }
     data.clear();
+    data.set("pleaseopen.chapters.2",JSON.stringify({best:[1,null],legacy:6}));
+    const sparse=progressLog();
+    assert.equal(sparse.lessonAvailable(3),false);
+    assert.equal(sparse.nextLesson(2),4);
+    assert.equal(sparse.nextLesson(4,-1),2);
+    data.clear();
     data.set("pleaseopen.chapters.1",JSON.stringify([...rescueTargets,20]));
     const log=progressLog();
     assert.ok(log.available(7));
     assert.equal(log.unlocked(),8);
+    assert.equal(log.lessonAvailable(3),true);
     log.complete(8,16);
     assert.equal(progressLog().record(8),16);
     assert.ok(progressLog().available(7));

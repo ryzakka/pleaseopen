@@ -1195,8 +1195,9 @@ form button {
 #story.locked .panorama {filter:grayscale(1)}
 #story.locked :is(#site,#chapterText,.actions) {display:none}
 #story.locked #warning {font-size:clamp(13px,min(1.2vw,2.2dvh),23px);max-width:38ch;text-wrap:balance}
-#chapters .locked {color:#d5cdbd}
-#chapters .locked canvas {filter:grayscale(1) brightness(.63)}
+.filmstrip .locked {color:#d5cdbd}
+.filmstrip .locked canvas {filter:grayscale(1) brightness(.63)}
+#lessons .locked {cursor:not-allowed}
 #chapters .locked:is(:hover,[aria-pressed="true"]) canvas {filter:grayscale(1) brightness(.96)}
 .filmstrip button svg {
   color:#d8ceba;

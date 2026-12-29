@@ -224,6 +224,7 @@ function bindTraining() {
 
   function configure() {
     const [id,kind] = picker.value.split("-");
+    if (!id || !logbook.available(Number(id))) return;
     chapter = Number(id);
     fault = kind || (chapter === 7 ? "relay" : chapter === shopId ? "shutter" : "odd");
     el("trainingNumber").textContent = digits(chapterNumber(chapter));
@@ -262,15 +263,19 @@ function bindTraining() {
   };
 
   el("practice").onclick = () => {
-    if (!ready || state !== "menu") return;
+    if (!ready || state !== "menu" || !logbook.lessonAvailable(lessonIndex)) return;
     fx.init();
     origin = chapter;
     const from = el("story").open ? selected : logbook.unlocked();
-    const initial = lessonChapters[lessonIndex - 3] ?? (lessonChapters.includes(from) ? 0 : from);
+    const initial = lessonChapters[lessonIndex] ?? (lessonChapters.includes(from) ? 0 : from);
     picker.replaceChildren();
     for (const id of campaign) {
       const title = digits(chapterNumber(id))+" · "+chapters[id].name;
-      if (id === 7) {
+      if (!logbook.available(id)) {
+        const locked = new Option(title+" · "+words.locked, String(id));
+        locked.disabled = true;
+        picker.add(locked);
+      } else if (id === 7) {
         for (const kind of ["relay","pressure","power","rebound"])
           picker.add(new Option(title+" · "+words.training[kind],kind === "relay" ? "7" : "7-"+kind));
       } else picker.add(new Option(title,String(id)));
