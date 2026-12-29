@@ -69,6 +69,7 @@ let loadFailed = false,
   ready = false;
 Promise.all([
   lettering,
+  el("makerIcon").decode(),
   ...[
     ...Dolls.sheets,
     ...Leap.sheets,
@@ -182,6 +183,7 @@ function start() {
   el("result").close();
   el("menu").hidden = true;
   el("game").hidden = false;
+  tools.hidden = false;
   cab.append(tools);
   cab.dataset.chapter = chapter;
   cab.classList.toggle("lift", isLift(chapter));
@@ -288,7 +290,7 @@ function arrive() {
   state = stop.terminal || (chapter !== mineId && stop.floor === 1) ? "exit" : "visit";
   if (!isLift(chapter)) busArrive();
   else showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
-  if (stop.odd) rememberOdd(chapter, stop.odd);
+  if (stop.odd && !logbook.testing) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
   showDestination();
   if (isLift(chapter)) el("aboard").textContent = digits(passengers.length);
@@ -1380,11 +1382,12 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
-const logbook = progressLog(busScore, railScore);
+const playerLog = progressLog(busScore, railScore);
+let logbook = playerLog;
 let selected = logbook.unlocked();
 function menuLabel() {
   el("start").textContent =
-    campaign.every(logbook.cleared)
+    logbook.testing || campaign.every(logbook.cleared)
       ? words.select
       : logbook.cleared(0)
         ? words.resume
@@ -1418,6 +1421,7 @@ el("epilogue").onclick = () => {
   requestAnimationFrame(frame);
 };
 el("guide").onclick = () => guidePage(0);
+el("chapterGuide").onclick = () => guidePage(lessonForChapter(selected));
 el("guideBack").onclick = () => el("help").close();
 el("advance").onclick = () => {
   if (lessonIndex + 1 < words.lessons.length) guidePage(lessonIndex + 1);
@@ -1445,6 +1449,7 @@ function goHome() {
   el("menu").hidden = false;
   el("game").hidden = true;
   el("pauseBus").hidden = true;
+  tools.hidden = true;
   tools.removeAttribute("style");
   el("game").after(tools);
   fx.pause();
@@ -1521,6 +1526,7 @@ function tool(id, icon, label) {
 }
 let muted = false;
 function updateTools() {
+  syncSettings();
   if (muted) tool("audio", "silent", words.unmute);
   else tool("audio", "sound", words.mute);
   if (document.fullscreenElement) tool("full", "shrink", words.exitFullscreen);
@@ -1583,6 +1589,7 @@ try {
   initialLanguage = localStorage.getItem(languageKey) || "id";
 } catch {}
 applyLanguage(initialLanguage);
+bindSettings();
 setupSignature();
 openStudio();
 el("language").onchange = (event) => {

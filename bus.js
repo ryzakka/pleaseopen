@@ -297,7 +297,7 @@ function busWalk(a, time) {
 // empty never earns points. Storage and the story save are independent.
 function busRecord(key = "pleaseopen.survival.1") {
   let best = 0;
-  try {
+  if (key !== null) try {
     const n = Number(localStorage.getItem(key));
     if (Number.isSafeInteger(n) && n > 0) best = n;
   } catch {}
@@ -306,7 +306,7 @@ function busRecord(key = "pleaseopen.survival.1") {
     note(n) {
       if (!Number.isSafeInteger(n) || n <= best) return;
       best = n;
-      try { localStorage.setItem(key, String(n)); } catch {}
+      if (key !== null) try { localStorage.setItem(key, String(n)); } catch {}
     },
   };
 }
@@ -328,7 +328,7 @@ function scheduleCircuit(offset) {
   return forestCalls(villages, busRun.history, reduced);
 }
 function startBus() {
-  const score = chapter === 7 ? railScore : busScore;
+  const score = chapter === 7 ? logbook.rail : logbook.bus;
   busRun = { clock: 0, total: 0, laps: 0, first: null, score, previous: score.best, history: {} };
   const next = following(chapter);
   el("journeyChapter").textContent = words.chapter(digits(chapterNumber(next)));

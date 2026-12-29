@@ -76,7 +76,7 @@ function openStudio() {
     drawStudio(seconds, false, reflection);
     studioFrame = requestAnimationFrame(expose);
   }
-  lettering.then(() => {
+  Promise.all([lettering,el("wordmark").decode().catch(() => {})]).then(() => {
     if (dialog.open) studioFrame = requestAnimationFrame(expose);
   });
 }
@@ -93,6 +93,8 @@ function dismissStudio() {
 function showStudioCredit() {
   studioBell = false;
   el("openingTitle").hidden = true;
+  el("closingVersion").textContent = el("closeCredits").querySelector(".release").textContent;
+  el("closingVersion").hidden = false;
   el("studio").setAttribute("aria-label", "Ryzakka");
   el("studio").showModal();
   drawStudio(0, true, false);
@@ -157,24 +159,8 @@ function drawStudio(seconds, closing, reflection) {
     fx.studio("bell");
   }
   if (!logo.naturalWidth) return;
-  g.clearRect(0,0,1540,304);
-  g.save();
-  g.drawImage(logo,27,10,1486,284);
-  g.globalCompositeOperation = "source-atop";
-  // Keep the nickel highlights and moving reflection inside the lettering.
-  const x = reduced || closing ? 740 : (seconds-1.15)*1080-180;
-  const sheen = g.createLinearGradient(x-560,300,x+560,0);
-  for (const [p,color] of [[0,"#09060b82"],[.32,"#261d252a"],[.5,"#fff4dc6b"],
-    [.62,"#e3fdff11"],[1,"#0a080e68"]]) sheen.addColorStop(p,color);
-  g.fillStyle=sheen;
-  g.fillRect(0,0,1540,304);
-  const red = g.createLinearGradient(0,140,0,284);
-  red.addColorStop(0,"#52030100");
-  red.addColorStop(1,"#840e0959");
-  g.fillStyle=red;
-  g.fillRect(0,140,1540,144);
-
-  g.restore();
+  g.clearRect(0,0,g.canvas.width,g.canvas.height);
+  g.drawImage(logo,0,0,g.canvas.width,g.canvas.height);
 }
 
 // Local coordinates follow the mounting surface, including the moving doors.
@@ -210,22 +196,23 @@ function makerPlate(g, x, y, width, finish = "nickel") {
         }
       }
     }
-    ink.save();
-    ink.translate(80,42);
-    const scale = stencil ? .38 : .29;
-    ink.scale(scale,scale);
-    ink.translate(-438,-315);
-    const mark = new Path2D("M287 398L331 307Q343 282 372 282H461L401 398Z M290 207H505C596 207 607 336 521 336H501L588 422H509Q491 422 479 409L391 313Q370 290 343 293Q354 282 375 282H502C521 282 518 260 501 260H337Z");
-    if (!paper && !stencil) {
-      ink.fillStyle = "#090703";
-      ink.translate(0,12);
-      ink.fill(mark);
-      ink.translate(0,-12);
-    }
-    ink.fillStyle = paper ? "#601d10" : stencil ? "#16110de6"
-      : finish === "brass" ? "#eed39d" : "#dad0b9";
-    ink.fill(mark);
-    ink.restore();
+    // Tint the supplied monochrome logo to match the surface.
+    const icon = el("makerIcon");
+    if (!icon.naturalWidth) return;
+    const mark = document.createElement("canvas");
+    mark.width = stencil ? 144 : 116;
+    mark.height = mark.width * .6;
+    const mask = mark.getContext("2d");
+    mask.drawImage(icon,0,0,mark.width,mark.height);
+    mask.globalCompositeOperation = "source-in";
+    const stamp = (color,dy) => {
+      mask.fillStyle = color;
+      mask.fillRect(0,0,mark.width,mark.height);
+      ink.drawImage(mark,80-mark.width/2,43-mark.height/2+dy);
+    };
+    if (!paper && !stencil) stamp("#090703",3);
+    stamp(paper ? "#601d10" : stencil ? "#16110de6"
+      : finish === "brass" ? "#eed39d" : "#dad0b9",0);
     ink.globalCompositeOperation = paper || stencil ? "destination-out" : "source-atop";
     for (let i=0; i<175; i++) {
       ink.fillStyle = i%3 ? "#1b0e0790" : "#ecd9b150";

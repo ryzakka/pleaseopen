@@ -4,6 +4,20 @@ const languages = {
   id: {
     tower: "Menara Sunyi",
     language: "Bahasa",
+    settings: "Pengaturan",
+    dismiss: "Tutup",
+    soundLabel: "Suara",
+    credits: "Kredit",
+    giftCode: "Kode hadiah",
+    applyCode: "Pakai",
+    invalidCode: "Kode tidak berlaku.",
+    tester: "Sesi uji",
+    testNotice: "Semua bab terbuka sampai halaman dimuat ulang. Progres uji tidak disimpan.",
+    endTest: "Akhiri sesi uji",
+    backLabel: "Kembali",
+    tapMode: "Pola ketukan",
+    arrowMode: "Ketukan arah",
+    unavailable: "Buka gim melalui HTTPS untuk memakai kode.",
     tagline: "Dua belas bab. Satu malam.\nAntar yang masih hidup pulang.",
     headphones: "Gunakan headphone untuk pengalaman terbaik",
     start: "Mulai bermain",
@@ -329,6 +343,20 @@ const languages = {
   en: {
     tower: "The Silent Tower",
     language: "Language",
+    settings: "Settings",
+    dismiss: "Close",
+    soundLabel: "Sound",
+    credits: "Credits",
+    giftCode: "Gift code",
+    applyCode: "Apply",
+    invalidCode: "Invalid code.",
+    tester: "Test session",
+    testNotice: "All chapters are open until you reload. Test progress is not saved.",
+    endTest: "End test session",
+    backLabel: "Back",
+    tapMode: "Tap patterns",
+    arrowMode: "Directional taps",
+    unavailable: "Open the game over HTTPS to use a code.",
     tagline: "Twelve chapters. One night.\nGet the living home.",
     headphones: "Headphones recommended",
     start: "Start game",
@@ -654,6 +682,20 @@ const languages = {
   ja: {
     tower: "静寂の塔",
     language: "言語",
+    settings: "設定",
+    dismiss: "閉じる",
+    soundLabel: "サウンド",
+    credits: "クレジット",
+    giftCode: "ギフトコード",
+    applyCode: "適用",
+    invalidCode: "無効なコードです。",
+    tester: "テスト中",
+    testNotice: "再読み込みまで全章をプレイできます。テスト中の進行は保存されません。",
+    endTest: "テストを終了",
+    backLabel: "戻る",
+    tapMode: "タップ練習",
+    arrowMode: "左右の操作",
+    unavailable: "コードを使うにはHTTPSで開いてください。",
     tagline: "十二の章。一つの夜。\n生きている人を家に届けろ。",
     headphones: "ヘッドホンでのプレイを推奨します",
     start: "ゲーム開始",
@@ -979,6 +1021,20 @@ const languages = {
   "zh-Hans": {
     tower: "寂静之塔",
     language: "语言",
+    settings: "设置",
+    dismiss: "关闭",
+    soundLabel: "声音",
+    credits: "制作名单",
+    giftCode: "礼品码",
+    applyCode: "使用",
+    invalidCode: "此代码无效。",
+    tester: "测试模式",
+    testNotice: "重新加载前可游玩所有章节。测试进度不会保存。",
+    endTest: "结束测试",
+    backLabel: "返回",
+    tapMode: "点击节奏",
+    arrowMode: "方向点击",
+    unavailable: "请通过 HTTPS 打开游戏以使用代码。",
     tagline: "十二章故事，漫漫一夜。\n送活着的人回家。",
     headphones: "建议佩戴耳机",
     start: "开始游戏",
@@ -1298,6 +1354,20 @@ const languages = {
   ko: {
     tower: "침묵의 탑",
     language: "언어",
+    settings: "설정",
+    dismiss: "닫기",
+    soundLabel: "소리",
+    credits: "크레딧",
+    giftCode: "선물 코드",
+    applyCode: "적용",
+    invalidCode: "유효하지 않은 코드입니다.",
+    tester: "테스트 중",
+    testNotice: "새로고침 전까지 모든 장을 플레이할 수 있습니다. 테스트 진행 상황은 저장되지 않습니다.",
+    endTest: "테스트 종료",
+    backLabel: "뒤로",
+    tapMode: "탭 패턴",
+    arrowMode: "방향 탭",
+    unavailable: "코드를 사용하려면 HTTPS로 게임을 열어 주세요.",
     tagline: "열두 개의 이야기, 단 하룻밤.\n살아 있는 이들을 집으로 보내세요.",
     headphones: "헤드폰 착용을 권장합니다",
     start: "게임 시작",
@@ -11781,6 +11851,7 @@ const shopId = 8;
 const siteId = 9;
 const mineId = 10;
 const dollId = 11;
+const lessonChapters = [shopId, 6, 7, dollId];
 const isLift = id => id < 6 || id === siteId || id === mineId || id === dollId;
 const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId, mineId, dollId];
 const chapterNumber = id => campaign.indexOf(id) + 1;
@@ -12133,10 +12204,11 @@ if (typeof module !== "undefined")
   };
 
 // A bus record can qualify mid-circuit. Only terminal results feed the epilogue.
-function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
+function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   const key = "pleaseopen.chapters.2";
   const old = "pleaseopen.chapters.1";
   const read = k => {
+    if (testing) return null;
     try { return JSON.parse(localStorage.getItem(k)); } catch { return null; }
   };
   const valid = (n, cap) => Number.isInteger(n) && n >= 0 && n <= cap;
@@ -12178,7 +12250,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
   // Chapter previews and play access must agree, including older saves
   // where a school result can predate the bus passenger milestone.
   function prerequisite(id) {
-    if (id === campaign[0] || id <= legacy) return null;
+    if (testing || id === campaign[0] || id <= legacy) return null;
     const previous = campaign[campaign.indexOf(id) - 1];
     if (!available(previous) || !cleared(previous)) return previous;
     if (id === 7 && !cleared(6)) return 6;
@@ -12188,6 +12260,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
     return campaign.includes(id) && prerequisite(id) == null;
   }
   function save() {
+    if (testing) return;
     try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy, priorUnlocks })); } catch {}
   }
   // Snapshot access once, before the first new run. Even an empty list must
@@ -12199,7 +12272,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
     save();
   }
   return {
-    best, latest, record, cleared, available, prerequisite,
+    testing, bus, rail, best, latest, record, cleared, available, prerequisite,
     unlocked: () => campaign.find(id => available(id) && !cleared(id)) ?? campaign.at(-1),
     complete(id, n) {
       const i = scoreSlot(id);
@@ -14771,7 +14844,7 @@ function busWalk(a, time) {
 // empty never earns points. Storage and the story save are independent.
 function busRecord(key = "pleaseopen.survival.1") {
   let best = 0;
-  try {
+  if (key !== null) try {
     const n = Number(localStorage.getItem(key));
     if (Number.isSafeInteger(n) && n > 0) best = n;
   } catch {}
@@ -14780,7 +14853,7 @@ function busRecord(key = "pleaseopen.survival.1") {
     note(n) {
       if (!Number.isSafeInteger(n) || n <= best) return;
       best = n;
-      try { localStorage.setItem(key, String(n)); } catch {}
+      if (key !== null) try { localStorage.setItem(key, String(n)); } catch {}
     },
   };
 }
@@ -14802,7 +14875,7 @@ function scheduleCircuit(offset) {
   return forestCalls(villages, busRun.history, reduced);
 }
 function startBus() {
-  const score = chapter === 7 ? railScore : busScore;
+  const score = chapter === 7 ? logbook.rail : logbook.bus;
   busRun = { clock: 0, total: 0, laps: 0, first: null, score, previous: score.best, history: {} };
   const next = following(chapter);
   el("journeyChapter").textContent = words.chapter(digits(chapterNumber(next)));
@@ -17411,7 +17484,7 @@ function chapterCard(n) {
   el("site").textContent = c.site;
   el("warning").textContent = locked ? chapterRequirement(previous, n) : c.warning;
   el("enter").disabled = locked || !ready;
-  el("practice").hidden = locked || !ready;
+  el("chapterGuide").hidden = locked || !ready;
   el("enter").textContent = !ready ? words.loading : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))
@@ -17424,14 +17497,21 @@ function chapterCard(n) {
     startDrizzle();
   }
 }
+function lessonForChapter(id) {
+  const special = lessonChapters.indexOf(id);
+  return special < 0 ? 2 : special + 3;
+}
 function guidePage(n) {
   if (loadFailed) return;
   lessonIndex = n;
+  const fromChapter = el("story").open;
+  el("guideBack").querySelector("span").textContent = fromChapter ? words.select : words.menu;
+  el("practice").disabled = !ready;
   const pages = words.lessons.length;
   const [heading, text, hint] = words.lessons[n];
   slate("lessonNo", words.step + " " + digits(n + 1), digits(pages));
   el("helpHeading").textContent = heading;
-  el("lessonTitle").textContent = n >= 3 ? chapters[[shopId, 6, 7, dollId][n - 3]].site : words.lift;
+  el("lessonTitle").textContent = n >= 3 ? chapters[lessonChapters[n - 3]].site : words.lift;
   el("lesson").textContent = text + (n >= 4 && n <= 5 ? " " + journeyGoal(n + 2) : "");
   el("advice").textContent = hint;
   el("advance").textContent = n === pages - 1 ? words.ok : words.advance;
@@ -19250,7 +19330,7 @@ function updateSnag(s, prev, now) {
     fx.hoistFault(s.fault,s.jam,s.side);
   }
   if (cross(s.jam)) {
-    rememberOdd(chapter,s);
+    if (!logbook.testing) rememberOdd(chapter,s);
     fx.chain(true);
     closeButton.classList.remove("pushed");
   }
@@ -19429,6 +19509,83 @@ function drawGrip(g,s,f,aspect,front) {
 }
 
 ;
+// This client-side code is a convenience for playtesting, not an account or
+// a reward service. The session and its private score tables live in memory.
+async function testCode(value) {
+  const code = value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{14}$/.test(code)) return false;
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
+  const digest = Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2,"0")).join("");
+  return digest === "3ebd6dcaab76ab58398870e5e6bb36c7f68425f2e8c956b82a5e2e661de8c1ab";
+}
+
+function syncSettings() {
+  const on = Boolean(document.fullscreenElement);
+  el("soundSetting").setAttribute("aria-checked",String(!muted));
+  el("screenSetting").setAttribute("aria-checked",String(on));
+  el("soundSetting").querySelector("use").setAttribute("href",muted ? "#silent" : "#sound");
+  el("screenSetting").querySelector("use").setAttribute("href",on ? "#shrink" : "#expand");
+  el("testFlag").hidden = !logbook.testing;
+  el("giftEntry").hidden = logbook.testing;
+  el("exitTest").hidden = !logbook.testing;
+  el("giftNotice").textContent = logbook.testing ? words.testNotice : "";
+}
+
+function bindSettings() {
+  const panel = el("settingsPanel"), credits = el("creditsPanel");
+  const form = el("giftForm"), field = el("giftValue");
+  const toggleForm = show => {
+    el("gift").setAttribute("aria-expanded",String(show));
+    form.hidden = !show;
+    field.value = "";
+    syncSettings();
+    if (show) (logbook.testing ? el("exitTest") : field).focus();
+  };
+  el("settingsButton").onclick = () => {
+    toggleForm(false);
+    panel.showModal();
+  };
+  el("closeSettings").onclick = () => panel.close();
+  panel.onclick = event => {
+    if (event.target !== panel) return;
+    const r = panel.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right ||
+        event.clientY < r.top || event.clientY > r.bottom) panel.close();
+  };
+  panel.onclose = () => toggleForm(false);
+  el("soundSetting").onclick = () => el("audio").click();
+  el("screenSetting").hidden = !document.fullscreenEnabled;
+  el("screenSetting").onclick = () => el("full").click();
+  el("creditsButton").onclick = () => credits.showModal();
+  credits.onclick = () => credits.close();
+  el("gift").onclick = () => toggleForm(form.hidden);
+  field.oninput = () => { el("giftNotice").textContent = ""; };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (logbook.testing) return;
+    const input = field.value;
+    let valid;
+    try { valid = await testCode(input); }
+    catch { el("giftNotice").textContent = words.unavailable; return; }
+    if (!panel.open || form.hidden || input !== field.value || logbook.testing) return;
+    if (!valid) {
+      el("giftNotice").textContent = words.invalidCode;
+      field.select();
+      return;
+    }
+    logbook = progressLog(busRecord(null),busRecord(null),true);
+    menuLabel();
+    toggleForm(true);
+  };
+  el("exitTest").onclick = () => {
+    logbook = playerLog;
+    menuLabel();
+    toggleForm(false);
+    el("gift").focus();
+  };
+}
+
+;
 function setupSignature() {
   const badge = el("developer");
   const reveal = open => badge.setAttribute("aria-expanded", String(open));
@@ -19507,7 +19664,7 @@ function openStudio() {
     drawStudio(seconds, false, reflection);
     studioFrame = requestAnimationFrame(expose);
   }
-  lettering.then(() => {
+  Promise.all([lettering,el("wordmark").decode().catch(() => {})]).then(() => {
     if (dialog.open) studioFrame = requestAnimationFrame(expose);
   });
 }
@@ -19524,6 +19681,8 @@ function dismissStudio() {
 function showStudioCredit() {
   studioBell = false;
   el("openingTitle").hidden = true;
+  el("closingVersion").textContent = el("closeCredits").querySelector(".release").textContent;
+  el("closingVersion").hidden = false;
   el("studio").setAttribute("aria-label", "Ryzakka");
   el("studio").showModal();
   drawStudio(0, true, false);
@@ -19588,24 +19747,8 @@ function drawStudio(seconds, closing, reflection) {
     fx.studio("bell");
   }
   if (!logo.naturalWidth) return;
-  g.clearRect(0,0,1540,304);
-  g.save();
-  g.drawImage(logo,27,10,1486,284);
-  g.globalCompositeOperation = "source-atop";
-  // Keep the nickel highlights and moving reflection inside the lettering.
-  const x = reduced || closing ? 740 : (seconds-1.15)*1080-180;
-  const sheen = g.createLinearGradient(x-560,300,x+560,0);
-  for (const [p,color] of [[0,"#09060b82"],[.32,"#261d252a"],[.5,"#fff4dc6b"],
-    [.62,"#e3fdff11"],[1,"#0a080e68"]]) sheen.addColorStop(p,color);
-  g.fillStyle=sheen;
-  g.fillRect(0,0,1540,304);
-  const red = g.createLinearGradient(0,140,0,284);
-  red.addColorStop(0,"#52030100");
-  red.addColorStop(1,"#840e0959");
-  g.fillStyle=red;
-  g.fillRect(0,140,1540,144);
-
-  g.restore();
+  g.clearRect(0,0,g.canvas.width,g.canvas.height);
+  g.drawImage(logo,0,0,g.canvas.width,g.canvas.height);
 }
 
 // Local coordinates follow the mounting surface, including the moving doors.
@@ -19641,22 +19784,23 @@ function makerPlate(g, x, y, width, finish = "nickel") {
         }
       }
     }
-    ink.save();
-    ink.translate(80,42);
-    const scale = stencil ? .38 : .29;
-    ink.scale(scale,scale);
-    ink.translate(-438,-315);
-    const mark = new Path2D("M287 398L331 307Q343 282 372 282H461L401 398Z M290 207H505C596 207 607 336 521 336H501L588 422H509Q491 422 479 409L391 313Q370 290 343 293Q354 282 375 282H502C521 282 518 260 501 260H337Z");
-    if (!paper && !stencil) {
-      ink.fillStyle = "#090703";
-      ink.translate(0,12);
-      ink.fill(mark);
-      ink.translate(0,-12);
-    }
-    ink.fillStyle = paper ? "#601d10" : stencil ? "#16110de6"
-      : finish === "brass" ? "#eed39d" : "#dad0b9";
-    ink.fill(mark);
-    ink.restore();
+    // Tint the supplied monochrome logo to match the surface.
+    const icon = el("makerIcon");
+    if (!icon.naturalWidth) return;
+    const mark = document.createElement("canvas");
+    mark.width = stencil ? 144 : 116;
+    mark.height = mark.width * .6;
+    const mask = mark.getContext("2d");
+    mask.drawImage(icon,0,0,mark.width,mark.height);
+    mask.globalCompositeOperation = "source-in";
+    const stamp = (color,dy) => {
+      mask.fillStyle = color;
+      mask.fillRect(0,0,mark.width,mark.height);
+      ink.drawImage(mark,80-mark.width/2,43-mark.height/2+dy);
+    };
+    if (!paper && !stencil) stamp("#090703",3);
+    stamp(paper ? "#601d10" : stencil ? "#16110de6"
+      : finish === "brass" ? "#eed39d" : "#dad0b9",0);
     ink.globalCompositeOperation = paper || stencil ? "destination-out" : "source-atop";
     for (let i=0; i<175; i++) {
       ink.fillStyle = i%3 ? "#1b0e0790" : "#ecd9b150";
@@ -21067,6 +21211,7 @@ function bindTraining() {
     };
   }
   dialog.onkeydown = e => {
+    if (e.target === picker) return;
     const arrows = train() && ["ArrowLeft","ArrowRight"].includes(e.code);
     const contact = [left,right].includes(e.target);
     if (!arrows && e.code !== "Space" && !(contact && e.code === "Enter")) return;
@@ -21087,10 +21232,14 @@ function bindTraining() {
     p = null;
   };
 
-  el("practice").onclick = () => {
-    if (!ready || !logbook.available(selected)) return;
-    id = selected;
-    fx.init();
+  const picker = el("trainingChapter");
+  let lastTapChapter = 0;
+  function configure(chosen) {
+    id = chosen;
+    if (!train()) lastTapChapter = id;
+    picker.value = String(id);
+    el("tapMode").setAttribute("aria-pressed",!train());
+    el("arrowMode").setAttribute("aria-pressed",train());
     const title = train() ? words.rail.unknown : id===6 ? words.bus.odd :
       id===dollId || chapterNumber(id)<=3 ? chapters[id].name : id===mineId ? words.training.brake : id===siteId ? words.training.cage :
       id===3 || id===4 ? words.odd+" · 00" : words.odd;
@@ -21103,7 +21252,7 @@ function bindTraining() {
     fault = id===shopId ? "shutter" : "odd";
     const canvas = right.firstElementChild;
     if (train()) {
-      fault = "pressure";
+      fault = "relay";
       for (const name of ["pressure","power","rebound","relay"]) {
         const b = document.createElement("button");
         b.textContent = words.training[name];
@@ -21118,6 +21267,20 @@ function bindTraining() {
     left.setAttribute("aria-label",words.rail.open);
     right.setAttribute("aria-label",(train() ? words.rail : id===shopId ? words.shop : id===6 ? words.bus : words).close);
     begin(true);
+  }
+  el("tapMode").onclick = () => configure(lastTapChapter);
+  el("arrowMode").onclick = () => configure(7);
+  picker.onchange = () => configure(Number(picker.value));
+  el("practice").onclick = () => {
+    if (!ready) return;
+    fx.init();
+    const origin = el("story").open ? selected : logbook.unlocked();
+    lastTapChapter = origin === 7 ? 0 : origin;
+    const lift = lessonChapters.includes(origin) ? 0 : origin;
+    picker.replaceChildren(...campaign.map(n => new Option(
+      digits(chapterNumber(n)) + " · " + chapters[n].name, String(n)
+    )));
+    configure(lessonChapters[lessonIndex - 3] ?? lift);
     dialog.showModal();
   };
 }
@@ -21488,6 +21651,7 @@ let loadFailed = false,
   ready = false;
 Promise.all([
   lettering,
+  el("makerIcon").decode(),
   ...[
     ...Dolls.sheets,
     ...Leap.sheets,
@@ -21601,6 +21765,7 @@ function start() {
   el("result").close();
   el("menu").hidden = true;
   el("game").hidden = false;
+  tools.hidden = false;
   cab.append(tools);
   cab.dataset.chapter = chapter;
   cab.classList.toggle("lift", isLift(chapter));
@@ -21707,7 +21872,7 @@ function arrive() {
   state = stop.terminal || (chapter !== mineId && stop.floor === 1) ? "exit" : "visit";
   if (!isLift(chapter)) busArrive();
   else showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
-  if (stop.odd) rememberOdd(chapter, stop.odd);
+  if (stop.odd && !logbook.testing) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
   showDestination();
   if (isLift(chapter)) el("aboard").textContent = digits(passengers.length);
@@ -22799,11 +22964,12 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
-const logbook = progressLog(busScore, railScore);
+const playerLog = progressLog(busScore, railScore);
+let logbook = playerLog;
 let selected = logbook.unlocked();
 function menuLabel() {
   el("start").textContent =
-    campaign.every(logbook.cleared)
+    logbook.testing || campaign.every(logbook.cleared)
       ? words.select
       : logbook.cleared(0)
         ? words.resume
@@ -22837,6 +23003,7 @@ el("epilogue").onclick = () => {
   requestAnimationFrame(frame);
 };
 el("guide").onclick = () => guidePage(0);
+el("chapterGuide").onclick = () => guidePage(lessonForChapter(selected));
 el("guideBack").onclick = () => el("help").close();
 el("advance").onclick = () => {
   if (lessonIndex + 1 < words.lessons.length) guidePage(lessonIndex + 1);
@@ -22864,6 +23031,7 @@ function goHome() {
   el("menu").hidden = false;
   el("game").hidden = true;
   el("pauseBus").hidden = true;
+  tools.hidden = true;
   tools.removeAttribute("style");
   el("game").after(tools);
   fx.pause();
@@ -22940,6 +23108,7 @@ function tool(id, icon, label) {
 }
 let muted = false;
 function updateTools() {
+  syncSettings();
   if (muted) tool("audio", "silent", words.unmute);
   else tool("audio", "sound", words.mute);
   if (document.fullscreenElement) tool("full", "shrink", words.exitFullscreen);
@@ -23002,6 +23171,7 @@ try {
   initialLanguage = localStorage.getItem(languageKey) || "id";
 } catch {}
 applyLanguage(initialLanguage);
+bindSettings();
 setupSignature();
 openStudio();
 el("language").onchange = (event) => {

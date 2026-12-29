@@ -7,6 +7,7 @@ const shopId = 8;
 const siteId = 9;
 const mineId = 10;
 const dollId = 11;
+const lessonChapters = [shopId, 6, 7, dollId];
 const isLift = id => id < 6 || id === siteId || id === mineId || id === dollId;
 const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId, mineId, dollId];
 const chapterNumber = id => campaign.indexOf(id) + 1;
@@ -359,10 +360,11 @@ if (typeof module !== "undefined")
   };
 
 // A bus record can qualify mid-circuit. Only terminal results feed the epilogue.
-function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
+function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   const key = "pleaseopen.chapters.2";
   const old = "pleaseopen.chapters.1";
   const read = k => {
+    if (testing) return null;
     try { return JSON.parse(localStorage.getItem(k)); } catch { return null; }
   };
   const valid = (n, cap) => Number.isInteger(n) && n >= 0 && n <= cap;
@@ -404,7 +406,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
   // Chapter previews and play access must agree, including older saves
   // where a school result can predate the bus passenger milestone.
   function prerequisite(id) {
-    if (id === campaign[0] || id <= legacy) return null;
+    if (testing || id === campaign[0] || id <= legacy) return null;
     const previous = campaign[campaign.indexOf(id) - 1];
     if (!available(previous) || !cleared(previous)) return previous;
     if (id === 7 && !cleared(6)) return 6;
@@ -414,6 +416,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
     return campaign.includes(id) && prerequisite(id) == null;
   }
   function save() {
+    if (testing) return;
     try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy, priorUnlocks })); } catch {}
   }
   // Snapshot access once, before the first new run. Even an empty list must
@@ -425,7 +428,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }) {
     save();
   }
   return {
-    best, latest, record, cleared, available, prerequisite,
+    testing, bus, rail, best, latest, record, cleared, available, prerequisite,
     unlocked: () => campaign.find(id => available(id) && !cleared(id)) ?? campaign.at(-1),
     complete(id, n) {
       const i = scoreSlot(id);

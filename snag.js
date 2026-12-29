@@ -69,7 +69,7 @@ function updateSnag(s, prev, now) {
     fx.hoistFault(s.fault,s.jam,s.side);
   }
   if (cross(s.jam)) {
-    rememberOdd(chapter,s);
+    if (!logbook.testing) rememberOdd(chapter,s);
     fx.chain(true);
     closeButton.classList.remove("pushed");
   }

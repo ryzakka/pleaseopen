@@ -92,14 +92,33 @@
         <svg><use href="#phones" /></svg><span data-text="headphones"></span>
       </div>
       <button class="developer" id="developer" aria-label="Ryzakka" aria-expanded="false">
-        <span><img id="wordmark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIyODAgMTk2IDE0ODYgMjg0Ij4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2lsdmVyIiB4MT0iLjA1IiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2ZmZmZmZiIvPjxzdG9wIG9mZnNldD0iLjM3IiBzdG9wLWNvbG9yPSIjZjVmNGY3Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iLjciIHN0b3AtY29sb3I9IiNkZWRkZTEiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNiMWIwYjYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImZvbGQiIHgyPSIuODUiIHkyPSIuNSI+CiAgICAgIDxzdG9wIHN0b3AtY29sb3I9IiNlN2U2ZTgiLz48c3RvcCBvZmZzZXQ9Ii41MyIgc3RvcC1jb2xvcj0iI2M0YzNjOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzYzNjM2YiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxwYXRoIGlkPSJhIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMDA2IDI0N0gxMTA0UTExNjQgMjQ3IDExNjQgMzAyVjM5OEgxMDIzUTk2OSAzOTggOTY5IDM1MVE5NjkgMzAzIDEwMjIgMzAzSDEwOTlRMTA5OSAyODYgMTA3OCAyODZIOTc0Wk0xMDk5IDMzNkgxMDQxUTEwMjcgMzM2IDEwMjcgMzQ4UTEwMjcgMzYxIDEwNDEgMzYxSDEwOTlaIi8+CiAgICA8cGF0aCBpZD0iayIgZD0iTTExNjggMjA0SDEyMjdWMzAyTDEyODIgMjQ3SDEzNjJMMTI4MCAzMjBMMTM2MiAzOThIMTI4M0wxMjI3IDM0N1YzOThIMTE2OFoiLz4KICA8L2RlZnM+CiAgPHBhdGggZmlsbD0idXJsKCNmb2xkKSIgZD0iTTI4NyAzOThMMzMxIDMwN1EzNDMgMjgyIDM3MiAyODJINDYxTDQwMSAzOThaIi8+CiAgPGcgZmlsbD0idXJsKCNzaWx2ZXIpIiBzdHJva2U9IiM4ODg3OGUiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KICAgIDxwYXRoIGQ9Ik0yOTAgMjA3SDUwNUM1OTYgMjA3IDYwNyAzMzYgNTIxIDMzNkg1MDFMNTg4IDQyMkg1MDlRNDkxIDQyMiA0NzkgNDA5TDM5MSAzMTNRMzcwIDI5MCAzNDMgMjkzUTM1NCAyODIgMzc1IDI4Mkg1MDJDNTIxIDI4MiA1MTggMjYwIDUwMSAyNjBIMzM3WiIvPgogICAgPHBhdGggZD0iTTU4NSAyNDdINjUwTDY4NyAzMzhMNzE2IDI2NlE3MjQgMjQ3IDc0MiAyNDdINzgyTDY4OSA0NTFRNjgwIDQ3MiA2NTggNDcySDU5NEw2NTEgMzk2WiIvPgogICAgPHBhdGggZD0iTTgwNSAyNDdIOTcwVjI4MEw4NjEgMzU5SDk1OFYzOThINzYwVjM2NEw4NjkgMjg3SDc3MloiLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI2EiLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI2siLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI2siIHg9IjIwMSIvPgogICAgPHVzZSB4bGluazpocmVmPSIjYSIgeD0iNTk1Ii8+CiAgPC9nPgo8L3N2Zz4K" alt="" draggable="false" /></span>
+        <span><img id="wordmark" src="ryzakka.png" alt="" draggable="false" /></span>
       </button>
-      <label class="language">
+      <button id="settingsButton" data-label="settings" aria-haspopup="dialog" aria-controls="settingsPanel">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m10 2-.5 2.4-2 .9-2.1-1.4-2.6 3.2 1.6 2-.5 2.1-2.2 1 .9 4 2.4.1 1.4 1.7-.6 2.3 3.7 1.7 1.5-2h2l1.5 2 3.7-1.7-.6-2.3 1.4-1.7 2.4-.1.9-4-2.2-1-.5-2.1 1.6-2-2.6-3.2-2.1 1.4-2-.9L14 2Z"/>
+          <circle cx="12" cy="12" r="3.6"/>
+        </svg>
+      </button>
+      <span id="testFlag" hidden data-text="tester"></span>
+    </main>
+    <dialog id="settingsPanel" aria-labelledby="settingsTitle">
+      <header><h2 id="settingsTitle" data-text="settings"></h2>
+        <button id="closeSettings" data-label="dismiss" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      </header>
+      <button class="setting" id="soundSetting" role="switch">
+        <svg aria-hidden="true"><use href="#sound"/></svg><span data-text="soundLabel"></span><i></i>
+      </button>
+      <button class="setting" id="screenSetting" role="switch">
+        <svg aria-hidden="true"><use href="#expand"/></svg><span data-text="fullscreen"></span><i></i>
+      </button>
+      <label class="setting language">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="9" />
           <ellipse cx="12" cy="12" rx="4" ry="9" />
           <path d="M3 12h18" />
         </svg>
+        <span data-text="language"></span>
         <select id="language" data-label="language">
           <option value="id" lang="id">Indonesia</option>
           <option value="en" lang="en">English</option>
@@ -108,7 +127,30 @@
           <option value="ko" lang="ko">한국어</option>
         </select>
       </label>
-    </main>
+
+      <button class="setting" id="gift" aria-controls="giftForm" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C-1 8 7-4 12 8c5-12 13 0 0 0"/></svg>
+        <span data-text="giftCode"></span><b aria-hidden="true">›</b>
+      </button>
+      <form id="giftForm" hidden>
+        <div id="giftEntry">
+          <input id="giftValue" data-label="giftCode" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="giftNotice" />
+          <button class="primary" data-text="applyCode"></button>
+        </div>
+        <p id="giftNotice" role="status"></p>
+        <button id="exitTest" type="button" hidden data-text="endTest"></button>
+      </form>
+      <button class="setting" id="creditsButton" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM4 8h16M9 3v5m6-5v5M8 13h8m-8 4h5"/></svg>
+        <span data-text="credits"></span><b aria-hidden="true">›</b>
+      </button>
+    </dialog>
+    <dialog id="creditsPanel" data-label="credits">
+      <button id="closeCredits" data-label="dismiss" autofocus>
+        <img src="ryzakka-credit.png" alt="Ryzakka" draggable="false" />
+        <span class="release">v1.12.0</span>
+      </button>
+    </dialog>
     <div id="game" hidden>
       <section id="reel" data-label="memories" aria-label="Kenangan perjalanan" hidden>
         <header>
@@ -175,7 +217,7 @@
         <div id="hint" role="status"></div>
       </div>
     </div>
-    <div class="tools">
+    <div class="tools" hidden>
       <button id="audio" title="Matikan suara" aria-label="Matikan suara">
         <svg><use href="#sound" /></svg>
       </button>
@@ -213,7 +255,7 @@
           <p class="note" id="warning"></p>
           <div class="actions">
             <button id="enter" class="primary" autofocus></button>
-            <button id="practice" data-text="practice" hidden></button>
+            <button id="chapterGuide" data-text="guide" hidden></button>
             <span id="record"></span>
           </div>
         </div>
@@ -223,6 +265,11 @@
     <dialog id="trainer" aria-labelledby="trainingTitle">
       <div class="slate" id="trainingSlate"></div>
       <h2 id="trainingTitle"></h2>
+      <div class="practiceKinds">
+        <button id="tapMode" data-text="tapMode"></button>
+        <button id="arrowMode" data-text="arrowMode"></button>
+      </div>
+      <select id="trainingChapter" data-label="select"></select>
       <div id="trainingFaults" hidden></div>
       <p id="trainingMode"></p>
       <section class="console">
@@ -240,7 +287,7 @@
       <div class="buttons">
         <button id="practiceReset"></button>
         <button id="practiceMix"></button>
-        <button class="primary" id="practiceBack" data-text="select"></button>
+        <button class="primary" id="practiceBack" data-text="backLabel"></button>
       </div>
     </dialog>
     <dialog id="help" class="archive" data-label="guide">
@@ -263,6 +310,7 @@
           <p class="note" id="advice"></p>
           <div class="actions">
             <button id="advance" class="primary" autofocus></button>
+            <button id="practice" data-text="practice"></button>
             <span id="motionNotice"></span>
           </div>
         </div>
@@ -330,10 +378,12 @@
           <canvas id="openingInk" width="760" height="463"></canvas>
           <span lang="ja">開けてください</span>
         </div>
-        <canvas id="signature" width="1540" height="304" aria-label="Ryzakka"></canvas>
+        <canvas id="signature" width="1500" height="400" aria-label="Ryzakka"></canvas>
+        <span class="release" id="closingVersion" hidden></span>
       </div>
       <button id="studioSkip" data-text="skip"></button>
     </dialog>
+    <img id="makerIcon" src="ryzakka-icon.png" hidden alt="" />
   <template>Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

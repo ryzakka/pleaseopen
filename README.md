@@ -9,7 +9,7 @@ dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
 Logo Please Open muncul lebih dulu, disusul logo kecil Ryzakka di bawahnya.
 Pembuka berdurasi 3,6 detik dan hanya diputar saat halaman dimuat.
-Di menu, arahkan kursor ke simbol R atau ketuk untuk melihat nama lengkap.
+Di menu, arahkan kursor ke ikon merah Ryzakka atau ketuk untuk melihat nama lengkap.
 Ketuk lagi atau ketuk di luar logo untuk meringkasnya.
 Ketuk layar atau tekan Spasi, Enter, atau Esc untuk melewati pembuka dan
 kredit setelah epilog. Suara pembuka mengikuti izin putar otomatis peramban.
@@ -23,11 +23,23 @@ panggil, atau lampu merah untuk mencoba memancing reaksi. Lift kadang diam.
 Waktu berhenti selama tab tersembunyi atau pemain membuka dialog dan bab.
 Suara mengikuti pengaturan gim dan izin putar otomatis peramban.
 
+## Pengaturan
+
+Ketuk roda gigi di sudut kanan atas beranda untuk mengatur suara, layar penuh
+(jika tersedia), dan bahasa. **Kredit** menampilkan logo Ryzakka dan versi gim.
+Ketuk di mana saja untuk menutup kredit.
+
+**Kode hadiah** belum memberikan hadiah. Kode tester membuka semua bab
+selama satu sesi dengan catatan progres dan skor tersendiri di memori.
+Pilih **Akhiri sesi uji** atau muat ulang halaman untuk kembali ke simpanan
+asli. Browser memeriksa kode secara lokal. Fitur ini hanya untuk pengujian
+dan tidak memberikan hak akses server.
+
 ## Bahasa
 
-Di kanan bawah menu utama, pilih **Indonesia**, **English**, **日本語**,
+Di **Pengaturan**, pilih **Indonesia**, **English**, **日本語**,
 **简体中文** (Mandarin Sederhana), atau **한국어** (Korea)
-lewat ikon globe. Bahasa awal adalah Indonesia. Pilihan ini berlaku untuk
+lewat menu bahasa. Bahasa awal adalah Indonesia. Pilihan ini berlaku untuk
 menu, panduan, panel lift, petunjuk, takarir, hasil, dan semua akhir cerita.
 Logo *Please Open* dan papan di dalam ilustrasi tetap seperti aslinya.
 Bahasa disimpan di `pleaseopen.language`, terpisah dari progres dan rekor.
@@ -208,9 +220,10 @@ guncangan tambahan.
 
 ## Latihan sebelum bab janggal
 
-Di layar **Pilih bab**, pilih salah satu Bab 01–12 yang sudah terbuka.
-Tekan **Latihan** di samping tombol masuk. Kamu bisa kembali kapan saja
-tanpa mengubah rekor atau progres bab.
+Pilih **Cara bermain** di beranda atau di sampul bab, lalu **Latihan**.
+Pilih **Pola ketukan** atau **Ketukan arah**. Pemilih bab mengatur tempo
+dan jenis tombol. Latihan tersedia untuk semua bab dan tidak membuka
+bab yang terkunci atau mengubah rekor.
 
 - **Panduan** memperagakan ketukan, jeda merah, tekan-tahan, dan irama
   dalam empat tahap pelan. Ikuti aba-aba pada tombol yang menyala.
@@ -218,7 +231,8 @@ tanpa mengubah rekor atau progres bab.
   pengejar atau batas waktu keseluruhan. Ulangi bagian yang meleset.
 - Di KRL, pilih **Macet**, **Padam**, **Pantul**, atau **Relai**. Gunakan
   panah kiri untuk tombol hijau dan kanan untuk jingga. Spasi menutup pintu.
-- Ketuk **Pilih bab** untuk kembali, lalu tekan tombol masuk jika sudah siap.
+- Ketuk **Kembali** untuk melanjutkan panduan. Jika masuk dari sampul bab,
+  tombol **Pilih bab** akan mengembalikanmu ke sampul yang sama.
 
 ## Saat pintu tertahan
 

@@ -5814,3 +5814,43 @@ test("Fault escalation and release windows follow the four campaign bands", () =
     assert.ok(soft.margin>late.margin && soft.lunge<late.lunge && soft.band>late.band);
   }
 });
+
+test("Tester runs open all 12 chapters and keep player saves and survival records isolated", () => {
+  const { busRecord } = require("./bus.js");
+  const old = global.localStorage;
+  const saved = new Map();
+  global.localStorage = {
+    getItem: key => saved.get(key) ?? null,
+    setItem: (key,value) => saved.set(key,value),
+  };
+  try {
+    const player = progressLog(busRecord(),busRecord("pleaseopen.rail.1"));
+    player.complete(0,9);
+    player.bus.note(12);
+    player.rail.note(17);
+    const original = new Map(saved);
+    const temp = progressLog(busRecord(null),busRecord(null),true);
+    assert.equal(temp.record(0),null);
+    assert.equal(temp.bus.best,0);
+    for(let n=0;n<12;n++) {
+      assert.equal(temp.prerequisite(n),null);
+      assert.ok(temp.available(n));
+      assert.ok(!temp.cleared(n));
+    }
+    assert.ok(!temp.available(12));
+    temp.complete(11,25);
+    temp.complete(8,16);
+    temp.bus.note(80);
+    temp.rail.note(90);
+    assert.deepEqual([temp.record(11),temp.record(8),temp.record(6),temp.record(7)],[25,16,80,90]);
+    assert.deepEqual(saved,original);
+    assert.equal(player.unlocked(),1);
+    assert.equal(player.record(0),9);
+    assert.equal(player.record(11),null);
+    assert.equal(player.bus.best,12);
+    assert.equal(player.rail.best,17);
+    assert.ok(!progressLog().available(11));
+  } finally {
+    global.localStorage = old;
+  }
+});

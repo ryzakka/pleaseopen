@@ -745,92 +745,138 @@ form button {
 .intro p {
   white-space: pre-line;
 }
-.language {
-  position: absolute;
-  bottom: max(3.8dvh, env(safe-area-inset-bottom));
-  right: 4vw;
-  display: flex;
-  align-items: center;
-  color: #cdc2ad;
-  background: #090809c9;
+/* One control over the cover. Keep the in-game tools inside the cab. */
+#settingsButton {
+  position:absolute;
+  top:max(4.8dvh,env(safe-area-inset-top));
+  right:max(4vw,env(safe-area-inset-right));
+  width:clamp(46px,5.8dvh,64px);
+  aspect-ratio:1;
+  color:#dfd5bf;
+  background:#080707aa;
+  border-color:#af96746e;
 }
-.language svg {
-  position: absolute;
-  left: 0.72em;
-  color: #c79272;
-  pointer-events: none;
+#settingsButton svg {width:52%;height:52%}
+#settingsButton:hover {color:#fff5db;border-color:#c69173;background:#2c1e18d9}
+#testFlag {
+  position:absolute;
+  top:max(5.6dvh,env(safe-area-inset-top));
+  right:calc(4vw + clamp(58px,7dvh,84px));
+  color:#f8cca1;
+  background:#2a0b04e8;
+  border:1px solid #a7452e;
+  font-size:12px;
+  letter-spacing:.06em;
+  padding:7px 10px;
 }
+#settingsPanel {
+  position:fixed;
+  inset:max(4.5dvh,env(safe-area-inset-top)) max(4vw,env(safe-area-inset-right)) auto auto;
+  width:min(370px,92vw);
+  max-height:89dvh;
+  margin:0;
+  padding:17px 24px 20px;
+  background:linear-gradient(125deg,#291f19b3,#090809ec),url(assets/grain.svg),#171412;
+  scrollbar-width:thin;
+  color-scheme:dark;
+}
+#settingsPanel::backdrop {background:#03020285}
+#settingsPanel header,.setting,#giftEntry {display:flex;align-items:center;gap:12px}
+#settingsPanel header {justify-content:space-between;margin:0 0 10px}
+#settingsPanel h2 {
+  color:#f3e8d2;
+  font:normal 25px Mincho,var(--cjk,Japanese);
+  letter-spacing:.045em;
+  margin:0;
+}
+#closeSettings {border:0;width:44px;height:44px;margin-right:-8px;background:none}
+#closeSettings:hover {color:#ff9f7c}
+#settingsPanel .setting {
+  position:relative;
+  width:100%;
+  height:54px;
+  justify-content:start;
+  border:none;
+  border-top:1px solid #b1916a42;
+  font:15px Mono,var(--cjk,Japanese);
+  letter-spacing:0;
+  text-transform:none;
+  text-align:left;
+  background:transparent;
+  cursor:pointer;
+}
+#settingsPanel .setting:hover {color:#fff2dc;background:#a37d5715}
+.setting svg {color:#cba282;width:20px;height:20px;pointer-events:none}
+.setting :is(i,b) {margin-left:auto}
+.setting b {font:26px/1 Mono;color:#bc9473;margin-right:7px}
+#gift[aria-expanded=true] b {transform:rotate(90deg)}
+.setting i {width:38px;height:20px;background:#161312;border:1px solid #655443;padding:3px}
+.setting i:before {content:"";display:block;background:#897865;width:12px;height:12px}
+.setting[aria-checked=true] i {background:#6a2115;border-color:#c05e40}
+.setting[aria-checked=true] i:before {margin-left:auto;background:#ffdaa2;box-shadow:0 0 7px #ff703d88}
 .language::after {
-  content: "";
-  position: absolute;
-  right: 1em;
-  width: 0.36em;
-  height: 0.36em;
-  transform: translateY(-2px) rotate(45deg);
-  border: solid currentColor;
-  border-width: 0 1px 1px 0;
-  pointer-events: none;
+  content:"";position:absolute;right:8px;width:6px;height:6px;
+  transform:translateY(-2px) rotate(45deg);
+  border:solid #bc9473;border-width:0 1px 1px 0;pointer-events:none;
 }
 #language {
-  color-scheme: dark;
-  appearance: none;
-  background: none;
-  border: 1px solid #b1a48a69;
-  border-radius: 0;
-  padding: 0 2.4rem 0 2.6rem;
-  min-height: 44px;
-  font: clamp(13px, 1vw, 17px) Mono, var(--cjk, Japanese), Japanese, Chinese, Korean, monospace;
-  color: inherit;
-  cursor: pointer;
+  position:absolute;
+  inset:0;
+  width:100%;height:100%;
+  text-align:right;
+  text-align-last:right;
+  color:#d5b38e;
+  appearance:none;
+  background:none;
+  border:none;
+  padding:0 28px 0 0;
+  font:14px Mono,var(--cjk,Japanese),Japanese,Chinese,Korean,monospace;
+  cursor:pointer;
 }
-#language:is(:focus-visible, :hover) {
-  border-color: #e7ba85;
-  color: #fff6dd;
+#language option {text-align:left;background:#161210}
+#giftForm {margin:0 0 12px}
+#giftEntry {gap:6px}
+#giftValue {
+  min-width:0;flex:1;
+  font:16px Mono,monospace;letter-spacing:.08em;text-transform:uppercase;
+  background:#090708;color:#f3e6c8;
+  border:1px solid #786449;
+  height:44px;padding:0 10px;user-select:text;
 }
-#language option {
-  color: var(--white);
-  background: #171312;
+#giftForm button {font:14px Mono,var(--cjk,Japanese);height:44px;letter-spacing:0;text-transform:none}
+#giftEntry button {flex:0 0 auto;width:auto;padding:0 12px}
+#giftNotice {color:#f0bc95;font:13px/1.55 Mono,var(--cjk,Japanese);margin:0 0 10px}
+#giftNotice:empty {display:none}
+#giftEntry:not([hidden]) + #giftNotice {margin-top:8px}
+#creditsPanel {
+  width:100vw;height:100dvh;max-width:none;max-height:none;
+  padding:0;margin:0;background:#060505;outline:none;border:0;
 }
-:root:is(:lang(ja),:lang(zh),:lang(ko)),
-:is(:lang(ja),:lang(zh),:lang(ko)):is(.brand, dialog p, ol, #reelSite, #skip, #hint, #cabSite) {
-  font-family: Mono, var(--cjk, Japanese), serif;
-  line-break: strict;
+#creditsPanel::backdrop {background:#060505}
+#closeCredits {
+  width:100%;height:100%;border:0;outline:0;background:radial-gradient(ellipse,#19121270,#000);
+  flex-direction:column;gap:2dvh;
 }
-:is(:lang(ja),:lang(zh),:lang(ko)):is(button, h2, #subtitle) {
-  font-family: Mincho, var(--cjk, Japanese), serif;
+#closeCredits img {width:min(64vw,68dvh,470px)}
+.release {font:clamp(12px,1.8dvh,18px) Mono;letter-spacing:.15em;color:#b8a992;text-transform:none}
+
+@media (max-width:600px) {
+  .foot {line-height:1.5;font-size:10px}
+  .foot svg {flex-shrink:0}
+  #settingsPanel {padding-inline:18px}
+  #settingsPanel .setting {font-size:14px}
+  #language {font-size:13px}
+  #testFlag {font-size:10px;padding-inline:6px}
 }
-:is(:lang(ja),:lang(zh),:lang(ko)):is(#result button, #story button) {
-  white-space: nowrap;
+@media (max-aspect-ratio:6/5),(max-height:540px) {
+  #settingsButton {top:max(1.8dvh,env(safe-area-inset-top))}
+  #testFlag {top:max(2.45dvh,env(safe-area-inset-top))}
 }
-@media (max-width: 600px) {
-  .foot {
-    right: calc(4vw + 148px);
-    bottom: calc(max(3.8dvh, env(safe-area-inset-bottom)) + 22px);
-    transform: translateY(50%);
-    line-height: 1.5;
-    font-size: 10px;
-  }
-  .foot svg {
-    flex-shrink: 0;
-  }
-  #language {
-    padding: 0 1.9rem 0 2rem;
-  }
-  .language svg {
-    width: 1em;
-    left: 0.55em;
-  }
-  .language::after {
-    right: 0.78em;
-  }
-}
-@media (max-height: 540px) and (orientation: landscape) {
-  .language {
-    bottom: 2dvh;
-  }
-  #language {
-    min-height: 36px;
-  }
+@media (max-height:540px) and (orientation:landscape) {
+  #settingsPanel {inset-block-start:2dvh;max-height:96dvh;padding-block:7px 12px}
+  #settingsPanel .setting {height:43px}
+  #settingsPanel header {margin:0}
+  #settingsPanel h2 {font-size:21px}
 }
 
 /* The bus is a single moving view, including its destination blind. */
@@ -1388,48 +1434,36 @@ form button {
 
 /* Developer signature and the two ends of the reel. */
 .booting #menu, .booting .tools { visibility:hidden }
-/* Clip the wordmark after the folded R. Leave a full tap target around it. */
+/* The folded mark fills the first 40% of the supplied horizontal lockup. */
 .developer {
-  --size: clamp(132px, 9.5vw, 168px);
+  --size:clamp(130px,10vw,186px);
   position:absolute;
-  bottom:max(3.8dvh,env(safe-area-inset-bottom));
-  right:calc(4vw + max(168px, 5rem + 7vw));
-  height:44px;
-  min-width:44px;
-  padding:0 7px;
+  right:max(4vw,env(safe-area-inset-right));
+  bottom:max(4dvh,env(safe-area-inset-bottom));
+  height:max(44px,5dvh);
+  min-width:46px;
   border:0;
   background:none;
-  filter:sepia(.26) brightness(.81) drop-shadow(0 2px 3px black);
+  filter:drop-shadow(0 2px 4px #000);
 }
 .developer:hover {background:none}
-.developer span {
-  width:calc(var(--size) * .201);
-  overflow:hidden;
-  transition:width .32s cubic-bezier(.2,.7,.2,1);
-}
+.developer span {display:block;width:calc(var(--size)*.413);overflow:hidden;transition:width .3s ease}
 .developer img {display:block;width:var(--size)}
-.developer[aria-expanded="true"] span {width:var(--size)}
-@media (prefers-reduced-motion:reduce) {
-  .developer span {transition:none}
-}
-@media (max-width:900px) and (orientation:portrait) {
-  .intro {bottom:max(14dvh,calc(max(3dvh,env(safe-area-inset-bottom)) + 84px))}
-  .language,.developer {bottom:max(3dvh,env(safe-area-inset-bottom))}
-  .developer {
-    --size:clamp(104px, calc(85vw - 157px), 140px);
-    right:auto;
-    left:calc(var(--edge) - 8px);
-  }
+.developer[aria-expanded=true] span {width:var(--size)}
+@media (prefers-reduced-motion:reduce) {.developer span {transition:none}}
+@media (max-aspect-ratio:6/5) {
+  .intro {bottom:max(14dvh,calc(env(safe-area-inset-bottom) + 75px))}
+  .developer {--size:clamp(97px,29vw,140px);bottom:max(2.5dvh,env(safe-area-inset-bottom))}
   .foot {
-    bottom:calc(max(3dvh,env(safe-area-inset-bottom)) + 50px);
-    right:4vw;
-    transform:none;
+    bottom:calc(max(2.5dvh,env(safe-area-inset-bottom)) + 22px);
+    right:calc(6vw + clamp(97px,29vw,140px));transform:translateY(50%);line-height:1.4;
   }
 }
-@media (max-width:900px) and (orientation:landscape) {
-  .developer {right:calc(4vw + 158px);bottom:max(1dvh,env(safe-area-inset-bottom));--size:110px}
-  .foot {bottom:max(3dvh,env(safe-area-inset-bottom));max-width:36vw;line-height:1.35;transform:none}
+@media (max-height:540px) and (orientation:landscape) {
+  .developer {bottom:max(1dvh,env(safe-area-inset-bottom));--size:110px}
+  .foot {bottom:max(3dvh,env(safe-area-inset-bottom));line-height:1.35}
 }
+
 #studio {
   position:fixed;
   inset:0;
@@ -1590,14 +1624,14 @@ form button {
   box-shadow:inset 0 0 9vh #af201fab;
 }
 
-/* Chapter rehearsal. Keep the record separate from both actions. */
-#story:not(.locked) .actions:has(#practice:not([hidden])) {
+/* Chapter guide. Keep the record separate from both actions. */
+#story:not(.locked) .actions:has(#chapterGuide:not([hidden])) {
   display:grid;
   grid-template-columns:max-content max-content;
   gap:8px clamp(8px,1vw,18px);
 }
-#story .actions:has(#practice:not([hidden])) #record {grid-column:1/-1}
-#practice {gap:.55em;color:#e6caa2}
+#story .actions:has(#chapterGuide:not([hidden])) #record {grid-column:1/-1}
+#chapterGuide,#practice {gap:.55em;color:#e6caa2}
 #practice::before {
   width:.85em;height:.75em;border:0;
   background:linear-gradient(90deg,currentColor 20%,transparent 20% 40%,currentColor 40% 60%,transparent 60% 80%,currentColor 80%);
@@ -1638,7 +1672,7 @@ form button {
 #trainer[data-contact=done] #trainingHint {color:#b4efab}
 #trainer .buttons button {height:auto;min-height:46px;padding:6px}
 @media (max-width:540px), (max-height:540px) {
-  #story .actions:has(#practice:not([hidden])) button {padding-inline:.9em;font-size:clamp(11px,3.5vw,14px)}
+  #story .actions:has(#chapterGuide:not([hidden])) button {padding-inline:.9em;font-size:clamp(11px,3.5vw,14px)}
   #trainer button, #trainer p {font-size:13px}
   #practiceMeter {font-size:15px;padding-inline:6px}
   #trainer .console {padding:10px}
@@ -1646,7 +1680,7 @@ form button {
 @media (max-height:520px) and (orientation:landscape) {
   #trainer {width:min(94vw,740px);padding:16px 20px}
   #trainer[open] {display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
-  #trainer .console {grid-column:2;grid-row:1/6;align-content:center}
+  #trainer .console {grid-column:2;grid-row:1/8;align-content:center}
   #trainer .buttons {grid-column:1/-1}
   #trainer h2 {margin:.2em 0;font-size:20px}
   #trainer p {margin:5px 0;font-size:12px}
@@ -1718,4 +1752,64 @@ form button {
   .filmLine {flex-wrap:wrap;gap:3px}
   #filmHint {font-size:13px;min-height:4.35em}
   #dollFilm button {font-size:13px;padding:0 .4em}
+}
+
+#help .actions {display:grid;grid-template-columns:max-content max-content;gap:10px}
+#motionNotice {grid-column:1/-1;max-width:52ch}
+#practice:disabled {opacity:.55}
+.practiceKinds {display:flex;gap:6px}
+.practiceKinds button {height:40px;flex:1}
+#trainingChapter {
+  width:100%;min-width:0;height:40px;margin-block:8px;
+  color-scheme:dark;background:#100d0c;border:1px solid #70594a;color:var(--white);
+  font:14px Mono,var(--cjk,Japanese);padding-inline:8px;
+}
+@media (max-width:540px),(max-height:540px) {
+  #help .actions button {padding-inline:.85em;font-size:clamp(12px,3.45vw,15px)}
+  #trainer .buttons {margin-top:8px}
+}
+@media (max-height:520px) and (orientation:landscape) {
+  #trainer .practiceKinds button,#trainingChapter {height:32px}
+  #trainer .practiceKinds,#trainingChapter,#trainingFaults {grid-column:1}
+  #trainer #trainingHint {min-height:2em}
+}
+:root:is(:lang(ja),:lang(zh),:lang(ko)),
+:is(:lang(ja),:lang(zh),:lang(ko)):is(.brand, dialog p, ol, #reelSite, #skip, #hint, #cabSite) {
+  font-family: Mono, var(--cjk, Japanese), serif;
+  line-break: strict;
+}
+:is(:lang(ja),:lang(zh),:lang(ko)):is(button, h2, #subtitle) {
+  font-family: Mincho, var(--cjk, Japanese), serif;
+}
+:is(:lang(ja),:lang(zh),:lang(ko)):is(#result button, #story button) {
+  white-space: nowrap;
+}
+
+#closingVersion {display:block;margin:2dvh auto 0;text-align:center}
+#trainer :is(p,button,select) {font-family:Mono,var(--cjk,Japanese),monospace}
+#trainer h2 {font-family:Mincho,var(--cjk,Japanese),serif}
+#trainer button {min-width:0;overflow-wrap:anywhere}
+@media (max-height:700px) and (orientation:portrait) {
+  #trainer {padding:13px 16px}
+  #trainer h2 {margin:3px 0 6px;font-size:20px}
+  #trainer p {margin:6px 0;font-size:12px;line-height:1.4}
+  #trainer #trainingHint {min-height:2.8em}
+  #trainer .console {padding:7px 10px}
+  #trainer .contacts {padding-top:6px}
+  #trainer .buttons button {min-height:39px}
+  #trainer button {font-size:12px}
+  #trainer .practiceKinds button,#trainingFaults button,#trainingChapter {height:35px}
+  #trainingChapter {margin-block:5px}
+}
+@media (max-height:350px) and (orientation:landscape) {
+  #trainer {padding:10px 14px}
+  #trainer h2 {margin:3px 0;font-size:17px}
+  #trainer .slate {font-size:11px}
+  #trainer p {margin:3px 0;font-size:11px}
+  #trainer #trainingChapter {margin:3px 0}
+  #trainer .buttons {margin-top:4px}
+}
+@media (max-width:360px) {
+  #testFlag {top:calc(2dvh + 48px);right:4vw}
+  #giftValue {letter-spacing:0}
 }

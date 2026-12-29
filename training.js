@@ -95,6 +95,7 @@ function bindTraining() {
     };
   }
   dialog.onkeydown = e => {
+    if (e.target === picker) return;
     const arrows = train() && ["ArrowLeft","ArrowRight"].includes(e.code);
     const contact = [left,right].includes(e.target);
     if (!arrows && e.code !== "Space" && !(contact && e.code === "Enter")) return;
@@ -115,10 +116,14 @@ function bindTraining() {
     p = null;
   };
 
-  el("practice").onclick = () => {
-    if (!ready || !logbook.available(selected)) return;
-    id = selected;
-    fx.init();
+  const picker = el("trainingChapter");
+  let lastTapChapter = 0;
+  function configure(chosen) {
+    id = chosen;
+    if (!train()) lastTapChapter = id;
+    picker.value = String(id);
+    el("tapMode").setAttribute("aria-pressed",!train());
+    el("arrowMode").setAttribute("aria-pressed",train());
     const title = train() ? words.rail.unknown : id===6 ? words.bus.odd :
       id===dollId || chapterNumber(id)<=3 ? chapters[id].name : id===mineId ? words.training.brake : id===siteId ? words.training.cage :
       id===3 || id===4 ? words.odd+" · 00" : words.odd;
@@ -131,7 +136,7 @@ function bindTraining() {
     fault = id===shopId ? "shutter" : "odd";
     const canvas = right.firstElementChild;
     if (train()) {
-      fault = "pressure";
+      fault = "relay";
       for (const name of ["pressure","power","rebound","relay"]) {
         const b = document.createElement("button");
         b.textContent = words.training[name];
@@ -146,6 +151,20 @@ function bindTraining() {
     left.setAttribute("aria-label",words.rail.open);
     right.setAttribute("aria-label",(train() ? words.rail : id===shopId ? words.shop : id===6 ? words.bus : words).close);
     begin(true);
+  }
+  el("tapMode").onclick = () => configure(lastTapChapter);
+  el("arrowMode").onclick = () => configure(7);
+  picker.onchange = () => configure(Number(picker.value));
+  el("practice").onclick = () => {
+    if (!ready) return;
+    fx.init();
+    const origin = el("story").open ? selected : logbook.unlocked();
+    lastTapChapter = origin === 7 ? 0 : origin;
+    const lift = lessonChapters.includes(origin) ? 0 : origin;
+    picker.replaceChildren(...campaign.map(n => new Option(
+      digits(chapterNumber(n)) + " · " + chapters[n].name, String(n)
+    )));
+    configure(lessonChapters[lessonIndex - 3] ?? lift);
     dialog.showModal();
   };
 }

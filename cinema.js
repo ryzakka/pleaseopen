@@ -189,7 +189,7 @@ function chapterCard(n) {
   el("site").textContent = c.site;
   el("warning").textContent = locked ? chapterRequirement(previous, n) : c.warning;
   el("enter").disabled = locked || !ready;
-  el("practice").hidden = locked || !ready;
+  el("chapterGuide").hidden = locked || !ready;
   el("enter").textContent = !ready ? words.loading : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))
@@ -202,14 +202,21 @@ function chapterCard(n) {
     startDrizzle();
   }
 }
+function lessonForChapter(id) {
+  const special = lessonChapters.indexOf(id);
+  return special < 0 ? 2 : special + 3;
+}
 function guidePage(n) {
   if (loadFailed) return;
   lessonIndex = n;
+  const fromChapter = el("story").open;
+  el("guideBack").querySelector("span").textContent = fromChapter ? words.select : words.menu;
+  el("practice").disabled = !ready;
   const pages = words.lessons.length;
   const [heading, text, hint] = words.lessons[n];
   slate("lessonNo", words.step + " " + digits(n + 1), digits(pages));
   el("helpHeading").textContent = heading;
-  el("lessonTitle").textContent = n >= 3 ? chapters[[shopId, 6, 7, dollId][n - 3]].site : words.lift;
+  el("lessonTitle").textContent = n >= 3 ? chapters[lessonChapters[n - 3]].site : words.lift;
   el("lesson").textContent = text + (n >= 4 && n <= 5 ? " " + journeyGoal(n + 2) : "");
   el("advice").textContent = hint;
   el("advance").textContent = n === pages - 1 ? words.ok : words.advance;
