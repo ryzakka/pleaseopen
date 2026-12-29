@@ -39,9 +39,9 @@ dan tidak memberikan hak akses server.
 
 ## Bahasa
 
-Di **Pengaturan**, pilih **Indonesia**, **English**, **日本語**,
-**简体中文** (Mandarin Sederhana), atau **한국어** (Korea)
-lewat menu bahasa. Bahasa awal adalah Indonesia. Pilihan ini berlaku untuk
+Ketuk ikon globe di sudut kanan atas beranda atau buka **Pengaturan → Bahasa**.
+Bahasa awal adalah **English**. Pilihan lain meliputi **Indonesia**, **日本語**,
+**简体中文** (Mandarin Sederhana), dan **한국어** (Korea). Pilihan ini berlaku untuk
 menu, panduan, panel lift, petunjuk, takarir, hasil, dan semua akhir cerita.
 Logo *Please Open* dan papan di dalam ilustrasi tetap seperti aslinya.
 Bahasa disimpan di `pleaseopen.language`, terpisah dari progres dan rekor.

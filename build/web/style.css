@@ -733,8 +733,8 @@ form button {
   unicode-range: U+3000-303F, U+AC00-D7A3;
 }
 [lang="ja"] {--cjk:Japanese}
-#language option:lang(zh) {font-family:Chinese,serif}
-#language option:lang(ko) {font-family:Korean,serif}
+:is(#language,#menuLanguage) option:lang(zh) {font-family:Chinese,serif}
+:is(#language,#menuLanguage) option:lang(ko) {font-family:Korean,serif}
 :lang(ko):is(.intro p,.archive h3,.archive p,#hint,#subtitle) {
   word-break:keep-all;
   overflow-wrap:anywhere;
@@ -745,23 +745,37 @@ form button {
 .intro p {
   white-space: pre-line;
 }
-/* One control over the cover. Keep the in-game tools inside the cab. */
-#settingsButton {
+.menuControls {
   position:absolute;
   top:max(4.8dvh,env(safe-area-inset-top));
   right:max(4vw,env(safe-area-inset-right));
+  display:flex;
+  gap:9px;
+}
+.menuControls :is(button,.quickLanguage) {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
   width:clamp(46px,5.8dvh,64px);
-  aspect-ratio:1;
+  height:clamp(46px,5.8dvh,64px);
   color:#dfd5bf;
   background:#080707aa;
-  border-color:#af96746e;
+  border:1px solid #af96746e;
 }
-#settingsButton svg {width:52%;height:52%}
-#settingsButton:hover {color:#fff5db;border-color:#c69173;background:#2c1e18d9}
+.menuControls svg {width:52%;height:52%}
+.menuControls :is(button,.quickLanguage):hover {color:#fff5db;border-color:#c69173;background:#2c1e18d9}
+.quickLanguage:focus-within {outline:2px solid white;outline-offset:4px}
+#menuLanguage {
+  position:absolute;inset:0;width:100%;height:100%;
+  font:16px Mono,Japanese,Chinese,Korean,monospace;
+  color:var(--white);opacity:0;cursor:pointer;
+}
 #testFlag {
   position:absolute;
-  top:max(5.6dvh,env(safe-area-inset-top));
-  right:calc(4vw + clamp(58px,7dvh,84px));
+  top:calc(100% + 9px);
+  right:0;
+  white-space:nowrap;
   color:#f8cca1;
   background:#2a0b04e8;
   border:1px solid #a7452e;
@@ -833,7 +847,7 @@ form button {
   font:14px Mono,var(--cjk,Japanese),Japanese,Chinese,Korean,monospace;
   cursor:pointer;
 }
-#language option {text-align:left;background:#161210}
+:is(#language,#menuLanguage) option {text-align:left;background:#161210}
 #giftForm {margin:0 0 12px}
 #giftEntry {gap:6px}
 #giftValue {
@@ -891,8 +905,10 @@ form button {
   #testFlag {font-size:10px;padding-inline:6px}
 }
 @media (max-aspect-ratio:6/5),(max-height:540px) {
-  #settingsButton {top:max(1.8dvh,env(safe-area-inset-top))}
-  #testFlag {top:max(2.45dvh,env(safe-area-inset-top))}
+  .menuControls {top:max(1.8dvh,env(safe-area-inset-top))}
+}
+@media (max-width:480px) {
+  .menuControls {flex-direction:column-reverse}
 }
 @media (max-height:540px) and (orientation:landscape) {
   #settingsPanel {inset-block-start:2dvh;max-height:96dvh;padding-block:7px 12px}
@@ -1747,7 +1763,6 @@ form button {
 
 #closingVersion {display:block;margin:2dvh auto 0;text-align:center}
 @media (max-width:360px) {
-  #testFlag {top:calc(2dvh + 48px);right:4vw}
   #giftValue {letter-spacing:0}
 }
 

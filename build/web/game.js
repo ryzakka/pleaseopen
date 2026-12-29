@@ -23428,6 +23428,9 @@ document.onvisibilitychange = () => {
 };
 
 const languageKey = "pleaseopen.language";
+const languagePickers = [el("language"), el("menuLanguage")];
+// Both native pickers use the same names and language tags.
+for (const option of el("language").options) el("menuLanguage").append(option.cloneNode(true));
 let words, uiScript;
 function updateLoading() {
   el("loading").textContent = loadFailed
@@ -23438,10 +23441,10 @@ function updateLoading() {
 // The picker lives on the title screen. Refresh the labels in place so
 // switching languages also works with storage disabled or a slow connection.
 function applyLanguage(code) {
-  if (!Object.hasOwn(languages, code)) code = "id";
+  if (!Object.hasOwn(languages, code)) code = "en";
   words = languages[code];
   chapters = chapterList(words);
-  el("language").value = code;
+  for (const picker of languagePickers) picker.value = code;
   document.documentElement.lang = code;
   // Canvas labels use the same regional glyphs as the menu.
   uiScript = code === "zh-Hans" ? "Chinese" : code === "ko" ? "Korean" : "Japanese";
@@ -23462,18 +23465,19 @@ function applyLanguage(code) {
   updateLoading();
   updateTools();
 }
-let initialLanguage = "id";
+let initialLanguage;
 try {
-  initialLanguage = localStorage.getItem(languageKey) || "id";
+  initialLanguage = localStorage.getItem(languageKey);
 } catch {}
 applyLanguage(initialLanguage);
 bindSettings();
 setupSignature();
 openStudio();
-el("language").onchange = (event) => {
+function changeLanguage(event) {
   const code = event.target.value;
   applyLanguage(code);
   try {
     localStorage.setItem(languageKey, code);
   } catch {}
-};
+}
+for (const picker of languagePickers) picker.onchange = changeLanguage;

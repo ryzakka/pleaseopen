@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -62,6 +62,11 @@
           <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
         </symbol>
         <symbol id="return" viewBox="0 0 24 24"><path d="M20 12H3m7-7-7 7 7 7"/></symbol>
+        <symbol id="globe" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9" />
+          <ellipse cx="12" cy="12" rx="4" ry="9" />
+          <path d="M3 12h18" />
+        </symbol>
       </defs>
     </svg>
     <main id="menu">
@@ -81,7 +86,7 @@
         </h1>
         <p data-text="tagline"></p>
         <div class="buttons">
-          <button class="primary" id="start">Mulai cerita</button>
+          <button class="primary" id="start">Start game</button>
           <button id="guide" data-text="guide"></button>
         </div>
         <div id="loading" role="status"></div>
@@ -92,13 +97,19 @@
       <button class="developer" id="developer" aria-label="Ryzakka" aria-expanded="false">
         <span><img id="wordmark" src="assets/ryzakka.png" alt="" draggable="false" /></span>
       </button>
-      <button id="settingsButton" data-label="settings" aria-haspopup="dialog" aria-controls="settingsPanel">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m10 2-.5 2.4-2 .9-2.1-1.4-2.6 3.2 1.6 2-.5 2.1-2.2 1 .9 4 2.4.1 1.4 1.7-.6 2.3 3.7 1.7 1.5-2h2l1.5 2 3.7-1.7-.6-2.3 1.4-1.7 2.4-.1.9-4-2.2-1-.5-2.1 1.6-2-2.6-3.2-2.1 1.4-2-.9L14 2Z"/>
-          <circle cx="12" cy="12" r="3.6"/>
-        </svg>
-      </button>
-      <span id="testFlag" hidden data-text="tester"></span>
+      <div class="menuControls">
+        <label class="quickLanguage">
+          <svg aria-hidden="true"><use href="#globe"/></svg>
+          <select id="menuLanguage" data-label="language"></select>
+        </label>
+        <button id="settingsButton" data-label="settings" aria-haspopup="dialog" aria-controls="settingsPanel">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m10 2-.5 2.4-2 .9-2.1-1.4-2.6 3.2 1.6 2-.5 2.1-2.2 1 .9 4 2.4.1 1.4 1.7-.6 2.3 3.7 1.7 1.5-2h2l1.5 2 3.7-1.7-.6-2.3 1.4-1.7 2.4-.1.9-4-2.2-1-.5-2.1 1.6-2-2.6-3.2-2.1 1.4-2-.9L14 2Z"/>
+            <circle cx="12" cy="12" r="3.6"/>
+          </svg>
+        </button>
+        <span id="testFlag" hidden data-text="tester"></span>
+      </div>
     </main>
     <dialog id="settingsPanel" aria-labelledby="settingsTitle">
       <header><h2 id="settingsTitle" data-text="settings"></h2>
@@ -111,11 +122,7 @@
         <svg aria-hidden="true"><use href="#expand"/></svg><span data-text="fullscreen"></span><i></i>
       </button>
       <label class="setting language">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <ellipse cx="12" cy="12" rx="4" ry="9" />
-          <path d="M3 12h18" />
-        </svg>
+        <svg aria-hidden="true"><use href="#globe"/></svg>
         <span data-text="language"></span>
         <select id="language" data-label="language">
           <option value="id" lang="id">Indonesia</option>
