@@ -221,15 +221,18 @@ guncangan tambahan.
 ## Latihan sebelum bab janggal
 
 Pilih **Cara bermain** di beranda atau di sampul bab, lalu **Latihan**.
-Latihan langsung dimulai di depan pintu. Ikuti aba-aba dengan tombol yang
+Latihan langsung dimulai di depan pintu. Ikuti aba-aba pada tombol yang
 menyala. Setiap masukan yang benar merapatkan pintu sedikit demi sedikit.
+Garis merah di bawah petunjuk menunjukkan sisa jarak hantu ke pintu.
+Salah ketuk membuatnya makin cepat. Jika hantu sampai lebih dulu,
+latihan otomatis mengulang pola yang sama setelah sekitar setengah detik.
 Ketuk nomor di sebelah **Latihan** untuk berpindah bab. Semua bab boleh
 dicoba tanpa membuka bab yang terkunci atau mengubah rekor.
 
 - Ikon panah melingkar mengulang empat tahap pelan dalam **Panduan**.
   Berhenti saat merah, tahan hingga diminta melepas, dan ketuk sesuai irama.
-- Ikon panah bersilang memulai **Pola acak** dengan tempo akhir bab. Tidak ada
-  pengejar atau batas waktu keseluruhan. Ulangi bagian yang meleset.
+- Ikon panah bersilang memulai **Pola acak** dengan tempo akhir bab.
+  Ketuk lagi untuk mendapatkan pola baru.
 - Di daftar bab, pilih KRL **Macet**, **Padam**, **Pantul**, atau **Relai**. Gunakan
   panah kiri untuk tombol hijau dan kanan untuk jingga. Spasi menutup pintu.
 - Ketuk panah kiri untuk kembali ke **Cara bermain**. Jika masuk dari sampul bab,

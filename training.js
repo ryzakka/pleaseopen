@@ -1,10 +1,32 @@
-// Draw an unoccupied stop using the same physical doors as the live route.
-// Only accepted inputs move the latch. No pursuit clock or journey is started.
-function practiceScene(level, seconds, closed) {
+// Use the live projection, character sheets and foot contacts. No campaign
+// actors or records are touched when the rehearsal restarts.
+function practicePursuer(actor, motion) {
+  const {left, contacts, speed, u} = motion;
+  const phase = contacts * 2;
+  const step = Math.sin(contacts * Math.PI);
+  const stride = speed >= 2 ? 1.7 : 1;
+  const {height,feet} = standingProjection(left / 2);
+  const light = .49 + .57 * u;
+  ctx.save();
+  actorSpace();
+  if (chapter === dollId) {
+    const pose = [2,3,4,3][Math.floor(phase) % 4];
+    sprite([art.broken,...brokenRects[0][pose]],480+height*.018*step,
+      Math.min(542,feet),height*.51,light);
+  } else {
+    const size = height * chapters[chapter].height[actor.role];
+    const frame = castFrame(actor,phase,true);
+    sprite(frame,480+size*.014*stride*step,feet,
+      size*(1-.014*stride*step*step),light);
+  }
+  ctx.restore();
+}
+
+function practiceScene(level, seconds, closed, motion) {
   if (chapter === 7) renderRail(level, seconds, closed);
   else if (chapter === 6) renderBus(level, seconds, closed);
   else if (chapter === shopId) {
-    renderShop({phase:"practice", position:.55*(1-closed), age:seconds,
+    renderShop({phase:"practice", position:.55*(1-closed), age:seconds, motion,
       moveAt:-1, minute:0, span:0}, seconds);
   } else {
     ctx.fillStyle = "#090807";
@@ -18,13 +40,8 @@ function practiceScene(level, seconds, closed) {
       ctx.drawImage(art.watchers,480-width/2,0,width,540);
     } else {
       drawHall(level,seconds);
-      const role = [0,0,1,1,0,1][chapter] ?? 0;
-      ctx.save();
-      ctx.translate(480,0);
-      ctx.scale(.9/layout.aspect,1);
-      sprite(castFrame({cast:chapter,role},0,true),0,374,172,.63);
-      ctx.restore();
     }
+    practicePursuer(level.actors[0],motion);
     elevator.doors(ctx,closed,true,reduced,null,0,null,{aperture:1-closed},0);
     ctx.restore();
     elevator.light(ctx,seconds,reduced,layout.aspect,0);
@@ -39,6 +56,7 @@ function bindTraining() {
   const guidedButton = el("practiceReset"), mixButton = el("practiceMix");
   let p, fault, guided, source, previous, frameId, level, origin;
   let closed, target, lastPaint, panel;
+  let template, chase, retryIn, footfall;
   function render(feedback) {
     if (p.done) {
       cab.dataset.contact = "done";
@@ -68,7 +86,9 @@ function bindTraining() {
       elevator.paintDestinations(el("destinations"), layout,
         {next:40, numbers:layout.tall ? [40] : numbers});
     }
-    practiceScene(level,p.time,closed);
+    const motion = chase.event.path.sample(chase.now);
+    meter.style.setProperty("--life", p.done ? 0 : 1-motion.u);
+    practiceScene(level,chase.now,closed,motion);
     lastPaint = now;
   }
 
@@ -76,9 +96,33 @@ function bindTraining() {
     if (!dialog.open || !p) return;
     const dt = Math.max(0,Math.min(.08,(now-previous)/1000));
     previous = now;
+    if (retryIn > 0) {
+      retryIn -= dt;
+      if (retryIn <= 0) return restart();
+      frameId = requestAnimationFrame(tick);
+      return;
+    }
     if (!p.done) {
       const before = p.time, mistakes = p.mistakes;
-      advancePattern(p,dt);
+      advancePractice(chase,dt);
+      if (chase.now >= chase.deadline) {
+        source = p.held = null;
+        retryIn = .55;
+        cab.dataset.contact = cab.dataset.drill = "stop";
+        if (!reduced) cab.dataset.recoil = "1";
+        el("cadenceCue").textContent = "↻";
+        hint.textContent = words.training.retry;
+        hint.classList.add("miss");
+        fx.relayFault(1,{id:chapter,side:0,move:level.crawl ? "crawl" : "rush"});
+        drawPractice(now);
+        frameId = requestAnimationFrame(tick);
+        return;
+      }
+      const motion = chase.event.path.sample(chase.now);
+      if (Math.floor(motion.contacts) > footfall) {
+        footfall = Math.floor(motion.contacts);
+        fx.step(motion.left/2,0,motion.speed>=2,level.crawl);
+      }
       const beat = p.stages[p.index].type === "beat";
       if (crossedBeat(p,before)) fx.relayTick(chapter);
       const missed = mistakes !== p.mistakes;
@@ -88,15 +132,24 @@ function bindTraining() {
     // Keep the metronome at display rate even on slow phones.
     const moving = closed !== target;
     if (moving) closed = reduced ? target : Math.min(target, closed + dt*1.15);
-    if (moving || (!p.done && !reduced && now-lastPaint >= 50)) drawPractice(now);
+    if (moving || (!p.done && now-lastPaint >= 33)) drawPractice(now);
     if (!p.done || closed !== target) frameId = requestAnimationFrame(tick);
   }
 
   function begin(slow) {
-    cancelAnimationFrame(frameId);
     guided = slow;
     mixButton.setAttribute("aria-pressed",!guided);
-    p = practicePattern(chapterNumber(chapter),fault,guided,reduced);
+    template = practicePattern(chapterNumber(chapter),fault,guided,reduced);
+    restart();
+  }
+
+  function restart() {
+    cancelAnimationFrame(frameId);
+    chase = practiceChase(template,chapter,fault);
+    p = chase.p;
+    level.actors[0].track = chase.event.path;
+    retryIn = footfall = 0;
+    delete cab.dataset.recoil;
     closed = target = .09;
     source = null;
     delete hint.dataset.help;
@@ -107,13 +160,15 @@ function bindTraining() {
   }
 
   function input(open, up, key) {
-    if (!dialog.open || !p || p.done || (up && key !== source)) return;
+    if (!dialog.open || !p || retryIn > 0 || p.done || (up && key !== source)) return;
     const stage = p.stages[p.index];
     const scored = patternPress(p,open,up);
     source = p.held != null ? key : null;
     let error;
     if (scored) {
-      target = p.done ? 1 : target + .91/p.total;
+      if (!guided) chase.scale = finalApproach(p,chase.deadline-chase.now,chase.scale);
+      // Keep a sightline to the pursuer until the last contact locks the door.
+      target = p.done ? 1 : target + .75/p.total;
       // Avoid a second tick between steady pulses. Keep the stage brake.
       if (!p.steady || stage.type !== "beat" || !p.hits) fx.relayTick(chapter,!p.hits);
     } else if (p.time < p.start) error = "stop";
@@ -173,8 +228,14 @@ function bindTraining() {
     fault = kind || (chapter === 7 ? "relay" : chapter === shopId ? "shutter" : "odd");
     el("trainingNumber").textContent = digits(chapterNumber(chapter));
     level = {
-      chapter, actors:[], floor:50, number:1, road:0,
-      hall:[0,1,2,0,1,1,0,2,0,7,0,3][chapter],
+      chapter, floor:50, number:1, road:0,
+      crawl:chapter === shopId || chapter === dollId,
+      actors:[{
+        cast:chapter, role:[0,0,1,1,0,1,3,0][chapter] ?? 0, kind:"G",
+        start:0, at:Infinity, reveal:0, runAt:Infinity, heat:0,
+        offset:0, lane:0, flank:0, approach:"alley",
+      }],
+      hall:[0,1,2,0,1,1,4,2,0,7,0,3][chapter],
       name:chapters[chapter].panel,
     };
     equipCabin();

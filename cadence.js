@@ -1,4 +1,4 @@
-const advanceThreat = (typeof module === "undefined" ? Stride : require("./stride.js")).advance;
+const strideModel = typeof module === "undefined" ? Stride : require("./stride.js");
 // Rows use campaign numbers, never the internal scene IDs. Times are real
 // seconds. The margin is the target at full pressure, after the last input.
 // min/max stages, spare, pulse, green, release
@@ -218,7 +218,7 @@ function advancePattern(p, dt, drill) {
   }
   if (p.held != null && p.time > p.held + s.duration + s.band) doorFault(p);
   const chase = dt - 0.25 * replay;
-  return drill ? advanceThreat(drill, chase) : chase * p.speed;
+  return drill ? strideModel.advance(drill, chase) : chase * p.speed;
 }
 
 function patternPress(p, open, release = false) {
@@ -253,7 +253,8 @@ function patternPress(p, open, release = false) {
   return true;
 }
 
-// Practice has no pursuer or deadline. Both drills use the live input rules.
+// The guided lesson replaces the generated stages, so its deadline must
+// include its own pauses, hold and three slower pulses.
 function practicePattern(bab, kind, guided, reduced, random = Math.random) {
   const p = doorPattern(bab, kind, reduced, random, 1);
   if (!guided) return p;
@@ -269,10 +270,34 @@ function practicePattern(bab, kind, guided, reduced, random = Math.random) {
     lead: type === "beat" ? 0.8 * ease : 0,
     tempo: (p.steady ? 1.15 : 0.95) * ease,
   }));
-  p.freeBeats = Infinity;
+  p.interval = .25 * ease;
+  p.margin = 2.5 * ease;
+  p.chargeAt = 4;
+  p.freeBeats = 1;
+  p.budget = p.margin;
+  for (const s of p.stages) {
+    const read = .45 * ease;
+    s.cost = s.pause + (s.type === "beat" ? s.lead + s.n*s.tempo :
+      s.type === "hold" ? read + s.duration + .2*ease : read + (s.n-1)*p.interval);
+    p.budget += s.cost;
+  }
   p.total = p.stages.reduce((n, s) => n + s.n, 0);
   p.beat = p.stages[0].tempo;
   return p;
+}
+
+// The template stays pristine across retries. Only the scalar counters
+// change during play, never the stage order, contacts or beat durations.
+function practiceChase(template, chapter, kind) {
+  const p = {...template};
+  const deadline = p.budget;
+  const path = strideModel.challenge({},kind,0,deadline,deadline,chapter);
+  return {p, event:{path}, now:0, deadline, scale:1};
+}
+
+function advancePractice(d, dt) {
+  if (d.p.done || d.now >= d.deadline) return;
+  d.now = Math.min(d.deadline, d.now + advancePattern(d.p,dt,d));
 }
 
 if (typeof module !== "undefined")
@@ -280,6 +305,8 @@ if (typeof module !== "undefined")
     doorPace,
     crossedBeat,
     practicePattern,
+    practiceChase,
+    advancePractice,
     finalApproach,
     challengePattern,
     doorPattern,

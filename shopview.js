@@ -975,7 +975,14 @@ function renderShop(v, seconds) {
     spill.addColorStop(1, "#dbe8d027");
     g.fillStyle = spill;
     g.fillRect(0, H * 0.67, W, H * 0.33);
-    if (!crossing && v.phase !== "practice") shopThreshold(g, v, W, H);
+    if (v.phase === "practice") {
+      const {u,contacts} = v.motion;
+      const reach = Math.sin(contacts * Math.PI);
+      shopBody(g, {
+        role:2, ghost:true, pose:6, age, reach:.73 + .23*reach,
+        scale:H*(.45+.98*u), x:W*(.5+.019*reach), floor:H*(.73+.23*u),
+      });
+    } else if (!crossing) shopThreshold(g, v, W, H);
     const shade = g.createLinearGradient(0, H - gap, 0, H - gap + H * 0.036);
     shade.addColorStop(0, "#060303cd");
     shade.addColorStop(1, "#0000");

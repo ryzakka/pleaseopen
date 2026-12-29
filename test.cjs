@@ -5854,3 +5854,68 @@ test("Tester runs open all 12 chapters and keep player saves and survival record
     global.localStorage = old;
   }
 });
+
+test("Practice pursuers reach the door, then retry the exact cues with a fresh clock", () => {
+  const {practiceChase,advancePractice} = require("./cadence.js");
+  const {campaign} = require("./story.js");
+  for (const [i,id] of campaign.entries()) for (const guided of [true,false]) {
+    const kind = id===8 ? "shutter" : id===7 ? "relay" : "odd";
+    const template = practicePattern(i+1,kind,guided,false,()=>.31);
+    const d = practiceChase(template,id,kind);
+    const path = d.event.path;
+    assert.equal(path.steps,id===8 ? 4 : 16);
+    let left = path.steps;
+    for (let n=0; n<800 && d.now<d.deadline; n++) {
+      advancePractice(d,.05);
+      const next = path.sample(d.now);
+      assert.ok(next.left < left);
+      left = next.left;
+    }
+    assert.equal(left,0);
+    assert.equal(d.now,d.deadline);
+    const replay = practiceChase(template,id,kind);
+    assert.equal(replay.now,0);
+    assert.equal(replay.p.time,0);
+    assert.equal(replay.p.speed,1);
+    assert.equal(replay.p.mistakes,0);
+    assert.equal(replay.p.index,0);
+    assert.equal(replay.p.held,null);
+    assert.equal(replay.p.stages,d.p.stages);
+    assert.equal(replay.event.path.sample(0).left,path.steps);
+    doorFault(replay.p);
+    advancePractice(replay,.07);
+    assert.ok(replay.now > .07);
+    assert.equal(template.mistakes,0);
+  }
+});
+
+test("Correct practice taps, holds and beats stop the threat in every chapter", () => {
+  const {practiceChase,advancePractice} = require("./cadence.js");
+  const {campaign} = require("./story.js");
+  for (const [i,id] of campaign.entries()) for (const reduced of [true,false]) {
+    for (const guided of [true,false]) {
+      const kinds = id===7 ? ["pressure","rebound","power","relay"] : [id===8?"shutter":"odd"];
+      for (const kind of kinds) {
+        const template = practicePattern(i+1,kind,guided,reduced,()=>.4);
+        const d = practiceChase(template,id,kind), p = d.p;
+        for (const s of p.stages) {
+          advancePractice(d,p.start-p.time);
+          for (let j=0;j<s.n;j++) {
+            advancePractice(d,s.type==="beat" ? p.beat-p.time : j ? .14 : .24);
+            if (s.type==="hold") {
+              patternPress(p,s.open);
+              advancePractice(d,s.duration+.12);
+            }
+            assert.ok(d.now<d.deadline);
+            assert.ok(patternPress(p,s.open,s.type==="hold"));
+            if (!guided) d.scale = finalApproach(p,d.deadline-d.now,d.scale);
+          }
+        }
+        assert.ok(p.done);
+        const finished = d.now;
+        advancePractice(d,30);
+        assert.equal(d.now,finished);
+      }
+    }
+  }
+});

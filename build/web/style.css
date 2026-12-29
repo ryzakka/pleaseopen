@@ -1776,7 +1776,7 @@ form button {
 #trainer #cab[data-chapter="8"].portrait + .drillNav {
   top:16%;
 }
-#trainingHint,#trainer #cab :is(#count,#hint),#trainer #cadence::after {display:none}
+#trainingHint,#trainer #cab :is(#count,#hint) {display:none}
 #trainer #cab #cadence {
   width:min(90%,clamp(302px,45dvh,480px));bottom:8%;top:auto;
   padding:.65em 1em .72em;font-size:clamp(15px,2.2dvh,22px);
@@ -1784,8 +1784,9 @@ form button {
   background:linear-gradient(90deg,#090807b8,#080706ef 20% 80%,#090807b8);
 }
 #trainer #cab.portrait #cadence {bottom:max(19%,94px)}
-#trainer #cab[data-chapter="7"] #cadence {bottom:25%}
-#trainer #cab[data-chapter="8"] #cadence {bottom:23%}
+#trainer #cab[data-chapter="7"].portrait #cadence {bottom:23%}
+#trainer #cab[data-chapter="7"]:not(.portrait) #cadence {width:min(43%,420px);bottom:4%}
+#trainer #cab[data-chapter="8"] #cadence {top:24%;bottom:auto}
 #trainer #trainingHint {
   display:grid;align-items:center;min-height:2.8em;margin-top:.6em;
   font-size:clamp(12px,1.68dvh,17px);font-weight:normal;line-height:1.4;
@@ -1799,5 +1800,5 @@ form button {
   #trainer #cab:is([data-chapter="6"],[data-chapter="7"]) #cadence {
     left:5%;transform:none;bottom:5%;
   }
-  #trainer #cab[data-chapter="8"] #cadence {bottom:12%}
+  #trainer #cab[data-chapter="8"] #cadence {top:19%;bottom:auto}
 }
