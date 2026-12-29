@@ -46,14 +46,14 @@ function shopPhoto(g, inside) {
   const width = Math.min(img.width, (height * w) / h);
   g.drawImage(img, (img.width - width) / 2, inside ? 0 : 630, width, height, 0, 0, w, h);
 }
-function shopFace(g, role, x, y, size) {
+function shopFace(g, role, x, y, size, age) {
   if (role === "leaper") {
-    drawLeapFace(g,visitor.leap,x,y-size*.47,size);
+    drawLeapFace(g,visitor.leap,x,y-size*.47,size,age);
     return;
   }
   const img = role < 3 ? art.shopFaces : art.shopMasks;
   const n = img.width / 3;
-  g.drawImage(
+  Fright.portrait(g,age,
     img,
     n * (role % 3) + 4,
     n * 1.09,
@@ -919,7 +919,10 @@ function renderShop(v, seconds) {
   g.fillRect(0, 0, w, h);
   if (state === "caught") {
     const size = Math.max(h * 1.19, w * 0.83) * (1 + 0.16 * smooth(t / 0.46));
-    shopFace(g, shopAttacker(v), w / 2 + (reduced ? 0 : Math.sin(t * 110) * 8), h / 2 + size * 0.47, size);
+    g.save();
+    if (!reduced) Fright.camera(g,v,t,w,h);
+    shopFace(g, shopAttacker(v), w / 2 + (reduced ? 0 : Math.sin(t * 110) * 4), h / 2 + size * 0.47, size,t);
+    g.restore();
     if (t > 0.93) {
       g.fillStyle = "rgba(9,3,2," + smooth((t - 0.93) / 0.69) + ")";
       g.fillRect(0, 0, w, h);

@@ -67,10 +67,10 @@ function planMutations(stops, chapter, seal, reduced, haunting, random = Math.ra
 
 if (typeof module !== "undefined") module.exports = {planMutations};
 
-function mutationPortrait(g, actor, x, y, size) {
+function mutationPortrait(g, actor, x, y, size, age) {
   const img = actor.cast === 3 ? art.minatoFaces : art.kuroganeFaces;
   const side = img.width / 2;
-  g.drawImage(img, actor.role % 2 * side, (actor.role >> 1) * side, side, side,
+  Fright.portrait(g,age,img, actor.role % 2 * side, (actor.role >> 1) * side, side, side,
     x - size / 2, y - size * .44, size, size);
 }
 

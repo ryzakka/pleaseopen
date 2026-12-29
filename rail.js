@@ -260,7 +260,7 @@ function railScare(actor, zoom, shake) {
   const img = actor.signal ? art.aoneFaces : art.railGhosts;
   const role = actor.signal?.id ?? actor.role;
   const size = 560 + zoom * 286;
-  ctx.drawImage(img, (role % 2) * 627 + 4, (role >> 1) * 627 + 4, 619, 619,
+  Fright.portrait(ctx,t,img, (role % 2) * 627 + 4, (role >> 1) * 627 + 4, 619, 619,
     480 - size / 2 + shake, 270 - size / 2, size, size);
 }
 

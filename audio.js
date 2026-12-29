@@ -2070,8 +2070,13 @@ const fx = (() => {
       play(3120, 170, 0.76, 0.32, 0, true);
       play(174, 53, 0.9, 0.21);
     },
-    alarm(worker, spirit, form) {
+    alarm(worker, spirit, form, releases) {
       cut();
+      for (const time of releases || []) {
+        play(940, 164, .122, .21, time, true, master, .004);
+        play(178, 57, .127, .18, time+.008);
+        play(1620, 530, .071, .12, time+.242, true);
+      }
       const high = form === "cartBoy" || spirit === 0 || form === "doll" || form === "teke";
       const options = { rate: spirit === 2 ? 0.94 : 1, limit: 1.54 };
       sample(high ? "hit" : "impact", .36, master, {limit:1.54});

@@ -6,13 +6,17 @@ visitorLayer.height = 610;
 const brush = visitorLayer.getContext("2d");
 
 // Use the same iris, lighting and socket details as the impact portraits.
-function eye(x, y, guard) {
+function eye(x, y, guard, pose) {
   const g = brush;
   g.save();
   g.translate(x, y);
   g.filter = "brightness(1.42)";
   g.beginPath();
   if (guard) {
+    if (pose) {
+      g.rotate(pose.rotation);
+      g.scale(pose.radius/28,pose.radius/28);
+    }
     g.arc(0, 0, 6.7, 0, 2 * Math.PI);
     g.clip();
     g.drawImage(art.scares, 1140, 203, 54, 54, -6.7, -6.7, 13.4, 13.4);
@@ -92,15 +96,16 @@ function transformFace(a, time, phase) {
       g.fill();
       g.shadowBlur = 0;
       if (guard) {
-        const dx = x + side * 5 * progress + Math.sin(elapsed * 17 + side) * 4;
-        const dy = (23 + side * 2 + 2 * Math.cos(phase * 3)) * progress;
+        const pose = reduced ? null : Fright.looseEye(elapsed*1.7+.135,side);
+        const dx = x + (pose ? pose.x*.14 : side*5*progress) + Math.sin(elapsed*17+side)*4;
+        const dy = (pose ? pose.y*.16 : (23+side*2)*progress) + 2*Math.cos(phase*3)*progress;
         g.strokeStyle = "#c1b6a3";
         g.lineWidth = 1.3;
         g.beginPath();
         g.moveTo(x, 3);
         g.lineTo(dx, dy);
         g.stroke();
-        eye(dx, dy, true);
+        eye(dx, dy, true, pose);
       } else eye(x, 0, false);
       g.restore();
     }
@@ -216,10 +221,10 @@ function drawVisitor(a, time, m, peek, pose) {
 
 // Each portrait has its own eye line. The same face fills the cabin
 // if the disguised runner beats the closing doors.
-function grinPortrait(g, skin, size) {
+function grinPortrait(g, skin, size, age) {
   const cell = art.grin.width / 2;
   const eyeY = [243, 241, 211, 223][skin] / cell;
-  g.drawImage(
+  Fright.portrait(g,age,
     art.grin,
     (skin % 2) * cell + 2,
     Math.floor(skin / 2) * cell + 2,
@@ -293,7 +298,7 @@ function grinFrame(a, m, frame) {
 }
 function visitorScare(actor, z, shake) {
   if (actor.mutation) {
-    mutationPortrait(ctx, actor, 480 + shake, 270, 625 + z * 185);
+    mutationPortrait(ctx, actor, 480 + shake, 270, 625 + z * 185,t);
     return true;
   }
   if (actor.form==="cartBoy") {
@@ -303,7 +308,7 @@ function visitorScare(actor, z, shake) {
   if (actor.cast === mineId) {
     const tile = actor.pit?.collapse ? 3 : actor.role;
     const w = art.mineFaces.width/2, size=590+z*260;
-    ctx.drawImage(art.mineFaces,tile%2*w+2,(tile>>1)*w+2,w-4,w-4,
+    Fright.portrait(ctx,t,art.mineFaces,tile%2*w+2,(tile>>1)*w+2,w-4,w-4,
       480+shake-size/2,270-size*.45,size,size);
     return true;
   }
@@ -312,7 +317,7 @@ function visitorScare(actor, z, shake) {
     const image = actor.form==="breach" ? art.kasumiFaces : actor.portrait==null ? art.siteFaces : art.rescueFaces;
     const side = image.width/2;
     const size = 615 + z*206;
-    ctx.drawImage(image,(tile%2)*side+4,(tile>>1)*side+4,
+    Fright.portrait(ctx,t,image,(tile%2)*side+4,(tile>>1)*side+4,
       side-8,side-8,480+shake-size/2,270-size*.44,size,size);
     return true;
   }
@@ -322,14 +327,14 @@ function visitorScare(actor, z, shake) {
     ctx.save();
     ctx.translate(480 + shake, 270 + rise * 112 * drift);
     ctx.rotate((rise || -1) * .21 * drift);
-    drawHuntFace(ctx, actor, 0, 0, 622 + 258 * z);
+    drawHuntFace(ctx, actor, 0, 0, 622 + 258 * z,t);
     ctx.restore();
     return true;
   }
   if (actor.omen) {
     const {chapter, row} = actor.omen;
     const size = 628 + 276 * z;
-    ctx.drawImage(art.omenFaces, (chapter-3)*512+2, row*512+2, 508, 508,
+    Fright.portrait(ctx,t,art.omenFaces, (chapter-3)*512+2, row*512+2, 508, 508,
       480 + shake - size/2, 270 - size*0.47, size, size);
     return true;
   }
@@ -345,7 +350,11 @@ function visitorScare(actor, z, shake) {
       ctx.translate(480 + shake, 202);
       ctx.filter = "brightness(1.32) contrast(1.22)";
       const zoom = actor.oddAttack && layout.tall ? 1880 + z * 630 : 2950 + z * 1670;
-      castPortrait(ctx, actor, zoom);
+      if (actor.cast === 6 && !reduced && nightFaces.includes(actor.face))
+        Fright.rider(ctx,actor,zoom,t);
+      else if (!reduced && (actor.cast ?? chapter)<5 && actor.form!=="runner")
+        Fright.resident(ctx,actor,actor.cast ?? chapter,t,z);
+      else castPortrait(ctx, actor, zoom);
     }
     ctx.restore();
     return true;
@@ -354,7 +363,7 @@ function visitorScare(actor, z, shake) {
     ctx.save();
     ctx.translate(480 + shake, 181);
     ctx.rotate(-actor.lane * 0.08);
-    grinPortrait(ctx, skin, 870 + z * 260);
+    grinPortrait(ctx, skin, 870 + z * 260,t);
     ctx.restore();
     return true;
   }
@@ -368,12 +377,18 @@ function visitorScare(actor, z, shake) {
   const w = Math.floor(sheet.width / grid),
     h = Math.floor(sheet.height / grid);
   // In the narrow crop, center the tilted gaze so both eyes survive the shake.
-  const focusX = drowned && layout.tall ? 504 : 480;
+  const focusX = layout.tall && !reduced && form==="neck" ? 564 :
+    drowned && layout.tall ? 504 : 480;
   const scale = 1.04 + 0.21 * z;
   ctx.save();
   ctx.translate(480 + shake, 270);
+  if (!reduced && Fright.isGuard(actor)) {
+    Fright.guard(ctx,t,z,layout.tall);
+    ctx.restore();
+    return true;
+  }
   ctx.scale(scale, scale);
-  ctx.drawImage(
+  Fright.portrait(ctx,t,
     sheet,
     (i % grid) * w + 2,
     Math.floor(i / grid) * h + 2,

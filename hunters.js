@@ -173,12 +173,12 @@ const huntFrames = [
     [979, 1012, 202, 295],
   ],
 ];
-function drawHuntFace(g, actor, x, y, size) {
+function drawHuntFace(g, actor, x, y, size, age) {
   const { row, chapter } = actor.hunt;
   const image = art.huntFaces,
     w = image.width / 4,
     h = image.height / 3;
-  g.drawImage(
+  Fright.portrait(g,age,
     image,
     (chapter - 2) * w + 2,
     row * h + 2,

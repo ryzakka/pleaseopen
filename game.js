@@ -464,7 +464,8 @@ function catchPlayer(a) {
   t = 0;
   closeButton.disabled = true;
   el("hint").textContent = "";
-  fx.alarm(a.mask ? a.role : null, a.role, a.form);
+  fx.alarm(a.mask ? a.role : null, a.role, a.form,
+    !reduced && chapter!==dollId && Fright.isGuard(a) ? Fright.releases : null);
 }
 function leaveLanding() {
   const people = stop.actors.filter((a) => a.kind === "H" && blocked(a));
@@ -1205,10 +1206,12 @@ function renderScene() {
   if (state === "caught") {
     ctx.fillStyle = "#090203";
     ctx.fillRect(0, 0, 960, 540);
-    const shake = reduced ? 0 : Math.sin(t * 120) * 10;
+    const shake = reduced ? 0 : Math.sin(t * 120) * (2+8*Math.exp(-t*6));
     const z = reduced ? 1 : smooth(t / 0.21);
+    ctx.save();
+    if (chapter !== dollId && !reduced) Fright.camera(ctx,killer,t);
     if (chapter === dollId) dollScare(killer,t);
-    else if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260);
+    else if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260,t);
     else if (killer.forest) forestScare(killer,t,shake);
     else if (chapter === 7) railScare(killer, z, shake);
     else if (!visitorScare(killer, z, shake)) {
@@ -1235,6 +1238,8 @@ function renderScene() {
       );
       ctx.restore();
     }
+    ctx.restore();
+    if (chapter !== dollId && !reduced) Fright.foreground(ctx,killer,t);
     ctx.fillStyle = "rgba(12,0,0," + smooth((t - 0.83) / 0.77) + ")";
     ctx.fillRect(0, 0, 960, 540);
     return;

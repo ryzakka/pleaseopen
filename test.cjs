@@ -6681,3 +6681,49 @@ test("Pursuit accelerates the pulse, keeps relay cues clear and respects reduced
   const f=distress.tick(s,.1,.3,1,false,true);
   assert.ok(f.crash && !f.x && !f.y && !f.roll && !f.swing);
 });
+
+const fright = require("./fright.js");
+test("Only the exposed guard portrait releases both eyes, on separate sound cues",()=>{
+  assert.ok(fright.isGuard({form:"guard"}));
+  for (const extra of [{role:0},{leap:{}},{hunt:{}},{omen:{}}])
+    assert.ok(!fright.isGuard({form:"guard",...extra}));
+  const [first,second]=fright.releases;
+  assert.ok(first>0 && second-first>.14);
+  for (const side of [-1,1]) {
+    const at=side===-1 ? first : second;
+    const eye=dt=>fright.looseEye(at+dt,side);
+    assert.equal(eye(0).y,0);
+    assert.ok(eye(.11).radius>40 && eye(.11).y<25);
+    assert.ok(eye(.244).y>120 && eye(.32).y<eye(.244).y);
+    assert.ok(Math.abs(eye(.71).rotation)<.1);
+    for(let frame=0;frame<100;frame++) {
+      const pose=eye(frame/60);
+      assert.ok(Math.abs(pose.x)<62 && pose.y<150);
+      assert.ok(Number.isFinite(pose.rotation));
+    }
+  }
+  assert.equal(fright.looseEye(first+.14,1).radius,21);
+});
+
+test("Close-up attacks enter from their approach direction and settle before fade",()=>{
+  const up=fright.motion({hunt:{kind:"swing"}},0);
+  const down=fright.motion({crawl:true},0);
+  assert.ok(up.y<0 && down.y>0);
+  const neck={form:"neck"}, leap={leap:{}};
+  assert.ok(fright.motion(neck,0).tilt<-.3);
+  assert.ok(fright.motion(leap,.34).scale>fright.motion(neck,.34).scale);
+  for(const actor of [neck,leap,{crawl:true},{entry:{type:"ceiling"}}]) {
+    const end=fright.motion(actor,1.1);
+    assert.equal(end.scale,1);
+    assert.ok(Math.abs(end.tilt)<.01 && Math.abs(end.y)<1);
+  }
+});
+
+test("Facial joints follow rectangular close-ups and cropped supermarket rows",()=>{
+  const wide={width:1672,height:941};
+  assert.equal(fright.portraitIndex("scares",wide,2,472),2);
+  assert.equal(fright.portraitIndex("scares",wide,838,472),3);
+  assert.equal(fright.portraitIndex("shopMasks",{width:1536},1028,558),2);
+  assert.equal(fright.portraitIndex("last",{width:1122},282.5,1123),17);
+  assert.equal(fright.portraitIndex("huntFaces",{width:1448},1088,726),11);
+});

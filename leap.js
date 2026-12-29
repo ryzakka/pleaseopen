@@ -367,11 +367,11 @@ function leapPhoto(identity) {
   return [image,col*w+2,row*h+2,w-4,h-4];
 }
 
-function drawLeapFace(g,j,x,y,size) {
+function drawLeapFace(g,j,x,y,size,age) {
   g.save();
   g.translate(x,y);
   g.filter="brightness(1.14) contrast(1.1)";
-  g.drawImage(...leapPhoto(j.identity),-size/2,-size/2,size,size);
+  Fright.portrait(g,age,...leapPhoto(j.identity),-size/2,-size/2,size,size);
   g.filter="none";
   const shade = g.createRadialGradient(0,0,size*.26,0,0,size*.49);
   shade.addColorStop(0,"#09020300");
