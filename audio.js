@@ -741,6 +741,10 @@ const fx = (() => {
         play(1240, 1070, 2.5, 0.04, 0, true, master, .47);
       }
     },
+    lastKnocks() {
+      if (!ac || muted) return;
+      for (const delay of [.38,.78,1.18,2.94,3.34,3.74]) knock(delay,.066);
+    },
     memory(count, tile) {
       if (!ac || muted) return;
       // The lift falls quiet, leaving only the intercom and the rain.

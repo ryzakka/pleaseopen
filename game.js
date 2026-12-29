@@ -71,6 +71,7 @@ Promise.all([
   lettering,
   el("makerIcon").decode(),
   ...[
+    "absence","reunion","snapshots","keepsakes",
     ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
@@ -140,6 +141,7 @@ Promise.all([
   .then(() => {
     renderGhost = makeGhostRenderer(art.ghosts);
     ready = true;
+    el("archiveButton").disabled=false;
     mountFoyer();
     if (el("story").open) chapterCard(selected);
     if (el("help").open) guidePage(lessonIndex);
@@ -249,6 +251,7 @@ function start() {
     Leap.plan(stops,chapterNumber(chapter),reduced,chapters[chapter].rate,haunting);
     Struggle.plan(stops,chapter,chapters[chapter].rate,reduced,haunting);
   }
+  Album.cast(chapter,stops);
   fx.building(chapter);
   index = 0;
   passengers = [];
@@ -423,7 +426,8 @@ function finish(lost) {
     const total = logbook.latest.reduce((n, v) => n + v, 0);
     el("summary").textContent += " " + words.total(total, !!ending, rescueTotal);
     if (ending) el("summary").textContent += " " + ending.title;
-    playMemory(!next ? ending : null);
+    const tape=recordChapter(chapter,passengers,missedFloors.flatMap(s=>s.people));
+    playMemory(!next ? ending : null,tape);
     return;
   }
   showResult();
@@ -503,10 +507,10 @@ function boardPassenger(a) {
     );
 }
 function stepGame(dt) {
+  if (state === "memory") return advanceMemory(dt);
   if (chapter === shopId) return updateShop(dt);
   if (chapter === 7) busRun.clock += dt;
   if (state === "platform") return;
-  if (state === "memory") return advanceMemory(dt);
   const prev = t;
   const event = stop.incident;
   if (
@@ -1187,8 +1191,8 @@ function drawBoarding() {
 }
 
 function draw() {
-  if (chapter === shopId) { renderShop(visitor, shift.seconds); present(); return; }
   if (state === "memory") return memoryScene();
+  if (chapter === shopId) { renderShop(visitor, shift.seconds); present(); return; }
   if (!isLift(chapter)) {
     if (state === "caught") {
       renderScene();
@@ -1387,7 +1391,7 @@ function frame(now) {
   }
   update(Math.min(0.08, Math.max(0, (now - lastFrame) / 1000)));
   lastFrame = now;
-  if (state === "result") return;
+  if (state === "result" || state === "menu") return;
   draw();
   requestAnimationFrame(frame);
 }
@@ -1416,15 +1420,16 @@ el("next").onclick = () => {
 };
 
 el("skip").onclick = endMemory;
+el("nextShot").onclick = () => {
+  if (state === "memory") advanceMemory(montage[shotIndex].duration-t+.001);
+};
+el("archiveButton").onclick = openArchive;
+el("closeVault").onclick = () => el("vault").close();
 el("epilogue").onclick = () => {
   const ending = storyEnding(logbook.latest, words);
   if (!ending) return;
   el("result").close();
-  if (chapter === 6 && busRun.first) {
-    passengers = busRun.first.passengers;
-    missedFloors = busRun.first.missedFloors;
-    playMemory(ending);
-  } else playMemory(ending, true);
+  playMemory(ending,chapter===6 ? busRun.first : null);
   lastFrame = performance.now();
   draw();
   requestAnimationFrame(frame);
@@ -1517,7 +1522,10 @@ document.addEventListener("keydown", (e) => {
   }
   if (!isLift(chapter) && e.code === "KeyP" && !e.repeat) el("pauseBus").click();
   if (state === "memory") {
-    if (e.code === "Escape") endMemory();
+    if (e.code === "Escape") {
+      e.preventDefault();
+      if (!e.repeat) endMemory();
+    }
     return;
   }
   if (e.code === "Space" && !["menu", "result"].includes(state)) {
@@ -1576,6 +1584,8 @@ function applyLanguage(code) {
   for (const picker of languagePickers) picker.value = code;
   el("languageCode").textContent = code.split("-")[0].toUpperCase();
   document.documentElement.lang = code;
+  el("archiveButton").textContent=filmWords().labels[0];
+  el("nextShot").setAttribute("aria-label",filmWords().labels[13]);
   // Canvas labels use the same regional glyphs as the menu.
   uiScript = code === "zh-Hans" ? "Chinese" : code === "ko" ? "Korean" : "Japanese";
   document.documentElement.style.setProperty("--cjk", uiScript);

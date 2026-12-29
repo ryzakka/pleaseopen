@@ -42,11 +42,11 @@ function chapterShots(c, missedFloors, aboard, pack) {
 }
 if (typeof module !== "undefined") module.exports = { chapterShots };
 
-let montage, shotIndex;
-function playMemory(ending, replay = false) {
-  montage = replay
-    ? []
-    : chapterShots(chapter, missedFloors, passengers, words);
+let montage, shotIndex, afterMemory;
+function playMemory(ending,tape,done) {
+  afterMemory=done;
+  montage=tape ? filmScript(tape) : [];
+  fx.stopEffects();
   if (ending) {
     montage.push({
       exterior: chapter,
@@ -70,11 +70,14 @@ function playMemory(ending, replay = false) {
 function beginShot() {
   const shot = montage[shotIndex];
   if (shot.credit) return showStudioCredit();
+  showFilmLabels(shot);
+  el("nextShot").hidden=shotIndex===montage.length-1;
   slate("reelChapter", words.chapter(digits(chapterNumber(chapter))), chapters[chapter].hour.replace(".", ":"));
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
   el("subtitle").textContent = shot.line;
-  fx.memory(shot.people?.length ?? 0, shot.crowd ? 6 : shot.lobby ? 4 : 5);
+  if (shot.illustration==="absence" && chapter===mineId) fx.lastKnocks();
+  else if (!shot.portrait && !shot.pair) fx.memory(0,shot.crowd ? 6 : shot.lobby ? 4 : 5);
 }
 function advanceMemory(dt) {
   const shot = montage[shotIndex];
@@ -97,6 +100,10 @@ function endMemory() {
   if (el("studio").open) el("studio").close();
   el("reel").hidden = true;
   el("cab").hidden = false;
+  const resume=afterMemory;
+  afterMemory=null;
+  fx.stopEffects();
+  if (resume) return resume();
   state = "result";
   showResult();
 }
@@ -121,7 +128,9 @@ function memoryScene() {
   );
   g.fillStyle = "#040407";
   g.fillRect(0, 0, 960, 480);
-  if (level) {
+  if (shot.illustration || shot.portrait || shot.pair || shot.final || shot.establish!=null) {
+    exposeRecord(g,shot,move,u);
+  } else if (level) {
     const [sheet, tile] = locationTile(chapter, level.hall);
     const img = art[sheet];
     g.save();
@@ -321,7 +330,7 @@ function refugeScene(g, tile, shot, move, age = t) {
       if (people[i].helper) continue;
       const a = people[i],
         side = i % 2 ? 1 : -1;
-      const elapsed = time - 0.84 - i * 0.31;
+      const elapsed = time - 0.84 - i * (shot.spacing ?? 0.31);
       const u = reduced
         ? 0.9 - (0.86 * i) / people.length
         : elapsed / (a.chair ? 3.9 : 3.34);

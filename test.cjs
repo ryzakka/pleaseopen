@@ -6021,3 +6021,93 @@ test("Correct practice taps, holds and beats stop the threat in every chapter", 
     }
   }
 });
+const Album = require("./album.js");
+const FilmText = require("./filmtext.js");
+
+test("The archive has a full voice, both endings and every keepsake in six languages", () => {
+  assert.deepEqual(Object.keys(FilmText),Object.keys(languages));
+  for (const copy of Object.values(FilmText)) {
+    for (const [section,count] of Object.entries({labels:14,chapters:60,photos:24,ties:15,separated:12})) {
+      assert.equal(copy[section].length,count);
+      assert.ok(copy[section].every(text=>typeof text==="string" && text.trim().length));
+    }
+    const titles=copy.chapters.filter((_,i)=>i%5===1||i%5===3);
+    assert.equal(new Set(titles).size,24);
+  }
+});
+
+test("A single missed person changes each chapter ending. Every eligible person keeps their own last stop",()=>{
+  for(const [c,site] of languages.id.chapters.entries()) {
+    const stops=Array.from({length:28},(_,i)=>({floor:50-i,hall:i%3,number:i+1,
+      name:"Stop "+i,actors:[{kind:"H",role:i%site.roles.length},{kind:"M",role:0},{kind:"G"}]}));
+    const people=stops.map(s=>s.actors[0]);
+    const first=Album.cast(c,stops,()=>.05);
+    assert.equal(new Set(first.map(p=>p.name)).size,28);
+    assert.ok(first.every(p=>p.age>0 && !p.name.includes("undefined")));
+    assert.ok(stops.every(s=>s.actors.slice(1).every(a=>!a.bio)));
+    const all=Album.collect(c,people,[]);
+    assert.ok(all.good);
+    for (const count of [1,4,15,28]) {
+      const tape=Album.collect(c,people.slice(count),people.slice(0,count));
+      assert.ok(!tape.good);
+      const absent=tape.people.filter(p=>!p.safe);
+      assert.equal(absent.length,count);
+      absent.forEach((p,i)=>{
+        assert.equal(p.name,first[i].name);
+        assert.equal(p.floor,stops[i].floor);
+        assert.equal(p.place,stops[i].name);
+        assert.equal(p.role,people[i].role);
+        assert.ok(first[i].photos.includes(p.photo));
+      });
+    }
+    const again=Album.cast(c,stops,()=>.8);
+    assert.notDeepEqual(again.map(p=>p.name),first.map(p=>p.name));
+    assert.equal(Album.relation(again),undefined);
+  }
+});
+
+test("A shared memory follows each of four family outcomes without creating another passenger",()=>{
+  const a={kind:"H",role:0},b={kind:"H",role:2};
+  Album.cast(0,[{actors:[b],floor:42},{actors:[a],floor:16}],()=>0);
+  for (const [i,saved] of [[a,b],[a],[b],[]].entries()){
+    const tape=Album.collect(0,saved,[a,b].filter(p=>!saved.includes(p)));
+    const pair=Album.relation(tape.people);
+    assert.equal(pair.outcome,i);
+    assert.equal(pair.a.name,"Misaki Tanaka");
+    assert.equal(pair.b.name,"Yuta Tanaka");
+    assert.equal(pair.a.floor,16);
+    assert.equal(pair.b.floor,42);
+  }
+  Album.cast(0,[{actors:[a]}],()=>0);
+  assert.ok(!a.bio.bond);
+});
+
+test("Two Shirogane carriers count separately. Rejecting a possessed delivery is safe",()=>{
+  const a={kind:"H",role:7},b={...a,helper:true},m={kind:"M",role:0};
+  const team=Album.cast(11,[{actors:[a,b,m],floor:28}]);
+  assert.equal(team.length,2);
+  assert.equal(m.bio,undefined);
+  assert.equal(Album.collect(11,[a,b],[]).good,true);
+  const lost=Album.collect(11,[],[a,b]);
+  assert.notEqual(lost.people[0].name,lost.people[1].name);
+  assert.ok(lost.people[1].helper);
+});
+
+test("Replay persists the chosen memory without actor references or test-session leakage",()=>{
+  const data=new Map();
+  const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+  const lib=Album.library(storage),test=Album.library();
+  const a={kind:"H",role:0};
+  a.self=a;
+  Album.cast(8,[{actors:[a],name:"02:35",hall:1}]);
+  lib.save(Album.collect(8,[],[a],()=>0));
+  const old=lib.get(8,false).people[0].photo;
+  test.save(Album.collect(8,[a],[]));
+  assert.ok(!lib.get(8,true));
+  assert.equal(Album.library(storage).get(8,false).people[0].photo,old);
+  lib.save(Album.collect(8,[],[a],()=>.999));
+  lib.save(Album.collect(8,[a],[]));
+  assert.notEqual(lib.get(8,false).people[0].photo,old);
+  assert.ok(Album.library(storage).get(8,true));
+  assert.equal(data.size,1);
+});

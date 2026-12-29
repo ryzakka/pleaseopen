@@ -89,6 +89,7 @@
         <div class="buttons">
           <button class="primary" id="start">Start game</button>
           <button id="guide" data-text="guide"></button>
+          <button id="archiveButton" aria-haspopup="dialog" disabled></button>
         </div>
         <div id="loading" role="status"></div>
       </section>
@@ -166,13 +167,22 @@
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
+    <dialog id="vault" aria-labelledby="vaultTitle">
+      <header><h2 id="vaultTitle"></h2><button id="closeVault" data-text="menu"></button></header>
+      <div id="tapes"></div>
+    </dialog>
     <div id="game" hidden>
       <section id="reel" data-label="memories" aria-label="Kenangan perjalanan" hidden>
         <header>
-          <div><div id="reelChapter" class="slate"></div><span id="reelSite"></span></div><button id="skip" data-text="skip"></button>
+          <div><div id="reelChapter" class="slate"></div><span id="reelSite"></span></div><button id="nextShot" type="button">▷▷</button><button id="skip" data-text="skip"></button>
         </header>
         <div id="still">
           <canvas id="film" width="960" height="480"></canvas>
+          <div id="filmInfo" hidden>
+            <span id="filmDetail"></span>
+            <strong id="filmName"></strong>
+            <span id="filmWhere"></span>
+          </div>
         </div>
         <div class="credits">
           <p id="subtitle" aria-live="polite"></p>
@@ -411,6 +421,9 @@
     <script src="factory.js"></script>
     <script src="footprints.js"></script>
     <script src="seated.js"></script>
+    <script src="filmtext.js"></script>
+    <script src="album.js"></script>
+    <script src="recordings.js"></script>
     <script src="memories.js"></script>
     <script src="forest.js"></script>
     <script src="railSignals.js"></script>

@@ -426,6 +426,9 @@ if (typeof module !== "undefined")
 let shift, visitor;
 function startShop() {
   shift = { queue: shopNight(), seconds: 0, index: 0, saved: 0, missed: 0 };
+  Album.cast(shopId,shift.queue.filter(v=>!v.ghost).map(v=>({
+    hall:v.aisle,actors:[Object.assign(v,{kind:"H"})]
+  })));
   cab.style.removeProperty("--outage");
   state = "visit";
   t = 0;
@@ -538,6 +541,7 @@ function updateShop(dt) {
     fx.alarm(null, visitor.leap ? null : shopAttacker(visitor) % 3);
   } else if (result) {
     if (result === "missed") {
+      shift.queue[shift.index].bio.place=shopTime(visitor);
       shift.missed++;
       shift.lastLeft = visitor.role;
     }
@@ -577,5 +581,9 @@ function finishShop(outcome) {
   el("epilogue").hidden = true;
   el("retry").classList.toggle("primary", !dawn);
   el("retry").textContent = dawn ? words.replay : words.retry;
+  if (dawn) {
+    const people=shift.queue.filter(v=>!v.ghost);
+    return playMemory(null,recordChapter(shopId,people.filter(v=>v.entered),people.filter(v=>!v.entered)));
+  }
   showResult();
 }

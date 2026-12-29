@@ -371,8 +371,18 @@ function terminalUpdate(prev) {
   }
   if (t < shut + closing) return;
 
-  // Drop the old route and its actor references. Keep just the opening
-  // circuit for the optional story reel, never a growing trip history.
+  if (busRun.laps===1) {
+    const terminalTime=t;
+    return playMemory(null,busRun.first,()=>{
+      t=terminalTime;
+      fx.building(chapter);
+      continueCircuit();
+    });
+  }
+  continueCircuit();
+}
+
+function continueCircuit() {
   passengers = [];
   missedFloors = [];
   stops = [stop, ...nextCircuit(stop.number)];
@@ -389,10 +399,12 @@ function busArrive() {
   el("hint").textContent = "";
   el("floor").textContent = stop.name;
   if (stop.terminal) {
-    if (!busRun.laps && chapter === 6) {
-      logbook.complete(6, passengers.length);
-      menuLabel();
-      busRun.first = { passengers, missedFloors };
+    if (!busRun.laps) {
+      if (chapter===6) {
+        logbook.complete(6, passengers.length);
+        menuLabel();
+      }
+      busRun.first=recordChapter(chapter,passengers,missedFloors.flatMap(s=>s.people));
     }
     busRun.laps++;
     el("hint").textContent = words.bus.onward(busRun.laps + 1);
@@ -472,7 +484,7 @@ function endBus(lost) {
   el("clue").textContent = [lost && (chapter === 7 ? words.rail : words.bus).breach(passengers.length), record && words.bus.newBest]
     .filter(Boolean).join(" ");
   el("next").hidden = !logbook.available(following(chapter));
-  el("epilogue").hidden = !busRun.first || !storyEnding(logbook.latest, words);
+  el("epilogue").hidden = chapter!==6 || !busRun.first || !storyEnding(logbook.latest, words);
   el("retry").classList.add("primary");
   el("retry").textContent = words.retry;
   showResult();

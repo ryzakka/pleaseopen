@@ -114,20 +114,31 @@ hentian. Bab 04 dan 09 masing-masing punya satu hentian tambahan di Lantai Jangg
 | Bus terakhir | 24 di putaran pertama, lalu bebas | 28–31, lalu 19–26 per putaran | Satu Halte Janggal per putaran dan tipuan acak |
 | KRL malam | Bebas | 8 desa, 2–3 Stasiun Janggal dan 1 stasiun akhir | Gangguan pintu, kelistrikan, dan penampakan di kaca |
 
-Jika ada yang tertinggal, kamera kembali ke lantai masing-masing lalu
-memperlihatkan para penyintas yang menunggu di lobi. Jika tak seorang pun
-berhasil naik, lobi tetap kosong. Jika semua selamat, para penumpang keluar
-dari gedung bersama. Tekan **Lewati** atau Escape untuk melanjutkan.
-Hasil sudah tersimpan saat adegan dimulai. Garis kecil di bawah takarir
-menandai urutan adegan. Foto di layar hasil memperlihatkan para penyintas
-di luar gedung atau suasana lobi sesuai hasil perjalanan.
+Setiap bab memiliki dua akhir. Semua orang harus selamat untuk mendapatkan
+akhir baik. Jika satu orang saja tertinggal, akhir buruk memperlihatkan
+setiap orang yang tertinggal satu per satu. Potret, nama, umur, peran,
+lokasi atau waktu terakhir terlihat, dan kilas balik mengikuti perjalanan itu.
+Di Gudang Manekin, rombongan yang membawa manekin berbahaya tidak masuk hitungan.
+Di Minimarket, cerita berakhir saat fajar. Di Bus dan KRL, film diputar setelah
+putaran pertama, lalu perjalanan berlanjut seperti biasa.
+
+Bila dua peran yang cocok muncul, ada peluang 43% keduanya saling mengenal.
+Reaksi mereka bergantung pada siapa yang selamat. Lantai dan urutan kemunculan
+tetap acak. Pilih ▷▷ untuk maju satu adegan atau **Lewati** atau Escape untuk
+melewati sisa film.
+
+**Arsip** di beranda menyimpan film terakhir untuk tiap jenis akhir di tiap bab,
+total 24 slot. Film disimpan saat bab selesai dan dapat ditonton dalam bahasa
+yang sedang dipilih tanpa mengubah rekor. Rekaman tersimpan di peramban ini
+jika penyimpanan lokal tersedia. Progres lama tetap berlaku, tetapi slot baru
+terisi setelah bab dimainkan kembali. Sesi uji memiliki arsip sementara sendiri.
 
 Jika hantu masuk, layar hasil menampilkan potret sosok yang masuk beserta
 lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan dari menu jeda
 menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
-Akhir cerita dihitung dari hasil **terakhir yang selesai** dari sembilan lift dan terminal pertama bus. Rekor
+Epilog utama terpisah dari film tiap bab. Epilog dihitung dari hasil **terakhir yang selesai** dari sembilan lift dan terminal pertama bus. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah mencapai terminal bus,
 ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru.
@@ -874,6 +885,9 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta aset khusus bus di `ridersA.webp`, `ridersB.webp`, `nightA.webp`, `nightB.webp`, `rising.webp`, `pursuit.webp` dan `straps.webp`.
 - `cinema.js` menampilkan panduan, pemilihan bab dan prolog dengan potret malam di `placesA.webp` dan `placesB.webp`.
 - `cinema.js` juga memilih potret layar hasil dari `last.webp`, `lastBus.webp` atau ekspresi khusus dari adegan serangan. Potret mengikuti sosok terakhir yang melewati pintu.
+- `album.js` memilih identitas dan hubungan penumpang, mencatat nasib mereka dan menyimpan film.
+- `filmtext.js` memuat narasi dan kenangan dalam enam bahasa.
+- `recordings.js` menyusun film dan Arsip. Ilustrasi akhir bab ada di `reunion.webp` dan `absence.webp`. Kilas balik menggunakan `snapshots.webp` dan `keepsakes.webp`.
 - `memories.js` menampilkan akhir bab dan epilog dengan latar di `assets/refuge.webp` dan `assets/yard.webp`, pose lari di `assets/escape.webp` dan `assets/rush.webp`, serta penumpang yang tercatat selama perjalanan.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.

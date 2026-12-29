@@ -1856,3 +1856,67 @@ form button {
   }
   #trainer #cab[data-chapter="8"] #cadence {top:19%;bottom:auto}
 }
+/* A shelf of two-sided night recordings. */
+#vault {
+  position:fixed; inset:0; width:100%; max-width:none; height:100dvh; max-height:none; border:0;
+  margin:0; padding:0 max(5vw,env(safe-area-inset-left)) 7dvh; overflow-y:auto;
+  color:var(--white); background:url(assets/grain.svg),radial-gradient(ellipse at 50% 0,#201815,#060506 75%);
+  scrollbar-color:#674638 #120f0e;
+}
+#vault header {
+  position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between;
+  padding:calc(1.7dvh + env(safe-area-inset-top)) 0 1.7dvh; margin:auto; max-width:1250px;
+  background:linear-gradient(#090807 75%,#090807cf); border-bottom:1px solid #77392a;
+}
+#vault h2 {font:clamp(15px,2.2vw,27px) Mono,var(--cjk); letter-spacing:.085em; margin:0}
+#closeVault {height:44px; width:auto; padding:0 1em; font-size:clamp(12px,1.5vw,17px)}
+#tapes {max-width:1250px; display:grid; margin:auto; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:1.3em 3vw}
+#tapes section {display:grid; grid-template-columns:1fr 1fr; gap:10px}
+#tapes h3 {grid-column:1/-1;margin:1.3em 0 .1em; font:normal clamp(16px,2vw,24px) Mincho,var(--cjk); letter-spacing:.035em}
+#tapes button {
+  position:relative; isolation:isolate; overflow:hidden; height:auto; min-height:110px; aspect-ratio:1.86;
+  padding:12px; width:100%; justify-content:space-between; align-items:start; flex-direction:column;
+  border:1px solid #675448; text-align:left; letter-spacing:0; text-transform:none;
+  font:clamp(15px,1.5vw,21px)/1.18 Mincho,var(--cjk); text-shadow:0 1px 4px #000;
+}
+#tapes button:disabled {cursor:default; color:#b1a79d; border-color:#453b34}
+#tapes button:enabled:hover {border-color:#ed8960}
+#tapes canvas,#tapes button::before {position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+#tapes button::before {content:"";z-index:-1;background:linear-gradient(#070505be,transparent 35%,#070505ee),repeating-linear-gradient(#09070630 0 1px,transparent 1px 3px)}
+#tapes small {color:#efdcc1;font:clamp(10px,1.1vw,14px) Mono,var(--cjk)}
+#tapes button:disabled small {color:#bbb0a4}
+#archiveButton:disabled {opacity:.55}
+#reel header>div {flex:1}
+#nextShot {border:0;width:44px;height:44px;flex:none;background:none;color:#cdbc9e;font:16px/1 sans-serif}
+#reel :is(#nextShot,#skip):hover {color:#ff946e}
+#filmInfo {position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:end;
+  background:linear-gradient(transparent 34%,#04030524 50%,#040405ee 100%);padding:0 4% 3dvh;
+  color:#eee3cf; text-align:center; text-shadow:0 2px 6px black; gap:.7dvh}
+#filmInfo.titleCard {justify-content:center;padding-bottom:0;background:radial-gradient(ellipse,#231918,#060505 72%)}
+#filmName {font:normal clamp(22px,4dvh,46px)/1.17 Mincho,var(--cjk);letter-spacing:.025em;text-wrap:balance}
+#filmDetail,#filmWhere {font:clamp(12px,1.8dvh,21px)/1.35 Mono,var(--cjk);letter-spacing:.04em;color:#dcc4a9}
+.titleCard #filmDetail {color:#ce7659; font:clamp(16px,2.7dvh,30px) Japanese,serif; letter-spacing:.32em; margin-bottom:1.4dvh}
+.titleCard #filmName {font-size:clamp(27px,5.8dvh,64px)}
+#reel {grid-template-rows:1fr min(50vw,63dvh) 1.35fr}
+#reel .credits {width:min(89%,1080px)}
+#reel #subtitle {font-size:clamp(15px,min(2vw,3.15dvh),34px)}
+@media(max-aspect-ratio:11/10) {
+  #reel {grid-template-rows:1fr min(82vw,48dvh) 1.2fr}
+  #reel #subtitle {font-size:clamp(15px,4.35vw,23px)}
+  #filmName {font-size:clamp(19px,5.8vw,30px)}
+  #filmDetail,#filmWhere {font-size:clamp(11px,3.15vw,16px)}
+  .titleCard #filmName {font-size:clamp(24px,6.4vw,39px)}
+  #reel header {width:91%;gap:.35em}
+  #reelSite {text-wrap:balance;letter-spacing:.025em}
+  #skip {padding-inline:3px}
+  #filmInfo {padding-bottom:2.2dvh}
+}
+@media(max-height:510px) and (orientation:landscape) {
+  #reel {grid-template-rows:1fr 57dvh 1.32fr}
+  #reel #subtitle {font-size:clamp(12px,3.6dvh,17px)}
+  #filmInfo {gap:2px}
+}
+@media(max-width:420px) {
+  #tapes button {padding:8px;min-height:118px}
+  #vault h2 {letter-spacing:0}
+}
