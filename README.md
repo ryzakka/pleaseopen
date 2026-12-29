@@ -559,6 +559,12 @@ berbelok ke arah lift. Pintu kelas bergeser, pintu servis berayun dan
 pintu kios di lorong utama pusat perbelanjaan menggulung ke atas. Lorong dan
 warna lampu berganti tiap kali lift berhenti. Suara mengikuti ruang yang terlihat,
 dari hujan di balkon dan putaran mesin cuci sampai dengung mesin arkade.
+Di enam gedung dengan pintu samping, langkah mengikuti pijakan yang terdengar.
+Kaki terangkat saat berlari dan bayangan tetap di ubin. Saat melewati ambang
+lift, penumpang memutar bahu dan berbelok ke samping. Orang yang panik
+berbelok lebih cepat. Di Kurogane, pekerja tetap mengenakan perlengkapan
+pabrik ketika berlari, termasuk mereka yang sedang menyamar.
+
 Di Kurogane, bunga api melayang di sisi tungku dan uap keluar dari pipa.
 Lampu meredup mengikuti tiga hantaman mesin pres di jalur perakitan.
 

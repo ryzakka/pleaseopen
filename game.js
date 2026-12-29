@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   el("makerIcon").decode(),
   ...[
-    "threshold","latches","absence","reunion","snapshots","keepsakes",
+    "cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
     ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
@@ -790,7 +790,7 @@ function human(skin, phase, back) {
     mirror,
   ];
 }
-function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
+function sprite(rect, x, base, height, light, g = ctx, reflection = null, lift = 0) {
   if (!isLift(chapter) && light < 1 && !("filter" in CanvasRenderingContext2D.prototype))
     rect = shadeRider(rect, light);
   const [img, sx, sy, sw, sh, flip] = rect;
@@ -801,6 +801,8 @@ function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
   if (g === ctx && base < 540) {
     // Elliptical contact shadow and a fading reflection on wet tile.
     g.save();
+    // Keep the contact patch on the tile, even in the flight phase of a run.
+    if (lift) g.globalAlpha *= 1 - Math.min(0.54, 14 * lift / height);
     g.translate(0, -height * 0.024);
     g.scale(w * 0.61, height * 0.062);
     const shadow = g.createRadialGradient(0, 0, 0, 0, 0, 1);
@@ -810,7 +812,7 @@ function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
     g.fillRect(-1, -1, 2, 2);
     g.restore();
     g.save();
-    g.translate(0, -height * 0.04);
+    g.translate(0, 0.85 * lift - height * 0.04);
     if (reflection) drawFalseReflection(g, reflection, rect, height);
     else {
       g.globalAlpha *= 0.13;
@@ -821,7 +823,7 @@ function sprite(rect, x, base, height, light, g = ctx, reflection = null) {
     g.restore();
   }
   g.filter = "brightness(" + light.toFixed(2) + ")";
-  g.drawImage(img, sx, sy, sw, sh, -w / 2, -height, w, height);
+  g.drawImage(img, sx, sy, sw, sh, -w / 2, -height - lift, w, height);
   g.restore();
 }
 function ghostLight(distance, left) {
@@ -1179,15 +1181,20 @@ function drawBoarding() {
     const motion = chapter === dollId ? null : Gait.walk(actor, clock);
     const a = projectLane(actor);
     const anchor = 480 + a.lane * 552 * 0.235;
+    const turn = cabinStep(a, pose, chapter);
     g.save();
     g.globalAlpha = pose.opacity;
     g.translate((canvas.width * layout.center) / layout.w, 281 * unit);
     g.scale(unit * pose.zoom, unit * pose.zoom);
     g.translate(anchor - 480 + pose.offset, 0);
-    g.rotate(pose.lean);
-    g.scale(pose.yaw, 1);
+    // Profile artwork already contains the turn and foreshortening.
+    if (!turn) {
+      g.rotate(pose.lean);
+      g.scale(pose.yaw, 1);
+    }
     g.translate(-anchor, -281);
-    if (chapter === dollId) drawCarrier(g,a,clock,0,pose.light);
+    if (turn) drawCabinStep(g, a, pose, turn, anchor);
+    else if (chapter === dollId) drawCarrier(g,a,clock,0,pose.light);
     else if (a.role != null) drawLocal(a, clock, motion, null, 0, 0, g, pose.light);
     else drawResident(a, motion, 0, null, g, pose.light);
     g.restore();

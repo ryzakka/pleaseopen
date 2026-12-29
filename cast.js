@@ -147,6 +147,39 @@ function drawFalseReflection(g, actor, frame, h) {
   }
 }
 
+// Full-body charging poses. The paired sheets share costumes with the local
+// walk cycle. The factory keeps its own masked faces and welder's visor.
+function chaseFrame(building, role, phase) {
+  const beat = Math.floor(phase) & 3;
+  const raised = beat & 1;
+  const split = building === 0 || building === 3;
+  const pair = split ? role % 2 : [1, 2, 4].indexOf(building);
+  const row = split ? (building === 3 ? 2 : 0) + (role >> 1) : role;
+  const col = 2 * pair + (1 - raised);
+  const xs = split ? [0, 277, 538, 815, 1086] : [0, 189, 362, 543, 729, 907, 1086];
+  const ys = split ? [0, 366, 725, 1085, 1448] : [0, 362, 725, 1086, 1448];
+  const rect = [xs[col], ys[row], xs[col+1] - xs[col], ys[row+1] - ys[row]];
+  // Do not swap the hand holding keys, a briefcase or a book every step.
+  const carrying = (building === 0 && role >= 2) || (building === 1 && role === 0)
+    || (building === 4 && role === 2);
+  return { sheet: split ? "breakRun" : "hallRun", rect, flip: !carrying && beat >= 2 };
+}
+
+// Two beats per foot, using the exact same clock as Gait.step. Lower the
+// centre of gravity just after contact, and lift the whole sprite at toe-off.
+function landingWeight(phase, running, still, soft) {
+  if (still) return { shift: 0, rise: 0, lean: 0 };
+  const t = phase * Math.PI / 2;
+  const weight = Math.sin(t + 0.34);
+  const push = (1 - Math.cos(2 * t - 0.36)) * 0.5;
+  const strength = soft ? 0.42 : 1;
+  return {
+    shift: weight * (running ? 0.014 : 0.011) * strength,
+    rise: (running ? 0.032 * push * push : 0.009 * push) * strength,
+    lean: -weight * (running ? 0.023 : 0.011) * strength,
+  };
+}
+
 function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   if (actor.hunt) return drawHunt(g, actor, motion, peek);
   if (actor.omen) return drawOmen(g, actor, clock, motion, peek);
@@ -169,12 +202,17 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
       : motion.phase;
   const shift = Math.sin((phase * Math.PI) / 2);
   const stride = actor.chair || motion.still ? 0 : motion.running ? 1.75 : 1;
+  const turn = doorStride(actor, pose);
+  const footsteps = chapter < 6 && !turn && !motion.rear && !actor.chair &&
+    !actor.mutation && !motion.fall && !motion.tilt;
+  const weight = footsteps ? landingWeight(phase, motion.running, motion.still, reduced) : null;
+  const sway = weight?.shift ?? stride * shift * 0.014;
   const x =
     480 +
-    height * (actor.lane * (pose?.out ?? 1) * 0.235 + stride * shift * 0.014) +
+    height * (actor.lane * (pose?.out ?? 1) * 0.235 + sway) +
     peek;
   const y = feet;
-  const step = 0.014 * stride * Math.sin(phase * Math.PI);
+  const step = weight ? 0 : 0.014 * stride * Math.sin(phase * Math.PI);
   const light = (0.38 + 0.68 * clamp(height / 340)) * (pose?.light ?? 1);
   if (motion.hidden) return;
   if (actor.cast === mineId) return drawMiner(g,actor,motion,x,y,h,light*shade);
@@ -183,10 +221,11 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
     return drawCasualty(g,actor,clock,motion,x,y,h,light*shade);
   if (chapter === 5 && motion.fall)
     return workerFall(actor, clock, motion, x, feet, h, light);
-  const sprint = chapter === 5 && motion.running && !motion.rear;
-  const body = sprint ? escapeFrame(actor, phase)
+  const sprint = footsteps && motion.running && !motion.still;
+  const charge = sprint && ghost && chapter < 5 ? chaseFrame(chapter, actor.role, phase) : null;
+  const body = charge ? [art[charge.sheet], ...charge.rect, charge.flip]
+    : sprint ? escapeFrame(actor, (phase + 1) & 3)
     : castFrame(actor, phase, ghost && !motion.rear, motion.rear);
-  const turn = doorStride(actor,pose);
   const frame = turn ?? (chapter === 5 ? workerFrame(actor, clock, motion, body) : body);
   if (motion.rear && chapter !== 0 && chapter !== 3)
     frame[5] = Math.floor(phase / 2) % 2 === 1;
@@ -222,10 +261,15 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
     : ghost
       ? 0.053 * dir + 0.017 * shift
       : 0.008 * stride * shift;
-  g.rotate(lurch);
+  if (weight) {
+    // Lean around the waist rather than the feet so the planted leg stays put.
+    g.translate(0, -0.49 * h);
+    g.rotate(weight.lean);
+    g.translate(0, 0.49 * h);
+  } else g.rotate(lurch);
   // A small transfer of weight through the knee during each side step.
   const size = h * (1 + step) * (turn ? 0.964 : sprint ? 0.94 : 1);
-  const exposure = light * (ghost ? 1.18 : sprint ? 0.8 : 1);
+  const exposure = light * (charge ? 0.95 : ghost ? 1.18 : sprint ? 0.8 : 1);
   if (motion.tilt && !actor.mask) {
     // Pivot the head about the neck while the braced torso stays planted.
     const eyes = faceMark(actor, frame, phase);
@@ -244,7 +288,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
     g.clip();
   }
   const reflection = actor.falseReflection && clock < actor.reveal ? actor : null;
-  sprite(frame, 0, 0, size, exposure * shade, g, reflection);
+  sprite(frame, 0, 0, size, exposure * shade, g, reflection, (weight?.rise ?? 0) * h);
   if (motion.turnBack > 0 && motion.rear && !actor.mask) {
     const head = castFrame(actor, 0, true);
     const mark = faceMark(actor, head, 0);
@@ -272,7 +316,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   }
   if (ghost && actor.cast === siteId && !motion.rear) {
     accidentTrace(g, actor, frame, phase, size, clock);
-  } else if (ghost && !turn && !motion.rear && !motion.cover) {
+  } else if (ghost && !charge && !turn && !motion.rear && !motion.cover) {
     // Reflected pinpoints stay readable on the small retro grid.
     const eyes = faceMark(actor, frame, phase);
     g.fillStyle = "#fff4d6";
@@ -300,3 +344,5 @@ function castPortrait(g, actor, size) {
   const width = (w * size) / h;
   g.drawImage(img, sx, sy, w, h, -x * size - width / 2, -size * y, width, size);
 }
+
+if (typeof module !== "undefined") module.exports = { chaseFrame, landingWeight };

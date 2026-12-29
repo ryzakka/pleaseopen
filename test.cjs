@@ -327,6 +327,58 @@ test("Passengers move forward before turning past either side of the viewer", ()
       assert.equal(boardingPose({ kind, lane }, 0.25), null);
   }
 });
+test("The second step inside the cabin turns each local costume toward its exit", () => {
+  const { cabinStep } = require("./entrances.js");
+  for (const lane of [-1, 0, 1]) {
+    for (let building = 0; building < 6; building++) {
+      for (let role = 0; role < 4; role++) {
+        const actor = { kind: "H", lane, role };
+        const turn = age => cabinStep(actor, boardingPose(actor, age), building);
+        assert.equal(turn(0), null);
+        const shoulder = turn(0.24), profile = turn(0.38);
+        assert.equal(shoulder.flip, lane <= 0);
+        assert.equal(profile.flip, shoulder.flip);
+        assert.equal(profile.sheet, "turn" + Math.floor(building / 2));
+        assert.notDeepEqual(shoulder.rect, profile.rect);
+      }
+    }
+    for (let skin = 0; skin < 4; skin++) {
+      const actor = { kind: "H", skin, lane, panic: {} };
+      const frames = [0.08, 0.18, 0.29].map(age => cabinStep(actor, boardingPose(actor, age), 0));
+      assert.equal(new Set(frames.map(f => f.rect)).size, 3);
+      assert.ok(frames.every(f => f.sheet === "cabinTurn" && f.flip === (lane <= 0)));
+    }
+  }
+  for (const [building, actor] of [[3, {chair:true,role:4}], [9, {crutch:true}], [10, {}], [11, {}]]) {
+    assert.equal(cabinStep({kind:"H", ...actor}, {u:0.5}, building), null);
+  }
+});
+
+test("Charging costumes have separate planted and lifted images, with a grounded footfall", () => {
+  const { chaseFrame, landingWeight } = require("./cast.js");
+  const frames = new Set();
+  for (let chapter = 0; chapter < 5; chapter++) {
+    for (let role = 0; role < 4; role++) {
+      for (const phase of [0, 1]) {
+        const {sheet, rect} = chaseFrame(chapter, role, phase);
+        const [x, y, w, h] = rect;
+        assert.ok(x >= 0 && y >= 0 && w > 0 && h > 0 && x+w <= 1086 && y+h <= 1448);
+        frames.add([sheet,...rect].join("/"));
+        assert.deepEqual(chaseFrame(chapter,role,phase+4).rect, rect);
+      }
+    }
+  }
+  assert.equal(frames.size, 40);
+  for (const running of [false,true]) {
+    const strike = landingWeight(0, running, false, false);
+    const flight = landingWeight(1, running, false, false);
+    assert.ok(strike.rise < 0.001 && flight.rise > strike.rise);
+    assert.ok(landingWeight(1,running,false,true).rise < flight.rise);
+    assert.ok(flight.shift * landingWeight(3,running,false,false).shift < 0);
+    assert.deepEqual(landingWeight(1,running,true,false), {shift:0,rise:0,lean:0});
+  }
+});
+
 test("The full doorway and separate controls fit phones, tablets and desktops", () => {
   for (const [width, height] of [
     [320, 480],

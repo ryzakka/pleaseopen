@@ -114,7 +114,7 @@ function boardingPose(actor, age) {
   const turn = easeEntry((u - 0.16) / 0.84);
   const zoom = 1 / (1 - 0.89 * u);
   return {
-    side,
+    side, u,
     zoom,
     offset: side * turn * 260,
     yaw: 1 - 0.23 * turn,
@@ -127,6 +127,7 @@ function boardingPose(actor, age) {
 if (typeof module !== "undefined")
   module.exports = {
     boardingPose,
+    cabinStep,
     entrancePose,
     roomBounds,
     standingProjection,
@@ -592,6 +593,40 @@ const roomSteps = [
     ],
   ],
 ];
+// Each row preserves the coat, tie, scarf or uniform from the panic sheet.
+// The last pose passes close enough that the shoes are below the cab canvas.
+const panicTurns = [
+  [[86,4,198,412], [391,0,235,413], [688,6,354,410]],
+  [[81,420,206,394], [383,417,251,400], [675,422,380,396]],
+  [[83,818,202,352], [391,821,258,349], [705,821,326,352]],
+  [[88,1174,187,274], [387,1175,241,273], [711,1177,312,271]],
+];
+
+// Let the head lead before the shoulder crosses the player's line of sight.
+// The same corridor profiles that exit a room now turn away in reverse order.
+function cabinStep(actor, pose, building) {
+  if (building >= 6 || actor.chair || actor.helper || actor.kind !== "H") return null;
+  const flip = pose.side < 0;
+  if (actor.role == null) {
+    if (!actor.panic || pose.u < 0.075) return null;
+    const i = pose.u < 0.21 ? 0 : pose.u < 0.395 ? 1 : 2;
+    return { sheet: "cabinTurn", rect: panicTurns[actor.skin][i], flip, scale: 0.946 };
+  }
+  if (pose.u < 0.165) return null;
+  const profile = pose.u >= 0.365;
+  const rect = roomSteps[building][actor.role][profile ? 0 : 1];
+  return { sheet: "turn" + Math.floor(building / 2), rect, flip, scale: 0.964 };
+}
+
+function drawCabinStep(g, actor, pose, frame, x) {
+  const { height, feet } = standingProjection(0, null, actor.role == null ? actor.skin : undefined);
+  const h = height * (actor.role == null ? 1 : chapters[chapter].height[actor.role]);
+  const plant = Math.sin(Math.PI * easeEntry((pose.u - 0.14) / 0.31));
+  // Bend slightly on the planted step, without stretching the image.
+  sprite([art[frame.sheet], ...frame.rect, frame.flip], x, feet + 0.016 * h * plant,
+    h * frame.scale, pose.light * (1 - 0.2 * plant), g);
+}
+
 function doorStride(actor, pose) {
   if (!pose || pose.ceiling || pose.elapsed >= 0.94 || actor.role == null) return null;
   const rect = roomSteps[chapter][actor.role][Number(pose.elapsed >= 0.57)];
