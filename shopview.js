@@ -935,6 +935,7 @@ function renderShop(v, seconds) {
   }
   const hit = v.slam && impactFrame(v.slam,age-v.slam.at,reduced);
   g.save();
+  Distress.camera(g,distressFrame,w/2,h/2);
   if (hit) slamCamera(g,hit,w/2,h/2);
   const W = Math.round(w * (tall ? 0.924 : Math.max(0.565, Math.min(0.75, (0.99 * h) / w))));
   const H = Math.round(tall ? Math.min(w * 1.04, h * 0.57) : h * 0.704);
@@ -1000,6 +1001,7 @@ function renderShop(v, seconds) {
   if (v.phase==="camera") shopFeed(g,v,W,H);
   g.restore();
   shopLight(g, v, x, y, W, H, gap, seconds);
+  Distress.paint(g,distressFrame,x+W/2,y,W,H);
   g.fillStyle = "rgba(0,1,4," + (1 - light * 0.95) + ")";
   g.fillRect(0, 0, w, h);
 

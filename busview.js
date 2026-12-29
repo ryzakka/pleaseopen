@@ -659,6 +659,7 @@ function renderBus(stop, t, practiceClosed) {
   }
   ctx.restore();
   if (stop.grip && t >= shut && !moving) busReach(closed);
+  Distress.paint(ctx,distressFrame,480,88,348,371);
   busSign(stop, moving);
   if (moving && !reduced) {
     ctx.save();
@@ -675,6 +676,7 @@ function renderBus(stop, t, practiceClosed) {
   g.fillRect(0, 0, w, h);
   g.save();
   g.translate(w / 2, h / 2);
+  Distress.camera(g,distressFrame,0,0);
   if (hit) slamCamera(g,hit,0,0);
   g.rotate(sway * 0.037);
   const zoom = 1.014 + Math.abs(sway) * 0.06;
@@ -714,7 +716,7 @@ function renderBus(stop, t, practiceClosed) {
       g.restore();
     }
   }
-  busStraps(g, sway, w, top);
+  busStraps(g, sway + (distressFrame?.swing ?? 0), w, top);
   // The boarding animation crosses the step in front of the window frames.
   g.translate(x, top);
   for (const a of stop.actors) busBoarding(a, elapsed, g);

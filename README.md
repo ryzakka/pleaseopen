@@ -292,6 +292,13 @@ Bunyi irama menandai awal zona hijau di Bab 01–07 dan bagian tengah
 zona di Bab 08–12. Ketuk sekali saat tombol menyala. Garis merah tipis
 menunjukkan sisa jarak pengejar. Angka di kanan menunjukkan tahap saat ini.
 
+Pada beberapa hentian janggal, lorong meredup dan terdengar tarikan napas
+sesaat sebelum tombol aktif. Saat pengejar mendekat, detak jantung makin
+cepat. Detak ini melemah saat kamu harus mengikuti irama atau panah KRL.
+Benturan dari samping bisa mengguncang lampu dan menjatuhkan serpihan,
+terutama setelah salah ketuk. Tetap ikuti aba-aba pada tombol. Pengaturan
+kurangi gerakan meniadakan guncangan, sapuan cahaya dan serpihan ini.
+
 ### Kesulitan gangguan
 
 Pintu tertahan dan kejadian janggal menggunakan aturan waktu yang sama.

@@ -480,6 +480,7 @@ function renderRail(stop, t, practiceClosed) {
   if (signal && t >= stop.pursuer.reveal && !isFinite(shut)) signalCabin(stop.pursuer, t);
   if (stop.pursuer && (!moving || railNearMiss(stop.pursuer, shut, seal)))
     railChaseLight(stop.pursuer, elapsed);
+  Distress.paint(ctx,distressFrame,480,99,342,380);
   const level = moving ? stops[index+1] : stop;
   ctx.save();
   ctx.textAlign="center";
@@ -503,6 +504,7 @@ function renderRail(stop, t, practiceClosed) {
   g.fillStyle="#0c0c0a";
   g.fillRect(0,0,w,h);
   g.save();
+  Distress.camera(g,distressFrame,w/2,h/2);
   if (hit) slamCamera(g,hit,w/2,h/2);
   let jolt = 0;
   if (!reduced) {

@@ -6635,3 +6635,49 @@ test("Music boxes cover each turn and resuming cannot cross into the next sound"
   assert.equal(clipWindow("slide").duration, opening);
   assert.equal(clipWindow("railDoor", 1.12, closing).duration, closing);
 });
+
+const distress = require("./distress.js");
+test("Each jam uses local foley and a single optional background failure", () => {
+  for (let id=0;id<12;id++) {
+    const s=distress.plan(id,1,()=>.5);
+    assert.ok(clipWindow(s.sound).duration>0);
+    assert.ok(!distress.tick(s,1,.1,0,false,false).crash);
+    assert.ok(distress.tick(s,2,.67,0,false,false).crash);
+    assert.ok(!distress.tick(s,2,.67,0,false,false).crash);
+    assert.ok(!distress.tick(s,4,.96,0,false,false).crash);
+  }
+  assert.equal(distress.warning(1),null);
+  assert.ok(distress.warning(.15).warning>distress.warning(.5).warning);
+  assert.equal(distress.warning(0),null);
+});
+
+test("Faults can break the silence but rapid faults cannot stack impacts", () => {
+  const s=distress.plan(10,-1,()=>.07);
+  const next = (time,n) => distress.tick(s,time,.7,n,false,false);
+  assert.equal(next(3,0).crash,0);
+  const first=next(3.1,1);
+  assert.ok(first.crash && first.reach);
+  assert.equal(next(3.4,2).crash,0);
+  assert.equal(next(4.5,2).crash,0);
+  const again=next(4.6,3);
+  assert.ok(again.crash && !again.reach);
+});
+
+test("Pursuit accelerates the pulse, keeps relay cues clear and respects reduced motion", () => {
+  const count = (near, rhythm=false) => {
+    const s=distress.plan(7,1,()=>0);
+    let sum=0;
+    for (let i=0;i<200;i++) {
+      const f=distress.tick(s,i*.04,near,0,rhythm,true);
+      if (f.beat) sum+=f.beat;
+      assert.ok(!f.x && !f.y && !f.roll && !f.swing);
+      assert.ok(f.dark<=.13);
+    }
+    return sum;
+  };
+  assert.ok(count(.9)>2*count(.1));
+  assert.ok(count(.9,true)<.3*count(.9));
+  const s=distress.plan(9,1);
+  const f=distress.tick(s,.1,.3,1,false,true);
+  assert.ok(f.crash && !f.x && !f.y && !f.roll && !f.swing);
+});

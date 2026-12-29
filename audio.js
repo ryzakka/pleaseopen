@@ -428,6 +428,7 @@ const fx = (() => {
     hiss = false,
     target = master,
     attack = 0.012,
+    group,
   ) {
     if (!ac || muted) return;
     const t = ac.currentTime + delay;
@@ -455,7 +456,7 @@ const fx = (() => {
     g.connect(target);
     if (hiss) src.start(t, random(0, 1.9));
     else src.start(t);
-    track(src, g.gain, t + duration);
+    track(src, g.gain, t + duration, group);
   }
   function knock(delay, gain, target = master) {
     play(155, 51, 0.29, gain, delay, false, target);
@@ -1312,6 +1313,28 @@ const fx = (() => {
         play(153,54,0.39,0.18);
       }
     },
+    drawBreath() {
+      // A short inward draft dies away before the first relay cue.
+      play(340,1790,.72,.097,0,true,master,.31,"distress");
+      play(127,45,.72,.11,0,false,master,.28,"distress");
+    },
+    distress({beat,crash,side,sound}) {
+      if (!ac || muted) return;
+      if (beat) {
+        // Low, asymmetric doublet, well below the contact tones.
+        play(102,44,.19,beat,0,false,master,.024,"distress");
+        play(80,39,.16,beat*.64,.128,false,master,.021,"distress");
+        play(290,93,.18,beat*.51,0,true,master,.018,"distress");
+      }
+      if (!crash) return;
+      const out = ac.createStereoPanner();
+      out.pan.value = side*.69;
+      out.connect(master);
+      sample(sound,.20*crash,out,{group:"distress",limit:1.07});
+      play(164,37,.55,.22*crash,0,false,out,.009,"distress");
+      play(2090,162,.41,.14*crash,0,true,out,.015,"distress");
+    },
+    endDistress() { cut("distress",.055); },
     relayTick(chapter, brake = false) {
       if (!ac || muted) return;
       if (brake) {

@@ -1268,8 +1268,13 @@ function renderScene() {
           reduced,
         )
       : 0;
-  if ((shock || impact || stop.dimAt != null || threat || chapter===dollId) && !reduced)
-    cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0, warehouse?.blackout ?? (warehouse?.dim ?? 0)*.65)));
+  const stress = distressFrame;
+  if (!reduced) {
+    const dip = Math.max(dim * .14, hit?.dim ?? 0, stress?.dark ?? 0,
+      warehouse?.blackout ?? (warehouse?.dim ?? 0)*.65);
+    if (dip) cab.style.setProperty("--dip", String(dip));
+    else cab.style.removeProperty("--dip");
+  }
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
   const doorTime = moving ? 1 + t / closing : progress;
@@ -1284,21 +1289,22 @@ function renderScene() {
   ctx.save();
   // A small overscan keeps the canvas covered at the extremes of sway.
   if (!reduced) {
-    const scale = 1.021 + Math.abs(hit?.flex ?? 0) * 1.6;
+    const scale = 1.021 + Math.abs(hit?.flex ?? 0) * 1.6 +
+      (stress?.fear ?? 0)*.018 + Math.abs(stress?.roll ?? 0)*3;
     // Suspension affects every fitting together. A smaller secondary
     // movement stays in the door guides. The HUD and touch targets don't move.
     const scalePx = layout.scale * elevator.sway;
     const loadAge = (moving ? shut + closing + t : t) - boardingAt;
     const sink = recoil(loadAge, 19, 7) * 1.48;
-    const dx = hit?.x ?? shock?.x ?? 0;
-    const dy = hit?.y ?? shock?.y ?? 0;
+    const dx = (hit?.x ?? shock?.x ?? 0) + (stress?.x ?? 0);
+    const dy = (hit?.y ?? shock?.y ?? 0) + (stress?.y ?? 0);
     const shift = (value) => Math.round(Math.max(-7, Math.min(7, value)) * scalePx);
     const x = shift(motion.x + dx * .31);
     const y = shift(motion.y * 1.46 + sink + dy * .31);
     const offset = x || y ? x + "px " + y + "px" : "none";
     if (cab.style.getPropertyValue("--shift") !== offset) cab.style.setProperty("--shift", offset);
     ctx.translate(480 + motion.x * .43 + dx, 270 + motion.y * .32 + dy);
-    ctx.rotate(motion.roll * elevator.sway + (hit?.roll ?? 0));
+    ctx.rotate(motion.roll * elevator.sway + (hit?.roll ?? 0) + (stress?.roll ?? 0));
     ctx.scale(scale, scale);
     ctx.translate(-480, -270);
   }
@@ -1345,11 +1351,12 @@ function renderScene() {
   // The short pendant trails the car, pivoting at the lintel.
   const pendulum = reduced ? 0 : elevator.sway * (
     (hit?.type==="slam" ? hit.side*.24*recoil(hit.age,16,3.9) : 0) +
-    (warehouse?.swing ?? 0) +
+    (warehouse?.swing ?? 0) + (stress?.swing ?? 0) +
     .065 * recoil(doorTime - .9, 12, 4) +
     (ride ? .078 * recoil((moving ? t - hold : t + ride.duration) - ride.brake, 10, 4) : 0)
   );
-  elevator.light(ctx, t, reduced, layout.aspect, snag ? snag.roll*6 : pendulum);
+  elevator.light(ctx, t, reduced, layout.aspect, snag ? snag.roll*6 + (stress?.swing ?? 0) : pendulum);
+  Distress.paint(ctx,stress);
   const blackout = warehouse?.blackout ?? snag?.blackout;
   if (blackout) {
     ctx.fillStyle = "rgba(2,3,6,"+blackout+")";

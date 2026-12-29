@@ -4366,6 +4366,7 @@ const fx = (() => {
     hiss = false,
     target = master,
     attack = 0.012,
+    group,
   ) {
     if (!ac || muted) return;
     const t = ac.currentTime + delay;
@@ -4393,7 +4394,7 @@ const fx = (() => {
     g.connect(target);
     if (hiss) src.start(t, random(0, 1.9));
     else src.start(t);
-    track(src, g.gain, t + duration);
+    track(src, g.gain, t + duration, group);
   }
   function knock(delay, gain, target = master) {
     play(155, 51, 0.29, gain, delay, false, target);
@@ -5250,6 +5251,28 @@ const fx = (() => {
         play(153,54,0.39,0.18);
       }
     },
+    drawBreath() {
+      // A short inward draft dies away before the first relay cue.
+      play(340,1790,.72,.097,0,true,master,.31,"distress");
+      play(127,45,.72,.11,0,false,master,.28,"distress");
+    },
+    distress({beat,crash,side,sound}) {
+      if (!ac || muted) return;
+      if (beat) {
+        // Low, asymmetric doublet, well below the contact tones.
+        play(102,44,.19,beat,0,false,master,.024,"distress");
+        play(80,39,.16,beat*.64,.128,false,master,.021,"distress");
+        play(290,93,.18,beat*.51,0,true,master,.018,"distress");
+      }
+      if (!crash) return;
+      const out = ac.createStereoPanner();
+      out.pan.value = side*.69;
+      out.connect(master);
+      sample(sound,.20*crash,out,{group:"distress",limit:1.07});
+      play(164,37,.55,.22*crash,0,false,out,.009,"distress");
+      play(2090,162,.41,.14*crash,0,true,out,.015,"distress");
+    },
+    endDistress() { cut("distress",.055); },
     relayTick(chapter, brake = false) {
       if (!ac || muted) return;
       if (brake) {
@@ -15882,6 +15905,7 @@ function renderRail(stop, t, practiceClosed) {
   if (signal && t >= stop.pursuer.reveal && !isFinite(shut)) signalCabin(stop.pursuer, t);
   if (stop.pursuer && (!moving || railNearMiss(stop.pursuer, shut, seal)))
     railChaseLight(stop.pursuer, elapsed);
+  Distress.paint(ctx,distressFrame,480,99,342,380);
   const level = moving ? stops[index+1] : stop;
   ctx.save();
   ctx.textAlign="center";
@@ -15905,6 +15929,7 @@ function renderRail(stop, t, practiceClosed) {
   g.fillStyle="#0c0c0a";
   g.fillRect(0,0,w,h);
   g.save();
+  Distress.camera(g,distressFrame,w/2,h/2);
   if (hit) slamCamera(g,hit,w/2,h/2);
   let jolt = 0;
   if (!reduced) {
@@ -17096,6 +17121,7 @@ function renderBus(stop, t, practiceClosed) {
   }
   ctx.restore();
   if (stop.grip && t >= shut && !moving) busReach(closed);
+  Distress.paint(ctx,distressFrame,480,88,348,371);
   busSign(stop, moving);
   if (moving && !reduced) {
     ctx.save();
@@ -17112,6 +17138,7 @@ function renderBus(stop, t, practiceClosed) {
   g.fillRect(0, 0, w, h);
   g.save();
   g.translate(w / 2, h / 2);
+  Distress.camera(g,distressFrame,0,0);
   if (hit) slamCamera(g,hit,0,0);
   g.rotate(sway * 0.037);
   const zoom = 1.014 + Math.abs(sway) * 0.06;
@@ -17151,7 +17178,7 @@ function renderBus(stop, t, practiceClosed) {
       g.restore();
     }
   }
-  busStraps(g, sway, w, top);
+  busStraps(g, sway + (distressFrame?.swing ?? 0), w, top);
   // The boarding animation crosses the step in front of the window frames.
   g.translate(x, top);
   for (const a of stop.actors) busBoarding(a, elapsed, g);
@@ -18687,6 +18714,7 @@ function renderShop(v, seconds) {
   }
   const hit = v.slam && impactFrame(v.slam,age-v.slam.at,reduced);
   g.save();
+  Distress.camera(g,distressFrame,w/2,h/2);
   if (hit) slamCamera(g,hit,w/2,h/2);
   const W = Math.round(w * (tall ? 0.924 : Math.max(0.565, Math.min(0.75, (0.99 * h) / w))));
   const H = Math.round(tall ? Math.min(w * 1.04, h * 0.57) : h * 0.704);
@@ -18752,6 +18780,7 @@ function renderShop(v, seconds) {
   if (v.phase==="camera") shopFeed(g,v,W,H);
   g.restore();
   shopLight(g, v, x, y, W, H, gap, seconds);
+  Distress.paint(g,distressFrame,x+W/2,y,W,H);
   g.fillStyle = "rgba(0,1,4," + (1 - light * 0.95) + ")";
   g.fillRect(0, 0, w, h);
 
@@ -22765,9 +22794,242 @@ function counterCrawl(c,x,feet,h,light) {
 }
 
 ;
+// Effects follow the pursuer's actual distance. Vibration, airborne debris
+// and the player's pulse use wall seconds even during a counterattack.
+const Distress = (() => {
+  // Internal scene IDs. Direction follows the fault when one is specified.
+  const rooms = [
+    ["#ff5722","plaster","wood"],    // Kuroda
+    ["#c6deee","glass","buzzB"],
+    ["#ff5940","paper","runnerDoor"],
+    ["#b8edef","glass","shards"],    // ward
+    ["#f0b360","paper","wood"],
+    ["#ff5219","spark","ironB"],
+    ["#ff8b41","rain","stormB"],
+    ["#b1dbff","rain","passing"],
+    ["#d6e8b8","paper","can"],
+    ["#ff9d41","spark","ironC"],
+    ["#ff7c2b","grit","rubble"],
+    ["#ffd4a2","glass","shards"],
+  ];
+  const rise = n => n <= 0 ? 0 : n >= 1 ? 1 : n*n*(3-2*n);
+  function plan(id, side, random = Math.random) {
+    const [color, material, sound] = rooms[id];
+    return {
+      color, material, sound, side:Math.sign(side) || (random()<.5 ? -1 : 1),
+      // One failure midway through the pursuit. Some rooms stay quiet
+      // unless a wrong press provokes an impact.
+      at:random()<.22 ? Infinity : .26+.34*random(),
+      shadow:random()<.32, seed:random()*80, time:0, phase:0, hit:-Infinity, faults:0,
+    };
+  }
+
+  function tick(s, time, near, faults, rhythm, reduced) {
+    const dt = time - s.time;
+    s.time = time;
+    const fear = Math.min(1, near + faults*.11);
+    const quiet = rhythm ? .26 : 1;
+    // Integrate frequency to avoid skipping a pulse when speed changes.
+    s.phase += dt*(1.06+1.61*fear);
+    const beat = s.phase >= 1;
+    s.phase %= 1;
+    const error = faults > s.faults;
+    s.faults = faults;
+    const failure = near >= s.at;
+    if (failure) s.at = Infinity;
+    const impact = (failure || error) && time-s.hit > 1.18;
+    if (impact) {
+      s.hit = time;
+      s.reach = !s.seen && (error || s.shadow);
+      if (s.reach) s.seen = true;
+    }
+    const age = time-s.hit;
+    const dip = rise(age/.075)*(1-rise((age-.13)/.33));
+    const jolt = reduced ? 0 : Math.exp(-6*age);
+    const pulse = reduced ? 0 : Math.exp(-10*s.phase)*fear*quiet;
+    const strength = rise(time/.38);
+    const dark = reduced ? .13*strength : .09*strength + .18*fear + .36*dip + .1*pulse;
+    return {
+      ...s, age, near, fear, strength, dark, reduced,
+      beat:beat && !impact ? (.055+.079*fear)*quiet : 0,
+      crash:impact ? (error ? .53 : 1)*quiet : 0,
+      x:s.side*jolt*5*Math.sin(time*41),
+      y:jolt*6*Math.sin(time*57) + pulse*1.45,
+      roll:s.side*jolt*.009*Math.cos(time*26),
+      swing:reduced || age>2 ? 0 : s.side*.28*Math.sin(age*12)*Math.exp(-2.1*age),
+    };
+  }
+
+  // During the last fraction of an unlisted stop the corridor loses
+  // power from the far end towards the player. No additional input yet.
+  function warning(remaining) {
+    if (remaining<=0 || remaining>=.82) return null;
+    return {warning:rise(1-remaining/.82), x:0, y:0, roll:0, swing:0, dark:0};
+  }
+
+  // Material thrown from the faulty guide or blown through the opening.
+  // Stable fragments: the same positions are sampled on redraw and resize.
+  function debris(g, f) {
+    const {age, material, seed, side} = f;
+    if (age > 1.42) return;
+    const spark = material==="spark", rain = material==="rain", paper = material==="paper";
+    const n = paper ? 11 : rain ? 58 : 38;
+    g.save();
+    g.scale(side,1);
+    for (let i=0;i<n;i++) {
+      const k = i+seed;
+      const z = .5+.5*Math.sin(k*43.7);
+      const a = age-.21*z;
+      if (a<0) continue;
+      const v = Math.cos(k*9.3);
+      const size = .47+z*.7;
+      // Fan of hot filings from the guide, or ceiling material falling
+      // at different depths. Drag catches the paper before it falls.
+      const x = spark ? 251-(262+206*Math.sin(11.2*k))*a :
+        266*v - (rain ? 215 : 63)*a + (paper ? 78*Math.sin(k+5*a) : 0);
+      const y = spark ? 54+v*230*a+680*a*a :
+        rain ? (k%5)*54+612*a :
+        paper ? 25+245*a*a+44*Math.sin(7*a+k) : 22+55*z+555*a*a;
+      if (y<0 || y>538) continue;
+      g.save();
+      g.translate(x,y);
+      g.globalAlpha = (1-rise((a-.66)/.54))*(spark ? .94 : rain ? .53 : .68);
+      g.scale(size,size);
+      if (spark || rain) {
+        g.strokeStyle = spark ? (z>.6 ? "#ffda89" : "#f27127") : "#b9c8d0";
+        g.lineWidth = spark ? 2 : 1.3;
+        g.beginPath();
+        g.moveTo(0,0);
+        g.lineTo(spark ? 5+4*Math.sin(11.2*k) : 5,spark ? -2-v*4-19*a : -14);
+        g.stroke();
+      } else {
+        g.rotate(k+v*8*a);
+        const flip = Math.sin(k+a*9);
+        g.scale(1,flip);
+        g.fillStyle = flip<0 ? "#433b32" : material==="glass" ? "#e3ecf4" :
+          material==="grit" ? "#8a6748" : "#b8aa91";
+        if (paper) {
+          g.fillRect(-9,-12,18,24);
+          g.fillStyle="#493f35";
+          for (let j=0;j<4;j++) g.fillRect(-6,4*j-8,11-j,1);
+        } else {
+          g.beginPath();
+          g.moveTo(-3,0);
+          g.lineTo(2,-2);
+          g.lineTo(0,material==="glass" ? 10 : 4);
+          g.fill();
+        }
+      }
+      g.restore();
+    }
+    g.restore();
+  }
+
+  // Draw in painted scene coordinates BEFORE console dithering. The
+  // emergency light and its reflection pass over the actual door leaves.
+  function paint(g,f,cx=480,top=0,width=600,height=540) {
+    if (!f) return;
+    g.save();
+    g.translate(cx,top);
+    g.scale(width/600,height/540);
+    if (f.material==="rain" || height<540) {
+      // Keep spill off the train relay and the stop-name display.
+      g.beginPath();
+      g.rect(-543,0,1086,540);
+      g.clip();
+    }
+    if (f.warning) {
+      const radius = 80+f.warning*450;
+      const shade = g.createRadialGradient(0,223,0,0,223,radius);
+      shade.addColorStop(0,"#01030a9c");
+      shade.addColorStop(.54,"#03040b81");
+      shade.addColorStop(1,"#02030700");
+      g.globalAlpha=f.warning;
+      g.fillStyle=shade;
+      g.fillRect(-300,0,600,540);
+      g.restore();
+      return;
+    }
+    const {side,age,color,time,dark,fear,strength} = f;
+    const shade = g.createRadialGradient(0,264,47,0,264,346);
+    shade.addColorStop(0,"#02020600");
+    shade.addColorStop(.54,"#0302097b");
+    shade.addColorStop(1,"#010308f5");
+    g.globalAlpha=dark;
+    g.fillStyle=shade;
+    g.fillRect(-540,-18,1080,576);
+    if (!f.reduced) {
+      const flash = rise((age-.12)/.16)*(1-rise((age-.3)/.66));
+      const arc = age<1 ? Math.cos(age*Math.PI) : 0;
+      const x = side*(250*arc*flash + (1-flash)*115*Math.sin(time*2.5+f.seed));
+      const beam = strength*(.11+.22*fear)+.46*flash;
+      g.globalCompositeOperation="screen";
+      for (const floor of [false,true]) {
+        g.save();
+        g.translate(x,floor ? 491 : 0);
+        g.scale(floor ? .68 : 1,floor ? .23 : 1);
+        const glow=g.createRadialGradient(0,0,0,0,0,260);
+        glow.addColorStop(0,color);
+        glow.addColorStop(.34,color+"80");
+        glow.addColorStop(1,color+"00");
+        g.globalAlpha=beam*(floor ? .7 : 1);
+        g.fillStyle=glow;
+        g.fillRect(-260,-260,520,520);
+        g.restore();
+      }
+      g.globalCompositeOperation="source-over";
+      // A hand briefly interrupts the returning light. Keep it high
+      // and lateral so the figure at the threshold remains visible.
+      if (f.reach && age<.91) {
+        const reach = rise((age-.12)/.17)*(1-rise((age-.39)/.52));
+        g.save();
+        g.translate(side*(211-64*reach),-264+204*reach);
+        g.rotate(side*(.18+.17*reach));
+        g.scale(-side*1.19,1.11);
+        // Exclude the torso next to the forearm in the crawler atlas.
+        g.beginPath();
+        g.rect(-18,0,76,163);
+        g.rect(-58,163,116,85);
+        g.clip();
+        g.globalAlpha=.84*reach;
+        g.filter="brightness(.16) blur(2px)";
+        g.drawImage(art.ghosts,706,937,115,248,-58,0,115,248);
+        g.restore();
+      }
+      debris(g,f);
+    }
+    g.restore();
+  }
+  // Used by the coach, carriage and shutter. Their controls are separate
+  // from the camera, so a held touch cannot drift with the impact.
+  function camera(g,f,x,y) {
+    if (!f || f.reduced || f.warning) return;
+    g.translate(x+f.x,y+f.y);
+    g.rotate(f.roll);
+    const scale=1+.012*f.fear+.04*Math.exp(-6*f.age);
+    g.scale(scale,scale);
+    g.translate(-x,-y);
+  }
+  return {plan,tick,warning,paint,camera};
+})();
+if (typeof module !== "undefined") module.exports = Distress;
+
+;
 // The latch continues to use the original event clock (including sounds,
 // boarding, hit detection and animations). Only an active jam changes speed.
 let drill = null;
+let distressFrame = null;
+
+// Only unlisted stops have a lead-in. Normal passengers and the mannequin
+// inspection window must never give away the identity of the visitor.
+function impendingJam() {
+  if (reduced || chapter === shopId) return null;
+  if (state === "travel" && stop.snag)
+    return Distress.warning(stop.snag.release - (t-hold));
+  if (state !== "visit" || isFinite(shut)) return null;
+  const event = stop.odd || stop.forest || (stop.phantom && stop.snare);
+  return event ? Distress.warning(event.release - t) : null;
+}
 let previousPattern = "";
 
 function drillProgress(event) {
@@ -22803,6 +23065,7 @@ function beginDrill(event, kind, now) {
   if (!signal) previousPattern=p.signature;
   const deadline = signal ? stop.pursuer.at : event.deadline;
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
+  d.stress = Distress.plan(chapter, event.side || stop?.side);
   const enemy = kind === "wedge" ? stop.actors.at(-1) : kind === "snare" && event.kind === "line" ? stop.mutant : null;
   const anchor = signal ? chaseMotion(stop.pursuer,now) :
     enemy ? {depth:enemy.stock ? Dolls.releaseDepth : Gait.walk(enemy, now*npcRate).left} :
@@ -22845,6 +23108,8 @@ function beginDrill(event, kind, now) {
 }
 
 function resetDrill() {
+  if (distressFrame) fx.endDistress();
+  distressFrame = null;
   drill = null;
   delete cab.dataset.drill;
   delete cab.dataset.contact;
@@ -22856,6 +23121,9 @@ function syncDrill() {
   const target = doorTarget();
   if (!target || isFinite(target[0].end) || target[0].done) {
     if (drill) resetDrill();
+    const warning = impendingJam();
+    if (warning && !distressFrame) fx.drawBreath();
+    distressFrame = warning;
     return;
   }
   const [event, kind, now] = target;
@@ -22907,6 +23175,10 @@ function drillAction(open, release, source) {
 function paintDrill(d, now) {
   const {event, p, kind} = d;
   d.now = now;
+  const near = event.path.sample(now).u;
+  const rhythm = kind === "signal" || p.stages[p.index]?.type === "beat";
+  distressFrame = Distress.tick(d.stress,p.time,near,p.mistakes,rhythm,reduced);
+  fx.distress(distressFrame);
   const late = p.time - p.errorAt < .26;
   if (d.faults !== p.mistakes) {
     d.faults = p.mistakes;
@@ -22930,7 +23202,7 @@ function paintDrill(d, now) {
     return;
   }
   const box = el("cadence");
-  box.style.setProperty("--life", 1 - event.path.sample(now).u);
+  box.style.setProperty("--life", 1 - near);
   paintCue(p,chapter,cab,box,el("cadenceCue"),el("cadenceSteps"));
 }
 
@@ -24940,8 +25212,13 @@ function renderScene() {
           reduced,
         )
       : 0;
-  if ((shock || impact || stop.dimAt != null || threat || chapter===dollId) && !reduced)
-    cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0, warehouse?.blackout ?? (warehouse?.dim ?? 0)*.65)));
+  const stress = distressFrame;
+  if (!reduced) {
+    const dip = Math.max(dim * .14, hit?.dim ?? 0, stress?.dark ?? 0,
+      warehouse?.blackout ?? (warehouse?.dim ?? 0)*.65);
+    if (dip) cab.style.setProperty("--dip", String(dip));
+    else cab.style.removeProperty("--dip");
+  }
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
   const doorTime = moving ? 1 + t / closing : progress;
@@ -24956,21 +25233,22 @@ function renderScene() {
   ctx.save();
   // A small overscan keeps the canvas covered at the extremes of sway.
   if (!reduced) {
-    const scale = 1.021 + Math.abs(hit?.flex ?? 0) * 1.6;
+    const scale = 1.021 + Math.abs(hit?.flex ?? 0) * 1.6 +
+      (stress?.fear ?? 0)*.018 + Math.abs(stress?.roll ?? 0)*3;
     // Suspension affects every fitting together. A smaller secondary
     // movement stays in the door guides. The HUD and touch targets don't move.
     const scalePx = layout.scale * elevator.sway;
     const loadAge = (moving ? shut + closing + t : t) - boardingAt;
     const sink = recoil(loadAge, 19, 7) * 1.48;
-    const dx = hit?.x ?? shock?.x ?? 0;
-    const dy = hit?.y ?? shock?.y ?? 0;
+    const dx = (hit?.x ?? shock?.x ?? 0) + (stress?.x ?? 0);
+    const dy = (hit?.y ?? shock?.y ?? 0) + (stress?.y ?? 0);
     const shift = (value) => Math.round(Math.max(-7, Math.min(7, value)) * scalePx);
     const x = shift(motion.x + dx * .31);
     const y = shift(motion.y * 1.46 + sink + dy * .31);
     const offset = x || y ? x + "px " + y + "px" : "none";
     if (cab.style.getPropertyValue("--shift") !== offset) cab.style.setProperty("--shift", offset);
     ctx.translate(480 + motion.x * .43 + dx, 270 + motion.y * .32 + dy);
-    ctx.rotate(motion.roll * elevator.sway + (hit?.roll ?? 0));
+    ctx.rotate(motion.roll * elevator.sway + (hit?.roll ?? 0) + (stress?.roll ?? 0));
     ctx.scale(scale, scale);
     ctx.translate(-480, -270);
   }
@@ -25017,11 +25295,12 @@ function renderScene() {
   // The short pendant trails the car, pivoting at the lintel.
   const pendulum = reduced ? 0 : elevator.sway * (
     (hit?.type==="slam" ? hit.side*.24*recoil(hit.age,16,3.9) : 0) +
-    (warehouse?.swing ?? 0) +
+    (warehouse?.swing ?? 0) + (stress?.swing ?? 0) +
     .065 * recoil(doorTime - .9, 12, 4) +
     (ride ? .078 * recoil((moving ? t - hold : t + ride.duration) - ride.brake, 10, 4) : 0)
   );
-  elevator.light(ctx, t, reduced, layout.aspect, snag ? snag.roll*6 : pendulum);
+  elevator.light(ctx, t, reduced, layout.aspect, snag ? snag.roll*6 + (stress?.swing ?? 0) : pendulum);
+  Distress.paint(ctx,stress);
   const blackout = warehouse?.blackout ?? snag?.blackout;
   if (blackout) {
     ctx.fillStyle = "rgba(2,3,6,"+blackout+")";

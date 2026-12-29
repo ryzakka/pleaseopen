@@ -1,6 +1,18 @@
 // The latch continues to use the original event clock (including sounds,
 // boarding, hit detection and animations). Only an active jam changes speed.
 let drill = null;
+let distressFrame = null;
+
+// Only unlisted stops have a lead-in. Normal passengers and the mannequin
+// inspection window must never give away the identity of the visitor.
+function impendingJam() {
+  if (reduced || chapter === shopId) return null;
+  if (state === "travel" && stop.snag)
+    return Distress.warning(stop.snag.release - (t-hold));
+  if (state !== "visit" || isFinite(shut)) return null;
+  const event = stop.odd || stop.forest || (stop.phantom && stop.snare);
+  return event ? Distress.warning(event.release - t) : null;
+}
 let previousPattern = "";
 
 function drillProgress(event) {
@@ -36,6 +48,7 @@ function beginDrill(event, kind, now) {
   if (!signal) previousPattern=p.signature;
   const deadline = signal ? stop.pursuer.at : event.deadline;
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
+  d.stress = Distress.plan(chapter, event.side || stop?.side);
   const enemy = kind === "wedge" ? stop.actors.at(-1) : kind === "snare" && event.kind === "line" ? stop.mutant : null;
   const anchor = signal ? chaseMotion(stop.pursuer,now) :
     enemy ? {depth:enemy.stock ? Dolls.releaseDepth : Gait.walk(enemy, now*npcRate).left} :
@@ -78,6 +91,8 @@ function beginDrill(event, kind, now) {
 }
 
 function resetDrill() {
+  if (distressFrame) fx.endDistress();
+  distressFrame = null;
   drill = null;
   delete cab.dataset.drill;
   delete cab.dataset.contact;
@@ -89,6 +104,9 @@ function syncDrill() {
   const target = doorTarget();
   if (!target || isFinite(target[0].end) || target[0].done) {
     if (drill) resetDrill();
+    const warning = impendingJam();
+    if (warning && !distressFrame) fx.drawBreath();
+    distressFrame = warning;
     return;
   }
   const [event, kind, now] = target;
@@ -140,6 +158,10 @@ function drillAction(open, release, source) {
 function paintDrill(d, now) {
   const {event, p, kind} = d;
   d.now = now;
+  const near = event.path.sample(now).u;
+  const rhythm = kind === "signal" || p.stages[p.index]?.type === "beat";
+  distressFrame = Distress.tick(d.stress,p.time,near,p.mistakes,rhythm,reduced);
+  fx.distress(distressFrame);
   const late = p.time - p.errorAt < .26;
   if (d.faults !== p.mistakes) {
     d.faults = p.mistakes;
@@ -163,7 +185,7 @@ function paintDrill(d, now) {
     return;
   }
   const box = el("cadence");
-  box.style.setProperty("--life", 1 - event.path.sample(now).u);
+  box.style.setProperty("--life", 1 - near);
   paintCue(p,chapter,cab,box,el("cadenceCue"),el("cadenceSteps"));
 }
 
