@@ -88,6 +88,7 @@ function fitCabin(cab, elevator) {
     "hint",
   ]) {
     const elem = cab.querySelector(key === "tools" ? ".tools" : "#" + key);
+    if (key === "tools" && !elem) continue; // Training has its own back control.
     const [x, y, w, h] = layout[key];
     Object.assign(elem.style, {
       top: y * scale + "px",

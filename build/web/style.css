@@ -1583,7 +1583,7 @@ form button {
 #cab[data-contact="stop"] #railOpen #openKey {
   filter:brightness(.63) drop-shadow(0 0 7px #e02c1c)!important;
 }
-#cadence, #practiceMeter {
+#cadence {
   --ink:#ffca81;
   --hot:#ffad4d;
   z-index:6;
@@ -1601,17 +1601,17 @@ form button {
 #cab.portrait #cadence {bottom:19%}
 #cab[data-chapter="8"] #cadence {bottom:auto;top:22%}
 #cab:not(.portrait):is([data-chapter="6"],[data-chapter="7"]) #cadence {bottom:1%}
-:is(#cab,#trainer)[data-drill="stop"] :is(#cadence,#practiceMeter) {--ink:#ff8770;--hot:#d03929}
-:is(#cab,#trainer):is([data-drill="release"],[data-drill="now"],[data-contact="open"]) :is(#cadence,#practiceMeter) {
+#cab[data-drill="stop"] #cadence {--ink:#ff8770;--hot:#d03929}
+#cab:is([data-drill="release"],[data-drill="now"],[data-contact="open"]) #cadence {
   --ink:#b4efab;--hot:#a9e480;
 }
-#cadenceSteps, #practiceSteps {float:right;font-size:.75em;color:#bcac93;line-height:1.8}
-:is(#cadence,#practiceMeter) .timing {
+#cadenceSteps {float:right;font-size:.75em;color:#bcac93;line-height:1.8}
+#cadence .timing {
   margin-top:5px;
   height:7px;
   background:linear-gradient(90deg,#514739 var(--band),#71ae7e var(--band));
 }
-:is(#cadence,#practiceMeter) .timing::before,#cadence::after {
+#cadence .timing::before,#cadence::after {
   content:"";display:block;height:100%;transform-origin:left;
   transform:scaleX(var(--fill));background:var(--hot);
 }
@@ -1728,233 +1728,76 @@ form button {
   #testFlag {top:calc(2dvh + 48px);right:4vw}
   #giftValue {letter-spacing:0}
 }
-/* Training uses the same full-screen negative and numbered reel as the guide. */
+
+/* Practice borrows the running game's cabin. Only the corner controls
+   and the extra line beneath the live cue belong to the rehearsal. */
 #trainer {
-  --key-size:clamp(96px,min(10vw,15dvh),192px);
-  --controls:clamp(42px,5.7dvh,68px);
-  --space:clamp(12px,2.5dvh,38px);
+  width:100vw;height:100dvh;max-width:none;max-height:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  margin:0;overflow:hidden;background:#070608;border:0;outline:none;
+  color-scheme:dark;
 }
-#trainer .panorama {bottom:9%;left:23%}
-#trainer .panorama canvas {object-position:42% 19%}
-#trainer .inscription {top:18%;right:2%;font-size:clamp(19px,min(1.95vw,3.3dvh),39px)}
-#trainer header {margin:0}
-.rehearsal {
-  position:relative;
-  flex:1;
-  display:grid;
-  grid-template-columns:48% 38%;
-  grid-template-rows:auto auto;
-  justify-content:space-between;
-  align-content:center;
-  row-gap:var(--space);
-  padding-block:var(--space);
-  text-shadow:0 2px 5px #050304;
+/* The shell includes overscan for sway. Keep it inside the modal viewport. */
+#trainer #cab {overflow:clip}
+#trainer::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(transparent 0 2px,#0000001c 2px 3px),
+    radial-gradient(ellipse 76% 85% at center,transparent 60%,#03020575);
 }
-.briefing {min-width:0;align-self:end}
-.chapterPicker {position:relative;padding:8px 1.25em 8px 0}
-.chapterPicker::after {
-  content:"";
-  position:absolute;
-  top:40%;right:2px;
-  width:.43em;height:.43em;
-  transform:rotate(45deg);
-  border:solid currentColor;
-  border-width:0 1px 1px 0;
+.drillNav {
+  position:absolute;top:calc(env(safe-area-inset-top) + 10px);
+  left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);
+  display:flex;gap:6px;pointer-events:none;
+  --edge-size:clamp(42px,5.5dvh,58px);
 }
-.chapterPicker:focus-within {outline:1px solid #f2c694;outline-offset:3px}
-.chapterPicker:hover {color:#fff0cf}
-#trainingChapter {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
-#trainingTitle {font-size:clamp(31px,min(4.1vw,7.4dvh),88px);margin:.09em 0 .25em}
-#trainer :is(.practiceKinds,#trainingFaults,.actions) {display:flex;align-items:center}
-#trainer :is(.practiceKinds,#trainingFaults) button {
-  height:var(--controls);
-  flex:1;
-  gap:.66em;
-  font:clamp(13px,min(1.14vw,2.1dvh),22px) Mono,var(--cjk,Japanese),monospace;
-  letter-spacing:.01em;
-  text-transform:none;
+.drillNav button,.drillNav label {
+  pointer-events:auto;display:flex;align-items:center;justify-content:center;
+  background:transparent;border:none;color:#eee6d6;
+  text-shadow:0 1px 3px black,0 0 8px black;
+  height:var(--edge-size);width:var(--edge-size);
 }
-.practiceKinds {
-  margin-top:calc(var(--space)*1.4);
-  border-block:1px solid #bfa5794f;
-  background:#08070764;
+.drillNav svg {width:52%;height:52%;filter:drop-shadow(0 1px 2px black) drop-shadow(0 0 5px black)}
+.drillNav label {
+  position:relative;width:auto;padding:0 .85em;gap:.6em;
+  font:clamp(12px,1.6dvh,17px) Mono,var(--cjk,Japanese),monospace;
+  text-transform:uppercase;letter-spacing:.08em;
 }
-#trainer .practiceKinds button {
-  border:0;
-  border-bottom:2px solid transparent;
-  color:#b1a99b;
-  background:transparent;
+#trainingNumber {color:#ffc180}
+.drillNav label::after {
+  content:"";width:.42em;height:.42em;
+  border:solid currentColor;border-width:0 1px 1px 0;
+  transform:translateY(-2px) rotate(45deg);
 }
-#trainer .practiceKinds button[aria-pressed=true] {
-  color:#ffebcd;
-  border-color:#c84c32;
-  background:linear-gradient(transparent,#70231870);
+.drillNav select {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.drillNav label:focus-within,.drillNav button:focus-visible {outline:1px solid #e8bc83}
+.drillNav button:hover,.drillNav label:hover {background:#0c09087a;color:white}
+#practiceReset {margin-left:auto}
+#practiceMix[aria-pressed=true] {color:#ffbc76}
+#trainer #cab[data-chapter="8"].portrait + .drillNav {
+  top:16%;
 }
-.practiceKinds svg {width:1.33em;height:1.33em}
-.practiceKinds button[aria-pressed=true] svg {color:#ff8661}
-#trainingFaults {gap:6px;margin-top:10px}
-#trainer #trainingFaults button {
-  font-size:clamp(12px,min(1.05vw,1.9dvh),20px);
-  height:calc(var(--controls)*.9);
+#trainingHint,#trainer #cab :is(#count,#hint),#trainer #cadence::after {display:none}
+#trainer #cab #cadence {
+  width:min(90%,clamp(302px,45dvh,480px));bottom:8%;top:auto;
+  padding:.65em 1em .72em;font-size:clamp(15px,2.2dvh,22px);
+  font-family:Mono,var(--cjk,Japanese),monospace;
+  background:linear-gradient(90deg,#090807b8,#080706ef 20% 80%,#090807b8);
 }
-#trainingFaults button[aria-pressed=true] {
-  border-color:#c69561;
-  color:#ffcf91;
-  background:#442518b8;
-}
-#trainer #trainingMode {max-width:none;margin-top:var(--space);text-wrap:pretty}
-#trainer .actions {grid-column:1;margin-top:0;gap:12px}
-#trainer .actions button {
-  height:calc(var(--controls)*1.12);
-  font-size:clamp(15px,min(1.34vw,2.14dvh),26px);
-  padding:0 1.4em;
-}
-#trainer .actions button[aria-pressed=true] {
-  background:linear-gradient(100deg,#a63724ce,#682115c9),url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDAiIGhlaWdodD0iMTQwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii40NiIgbnVtT2N0YXZlcz0iMyIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz48L2ZpbHRlcj48cGF0aCBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMjEiIGZpbHRlcj0idXJsKCNuKSIgZD0iTTAgMGgxNDB2MTQwSDB6Ii8+PC9zdmc+Cg==);
-  color:#fff3dc;border-color:#b85a40;
-}
-#trainer .actions button:not([aria-pressed=true])::before {
-  border-color:transparent;
-  border-left-color:#a59988;
-}
-#trainer button:focus-visible {outline:1px solid #e8bc83;outline-offset:2px}
-#trainer :is(.practiceKinds,#trainingFaults,.actions) button:hover {color:#fff9ec;background-color:#753e2f69}
-
-/* Recessed meter, brushed front plate and dark corner fasteners. */
-#trainer .console {
-  --screw:radial-gradient(circle,#100c09 1px,#615345 2px,#130e0d 3px,#807669 4px,transparent 5px);
-  container-type:inline-size;
-  position:relative;
-  grid-column:2;
-  grid-row:1/3;
-  align-self:end;
-  justify-self:end;
-  width:min(100%,57dvh,620px);
-  padding:clamp(16px,2.35dvh,32px) clamp(20px,2.1vw,42px);
-  border:1px solid #766756;
-  background:
-    var(--screw) left 5px top 5px/14px 14px no-repeat,
-    var(--screw) right 5px top 5px/14px 14px no-repeat,
-    var(--screw) left 5px bottom 5px/14px 14px no-repeat,
-    var(--screw) right 5px bottom 5px/14px 14px no-repeat,
-    repeating-linear-gradient(#04040318 0 1px,transparent 1px 3px),
-    url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDAiIGhlaWdodD0iMTQwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii40NiIgbnVtT2N0YXZlcz0iMyIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz48L2ZpbHRlcj48cGF0aCBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMjEiIGZpbHRlcj0idXJsKCNuKSIgZD0iTTAgMGgxNDB2MTQwSDB6Ii8+PC9zdmc+Cg==),linear-gradient(124deg,#151312,#39332d 38%,#1a1817 74%,#0d0c0b);
-  box-shadow:inset 0 1px #a39888,inset 0 0 0 5px #100d0c6b,inset 0 0 22px #020101d9,
-    0 0 0 3px #0b0807,0 10px 38px #000c;
-}
-#trainer #practiceMeter {
-  transform:none;width:100%;padding:.61em .86em .71em;
-  background:repeating-linear-gradient(transparent 0 2px,#100e0994 2px 3px),#090909;
-  font:clamp(17px,min(1.65vw,3.1dvh),32px)/1.3 Mono,var(--cjk,Japanese),monospace;
-  border:1px solid #090806;
-  box-shadow:inset 0 1px 8px black,0 1px #897a66,0 -1px 2px #000;
-}
-#practiceMeter .timing {height:.44em;margin-top:.46em}
-#trainer .contacts {
-  display:flex;justify-content:center;gap:min(4vw,7dvh);
-  margin:clamp(12px,2.1dvh,24px) auto;
-}
-#trainer .contacts button {border:0;background:none}
-#trainer .contacts :is(button,canvas) {
-  width:min(43cqw,var(--key-size));height:min(43cqw,var(--key-size));
-  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
-}
-#trainer .contacts canvas {filter:brightness(.56) drop-shadow(0 3px 3px black)}
-#trainer[data-contact=close] #practiceClose canvas {filter:brightness(1.3) drop-shadow(0 0 6px #f7ac567a)}
-#trainer[data-contact=open] #practiceOpen canvas {filter:brightness(1.36) drop-shadow(0 0 6px #75e88680)}
-#trainer[data-contact=stop] .contacts canvas {filter:brightness(.65) drop-shadow(0 0 5px #e02c1c)}
+#trainer #cab.portrait #cadence {bottom:max(19%,94px)}
+#trainer #cab[data-chapter="7"] #cadence {bottom:25%}
+#trainer #cab[data-chapter="8"] #cadence {bottom:23%}
 #trainer #trainingHint {
-  display:grid;
-  align-items:center;
-  margin:0 auto;
-  max-width:none;
-  padding-top:.62em;
-  border-top:1px solid #96826463;
-  font-size:clamp(13px,min(1.05vw,1.85dvh),20px);
-  line-height:1.4;
-  text-align:center;
-  text-wrap:balance;
-  min-height:4.9em;
-  color:#f0d5b0;
+  display:grid;align-items:center;min-height:2.8em;margin-top:.6em;
+  font-size:clamp(12px,1.68dvh,17px);font-weight:normal;line-height:1.4;
+  color:#e6dbc4;text-align:center;text-wrap:balance;text-shadow:0 1px 2px black;
 }
-#trainer #trainingHint.miss {color:#ff9681}
-#trainer[data-contact=done] #trainingHint {color:#b4efab}
-#trainingReel {overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
-#trainingReel button {scroll-snap-align:center}
-#trainingReel button:focus-visible {outline-offset:-3px}
-
-@media (min-aspect-ratio:11/10) and (max-height:680px) {
-  #trainer {--space:1.8dvh;--controls:clamp(33px,7.4dvh,42px);--key-size:clamp(66px,16dvh,96px)}
-  #trainingTitle {font-size:clamp(21px,min(4vw,6.4dvh),38px)}
-  #trainer .console {width:min(100%,74dvh);padding:13px 17px}
-  #trainer .contacts {margin:9px 0}
-  #trainer #practiceMeter {font-size:15px}
-  #trainer #trainingHint {font-size:12px}
-  #trainer :is(.practiceKinds,#trainingFaults) button {font-size:12px}
-  #trainingFaults {margin-top:5px}
-  #trainer .actions button {font-size:14px;padding-inline:.95em}
-  #trainer .inscription {top:17%;font-size:16px}
-  #trainingReel {grid-template-columns:repeat(12,minmax(46px,1fr))}
-}
-@media (min-aspect-ratio:11/10) and (max-height:460px) {
-  #trainer .panorama {bottom:0}
-  #trainer .layout {padding-block:1dvh 2dvh}
-  #trainer header button {min-height:34px}
-  #trainer .console {align-self:center}
-  #trainer #trainingMode {font-size:11px}
-  #trainer .practiceKinds svg {display:none}
-  #trainingReel {display:none}
-}
-@media (max-aspect-ratio:11/10) {
-  #trainer {
-    --space:clamp(9px,1.6dvh,22px);
-    --controls:clamp(38px,5.3dvh,60px);
-    --key-size:clamp(75px,11.6dvh,138px);
+#trainer #trainingHint.miss {color:#ff9d82}
+#trainer #cab[data-contact=done] #cadence {--ink:#b4efab;--hot:#a9e480}
+@media (orientation:landscape) and (max-height:560px) {
+  #trainer #cab #cadence {bottom:4%;width:min(46%,305px);font-size:14px;padding:.45em .75em}
+  #trainer #cab.lift:not(.portrait) #cadence {width:min(46%,54dvh,305px)}
+  #trainer #cab:is([data-chapter="6"],[data-chapter="7"]) #cadence {
+    left:5%;transform:none;bottom:5%;
   }
-  #trainer .panorama {left:0;height:min(42dvh,96vw)}
-  #trainer .panorama canvas {object-position:0% 24%}
-  #trainer .inscription {top:24%;right:var(--gutter);font-size:clamp(15px,2.3dvh,23px)}
-  #trainer .rehearsal {
-    grid-template-columns:100%;
-    grid-template-rows:auto auto auto;
-    align-content:end;
-    max-width:580px;
-    width:100%;
-    margin-inline:auto;
-  }
-  #trainer .console {grid-row:auto;grid-column:1;width:100%;padding:14px 18px}
-  #trainer .contacts {margin:10px auto}
-  #trainer #trainingHint {font-size:clamp(12px,1.55dvh,16px);min-height:3.55em}
-  #trainer #practiceMeter {font-size:clamp(16px,2.2dvh,21px);padding:.43em .65em .54em}
-  #trainer .actions button {flex:1;padding-inline:.5em;gap:.65em;font-size:clamp(13px,3.7vw,18px)}
-  #trainer #trainingMode {font-size:clamp(11px,1.5dvh,15px);margin-top:.8em;line-height:1.45}
-  #trainer .practiceKinds {margin-top:var(--space)}
-  #trainer .practiceKinds button {font-size:clamp(12px,3.4vw,16px)}
-  #trainingTitle {font-size:clamp(25px,7.5vw,45px)}
-  #trainingFaults {margin-top:7px}
-  #trainingReel {grid-template-columns:repeat(12,minmax(16vw,1fr))}
-  #trainingReel button {height:clamp(44px,min(15vw,7.5dvh),95px)}
-}
-@media (max-aspect-ratio:11/10) and (max-height:700px) {
-  #trainer {--controls:34px;--space:8px;--key-size:68px}
-  #trainer .layout {padding-block:6px 10px}
-  #trainer .console {padding:10px 15px}
-  #trainer .contacts {margin:6px auto}
-  #trainer #trainingHint {min-height:3.5em;padding-top:.43em}
-  #trainer .chapterPicker {padding-block:5px}
-  #trainer .practiceKinds svg {display:none}
-  #trainer #trainingMode {margin-top:6px;font-size:11px}
-  #trainingReel {padding-block:9px}
-}
-@media (max-aspect-ratio:11/10) and (max-height:600px) {
-  #trainingReel {display:none}
-}
-/* Leave room for longer cues so the active key stays under the fingertip. */
-@container (max-width:300px) {
-  #trainer #practiceMeter {font-size:clamp(14px,6cqw,17px);padding-inline:.55em}
-  #trainer .contacts {gap:12cqw}
-}
-@container (max-width:240px) {
-  #practiceCue {display:block;min-height:2.6em}
-  #trainer #trainingHint {min-height:4.9em}
+  #trainer #cab[data-chapter="8"] #cadence {bottom:12%}
 }

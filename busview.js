@@ -84,9 +84,9 @@ function busStreet(level, x) {
     395,
   );
 }
-function busRoad(moving, u, time) {
+function busRoad(stop, moving, u, time) {
   const distance = 2160;
-  const next = stops[index + 1];
+  const next = moving && stops[index + 1];
   const f = reduced ? (u >= 0.53 ? 1 : 0) : smooth(u);
   const speed = moving ? 4 * u * (1 - u) : 0;
   const shift = distance * f;
@@ -227,7 +227,7 @@ function busSign(level, moving) {
 
 // Each side is two linked leaves: both hinge around the projecting
 // center joint. The two edges stay vertical and the glass remains clear.
-function busDoors(closed, time) {
+function busDoors(stop, closed, time) {
   for (const side of [-1, 1]) {
     const q =
       stop.odd && state === "visit" && time >= opening
@@ -579,7 +579,7 @@ function busAnomaly(time) {
   ctx.restore();
 }
 
-function renderBus() {
+function renderBus(stop, t, practiceClosed) {
   const moving = state === "travel";
   const u = moving ? clamp(t / travel) : 0;
   const sway = reduced
@@ -598,7 +598,7 @@ function renderBus() {
   ctx.beginPath();
   for (const box of busWindows) ctx.rect(...box);
   ctx.clip();
-  busRoad(moving, u, elapsed);
+  busRoad(stop, moving, u, elapsed);
   if (moving) {
     const show = smooth((u - 0.22) / 0.17) * smooth((0.82 - u) / 0.16);
     if (stop.ride === "runner") {
@@ -636,14 +636,14 @@ function renderBus() {
     }
     ctx.globalAlpha = 1;
   }
-  const closed = moving
+  const closed = practiceClosed ?? (moving
     ? 1
     : isFinite(shut)
       ? smooth((t - shut) / closing)
-      : 1 - smooth(t / opening);
-  const hit=transitSlam();
+      : 1 - smooth(t / opening));
+  const hit = practiceClosed == null && transitSlam();
   if (hit) slamFace(ctx,hit,480,262,196);
-  busDoors(closed, elapsed);
+  busDoors(stop, closed, elapsed);
   if (hit) buckle(ctx,hit,480,0);
   for (let i = 0; i < 300; i++) {
     const x = grainAt(208, i) * 960,

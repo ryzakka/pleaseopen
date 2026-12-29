@@ -7,14 +7,14 @@ const cab = el("cab");
 const tools = document.querySelector(".tools");
 let layout, present;
 function resizeCabin() {
-  if (el("game").hidden || !elevator) return;
+  if (!cab.clientWidth || !elevator) return;
   if (!isLift(chapter)) return fitBus();
   const next = fitCabin(cab, elevator);
   if (!next) return;
   if (next.aspect !== layout?.aspect)
     present = makeDisplay(el("view"), scene, next.aspect);
   layout = next;
-  if (stops && state !== "menu") showDestination();
+  if (state !== "menu" && stops) showDestination();
   const front = el("boarding");
   front.width = Math.ceil((360 * layout.w) / layout.view[3]);
   // Let an entering passenger occlude the sill as well as the doorposts.
@@ -173,18 +173,7 @@ let stops,
   haunting,
   hold,
   lastFrame;
-function start() {
-  if (!ready) return;
-  fx.init();
-  if (state !== "menu" && state !== "result") return;
-  resetDrill();
-  previousPattern = "";
-  el("loading").textContent = "";
-  el("result").close();
-  el("menu").hidden = true;
-  el("game").hidden = false;
-  tools.hidden = false;
-  cab.append(tools);
+function equipCabin() {
   cab.dataset.chapter = chapter;
   cab.classList.toggle("lift", isLift(chapter));
   ride = null;
@@ -205,9 +194,24 @@ function start() {
     elevator = makeElevator(art.lift, art.interiors, art.cover, chapter);
     elevator.paintClose(el("key"));
   }
-  stops = null;
   el("siteName").textContent = chapters[chapter].panel;
   resizeCabin();
+}
+
+function start() {
+  if (!ready) return;
+  fx.init();
+  if (state !== "menu" && state !== "result") return;
+  resetDrill();
+  previousPattern = "";
+  el("loading").textContent = "";
+  el("result").close();
+  el("menu").hidden = true;
+  el("game").hidden = false;
+  tools.hidden = false;
+  cab.append(tools);
+  stops = null;
+  equipCabin();
   npcRate = chapters[chapter].rate;
   if (chapter === shopId) {
     startShop();
@@ -1044,20 +1048,12 @@ function drawBait(bait, time) {
   drawLocal(actor, time, pose, null, pose.left, 0);
   ctx.restore();
 }
-function landing(floor) {
-  const leaving = state === "travel";
-  const level = floor === stop.floor ? stop : stops[index + 1];
-  if (level.odd)
-    return oddHall(level, leaving ? (level === stop ? level.odd.end : 0) : t);
-  if (level.phantom) return phantomHall(level);
+function drawHall(level, seconds, visitor) {
   const hall = level.hall;
-  const time =
-    npcRate * (leaving ? (level === stop ? shut + closing + t : 0) : t);
   const [sheet, tile] = locationTile(chapter, hall);
   const image = art[sheet];
   // Zoom the corridor independently of the visitors. On floors with side
   // entrances keep the full frame for the doorway and its moving leaf.
-  const visitor = level.actors.find((a) => a.entry?.start != null);
   ctx.save();
   ctx.translate(480, 0);
   ctx.scale(visitor ? 1 : Math.min(1 / layout.aspect, 1.32), 1);
@@ -1078,13 +1074,26 @@ function landing(floor) {
   depthShade.addColorStop(1, "#07080e33");
   ctx.fillStyle = depthShade;
   ctx.fillRect(180, 0, 600, 540);
+  atmosphere.draw(ctx, level, seconds, reduced);
+  ctx.restore();
+  return image;
+}
+function landing(floor) {
+  const leaving = state === "travel";
+  const level = floor === stop.floor ? stop : stops[index + 1];
+  if (level.odd)
+    return oddHall(level, leaving ? (level === stop ? level.odd.end : 0) : t);
+  if (level.phantom) return phantomHall(level);
+  const hall = level.hall;
+  const time =
+    npcRate * (leaving ? (level === stop ? shut + closing + t : 0) : t);
   const seconds = !leaving
     ? t
     : level === stop
       ? shut + closing + t
       : t - travel;
-  atmosphere.draw(ctx, level, seconds, reduced);
-  ctx.restore();
+  const visitor = level.actors.find((a) => a.entry?.start != null);
+  const image = drawHall(level, seconds, visitor);
   if (level.snare) return drawSnare(level, Math.max(0, seconds));
   if (hall === 3) {
     if (state === "exit") {
@@ -1178,15 +1187,15 @@ function drawBoarding() {
 }
 
 function draw() {
-  if (chapter === shopId) { renderShop(); present(); return; }
+  if (chapter === shopId) { renderShop(visitor, shift.seconds); present(); return; }
   if (state === "memory") return memoryScene();
   if (!isLift(chapter)) {
     if (state === "caught") {
       renderScene();
       const width = Math.min(960, 540 * busFrame.width / busFrame.height);
       busFrame.getContext("2d").drawImage(scene,480-width/2,0,width,540,0,0,busFrame.width,busFrame.height);
-    } else if (chapter === 7) renderRail();
-    else renderBus();
+    } else if (chapter === 7) renderRail(stop, t);
+    else renderBus(stop, t);
     present();
     return;
   }
@@ -1475,6 +1484,7 @@ el("endBus").onclick = () => {
   else endBus(false);
 };
 document.addEventListener("keydown", (e) => {
+  if (el("trainer").open) return;
   if (el("studio").open) {
     if (["Enter","Space","Escape"].includes(e.code)) {
       e.preventDefault();

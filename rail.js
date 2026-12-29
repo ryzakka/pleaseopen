@@ -340,7 +340,7 @@ function railPlatform(level, dx, age, clock) {
   ctx.restore();
 }
 
-function railLandscape(moving, u, elapsed) {
+function railLandscape(stop, moving, u, elapsed, clock) {
   const distance = smooth(stop.ride === "brake" ? u / 0.89 : u);
   const travelX = reduced ? 0 : distance * 3072;
   const road = stop.road;
@@ -377,7 +377,7 @@ function railLandscape(moving, u, elapsed) {
       railGlass(a,x,227,196,.72 * smooth(f*5) * smooth((1-f)*5));
     }
   }
-  if (!moving) railPlatform(stop, 0, elapsed, busRun.clock);
+  if (!moving) railPlatform(stop, 0, elapsed, clock);
   else if (reduced) {
     if (u < 0.25 || u > 0.75) {
       ctx.globalAlpha = Math.abs(u - 0.5) * 4 - 1;
@@ -448,11 +448,11 @@ function railDoors(closed, forest) {
   }
 }
 
-function renderRail() {
+function renderRail(stop, t, practiceClosed) {
   const moving = state === "travel", u = moving ? clamp(t / travel) : 0;
   const elapsed = moving ? shut + closing + t : t;
-  const closed = moving || state === "platform" ? 1 :
-    isFinite(shut) ? smooth((t - shut) / closing) : 1 - smooth(t / opening);
+  const closed = practiceClosed ?? (moving || state === "platform" ? 1 :
+    isFinite(shut) ? smooth((t - shut) / closing) : 1 - smooth(t / opening));
   ctx.drawImage(art.carriage,0,0,960,540);
   makerPlate(ctx, 326, 71, 39);
   ctx.fillStyle="#050c12" + (moving && stop.ride === "tunnel" ? "91" : "4b");
@@ -465,13 +465,13 @@ function renderRail() {
     ctx.rect(x,235,178,70);
   }
   ctx.clip();
-  railLandscape(moving,u,elapsed);
+  railLandscape(stop, moving, u, elapsed, practiceClosed == null ? busRun.clock : t);
   ctx.beginPath();
   ctx.rect(321,100,318,380);
   ctx.clip();
   const forest = !moving && stop.forest;
   const signal = !moving && stop.pursuer?.signal;
-  const hit=transitSlam();
+  const hit = practiceClosed == null && transitSlam();
   if (hit) slamFace(ctx,hit,480,263,202);
   railDoors(signal?.taps ? signalClosure(signal, t) : closed, forest);
   ctx.restore();

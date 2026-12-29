@@ -843,11 +843,11 @@ function shopGlow(g, x, y, w, h, color) {
   g.fillRect(-1, -1, 2, 2);
   g.restore();
 }
-function shopLight(g, v, x, y, W, H, gap) {
+function shopLight(g, v, x, y, W, H, gap, seconds) {
   const w = g.canvas.width,
     h = g.canvas.height;
   const tall = layout.tall;
-  const time = reduced ? 0 : shift.seconds;
+  const time = reduced ? 0 : seconds;
   const panic = v.phase === "fight" || v.phase === "slide" || v.breach;
   const pulse = reduced ? 0.4 : (1 + Math.sin(time * (panic ? 6.2 : 1.69))) / 2;
   const floor = y + H;
@@ -895,12 +895,11 @@ function shopLight(g, v, x, y, W, H, gap) {
   }
 }
 
-function renderShop() {
+function renderShop(v, seconds) {
   const g = busFrame.getContext("2d"),
     w = busFrame.width,
     h = busFrame.height;
-  const v = visitor,
-    tall = layout.tall,
+  const tall = layout.tall,
     age = v.age,
     sunset = state === "sunrise";
   const shake = reduced ? 0 : Math.sin(age * 98) * Math.max(0, 1 - (age - v.moveAt) / 0.24) * 1.8;
@@ -976,7 +975,7 @@ function renderShop() {
     spill.addColorStop(1, "#dbe8d027");
     g.fillStyle = spill;
     g.fillRect(0, H * 0.67, W, H * 0.33);
-    if (!crossing) shopThreshold(g, v, W, H);
+    if (!crossing && v.phase !== "practice") shopThreshold(g, v, W, H);
     const shade = g.createLinearGradient(0, H - gap, 0, H - gap + H * 0.036);
     shade.addColorStop(0, "#060303cd");
     shade.addColorStop(1, "#0000");
@@ -989,7 +988,7 @@ function renderShop() {
   shopGrip(g, v, W, H, gap);
   if (v.phase==="camera") shopFeed(g,v,W,H);
   g.restore();
-  shopLight(g, v, x, y, W, H, gap);
+  shopLight(g, v, x, y, W, H, gap, seconds);
   g.fillStyle = "rgba(0,1,4," + (1 - light * 0.95) + ")";
   g.fillRect(0, 0, w, h);
 

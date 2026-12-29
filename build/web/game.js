@@ -11252,6 +11252,7 @@ function fitCabin(cab, elevator) {
     "hint",
   ]) {
     const elem = cab.querySelector(key === "tools" ? ".tools" : "#" + key);
+    if (key === "tools" && !elem) continue; // Training has its own back control.
     const [x, y, w, h] = layout[key];
     Object.assign(elem.style, {
       top: y * scale + "px",
@@ -14345,7 +14346,7 @@ function railPlatform(level, dx, age, clock) {
   ctx.restore();
 }
 
-function railLandscape(moving, u, elapsed) {
+function railLandscape(stop, moving, u, elapsed, clock) {
   const distance = smooth(stop.ride === "brake" ? u / 0.89 : u);
   const travelX = reduced ? 0 : distance * 3072;
   const road = stop.road;
@@ -14382,7 +14383,7 @@ function railLandscape(moving, u, elapsed) {
       railGlass(a,x,227,196,.72 * smooth(f*5) * smooth((1-f)*5));
     }
   }
-  if (!moving) railPlatform(stop, 0, elapsed, busRun.clock);
+  if (!moving) railPlatform(stop, 0, elapsed, clock);
   else if (reduced) {
     if (u < 0.25 || u > 0.75) {
       ctx.globalAlpha = Math.abs(u - 0.5) * 4 - 1;
@@ -14453,11 +14454,11 @@ function railDoors(closed, forest) {
   }
 }
 
-function renderRail() {
+function renderRail(stop, t, practiceClosed) {
   const moving = state === "travel", u = moving ? clamp(t / travel) : 0;
   const elapsed = moving ? shut + closing + t : t;
-  const closed = moving || state === "platform" ? 1 :
-    isFinite(shut) ? smooth((t - shut) / closing) : 1 - smooth(t / opening);
+  const closed = practiceClosed ?? (moving || state === "platform" ? 1 :
+    isFinite(shut) ? smooth((t - shut) / closing) : 1 - smooth(t / opening));
   ctx.drawImage(art.carriage,0,0,960,540);
   makerPlate(ctx, 326, 71, 39);
   ctx.fillStyle="#050c12" + (moving && stop.ride === "tunnel" ? "91" : "4b");
@@ -14470,13 +14471,13 @@ function renderRail() {
     ctx.rect(x,235,178,70);
   }
   ctx.clip();
-  railLandscape(moving,u,elapsed);
+  railLandscape(stop, moving, u, elapsed, practiceClosed == null ? busRun.clock : t);
   ctx.beginPath();
   ctx.rect(321,100,318,380);
   ctx.clip();
   const forest = !moving && stop.forest;
   const signal = !moving && stop.pursuer?.signal;
-  const hit=transitSlam();
+  const hit = practiceClosed == null && transitSlam();
   if (hit) slamFace(ctx,hit,480,263,202);
   railDoors(signal?.taps ? signalClosure(signal, t) : closed, forest);
   ctx.restore();
@@ -15112,9 +15113,9 @@ function busStreet(level, x) {
     395,
   );
 }
-function busRoad(moving, u, time) {
+function busRoad(stop, moving, u, time) {
   const distance = 2160;
-  const next = stops[index + 1];
+  const next = moving && stops[index + 1];
   const f = reduced ? (u >= 0.53 ? 1 : 0) : smooth(u);
   const speed = moving ? 4 * u * (1 - u) : 0;
   const shift = distance * f;
@@ -15255,7 +15256,7 @@ function busSign(level, moving) {
 
 // Each side is two linked leaves: both hinge around the projecting
 // center joint. The two edges stay vertical and the glass remains clear.
-function busDoors(closed, time) {
+function busDoors(stop, closed, time) {
   for (const side of [-1, 1]) {
     const q =
       stop.odd && state === "visit" && time >= opening
@@ -15607,7 +15608,7 @@ function busAnomaly(time) {
   ctx.restore();
 }
 
-function renderBus() {
+function renderBus(stop, t, practiceClosed) {
   const moving = state === "travel";
   const u = moving ? clamp(t / travel) : 0;
   const sway = reduced
@@ -15626,7 +15627,7 @@ function renderBus() {
   ctx.beginPath();
   for (const box of busWindows) ctx.rect(...box);
   ctx.clip();
-  busRoad(moving, u, elapsed);
+  busRoad(stop, moving, u, elapsed);
   if (moving) {
     const show = smooth((u - 0.22) / 0.17) * smooth((0.82 - u) / 0.16);
     if (stop.ride === "runner") {
@@ -15664,14 +15665,14 @@ function renderBus() {
     }
     ctx.globalAlpha = 1;
   }
-  const closed = moving
+  const closed = practiceClosed ?? (moving
     ? 1
     : isFinite(shut)
       ? smooth((t - shut) / closing)
-      : 1 - smooth(t / opening);
-  const hit=transitSlam();
+      : 1 - smooth(t / opening));
+  const hit = practiceClosed == null && transitSlam();
   if (hit) slamFace(ctx,hit,480,262,196);
-  busDoors(closed, elapsed);
+  busDoors(stop, closed, elapsed);
   if (hit) buckle(ctx,hit,480,0);
   for (let i = 0; i < 300; i++) {
     const x = grainAt(208, i) * 960,
@@ -17119,11 +17120,11 @@ function shopGlow(g, x, y, w, h, color) {
   g.fillRect(-1, -1, 2, 2);
   g.restore();
 }
-function shopLight(g, v, x, y, W, H, gap) {
+function shopLight(g, v, x, y, W, H, gap, seconds) {
   const w = g.canvas.width,
     h = g.canvas.height;
   const tall = layout.tall;
-  const time = reduced ? 0 : shift.seconds;
+  const time = reduced ? 0 : seconds;
   const panic = v.phase === "fight" || v.phase === "slide" || v.breach;
   const pulse = reduced ? 0.4 : (1 + Math.sin(time * (panic ? 6.2 : 1.69))) / 2;
   const floor = y + H;
@@ -17171,12 +17172,11 @@ function shopLight(g, v, x, y, W, H, gap) {
   }
 }
 
-function renderShop() {
+function renderShop(v, seconds) {
   const g = busFrame.getContext("2d"),
     w = busFrame.width,
     h = busFrame.height;
-  const v = visitor,
-    tall = layout.tall,
+  const tall = layout.tall,
     age = v.age,
     sunset = state === "sunrise";
   const shake = reduced ? 0 : Math.sin(age * 98) * Math.max(0, 1 - (age - v.moveAt) / 0.24) * 1.8;
@@ -17252,7 +17252,7 @@ function renderShop() {
     spill.addColorStop(1, "#dbe8d027");
     g.fillStyle = spill;
     g.fillRect(0, H * 0.67, W, H * 0.33);
-    if (!crossing) shopThreshold(g, v, W, H);
+    if (!crossing && v.phase !== "practice") shopThreshold(g, v, W, H);
     const shade = g.createLinearGradient(0, H - gap, 0, H - gap + H * 0.036);
     shade.addColorStop(0, "#060303cd");
     shade.addColorStop(1, "#0000");
@@ -17265,7 +17265,7 @@ function renderShop() {
   shopGrip(g, v, W, H, gap);
   if (v.phase==="camera") shopFeed(g,v,W,H);
   g.restore();
-  shopLight(g, v, x, y, W, H, gap);
+  shopLight(g, v, x, y, W, H, gap, seconds);
   g.fillStyle = "rgba(0,1,4," + (1 - light * 0.95) + ")";
   g.fillRect(0, 0, w, h);
 
@@ -17368,13 +17368,12 @@ function lessonPhoto(g, page) {
   g.drawImage(img, x, y, sw, sh, 0.57 * w - width / 2, h * 0.09, width, height);
   g.restore();
 }
-function printStill(screen, n, tutorial = false, interior = false, portrait) {
+function printStill(screen, n, tutorial = false, interior = false) {
   const scene = document.createElement("canvas");
   scene.width = 756;
   scene.height = 504;
   const g = scene.getContext("2d");
-  if (portrait) portrait(g, n);
-  else if (interior) hallPhoto(g, n);
+  if (interior) hallPhoto(g, n);
   else if (tutorial) lessonPhoto(g, n);
   else streetPhoto(g, n);
   makeDisplay(screen, scene, 1.35, true, 504)();
@@ -17382,7 +17381,7 @@ function printStill(screen, n, tutorial = false, interior = false, portrait) {
 function slate(id, left, right) {
   el(id).replaceChildren(left, document.createElement("i"), right);
 }
-function setPrint(canvas, n, tutorial, portrait) {
+function setPrint(canvas, n, tutorial) {
   const frame = canvas.parentElement;
   let inscription = frame.querySelector(".inscription");
   if (!inscription) {
@@ -17398,7 +17397,7 @@ function setPrint(canvas, n, tutorial, portrait) {
   if (seal.textContent.length > 1) seal.style.height = "2.5em";
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
-  printStill(canvas, n, tutorial, false, portrait);
+  printStill(canvas, n, tutorial);
   if (!reduced) canvas.animate([{opacity: 0.23}, {opacity: 1}], {duration: 360});
 }
 
@@ -17420,18 +17419,6 @@ function startDrizzle() {
   drizzleFrame = requestAnimationFrame(tick);
 }
 
-function filmButton(n, i, tutorial = false) {
-  const button = document.createElement("button");
-  const thumb = document.createElement("canvas");
-  thumb.width = 222;
-  thumb.height = 148;
-  if (ready) (tutorial ? lessonPhoto : streetPhoto)(thumb.getContext("2d"), n);
-  const num = document.createElement("span");
-  num.textContent = digits(i + 1);
-  button.append(thumb, num);
-  return button;
-}
-
 function filmstrip(tutorial, current) {
   const nav = el(tutorial ? "lessons" : "chapters");
   const frames = tutorial ? words.lessons : campaign.map(id => chapters[id]);
@@ -17445,7 +17432,14 @@ function filmstrip(tutorial, current) {
   nav.replaceChildren();
   frames.forEach((frame, i) => {
     const n = tutorial ? i : campaign[i];
-    const button = filmButton(n, i, tutorial);
+    const button = document.createElement("button");
+    const thumb = document.createElement("canvas");
+    thumb.width = 222;
+    thumb.height = 148;
+    if (ready) (tutorial ? lessonPhoto : streetPhoto)(thumb.getContext("2d"), n);
+    const num = document.createElement("span");
+    num.textContent = digits(i + 1);
+    button.append(thumb, num);
     const locked = !tutorial && !logbook.available(n);
     if (locked) {
       button.className = "locked";
@@ -21120,51 +21114,59 @@ function bindDoorActions() {
 }
 
 ;
-// Still photographs share the guide's dither pass and chapter assets.
-// Keep this separate from the live route so a rehearsal cannot spawn actors.
-function rehearsalPortrait(g, n) {
-  const {width:w, height:h} = g.canvas;
-  if (n === dollId) {
-    g.drawImage(art.watchers, 0, 0, w, h);
-    return;
+// Draw an unoccupied stop using the same physical doors as the live route.
+// Only accepted inputs move the latch. No pursuit clock or journey is started.
+function practiceScene(level, seconds, closed) {
+  if (chapter === 7) renderRail(level, seconds, closed);
+  else if (chapter === 6) renderBus(level, seconds, closed);
+  else if (chapter === shopId) {
+    renderShop({phase:"practice", position:.55*(1-closed), age:seconds,
+      moveAt:-1, minute:0, span:0}, seconds);
+  } else {
+    ctx.fillStyle = "#090807";
+    ctx.fillRect(0,0,960,540);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(elevator.jamb,0,elevator.width,540);
+    ctx.clip();
+    if (chapter === dollId) {
+      const width = Math.min(1080,600/Math.pow(layout.aspect,.68));
+      ctx.drawImage(art.watchers,480-width/2,0,width,540);
+    } else {
+      drawHall(level,seconds);
+      const role = [0,0,1,1,0,1][chapter] ?? 0;
+      ctx.save();
+      ctx.translate(480,0);
+      ctx.scale(.9/layout.aspect,1);
+      sprite(castFrame({cast:chapter,role},0,true),0,374,172,.63);
+      ctx.restore();
+    }
+    elevator.doors(ctx,closed,true,reduced,null,0,null,{aperture:1-closed},0);
+    ctx.restore();
+    elevator.light(ctx,seconds,reduced,layout.aspect,0);
   }
-  if (n === 7 || n === 6) streetPhoto(g,n);
-  else hallPhoto(g,n);
-  const role = [0,0,1,1,0,1,3,0,0,0,0][n];
-  const pose = n === 7 ? villageFrame({role},0,true,false)
-    : n === shopId ? [art.shopCast,...shopperFrames[2][0]]
-    : castFrame({cast:n,role},0,true);
-  const [sheet,x,y,sw,sh] = pose;
-  const height = h * 1.34, width = height * sw / sh;
-  g.save();
-  g.filter = "brightness(.76)";
-  g.drawImage(sheet,x,y,sw,sh,w*.42-width/2,h*.15,width,height);
-  g.restore();
+  present();
 }
 
-// A rehearsal owns only its cue clock. It never enters the route, starts a
-// pursuit, or writes to the player's record.
 function bindTraining() {
-  const dialog = el("trainer");
-  const left = el("practiceOpen"), right = el("practiceClose");
-  const meter = el("practiceMeter"), hint = el("trainingHint");
-  const faults = el("trainingFaults"), reel = el("trainingReel");
+  const dialog = el("trainer"), picker = el("trainingChapter");
+  const left = el("railOpen"), right = closeButton;
+  const meter = el("cadence"), hint = el("trainingHint");
   const guidedButton = el("practiceReset"), mixButton = el("practiceMix");
-  let p, id, fault, guided, source, previous, frameId;
-  const train = () => id === 7;
-
+  let p, fault, guided, source, previous, frameId, level, origin;
+  let closed, target, lastPaint, panel;
   function render(feedback) {
     if (p.done) {
-      dialog.dataset.contact = "done";
-      dialog.dataset.drill = "done";
+      cab.dataset.contact = "done";
+      cab.dataset.drill = "done";
       meter.style.setProperty("--fill",1);
       meter.style.setProperty("--band","0%");
-      el("practiceCue").textContent = "✓";
+      el("cadenceCue").textContent = "✓";
       hint.textContent = guided ? words.training.done : words.training.complete;
       hint.classList.remove("miss");
       return;
     }
-    const action = paintCue(p,id,dialog,meter,el("practiceCue"),el("practiceSteps"));
+    const action = paintCue(p,chapter,cab,meter,el("cadenceCue"),el("cadenceSteps"));
     // Keep the correction visible until the next attempt or stage.
     const stage = p.stages[p.index];
     const help = action === "stop" ? "stop" : stage.type;
@@ -21175,31 +21177,48 @@ function bindTraining() {
     }
   }
 
+  function drawPractice(now) {
+    if (isLift(chapter) && panel !== layout) {
+      panel = layout;
+      const numbers = chapter === mineId ? [50,40,30,20,10,5,2,0] : [50,40,30,20,10,5,2,1];
+      elevator.paintDestinations(el("destinations"), layout,
+        {next:40, numbers:layout.tall ? [40] : numbers});
+    }
+    practiceScene(level,p.time,closed);
+    lastPaint = now;
+  }
+
   function tick(now) {
-    if (!dialog.open || !p || p.done) return;
-    const before = p.time, mistakes = p.mistakes;
-    advancePattern(p,Math.max(0,Math.min(.08,(now-previous)/1000)));
+    if (!dialog.open || !p) return;
+    const dt = Math.max(0,Math.min(.08,(now-previous)/1000));
     previous = now;
-    const beat = p.stages[p.index].type === "beat";
-    if (crossedBeat(p,before)) fx.relayTick(id);
-    const missed = mistakes !== p.mistakes;
-    if (missed) source = null;
-    render(missed ? (beat ? "beat" : "late") : null);
-    frameId = requestAnimationFrame(tick);
+    if (!p.done) {
+      const before = p.time, mistakes = p.mistakes;
+      advancePattern(p,dt);
+      const beat = p.stages[p.index].type === "beat";
+      if (crossedBeat(p,before)) fx.relayTick(chapter);
+      const missed = mistakes !== p.mistakes;
+      if (missed) source = null;
+      render(missed ? (beat ? "beat" : "late") : null);
+    }
+    // Keep the metronome at display rate even on slow phones.
+    const moving = closed !== target;
+    if (moving) closed = reduced ? target : Math.min(target, closed + dt*1.15);
+    if (moving || (!p.done && !reduced && now-lastPaint >= 50)) drawPractice(now);
+    if (!p.done || closed !== target) frameId = requestAnimationFrame(tick);
   }
 
   function begin(slow) {
     cancelAnimationFrame(frameId);
     guided = slow;
-    guidedButton.setAttribute("aria-pressed",guided);
     mixButton.setAttribute("aria-pressed",!guided);
-    for (const b of faults.children) b.setAttribute("aria-pressed",b.value===fault);
-    el("trainingMode").textContent = (train() ? words.rail[fault]+" " : "")+words.training.safe;
-    p = practicePattern(chapterNumber(id),fault,guided,reduced);
+    p = practicePattern(chapterNumber(chapter),fault,guided,reduced);
+    closed = target = .09;
     source = null;
     delete hint.dataset.help;
     render();
     previous = performance.now();
+    drawPractice(previous);
     frameId = requestAnimationFrame(tick);
   }
 
@@ -21210,8 +21229,9 @@ function bindTraining() {
     source = p.held != null ? key : null;
     let error;
     if (scored) {
+      target = p.done ? 1 : target + .91/p.total;
       // Avoid a second tick between steady pulses. Keep the stage brake.
-      if (!p.steady || stage.type !== "beat" || !p.hits) fx.relayTick(id,!p.hits);
+      if (!p.steady || stage.type !== "beat" || !p.hits) fx.relayTick(chapter,!p.hits);
     } else if (p.time < p.start) error = "stop";
     else if (open !== stage.open) error = "arrow";
     else if (stage.type === "beat") error = "beat";
@@ -21224,126 +21244,106 @@ function bindTraining() {
     if (p) p.held = null;
     source = null;
   }
-  for (const button of [left,right]) {
-    const open = button === left;
-    button.oncontextmenu = e => e.preventDefault();
-    button.onpointerdown = e => {
-      if (e.button !== 0 || !e.isPrimary) return;
-      e.preventDefault();
-      button.setPointerCapture(e.pointerId);
-      input(open,false,e.pointerId);
-    };
-    button.onpointerup = e => input(open,true,e.pointerId);
-    button.onlostpointercapture = button.onpointercancel = e => {
-      if (source === e.pointerId) cancel();
-    };
-  }
+  // Capture only the two installed switches. The game owns them again as
+  // soon as the cab is returned to its normal parent.
+  const contact = e => e.target.closest("#close,#railOpen");
+  dialog.onpointerdown = e => {
+    const button = contact(e);
+    if (!button || e.button !== 0 || !e.isPrimary) return;
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    input(button === left,false,e.pointerId);
+  };
+  dialog.onpointerup = e => {
+    if (source === e.pointerId) input(contact(e) === left,true,e.pointerId);
+  };
+  dialog.onlostpointercapture = dialog.onpointercancel = e => {
+    if (source === e.pointerId) cancel();
+  };
+  dialog.addEventListener("click",e => {
+    const button = contact(e);
+    if (!button) return;
+    e.stopPropagation();
+    if (!e.detail) input(button === left,false,"click");
+  },true);
   dialog.onkeydown = e => {
     if (e.target === picker) return;
-    if (reel.contains(e.target) && ["ArrowLeft","ArrowRight"].includes(e.code)) {
-      e.preventDefault();
-      const i = campaign.indexOf(id) + (e.code === "ArrowLeft" ? -1 : 1);
-      reel.children[i]?.click();
-      reel.children[i]?.focus({preventScroll:true});
-      return;
-    }
-    const arrows = train() && ["ArrowLeft","ArrowRight"].includes(e.code);
-    const contact = [left,right].includes(e.target);
-    if (!arrows && e.code !== "Space" && !(contact && e.code==="Enter")) return;
+    const arrows = chapter === 7 ? ["ArrowLeft","ArrowRight"] :
+      chapter === shopId ? ["ArrowUp","ArrowDown"] : [];
+    if (!arrows.includes(e.code) && e.code !== "Space" &&
+        !(contact(e) && e.code === "Enter")) return;
     e.preventDefault();
-    if (!e.repeat) input(e.code==="ArrowLeft" || (e.code==="Enter" && e.target===left),false,e.code);
+    if (!e.repeat) input(e.code === arrows[0] || (e.code === "Enter" && e.target === left),false,e.code);
   };
   dialog.onkeyup = e => {
-    if (source === e.code && p) input(p.stages[p.index].open,true,e.code);
+    if (source === e.code) input(p.stages[p.index].open,true,e.code);
   };
   window.addEventListener("blur",cancel);
   document.addEventListener("visibilitychange",cancel);
   guidedButton.onclick = () => begin(true);
   mixButton.onclick = () => begin(false);
+
+  function configure() {
+    const [id,kind] = picker.value.split("-");
+    chapter = Number(id);
+    fault = kind || (chapter === 7 ? "relay" : chapter === shopId ? "shutter" : "odd");
+    el("trainingNumber").textContent = digits(chapterNumber(chapter));
+    level = {
+      chapter, actors:[], floor:50, number:1, road:0,
+      hall:[0,1,2,0,1,1,0,2,0,7,0,3][chapter],
+      name:chapters[chapter].panel,
+    };
+    equipCabin();
+    if (isLift(chapter)) showFloor(level.floor);
+    left.disabled = chapter !== 7;
+    right.disabled = false;
+    begin(true);
+    right.focus({preventScroll:true});
+  }
+  picker.onchange = configure;
+  new ResizeObserver(() => {
+    if (dialog.open && p) drawPractice(performance.now());
+  }).observe(dialog);
+
   el("practiceBack").onclick = () => dialog.close();
   dialog.onclose = () => {
     if (dialog.open) return;
     cancelAnimationFrame(frameId);
-    p = null;
+    p = source = null;
+    resetDrill();
+    chapter = origin;
+    left.disabled = right.disabled = true;
+    el("game").append(cab);
   };
 
-  const picker = el("trainingChapter");
-  let lastTapChapter = 0;
-  function centerChapter() {
-    const active = reel.children[campaign.indexOf(id)];
-    if (!active || !dialog.open) return;
-    reel.scrollLeft = active.offsetLeft - (reel.clientWidth - active.offsetWidth) / 2;
-  }
-  new ResizeObserver(centerChapter).observe(reel);
-
-  function configure(chosen) {
-    id = chosen;
-    if (!train()) lastTapChapter = id;
-    picker.value = String(id);
-    el("tapMode").setAttribute("aria-pressed",!train());
-    el("arrowMode").setAttribute("aria-pressed",train());
-    const chapterInfo = chapters[id];
-    el("trainingNumber").textContent = words.chapter(digits(chapterNumber(id)));
-    el("trainingTime").textContent = chapterInfo.hour.replace(".", ":");
-    el("trainingTitle").textContent = chapterInfo.name;
-    el("trainingSite").textContent = train() ? words.rail.unknown : id === 6 ? words.bus.odd :
-      id === mineId ? words.training.brake : id === siteId ? words.training.cage : chapterInfo.site;
-    setPrint(el("trainingPhoto"), id, false, rehearsalPortrait);
-    for (const frame of reel.children)
-      frame.setAttribute("aria-pressed", String(Number(frame.value) === id));
-    centerChapter();
-    guidedButton.textContent = words.training.guide;
-    mixButton.textContent = words.training.mix;
-    faults.hidden = left.hidden = !train();
-    faults.replaceChildren();
-    fault = id===shopId ? "shutter" : "odd";
-    const canvas = right.firstElementChild;
-    if (train()) {
-      fault = "relay";
-      for (const name of ["pressure","power","rebound","relay"]) {
-        const b = document.createElement("button");
-        b.textContent = words.training[name];
-        b.value = name;
-        b.onclick = () => { fault = name; begin(guided); };
-        faults.append(b);
-      }
-      railKeys(left.firstElementChild,canvas);
-    } else if (id===shopId) shopKeys(canvas);
-    else if (id===6) busButton(canvas);
-    else makeElevator(art.lift,art.interiors,art.cover,id).paintClose(canvas);
-    left.setAttribute("aria-label",words.rail.open);
-    right.setAttribute("aria-label",(train() ? words.rail : id===shopId ? words.shop : id===6 ? words.bus : words).close);
-    begin(true);
-  }
-  el("tapMode").onclick = () => configure(lastTapChapter);
-  el("arrowMode").onclick = () => configure(7);
-  picker.onchange = () => {
-    configure(Number(picker.value));
-    right.focus({preventScroll:true});
-  };
   el("practice").onclick = () => {
-    if (!ready) return;
+    if (!ready || state !== "menu") return;
     fx.init();
-    const origin = el("story").open ? selected : logbook.unlocked();
-    lastTapChapter = origin === 7 ? 0 : origin;
-    const lift = lessonChapters.includes(origin) ? 0 : origin;
-    picker.replaceChildren(...campaign.map(n => new Option(
-      digits(chapterNumber(n)) + " · " + chapters[n].name, String(n)
-    )));
-    reel.replaceChildren(...campaign.map((n,i) => {
-      const frame = filmButton(n,i);
-      frame.value = n;
-      frame.setAttribute("aria-label", picker.options[i].text);
-      frame.onclick = e => {
-        configure(n);
-        if (e.detail) right.focus({preventScroll:true});
-      };
-      return frame;
-    }));
-    configure(lessonChapters[lessonIndex - 3] ?? lift);
+    origin = chapter;
+    const from = el("story").open ? selected : logbook.unlocked();
+    const initial = lessonChapters[lessonIndex - 3] ?? (lessonChapters.includes(from) ? 0 : from);
+    picker.replaceChildren();
+    for (const id of campaign) {
+      const title = digits(chapterNumber(id))+" · "+chapters[id].name;
+      if (id === 7) {
+        for (const kind of ["relay","pressure","power","rebound"])
+          picker.add(new Option(title+" · "+words.training[kind],kind === "relay" ? "7" : "7-"+kind));
+      } else picker.add(new Option(title,String(id)));
+    }
+    picker.value = String(initial);
+    for (const [button,label] of [[guidedButton,words.training.guide],[mixButton,words.training.mix]]) {
+      button.title = label;
+      button.setAttribute("aria-label",label);
+    }
+    resetDrill();
+    cab.classList.remove("breach");
+    for (const name of ["--dip","--outage"]) cab.style.removeProperty(name);
+    delete cab.dataset.signal;
+    right.classList.remove("pushed");
+    el("boarding").hidden = true;
+    dialog.prepend(cab);
     dialog.showModal();
-    dialog.scrollTop = 0;
-    centerChapter();
+    configure();
   };
 }
 
@@ -21651,14 +21651,14 @@ const cab = el("cab");
 const tools = document.querySelector(".tools");
 let layout, present;
 function resizeCabin() {
-  if (el("game").hidden || !elevator) return;
+  if (!cab.clientWidth || !elevator) return;
   if (!isLift(chapter)) return fitBus();
   const next = fitCabin(cab, elevator);
   if (!next) return;
   if (next.aspect !== layout?.aspect)
     present = makeDisplay(el("view"), scene, next.aspect);
   layout = next;
-  if (stops && state !== "menu") showDestination();
+  if (state !== "menu" && stops) showDestination();
   const front = el("boarding");
   front.width = Math.ceil((360 * layout.w) / layout.view[3]);
   // Let an entering passenger occlude the sill as well as the doorposts.
@@ -21817,18 +21817,7 @@ let stops,
   haunting,
   hold,
   lastFrame;
-function start() {
-  if (!ready) return;
-  fx.init();
-  if (state !== "menu" && state !== "result") return;
-  resetDrill();
-  previousPattern = "";
-  el("loading").textContent = "";
-  el("result").close();
-  el("menu").hidden = true;
-  el("game").hidden = false;
-  tools.hidden = false;
-  cab.append(tools);
+function equipCabin() {
   cab.dataset.chapter = chapter;
   cab.classList.toggle("lift", isLift(chapter));
   ride = null;
@@ -21849,9 +21838,24 @@ function start() {
     elevator = makeElevator(art.lift, art.interiors, art.cover, chapter);
     elevator.paintClose(el("key"));
   }
-  stops = null;
   el("siteName").textContent = chapters[chapter].panel;
   resizeCabin();
+}
+
+function start() {
+  if (!ready) return;
+  fx.init();
+  if (state !== "menu" && state !== "result") return;
+  resetDrill();
+  previousPattern = "";
+  el("loading").textContent = "";
+  el("result").close();
+  el("menu").hidden = true;
+  el("game").hidden = false;
+  tools.hidden = false;
+  cab.append(tools);
+  stops = null;
+  equipCabin();
   npcRate = chapters[chapter].rate;
   if (chapter === shopId) {
     startShop();
@@ -22688,20 +22692,12 @@ function drawBait(bait, time) {
   drawLocal(actor, time, pose, null, pose.left, 0);
   ctx.restore();
 }
-function landing(floor) {
-  const leaving = state === "travel";
-  const level = floor === stop.floor ? stop : stops[index + 1];
-  if (level.odd)
-    return oddHall(level, leaving ? (level === stop ? level.odd.end : 0) : t);
-  if (level.phantom) return phantomHall(level);
+function drawHall(level, seconds, visitor) {
   const hall = level.hall;
-  const time =
-    npcRate * (leaving ? (level === stop ? shut + closing + t : 0) : t);
   const [sheet, tile] = locationTile(chapter, hall);
   const image = art[sheet];
   // Zoom the corridor independently of the visitors. On floors with side
   // entrances keep the full frame for the doorway and its moving leaf.
-  const visitor = level.actors.find((a) => a.entry?.start != null);
   ctx.save();
   ctx.translate(480, 0);
   ctx.scale(visitor ? 1 : Math.min(1 / layout.aspect, 1.32), 1);
@@ -22722,13 +22718,26 @@ function landing(floor) {
   depthShade.addColorStop(1, "#07080e33");
   ctx.fillStyle = depthShade;
   ctx.fillRect(180, 0, 600, 540);
+  atmosphere.draw(ctx, level, seconds, reduced);
+  ctx.restore();
+  return image;
+}
+function landing(floor) {
+  const leaving = state === "travel";
+  const level = floor === stop.floor ? stop : stops[index + 1];
+  if (level.odd)
+    return oddHall(level, leaving ? (level === stop ? level.odd.end : 0) : t);
+  if (level.phantom) return phantomHall(level);
+  const hall = level.hall;
+  const time =
+    npcRate * (leaving ? (level === stop ? shut + closing + t : 0) : t);
   const seconds = !leaving
     ? t
     : level === stop
       ? shut + closing + t
       : t - travel;
-  atmosphere.draw(ctx, level, seconds, reduced);
-  ctx.restore();
+  const visitor = level.actors.find((a) => a.entry?.start != null);
+  const image = drawHall(level, seconds, visitor);
   if (level.snare) return drawSnare(level, Math.max(0, seconds));
   if (hall === 3) {
     if (state === "exit") {
@@ -22822,15 +22831,15 @@ function drawBoarding() {
 }
 
 function draw() {
-  if (chapter === shopId) { renderShop(); present(); return; }
+  if (chapter === shopId) { renderShop(visitor, shift.seconds); present(); return; }
   if (state === "memory") return memoryScene();
   if (!isLift(chapter)) {
     if (state === "caught") {
       renderScene();
       const width = Math.min(960, 540 * busFrame.width / busFrame.height);
       busFrame.getContext("2d").drawImage(scene,480-width/2,0,width,540,0,0,busFrame.width,busFrame.height);
-    } else if (chapter === 7) renderRail();
-    else renderBus();
+    } else if (chapter === 7) renderRail(stop, t);
+    else renderBus(stop, t);
     present();
     return;
   }
@@ -23119,6 +23128,7 @@ el("endBus").onclick = () => {
   else endBus(false);
 };
 document.addEventListener("keydown", (e) => {
+  if (el("trainer").open) return;
   if (el("studio").open) {
     if (["Enter","Space","Escape"].includes(e.code)) {
       e.preventDefault();

@@ -213,6 +213,7 @@
           <span id="cadenceSteps" aria-hidden="true"></span>
           <strong id="cadenceCue" role="status"></strong>
           <div class="timing"></div>
+          <span id="trainingHint" role="status"></span>
         </div>
         <div id="hint" role="status"></div>
       </div>
@@ -262,51 +263,15 @@
         <nav class="filmstrip" id="chapters" data-label="select"></nav>
       </div>
     </dialog>
-    <dialog id="trainer" class="archive" aria-labelledby="trainingTitle">
-      <div class="layout">
-        <div class="panorama" aria-hidden="true">
-          <canvas id="trainingPhoto"></canvas>
-        </div>
-        <header>
-          <h2><svg aria-hidden="true"><use href="#mark"/></svg><span data-text="practice"></span></h2>
-          <button id="practiceBack"><svg aria-hidden="true"><use href="#return"/></svg><span data-text="guide"></span></button>
-        </header>
-        <div class="rehearsal">
-          <div class="briefing">
-            <div class="slate">
-              <label class="chapterPicker">
-                <span id="trainingNumber"></span>
-                <select id="trainingChapter" data-label="select"></select>
-              </label>
-              <i></i><span id="trainingTime"></span>
-            </div>
-            <h3 id="trainingTitle"></h3>
-            <div id="trainingSite" class="site"></div>
-            <div class="practiceKinds">
-              <button id="tapMode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v5m5-9v13m5-10v7m5-11v14m4-9v5"/></svg><span data-text="tapMode"></span></button>
-              <button id="arrowMode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6m8-12 6 6-6 6M3 12h18"/></svg><span data-text="arrowMode"></span></button>
-            </div>
-            <div id="trainingFaults" hidden></div>
-            <p class="note" id="trainingMode"></p>
-          </div>
-          <section class="console" aria-describedby="trainingHint">
-            <div id="practiceMeter">
-              <span id="practiceSteps"></span>
-              <strong id="practiceCue" role="status"></strong>
-              <div class="timing"></div>
-            </div>
-            <div class="contacts">
-              <button id="practiceOpen" hidden><canvas width="192" height="192"></canvas></button>
-              <button id="practiceClose" autofocus><canvas width="192" height="192"></canvas></button>
-            </div>
-            <p id="trainingHint" role="status"></p>
-          </section>
-          <div class="actions">
-            <button id="practiceReset"></button>
-            <button id="practiceMix"></button>
-          </div>
-        </div>
-        <nav class="filmstrip" id="trainingReel" data-label="select"></nav>
+    <dialog id="trainer" data-label="practice">
+      <div class="drillNav">
+        <button id="practiceBack" data-label="guide"><svg aria-hidden="true"><use href="#return"/></svg></button>
+        <label>
+          <span data-text="practice"></span><span id="trainingNumber"></span>
+          <select id="trainingChapter" data-label="select"></select>
+        </label>
+        <button id="practiceReset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg></button>
+        <button id="practiceMix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></svg></button>
       </div>
     </dialog>
     <dialog id="help" class="archive" data-label="guide">

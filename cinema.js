@@ -73,13 +73,12 @@ function lessonPhoto(g, page) {
   g.drawImage(img, x, y, sw, sh, 0.57 * w - width / 2, h * 0.09, width, height);
   g.restore();
 }
-function printStill(screen, n, tutorial = false, interior = false, portrait) {
+function printStill(screen, n, tutorial = false, interior = false) {
   const scene = document.createElement("canvas");
   scene.width = 756;
   scene.height = 504;
   const g = scene.getContext("2d");
-  if (portrait) portrait(g, n);
-  else if (interior) hallPhoto(g, n);
+  if (interior) hallPhoto(g, n);
   else if (tutorial) lessonPhoto(g, n);
   else streetPhoto(g, n);
   makeDisplay(screen, scene, 1.35, true, 504)();
@@ -87,7 +86,7 @@ function printStill(screen, n, tutorial = false, interior = false, portrait) {
 function slate(id, left, right) {
   el(id).replaceChildren(left, document.createElement("i"), right);
 }
-function setPrint(canvas, n, tutorial, portrait) {
+function setPrint(canvas, n, tutorial) {
   const frame = canvas.parentElement;
   let inscription = frame.querySelector(".inscription");
   if (!inscription) {
@@ -103,7 +102,7 @@ function setPrint(canvas, n, tutorial, portrait) {
   if (seal.textContent.length > 1) seal.style.height = "2.5em";
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
-  printStill(canvas, n, tutorial, false, portrait);
+  printStill(canvas, n, tutorial);
   if (!reduced) canvas.animate([{opacity: 0.23}, {opacity: 1}], {duration: 360});
 }
 
@@ -125,18 +124,6 @@ function startDrizzle() {
   drizzleFrame = requestAnimationFrame(tick);
 }
 
-function filmButton(n, i, tutorial = false) {
-  const button = document.createElement("button");
-  const thumb = document.createElement("canvas");
-  thumb.width = 222;
-  thumb.height = 148;
-  if (ready) (tutorial ? lessonPhoto : streetPhoto)(thumb.getContext("2d"), n);
-  const num = document.createElement("span");
-  num.textContent = digits(i + 1);
-  button.append(thumb, num);
-  return button;
-}
-
 function filmstrip(tutorial, current) {
   const nav = el(tutorial ? "lessons" : "chapters");
   const frames = tutorial ? words.lessons : campaign.map(id => chapters[id]);
@@ -150,7 +137,14 @@ function filmstrip(tutorial, current) {
   nav.replaceChildren();
   frames.forEach((frame, i) => {
     const n = tutorial ? i : campaign[i];
-    const button = filmButton(n, i, tutorial);
+    const button = document.createElement("button");
+    const thumb = document.createElement("canvas");
+    thumb.width = 222;
+    thumb.height = 148;
+    if (ready) (tutorial ? lessonPhoto : streetPhoto)(thumb.getContext("2d"), n);
+    const num = document.createElement("span");
+    num.textContent = digits(i + 1);
+    button.append(thumb, num);
     const locked = !tutorial && !logbook.available(n);
     if (locked) {
       button.className = "locked";

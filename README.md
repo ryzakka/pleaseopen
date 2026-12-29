@@ -221,18 +221,18 @@ guncangan tambahan.
 ## Latihan sebelum bab janggal
 
 Pilih **Cara bermain** di beranda atau di sampul bab, lalu **Latihan**.
-Pilih **Pola ketukan** atau **Ketukan arah**. Ketuk potret di deretan bawah
-atau nomor bab di atas judul untuk mengganti bab, tempo, dan jenis tombol.
-Pada layar pendek, cukup ketuk nomor bab. Latihan tersedia untuk semua bab dan tidak membuka
-bab yang terkunci atau mengubah rekor.
+Latihan langsung dimulai di depan pintu. Ikuti aba-aba dengan tombol yang
+menyala. Setiap masukan yang benar merapatkan pintu sedikit demi sedikit.
+Ketuk nomor di sebelah **Latihan** untuk berpindah bab. Semua bab boleh
+dicoba tanpa membuka bab yang terkunci atau mengubah rekor.
 
-- **Panduan** memperagakan ketukan, jeda merah, tekan-tahan, dan irama
-  dalam empat tahap pelan. Ikuti aba-aba pada tombol yang menyala.
-- **Pola acak** memakai tempo akhir bab yang dipilih. Tidak ada
+- Ikon panah melingkar mengulang empat tahap pelan dalam **Panduan**.
+  Berhenti saat merah, tahan hingga diminta melepas, dan ketuk sesuai irama.
+- Ikon panah bersilang memulai **Pola acak** dengan tempo akhir bab. Tidak ada
   pengejar atau batas waktu keseluruhan. Ulangi bagian yang meleset.
-- Di KRL, pilih **Macet**, **Padam**, **Pantul**, atau **Relai**. Gunakan
+- Di daftar bab, pilih KRL **Macet**, **Padam**, **Pantul**, atau **Relai**. Gunakan
   panah kiri untuk tombol hijau dan kanan untuk jingga. Spasi menutup pintu.
-- Ketuk **Cara bermain** untuk melanjutkan panduan. Jika masuk dari sampul bab,
+- Ketuk panah kiri untuk kembali ke **Cara bermain**. Jika masuk dari sampul bab,
   tombol **Pilih bab** akan mengembalikanmu ke sampul yang sama.
 
 ## Saat pintu tertahan
