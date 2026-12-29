@@ -1541,7 +1541,7 @@ function updateTools() {
 el("audio").onclick = () => {
   muted = fx.toggle();
   if (!muted && chapter === dollId && state === "visit" && !isFinite(shut) && stop.actors[0]?.stage)
-    fx.exhibit(stop.actors[0].stage, t);
+    fx.exhibit(stop.actors[0].stage, Dolls.musicTime(stop.actors[0], t));
   updateTools();
 };
 if (!document.fullscreenEnabled) el("full").hidden = true;

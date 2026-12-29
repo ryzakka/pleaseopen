@@ -1055,8 +1055,16 @@ const fx = (() => {
     // On unmute join the current turn instead of restarting the tune.
     exhibit(stage, elapsed = 0) {
       if (!ac || muted) return;
-      cut("exhibit");
+      // A stuck spindle leaves only the hall reverb and the gear click.
+      cut("exhibit", .035);
+      if (elapsed === null) return;
       sample(stage, .24, inHall(0, .21), {group:"exhibit", elapsed});
+    },
+    boxCatch(lane, release) {
+      if (!ac || muted) return;
+      const target = inHall(-lane * .31, .24);
+      play(release ? 1760 : 960, 380, .076, .075, 0, true, target, .002);
+      play(release ? 514 : 280, 139, .097, .063, .004, false, target, .003);
     },
     wing(name, side) {
       if (!ac || muted) return;

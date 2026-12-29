@@ -6087,6 +6087,65 @@ test("The spindle stays in phase through the single wrist or head movement in bo
   }
 });
 
+test("Shirogane's old gears can catch on either load without covering a tell",()=>{
+  let seed=470;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const variants=new Set();
+  for(let run=0;run<400;run++){
+    const reduced=run%5===0;
+    for(const {actors} of Dolls.route(seal,reduced,random)) for(const a of actors){
+      if(!a.stage) {
+        assert.equal(a.stalls,undefined);
+        continue;
+      }
+      if(reduced) assert.equal(a.stalls.length,0);
+      else variants.add([a.stage,a.kind,a.stalls.length].join("-"));
+      for(const {start,duration} of a.stalls){
+        const end=start+duration;
+        assert.ok(start>opening && end<a.cue-.4);
+        assert.equal(Dolls.musicTime(a,start),null);
+        assert.equal(Dolls.musicTime(a,start+duration/2),null);
+        assert.ok(Math.abs(Dolls.musicTime(a,end)-Dolls.shaftTime(a,start))<1e-9);
+        assert.equal(Dolls.danceFrame(a,start),Dolls.danceFrame(a,end));
+        assert.ok(Dolls.escortClock(a,end)>Dolls.escortClock(a,start));
+      }
+      if(a.stalls.length){
+        for(const offset of [-.25,0,.32,.5,.86,1.1]){
+          const time=a.cue+offset*a.span;
+          assert.equal(Dolls.danceFrame(a,time),Dolls.danceFrame({...a,stalls:[]},time));
+        }
+      }
+    }
+  }
+  for(const stage of ["ballet","waltz"]) for(const kind of ["H","M"])
+    for(const n of [0,1,2]) assert.ok(variants.has([stage,kind,n].join("-")));
+});
+
+test("Unmuting a music box after a double catch resumes at the correct recording offset",()=>{
+  const {clipWindow}=require("./audio.js");
+  const a={stalls:[{start:1.57,duration:.3},{start:1.995,duration:.16}]};
+  for(const tune of ["ballet","waltz"]){
+    const start=clipWindow(tune).start;
+    for(const fps of [13,24,60,120]){
+      let catches=0,resumes=0,paused=false;
+      for(let i=0;i<=6*fps;i++){
+        const t=i/fps,elapsed=Dolls.musicTime(a,t);
+        if(elapsed===null){
+          if(!paused) catches++;
+          paused=true;
+        } else {
+          if(paused) resumes++;
+          paused=false;
+          const offset=clipWindow(tune,1,Infinity,elapsed).start-start;
+          assert.ok(Math.abs(offset-(t-[0,.3,.46][resumes]))<1e-9);
+        }
+      }
+      assert.equal(catches,2);
+      assert.equal(resumes,2);
+    }
+  }
+});
+
 test("Shirogane guide captions follow all eleven paired shots, including seeks",()=>{
   for (const pack of Object.values(languages)) assert.equal(pack.dollFilm.hints.length,11);
   for (let shot=0;shot<9;shot++) {

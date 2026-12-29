@@ -149,12 +149,39 @@ const Dolls = (() => {
       a.cue=3.48+random()*1.28;
       a.at=a.cue+a.span+1.92+random()*.36+(soft?.48:0);
       if(s.load) s.scene="glass";
+      // Even a double catch clears before the observation window.
+      a.stalls=[];
+      if(!soft && random()<.4) {
+        const start=1.5+.64*random();
+        const duration=.22+.11*random();
+        a.stalls.push({start,duration});
+        if(random()<.38) a.stalls.push({
+          start:start+duration+.125, duration:.12+.06*random(),
+        });
+      }
     });
+  }
+  // The drum and the display share a shaft. Count only elapsed motion,
+  // leaving the cart, the attendant and the door on the landing clock.
+  function shaftTime(a,time) {
+    let elapsed=time;
+    for(const stop of a.stalls ?? []) {
+      if(time<=stop.start) break;
+      elapsed-=Math.min(stop.duration,time-stop.start);
+    }
+    return elapsed;
+  }
+  function musicTime(a,time) {
+    if(a.stalls?.some(s=>time>=s.start && time<s.start+s.duration)) return null;
+    return shaftTime(a,time);
   }
   // 80 azimuths around the spindle. Thirteen replacement cels have
   // exactly the same camera and base angles (-6 to +6) as the safe ones.
   function danceFrame(a,time) {
-    const step=Math.floor((time-a.cue)*13/a.span);
+    // Anchor the starting angle to the tell, so there is no catch-up
+    // jump and no change to the duration or orientation of its 13 poses.
+    const elapsed=time>=a.cue ? time-a.cue : shaftTime(a,time)-shaftTime(a,a.cue);
+    const step=Math.floor(elapsed*13/a.span);
     const angle=(step-6)*a.spin;
     if(a.kind==="M" && step>=0 && step<13) return 86+angle;
     return ((angle%80)+80)%80;
@@ -244,7 +271,7 @@ const Dolls = (() => {
         violence*.93*pulse(blow-.02,.26)),
     };
   }
-  return {sheets,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
+  return {sheets,shaftTime,musicTime,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
 })();
 if(typeof module!=="undefined") module.exports=Dolls;
 
@@ -296,6 +323,15 @@ function updateWarehouse(prev) {
     if(stop.hall===3) fx.drag(stop.side);
   }
   for(const a of stop.actors) {
+    if(a.stage && !isFinite(shut)) {
+      for(const stall of a.stalls) {
+        const release=stall.start+stall.duration;
+        if(crossing(stall.start) || crossing(release)) {
+          fx.exhibit(a.stage,Dolls.musicTime(a,t));
+          fx.boxCatch(a.lane,t>=release);
+        }
+      }
+    }
     if(!a.helper && t<shut+seal && t>=a.start && t<a.at){
       if(crossing(a.drop) && !isFinite(shut)) {
         fx.plastic(a.lane,true);

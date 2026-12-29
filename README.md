@@ -346,6 +346,11 @@ dudukan yang berputar. Segera tutup jika pergelangan tangan balerina turun
 atau penari bergaun merah menoleh dari pasangannya. Setiap panggung bisa
 aman atau berhantu. Ada sedikitnya empat hentian lain di antara keduanya.
 
+Kotak musik mengikuti putaran dudukan. Sesekali roda tersendat dan nada
+berikutnya terlambat. Ini bisa terjadi pada kedua jenis manekin. Gerak
+pergelangan atau kepala tetap menjadi petunjuk. Pengaturan Kurangi Gerakan
+menonaktifkan sendatan tanpa menghilangkan musik.
+
 Setelah pembuka bab, video membandingkan sebelas pasang manekin. Di kiri
 ada manekin aman, di kanan ada manekin berhantu. Bagian bawah memperbesar
 detail sambil menahan pose pegawai. Setiap contoh diputar pada kecepatan
