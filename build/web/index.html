@@ -283,6 +283,23 @@
       </div>
       <button id="skipIntro" autofocus data-text="skip"></button>
     </dialog>
+    <dialog id="dollFilm" aria-labelledby="filmTitle" aria-describedby="filmHint">
+      <div class="filmFrame">
+        <div class="filmLabels"><span id="filmSafe"></span><span id="filmHaunted"></span></div>
+        <video id="filmClip" muted playsinline preload="none" disablepictureinpicture
+          data-src="shirogane-guide.mp4" aria-labelledby="filmTitle" aria-describedby="filmHint"></video>
+      </div>
+      <div class="filmNotes">
+        <div class="filmLine"><span id="filmTitle"></span><span id="filmCount"></span></div>
+        <div id="filmSpeed"></div>
+        <p id="filmHint"></p>
+        <input id="filmTime" type="range" min="0" max="46.8" step="0.04" value="0" />
+        <div class="filmLine">
+          <button id="filmToggle"></button>
+          <button id="filmSkip" autofocus data-text="skip"></button>
+        </div>
+      </div>
+    </dialog>
     <dialog id="result" class="archive" aria-labelledby="outcome" aria-describedby="summary clue">
       <div class="layout">
         <div class="panorama" aria-hidden="true">

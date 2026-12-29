@@ -1484,6 +1484,10 @@ document.addEventListener("keydown", (e) => {
     }
     return;
   }
+  if (el("dollFilm").open) {
+    if (e.repeat && ["Space","Enter","Escape"].includes(e.code)) e.preventDefault();
+    return;
+  }
   if (busPause.open) return;
   if (chapter === shopId && state === "visit" && ["ArrowUp","ArrowDown","Space"].includes(e.code)) {
     e.preventDefault();
@@ -1533,8 +1537,10 @@ el("full").onclick = () =>
     : document.documentElement.requestFullscreen();
 document.onfullscreenchange = updateTools;
 document.onvisibilitychange = () => {
-  if (document.hidden) fx.pause();
-  else if ((state !== "menu" || el("prologue").open) && !busPause.open) fx.init();
+  if (document.hidden) {
+    if (el("dollFilm").open) el("filmClip").pause();
+    fx.pause();
+  } else if ((state !== "menu" || el("prologue").open) && !busPause.open) fx.init();
 };
 
 const languageKey = "pleaseopen.language";

@@ -5706,7 +5706,9 @@ test("Each Shirogane tell is a single brief movement on an otherwise identical s
       seen.add(load.role);
       const safe={...load,kind:"H"};
       assert.equal(Dolls.twitch(safe,load.cue+.1),0);
-      assert.ok(load.span<=(soft?.45:.3));
+      assert.equal(load.span,load.role === 2 ? (soft ? .56 : .46) : (soft ? .52 : .40));
+      assert.equal(Dolls.twitch(load,load.cue),0);
+      assert.equal(Dolls.twitch(load,load.cue+load.span),0);
       assert.ok(load.cue+load.span<(load.drop??load.at-seal));
       for(const a of actors.slice(0,-1))
         assert.equal(boardingPose(a,load.cue-a.at),null);
@@ -5726,6 +5728,18 @@ test("Each Shirogane tell is a single brief movement on an otherwise identical s
     }
     assert.equal(seen.size,9);
   }
+});
+
+test("Shirogane guide captions follow all nine paired shots, including seeks",()=>{
+  for (const pack of Object.values(languages)) assert.equal(pack.dollFilm.hints.length,9);
+  for (let shot=0;shot<9;shot++) {
+    const start=shot*130/25;
+    for (const [dt,speed] of [[0,"normal"],[1.5,"slow"],[3,"peak"],[4,"slow"],[5.16,"slow"]])
+      assert.deepEqual(Dolls.guideFrame(start+dt),{shot,speed});
+  }
+  assert.equal(Dolls.guideFrame(46.8).shot,8);
+  assert.equal(Dolls.guideFrame(2.64).speed,"slow");
+  assert.equal(Dolls.guideFrame(5.2+2.64).speed,"peak");
 });
 
 test("Shirogane lamps dip independently after latching and follow the glass strike",()=>{

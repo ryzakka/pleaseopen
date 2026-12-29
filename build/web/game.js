@@ -53,6 +53,21 @@ const languages = {
     replay: "Ulangi bab",
     memories: "Kenangan perjalanan",
     skip: "Lewati ›",
+    dollFilm: {
+      safe: "Aman", haunted: "Berhantu", normal: "Kecepatan asli", slow: "4× lebih lambat", peak: "Puncak gerak",
+      pause: "Jeda", play: "Putar", seek: "Posisi video",
+      hints: [
+        "Kelingking di tepi kardus membuka sedikit, lalu kembali.",
+        "Kepala miring ke kiri sesaat dalam pelukan pegawai.",
+        "Di balik plastik, kepala condong sedikit ke kanan.",
+        "Ujung jari yang menggantung menekuk ke arah pegawai.",
+        "Garis di dahi miring ke kiri meski kedua tangan tetap diam.",
+        "Kepala di samping topi satpam miring sedikit ke kiri.",
+        "Kepala yang menggantung berayun sedikit ke kanan.",
+        "Di antara dua pegawai, kepala miring sesaat ke kanan.",
+        "Hanya kepala di tengah yang miring. Dua lainnya tetap diam.",
+      ],
+    },
     view: "Pemandangan dari dalam lift",
     aboard: "Penumpang di dalam lift",
     close: "Tutup pintu lift",
@@ -363,6 +378,21 @@ const languages = {
     replay: "Replay chapter",
     memories: "Memories of the descent",
     skip: "Skip ›",
+    dollFilm: {
+      safe: "Safe", haunted: "Haunted", normal: "Real time", slow: "4× slower", peak: "Peak motion",
+      pause: "Pause", play: "Play", seek: "Video position",
+      hints: [
+        "The little finger on the box briefly spreads out.",
+        "The head tilts left in the worker’s arms.",
+        "Under the plastic, the head leans slightly right.",
+        "The dangling fingers curl toward the worker.",
+        "The seam on the forehead tilts left while the hands stay still.",
+        "The head beside the guard’s cap tilts slightly left.",
+        "The hanging head swings slightly right.",
+        "Between the two workers, the head tips to the right.",
+        "Only the middle head tilts. The other two stay still.",
+      ],
+    },
     view: "View from inside the elevator",
     aboard: "Passengers in the elevator",
     close: "Close elevator doors",
@@ -673,6 +703,21 @@ const languages = {
     replay: "章をやり直す",
     memories: "下降の記憶",
     skip: "スキップ ›",
+    dollFilm: {
+      safe: "安全", haunted: "憑依", normal: "通常速度", slow: "スロー ¼倍", peak: "動きの頂点",
+      pause: "一時停止", play: "再生", seek: "再生位置",
+      hints: [
+        "箱の縁にかかった小指が少し開き、元に戻る。",
+        "店員の腕の中で頭が一瞬左に傾く。",
+        "ビニールの下で頭がわずかに右に傾く。",
+        "垂れ下がった指先が店員の方に曲がる。",
+        "両手は動かず、額の継ぎ目だけが左に傾く。",
+        "警備員の帽子の横で頭が少し左に傾く。",
+        "逆さの頭がわずかに右に揺れる。",
+        "二人の店員の間で頭が一瞬右に傾く。",
+        "中央の頭だけが傾く。両隣は動かない。",
+      ],
+    },
     view: "エレベーターの中から見た廊下",
     aboard: "乗客数",
     close: "エレベーターの扉を閉める",
@@ -983,6 +1028,21 @@ const languages = {
     replay: "重玩本章",
     memories: "下行的回忆",
     skip: "跳过 ›",
+    dollFilm: {
+      safe: "安全", haunted: "附身", normal: "原速", slow: "四分之一倍速", peak: "动作最明显时",
+      pause: "暂停", play: "播放", seek: "播放进度",
+      hints: [
+        "纸箱边缘的小指微微张开，又缩了回去。",
+        "店员怀里的头短暂地向左倾斜。",
+        "塑料布下的头微微向右倾斜。",
+        "垂下的指尖朝店员的方向弯曲。",
+        "双手没动，额头上的接缝却向左倾斜。",
+        "保安帽旁边的头微微向左倾斜。",
+        "倒挂的头微微向右摆动。",
+        "两名店员之间的头短暂地向右倾斜。",
+        "只有中间的头歪了，两侧的头都没动。",
+      ],
+    },
     view: "电梯内视角",
     aboard: "电梯内的乘客人数",
     close: "关闭电梯门",
@@ -1287,6 +1347,21 @@ const languages = {
     replay: "이 장 다시 하기",
     memories: "내려오는 길의 기억",
     skip: "건너뛰기 ›",
+    dollFilm: {
+      safe: "안전", haunted: "빙의", normal: "원래 속도", slow: "¼배속", peak: "움직임의 정점",
+      pause: "일시 정지", play: "재생", seek: "재생 위치",
+      hints: [
+        "상자에 걸친 새끼손가락이 살짝 벌어졌다 돌아옵니다.",
+        "직원 품에서 머리가 잠깐 왼쪽으로 기웁니다.",
+        "비닐 아래에서 머리가 살짝 오른쪽으로 기웁니다.",
+        "늘어진 손끝이 직원 쪽으로 구부러집니다.",
+        "두 손은 그대로인데 이마의 이음새가 왼쪽으로 기웁니다.",
+        "경비원 모자 옆의 머리가 살짝 왼쪽으로 기웁니다.",
+        "거꾸로 매달린 머리가 오른쪽으로 살짝 흔들립니다.",
+        "두 직원 사이에서 머리가 잠깐 오른쪽으로 기웁니다.",
+        "가운데 머리만 기울고 양쪽 머리는 그대로입니다.",
+      ],
+    },
     view: "엘리베이터 안에서 본 모습",
     aboard: "엘리베이터 탑승 인원",
     close: "엘리베이터 문 닫기",
@@ -17418,11 +17493,76 @@ function showOpening() {
   }
   openingFrame = requestAnimationFrame(project);
 }
-function finishOpening() {
+function finishOpening(event) {
   if (!el("prologue").open) return;
+  if (event?.type === "cancel") event.preventDefault();
   cancelAnimationFrame(openingFrame);
   el("prologue").close();
+  if (chapter === dollId) return showDollFilm();
   start();
+}
+
+// Only chapter selection goes through the film. Retry goes straight to start().
+function showDollFilm() {
+  const dialog = el("dollFilm"), clip = el("filmClip"), seek = el("filmTime");
+  const toggle = el("filmToggle"), copy = words.dollFilm;
+  el("filmTitle").textContent = chapters[dollId].name;
+  el("filmSafe").textContent = copy.safe;
+  el("filmHaunted").textContent = copy.haunted;
+  seek.setAttribute("aria-label", copy.seek);
+  let frame, shot = -1, speed;
+  function sync() {
+    const cue = Dolls.guideFrame(clip.currentTime);
+    if (cue.shot !== shot) {
+      shot = cue.shot;
+      el("filmHint").textContent = copy.hints[shot];
+      el("filmCount").textContent = digits(shot + 1) + " / 09";
+    }
+    if (cue.speed !== speed) {
+      speed = cue.speed;
+      el("filmSpeed").textContent = copy[speed];
+    }
+    seek.value = clip.currentTime;
+    const action = clip.paused ? copy.play : copy.pause;
+    if (toggle.textContent !== action) toggle.textContent = action;
+  }
+  function tick() {
+    sync();
+    if (!clip.paused) frame = requestAnimationFrame(tick);
+  }
+  function finish(event) {
+    if (event?.type === "cancel") event.preventDefault();
+    if (!dialog.open) return;
+    cancelAnimationFrame(frame);
+    clip.onpause = clip.onplay = clip.onended = clip.onerror = null;
+    clip.pause();
+    clip.removeAttribute("src");
+    clip.load();
+    dialog.close();
+    start();
+  }
+  function play() {
+    clip.play().catch(error => {
+      if (!dialog.open || error.name === "AbortError") return;
+      if (error.name === "NotAllowedError") sync();
+      else finish();
+    });
+  }
+  dialog.oncancel = el("filmSkip").onclick = clip.onended = clip.onerror = finish;
+  toggle.onclick = () => clip.paused ? play() : clip.pause();
+  seek.oninput = () => {
+    clip.currentTime = Number(seek.value);
+    sync();
+  };
+  clip.onpause = clip.onplay = () => {
+    cancelAnimationFrame(frame);
+    tick();
+  };
+  dialog.showModal();
+  clip.muted = true;
+  clip.src = clip.dataset.src;
+  sync();
+  play();
 }
 
 // Match the order of visitorScare: a disguised resident's final role
@@ -17773,6 +17913,19 @@ const Dolls = (() => {
     pieces:[0,2], head:[3], inverted:[6,7], hand:[2,3,5],
     stowaway:[1,8], spring:[5,6,7],
   };
+  // Give the small finger on the box a few more frames, without a wider flick.
+  function tellSpan(role,soft) {
+    return role === 2 ? (soft ? .56 : .46) : (soft ? .52 : .40);
+  }
+  // Each 130-frame shot opens at 25 fps, then repeats at quarter speed
+  // with a 0.88 s freeze on the same joint as the live delivery.
+  function guideFrame(seconds) {
+    const shot = Math.min(8, Math.floor(seconds * 25 / 130));
+    const age = seconds - shot * 5.2;
+    const peak = 1.96 + 4 * tellSpan(shot === 0 ? 2 : 0, false) * .38;
+    const speed = age < 1.4 ? "normal" : age >= peak && age < peak + .88 ? "peak" : "slow";
+    return { shot, speed };
+  }
   function route(seal,soft,random=Math.random) {
     const pick=list=>list[Math.floor(random()*list.length)];
     function shuffle(list) {
@@ -17843,7 +17996,7 @@ const Dolls = (() => {
         // Only the timing varies. The worker keeps walking through the tell.
         // Let the previous delivery pass before the one small movement.
         a.tell=pick(["early","middle","late"]);
-        a.span=soft?.43:.28;
+        a.span=tellSpan(a.role,soft);
         const lead={early:2.08,middle:1.78,late:1.52}[a.tell];
         a.cue=Math.max(staff?actors.at(-2).at+.99:1.7,at-lead-(soft?.18:0));
         if(attack) {
@@ -17910,7 +18063,7 @@ const Dolls = (() => {
         violence*.93*pulse(blow-.02,.26)),
     };
   }
-  return {sheets,route,departure,column,twitch,disturbance,beats,extremes,releaseDepth};
+  return {sheets,route,departure,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
 })();
 if(typeof module!=="undefined") module.exports=Dolls;
 
@@ -18047,15 +18200,15 @@ function seizedImage(role) {
 // adjacent busts and the rest of the stride remain on the ordinary frame.
 const deliveryJoints = [
   // x, y, peak radians, local outline, per-step horizontal/vertical offsets
-  [99,55,-.092,"M76 0H127V56L99 58L81 53Z"],
-  [107,52,.081,"M86 1H128V39L120 53H94L86 36Z",[[6,0],[0,0],[-3,0]]],
+  [99,55,-.11,"M76 0H127V56L99 58L81 53Z"],
+  [107,52,.098,"M86 1H128V39L120 53H94L86 36Z",[[6,0],[0,0],[-3,0]]],
   [64,134,.32,"M53 129L64 131L64 138L58 151H48Z"], // little finger over cardboard
-  [137,133,.125,"M125 130L144 130V173H121Z"], // dangling fingers
-  [55,142,-.072,"M31 84H79L76 126L63 144H47L35 127Z"],
-  [39,51,-.075,"M7 0H57L61 22L54 51L37 58L11 43Z"],
-  [36,159,-.104,"M23 156H52L55 207H20L19 175Z"], // upside down
-  [93,43,.097,"M71 0H114V40L92 47L74 41Z"],
-  [78,149,-.104,"M58 106H97V145L80 155L58 146Z"],
+  [137,133,.15,"M125 130L144 130V173H121Z"], // dangling fingers
+  [55,142,-.087,"M31 84H79L76 126L63 144H47L35 127Z"],
+  [39,51,-.09,"M7 0H57L61 22L54 51L37 58L11 43Z"],
+  [36,159,-.125,"M23 156H52L55 207H20L19 175Z"], // upside down
+  [93,43,.116,"M71 0H114V40L92 47L74 41Z"],
+  [78,149,-.125,"M58 106H97V145L80 155L58 146Z"],
 ];
 let detailLayer;
 function deliveryImage(a,time) {
@@ -22750,6 +22903,10 @@ document.addEventListener("keydown", (e) => {
     }
     return;
   }
+  if (el("dollFilm").open) {
+    if (e.repeat && ["Space","Enter","Escape"].includes(e.code)) e.preventDefault();
+    return;
+  }
   if (busPause.open) return;
   if (chapter === shopId && state === "visit" && ["ArrowUp","ArrowDown","Space"].includes(e.code)) {
     e.preventDefault();
@@ -22799,8 +22956,10 @@ el("full").onclick = () =>
     : document.documentElement.requestFullscreen();
 document.onfullscreenchange = updateTools;
 document.onvisibilitychange = () => {
-  if (document.hidden) fx.pause();
-  else if ((state !== "menu" || el("prologue").open) && !busPause.open) fx.init();
+  if (document.hidden) {
+    if (el("dollFilm").open) el("filmClip").pause();
+    fx.pause();
+  } else if ((state !== "menu" || el("prologue").open) && !busPause.open) fx.init();
 };
 
 const languageKey = "pleaseopen.language";

@@ -8,6 +8,19 @@ const Dolls = (() => {
     pieces:[0,2], head:[3], inverted:[6,7], hand:[2,3,5],
     stowaway:[1,8], spring:[5,6,7],
   };
+  // Give the small finger on the box a few more frames, without a wider flick.
+  function tellSpan(role,soft) {
+    return role === 2 ? (soft ? .56 : .46) : (soft ? .52 : .40);
+  }
+  // Each 130-frame shot opens at 25 fps, then repeats at quarter speed
+  // with a 0.88 s freeze on the same joint as the live delivery.
+  function guideFrame(seconds) {
+    const shot = Math.min(8, Math.floor(seconds * 25 / 130));
+    const age = seconds - shot * 5.2;
+    const peak = 1.96 + 4 * tellSpan(shot === 0 ? 2 : 0, false) * .38;
+    const speed = age < 1.4 ? "normal" : age >= peak && age < peak + .88 ? "peak" : "slow";
+    return { shot, speed };
+  }
   function route(seal,soft,random=Math.random) {
     const pick=list=>list[Math.floor(random()*list.length)];
     function shuffle(list) {
@@ -78,7 +91,7 @@ const Dolls = (() => {
         // Only the timing varies. The worker keeps walking through the tell.
         // Let the previous delivery pass before the one small movement.
         a.tell=pick(["early","middle","late"]);
-        a.span=soft?.43:.28;
+        a.span=tellSpan(a.role,soft);
         const lead={early:2.08,middle:1.78,late:1.52}[a.tell];
         a.cue=Math.max(staff?actors.at(-2).at+.99:1.7,at-lead-(soft?.18:0));
         if(attack) {
@@ -145,7 +158,7 @@ const Dolls = (() => {
         violence*.93*pulse(blow-.02,.26)),
     };
   }
-  return {sheets,route,departure,column,twitch,disturbance,beats,extremes,releaseDepth};
+  return {sheets,route,departure,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
 })();
 if(typeof module!=="undefined") module.exports=Dolls;
 
@@ -282,15 +295,15 @@ function seizedImage(role) {
 // adjacent busts and the rest of the stride remain on the ordinary frame.
 const deliveryJoints = [
   // x, y, peak radians, local outline, per-step horizontal/vertical offsets
-  [99,55,-.092,"M76 0H127V56L99 58L81 53Z"],
-  [107,52,.081,"M86 1H128V39L120 53H94L86 36Z",[[6,0],[0,0],[-3,0]]],
+  [99,55,-.11,"M76 0H127V56L99 58L81 53Z"],
+  [107,52,.098,"M86 1H128V39L120 53H94L86 36Z",[[6,0],[0,0],[-3,0]]],
   [64,134,.32,"M53 129L64 131L64 138L58 151H48Z"], // little finger over cardboard
-  [137,133,.125,"M125 130L144 130V173H121Z"], // dangling fingers
-  [55,142,-.072,"M31 84H79L76 126L63 144H47L35 127Z"],
-  [39,51,-.075,"M7 0H57L61 22L54 51L37 58L11 43Z"],
-  [36,159,-.104,"M23 156H52L55 207H20L19 175Z"], // upside down
-  [93,43,.097,"M71 0H114V40L92 47L74 41Z"],
-  [78,149,-.104,"M58 106H97V145L80 155L58 146Z"],
+  [137,133,.15,"M125 130L144 130V173H121Z"], // dangling fingers
+  [55,142,-.087,"M31 84H79L76 126L63 144H47L35 127Z"],
+  [39,51,-.09,"M7 0H57L61 22L54 51L37 58L11 43Z"],
+  [36,159,-.125,"M23 156H52L55 207H20L19 175Z"], // upside down
+  [93,43,.116,"M71 0H114V40L92 47L74 41Z"],
+  [78,149,-.125,"M58 106H97V145L80 155L58 146Z"],
 ];
 let detailLayer;
 function deliveryImage(a,time) {

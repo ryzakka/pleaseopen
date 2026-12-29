@@ -1652,3 +1652,70 @@ form button {
   #trainer p {margin:5px 0;font-size:12px}
   #trainer :is(.buttons,#trainingFaults) button {font-size:12px;min-height:34px;height:auto}
 }
+
+/* Shirogane comparison reel. Keep the captions outside the picture so even
+   the small finger stays visible, including on narrow landscape screens. */
+#dollFilm {
+  width:100vw;
+  max-width:none;
+  height:100dvh;
+  max-height:none;
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  margin:0;
+  background:radial-gradient(ellipse,#201c18a8,#070607ed 78%),url(assets/grain.svg),#100f0e;
+  border:0;
+  outline:0;
+  font-family:Mono,var(--cjk,Japanese);
+}
+#dollFilm[open] {
+  display:flex;
+  align-items:center;
+  justify-content:safe center;
+  flex-direction:column;
+  gap:clamp(12px,2dvh,28px);
+}
+#dollFilm::backdrop {background:#050406}
+.filmFrame,.filmNotes {width:min(100%,calc(110dvh - 246px),920px)}
+#filmClip {display:block;width:100%;aspect-ratio:920/752;pointer-events:none;background:#0e0e0d}
+.filmLabels,.filmLine {display:flex;align-items:center;justify-content:space-between}
+.filmLabels {
+  font-size:clamp(14px,min(4.3vw,2.4dvh),26px);
+  letter-spacing:.13em;
+  margin-bottom:8px;
+  text-transform:uppercase;
+}
+.filmLabels span {flex:1;text-align:center}
+#filmHaunted {color:#ff9377}
+#filmTitle {font: bold clamp(18px,2.7dvh,31px) Mincho,var(--cjk,Japanese),serif;color:#f4e8d4}
+#filmCount,#filmSpeed {font-size:clamp(12px,1.8dvh,20px);color:#e9bb8d}
+#filmSpeed {margin-top:6px;text-transform:uppercase;letter-spacing:.06em}
+#filmHint {
+  font:clamp(14px,2dvh,22px)/1.45 Mono,var(--cjk,Japanese);
+  color:#e6decf;
+  margin:8px 0 0;
+  min-height:2.9em;
+  text-wrap:pretty;
+}
+#filmTime {color-scheme:dark;display:block;width:100%;height:32px;accent-color:#cf6849;cursor:pointer;margin:0 0 6px;touch-action:none}
+#dollFilm button {
+  font:clamp(14px,1.95dvh,20px) Mono,var(--cjk,Japanese);
+  letter-spacing:.04em;
+  min-height:44px;
+  padding:0 1.2em;
+  text-transform:none;
+}
+#filmSkip {background:#70251a;border-color:#bb6b4b}
+#dollFilm button:is(:hover,:focus-visible) {border-color:#f6c390;background:#88341f}
+@media (min-aspect-ratio: 6/5), (max-height:530px) and (orientation:landscape) {
+  #dollFilm[open] {flex-direction:row;gap:3vw}
+  .filmFrame {width:min(56vw,calc(118dvh - 70px),920px)}
+  .filmNotes {width:min(34vw,460px)}
+  #filmHint {min-height:5.8em}
+  #dollFilm button {padding:0 .75em}
+}
+@media (max-width:650px) and (orientation:landscape){
+  #filmTitle {font-size:15px}
+  .filmLine {flex-wrap:wrap;gap:3px}
+  #filmHint {font-size:13px;min-height:4.35em}
+  #dollFilm button {font-size:13px;padding:0 .4em}
+}

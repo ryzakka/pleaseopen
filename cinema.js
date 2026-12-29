@@ -271,11 +271,76 @@ function showOpening() {
   }
   openingFrame = requestAnimationFrame(project);
 }
-function finishOpening() {
+function finishOpening(event) {
   if (!el("prologue").open) return;
+  if (event?.type === "cancel") event.preventDefault();
   cancelAnimationFrame(openingFrame);
   el("prologue").close();
+  if (chapter === dollId) return showDollFilm();
   start();
+}
+
+// Only chapter selection goes through the film. Retry goes straight to start().
+function showDollFilm() {
+  const dialog = el("dollFilm"), clip = el("filmClip"), seek = el("filmTime");
+  const toggle = el("filmToggle"), copy = words.dollFilm;
+  el("filmTitle").textContent = chapters[dollId].name;
+  el("filmSafe").textContent = copy.safe;
+  el("filmHaunted").textContent = copy.haunted;
+  seek.setAttribute("aria-label", copy.seek);
+  let frame, shot = -1, speed;
+  function sync() {
+    const cue = Dolls.guideFrame(clip.currentTime);
+    if (cue.shot !== shot) {
+      shot = cue.shot;
+      el("filmHint").textContent = copy.hints[shot];
+      el("filmCount").textContent = digits(shot + 1) + " / 09";
+    }
+    if (cue.speed !== speed) {
+      speed = cue.speed;
+      el("filmSpeed").textContent = copy[speed];
+    }
+    seek.value = clip.currentTime;
+    const action = clip.paused ? copy.play : copy.pause;
+    if (toggle.textContent !== action) toggle.textContent = action;
+  }
+  function tick() {
+    sync();
+    if (!clip.paused) frame = requestAnimationFrame(tick);
+  }
+  function finish(event) {
+    if (event?.type === "cancel") event.preventDefault();
+    if (!dialog.open) return;
+    cancelAnimationFrame(frame);
+    clip.onpause = clip.onplay = clip.onended = clip.onerror = null;
+    clip.pause();
+    clip.removeAttribute("src");
+    clip.load();
+    dialog.close();
+    start();
+  }
+  function play() {
+    clip.play().catch(error => {
+      if (!dialog.open || error.name === "AbortError") return;
+      if (error.name === "NotAllowedError") sync();
+      else finish();
+    });
+  }
+  dialog.oncancel = el("filmSkip").onclick = clip.onended = clip.onerror = finish;
+  toggle.onclick = () => clip.paused ? play() : clip.pause();
+  seek.oninput = () => {
+    clip.currentTime = Number(seek.value);
+    sync();
+  };
+  clip.onpause = clip.onplay = () => {
+    cancelAnimationFrame(frame);
+    tick();
+  };
+  dialog.showModal();
+  clip.muted = true;
+  clip.src = clip.dataset.src;
+  sync();
+  play();
 }
 
 // Match the order of visitorScare: a disguised resident's final role

@@ -3,6 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const read = (name) => fs.readFileSync(path.join(__dirname, name), "utf8");
 const mime = {
+  mp4: "video/mp4",
   wav: "audio/wav",
   webp: "image/webp",
   svg: "image/svg+xml",
@@ -112,6 +113,7 @@ if (pages) {
 
   // Publish the social image as a real, independently fetchable JPEG.
   fs.copyFileSync(path.join(__dirname, "assets/please-open.jpg"), pageFile("please-open.jpg"));
+  fs.copyFileSync(path.join(__dirname, "assets/shirogane-guide.mp4"), pageFile("shirogane-guide.mp4"));
   fs.writeFileSync(pageFile("style.css"), css);
 }
 
@@ -127,6 +129,7 @@ const html = read("index.html")
     return tag.replace("assets/", "");
   })
   .replace("assets/ryzakka.svg", data("assets/ryzakka.svg"))
+  .replace("assets/shirogane-guide.mp4", () => pages ? "shirogane-guide.mp4" : data("assets/shirogane-guide.mp4"))
   .replace(/ *<script src="(\w+\.js)"><\/script>\r?\n?/g, (_, name) => {
     const script = read(name)
       .replace('"assets/foley.wav"', () =>

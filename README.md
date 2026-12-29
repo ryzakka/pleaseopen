@@ -284,6 +284,13 @@ aman. Wajah manekin tetap polos. Perhatikan gerakan yang terpisah dari
 langkah pegawai. Kepala bisa miring sedikit atau kelingking berkedut hanya
 sekali. Segera tutup pintu begitu melihatnya.
 
+Setelah pembuka bab, video membandingkan sembilan pasang manekin. Di kiri
+ada manekin aman, di kanan ada manekin berhantu. Bagian bawah memperbesar
+detail sambil menahan pose pegawai. Setiap contoh diputar pada kecepatan
+asli lalu empat kali lebih lambat. Gunakan **Jeda**, geser waktu, atau pilih
+**Lewati** untuk langsung bermain. Mengulangi bab setelah kalah melewati
+video. Waktu permainan baru berjalan saat lift muncul.
+
 Ada 25 orang yang bisa diselamatkan. Dua pegawai yang mengangkat satu
 manekin bersama dihitung dua orang. Jika ada bawaan berhantu, pembawanya
 selalu datang paling belakang dan tidak dihitung tertinggal. Setelah
