@@ -30,17 +30,25 @@ function entrancePose(a, time) {
   const duration = e.emerge - e.start;
   const u = age / duration;
   const catchAt = e.wood ? 0.25 : 0.14;
-  const open = catchAt * easeEntry((u - 0.045) / 0.3) + (1 - catchAt) * easeEntry((u - 0.35) / 0.65);
+  const open = catchAt * easeEntry((u - 0.10) / 0.245) + (1 - catchAt) * easeEntry((u - 0.35) / 0.65);
   const rebound = Math.sin(Math.PI * easeEntry((age - duration) / 0.31));
   const swing = open - 0.022 * rebound;
   // Traverse the sill once, turning on the second planted step. The lane
   // takes over gradually as the visitor faces the player.
   const progress = a.track?.sample(time).u;
-  const across = Math.min(1, progress == null ? Math.max(0, elapsed / 1.56) : progress * 1.8);
+  // A short approach can include a pause in depth. The sideways weight
+  // transfer still has to finish before the walker turns their shoulders.
+  const hasPose = a.role != null && a.role < 4;
+  const lateral = hasPose || progress == null ? elapsed / 1.56 : 0;
+  const across = Math.min(1, Math.max(0, lateral, (progress ?? 0) * 1.8));
   const out = across === 1 ? 1 : across * (1.15 + across * (0.7 - 0.85 * across));
-  const local = near - 32;
+  const local = hasPose ? near + 2 : near - 32;
+  const lean = hasPose ? easeEntry((u - (e.shutter ? 0.74 : 0.55)) / (e.shutter ? 0.26 : 0.45)) : 0;
   return {
-    age,
+    age, u,
+    press: easeEntry(u / 0.12) * (1 - easeEntry((u - 0.18) / 0.21)),
+    lean,
+    step: hasPose ? easeEntry((elapsed - 0.075) / 0.085) : easeEntry(elapsed / 0.22),
     swing,
     elapsed,
     near,
@@ -53,7 +61,7 @@ function entrancePose(a, time) {
     visible: elapsed >= 0,
     offset: e.side * (300 - local) * (1 - out),
     lane: a.lane * out + e.side * (1 - out),
-    light: 0.22 + 0.78 * easeEntry(elapsed / 0.97),
+    light: hasPose ? 0.63 + 0.37 * easeEntry(elapsed / 0.97) : 0.22 + 0.78 * easeEntry(elapsed / 0.97),
     // Project the actor from the midpoint of the room threshold.
     doorwayHeight: (sill - lintel + (bottom - top)) / 2,
     threshold: (sill + bottom) / 2,
@@ -123,6 +131,7 @@ if (typeof module !== "undefined")
     roomBounds,
     standingProjection,
     hingedLeaf,
+    roomContact,
   };
 
 function polygon(g, fill, ...coords) {
@@ -247,18 +256,109 @@ function swingingDoor(g, image, e, pose) {
   const mid = y + (base - y) * 0.55;
   g.fillStyle = "#685446";
   g.fillRect(x - 2, mid - 12, 4, 25);
-  if (span > 0) {
-    const kx = x - 0.12 * span;
-    const brass = g.createRadialGradient(kx - 2, mid - 3, 0, kx, mid, 9);
-    brass.addColorStop(0, "#d3b387");
-    brass.addColorStop(0.4, "#664f37");
-    brass.addColorStop(1, "#0a0806");
-    g.fillStyle = brass;
-    g.beginPath();
-    g.arc(kx, mid, 7, 0, Math.PI * 2);
-    g.fill();
-  }
 }
+// In jamb coordinates the latch, fingers and the visible opening all follow
+// the same edge. The two sliding leaves move at slightly different speeds.
+function slidingEdge(e, swing, side) {
+  const seam = e.side > 0 ? 0.44 : 0.5;
+  return side < 0 ? seam * (1 - 0.94 * swing) : seam + (1 - seam) * 0.9 * swing;
+}
+function roomContact(e, pose) {
+  const [near, far, lintel, top, sill, bottom] = roomBounds(e);
+  if (e.hinged) {
+    const end = hingedLeaf(e, pose.swing);
+    const height = end.base - end.y;
+    return {
+      x: end.x, y: end.y + height * 0.55, height,
+      span: far - end.x, gap: end.x - near,
+    };
+  }
+  const u = e.shutter ? 0.54 : slidingEdge(e, pose.swing, 1);
+  const x = near + (far - near) * u;
+  const head = lintel + (top - lintel) * u;
+  const base = sill + (bottom - sill) * u;
+  const height = base - head;
+  const gap = e.shutter
+    ? height * 0.95 * pose.swing
+    : (u - slidingEdge(e, pose.swing, -1)) * (far - near);
+  return { x, y: e.shutter ? base - gap : head + height * 0.55, height, span: far - x, gap };
+}
+
+// The lever rotates about its spindle. The pocket pull disappears into
+// the wall with its panel, and the shutter handle travels on the bottom rail.
+function roomHardware(g, entry, pose, contact) {
+  const { x, y, span, height } = contact;
+  const k = height / 365;
+  g.save();
+  g.translate(x, y);
+  g.scale(k, k);
+  g.filter = "brightness(0.72)";
+  g.shadowColor = "#040304";
+  g.shadowBlur = 2;
+  g.shadowOffsetY = 2;
+  if (entry.shutter) {
+    g.drawImage(art.latches, 899, 1012, 345, 166, -16, -20, 32, 15);
+  } else if (!entry.hinged) {
+    g.beginPath();
+    g.rect(0, -22, span / k, 44);
+    g.clip();
+    g.drawImage(art.latches, 715, 930, 106, 306, 3, -16, 10, 30);
+  } else {
+    const face = Math.min(1, Math.abs(span) / (115 * k));
+    g.scale(Math.sign(span) * (0.35 + 0.65 * face), 1);
+    g.translate(9, 0);
+    g.rotate((pose.press ?? 0) * 0.49);
+    if (entry.knob) g.drawImage(art.latches, 24, 952, 253, 273, -9, -10, 18, 20);
+    else g.drawImage(art.latches, 305, 1003, 358, 170, -7, -7, 30, 14);
+  }
+  g.restore();
+}
+
+const fingerFrames = [
+  [[16,83,303,164], [333,73,278,206], [637,53,257,214], [934,75,301,194]],
+  [[14,382,305,179], [330,371,288,214], [636,354,260,215], [933,367,303,209]],
+  [[15,656,303,225], [336,650,280,229], [637,636,256,248], [936,643,303,241]],
+];
+function roomGrip(g, entry, pose, contact) {
+  const { x, y, height, gap } = contact;
+  const u = pose.u;
+  if (!entry.reach || u <= 0.16 || u >= 0.68 || gap < 2) return;
+  const size = height / 365;
+  const reach = easeEntry((u - 0.16) / 0.14) * (1 - easeEntry((u - 0.49) / 0.19));
+  const frame = u < 0.26 ? 0 : u < 0.35 ? 1 : u < 0.51 ? 2 : 3;
+  const [sx, sy, sw, sh] = fingerFrames[entry.sleeve][frame];
+  g.save();
+  // Once the door swings out of reach the hand withdraws into the
+  // shadow of the near jamb. Never drag a severed wrist along the leaf.
+  const depth = Math.min(gap / size, 26);
+  const extension = entry.shutter ? 0 : (depth * reach * size - gap);
+  g.translate(x + extension, y);
+  // Rotate the same curled grip under the lip of a rolling shutter.
+  if (entry.shutter) g.rotate(-Math.PI / 2);
+  g.scale(size, size);
+  const w = frame === 2 ? 35 : 43;
+  const h = w * sh / sw;
+  // Only the fingers wrap around the steel. Keep the cut end of the cuff
+  // inside the room and mask the knuckles against the opening jamb.
+  const visible = entry.shutter ? depth : depth * reach;
+  g.beginPath();
+  g.rect(-visible, -h, visible + 14, 2 * h);
+  g.clip();
+  g.globalAlpha *= reach;
+  g.filter = "brightness(" + (0.64 + 0.16 * reach) + ")";
+  g.shadowColor = "#070304";
+  g.shadowOffsetY = 2;
+  g.shadowBlur = 2;
+  g.drawImage(art.latches, sx, sy, sw, sh, -w + 13 * reach, -h / 2, w, h);
+  g.shadowColor = "transparent";
+  const shadow = g.createLinearGradient(-visible, 0, 0, 0);
+  shadow.addColorStop(0, "#070607db");
+  shadow.addColorStop(1, "#07060700");
+  g.fillStyle = shadow;
+  g.fillRect(-visible, -h / 2, visible, h);
+  g.restore();
+}
+
 function slidingDoor(g, image, e, pose) {
   const [near, far, lintel, top, sill, bottom] = roomBounds(e);
   const point = (u) => ({
@@ -271,7 +371,7 @@ function slidingDoor(g, image, e, pose) {
   for (const side of [-1, 1]) {
     const fixed = side < 0 ? 0 : 1;
     const slide = pose.swing * (side < 0 ? 0.94 : 0.9);
-    const end = point(seam + (fixed - seam) * slide);
+    const end = point(slidingEdge(e, pose.swing, side));
     panelFace(g, image, e, point(fixed), end, fixed + (seam - fixed) * slide, seam, 1);
     g.fillStyle = "#151411";
     g.fillRect(end.x - 2, end.y, 4, end.base - end.y);
@@ -289,13 +389,19 @@ function shopfrontDoor(g, image, e, pose) {
   polygon(g, "#796756", near, left.base - 6, far, right.base - 5, far, right.base - 4, near, left.base - 4);
 }
 function room(g, image, entry, pose) {
-  if (pose.swing <= 0) return;
+  const contact = roomContact(entry, pose);
   const [near, far, lintel, top, sill, bottom] = roomBounds(entry);
   const width = far - near,
     right = entry.side > 0;
   g.save();
   g.translate(right ? 780 : 180, 0);
   if (right) g.scale(-1, 1);
+  if (pose.swing <= 0) {
+    roomHardware(g, entry, pose, contact);
+    g.restore();
+    return;
+  }
+  g.save();
   g.globalAlpha *= easeEntry(pose.swing / 0.08);
   g.save();
   polygon(g, "#060505", near, lintel, far, top, far, bottom, near, sill);
@@ -346,87 +452,31 @@ function room(g, image, entry, pose) {
   if (entry.shutter) shopfrontDoor(g, image, entry, pose);
   else if (entry.hinged) swingingDoor(g, image, entry, pose);
   else slidingDoor(g, image, entry, pose);
-  if (entry.type === "hand") {
-    // Fingers can only reach through a clear opening.
-    const progress = pose.age / (entry.emerge - entry.start);
-    if (progress > 0.35 && progress < 1.2) {
-      g.save();
-      g.globalAlpha *= easeEntry((pose.swing - (entry.shutter ? 0.6 : 0.22)) / 0.25);
-      reachFromRoom(
-        g,
-        near + width * 0.48,
-        (progress - 0.35) * 1.2 + 0.24,
-        (sill + bottom + lintel + top) / 4,
-        (bottom - top) / 334,
-      );
-      g.restore();
-    }
-  }
+  g.restore();
+  roomHardware(g, entry, pose, contact);
+  roomGrip(g, entry, pose, contact);
   g.restore();
 }
 
-// A bent elbow pushes through the gap. Each finger hooks back in sequence.
-function reachFromRoom(g, edge, age, middle, size) {
-  const extend = smooth((age - 0.24) / 0.44) * (1 - smooth((age - 0.95) / 0.29));
-  if (extend <= 0) return;
+// One leaning pose for each costumed role, in the same order as roomSteps.
+// The head leads across the jamb while the back foot stays inside the room.
+const thresholdFrames = [
+  [[9,19,169,358],[188,27,171,354],[367,18,172,361],[547,17,172,362],[727,23,171,358],[908,18,167,361]],
+  [[8,389,170,366],[184,384,175,371],[367,390,174,364],[546,389,168,367],[713,388,188,368],[907,386,172,369]],
+  [[7,772,167,338],[186,758,172,352],[359,763,179,346],[548,760,171,351],[724,763,174,346],[906,757,172,354]],
+  [[5,1113,169,335],[178,1120,181,328],[366,1121,173,327],[545,1128,168,320],[713,1116,188,332],[906,1115,172,333]],
+];
+function roomPeek(g, a, pose) {
+  const rect = thresholdFrames[a.role][chapter];
+  const h = 0.82 * pose.doorwayHeight * chapters[chapter].height[a.role];
+  const w = h * rect[2] / rect[3];
+  const shift = (1 - pose.lean) * w * 0.52 + pose.step * h * 0.065;
+  const side = a.entry.side;
+  const x = 480 + side * shift + h * pose.out * a.lane * 0.235;
+  const size = h * (0.9 + 0.055 * easeEntry(pose.elapsed / 0.16));
   g.save();
-  g.translate(edge, middle);
-  g.scale(size, size);
-  g.beginPath();
-  g.rect(-18, -90, 180, 200);
-  g.clip();
-  g.translate(-118 * (1 - extend), 5 * Math.sin(age * 8));
-  g.rotate(0.14 * Math.sin(age * 7) - 0.12);
-  const skin = g.createLinearGradient(0, -13, 0, 16);
-  skin.addColorStop(0, "#c1b9a0");
-  skin.addColorStop(0.28, "#8b8173");
-  skin.addColorStop(0.67, "#63594e");
-  skin.addColorStop(1, "#29201f");
-  g.fillStyle = skin;
-  g.strokeStyle = "#181213";
-  g.lineWidth = 2;
-  const arm = new Path2D("M-22 -9 Q10 -18 26 -11 L59 -5 Q74 -16 84 -10 L88 9 Q80 15 60 7 Q24 21 -22 20Z");
-  g.stroke(arm);
-  g.fill(arm);
-  g.save();
-  g.clip(arm);
-  g.globalAlpha = 0.54;
-  g.rotate(-Math.PI / 2);
-  g.drawImage(art.ghosts, 84, 299, 22, 63, -20, -25, 40, 120);
-  g.globalAlpha = 1;
-  g.drawImage(art.ghosts, 109, 163, 32, 99, -24, -29, 44, 54);
-  g.restore();
-  g.lineCap = "round";
-  for (let i = 0; i < 5; i++) {
-    const thumb = i === 4;
-    let x = thumb ? 66 : 82,
-      y = thumb ? -7 : i * 6 - 9;
-    let angle = thumb ? -1.12 : (i - 1.5) * 0.23;
-    const curl = smooth((age - 0.6 - i * 0.045) / 0.21);
-    for (let joint = 0; joint < 3; joint++) {
-      if (joint) angle += 0.23 + 0.71 * curl;
-      const length = [14, 10, 8][joint] * (1 - Math.abs(1 - i) * 0.1);
-      const nx = x + Math.cos(angle) * length,
-        ny = y + Math.sin(angle) * length;
-      g.beginPath();
-      g.moveTo(x, y);
-      g.lineTo(nx, ny);
-      g.lineWidth = 8 - joint * 1.55;
-      g.strokeStyle = "#201617";
-      g.stroke();
-      g.lineWidth -= 2;
-      g.strokeStyle = joint === 2 ? "#79645a" : "#aca08a";
-      g.stroke();
-      x = nx;
-      y = ny;
-    }
-  }
-  const shade = g.createLinearGradient(-15, 0, 65, 0);
-  shade.addColorStop(0, "#050304fa");
-  shade.addColorStop(0.64, "#0d09093b");
-  shade.addColorStop(1, "#10090a00");
-  g.fillStyle = shade;
-  g.fill(arm);
+  g.globalAlpha *= 1 - pose.step;
+  sprite([art.threshold, ...rect, side > 0], x, pose.threshold, size, 0.27 + 0.34 * pose.lean, g);
   g.restore();
 }
 
@@ -555,6 +605,26 @@ function clipRoomStep(g, entry, pose) {
   const edge = (near + 4) * (1 - free);
   const apron = easeEntry((elapsed - 0.08) / 0.58);
   const x = (local) => (entry.side > 0 ? 780 - local : 180 + local);
+  // Mask the leaning head in landing space, before phone aspect correction.
+  // Follow the slope of the rail and the lagging leaf of sliding doors.
+  if (elapsed < 0 && !entry.hinged) {
+    const clear = 200 * easeEntry((pose.u - 0.87) / 0.13);
+    g.beginPath();
+    if (entry.shutter) {
+      const raised = 0.95 * pose.swing;
+      g.moveTo(x(near), sill - (sill - lintel) * raised + 1);
+      g.lineTo(x(far), bottom - (bottom - top) * raised + 1);
+      g.lineTo(x(far + clear), top);
+      g.lineTo(x(far + clear), 540);
+      g.lineTo(x(far), bottom);
+      g.lineTo(x(near), sill);
+    } else {
+      const left = near + (far - near) * slidingEdge(entry, pose.swing, -1);
+      const right = near + (far - near) * slidingEdge(entry, pose.swing, 1);
+      g.rect(x(left - clear), 0, x(right + clear) - x(left - clear), 540);
+    }
+    g.clip();
+  }
   g.beginPath();
   g.moveTo(x(edge), lintel * (1 - free));
   g.lineTo(x(far), top * (1 - free));

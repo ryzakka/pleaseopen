@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   el("makerIcon").decode(),
   ...[
-    "absence","reunion","snapshots","keepsakes",
+    "threshold","latches","absence","reunion","snapshots","keepsakes",
     ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
@@ -882,12 +882,17 @@ function drawPerson(a, actor, time) {
     motion.still = true;
   }
   if (pose && !pose.ceiling) {
-    if (!pose.visible) return;
+    if (!pose.visible && !pose.lean) return;
     ctx.save();
     clipRoomStep(ctx,a.entry,pose);
-    ctx.globalAlpha *= smooth(pose.elapsed / 0.22);
     ctx.translate(pose.offset, 0);
     actorSpace();
+    if (pose.lean && pose.step < 1) roomPeek(ctx, a, pose);
+    if (!pose.step) {
+      ctx.restore();
+      return;
+    }
+    ctx.globalAlpha *= pose.step;
     const peek =
       outside && !a.lane ? smooth((time - sealedAt) / 0.28) * pose.out : 0;
     if (a.role != null) drawLocal(a, clock, motion, pose, left, peek * 92);

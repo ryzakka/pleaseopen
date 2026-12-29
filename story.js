@@ -254,6 +254,7 @@ function fitRoomDoor(entry, chapter, hall) {
   entry.tile = tile;
   entry.bounds = (east ? eastDoors : doorways)[chapter][Number(entry.side > 0)];
   entry.shutter = chapter === 2 && !east;
+  entry.knob = chapter === 0;
   entry.wood = chapter === 1 || chapter === 4 || (chapter === 0 && east);
   entry.hinged = !entry.shutter && chapter !== 4 && !(chapter === 0 && east);
 }
@@ -283,6 +284,9 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
     const entry = s.actors.find((a) => a.entry?.start != null)?.entry;
     if (entry) {
       fitRoomDoor(entry, chapter, s.hall);
+      // Choose once for the landing. A hand can belong to a survivor too.
+      entry.reach = entry.type === "hand" || random() < 0.46;
+      entry.sleeve = chapter === 3 || chapter === 5 ? 2 : entry.type === "hand" ? 1 : 0;
     }
     let previous;
     for (const a of s.actors) {

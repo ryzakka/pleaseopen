@@ -552,8 +552,10 @@ di layar akhir menampilkan sosok yang masuk.
 ## Lorong dan listrik
 
 Setiap perjalanan lift menampilkan kedelapan lorong dan berakhir di lobi khas gedung itu.
-Dua lorong memiliki pintu samping. NPC melangkah keluar dari ambang pintu,
-lalu berbelok ke arah lift. Pintu kelas bergeser, pintu servis berayun dan
+Dua lorong memiliki pintu samping. Perhatikan gagang yang bergerak dan
+jari yang mencengkeram tepi pintu. Manusia maupun hantu bisa memperlihatkan
+tangannya. NPC mengintip dari balik kusen, melangkah ke lorong, lalu
+berbelok ke arah lift. Pintu kelas bergeser, pintu servis berayun dan
 pintu kios di lorong utama pusat perbelanjaan menggulung ke atas. Lorong dan
 warna lampu berganti tiap kali lift berhenti. Suara mengikuti ruang yang terlihat,
 dari hujan di balkon dan putaran mesin cuci sampai dengung mesin arkade.
@@ -859,8 +861,8 @@ tertekuk dan satpam yang berhenti sebelum berlari. Perempuan yang menggendong
 boneka dan Teke-Teke berseragam sekolah juga hantu.
 Perhatikan pintu kamar dan langit-langit. Pada dua atau tiga perhentian acak,
 manusia keluar dari ruangan di sisi lorong. Hantu juga bisa muncul
-dari pintu yang sama. Waspadai tangan yang menjulur dari celah pintu dan
-sosok yang merangkak di langit-langit di lima lift sebelumnya.
+dari pintu yang sama. Amati sosok yang keluar sebelum mengambil keputusan.
+Waspadai juga sosok yang merangkak di langit-langit.
 Pada satu atau dua perhentian acak, penumpang paling belakang bisa menoleh
 ke arah hantu, menarik napas, lalu berlari ke lift. Orang lain tetap berjalan
 seperti biasa meski diikuti hantu. Tunggu angka penumpang bertambah sebelum menutup pintu.

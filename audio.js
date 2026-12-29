@@ -595,28 +595,30 @@ const fx = (() => {
     },
     roomDoor(entry) {
       const {side,wood,shutter,hinged}=entry;
-      const scratching=entry.type==="hand";
       if (!ac || muted) return;
       const source = inHall(side * 0.82, 0.52);
-      knock(0, 0.14, source);
       const span = (entry.emerge-entry.start)/npcRate;
-      if (scratching) {
-        for (const f of [0.65,0.72,0.79]) play(2600,530,.16,.095,f*span,true,source);
+      const latch = 0.1 * span;
+      knock(latch, 0.11, source);
+      if (entry.reach) {
+        // Nails brush the lip and stop as the fingers let go.
+        play(1750, 640, 0.12 * span, 0.072, 0.26 * span, true, source);
+        play(1380, 380, 0.09 * span, 0.054, 0.48 * span, true, source);
       }
       if (shutter) {
         for(let n=1;n<=6;n++)knock(span*n/6,.058,source);
-        play(390,1110,span,.17,0,true,source);
+        play(390,1110,span-latch,.17,latch,true,source);
       } else if (!hinged) {
-        play(940,370,span,.16,0,true,source);
+        play(940,370,span-latch,.16,latch,true,source);
         knock(span,.11,source);
       } else if (wood) {
         if (!sample("wood", 0.38, source))
-          creak(0.035, 0.52, 1.64, 0.18, source);
+          creak(latch, 0.48 * span, 1.64, 0.18, source);
         creak(0.55 * span, 0.45 * span, 1.27, 0.17, source);
         knock(span, 0.12, source);
       } else {
-        play(290, 1240, 1.1, 0.27, 0.02, true, source, 0.23);
-        creak(0.09, 0.68, 0.76, 0.115, source);
+        play(290, 1240, span-latch, 0.23, latch, true, source, 0.23);
+        creak(latch, 0.78 * span, 0.76, 0.115, source);
         knock(span, 0.165, source);
       }
     },

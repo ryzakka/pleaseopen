@@ -407,6 +407,7 @@ test("The full doorway and separate controls fit phones, tablets and desktops", 
 
 const {
   entrancePose,
+  roomContact,
   hingedLeaf,
   roomBounds,
   standingProjection,
@@ -473,6 +474,47 @@ test("The latch and hand precede the body, which clears the room before arrival"
     assert.equal(Math.abs(last.offset), 0);
     assert.equal(last.lane, a.lane);
     assert.equal(last.light, 1);
+  }
+});
+
+test("Room hardware follows the actual panel on either wall, from latch to first step", () => {
+  const { fitRoomDoor } = require("./story.js");
+  for (let c = 0; c < 6; c++) for (const hall of [0, 7]) for (const side of [-1, 1]) {
+    const entry = { side, type: "hand", start: 1, emerge: 1.87 };
+    fitRoomDoor(entry, c, hall);
+    const actor = { entry, role: 0, lane: side, at: 4.33 };
+    const at = u => entrancePose(actor, entry.start + u * (entry.emerge - entry.start));
+    const closed = roomContact(entry, at(0));
+    assert.ok(at(0.09).press > 0 && at(0.09).swing === 0);
+    assert.equal(at(0.42).press, 0);
+    assert.equal(at(0.42).lean, 0);
+    assert.ok(at(0.9).lean > 0 && !at(0.9).visible);
+    let gap = -1;
+    for (let i = 0; i <= 100; i++) {
+      const p = at(i / 100);
+      const edge = roomContact(entry, p);
+      assert.ok(edge.gap >= gap - 1e-6);
+      if (entry.hinged) assert.equal(edge.x, hingedLeaf(entry, p.swing).x);
+      else if (entry.shutter) assert.ok(Math.abs(edge.y + edge.gap - closed.y) < 1e-6);
+      else assert.ok(edge.x >= closed.x && edge.x <= p.far && edge.gap <= p.far - p.near);
+      gap = edge.gap;
+    }
+  }
+});
+
+test("A pause in depth never freezes a sideways step or changes the boarding time", () => {
+  for (const side of [-1, 1]) {
+    const entry = { type: "door", start: 1, emerge: 2, side, hinged: true };
+    const actor = { entry, role: 1, at: 4.46, lane: side, track: { sample: () => ({u: 0}) } };
+    const first = entrancePose(actor, 2);
+    assert.equal(first.lean, 1);
+    assert.equal(first.step, 0);
+    const step = entrancePose(actor, 2.2);
+    assert.equal(step.step, 1);
+    assert.ok(Math.abs(step.offset) < Math.abs(first.offset));
+    assert.equal(step.fraction, 0);
+    assert.equal(entrancePose(actor, 3.6).out, 1);
+    assert.equal(actor.at, 4.46);
   }
 });
 
