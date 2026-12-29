@@ -6,6 +6,7 @@ const mime = {
   png: "image/png",
   mp4: "video/mp4",
   wav: "audio/wav",
+  mp3: "audio/mpeg",
   webp: "image/webp",
   svg: "image/svg+xml",
   woff: "font/woff",
@@ -138,6 +139,12 @@ const html = read("index.html")
   .replace("assets/shirogane-guide.mp4", () => pages ? "shirogane-guide.mp4" : data("assets/shirogane-guide.mp4"))
   .replace(/ *<script src="(\w+\.js)"><\/script>\r?\n?/g, (_, name) => {
     const script = read(name)
+      .replace(/assets\/[\w-]+\.mp3/g, file => {
+        if (!pages) return data(file);
+        const track = path.basename(file);
+        fs.copyFileSync(path.join(__dirname, file), pageFile(track));
+        return track;
+      })
       .replace('"assets/foley.wav"', () =>
         pages ? "textureBank.foley" : JSON.stringify(data("assets/foley.wav"))
       ).replace(

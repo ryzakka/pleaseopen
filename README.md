@@ -124,8 +124,15 @@ putaran pertama, lalu perjalanan berlanjut seperti biasa.
 
 Bila dua peran yang cocok muncul, ada peluang 43% keduanya saling mengenal.
 Reaksi mereka bergantung pada siapa yang selamat. Lantai dan urutan kemunculan
-tetap acak. Pilih ▷▷ untuk maju satu adegan atau **Lewati** atau Escape untuk
-melewati sisa film.
+tetap acak. Pilih ▷▷ untuk maju satu adegan. Tekan **Lewati** atau Escape
+untuk melewati sisa film.
+
+Musik *Sampai Pagi* mengikuti durasi film di semua bab dan saat diputar ulang
+dari Arsip. *Pagi yang Dijanjikan* mengiringi akhir baik dengan piano dan
+gesekan senar. *Masih Menunggu* menyisipkan bagian piano sesuai jumlah
+potret sebelum adegan hubungan dan perpisahan. Di tambang, volume musik
+turun selama enam ketukan. Musik berakhir pada kartu judul bab. Epilog
+utama dan kredit tetap memakai suara tersendiri.
 
 **Arsip** di beranda menyimpan film terakhir untuk tiap jenis akhir di tiap bab,
 total 24 slot. Film disimpan saat bab selesai dan dapat ditonton dalam bahasa
@@ -918,6 +925,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.
 - `actors.js` memproyeksikan bagian tubuh hantu bertekstur ke layar dengan memperhitungkan kedalaman.
+- `score.js` menyusun potongan musik untuk Web Audio. File `pagi-yang-dijanjikan.mp3` dan `masih-menunggu.mp3` disalin ke Pages dan disematkan dalam HTML mandiri. Pertahankan letak frase saat mengekspor ulang. Rekaman kedua memuat dua bagian tambahan mulai detik 31 dan 52. Sumber bunyi piano tegak dan gesekan senar berasal dari [VS Chamber Orchestra Community Edition](https://github.com/sgossner/VSCO-2-CE) oleh Versilian Studios, Sam Gossner dan Simon Dalzell.
 - `audio.js` memadukan sintesis Web Audio, gema stereo dan 23 cuplikan dari `soundeffect.zip` dalam `assets/foley.wav`. Bank ini juga memuat dua pengumuman minimarket dengan suara sintetis Mei (lihat `assets/mei-LICENSE.txt`). Daftar sumber dan waktu potongan ada di `assets/foley.txt`. Gim tetap memakai sintesis bila rekaman belum siap. Langkah mengikuti posisi dan kecepatan NPC. Suara acak dari lorong bisa muncul tanpa hantu.
 - `assets/` memuat ilustrasi dan sprite yang dibuat untuk gim ini dengan bantuan AI,
   serta font Anton, Noto Serif CJK JP, SC dan KR (subset) dan IBM Plex Mono beserta lisensinya.

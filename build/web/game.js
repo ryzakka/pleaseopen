@@ -3775,6 +3775,154 @@ if (typeof module !== "undefined")
   };
 
 ;
+// Sampai Pagi. All cue points are in seconds on the two studio masters.
+// Remove whole phrases at their rests. The final chord (or the unanswered
+// call) always lands on the title card, regardless of the size of the cast.
+function endingScore(shots) {
+  const title = shots.findIndex(s => s.final);
+  if (title < 0) return null; // standalone campaign epilogue
+  const film = shots.slice(0, title + 1);
+  const duration = film.reduce((n,s) => n+s.duration,0);
+  const good = film[title].good;
+  const pair = film.some(s => s.pair);
+  const clips = [];
+  let at = 0;
+  function add(offset, length, overlap = 0) {
+    clips.push({at:at-overlap, offset:offset-overlap, length:length+overlap, overlap});
+    at += length;
+  }
+
+  if (good) {
+    // Some exteriors last an extra 170 ms. Let the picture lead the pickup.
+    const crowd = film.find(s => s.crowd);
+    const cut = crowd ? 0 : 8.83;
+    const last = pair ? 27.78 : 14.58;
+    at = Math.max(0, duration - (pair ? 27.78 : 22.18) + cut);
+    if (crowd) add(0,last);
+    else {
+      // The shop and train cut straight from the piano call to the strings.
+      add(0,3.65);
+      add(3.65+cut,last-3.65-cut,.18);
+    }
+    if (!pair) add(20.18,7.6,.18);
+  } else {
+    const portraits = film.filter(s => s.portrait);
+    const extra = portraits.reduce((n,s) => n+s.duration,0) - 7.5;
+    if (extra <= 0 && pair) add(0,duration);
+    else {
+      add(0,16.45);
+      // The second recording contains two piano interludes after the
+      // original 30.75 seconds. The short one has rests at each 5.6 s cut.
+      if (portraits.length <= 5) {
+        if (extra > 0) add(31,extra);
+      } else {
+        // A 1.4 s pickup followed by ten 4.45 s phrases. Only the middle
+        // repeats. Never replay the opening or closing over a portrait.
+        add(52,Math.min(45.9,extra));
+        for (let left=extra-45.9; left>1e-6; left-=44.5)
+          add(53.4,Math.min(44.5,left));
+      }
+      add(pair ? 16.45 : 22.05,duration-at);
+    }
+  }
+  // Leave room for the six knocks underneath the mine's second shot.
+  const knocksAt = film[1]?.knocks ? film[0].duration : null;
+  return {good, duration, clips, knocksAt};
+}
+
+function createScorePlayer(context, master) {
+  const urls = ["masih-menunggu.mp3","pagi-yang-dijanjikan.mp3"];
+  const decoded = new Map();
+  let current;
+  function load(url) {
+    if (!decoded.has(url)) {
+      decoded.set(url,fetch(url).then(response => {
+        if (!response.ok) throw Error("Missing ending track");
+        return response.arrayBuffer();
+      }).then(bytes => context.decodeAudioData(bytes)).catch(() => {
+        decoded.delete(url); // retry at the next screening
+        return null;
+      }));
+    }
+    return decoded.get(url);
+  }
+  function silence() {
+    if (!current?.mix) return;
+    const now = context.currentTime;
+    const {mix,sources} = current;
+    mix.gain.cancelScheduledValues(now);
+    mix.gain.setTargetAtTime(0,now,.006);
+    for (const source of sources) source.stop(now+.035);
+    // Returning to the archive suspends the audio clock immediately.
+    // Detach the outgoing mix even if its release is still frozen.
+    setTimeout(() => mix.disconnect(),50);
+    current.mix = null;
+  }
+  function sync(position) {
+    if (!current) return;
+    const {plan, buffer} = current;
+    current.position = position;
+    if (position >= plan.duration) return stop();
+    if (!buffer) return;
+    const now = context.currentTime;
+    if (current.mix && Math.abs(now-current.origin-position)<.16) return;
+    // A seek, a stalled frame, or a late decode joins the current picture.
+    silence();
+    const mix = current.mix = context.createGain();
+    const volume = plan.good ? .69 : .68;
+    mix.gain.setValueAtTime(volume,now);
+    if (plan.knocksAt !== null) {
+      const delay = plan.knocksAt-position;
+      if (delay+4.05 > 0) {
+        mix.gain.setTargetAtTime(volume*.30,now+Math.max(0,delay-.12),.12);
+        mix.gain.setTargetAtTime(volume,now+delay+4.05,.32);
+      }
+    }
+    mix.connect(master);
+    current.origin = now-position;
+    current.sources = [];
+    for (const {at,offset,length,overlap} of plan.clips) {
+      const skip = Math.max(0,position-at);
+      const remaining = length-skip;
+      if (remaining < .01) continue;
+      const start = now+Math.max(0,at-position);
+      const end = start+remaining;
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      const gain = context.createGain();
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(1,start+Math.min(remaining/3,Math.max(.022,overlap-skip)));
+      gain.gain.setValueAtTime(1,end-Math.min(.18,remaining/3));
+      gain.gain.linearRampToValueAtTime(0,end);
+      source.connect(gain).connect(mix);
+      source.start(start,offset+skip,remaining);
+      current.sources.push(source);
+    }
+  }
+  function stop() {
+    silence();
+    current = null;
+  }
+  return {
+    preload() { urls.forEach(load); },
+    start(shots) {
+      stop();
+      const plan = endingScore(shots);
+      if (!plan) return;
+      const session = current = {plan,position:0};
+      load(urls[Number(plan.good)]).then(buffer => {
+        if (buffer && current===session) {
+          session.buffer = buffer;
+          sync(session.position);
+        }
+      });
+    },
+    sync, stop,
+  };
+}
+if (typeof module !== "undefined") module.exports = {endingScore, createScorePlayer};
+
+;
 // Distance is measured from the same motion data as the visible figure.
 function stepMix(distance, lane, running) {
   const near = 1 / (1 + Math.max(0, distance) * 0.82);
@@ -3912,6 +4060,7 @@ if (typeof module !== "undefined")
   module.exports = { stepMix, roomTones, liftSounds, clips };
 
 const fx = (() => {
+  let score;
   let ac,
     master,
     noise,
@@ -4142,6 +4291,7 @@ const fx = (() => {
       bank?.then(bytes => bytes && ac.decodeAudioData(bytes))
         .then(buffer => { recordings = buffer; }).catch(() => {});
       master = level(muted ? 0 : 0.64);
+      score = createScorePlayer(ac,master);
       const limiter = ac.createDynamicsCompressor();
       limiter.threshold.value = -13;
       limiter.ratio.value = 7;
@@ -4159,6 +4309,7 @@ const fx = (() => {
   }
   return {
     init,
+    get score() { return score; },
     stopEffects: () => cut(),
     pause: () => ac?.suspend(),
     toggle() {
@@ -4520,12 +4671,12 @@ const fx = (() => {
     },
     lastKnocks() {
       if (!ac || muted) return;
-      for (const delay of [.38,.78,1.18,2.94,3.34,3.74]) knock(delay,.066);
+      for (const delay of [.38,.78,1.18,2.94,3.34,3.74]) knock(delay,.125);
     },
     memory(count, tile) {
       if (!ac || muted) return;
       // The lift falls quiet, leaving only the intercom and the rain.
-      passage.gain.setTargetAtTime(0.025, ac.currentTime, 0.09);
+      passage.gain.setTargetAtTime(tile === 6 ? .31 : .025, ac.currentTime, .09);
       humGain.gain.setTargetAtTime(0.12, ac.currentTime, 0.21);
       play(2490, 540, 3.6, 0.058, 0.08, true, master, 0.54);
       if (count) {
@@ -13647,7 +13798,7 @@ function filmScript(tape) {
   const tag = chapters[c].site + (transit ? "  /  "+labels[12] : "");
   const shots = [{establish:c, tag, line:copy.chapters[index], duration:3.8}];
   const outcome = {illustration:good?"reunion":"absence",tile:chapterNumber(c)-1,
-    tag, line:copy.chapters[index+(good?2:4)], duration:5.15};
+    knocks:!good && c===mineId, tag, line:copy.chapters[index+(good?2:4)], duration:5.15};
   if (good && (isLift(c)||c===6)) {
     const escape = chapterShots(c,[],aboard,words)[0];
     // Compress the gaps between exits, never the passengers' strides.
@@ -13773,6 +13924,7 @@ function showFilmLabels(shot) {
   el("reel").classList.toggle("inMemory",!!shot.portrait);
 }
 function openArchive() {
+  fx.score?.preload();
   const vault=el("vault"),grid=el("tapes"), copy=filmWords();
   const lib=filmLibrary();
   grid.replaceChildren();
@@ -13883,7 +14035,7 @@ function chapterShots(c, missedFloors, aboard, pack) {
 }
 if (typeof module !== "undefined") module.exports = { chapterShots };
 
-let montage, shotIndex, afterMemory;
+let montage, shotIndex, afterMemory, reelElapsed;
 function playMemory(ending,tape,done) {
   afterMemory=done;
   montage=tape ? filmScript(tape) : [];
@@ -13897,6 +14049,8 @@ function playMemory(ending,tape,done) {
     });
     montage.push({ credit: true, duration: studioDuration });
   }
+  reelElapsed = 0;
+  fx.score?.start(montage);
   state = "memory";
   closeButton.disabled = true;
   el("cab").hidden = true;
@@ -13917,7 +14071,7 @@ function beginShot() {
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
   el("subtitle").textContent = shot.line;
-  if (shot.illustration==="absence" && chapter===mineId) fx.lastKnocks();
+  if (shot.knocks) fx.lastKnocks();
   else if (!shot.portrait && !shot.pair) fx.memory(0,shot.crowd ? 6 : shot.lobby ? 4 : 5);
 }
 function advanceMemory(dt) {
@@ -13929,6 +14083,8 @@ function advanceMemory(dt) {
     Math.floor(t * 5) !== Math.floor((t + dt) * 5)
   )
     fx.streetStep(Math.floor(t * 5));
+  reelElapsed += dt;
+  fx.score?.sync(reelElapsed);
   t += dt;
   while (t >= montage[shotIndex].duration) {
     t -= montage[shotIndex].duration;
@@ -13941,6 +14097,7 @@ function endMemory() {
   if (el("studio").open) el("studio").close();
   el("reel").hidden = true;
   el("cab").hidden = false;
+  fx.score?.stop();
   const resume=afterMemory;
   afterMemory=null;
   fx.stopEffects();
@@ -22956,6 +23113,7 @@ function start() {
   if (!ready) return;
   fx.init();
   if (state !== "menu" && state !== "result") return;
+  fx.score?.preload();
   resetDrill();
   previousPattern = "";
   el("loading").textContent = "";
@@ -24173,7 +24331,10 @@ el("next").onclick = () => {
 
 el("skip").onclick = endMemory;
 el("nextShot").onclick = () => {
-  if (state === "memory") advanceMemory(montage[shotIndex].duration-t+.001);
+  if (state === "memory") {
+    fx.stopEffects();
+    advanceMemory(montage[shotIndex].duration-t+.001);
+  }
 };
 el("archiveButton").onclick = openArchive;
 el("closeVault").onclick = () => el("vault").close();

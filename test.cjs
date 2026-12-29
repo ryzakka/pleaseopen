@@ -6111,3 +6111,89 @@ test("Replay persists the chosen memory without actor references or test-session
   assert.ok(Album.library(storage).get(8,true));
   assert.equal(data.size,1);
 });
+
+const {endingScore,createScorePlayer} = require("./score.js");
+function scoreShots(count, pair, escape=0) {
+  const shots = [{duration:3.8}];
+  if (escape) shots.push({duration:escape,crowd:[]});
+  shots.push({duration:5.15});
+  for (let i=0;i<count;i++)
+    shots.push({portrait:{},duration:count===1 ? 7.5 : count<=5 ? 5.6 : 4.45});
+  if (pair) shots.push({pair:{},duration:5.6});
+  if (count) shots.push({duration:4.3});
+  shots.push({final:true,good:!count,duration:4.4});
+  return shots;
+}
+
+test("The ending title keeps its cadence for every portrait count, including extended rolls",()=>{
+  for (const pair of [true,false]) {
+    for (let count=0;count<=40;count++) {
+      for (const exit of count ? [0] : [0,8.83,9]) {
+        const film=scoreShots(count,pair,exit);
+        const seconds=film.reduce((sum,s)=>sum+s.duration,0);
+        const plan=endingScore([...film,{duration:5},{credit:true,duration:3.6}]);
+        assert.equal(plan.good,!count);
+        assert.equal(plan.duration,seconds);
+        let end=0;
+        for (const clip of plan.clips) {
+          assert.ok(clip.at>=0 && clip.at<=end+.171);
+          assert.ok(clip.length>0 && clip.offset>=0);
+          assert.ok(clip.offset+clip.length<=(count ? 98 : 27.8));
+          end=clip.at+clip.length;
+        }
+        const last=plan.clips.at(-1);
+        assert.ok(Math.abs(end-seconds)<1e-6);
+        assert.ok(Math.abs(last.offset+last.length-(count ? 30.75 : 27.78))<1e-6);
+      }
+    }
+  }
+  assert.equal(endingScore([{credit:true,duration:3.6}]),null);
+  assert.equal(endingScore(scoreShots(0,true,8.83)).clips.length,1);
+  assert.equal(endingScore(scoreShots(1,true)).clips.length,1);
+});
+
+test("A late score joins the film in progress, respects skips, and never restarts a closed replay",async t=>{
+  const requests=[], sources=[];
+  t.mock.method(globalThis,'fetch',url=>new Promise(resolve=>{
+    requests.push({url,finish:()=>resolve({ok:true,arrayBuffer:async()=>url})});
+  }));
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  const gain={setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}};
+  const ctx={
+    currentTime:100,
+    decodeAudioData:async url=>url,
+    createGain(){return {gain,connect(){},disconnect(){}};},
+    createBufferSource(){
+      const src={connect:g=>g,start(...args){this.params=args;},stop(){this.stopped=true;}};
+      sources.push(src);
+      return src;
+    }
+  };
+  const player=createScorePlayer(ctx,{});
+  player.start(scoreShots(0,true,8.83));
+  player.stop();
+  requests[0].finish();
+  await flush();
+  assert.equal(sources.length,0);
+  player.start(scoreShots(28,true));
+  player.sync(8.2);
+  requests[1].finish();
+  await flush();
+  assert.match(sources[0].buffer,/masih-menunggu/);
+  assert.equal(sources[0].params[1],8.2);
+  const scheduled=sources.length;
+  ctx.currentTime+=.4;
+  player.sync(8.6);
+  assert.equal(sources.length,scheduled);
+  const end=endingScore(scoreShots(28,true)).duration;
+  player.sync(end-4.4);
+  assert.ok(sources.slice(0,scheduled).every(src=>src.stopped));
+  assert.equal(sources.length,scheduled+1);
+  assert.ok(Math.abs(sources.at(-1).params[1]-26.35)<1e-6);
+  player.sync(end);
+  assert.ok(sources.every(src=>src.stopped));
+  player.start(scoreShots(0,true,8.83));
+  await flush();
+  assert.match(sources.at(-1).buffer,/pagi-yang-dijanjikan/);
+  assert.equal(requests.length,2);
+});

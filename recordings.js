@@ -26,7 +26,7 @@ function filmScript(tape) {
   const tag = chapters[c].site + (transit ? "  /  "+labels[12] : "");
   const shots = [{establish:c, tag, line:copy.chapters[index], duration:3.8}];
   const outcome = {illustration:good?"reunion":"absence",tile:chapterNumber(c)-1,
-    tag, line:copy.chapters[index+(good?2:4)], duration:5.15};
+    knocks:!good && c===mineId, tag, line:copy.chapters[index+(good?2:4)], duration:5.15};
   if (good && (isLift(c)||c===6)) {
     const escape = chapterShots(c,[],aboard,words)[0];
     // Compress the gaps between exits, never the passengers' strides.
@@ -152,6 +152,7 @@ function showFilmLabels(shot) {
   el("reel").classList.toggle("inMemory",!!shot.portrait);
 }
 function openArchive() {
+  fx.score?.preload();
   const vault=el("vault"),grid=el("tapes"), copy=filmWords();
   const lib=filmLibrary();
   grid.replaceChildren();

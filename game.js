@@ -204,6 +204,7 @@ function start() {
   if (!ready) return;
   fx.init();
   if (state !== "menu" && state !== "result") return;
+  fx.score?.preload();
   resetDrill();
   previousPattern = "";
   el("loading").textContent = "";
@@ -1421,7 +1422,10 @@ el("next").onclick = () => {
 
 el("skip").onclick = endMemory;
 el("nextShot").onclick = () => {
-  if (state === "memory") advanceMemory(montage[shotIndex].duration-t+.001);
+  if (state === "memory") {
+    fx.stopEffects();
+    advanceMemory(montage[shotIndex].duration-t+.001);
+  }
 };
 el("archiveButton").onclick = openArchive;
 el("closeVault").onclick = () => el("vault").close();

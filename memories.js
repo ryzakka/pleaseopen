@@ -42,7 +42,7 @@ function chapterShots(c, missedFloors, aboard, pack) {
 }
 if (typeof module !== "undefined") module.exports = { chapterShots };
 
-let montage, shotIndex, afterMemory;
+let montage, shotIndex, afterMemory, reelElapsed;
 function playMemory(ending,tape,done) {
   afterMemory=done;
   montage=tape ? filmScript(tape) : [];
@@ -56,6 +56,8 @@ function playMemory(ending,tape,done) {
     });
     montage.push({ credit: true, duration: studioDuration });
   }
+  reelElapsed = 0;
+  fx.score?.start(montage);
   state = "memory";
   closeButton.disabled = true;
   el("cab").hidden = true;
@@ -76,7 +78,7 @@ function beginShot() {
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
   el("subtitle").textContent = shot.line;
-  if (shot.illustration==="absence" && chapter===mineId) fx.lastKnocks();
+  if (shot.knocks) fx.lastKnocks();
   else if (!shot.portrait && !shot.pair) fx.memory(0,shot.crowd ? 6 : shot.lobby ? 4 : 5);
 }
 function advanceMemory(dt) {
@@ -88,6 +90,8 @@ function advanceMemory(dt) {
     Math.floor(t * 5) !== Math.floor((t + dt) * 5)
   )
     fx.streetStep(Math.floor(t * 5));
+  reelElapsed += dt;
+  fx.score?.sync(reelElapsed);
   t += dt;
   while (t >= montage[shotIndex].duration) {
     t -= montage[shotIndex].duration;
@@ -100,6 +104,7 @@ function endMemory() {
   if (el("studio").open) el("studio").close();
   el("reel").hidden = true;
   el("cab").hidden = false;
+  fx.score?.stop();
   const resume=afterMemory;
   afterMemory=null;
   fx.stopEffects();

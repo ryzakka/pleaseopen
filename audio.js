@@ -135,6 +135,7 @@ if (typeof module !== "undefined")
   module.exports = { stepMix, roomTones, liftSounds, clips };
 
 const fx = (() => {
+  let score;
   let ac,
     master,
     noise,
@@ -365,6 +366,7 @@ const fx = (() => {
       bank?.then(bytes => bytes && ac.decodeAudioData(bytes))
         .then(buffer => { recordings = buffer; }).catch(() => {});
       master = level(muted ? 0 : 0.64);
+      score = createScorePlayer(ac,master);
       const limiter = ac.createDynamicsCompressor();
       limiter.threshold.value = -13;
       limiter.ratio.value = 7;
@@ -382,6 +384,7 @@ const fx = (() => {
   }
   return {
     init,
+    get score() { return score; },
     stopEffects: () => cut(),
     pause: () => ac?.suspend(),
     toggle() {
@@ -743,12 +746,12 @@ const fx = (() => {
     },
     lastKnocks() {
       if (!ac || muted) return;
-      for (const delay of [.38,.78,1.18,2.94,3.34,3.74]) knock(delay,.066);
+      for (const delay of [.38,.78,1.18,2.94,3.34,3.74]) knock(delay,.125);
     },
     memory(count, tile) {
       if (!ac || muted) return;
       // The lift falls quiet, leaving only the intercom and the rain.
-      passage.gain.setTargetAtTime(0.025, ac.currentTime, 0.09);
+      passage.gain.setTargetAtTime(tile === 6 ? .31 : .025, ac.currentTime, .09);
       humGain.gain.setTargetAtTime(0.12, ac.currentTime, 0.21);
       play(2490, 540, 3.6, 0.058, 0.08, true, master, 0.54);
       if (count) {
