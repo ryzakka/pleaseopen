@@ -5959,6 +5959,46 @@ test("A plastic hand accepts only Close and the same pattern can release the gat
   assert.equal(lastPortrait({cast:11,face:1},11)[0],"shirogane");
 });
 
+test("Shirogane foot plants and cargo sway share a clock without giving away a cursed load",()=>{
+  for(let role=0;role<9;role++){
+    const worker={role,start:1.22,kind:"H"};
+    const load={...worker,kind:"M",cue:2.45,span:Dolls.tellSpan(role,false)};
+    const cycle=[];
+    for(let i=0;i<8;i++){
+      const t=worker.start+(i+.01)/5.1;
+      cycle.push(Dolls.column(worker,t));
+      assert.equal(Math.floor(Dolls.steps(worker,t)),Math.floor(i/2));
+    }
+    assert.deepEqual(cycle,[0,1,2,1,0,1,2,1]);
+    for(let t=1.22;t<=7;t+=.023){
+      const m=Dolls.loadMotion(worker,t,false);
+      assert.deepEqual(m,Dolls.loadMotion(load,t,false));
+      assert.ok(Math.abs(m.sway)<=.012 && m.dip>=0 && m.dip<=.014);
+      if(role===1 || role===8) assert.equal(m.dip,0);
+      const quiet=Dolls.loadMotion(load,t,true);
+      assert.ok(quiet.sway===0 && quiet.dip===0);
+    }
+  }
+});
+
+test("Shirogane groups fit narrow doors and turn only after stepping inside",()=>{
+  for(const aspect of [.44,.6,.95,1.2]){
+    for(const width of [60,130,210,318]){
+      const left=Dolls.corridorX(388,width,aspect);
+      const right=Dolls.corridorX(572,width,aspect);
+      assert.ok(Math.abs(left+right-960)<1e-6);
+      if(width>=560*aspect) assert.equal(left,480);
+      else assert.ok(right+width/2<=480+280*aspect+1e-6);
+    }
+  }
+  for(const side of [-1,1]){
+    const actor={kind:"H",lane:side*.57,stock:true,role:7};
+    assert.equal(boardingPose(actor,-.01),null);
+    assert.deepEqual([0,.2,.4,.78].map(t=>Dolls.turnStage(boardingPose(actor,t).u)),[-1,0,1,1]);
+    assert.equal(boardingPose(actor,.98),null);
+  }
+});
+
 test("Each Shirogane tell is a single brief movement on an otherwise identical stride",()=>{
   for(const soft of [false,true]) {
     const seen=new Set();

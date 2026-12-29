@@ -334,6 +334,8 @@ asli lalu empat kali lebih lambat. Gunakan **Jeda**, geser waktu, atau pilih
 **Lewati** untuk langsung bermain. Mengulangi bab setelah kalah melewati
 video. Waktu permainan baru berjalan saat lift muncul.
 
+Pegawai berbelok setelah melewati ambang lift. Di lobi, mereka keluar
+dengan bawaan yang sama lalu berbelok ke lorong kiri atau kanan.
 Ada 25 orang yang bisa diselamatkan. Dua pegawai yang mengangkat satu
 manekin bersama dihitung dua orang. Jika ada bawaan berhantu, pembawanya
 selalu datang paling belakang dan tidak dihitung tertinggal. Setelah
@@ -948,7 +950,7 @@ Gunakan repositori `ryzakka/pleaseopen`, cabang produksi `main`, preset
 `None`, perintah build kosong, dan direktori keluaran `build/web`.
 Build Pages memisahkan `game.js`, `textures.js`, dan `style.css` agar berkas
 tetap di bawah 25 MiB dan HTML untuk pratinjau tautan tetap kecil.
-Sembilan gambar Shirogane, lima berkas `grip*.webp`, dan enam berkas `leap*.webp` dimuat dari
+Sebelas gambar Shirogane, lima berkas `grip*.webp`, dan enam berkas `leap*.webp` dimuat dari
 direktori yang sama dengan `game.js`.
 Pada ekspor HTML mandiri, gambar tersebut tertanam di dalam HTML.
 Semua berkas di `build/web` disertakan dalam Git.

@@ -584,7 +584,7 @@ function stepGame(dt) {
     ) {
       const person =
         passengers[Math.min(passengers.length - 1, Math.floor(exit / 0.54))];
-      if (person?.chair) fx.wheel(1.8, 0);
+      if (person?.chair || person?.trolley) fx.wheel(1.8, 0);
       else if (person) fx.step(1.8, 0);
     }
     if (exit > passengers.length * 0.54 + 3.4) finish(false);
@@ -1153,7 +1153,8 @@ function drawBoarding() {
     const clock = elapsed * npcRate;
     const motion = chapter === dollId ? null : Gait.walk(actor, clock);
     const a = projectLane(actor);
-    const anchor = 480 + a.lane * 552 * 0.235;
+    const anchor = chapter === dollId ? carrierPose(actor, actor.at, 0).x
+      : 480 + a.lane * 552 * 0.235;
     const turn = cabinStep(a, pose, chapter);
     g.save();
     g.globalAlpha = pose.opacity;
@@ -1161,13 +1162,13 @@ function drawBoarding() {
     g.scale(unit * pose.zoom, unit * pose.zoom);
     g.translate(anchor - 480 + pose.offset, 0);
     // Profile artwork already contains the turn and foreshortening.
-    if (!turn) {
+    if (!turn && chapter !== dollId) {
       g.rotate(pose.lean);
       g.scale(pose.yaw, 1);
     }
     g.translate(-anchor, -281);
     if (turn) drawCabinStep(g, a, pose, turn, anchor);
-    else if (chapter === dollId) drawCarrier(g,a,clock,0,pose.light);
+    else if (chapter === dollId) drawLoadInside(g,actor,clock,pose,anchor);
     else if (a.role != null) drawLocal(a, clock, motion, null, 0, 0, g, pose.light);
     else drawResident(a, motion, 0, null, g, pose.light);
     g.restore();

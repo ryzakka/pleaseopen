@@ -2,7 +2,7 @@
 // haunted. H/M is the existing door's clearance flag for the whole group.
 const Dolls = (() => {
   const releaseDepth = 2.35;
-  const sheets = ["watchers","warehouse","shirogane","carryA","carryB","carryC","after","broken","seized"];
+  const sheets = ["watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
   const extremes = ["pieces","head","inverted","hand","stowaway","spring"];
   const roles = {
     pieces:[0,2], head:[3], inverted:[6,7], hand:[2,3,5],
@@ -124,8 +124,30 @@ const Dolls = (() => {
     const scene=time>=a.drop ? "glass" : level.scene;
     return {type:"display",scene,hold:level.hold};
   }
+  // Each foot plant shares its clock with the shoe (or wheel) sound.
+  function steps(a,time) {
+    return Math.max(0,time-a.start)*2.55;
+  }
   function column(a,time) {
-    return [0,1,2,1][Math.floor(Math.max(0,time-a.start)*5.1)%4];
+    return [0,1,2,1][Math.floor(steps(a,time)*2)%4];
+  }
+  function loadMotion(a,time,soft) {
+    const phase=steps(a,time)*Math.PI;
+    const cart=a.role===1 || a.role===8;
+    const weight=cart ? .14 : a.role===7 ? .53 : 1;
+    const sway=soft ? 0 : weight*Math.cos(phase-.47);
+    // The knee dips just after contact. Keep the castors on the floor.
+    const dip=soft || cart ? 0 : weight*(.5+.5*Math.cos(2*phase-.7));
+    return {sway:.012*sway,dip:.014*dip};
+  }
+  function turnStage(u) {
+    return u<.13 ? -1 : u<.345 ? 0 : 1;
+  }
+  // Hauling a load through a narrow door centres the entire group,
+  // including the outside porter. No change to the time of crossing.
+  function corridorX(requested,width,aspect) {
+    const limit=Math.max(0,280*aspect-width/2);
+    return 480+Math.max(-limit,Math.min(limit,requested-480));
   }
   function twitch(a,time) {
     if(a.kind!=="M" || time<=a.cue || time>=a.cue+a.span) return 0;
@@ -158,7 +180,7 @@ const Dolls = (() => {
         violence*.93*pulse(blow-.02,.26)),
     };
   }
-  return {sheets,route,departure,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
+  return {sheets,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
 })();
 if(typeof module!=="undefined") module.exports=Dolls;
 
@@ -217,7 +239,7 @@ function updateWarehouse(prev) {
       }
       if(crossing(a.run)) fx.rush();
       if(t<a.drop || !a.attack) {
-        const beat=time=>Math.floor((time-a.start)*2.55);
+        const beat=time=>Math.floor(Dolls.steps(a,time));
         if(beat(t)!==beat(prev)) {
           if(a.trolley) fx.wheel(a.at-t,a.lane);
           else fx.step(a.at-t,a.lane);
@@ -279,15 +301,70 @@ function warehouseShock(moving) {
   };
 }
 
-function carrierImage(role,column) {
-  // The third pose in the loose-head row already turns the head. Mirror
-  // the first step instead, for both ordinary and haunted deliveries.
-  const mirror=role===4 && column===2;
-  const sheet=art[["carryA","carryB","carryC"][Math.floor(role/3)]];
-  return [sheet,...carrierRects[role][mirror?0:column],mirror];
+// Paired cells from the same shipment. The first two are the three-quarter
+// and profile views, the second two the recoil and the loss of footing.
+const turnLoads = [
+  [[87,31,125,309],[288,32,175,308]],
+  [[544,28,185,312],[758,31,241,309]],
+  [[1075,31,137,309],[1288,32,204,308]],
+  [[48,356,169,321],[286,359,187,318]],
+  [[562,367,121,310],[792,368,174,307]],
+  [[1049,362,152,315],[1276,364,218,315]],
+  [[41,696,149,318],[279,696,181,315]],
+  [[521,690,200,324],[746,691,241,322]],
+  [[1030,704,197,310],[1228,706,289,307]],
+];
+const gripLoads = [
+  [[75,25,149,315],[287,70,190,260]],
+  [[521,18,225,323],[776,18,227,323]],
+  [[1045,21,180,320],[1258,63,251,274]],
+  [[44,349,201,339],[297,401,201,276]],
+  [[559,353,164,334],[804,412,177,269]],
+  [[1052,349,169,336],[1277,369,240,316]],
+  [[16,698,256,313],[308,753,189,252]],
+  [[518,687,237,326],[777,707,236,303]],
+  [[1039,689,205,328],[1299,690,217,328]],
+];
+function turnLoad(role,stage,side) {
+  return [art.carryTurn,...turnLoads[role][stage],side<0];
 }
-function seizedImage(role) {
-  return [art.seized,...seizedRects[Math.floor(role/3)][role%3]];
+function gripLoad(a,stage) {
+  return [art.carryGrip,...gripLoads[a.role][stage],a.lane<0];
+}
+
+// A few source rows lead with the same boot twice. Register the opposite
+// leg below the coat once, keeping the box, face and joint on the same side.
+const returnSteps=new Map();
+function carrierImage(role,column,side=1) {
+  const sheet=art[["carryA","carryB","carryC"][Math.floor(role/3)]];
+  const seam=[182,0,190,192,179,0,207,0,0][role];
+  if(column!==2 || !seam) return [sheet,...carrierRects[role][column],side<0];
+  if(!returnSteps.has(role)) {
+    // The loose head in the third photograph already looks sideways.
+    // Keep the ordinary front view above the waist, even on safe trips.
+    const [x,y,w,h]=carrierRects[role][role===4 ? 0 : 2];
+    const canvas=document.createElement("canvas");
+    canvas.width=w;
+    canvas.height=h;
+    const g=canvas.getContext("2d");
+    g.drawImage(sheet,x,y,w,seam,0,0,w,seam);
+    if(role===4) {
+      const [sx,sy]=carrierRects[4][2];
+      g.drawImage(sheet,sx,sy+seam,w,h-seam,0,seam,w,h-seam);
+    } else {
+      // Keep the hanging plastic arm outside the trouser cut.
+      if(role===6) g.drawImage(sheet,x,y+seam,48,h-seam,0,seam,48,h-seam);
+      g.translate([100,0,145,121,0,0,167][role],0);
+      g.scale(-1,1);
+      const left=role===6 ? 48 : 0;
+      g.drawImage(sheet,x+left,y+seam,w-left,h-seam,left,seam,w-left,h-seam);
+    }
+    returnSteps.set(role,[canvas,0,0,w,h]);
+  }
+  return [...returnSteps.get(role),side<0];
+}
+function seizedImage(a) {
+  return [art.seized,...seizedRects[Math.floor(a.role/3)][a.role%3],a.lane<0];
 }
 
 // Pivot and clipping contour in the local pixels of each walking frame.
@@ -308,7 +385,7 @@ const deliveryJoints = [
 let detailLayer;
 function deliveryImage(a,time) {
   const col=Dolls.column(a,time);
-  const frame=carrierImage(a.role,col);
+  const frame=carrierImage(a.role,col,a.lane);
   const amount=Dolls.twitch(a,time);
   if(!amount) return frame;
   if(!detailLayer) {
@@ -328,7 +405,7 @@ function deliveryImage(a,time) {
   g.clip(new Path2D(outline));
   g.clearRect(-dx,-dy,w,h);
   g.translate(x,y);
-  g.rotate(angle*amount*(flip?-1:1));
+  g.rotate(angle*amount);
   g.drawImage(img,sx,sy,w,h,-x-dx,-y-dy,w,h);
   g.restore();
   return [g.canvas,0,0,w,h,flip];
@@ -341,17 +418,51 @@ function carrierFrame(a,phase,back) {
 
 function carrierPose(a,time,left) {
   const {height,feet}=standingProjection(left);
-  const stride=(time-a.start)*5.1;
-  const bob=reduced?0:Math.sin(stride*Math.PI/2);
+  const m=Dolls.loadMotion(a,time,reduced);
   const lane=projectLane(a).lane;
-  const x=480+height*(lane*(.235+.23*clamp(left))+.014*bob);
-  const h=height*chapters[dollId].height[a.role]*(1-.013*bob*bob);
+  const h=height*chapters[dollId].height[a.role]*(1-m.dip);
+  const [,,w,frameH]=carrierRects[a.role][0];
+  const requested=480+height*(lane*(.235+.23*clamp(left))+m.sway);
+  const x=Dolls.corridorX(requested,h*w/frameH,layout.aspect);
   return {x,feet,h};
 }
 
 function drawCarrier(g,a,time,left,light) {
   const {x,feet,h}=carrierPose(a,time,left);
   sprite(deliveryImage(a,time),x,feet,h,light,g);
+}
+
+// The trolley pivots around its rear wheels as the pusher takes the turn.
+function drawLoadInside(g,a,clock,pose,anchor) {
+  const stage=Dolls.turnStage(pose.u);
+  const {feet,h}=carrierPose(a,clock,0);
+  const turn=smooth((pose.u-.09)/.36);
+  const push=a.trolley ? .085 : a.role===7 ? .025 : .01;
+  const frame=stage<0 ? deliveryImage(a,clock) : turnLoad(a.role,stage,pose.side);
+  sprite(frame,anchor+pose.side*h*push*turn,feet,h,pose.light*(1-.14*turn),g);
+}
+
+// The lobby backdrop faces the lift. Walk out towards the camera and
+// turn down the side aisles. The same load stays with the same worker.
+function warehouseExit(seconds) {
+  for(let i=passengers.length-1;i>=0;i--) {
+    const a=passengers[i],age=seconds-.54*i;
+    if(a.helper || age<0 || age>=3.4) continue;
+    const side=i%2 ? 1 : -1;
+    const u=age/3.4;
+    const turn=smooth((u-.25)/.75);
+    const depth=147/(1-.6*u);
+    const feet=385+(depth-147)*.76;
+    const m=Dolls.loadMotion(a,a.start+age,reduced);
+    const h=depth*chapters[dollId].height[a.role]*(1-m.dip);
+    const x=480+depth*m.sway+side*(depth*.2+turn*410*layout.aspect);
+    const frame=u<.42 ? carrierImage(a.role,Dolls.column(a,a.start+age),side) :
+      turnLoad(a.role,u<.62 ? 0 : 1,side);
+    ctx.save();
+    ctx.globalAlpha*=smooth(age/.2)*(1-smooth((u-.82)/.18));
+    sprite(frame,x,feet,h,.68+.21*turn);
+    ctx.restore();
+  }
 }
 
 function dollScare(a,shake,z) {
@@ -383,7 +494,13 @@ function brokenAttack(a,time) {
   if(age<.57 || a.attack==="stowaway") {
     ctx.save();
     ctx.globalAlpha=1-smooth((age-.27)/(a.attack==="stowaway"?1.3:.3));
-    sprite(seizedImage(a.role),480+side*(45+age*42),feet,height,.89);
+    // Stop the carrier where the load slipped, even as the loose
+    // mannequin accelerates away from the stationary worker.
+    const atDrop=carrierPose(a,a.drop,Dolls.releaseDepth);
+    const recoil=smooth(age/.42);
+    const prior=age<.09 ? deliveryImage(a,a.drop) :
+      age<.25 ? gripLoad(a,0) : seizedImage(a);
+    sprite(prior,atDrop.x+side*recoil*25,atDrop.feet,atDrop.h*(1-.08*recoil),.92);
     ctx.restore();
   }
   if(age>.23) {
@@ -435,18 +552,31 @@ function displayAttack(a,age) {
   const detached=a.attack && shut>=a.drop;
   const contact=shut+closing;
   const entry=carrierPose(a,contact,deliveryDepth(a,contact));
+  // Narrow glass needs extra headroom for the two porters and carts.
+  const scale=Math.max(.72,Math.min(1,layout.aspect/.68));
+  const windowH=342*scale;
   const settle=detached ? 1 : smooth(u/(entry.h>342 ? beats.clamp : beats.grab));
-  const x=entry.x+(480+side*127*layout.aspect-entry.x)*settle;
-  const height=entry.h+(342-entry.h)*settle;
-  const base=entry.feet+(452-entry.feet)*settle;
-  const show=(img,h=height,dy=0)=>sprite(img,x+offset,base+dy,h,.95);
+  const x=entry.x+(480+side*142*layout.aspect-entry.x)*settle;
+  const height=entry.h+(windowH-entry.h)*settle;
+  const base=entry.feet+(281+windowH*.5-entry.feet)*settle;
+  const show=(img,h=height,dy=0,dx=0)=>sprite(img,x+offset+dx,base+dy,h,.95);
+  // Use the worker's own hands, clothes and cargo throughout. The knees
+  // bend at the clamp, before the drag sound. Keep wheels at floor level.
+  const stagger=()=>{
+    // The box hand and the headless arms reach up before covering a face.
+    const reachFirst=a.role===2 || a.role===3 || a.role===5;
+    if(u<beats.clamp) return (u<.25)===reachFirst ? gripLoad(a,0) : seizedImage(a);
+    return gripLoad(a,1);
+  };
+  const kneel=[.74,.97,.79,.77,.78,.84,.79,.90,.96][a.role];
+  const bent=height*(1-(1-kneel)*smooth((u-.29)/.13));
   if(!detached && (scene==="stare" || u<beats.grab)) {
     const time=contact+Math.min(age,hold*beats.grab);
-    return show(carrierImage(a.role,Dolls.column(a,time)));
+    return show(carrierImage(a.role,Dolls.column(a,time),a.lane));
   }
   if(scene==="glass") {
     if(u<.42) {
-      if(!detached) show(seizedImage(a.role),height,405*smooth((u-.24)/.18));
+      if(!detached) show(stagger(),bent,355*smooth((u-.29)/.13));
       else show([art.broken,...brokenRects[0][2]],178,245*smooth(u/.35));
     }
     if(u>beats.glass-.075) {
@@ -458,23 +588,34 @@ function displayAttack(a,age) {
     return;
   }
   if(scene==="empty") {
-    if(u<.59) show(seizedImage(a.role));
-    else show([art.after,...afterRects[1][4]],220);
+    if(u<.59) show(stagger(),bent);
+    else if(a.role===8) show([art.after,...afterRects[1][4]],220);
     if(reduced) return;
     ctx.fillStyle="rgba(1,2,2,"+smooth((u-beats.cut)/.1)*(1-smooth((u-.64)/.12))+")";
     ctx.fillRect(0,0,960,540);
     return;
   }
-  const rescue=scene==="drag";
-  if(u<beats.clamp) return show(seizedImage(a.role));
-  if(scene==="struggle" || scene==="shoulder") {
-    const drop=scene==="shoulder"?collapse:.53*collapse;
-    return show(seizedImage(a.role),height*(1-.12*drop),390*drop);
+  if(u<beats.clamp) return show(stagger(),bent);
+  const pull=smooth((u-beats.drag)/.38);
+  const resist=scene==="struggle" ? smooth((u-.39)/.11)*(1-smooth((u-.5)/.13)) : 0;
+  const lean=reduced ? 0 : Math.sin(collapse*Math.PI)*side*18;
+  if(scene==="grip") {
+    // Pin the porter against the glass before his knees give way.
+    // The mannequin never leaves his arms in this scene.
+    const brace=smooth((u-beats.clamp)/.15)*(1-smooth((u-beats.drag)/.12));
+    const size=height*(1+(reduced ? 0 : .17*brace));
+    if(u<beats.drag) return show(gripLoad(a,0),size,28*brace,lean);
+    const buckle=smooth((u-beats.drag)/.16);
+    return show(stagger(),size*(1-(1-kneel)*buckle),28*brace+119*pull,lean);
   }
-  const col=Math.min(4,Math.floor((u-beats.clamp)*8.6));
-  if(!rescue && col<2) return show(seizedImage(a.role),height,35*collapse);
-  const factor=(rescue?[1,1,.94,.72,.46]:[1,.98,.9,.7,.55])[col];
-  show([art.after,...afterRects[rescue?3:2][col]],height*factor,240*smooth((u-.75)/.25));
+  if(scene==="drag") {
+    // Both figures recede together instead of switching to a generic victim.
+    const depth=1-.54*pull;
+    return show(stagger(),bent*depth,-104*pull,lean-side*38*pull);
+  }
+  const fall=scene==="struggle" ? .62 : 1;
+  const drop=fall*(90*collapse+250*pull)-30*resist;
+  show(stagger(),bent*(1-.12*pull+.06*resist),drop,lean+side*22*pull);
 }
 
 function deliveryDepth(a,clock) {
@@ -496,7 +637,7 @@ function warehouseLanding(floor,shadow) {
   ctx.save();
   actorSpace();
   if(level.terminal) {
-    if(state==="exit") lobby();
+    if(state==="exit") warehouseExit(lobbyTime(t));
   } else if(leaving && departure.type==="display") {
     displayAttack(level.load,t);
   } else {
