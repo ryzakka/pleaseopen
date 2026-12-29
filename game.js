@@ -1504,9 +1504,9 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (busPause.open) return;
-  if (chapter === shopId && state === "visit" && ["ArrowUp","ArrowDown","Space"].includes(e.code)) {
+  if (chapter === shopId && state === "visit" && ["ArrowDown","Space"].includes(e.code)) {
     e.preventDefault();
-    if (!e.repeat) pressShop(e.code === "ArrowUp");
+    if (!e.repeat) pressShop(false);
     return;
   }
   if (chapter === 7 && state === "visit" && (stop.forest || activeSignal()) &&

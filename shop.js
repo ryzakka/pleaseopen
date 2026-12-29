@@ -2,6 +2,8 @@
 // apparitions as dawn approaches. Only resolve an interval after the gate seals.
 const shopLeap = typeof module === "undefined" ? Leap : require("./leap.js");
 const shutterStops = [0, 0.05, 0.12, 0.25, 1];
+const peekLimit = shutterStops[3];
+const peekTap = .24; // minimum motor pulse for a quick tap, in seconds
 function shopNight(random = Math.random) {
   const pick = (list) => list[Math.floor(random() * list.length)];
   const bags = {};
@@ -119,6 +121,9 @@ function shopNight(random = Math.random) {
     return [queue[i-1],queue[i+1]].every(n=>!n || (!n.alarm && n.slider==null && n.follower==null));
   });
   if (rescues.length) pick(quiet.length ? quiet : rescues).jumper = true;
+  for (const v of queue.slice(2)) {
+    if (!v.alarm && !v.double && random() < .22) v.watchGap = true;
+  }
   return queue;
 }
 
@@ -134,6 +139,9 @@ function shopVisit(v, reduced) {
     from: 0,
     moveAt: -1,
     motion: 0.2,
+    raising: false,
+    held: false,
+    brakedAt: -Infinity,
     noticed: Infinity,
     pressure: 0,
     exposure: 0,
@@ -150,7 +158,27 @@ function shopChange(v, phase) {
   v.phase = phase;
   v.phaseAt = v.age;
 }
+function shopBrake(v) {
+  v.raising = false;
+  v.brakedAt = v.age;
+}
+function shopRelease(v, cancelled = false) {
+  v.held = false;
+  if (v.raising && (cancelled || v.age >= v.tapUntil)) shopBrake(v);
+}
+function shopRaise(v) {
+  // Integrate an 80 ms motor ramp analytically so frame rate doesn't set the speed.
+  const end = v.held ? v.age : Math.min(v.age, v.tapUntil);
+  const t = end - v.moveAt;
+  const travel = t < .08 ? t * t / .16 : t - .04;
+  v.position = Math.min(peekLimit, v.from + .16 * travel);
+  // The detents only govern the return trip. The brake can park anywhere.
+  v.level = shutterStops.findIndex(stop => stop >= v.position);
+  if (v.position > .012) v.peak = Math.max(v.peak, v.position);
+  if (v.position === peekLimit || (!v.held && v.age >= v.tapUntil)) shopBrake(v);
+}
 function shopMove(v, level, seconds) {
+  v.raising = false;
   v.from = v.position;
   v.level = level;
   v.moveAt = v.age;
@@ -166,9 +194,9 @@ function shopCan(v, up) {
   if (v.phase === "fight" || v.phase === "slide") return !up && v.age < v.deadline;
   if (v.phase !== "peek" || v.age < v.moveAt + v.motion || v.age >= v.deadline) return false;
   if (!up) return v.level > 0;
-  return v.level < 3 || v.age >= v.moveAt + v.motion + 0.45;
+  return !v.held;
 }
-function shopInput(v, up) {
+function shopInput(v, up, held = false) {
   if (!shopCan(v, up)) return false;
   if (v.phase === "camera") {
     shopChange(v, "knock");
@@ -190,23 +218,33 @@ function shopInput(v, up) {
     }
     return true;
   }
-  if (up && v.level === 3) {
+  if (up && v.position === peekLimit) {
     // Opening on the second pair of feet admits both.
     v.breach = v.ghost || (v.double && v.exposure < 2.65);
     shopMove(v, 4, 0.87);
     shopChange(v, "admit");
-  } else if (!up && v.level === 1 && v.trick === "grip") {
+  } else if (up) {
+    v.held = held;
+    v.tapUntil = v.age + peekTap;
+    // Grabbing the button again during a tap keeps the motor at speed.
+    if (!v.raising) {
+      v.raising = true;
+      v.from = v.position;
+      v.moveAt = v.age;
+      v.motion = 0;
+    }
+  } else if (v.level === 1 && v.trick === "grip") {
+    v.raising = false;
     v.pressure = 0.095;
     shopStruggle(v);
   } else {
-    shopMove(v, v.level + (up ? 1 : -1), 0.215);
-    v.peak = Math.max(v.peak, v.level);
+    shopMove(v, v.level - 1, 0.215);
     if (!v.level) shopChange(v, "seal");
   }
   return true;
 }
 function shopPace(v) {
-  return v.ghost ? 0.18 : 0.225;
+  return v.tracking ? .14 : v.ghost ? 0.18 : 0.225;
 }
 function shopAttacker(v) {
   if (v.leap) return "leaper";
@@ -233,8 +271,6 @@ function shopTick(v, dt, cue = () => {}) {
   v.age += dt;
   const crossed = (at) => before < at && v.age >= at;
   const elapsed = v.age - v.phaseAt;
-  const motion = Math.min(1, Math.max(0, (v.age - v.moveAt) / v.motion));
-  const slide = motion * motion * (3 - 2 * motion);
   if (v.phase === "slide" && v.leap) {
     shopLeap.sounds(v.leap,before,v.age,cue,left=>cue("step",left));
     if (v.age >= v.deadline) v.result = "lost";
@@ -249,7 +285,12 @@ function shopTick(v, dt, cue = () => {}) {
     if (v.age >= v.deadline + .38) v.result = "lost";
     return v.result;
   }
-  if (v.phase !== "fight") v.position = v.from + (shutterStops[v.level] - v.from) * slide;
+  if (v.raising) shopRaise(v);
+  else if (v.phase !== "fight" && v.motion) {
+    const motion = Math.min(1, Math.max(0, (v.age - v.moveAt) / v.motion));
+    const slide = motion * motion * (3 - 2 * motion);
+    v.position = v.from + (shutterStops[v.level] - v.from) * slide;
+  }
   if (v.phase === "knock") {
     if (crossed(0.16)) cue(v.alarm ? "announce" : v.trick === "cart" ? "cart" : "knock");
     if (v.alarm && crossed(0.84)) cue(v.hour < 3 ? "closingTime" : "goHome");
@@ -267,7 +308,9 @@ function shopTick(v, dt, cue = () => {}) {
       if (v.sign && v.exposure-dt<.47 && v.exposure>=.47) cue(v.sign);
       if (v.clue === "blood" && Math.floor(v.exposure * 1.48) > Math.floor((v.exposure - dt) * 1.48))
         cue("drip");
-      if (v.exposure >= v.attention && !isFinite(v.noticed)) {
+      const tracking = v.watchGap && v.held && v.raising && v.age - v.moveAt >= .52;
+      if ((tracking || v.exposure >= v.attention) && !isFinite(v.noticed)) {
+        v.tracking = !!tracking;
         v.noticed = v.age;
         v.deadline =
           v.age + (v.ghost ? 4.65 - v.hour * 0.32 : 5.35 - v.hour * 0.21) + (v.reduced ? 1.6 : 0);
@@ -282,7 +325,7 @@ function shopTick(v, dt, cue = () => {}) {
     }
     // A closed shutter cannot run out the night. The first knock waits
     // for input. Later a visitor leaves, or pries up an unattended gate.
-    if (v.minute > 0 && elapsed > 10 - v.hour * 0.55 && !v.peak) {
+    if (v.minute > 0 && elapsed > 10 - v.hour * 0.55 && !v.peak && !v.raising) {
       if (v.ghost) {
         v.pressure = 0.09;
         shopStruggle(v);
@@ -292,6 +335,7 @@ function shopTick(v, dt, cue = () => {}) {
         cue("away");
       }
     } else if (v.age >= v.deadline || (v.peak && elapsed > 16 && v.exposure > 6)) {
+      v.raising = false;
       if (v.ghost) v.result = "lost";
       else {
         shopChange(v, "seal");
@@ -351,7 +395,7 @@ function shopTick(v, dt, cue = () => {}) {
   return v.result;
 }
 // Pose is measured along a single sequence, from upright (0) to prone (6).
-// The fourth press must pick up exactly where the visitor was in that sequence.
+// The admission press must pick up exactly where the visitor was in that sequence.
 function shopMotion(v) {
   const admitted = v.phase === "admit";
   const dt = v.age - v.phaseAt;
@@ -377,7 +421,7 @@ function shopTime(v) {
   return [Math.floor(m / 60), m % 60].map((n) => String(n).padStart(2, "0")).join(":");
 }
 if (typeof module !== "undefined")
-  module.exports = { shopNight, shopVisit, shopInput, shopTick, shopTime, shopCan, shopMotion, shopAttacker, shutterStops };
+  module.exports = { shopNight, shopVisit, shopInput, shopRelease, shopTick, shopTime, shopCan, shopMotion, shopAttacker, shutterStops };
 
 let shift, visitor;
 function startShop() {
@@ -398,7 +442,8 @@ function startShop() {
 function shopControls() {
   const v = visitor,
     w = words.shop;
-  el("railOpen").disabled = state !== "visit" || !shopCan(v, true);
+  // Keep pointer capture alive at the limit until the user lifts their finger.
+  el("railOpen").disabled = state !== "visit" || (!v.held && !shopCan(v, true));
   closeButton.disabled = state !== "visit" || !shopCan(v, false);
   el("hint").classList.toggle("leap",!!v.leap && v.phase==="slide");
   const text =
@@ -419,11 +464,11 @@ function shopControls() {
               ? w.up
               : v.double && v.exposure < 2.65
                 ? w.pair
-                : isFinite(v.noticed)
-                  ? w.seen
-                  : v.level === 3
-                    ? w.choose
-                    : w.inspect
+                : v.position === peekLimit && v.held
+                  ? w.release
+                  : isFinite(v.noticed)
+                    ? w.seen
+                    : v.position === peekLimit ? w.choose : w.inspect
             : v.phase === "rest"
               ? v.saved
                 ? w.safe
@@ -433,16 +478,27 @@ function shopControls() {
               : "";
   if (el("hint").textContent !== text) el("hint").textContent = text;
 }
-function pressShop(up) {
+function releaseShop(v, cancelled) {
+  const moving = v.raising;
+  shopRelease(v, cancelled);
+  if (visitor !== v || chapter !== shopId || state !== "visit") return;
+  if (moving && !v.raising) fx.shutterMotor(false, v.position);
+  shopControls();
+}
+function pressShop(up, held = false) {
   if (state !== "visit" || busPause.open) return;
   const skipping = visitor.phase === "camera";
-  if (!shopInput(visitor, up)) return;
+  const moving = visitor.raising;
+  if (!shopInput(visitor, up, held)) return;
+  if (moving && !visitor.raising) fx.shutterMotor(false, visitor.position);
   if (skipping) {
     fx.stopEffects();
     shopControls();
     return;
   }
-  if (visitor.phase === "fight") {
+  if (visitor.raising) {
+    if (!moving) fx.shutterMotor(true, visitor.position);
+  } else if (visitor.phase === "fight") {
     if (!visitor.taps) fx.shop("grab");
     visitor.moveAt = visitor.age;
     fx.dragGate(0.12, visitor.taps % 5);
@@ -457,6 +513,7 @@ function updateShop(dt) {
     return;
   }
   shift.seconds += dt;
+  const moving = visitor.raising;
   const result = shopTick(visitor, dt, (name,left) => {
     if (visitor.leap && name==="step") fx.step(left,visitor.side*.5);
     else if (visitor.leap && name!=="latch") fx.leap(name,visitor.side,visitor.leap.path);
@@ -468,6 +525,8 @@ function updateShop(dt) {
       el("aboard").textContent = digits(++shift.saved);
     } else fx.shop(name, visitor.side);
   });
+  if (visitor.raising) fx.shutterGap(visitor.position);
+  else if (moving) fx.shutterMotor(false, visitor.position);
   if (visitor.slam && !visitor.slam.sounded && visitor.age>=visitor.slam.at) {
     visitor.slam.sounded=true;
     fx.impact(visitor.slam);

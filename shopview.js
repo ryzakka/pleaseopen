@@ -722,9 +722,10 @@ function shopThreshold(g, v, W, H) {
   const ambush = v.breach && v.double;
   const struggle = v.required > 0;
   const snatch = v.ghost || struggle;
+  const follow = v.tracking ? smooth((v.position - .08) / .15) : 1;
   const reach =
     Math.max(
-      smooth((ready - 0.13) / 0.34) * (reduced ? 0.8 : 0.8 + 0.2 * Math.sin(ready * (snatch ? 4.4 : 3.8))),
+      follow * smooth((ready - 0.13) / 0.34) * (reduced ? 0.8 : 0.8 + 0.2 * Math.sin(ready * (snatch ? 4.4 : 3.8))),
       struggle ? 0.75 + press * 0.22 + sway * 0.04 : 0,
       lunge,
     ) * smooth(pose - 5);
@@ -902,7 +903,10 @@ function renderShop(v, seconds) {
   const tall = layout.tall,
     age = v.age,
     sunset = state === "sunrise";
-  const shake = reduced ? 0 : Math.sin(age * 98) * Math.max(0, 1 - (age - v.moveAt) / 0.24) * 1.8;
+  const brake = age - v.brakedAt;
+  const shake = reduced || v.raising ? 0 : v.motion === 0 && isFinite(brake)
+    ? Math.sin(brake * 83) * Math.max(0, 1 - brake / .15) * 1.25
+    : Math.sin(age * 98) * Math.max(0, 1 - (age - v.moveAt) / 0.24) * 1.8;
   const light =
     !reduced && v.alarm && v.phase === "knock" && v.age > 1.3
       ? v.age > 2.3

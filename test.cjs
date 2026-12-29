@@ -3361,7 +3361,7 @@ test("PCM cues are separate, audible at the event, and fit the animated doors", 
   assert.equal(clips.return[1], closing * 1000);
 });
 
-const {shopNight,shopVisit,shopInput,shopTick,shopTime,shopCan,shutterStops} = require("./shop.js");
+const {shopNight,shopVisit,shopInput,shopRelease,shopTick,shopTime,shopCan,shutterStops} = require("./shop.js");
 function waitShop(v, seconds, cue) {
   for(let left=seconds; left>1e-8; left-=.05) shopTick(v,Math.min(.05,left),cue);
 }
@@ -3396,18 +3396,85 @@ test("Minazuki has six hours, two separated incidents, 18 humans, and a shuffled
   for(const k of ["blood","hair","bend","hand","shadow","mirror","float","twin","echo","return","cart","grip"])
     assert.ok(seen.has(k),k);
 });
-test("Shutter notches require separate presses. A human crosses once and a ghost breaches on the fourth press",()=>{
+function holdShopToLimit(v, wait=dt=>waitShop(v,dt)){
+  assert.ok(shopInput(v,true,true));
+  wait(1.62);
+  assert.equal(v.position,shutterStops[3]);
+  assert.ok(!v.raising && !shopInput(v,true));
+  shopRelease(v);
+  assert.ok(shopCan(v,true));
+}
+test("Shutter holds travel continuously at the same speed and park on release",()=>{
+  for(const fps of [30,60,120]){
+    const v=waitingShop();
+    assert.ok(shopInput(v,true,true));
+    for(let i=0;i<fps;i++){
+      const prev=v.position;
+      shopTick(v,1/fps);
+      assert.ok(v.position>prev && v.position-prev<=.161/fps);
+    }
+    shopRelease(v);
+    const parked=v.position;
+    assert.ok(Math.abs(parked-.1536)<1e-8);
+    waitShop(v,.4);
+    assert.equal(v.position,parked);
+    holdShopToLimit(v);
+  }
+});
+test("A short tap nudges, a cancelled press brakes immediately and down interrupts raising",()=>{
+  const v=waitingShop();
+  shopInput(v,true,true);
+  shopRelease(v,true);
+  waitShop(v,.3);
+  assert.equal(v.position,0);
+  shopInput(v,true,true);
+  shopRelease(v);
+  waitShop(v,.3);
+  assert.ok(v.position>.02 && v.position<.05);
+  shopInput(v,true,true);
+  waitShop(v,.83);
+  assert.ok(shopInput(v,false));
+  shopRelease(v);
+  for(const level of [2,1,0]){
+    if(level<2)assert.ok(shopInput(v,false));
+    waitShop(v,.3);
+    assert.equal(v.position,shutterStops[level]);
+  }
+});
+test("A hold started during a short tap keeps the motor moving without a second ramp",()=>{
+  const v=waitingShop();
+  shopInput(v,true,true);
+  waitShop(v,.07);
+  shopRelease(v);
+  waitShop(v,.05);
+  assert.ok(shopInput(v,true,true));
+  waitShop(v,.88);
+  assert.ok(Math.abs(v.position-.1536)<1e-8);
+  assert.ok(v.raising && v.held);
+  shopRelease(v);
+  assert.ok(!v.raising && !v.held);
+});
+test("Both kinds of visitor can duck to follow a sustained lift, never a single tap",()=>{
+  for(const ghost of [false,true]){
+    const v=waitingShop({ghost,watchGap:true,attention:9});
+    shopInput(v,true);
+    waitShop(v,.8);
+    assert.equal(v.noticed,Infinity);
+    shopInput(v,true,true);
+    waitShop(v,.84);
+    assert.ok(v.tracking && shopMotion(v).pose>1);
+  }
+});
+test("Holding at a quarter never admits. Only a fresh press admits a human or ghost",()=>{
   for(const ghost of [false,true]){
     const v=waitingShop({ghost});
     const sounds=[];
-    for(let i=1;i<=3;i++){
-      assert.ok(shopInput(v,true));
-      assert.ok(!shopInput(v,true));
-      waitShop(v,.23);
-      assert.equal(v.position,shutterStops[i]);
-    }
-    assert.ok(!shopCan(v,true));
-    waitShop(v,.6);
+    assert.ok(shopInput(v,true,true));
+    waitShop(v,2.7);
+    assert.equal(v.position,.25);
+    assert.ok(!shopCan(v,true) && !shopInput(v,true));
+    assert.equal(v.phase,"peek");
+    shopRelease(v);
     assert.ok(shopInput(v,true));
     assert.ok(!shopInput(v,false));
     waitShop(v,5,name=>sounds.push(name));
@@ -3430,7 +3497,7 @@ test("Looking longer draws both visitors down. A slow decision loses a rescue or
 test("The second pair must move away before opening",()=>{
   for(const delay of [1,3]){
     const v=waitingShop({double:true});
-    for(let i=0;i<3;i++){shopInput(v,true);waitShop(v,.3);}
+    holdShopToLimit(v);
     waitShop(v,delay);
     shopInput(v,true);waitShop(v,5);
     assert.equal(v.result,delay===1?"lost":"saved");
@@ -3525,7 +3592,7 @@ test("A pursuer only grabs after a rescue, with one boarding and the right attac
       assert.ok(!v.pursued && !sounds.includes("grab"));
       continue;
     }
-    for(let i=0;i<2;i++){shopInput(v,true);wait(.3);}
+    holdShopToLimit(v,wait);
     wait(.56);
     assert.ok(shopInput(v,true));
     wait(2.8);
@@ -3580,7 +3647,7 @@ test("A sliding ghost needs a single timely drop after boarding and slips inside
       assert.ok(!sounds.includes("board") && !sounds.includes("skid"));
       continue;
     }
-    for(let i=0;i<2;i++){shopInput(v,true);wait(.32);}
+    holdShopToLimit(v,wait);
     wait(.5);
     shopInput(v,true);wait(2.15);
     assert.ok(v.saved && !shopInput(v,false));
@@ -3619,7 +3686,9 @@ test("A full shift is winnable at modest tap speed with and without reduced moti
         time=shopTime(v);
         if(v.phase==="fight" || v.phase==="slide")shopInput(v,false);
         if(v.phase!=="peek")continue;
-        if(v.level<3 && (!v.ghost || v.peak<3))shopInput(v,true);
+        if(v.raising)continue;
+        if(v.held)shopRelease(v);
+        if(v.peak<.25)shopInput(v,true,true);
         else if(v.ghost)shopInput(v,false);
         else if(!v.double || v.exposure>2.7)shopInput(v,true);
       }
@@ -3634,7 +3703,7 @@ const {shopMotion} = require("./shop.js");
 test("A rescue resumes at the current kneeling or crawling pose, then rises before crossing",()=>{
   for(const delay of [0,.28,.8,1.48,2.7]){
     const v=waitingShop({ghost:false,attention:1.32});
-    for(let i=0;i<3;i++){shopInput(v,true);waitShop(v,.3);}
+    holdShopToLimit(v);
     waitShop(v,.52+delay);
     const prior=shopMotion(v);
     assert.ok(prior.pose>0);
@@ -5429,11 +5498,9 @@ test("The jumping shopper attacks only after a rescue and leaves its score intac
     const v=shopVisit(item,false), events=[];
     const advance=dt=>waitShop(v,dt,name=>events.push(name));
     advance(v.delay+.1);
-    for(let i=0;i<4;i++){
-      assert.ok(shopInput(v,true));
-      advance(i===2?.71:.25);
-    }
-    advance(1.85);
+    holdShopToLimit(v,advance);
+    assert.ok(shopInput(v,true));
+    advance(2.10);
     assert.ok(v.saved && v.leap && !shopCan(v,true));
     assert.equal(shopAttacker(v),"leaper");
     advance(v.leap.land-v.age+.01);

@@ -373,8 +373,10 @@ Selesaikan Apartemen Baru. Di balik pintu gulung, jaga toko sampai pukul
 mengikuti pertemuan. Ketukan pertama menunggu pemain. Setelah itu, pengunjung
 bisa pergi atau memaksa masuk jika tak ditanggapi.
 
-- Ketuk **▲** atau panah atas untuk membuka 5%, 12%, lalu 25%. Setelah jeda
-  singkat, ketukan keempat membuka penuh. Pintu kembali turun setelah orang masuk.
+- Ketuk **▲** atau panah atas untuk membuka sedikit. Tahan agar pintu naik
+  perlahan, lalu lepas untuk berhenti. Pintu berhenti otomatis di ¼ bukaan
+  (sekitar 1,6 detik dari tertutup). Lepaskan dan tekan **▲** lagi untuk
+  membuka penuh. Pintu kembali turun setelah orang masuk.
 - Ketuk **▼**, panah bawah atau spasi untuk menurunkan satu tingkat. Pintu
   yang tertutup rapat mengakhiri pertemuan. Jika tersangkut, ikuti pola pada tombol ▼.
 - Perhatikan kaki melayang, sendi tertekuk, gerakan tambahan dan tetesan yang

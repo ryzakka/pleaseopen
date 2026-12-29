@@ -202,7 +202,13 @@ function paintCue(p, chapter, panel, box, title, steps) {
 // cancelled contact never fires the latch or leaks into the next encounter.
 function bindDoorActions() {
   const contacts = new Map();
+  function raise(id) {
+    contacts.set(id, {shop:visitor});
+    pressShop(true, true);
+  }
   function cancel(id) {
+    const c = contacts.get(id);
+    if (c?.shop) releaseShop(c.shop, true);
     if (drill?.source === id) drill.p.held = null;
     contacts.delete(id);
   }
@@ -210,10 +216,13 @@ function bindDoorActions() {
     const c = contacts.get(id);
     if (!c) return;
     contacts.delete(id);
-    if (c.drill === drill && drill) drillAction(c.open, true, id);
+    if (c.shop) releaseShop(c.shop, false);
+    else if (c.drill === drill && drill) drillAction(c.open, true, id);
   }
   function suspend() {
     for (const id of contacts.keys()) cancel(id);
+    // A short tap can still be completing its minimum pulse.
+    if (chapter === shopId && state === "visit" && visitor.raising) releaseShop(visitor, true);
   }
   window.addEventListener("blur", suspend);
   document.addEventListener("visibilitychange", suspend);
@@ -222,7 +231,15 @@ function bindDoorActions() {
     for (const name of ["contextmenu","dragstart","selectstart"])
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
-      if (!drill || e.button !== 0 || busPause.open) return;
+      if (e.button !== 0 || busPause.open) return;
+      if (!drill && open && chapter === shopId && state === "visit") {
+        e.preventDefault();
+        if (!e.isPrimary || !shopCan(visitor, true)) return;
+        button.setPointerCapture(e.pointerId);
+        raise(e.pointerId);
+        return;
+      }
+      if (!drill) return;
       e.preventDefault();
       button.setPointerCapture(e.pointerId);
       contacts.set(e.pointerId,{open,drill});
@@ -238,13 +255,24 @@ function bindDoorActions() {
         return;
       }
       if (!open) closeLift();
-      else if (chapter === shopId) pressShop(true);
+      else if (chapter === shopId) {
+        // Only assistive clicks lack a preceding physical press.
+        if (!e.detail && !e.pointerType) pressShop(true);
+      }
       else openRailDoors();
       syncDrill();
     };
   }
   document.addEventListener("keydown", e => {
-    if (!drill || busPause.open) return;
+    if (busPause.open) return;
+    if (!drill && chapter === shopId && state === "visit" && !el("trainer").open &&
+        (e.code === "ArrowUp" || (e.code === "Enter" && e.target === el("railOpen")))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat && !contacts.has(e.code) && shopCan(visitor, true)) raise(e.code);
+      return;
+    }
+    if (!drill) return;
     const open = chapter === 7 ? "ArrowLeft" : "ArrowUp";
     const close = chapter === 7 ? "ArrowRight" : "ArrowDown";
     if (e.code !== "Space" && !(e.code === "Enter" && [closeButton,el("railOpen")].includes(e.target)) &&

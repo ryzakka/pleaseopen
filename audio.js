@@ -443,6 +443,39 @@ const fx = (() => {
         if(loud)knock(.09,.16,ear);
       }
     },
+    shutterMotor(on, position) {
+      if (!ac) return;
+      cut("shutter");
+      const now = ac.currentTime;
+      this.shutterGap(position);
+      if (muted) return;
+      if (!on) {
+        knock(0, .089);
+        play(960, 220, .115, .067, .02, true);
+        return;
+      }
+      // One continuous drive with a filtered metal rasp. The brake cuts
+      // both layers together, leaving footsteps and other cues intact.
+      const motor = ac.createOscillator(), scrape = loop(noise);
+      const filter = ac.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 780;
+      filter.Q.value = 1.7;
+      motor.frequency.setValueAtTime(72, now);
+      motor.frequency.exponentialRampToValueAtTime(113, now + .11);
+      const gain = level(.0001);
+      gain.gain.linearRampToValueAtTime(.083, now + .065);
+      motor.connect(gain);
+      scrape.connect(filter).connect(gain);
+      gain.connect(master);
+      for (const src of [motor, scrape]) {
+        src.start(now);
+        track(src, gain.gain, now + 4, "shutter");
+      }
+    },
+    shutterGap(position) {
+      if (ac) passage.gain.setTargetAtTime(.065 + position * 2.94, ac.currentTime, .06);
+    },
     roll(seconds, up, level) {
       if (!ac) return;
       passage.gain.setTargetAtTime([.065,.32,.58,.8,1][level],ac.currentTime,.07);
