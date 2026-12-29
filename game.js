@@ -300,8 +300,9 @@ function arrive() {
   else showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
   if (stop.odd && !logbook.testing) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
+  closeButton.classList.toggle("stageWait", !!stop.stageUnlock);
   if (stop.stageUnlock) {
-    stageHint();
+    el("hint").textContent = "";
     fx.exhibit(stop.actors[0].stage);
   }
   showDestination();
@@ -593,6 +594,8 @@ function stepGame(dt) {
     }
     if (exit > passengers.length * 0.54 + 3.4) finish(false);
   } else if (state === "caught") {
+    if (chapter===dollId && !reduced && prev<Dolls.snapAt && t>=Dolls.snapAt)
+      fx.porcelain(Math.sign(killer.lane),false);
     if (t > 1.65) finish(true);
   } else if (state === "visit") {
     if (chapter === dollId) return updateWarehouse(prev);
@@ -1204,7 +1207,7 @@ function renderScene() {
     ctx.fillRect(0, 0, 960, 540);
     const shake = reduced ? 0 : Math.sin(t * 120) * 10;
     const z = reduced ? 1 : smooth(t / 0.21);
-    if (chapter === dollId) dollScare(killer,shake,z);
+    if (chapter === dollId) dollScare(killer,t);
     else if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260);
     else if (killer.forest) forestScare(killer,t,shake);
     else if (chapter === 7) railScare(killer, z, shake);

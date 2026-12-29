@@ -6196,6 +6196,20 @@ test("Shirogane guide captions follow all eleven paired shots, including seeks",
   assert.equal(Dolls.guideFrame(5.2+2.64).speed,"peak");
 });
 
+test("Shirogane hands land before the head snaps, with a still pose for reduced motion",()=>{
+  const seen=new Set();
+  for(let i=-40;i<=200;i++){
+    const frame=Dolls.porcelainFrame(i/100,false);
+    assert.ok(Number.isInteger(frame) && frame>=0 && frame<24);
+    assert.equal(Dolls.porcelainFrame(i/100,true),9);
+    seen.add(frame);
+  }
+  assert.equal(seen.size,24);
+  assert.equal(Dolls.porcelainFrame(.24,false),10);
+  assert.ok(Dolls.porcelainFrame(Dolls.snapAt,false)>12);
+  assert.equal(Dolls.porcelainFrame(1,false),23);
+});
+
 test("Shirogane lamps dip independently after latching and follow the glass strike",()=>{
   for(const hold of [2.34,3.55]){
     const frame=(age,soft=false)=>Dolls.disturbance("glass",age,hold,soft);

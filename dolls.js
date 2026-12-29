@@ -3,7 +3,7 @@
 const Dolls = (() => {
   const releaseDepth = 2.35;
   const stageLock = 7;
-  const sheets = ["ballet","waltz","velvetHall","watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
+  const sheets = ["ballet","waltz","porcelain","velvetHall","watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
   const extremes = ["pieces","head","inverted","hand","stowaway","spring"];
   const roles = {
     pieces:[0,2], head:[3], inverted:[6,7], hand:[2,3,5],
@@ -254,6 +254,15 @@ const Dolls = (() => {
 
   // Same fractions for the glass, the sound and the elevator suspension.
   const beats={grab:.18,clamp:.34,cut:.42,glass:.59,drag:.61};
+  // The two hands arrive in succession. Hold a few frames before the
+  // second neck movement so even a low frame rate shows the change.
+  const snapAt=.52;
+  function porcelainFrame(time,soft) {
+    if(soft) return 9;
+    const at=(a,b)=>Math.max(0,Math.min(1,(time-a)/(b-a)));
+    return Math.round(10*at(0,.24)+2*at(.24,.43)+4*at(snapAt-.045,snapAt+.055)
+      +3*at(.58,.78)+4*at(.78,.94));
+  }
   function disturbance(scene,age,hold,soft) {
     if(soft || age<0 || age>hold+.6) return null;
     const pulse=(elapsed,length)=>{
@@ -275,7 +284,7 @@ const Dolls = (() => {
         violence*.93*pulse(blow-.02,.26)),
     };
   }
-  return {sheets,shaftTime,musicTime,stageDarkness,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
+  return {sheets,snapAt,porcelainFrame,shaftTime,musicTime,stageDarkness,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
 })();
 if(typeof module!=="undefined") module.exports=Dolls;
 
@@ -310,20 +319,17 @@ const afterRects = [
   [[86,769,141,251],[358,771,171,247],[584,776,263,242],[913,789,272,228],[1244,772,253,246]],
 ];
 
-function stageHint() {
-  const remaining=Math.ceil(stop.stageUnlock-t);
-  const text=remaining>0 && !Dolls.stageDarkness(stop.actors[0],t)
-    ? words.stageLock+"  0:"+digits(remaining) : "";
-  const hint=el("hint");
-  if(hint.textContent!==text) hint.textContent=text;
-}
-
 // One time base for the goods, footsteps and collision with the sill.
 // Hands that catch in the door use the standard cadence and fault clock.
 function updateWarehouse(prev) {
   const crossing=mark=>prev<mark && t>=mark;
-  if(stop.stageUnlock && prev<stop.stageUnlock) stageHint();
-  if(crossing(stop.stageUnlock ?? opening)) closeButton.disabled=false;
+  if(crossing(stop.stageUnlock ?? opening)) {
+    closeButton.disabled=false;
+    if(stop.stageUnlock) {
+      closeButton.classList.remove("stageWait");
+      fx.stageReady();
+    }
+  }
   if(stop.wedge && t>=stop.wedge.launch && !isFinite(shut)) {
     updateWedge(stop.wedge,prev,t);
     if(isFinite(shut)) {
@@ -387,7 +393,10 @@ function displayAudio(prev,now) {
     fx.plastic(side,true);
     if(scene!=="empty") fx.dimLamp();
   }
-  if(scene==="glass" && cue(beats.glass)) fx.steelSlam(side,.64);
+  if(scene==="glass" && cue(beats.glass)) {
+    fx.steelSlam(side,.64);
+    fx.porcelain(side,true);
+  }
   else if(scene==="empty" && cue(beats.cut)) fx.powerCut(hold*.25);
   else if(scene!=="glass" && scene!=="empty" && cue(beats.drag)) fx.drag(side);
 }
@@ -409,7 +418,9 @@ function warehouseShock(moving) {
   if(!f) return null;
   const latch=recoil(f.latch,37,9);
   const grab=recoil(f.grip,42,8);
-  const slam=f.violence*recoil(f.blow,32,7);
+  const slam=departure.scene==="glass" ?
+    1.45*recoil(f.blow,36,8)-.52*recoil(f.blow-.104,29,9) :
+    f.violence*recoil(f.blow,32,7);
   return {
     x:side*(2*latch+3*grab-5*slam),y:3*latch-3*grab+6*slam,
     swing:side*(.05*recoil(f.grip,15,5)-.12*f.violence*recoil(f.blow,14,4)),
@@ -599,10 +610,43 @@ function warehouseExit(seconds) {
   }
 }
 
-function dollScare(a,shake,z) {
-  const w=1080+z*328;
-  ctx.drawImage(art.shirogane,...tileRect(art.shirogane,"shirogane",2+a.face),
-    480-w/2+shake,270-w/3,w,w*2/3);
+// The same rendered poses play on the far side of the doors and inside
+// the car. The head pivot, wrists and knuckles are animated in the atlas.
+function porcelain(frame,x,y,size,side) {
+  const cell=art.porcelain.width/6;
+  // Keep the tipping head inside a narrow pane or portrait crop.
+  const tilt=smooth((frame-12)/3)*(1-smooth((frame-18)/3));
+  x-=side*size*.058*tilt;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(side,1);
+  ctx.drawImage(art.porcelain,(frame%6)*cell,Math.floor(frame/6)*cell,cell,cell,
+    -size/2,-size/2,size,size);
+  ctx.restore();
+}
+function dollScare(a,age) {
+  const side=Math.sign(a.lane)||1;
+  const rush=reduced ? 1 : smooth(age/.23);
+  const reach=reduced ? 0 : smooth((age-.72)/.23);
+  const snap=reduced ? 0 : recoil(age-Dolls.snapAt,42,10);
+  const size=404+516*rush+395*reach;
+  const x=480+side*((1-rush)*99-54*snap+reach*42);
+  const y=320+size*.081+96*(1-rush)+snap*23;
+  const [sheet,tile]=locationTile(dollId,stop.hall);
+  const hall=art[sheet];
+  ctx.drawImage(hall,...tileRect(hall,sheet,tile),0,0,960,540);
+  ctx.fillStyle="rgba(2,3,5,.78)";
+  ctx.fillRect(0,0,960,540);
+  if(a.stage==="waltz") {
+    // The partner watches over the shoulder before turning a beat later.
+    porcelain(Dolls.porcelainFrame(age-.17,reduced),480-side*(146+86*rush),277,539,-side);
+  }
+  porcelain(Dolls.porcelainFrame(age,reduced),x,y,size,side);
+  if(!reduced) {
+    const dim=.72*(1-smooth(Math.abs(age-.44)/.069));
+    ctx.fillStyle="rgba(4,4,5,"+dim+")";
+    ctx.fillRect(0,0,960,540);
+  }
 }
 
 // Attack poses are complete figures. The prone body and the loose
@@ -685,14 +729,6 @@ function displayAttack(a,age) {
   // The worker reels back into the pane as the mannequin seizes them.
   const detached=a.attack && shut>=a.drop;
   const contact=shut+closing;
-  if(a.stage && u<beats.glass-.075) {
-    // The display keeps turning behind the wire glass until the impact.
-    ctx.save();
-    ctx.globalAlpha*=1-smooth((u-beats.clamp)/.16);
-    drawCarrier(ctx,a,contact+age,deliveryDepth(a,contact),.88);
-    ctx.restore();
-    return;
-  }
   const entry=carrierPose(a,contact,deliveryDepth(a,contact));
   // Narrow glass needs extra headroom for the two porters and carts.
   const scale=Math.max(.72,Math.min(1,layout.aspect/.68));
@@ -714,19 +750,49 @@ function displayAttack(a,age) {
   const bent=height*(1-(1-kneel)*smooth((u-.29)/.13));
   if(!detached && (scene==="stare" || u<beats.grab)) {
     const time=contact+Math.min(age,hold*beats.grab);
-    return show(carrierImage(a.role,Dolls.column(a,time),a.lane));
+    if(scene==="stare" && u>.32) {
+      // A second silhouette rises in the other pane without a slam.
+      const rise=smooth((u-.32)/.35);
+      ctx.save();
+      ctx.globalAlpha*=.54*rise;
+      porcelain(reduced?9:Math.round(9*smooth((u-.68)/.18)),480-side*144*layout.aspect,
+        333+(reduced?0:145*(1-rise)),318*scale,-side);
+      ctx.restore();
+    }
+    return show(carrierImage(a.role,Dolls.column(a,Dolls.escortClock(a,time)),a.lane));
   }
   if(scene==="glass") {
-    if(u<.42) {
-      if(!detached) show(stagger(),bent,355*smooth((u-.29)/.13));
-      else show([art.broken,...brokenRects[0][2]],178,245*smooth(u/.35));
+    // The hand in the crate reaches the attendant's mouth before their
+    // knees buckle. Detached loads keep crawling instead of reappearing.
+    if(!detached && u<.58) {
+      const fall=smooth((u-beats.clamp)/.24);
+      const pose=u<beats.clamp ? stagger() : gripLoad(a,1);
+      show(pose,height*(1-(1-kneel)*smooth((u-beats.clamp)/.105)),
+        301*fall,side*27*Math.sin(fall*Math.PI));
     }
-    if(u>beats.glass-.075) {
-      const size=reduced?211:92+147*smooth((u-beats.glass+.075)/.075);
-      const rect=brokenRects[3][1];
-      ctx.drawImage(art.broken,...rect,x-size*.36,197-size/2,size*.72,size);
-      sprite([art.broken,...brokenRects[3][4]],x-side*63,374,103,.89);
+    const strike=age-beats.glass*hold;
+    if(detached && strike<-.12) {
+      const crawl=smooth(u/.5);
+      show([art.broken,...brokenRects[0][Math.min(4,Math.floor(crawl*5))]],
+        134+126*crawl,-36+78*crawl);
     }
+    if(a.stage && u>beats.clamp) {
+      // The backlight dies as the hands reach the glass. Keep the display
+      // in place but in shadow behind the foreground figures.
+      ctx.fillStyle="rgba(1,2,4,"+.94*smooth((u-beats.clamp)/.16)+")";
+      ctx.fillRect(150,0,660,540);
+    }
+    if(strike<-.24) return;
+    const rush=reduced ? 1 : smooth((strike+.24)/.24);
+    const flinch=reduced ? 0 : recoil(strike,31,9);
+    const slip=reduced ? 0 : smooth((strike-.53)/.46);
+    const size=(202+278*rush+22*flinch)*scale;
+    const pane=side*145*layout.aspect;
+    if(a.stage==="waltz" && strike>.09) {
+      const partner=reduced?1:smooth((strike-.09)/.29);
+      porcelain(Dolls.porcelainFrame(strike-.09,reduced),480-pane,296+(1-partner)*368,422*scale,-side);
+    }
+    porcelain(Dolls.porcelainFrame(strike+.24,reduced),480+pane,276+308*(1-rush)+126*slip+12*flinch,size,side);
     return;
   }
   if(scene==="empty") {
@@ -754,6 +820,18 @@ function displayAttack(a,age) {
     // Both figures recede together instead of switching to a generic victim.
     const depth=1-.54*pull;
     return show(stagger(),bent*depth,-104*pull,lean-side*38*pull);
+  }
+  // During a struggle a loose palm braces on the far window, then
+  // slips out of sight with the last pull.
+  if(scene==="struggle" && u>.44 && !reduced) {
+    const lift=smooth((u-.44)/.16), slide=smooth((u-.65)/.27);
+    const [sx,sy,sw,sh]=brokenRects[3][4], size=139*scale;
+    ctx.save();
+    ctx.translate(480-side*143*layout.aspect,271+306*(1-lift+slide));
+    ctx.scale(-side,1);
+    ctx.rotate(.18-.5*slide);
+    ctx.drawImage(art.broken,sx,sy,sw,sh,-size/2,-size/2,size,size);
+    ctx.restore();
   }
   const fall=scene==="struggle" ? .62 : 1;
   const drop=fall*(90*collapse+250*pull)-30*resist;

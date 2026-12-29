@@ -342,9 +342,10 @@ sekali. Segera tutup pintu begitu melihatnya.
 
 Dua hentian acak menampilkan panggung putar, satu dengan balerina dan satu
 dengan pasangan berdansa. Panggung tetap di tempatnya saat pegawai masuk
-lift. Pintu terkunci selama tujuh detik sejak mulai terbuka. Amati penari
-selama hitung mundur. Jika pergelangan tangan balerina turun atau penari
-bergaun merah menoleh dari pasangannya, tutup begitu tombol menyala.
+lift. Tombol tutup baru menyala dengan bunyi klik kecil tujuh detik setelah
+pintu mulai terbuka. Amati penari selama jeda ini. Jika pergelangan tangan
+balerina turun atau penari bergaun merah menoleh dari pasangannya,
+tutup begitu tombol menyala.
 Jika hanya dudukan yang berputar, biarkan pegawai masuk. Setiap panggung bisa
 aman atau berhantu. Ada sedikitnya empat hentian lain di antara keduanya.
 
@@ -371,7 +372,8 @@ Ada 25 orang yang bisa diselamatkan. Dua pegawai yang mengangkat satu
 manekin bersama dihitung dua orang. Jika ada bawaan berhantu, pembawanya
 selalu datang paling belakang dan tidak dihitung tertinggal. Setelah
 pintu menutup, lihat apa yang terjadi di balik kaca kawat. Saat manekin
-menyerang, lampu gudang dan kabin meredup bergantian. Aktifkan pengaturan
+menyerang, lampu gudang dan kabin meredup bergantian. Kadang telapak
+tangan menempel di kaca atau sosok lain ikut muncul di jendela sebelah. Aktifkan pengaturan
 pengurangan gerakan pada perangkat untuk mematikan kedipan dan guncangan.
 
 Di satu lantai, seluruh ruang pamer berubah saat lampu padam. Tetap amati
@@ -987,7 +989,7 @@ Gunakan repositori `ryzakka/pleaseopen`, cabang produksi `main`, preset
 `None`, perintah build kosong, dan direktori keluaran `build/web`.
 Build Pages memisahkan `game.js`, `textures.js`, dan `style.css` agar berkas
 tetap di bawah 25 MiB dan HTML untuk pratinjau tautan tetap kecil.
-Empat belas gambar Shirogane, lima berkas `grip*.webp`, dan enam berkas `leap*.webp` dimuat dari
+Lima belas gambar Shirogane, lima berkas `grip*.webp`, dan enam berkas `leap*.webp` dimuat dari
 direktori yang sama dengan `game.js`.
 Pada ekspor HTML mandiri, gambar tersebut tertanam di dalam HTML.
 Semua berkas di `build/web` disertakan dalam Git.

@@ -1071,6 +1071,27 @@ const fx = (() => {
       if (elapsed === null) return;
       sample(stage, .24, inHall(0, .21), {group:"exhibit", elapsed});
     },
+    stageReady() {
+      if (!ac || muted) return;
+      // A small dry relay click at the panel, distinct from a closing door.
+      if (!sample("key", .11, master, {limit:.12}))
+        play(2120, 630, .055, .078, 0, true, master, .002);
+    },
+    porcelain(side, glass) {
+      if (!ac || muted) return;
+      // A knock transmitted into the cab bypasses the closed hall filter.
+      const near = ac.createStereoPanner();
+      near.pan.value = side * (glass ? .47 : .18);
+      near.connect(master);
+      if (glass) {
+        knock(0, .23, near);
+        play(151, 55, .24, .14, 0, false, near, .003);
+        play(1127, 1030, .19, .033, .006, false, near, .003);
+      }
+      play(2460, 560, .078, .14, 0, true, near, .002);
+      play(782, 217, .095, .081, .012, false, near, .002);
+      play(1814, 404, .063, .095, .084, true, near, .002);
+    },
     boxCatch(lane, release) {
       if (!ac || muted) return;
       const target = inHall(-lane * .31, .24);
