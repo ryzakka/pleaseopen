@@ -304,7 +304,7 @@ function showDollFilm() {
     if (cue.shot !== shot) {
       shot = cue.shot;
       el("filmHint").textContent = copy.hints[shot];
-      el("filmCount").textContent = digits(shot + 1) + " / 09";
+      el("filmCount").textContent = digits(shot + 1) + " / " + digits(copy.hints.length);
     }
     if (cue.speed !== speed) {
       speed = cue.speed;

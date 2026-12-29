@@ -2,7 +2,7 @@
 // haunted. H/M is the existing door's clearance flag for the whole group.
 const Dolls = (() => {
   const releaseDepth = 2.35;
-  const sheets = ["watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
+  const sheets = ["ballet","waltz","velvetHall","watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
   const extremes = ["pieces","head","inverted","hand","stowaway","spring"];
   const roles = {
     pieces:[0,2], head:[3], inverted:[6,7], hand:[2,3,5],
@@ -12,11 +12,12 @@ const Dolls = (() => {
   function tellSpan(role,soft) {
     return role === 2 ? (soft ? .56 : .46) : (soft ? .52 : .40);
   }
-  // Each 130-frame shot opens at 25 fps, then repeats at quarter speed
-  // with a 0.88 s freeze on the same joint as the live delivery.
+  // 130 frames per shot at 25 fps. The two longer turntable tells use
+  // a shorter freeze to fit the same five-second comparison.
   function guideFrame(seconds) {
-    const shot = Math.min(8, Math.floor(seconds * 25 / 130));
+    const shot = Math.min(10, Math.floor((seconds * 25 + 1e-7) / 130));
     const age = seconds - shot * 5.2;
+    if(shot>=9) return {shot,speed:age<1.4?"normal":age>=3.08 && age<3.68?"peak":"slow"};
     const peak = 1.96 + 4 * tellSpan(shot === 0 ? 2 : 0, false) * .38;
     const speed = age < 1.4 ? "normal" : age >= peak && age < peak + .88 ? "peak" : "slow";
     return { shot, speed };
@@ -114,8 +115,64 @@ const Dolls = (() => {
       if(i===gallery || random()<.24) level.flicker=1.34+random()*.33;
       return level;
     });
+    exhibits(levels,soft,random);
     levels.push({chapter:11,rate:1,hall:4,actors:[],floor:1,terminal:true});
     return levels;
+  }
+  // Use two existing solo calls. Preserve the staff roster count, first
+  // delivery, blackout gallery and all emergency encounters. A turntable
+  // can be safe or haunted independently of its dance and rotation.
+  function exhibits(levels,soft,random) {
+    const calls=[];
+    levels.forEach((s,i)=>{
+      if(i>=2 && s.hall!==3 && !s.load?.attack && s.actors.length===1)
+        calls.push(i);
+    });
+    const pairs=[];
+    for(const i of calls) for(const j of calls) if(j-i>=5) pairs.push([i,j]);
+    const order=random()<.5 ? ["ballet","waltz"] : ["waltz","ballet"];
+    // Even a 26-stop route has at least six eligible single calls.
+    const pair=pairs[Math.floor(random()*pairs.length)];
+    pair.forEach((index,n)=>{
+      const s=levels[index], a=s.actors[0];
+      s.hall=5;
+      delete s.flicker;
+      // The same attendant follows with a crate of spare parts. Only the
+      // dancers can move independently on these two floors.
+      a.role=2;
+      a.face=order[n]==="waltz" ? 1 : 0;
+      a.trolley=false;
+      a.stage=order[n];
+      a.spin=random()<.5 ? -1 : 1;
+      a.start=0;
+      a.span=(soft ? 1.04 : .84)+random()*.1;
+      a.cue=3.48+random()*1.28;
+      a.at=a.cue+a.span+1.92+random()*.36+(soft?.48:0);
+      if(s.load) s.scene="glass";
+    });
+  }
+  // 80 azimuths around the spindle. Thirteen replacement cels have
+  // exactly the same camera and base angles (-6 to +6) as the safe ones.
+  function danceFrame(a,time) {
+    const step=Math.floor((time-a.cue)*13/a.span);
+    const angle=(step-6)*a.spin;
+    if(a.kind==="M" && step>=0 && step<13) return 86+angle;
+    return ((angle%80)+80)%80;
+  }
+  function stagePose(a,time,aspect) {
+    const u=Math.max(0,Math.min(1,time/a.at));
+    const side=Math.sign(a.lane);
+    // Keep the entire extended arm inside even the portrait opening
+    // until the observation interval is over. Then roll past the sill.
+    const sight=Math.min(1,aspect/.54);
+    const approach=1-Math.max(0,Math.min(1,(a.at-time)/1.8));
+    const far=(238+96*u)*sight;
+    const height=far+(616-far)*approach*approach;
+    const x=480-side*height*.058;
+    const feet=281+height*.59;
+    const workerH=height*.69;
+    const escortX=480+side*Math.min(height*.36,aspect*251-workerH*.10);
+    return {x,feet,height,escortX,workerH,workerY:281+workerH*.72};
   }
   function departure(level,time,seal) {
     const a=level.load;
@@ -123,6 +180,13 @@ const Dolls = (() => {
     // A detached dummy cannot attack the carrier a second time.
     const scene=time>=a.drop ? "glass" : level.scene;
     return {type:"display",scene,hold:level.hold};
+  }
+  // Short, slow steps while the motor turns. As the cart rolls over
+  // the last tiles the escort accelerates on the same curve as the base.
+  function escortClock(a,time) {
+    if(!a.stage) return time;
+    const roll=Math.max(0,time-(a.at-1.8));
+    return (.86*time+.46*roll*roll)/2.55;
   }
   // Each foot plant shares its clock with the shoe (or wheel) sound.
   function steps(a,time) {
@@ -180,7 +244,7 @@ const Dolls = (() => {
         violence*.93*pulse(blow-.02,.26)),
     };
   }
-  return {sheets,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
+  return {sheets,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
 })();
 if(typeof module!=="undefined") module.exports=Dolls;
 
@@ -239,11 +303,13 @@ function updateWarehouse(prev) {
       }
       if(crossing(a.run)) fx.rush();
       if(t<a.drop || !a.attack) {
-        const beat=time=>Math.floor(Dolls.steps(a,time));
+        const beat=time=>Math.floor(Dolls.steps(a,Dolls.escortClock(a,time)));
         if(beat(t)!==beat(prev)) {
           if(a.trolley) fx.wheel(a.at-t,a.lane);
           else fx.step(a.at-t,a.lane);
-          if(beat(t)===4) fx.plastic(a.lane);
+          if(a.stage) {
+            if(beat(t)%3===0) fx.wheel(a.at-t,-a.lane);
+          } else if(beat(t)===4) fx.plastic(a.lane);
         }
       } else if(t>=a.run) {
         const step=time=>Math.floor(a.track ? a.track.sample(time).contacts : (time-a.run)*6);
@@ -427,13 +493,34 @@ function carrierPose(a,time,left) {
   return {x,feet,h};
 }
 
+// Rendered three-dimensional poses include the stationary castors and
+// the revolving brass cap. Keep the escort on the far side of the axle.
+function danceImage(a,clock) {
+  const frame=Dolls.danceFrame(a,clock);
+  return [art[a.stage],(frame%12)*240,Math.floor(frame/12)*264,240,264];
+}
+function drawExhibit(g,a,clock,light,inside) {
+  const p=Dolls.stagePose(a,clock,layout.aspect);
+  const side=Math.sign(a.lane);
+  const move=inside ? smooth((inside.u-.055)/.55) : 0;
+  const step=inside ? Dolls.turnStage(inside.u) : -1;
+  const footTime=Dolls.escortClock(a,clock);
+  const frame=step<0 ? carrierImage(a.role,Dolls.column(a,footTime),side) :
+    turnLoad(a.role,step,side);
+  const m=Dolls.loadMotion(a,footTime,reduced);
+  sprite(frame,p.escortX+p.workerH*m.sway,p.workerY,p.workerH*(1-m.dip),light*.79,g);
+  sprite(danceImage(a,clock),p.x-side*move*438,p.feet,p.height,light,g);
+}
+
 function drawCarrier(g,a,time,left,light) {
+  if(a.stage) return drawExhibit(g,a,time,.86+.14*clamp(time/a.at));
   const {x,feet,h}=carrierPose(a,time,left);
   sprite(deliveryImage(a,time),x,feet,h,light,g);
 }
 
 // The trolley pivots around its rear wheels as the pusher takes the turn.
 function drawLoadInside(g,a,clock,pose,anchor) {
+  if(a.stage) return drawExhibit(g,a,clock,pose.light,pose);
   const stage=Dolls.turnStage(pose.u);
   const {feet,h}=carrierPose(a,clock,0);
   const turn=smooth((pose.u-.09)/.36);
@@ -551,6 +638,14 @@ function displayAttack(a,age) {
   // The worker reels back into the pane as the mannequin seizes them.
   const detached=a.attack && shut>=a.drop;
   const contact=shut+closing;
+  if(a.stage && u<beats.glass-.075) {
+    // The display keeps turning behind the wire glass until the impact.
+    ctx.save();
+    ctx.globalAlpha*=1-smooth((u-beats.clamp)/.16);
+    drawExhibit(ctx,a,contact+age,.88);
+    ctx.restore();
+    return;
+  }
   const entry=carrierPose(a,contact,deliveryDepth(a,contact));
   // Narrow glass needs extra headroom for the two porters and carts.
   const scale=Math.max(.72,Math.min(1,layout.aspect/.68));
@@ -629,7 +724,7 @@ function warehouseLanding(floor,shadow) {
   const [key,tile]=locationTile(dollId,level.hall);
   const hall=art[key];
   const blackout=clock-level.flicker;
-  const width=Math.min(1080,600/Math.pow(layout.aspect,.68));
+  const width=key==="velvetHall" ? 600 : Math.min(1080,600/Math.pow(layout.aspect,.68));
   if(level.hall===3 && blackout>.32 && !reduced)
     ctx.drawImage(art.watchers,480-width/2,0,width,540);
   else ctx.drawImage(hall,...tileRect(hall,key,tile),480-width/2,0,width,540);

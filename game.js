@@ -496,7 +496,7 @@ function leaveLanding() {
 function boardPassenger(a) {
   boardingAt = a.at / npcRate;
   passengers.push(a);
-  fx.board(Math.sign(a.lane) || -1, a.chair, a.panic);
+  fx.board(Math.sign(a.lane) || -1, a.chair || a.stage, a.panic);
   el("aboard").textContent = digits(passengers.length);
   if (!reduced)
     el("count").animate(

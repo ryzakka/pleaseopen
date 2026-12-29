@@ -6007,7 +6007,8 @@ test("Each Shirogane tell is a single brief movement on an otherwise identical s
       seen.add(load.role);
       const safe={...load,kind:"H"};
       assert.equal(Dolls.twitch(safe,load.cue+.1),0);
-      assert.equal(load.span,load.role === 2 ? (soft ? .56 : .46) : (soft ? .52 : .40));
+      if(load.stage) assert.ok(load.span>=.84 && load.span<=1.14);
+      else assert.equal(load.span,load.role === 2 ? (soft ? .56 : .46) : (soft ? .52 : .40));
       assert.equal(Dolls.twitch(load,load.cue),0);
       assert.equal(Dolls.twitch(load,load.cue+load.span),0);
       assert.ok(load.cue+load.span<(load.drop??load.at-seal));
@@ -6031,14 +6032,73 @@ test("Each Shirogane tell is a single brief movement on an otherwise identical s
   }
 });
 
-test("Shirogane guide captions follow all nine paired shots, including seeks",()=>{
-  for (const pack of Object.values(languages)) assert.equal(pack.dollFilm.hints.length,9);
+test("Two Shirogane exhibits use separated single calls without displacing the gallery or emergencies",()=>{
+  let seed=111;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const outcomes=new Set(),orders=new Set();
+  for(let run=0;run<350;run++){
+    const stops=Dolls.route(seal,run%2===0,random);
+    const events=stops.filter(s=>s.hall===5);
+    assert.equal(events.length,2);
+    assert.ok(stops.indexOf(events[0])>=2);
+    assert.ok(stops.indexOf(events[1])-stops.indexOf(events[0])>=5);
+    assert.equal(stops.filter(s=>s.hall===3).length,1);
+    assert.equal(stops.flatMap(s=>s.actors).filter(a=>a.kind==="H").length,25);
+    orders.add(events[0].actors[0].stage);
+    outcomes.add(events.map(s=>s.actors[0].kind).join(""));
+    assert.notEqual(events[0].actors[0].stage,events[1].actors[0].stage);
+    for(const s of events){
+      assert.equal(s.actors.length,1);
+      const a=s.actors[0];
+      assert.ok(!a.attack && !s.wedge && !s.flicker);
+      assert.equal(!!s.load,a.kind==="M");
+      assert.ok(a.at-seal-a.cue-a.span>1.35);
+      if(s.load) assert.equal(Dolls.departure(s,a.cue+a.span,seal).scene,"glass");
+    }
+  }
+  assert.deepEqual(orders,new Set(["ballet","waltz"]));
+  assert.deepEqual(outcomes,new Set(["HH","HM","MH","MM"]));
+});
+
+test("The spindle stays in phase through the single wrist or head movement in both directions",()=>{
+  for(const spin of [-1,1]) for(const stage of ["ballet","waltz"]) {
+    const a={kind:"M",stage,spin,cue:4,span:.92,at:7,lane:.57};
+    const safe={...a,kind:"H"}, poses=new Set();
+    for(let i=-100;i<100;i++){
+      const time=a.cue+(i+.5)*a.span/13;
+      const calm=Dolls.danceFrame(safe,time), haunted=Dolls.danceFrame(a,time);
+      assert.ok(calm>=0 && calm<80);
+      if(i<0 || i>=13) assert.equal(haunted,calm);
+      else {
+        poses.add(haunted);
+        assert.ok(haunted>=80 && haunted<93);
+        assert.equal((haunted-86+80)%80,calm);
+      }
+    }
+    assert.equal(poses.size,13);
+    const pace=t=>Dolls.escortClock(a,t+.1)-Dolls.escortClock(a,t);
+    assert.ok(pace(1)>0 && pace(1)<pace(6) && pace(6)<pace(6.8));
+    for(const aspect of [.34,.43,.69]){
+      const p=Dolls.stagePose(a,a.cue+a.span,aspect);
+      assert.deepEqual(p,Dolls.stagePose(safe,a.cue+a.span,aspect));
+      assert.ok(Math.abs(p.x-480)+p.height*.36<aspect*280);
+      assert.ok(p.feet-p.height>0 && p.feet<540);
+    }
+  }
+});
+
+test("Shirogane guide captions follow all eleven paired shots, including seeks",()=>{
+  for (const pack of Object.values(languages)) assert.equal(pack.dollFilm.hints.length,11);
   for (let shot=0;shot<9;shot++) {
     const start=shot*130/25;
     for (const [dt,speed] of [[0,"normal"],[1.5,"slow"],[3,"peak"],[4,"slow"],[5.16,"slow"]])
       assert.deepEqual(Dolls.guideFrame(start+dt),{shot,speed});
   }
-  assert.equal(Dolls.guideFrame(46.8).shot,8);
+  for (const shot of [9,10]) {
+    for(const [dt,speed] of [[0,"normal"],[1.5,"slow"],[3.2,"peak"],[4.8,"slow"]])
+      assert.deepEqual(Dolls.guideFrame(shot*5.2+dt),{shot,speed});
+  }
+  assert.equal(Dolls.guideFrame(57.2).shot,10);
   assert.equal(Dolls.guideFrame(2.64).speed,"slow");
   assert.equal(Dolls.guideFrame(5.2+2.64).speed,"peak");
 });

@@ -327,7 +327,13 @@ aman. Wajah manekin tetap polos. Perhatikan gerakan yang terpisah dari
 langkah pegawai. Kepala bisa miring sedikit atau kelingking berkedut hanya
 sekali. Segera tutup pintu begitu melihatnya.
 
-Setelah pembuka bab, video membandingkan sembilan pasang manekin. Di kiri
+Dua hentian acak menampilkan panggung putar, satu dengan balerina dan satu
+dengan pasangan berdansa. Biarkan pegawai pengiring masuk jika hanya
+dudukan yang berputar. Segera tutup jika pergelangan tangan balerina turun
+atau penari bergaun merah menoleh dari pasangannya. Setiap panggung bisa
+aman atau berhantu. Ada sedikitnya empat hentian lain di antara keduanya.
+
+Setelah pembuka bab, video membandingkan sebelas pasang manekin. Di kiri
 ada manekin aman, di kanan ada manekin berhantu. Bagian bawah memperbesar
 detail sambil menahan pose pegawai. Setiap contoh diputar pada kecepatan
 asli lalu empat kali lebih lambat. Gunakan **Jeda**, geser waktu, atau pilih
@@ -950,7 +956,7 @@ Gunakan repositori `ryzakka/pleaseopen`, cabang produksi `main`, preset
 `None`, perintah build kosong, dan direktori keluaran `build/web`.
 Build Pages memisahkan `game.js`, `textures.js`, dan `style.css` agar berkas
 tetap di bawah 25 MiB dan HTML untuk pratinjau tautan tetap kecil.
-Sebelas gambar Shirogane, lima berkas `grip*.webp`, dan enam berkas `leap*.webp` dimuat dari
+Empat belas gambar Shirogane, lima berkas `grip*.webp`, dan enam berkas `leap*.webp` dimuat dari
 direktori yang sama dengan `game.js`.
 Pada ekspor HTML mandiri, gambar tersebut tertanam di dalam HTML.
 Semua berkas di `build/web` disertakan dalam Git.

@@ -97,6 +97,7 @@ const eastDoors = [
   ],
 ];
 function locationTile(chapter, hall) {
+  if (chapter === dollId && hall === 5) return ["velvetHall",0];
   if (chapter === dollId) return hall === 4 ? ["shirogane",1] : ["warehouse",hall];
   if (chapter === mineId) return ["mine", hall];
   if (chapter === siteId) return ["site", hall];
@@ -123,6 +124,7 @@ function locationTile(chapter, hall) {
   return [sheet, (chapter % 3) * 3 + (hall >= 4 ? hall - 4 : hall)];
 }
 function tileRect(image, sheet, tile) {
+  if (sheet === "velvetHall") return [0,0,image.width,image.height];
   if (["mine","warehouse","shirogane"].includes(sheet)) {
     const w=image.width/2, h=image.height/2;
     return [tile%2*w+2,(tile>>1)*h+2,w-4,h-4];
