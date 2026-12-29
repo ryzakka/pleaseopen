@@ -7,8 +7,8 @@ dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
 ## Ryzakka
 
-Logo Please Open muncul lebih dulu, disusul logo kecil Ryzakka di bawahnya.
-Pembuka berdurasi 3,6 detik dan hanya diputar saat halaman dimuat.
+Logo Ryzakka muncul sendiri selama 1,7 detik, lalu memudar sebelum judul
+Please Open tampil selama 3,6 detik. Pembuka diputar sekali saat halaman dimuat.
 Di menu, arahkan kursor ke ikon merah Ryzakka atau ketuk untuk melihat nama lengkap.
 Ketuk lagi atau ketuk di luar logo untuk meringkasnya.
 Ketuk layar atau tekan Spasi, Enter, atau Esc untuk melewati pembuka dan
@@ -28,8 +28,10 @@ Suara mengikuti pengaturan gim dan izin putar otomatis peramban.
 Ketuk roda gigi di sudut kanan atas beranda untuk mengatur suara, layar penuh
 (jika tersedia), dan bahasa. **Kredit** menampilkan logo Ryzakka dan versi gim.
 Saat kredit dibuka, logo berkedip dua kali lalu menetap. Jika pengaturan
-perangkat mengurangi gerakan, logo langsung tampil diam. Ketuk di mana saja
-untuk menutup kredit.
+perangkat mengurangi gerakan, logo langsung tampil diam. Ketuk logo atau
+alamat untuk membuka [situs Ryzakka](https://ryzakka.blogspot.com/) di tab baru.
+Tautan ini juga tersedia setelah epilog. Ketuk area kosong, tombol silang,
+atau tekan Esc untuk menutup kredit.
 
 **Kode hadiah** belum memberikan hadiah. Kode tester membuka semua bab
 selama satu sesi dengan catatan progres dan skor tersendiri di memori.
@@ -40,8 +42,9 @@ dan tidak memberikan hak akses server.
 ## Bahasa
 
 Ketuk ikon globe di sudut kanan atas beranda atau buka **Pengaturan → Bahasa**.
-Bahasa awal adalah **English**. Pilihan lain meliputi **Indonesia**, **日本語**,
-**简体中文** (Mandarin Sederhana), dan **한국어** (Korea). Pilihan ini berlaku untuk
+Kode di samping globe menunjukkan bahasa aktif. Bahasa awal adalah **English** (EN).
+Pilihan lain meliputi **Indonesia** (ID), **Bahasa Melayu (Malaysia)** (MS),
+**日本語** (JA), **简体中文** (ZH), dan **한국어** (KO). Pilihan ini berlaku untuk
 menu, panduan, panel lift, petunjuk, takarir, hasil, dan semua akhir cerita.
 Logo *Please Open* dan papan di dalam ilustrasi tetap seperti aslinya.
 Bahasa disimpan di `pleaseopen.language`, terpisah dari progres dan rekor.
@@ -872,7 +875,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `memories.js` menampilkan akhir bab dan epilog dengan latar di `assets/refuge.webp` dan `assets/yard.webp`, pose lari di `assets/escape.webp` dan `assets/rush.webp`, serta penumpang yang tercatat selama perjalanan.
 - `pacing.js` mengatur tingkat kesulitan, penyamaran dan variasi saat listrik padam.
 - `story.js` mengatur alur cerita, populasi, lokasi, dan penyimpanan kemajuan.
-- `languages.js` memuat teks untuk lima bahasa. Saat menambah aksara, perbarui
+- `languages.js` memuat teks untuk enam bahasa. Saat menambah aksara, perbarui
   subset Noto Serif CJK Regular yang sesuai di `assets/` (`japanese.woff` untuk JP,
   `chinese.woff` untuk SC, dan `korean.woff` untuk KR)
   agar huruf baru tersedia luring. Lisensinya ada di `assets/mincho-LICENSE.txt`.

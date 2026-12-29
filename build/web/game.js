@@ -37,7 +37,7 @@ const languages = {
       stop: "Berhenti saat merah. Tunggu petunjuk berikutnya.",
       hold: "Tahan tombol sampai muncul “Lepas!”, lalu angkat jari.",
       beat: "Ketuk sekali setiap kali garis masuk zona hijau.",
-      early: "Terlalu cepat. Tahan sampai muncul “Lepas!”.",
+      early: "Terlalu cepat. Tahan sampai muncul “Lepas!”",
       late: "Terlambat. Tahan lagi dan lepas tepat saat hijau.",
       arrow: "Ikuti arah panah. Hijau di kiri, jingga di kanan.",
       done: "Pola selesai. Coba pola acak dengan tempo bab ini.",
@@ -339,6 +339,311 @@ const languages = {
         voice: "Semua orang sudah di luar.",
         last: "Saat matahari terbit, tak ada lagi yang menunggu pintu terbuka.",
       },
+    ],
+  },
+  "ms-MY": {
+    tower: "Menara Sunyi",
+    language: "Bahasa",
+    settings: "Tetapan",
+    dismiss: "Tutup",
+    soundLabel: "Bunyi",
+    credits: "Kredit",
+    giftCode: "Kod hadiah",
+    applyCode: "Tebus",
+    invalidCode: "Kod tidak sah.",
+    tester: "Sesi ujian",
+    testNotice: "Semua bab dibuka sehingga halaman dimuatkan semula. Kemajuan sesi ujian tidak disimpan.",
+    endTest: "Tamatkan sesi ujian",
+    backLabel: "Kembali",
+    tapMode: "Corak ketukan",
+    arrowMode: "Ketukan ikut arah",
+    unavailable: "Buka permainan melalui HTTPS untuk menggunakan kod.",
+    tagline: "Dua belas bab. Satu malam.\nBawa yang terselamat pulang.",
+    headphones: "Gunakan fon kepala untuk pengalaman terbaik",
+    start: "Mula bermain",
+    resume: "Teruskan",
+    select: "Pilih bab",
+    guide: "Cara bermain",
+    advance: "Seterusnya",
+    step: "Langkah",
+    practice: "Latihan",
+    training: {
+      guide: "Panduan",
+      mix: "Corak rawak",
+      brake: "Brek lombong",
+      cage: "Lif tersekat",
+      retry: "Terlambat! Cuba semula corak tadi.",
+      tap: "Ketuk butang yang menyala mengikut baki kiraan.",
+      stop: "Berhenti apabila merah. Tunggu isyarat seterusnya.",
+      hold: "Tekan dan tahan butang. Angkat jari apabila tertera “Lepas!”",
+      beat: "Ketuk sekali setiap kali garisan memasuki zon hijau.",
+      early: "Terlalu awal. Tahan sehingga tertera “Lepas!”",
+      late: "Terlambat. Tahan lagi dan lepas sebaik sahaja lampu hijau menyala.",
+      arrow: "Ikut arah anak panah. Hijau di kiri, jingga di kanan.",
+      done: "Corak selesai. Cuba corak rawak mengikut rentak bab ini.",
+      pressure: "Tersekat",
+      power: "Gelap",
+      rebound: "Lantunan",
+      relay: "Geganti",
+      complete: "Corak selesai. Anda boleh kembali ke pilihan bab.",
+    },
+    cadence: {tap: "Ketuk", beat: "Ikut rentak", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tekan dan tahan", keep: "Tahan…", release: "Lepas!"},
+    lessons: [
+      ["Tunggu penumpang", "Pintu terbuka sendiri. Bawa penghuni dari tingkat 50 ke lobi. Tunggu sehingga bilangan penumpang bertambah sebelum menutup pintu.", "Nasib mereka yang tertinggal menentukan kesudahan bab. Jika satu hantu masuk, permainan tamat."],
+      ["Kenal pasti hantu", "Perhatikan mata, leher dan senyuman mereka. Awas jika terdengar tapak kaki tanpa kelibat sesiapa, atau terlihat wanita membawa anak patung dan murid yang merangkak.", "Hantu juga boleh merayu minta tolong. Mulai bab 04, orang yang duduk membelakangi anda boleh menerkam secara tiba-tiba."],
+      ["Tutup pintu", "Ketuk butang dua segi tiga atau tekan bar ruang. Pintu mengambil masa untuk tertutup rapat. Walaupun lorong kosong, tutup pintu supaya lif turun.", "Jika tersekat, ikut kiraan. Berhenti apabila merah. Ketuk mengikut rentak atau tahan dan lepas di zon terang. Tersalah tekan, hantu semakin pantas."],
+      ["Pasar mini", "Bab 03. Ketuk ▲ untuk membuka sedikit atau tahan supaya pintu terus naik. Lepaskan untuk berhenti. Pada bukaan ¼, tekan ▲ lagi untuk membenarkan masuk atau ketuk ▼ hingga rapat untuk menolak.", "Kaki terapung, darah mengalir ke atas atau sepasang kaki tambahan menandakan bahaya. Sesiapa pun boleh menunduk. Jika tersekat, ikut isyarat ▼."],
+      ["Bas terakhir", "Dalam bab 05, bawa seramai mungkin penumpang. Setiap kali mereka turun di terminal, bas bergerak semula. Markah terus bertambah.", "Awas, ada yang menyamar sebagai penumpang. Ketuk ikon jeda atau tekan P untuk berhenti sebentar."],
+      ["Tren malam", "Dalam bab 07, tekan butang hijau untuk membuka pintu di setiap stesen. Tunggu manusia naik. Tekan butang jingga untuk menutup pintu sebelum hantu masuk.", "Tekan bar ruang untuk pintu biasa. Apabila diserang, ikut lampu. Ketuk ← hijau atau → jingga mengikut turutan. Apabila Ⅱ muncul, tunggu lampu menyala semula."],
+      ["Gudang patung peraga", "Bab 12. Perhatikan patung yang dibawa pekerja. Patung yang patah mungkin selamat. Kepalanya mungkin senget sedikit atau jari kelingkingnya bergerak seketika.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup."],
+    ],
+    motion: "Lampu mungkin berkelip. Aktifkan Kurangkan Gerakan pada peranti dan muatkan semula halaman untuk mematikan kesan ini.",
+    ok: "Faham",
+    enter: "Masuk lif",
+    menu: "Menu",
+    next: "Bab seterusnya",
+    epilogue: "Lihat epilog",
+    retry: "Cuba lagi",
+    replay: "Ulang bab",
+    memories: "Kenangan perjalanan",
+    skip: "Langkau ›",
+    dollFilm: {
+      safe: "Selamat", haunted: "Berhantu", normal: "Kelajuan asal", slow: "4× lebih perlahan", peak: "Kemuncak gerakan",
+      pause: "Jeda", play: "Mainkan", seek: "Kedudukan video",
+      hints: [
+        "Jari kelingking di tepi kotak terbuka sedikit, kemudian kembali seperti asal.",
+        "Dalam dakapan pekerja, kepala patung senget ke kiri seketika.",
+        "Di sebalik plastik, kepala condong sedikit ke kanan.",
+        "Hujung jari yang terjuntai melentik ke arah pekerja.",
+        "Garisan di dahi senget ke kiri walaupun kedua-dua tangan tidak bergerak.",
+        "Kepala di sebelah topi pengawal senget sedikit ke kiri.",
+        "Kepala yang tergantung berayun sedikit ke kanan.",
+        "Di antara dua pekerja, kepala senget ke kanan seketika.",
+        "Hanya kepala di tengah yang senget. Dua lagi tidak bergerak.",
+      ],
+    },
+    view: "Pemandangan dari dalam lif",
+    aboard: "Penumpang di dalam lif",
+    close: "Tutup pintu lif",
+    mute: "Senyapkan bunyi",
+    unmute: "Hidupkan bunyi",
+    fullscreen: "Skrin penuh",
+    exitFullscreen: "Keluar daripada skrin penuh",
+    loading: "Memuatkan lif…",
+    offline: "Untuk bermain di luar talian, buka build/web/index.html.",
+    error: "Aset gagal dimuatkan. Muatkan semula halaman.",
+    destination: n => "Hentian seterusnya, tingkat " + n,
+    capacity: n => "Kapasiti " + n + " orang",
+    plea: "“Tolong… tunggu!”",
+    wait: "Tunggu penumpang masuk.",
+    odd: "Tingkat Pelik",
+    jam: "Pintu tersekat.",
+    toy: "Awas, troli!",
+    hooked: "Pintu tersangkut pada cangkuk!",
+    shock: "Anda terpaku ketakutan…",
+    strain: n => "Ketuk pantas! " + n + "× lagi",
+    pump: "Ketuk butang tutup berkali-kali!",
+    descend: "Ketuk butang tutup untuk turun.",
+    chapter: n => "Bab " + n,
+    locked: "Terkunci",
+    finishChapter: (number, name) => "Selesaikan " + number + " · " + name + ".",
+    finishShop: (number, name) => "Bertahan hingga jam 06.00 di " + number + " · " + name + ".",
+    floor: n => "Tkt " + n,
+    lift: "Lif 03",
+    record: (n, best, target = 13) => "Selamat " + n + "/" + target + " · Rekod " + best,
+    lost: "Permainan tamat",
+    saved: "Semua selamat",
+    arrived: "Tiba di lobi",
+    empty: "Lif kosong",
+    breach: n => "Hantu masuk ke dalam lif. Ada " + n + " penumpang di dalam ketika pintu gagal ditutup.",
+    score: (n, missed) => n + " orang selamat. " + missed + " orang tertinggal.",
+    total: (n, final, max = 150) => (final ? "Jumlah diselamatkan" : "Jumlah") + " · " + n + " / " + max + " selamat.",
+    left: n => n + " tertinggal",
+    lobby: "Lobi",
+    everyone: "Semua sudah keluar.",
+    silence: "Pintu terbuka. Tiada bunyi tapak kaki di lobi.",
+    survivors: "Selamat",
+    journey: (n,site,bus) => "Bawa "+n+" orang dalam satu perjalanan "+(bus?"bas":"tren")+" untuk membuka "+site+".",
+    reached: site => site+" dibuka.",
+    shop: {
+      tap: n => "Ketuk ▼ pantas!  "+n+"×", record: n => n==null?"00.00 – 06.00":"Rekod "+n+"/18",
+      stats: (time,n,left=0) => time+" · "+n+" selamat · "+left+" tertinggal",
+      enter: "Mula bertugas",
+      view: "Dari dalam pasar mini",
+      aboard: "Orang yang dilindungi",
+      open: "Naikkan pintu",
+      close: "Turunkan pintu",
+      quit: "Tamatkan syif",
+      feeds: ["Kaunter 03", "Lorong peti sejuk", "Ruang permainan", "Stor belakang"],
+      skipFeed: "▲ / ▼ Langkau",
+      tail: n => "Ada yang ikut!  ▼ "+n+"×",
+      slide: "▼ Tutup sekarang!",
+      knock: "Ada yang mengetuk…",
+      cart: "Roda troli berdecit…",
+      up: "Tahan ▲ untuk mengintai",
+      inspect: "▲ Naikkan   ▼ Turunkan",
+      release: "¼   Lepas ▲ untuk memilih",
+      choose: "¼   ▲ Terima   ▼ Tolak",
+      pair: "Ada dua orang. Tunggu hingga mereka berpisah.",
+      seen: "Dia nampak anda. Pilih sekarang.",
+      alarm: "Waktu tutup. Tahan pintu!",
+      safe: "Seorang selamat.",
+      left: "Ada yang tertinggal.",
+      dawn: "Fajar menyingsing",
+      ended: "Syif tamat",
+      breach: "Sesuatu masuk ke dalam pasar mini.",
+    },
+    rail: {
+      ready: "Bersedia", hold: "Tunggu lampu",
+      unknown: "Stesen Pelik",
+      power: "Bekalan terputus. Pulihkan kuasa!",
+      pressure: "Pintu tersekat. Ikut corak!",
+      relay: "Ikut butang yang menyala!",
+      rebound: "Pintu akan melantun! Ikut lampu.",
+      tap: (green,n) => (green ? "Ketuk hijau ← " : "Ketuk jingga → ") + n + "×",
+      enter: "Naik tren", view: "Platform dari pintu gerabak", aboard: "Jumlah penumpang tren",
+      open: "Buka pintu tren", close: "Tutup pintu tren",
+      prompt: "Buka pintu dengan butang hijau.", exit: "Tunggu penumpang turun.",
+      onward: n => "Tutup pintu untuk pusingan " + n + ".",
+      breach: n => "Hantu masuk ke dalam gerabak. Ada " + n + " penumpang di dalam.",
+      stats: (n, stop, left = 0) => "Stesen "+stop+" · "+n+" naik · "+left+" tertinggal.",
+    },
+    bus: {
+      terminal: "Terminal",
+      pause: "Jeda",
+      end: "Tamatkan perjalanan",
+      finished: "Perjalanan tamat",
+      newBest: "Rekod baharu!",
+      stats: (n, stop, left = 0) => "Hentian "+stop+" · "+n+" naik · "+left+" tertinggal.",
+      record: n => "Rekod " + n + " penumpang",
+      onward: lap => "Terminal · Teruskan pusingan " + lap,
+      enter: "Naik bas",
+      odd: "Hentian Pelik",
+      arrived: "Tiba di terminal",
+      empty: "Bas kosong",
+      breach: n => "Hantu masuk ke dalam bas bersama " + n + " penumpang.",
+      depart: "Ketuk tutup untuk bertolak.",
+      view: "Pemandangan dari dalam bas",
+      aboard: "Jumlah penumpang yang naik",
+      close: "Tutup pintu bas",
+    },
+    voices: [
+      "“Masih muat seorang lagi?”",
+      "“Tunggu… aku dah sampai.”",
+      "“Aku dengar lif itu turun.”",
+      "“Tadi pintunya terbuka sekejap.”",
+      "“Aku ingat kita balik sama-sama.”",
+      "“Kamu semua masih dengar suara aku?”",
+      "“Aku masih di hentian bas tadi.”",
+      "“Masih ada yang menunggu di platform.”",
+      "Pagi menjelma. Masih ada yang menunggu di sebalik pintu.",
+      "“Lampu di topi aku masih menyala. Kamu nampak tak?”",
+      "“Kamu dah nampak matahari?”",
+      "“Kamu pun nampak kepala patung itu berpaling?”",
+    ],
+    chapters: [
+      {
+        name: "Pangsapuri Lama", site: "Pangsapuri Kuroda",
+        intro: "Lampu di tangga kecemasan terpadam. Penghuni Kuroda menunggu satu-satunya lif yang masih berfungsi.",
+        outside: "Hujan reda. Malam ini, jiran tetangga pulang bersama.",
+        waiting: "Di lobi, mereka menahan pintu untuk jiran yang belum turun.",
+        warning: "Perhatikan wajah mereka. Mata yang putih dan kepala yang terkulai menandakan hantu.",
+        roles: ["Ibu", "Pemilik rumah tumpangan", "Budak bertopi kuning", "Pengawal malam"], panel: "KURODA",
+      },
+      {
+        name: "Pangsapuri Baharu", site: "Menara Asahi",
+        intro: "Air meresap melalui celah pintu keluli. Bunyi loceng yang sama kedengaran dari sebalik setiap pintu.",
+        outside: "Mereka berkongsi payung sambil menyeberangi jalan yang basah.",
+        waiting: "Sebatang payung masih tersandar di pintu. Tiada siapa yang mengambilnya.",
+        warning: "Penghantar bungkusan dan penghuni mungkin kelihatan biasa sehinggalah mereka berhenti di depan lif.",
+        roles: ["Pekerja pejabat", "Penghantar bungkusan", "Juruteknik bangunan", "Mahasiswi"], panel: "ASAHI",
+      },
+      {
+        name: "Pusat Beli-belah", site: "Pasar Raya Mikado",
+        intro: "Kedai terakhir sudah ditutup. Suara dari pembesar suara masih memanggil pengunjung ke lif.",
+        outside: "Pintu kedai tertutup di belakang orang terakhir. Semua sudah keluar.",
+        waiting: "Di bawah, nama yang sama dipanggil sekali lagi.",
+        warning: "Ada yang berpura-pura melarikan diri bersama pekerja dan pembeli. Jika seseorang duduk membelakangi anda, perhatikan wajahnya apabila dia menoleh.",
+        roles: ["Pembantu kedai", "Juruwang", "Pembeli", "Pengawal keselamatan"], panel: "MIKADO",
+      },
+      {
+        name: "Hospital", site: "Wad Minato",
+        intro: "Hanya satu sayap hospital masih menerima bekalan elektrik daripada penjana. Jururawat memimpin pesakit melalui koridor gelap.",
+        outside: "Roda terakhir melepasi pintu. Akhirnya para jururawat dapat menarik nafas lega.",
+        waiting: "Di lobi, gelang pesakit dikira sekali lagi.",
+        warning: "Dengar bunyi roda kerusi pesakit. Periksa wajah di sebalik pelitup muka sebelum menutup pintu.",
+        roles: ["Doktor bertugas", "Jururawat", "Mangsa kemalangan", "Pesakit pembedahan", "Datuk berkerusi roda", "Nenek berkerusi roda"], panel: "MINATO",
+      },
+      {
+        name: "Sekolah", site: "Sekolah Menengah Hoshikawa",
+        intro: "Loceng tamat sekolah berbunyi sebelum subuh. Derap kasut kedengaran dari bilik darjah yang berkunci.",
+        outside: "Di luar pagar, setiap murid menyahut apabila namanya dipanggil.",
+        waiting: "Di bawah, nama dipanggil satu demi satu. Ada yang tidak menyahut.",
+        warning: "Awas, murid yang merangkak boleh memecut secara tiba-tiba.",
+        roles: ["Murid perempuan", "Murid lelaki", "Guru kelas", "Penjaga sekolah"], panel: "HOSHIKAWA",
+      },
+      {
+        name: "Kilang Industri", site: "Kilang Keluli Kurogane",
+        intro: "Siren tamat syif berbunyi. Mesin penekan yang dimeterai sejak kemalangan itu mula beroperasi semula.",
+        outside: "Siren akhirnya senyap. Dua puluh dua pekerja menyambut fajar di pekarangan kilang.",
+        waiting: "Jam perakam waktu di lobi terus berdetik. Masih ada kad yang belum dicap keluar.",
+        warning: "Pakaian seragam mereka sama. Perhatikan mata dan senyuman setiap pekerja.",
+        roles: ["Pengendali relau", "Juruteknik mesin", "Jurukimpal", "Penyelia"], panel: "KUROGANE",
+      },
+      {
+        name: "Bas Terakhir", site: "Mod bertahan · Laluan 07 · Kisaragi",
+        intro: "Pemandunya tiada. Setiap kali penumpang turun di terminal, bas bergerak semula.",
+        outside: "Bas terakhir berhenti di tepi jalan. Di bawah cahaya lampu terminal, semua penumpang pulang bersama.",
+        waiting: "Mereka masih menoleh setiap kali terdengar desiran brek.",
+        warning: "Perhatikan mata dan senyuman mereka. Hantu boleh meniru orang di hadapannya. Tutup pintu untuk bertolak. Jika tersekat, ikut corak dan berhenti apabila merah.",
+        roles: ["Wanita berbaju hujan", "Datuk bertopi", "Penghantar bungkusan", "Wanita berselendang merah", "Pekerja pejabat", "Nenek berjaket", "Pelajar", "Konduktor"], panel: "KISARAGI",
+      },
+      {
+        name: "Tren Malam", site: "Laluan Aone",
+        intro: "Tren terakhir melalui kampung di kaki gunung. Sejak tadi ada yang berlari di sebelah gerabak.",
+        warning: "Hijau untuk buka, jingga untuk tutup. Apabila diserang, ikut turutan anak panah. Ketuk sebaik sahaja butang menyala. Berhenti seketika apabila Ⅱ muncul.",
+        roles: ["Wanita berkimono", "Petani", "Ketua stesen", "Penduduk kampung"], panel: "AONE",
+      },
+      {
+        name: "Pasar Mini", site: "Minazuki · B1",
+        intro: "Pintu pusat beli-belah berkunci. Ada yang mengetuk dari lorong. Lindungi mereka yang masih hidup sehingga jam 06.00.",
+        warning: "Tahan ▲ hingga ¼, kemudian lepas. Periksa kaki dan bayang-bayang. Tekan ▲ lagi untuk terima atau ▼ untuk tolak. Jika tersekat, ikut isyarat ▼.",
+        outside: "Pagi menjelma. Mereka keluar bersama.",
+        waiting: "Pagi menjelma. Masih ada yang menunggu di sebalik pintu.",
+        roles: ["Juruwang", "Pekerja", "Nenek", "Pengawal", "Pekerja pembersihan", "Penghantar bungkusan"], panel: "MINAZUKI",
+      },
+      {
+        name: "Projek Terbengkalai", site: "Menara Kasumi",
+        intro: "Kerja pembinaan terhenti selepas perancah runtuh. Menjelang subuh, penyelia mengarahkan 26 pekerja turun melalui radio.",
+        outside: "Di luar pagar tapak bina, penyelia mengira semula. Kali ini semua topi keselamatan ada di situ.",
+        waiting: "Mereka menunggu di bawah perancah. Bunyi ketukan pada besi kedengaran dari atas.",
+        warning: "Perhatikan wajah mereka sehingga dekat. Ada pekerja yang bertongkat. Jika jeriji tersekat, ikut corak pada butang tutup.",
+        roles: ["Penyelia", "Juruukur", "Jurukimpal", "Pemasang perancah"], panel: "KASUMI",
+      },
+      {
+        name: "Lombong Arang Batu", site: "Lombong Kuroiwa",
+        intro: "05.02. Kabel utama terputus. Satu lif kecemasan masih boleh membawa 28 pekerja dari B50 ke permukaan.",
+        warning: "Lampu topi keledar yang padam menandakan hantu. Tutup pintu sebaik sahaja pekerja terakhir masuk. Jika brek tersekat, ikut corak.",
+        outside: "Cahaya fajar menyinari menara lombong. Dua puluh lapan lampu topi keledar terpadam serentak.",
+        waiting: "Mereka meletakkan topi keledar di tanah. Dari bawah, seseorang masih mengetuk paip.",
+        roles: ["Pelombong", "Juruteknik", "Pakar letupan"], panel: "KUROIWA",
+        surface: "Permukaan",
+        silence: "Pintu terbuka. Di bawah menara lombong, hanya kabel yang berayun.",
+        ascend: "Tutup pintu untuk naik.",
+      },
+      {
+        name: "Gudang Patung Peraga", site: "Gedung Shirogane",
+        intro: "Jam 05.09. Sebelum gedung ditutup buat selama-lamanya, pekerja perlu membawa baki patung peraga turun ke lobi.",
+        warning: "Semua pekerja ialah manusia. Perhatikan patung yang dibawa. Jika patung bergerak sendiri, tutup pintu. Jika tangan terselit, ikut corak.",
+        outside: "Di luar gedung, 25 pekerja menunggu bas pertama. Ruang pameran itu akhirnya kosong.",
+        waiting: "Mereka mengira semula kad pekerja. Ada yang belum turun.",
+        roles: ["Badan", "Troli", "Kotak", "Tanpa kepala", "Kepala", "Dukung", "Terbalik", "Berdua", "Tiga patung"], panel: "SHIROGANE",
+      },
+    ],
+    endings: [
+      { title: "Pengakhiran buruk", voice: "Banyak tingkap masih bercahaya.", last: "Lampu di hentian bas masih berkelip." },
+      { title: "Pengakhiran biasa", voice: "Sebahagian daripada mereka pulang malam ini.", last: "Ada yang masih menunggu pintu terbuka." },
+      { title: "Pengakhiran sebenar", voice: "Semua sudah berada di luar.", last: "Matahari terbit. Tiada lagi yang menunggu pintu terbuka." },
     ],
   },
   en: {
@@ -19665,7 +19970,9 @@ function bindSettings() {
   el("screenSetting").hidden = !document.fullscreenEnabled;
   el("screenSetting").onclick = () => el("full").click();
   el("creditsButton").onclick = () => credits.showModal();
-  credits.onclick = () => credits.close();
+  credits.onclick = event => {
+    if (!event.target.closest("a")) credits.close();
+  };
   el("gift").onclick = () => toggleForm(form.hidden);
   field.oninput = () => { el("giftNotice").textContent = ""; };
   form.onsubmit = async event => {
@@ -19717,9 +20024,10 @@ function setupSignature() {
   });
 }
 
-// One title card per page load. The closing card instead uses the reel
+// The two opening cards share a clock. The closing card uses the reel
 // clock so skipping or pausing a chapter cannot leave a second loop alive.
 const studioDuration = 3.6;
+const developerDuration = 1.7;
 const spliceAt = 2.06;
 let studioFrame, studioBell;
 
@@ -19734,23 +20042,31 @@ function studioExposure(seconds, closing, reflection, reduced) {
     silhouette: splice && reflection,
   };
 }
-// The door opens first. Keep the signature at its final position as it fades in.
+// Fade all the way to black before switching to the title's own clock.
+function openingCard(seconds) {
+  if (seconds < developerDuration) {
+    return { card: "developer", opacity: Math.max(0, Math.min(1, seconds/.38, (developerDuration-seconds)/.36)) };
+  }
+  const time = seconds - developerDuration;
+  return { card: seconds < developerDuration + studioDuration ? "title" : "done", time };
+}
 function openingPose(seconds, reduced) {
   const ramp = n => Math.min(1, Math.max(0, n));
   const slide = ramp((seconds - .18) / .91);
   return {
     gap: reduced ? 1 : slide * slide * (3 - 2 * slide),
     inscription: ramp((seconds - .9) / .32),
-    signature: ramp((seconds - 1.17) / .55),
   };
 }
-if (typeof module !== "undefined") module.exports = { studioExposure, openingPose };
+if (typeof module !== "undefined") module.exports = { studioExposure, openingPose, openingCard };
 
 function openStudio() {
   const dialog = el("studio");
   const reflection = Math.random() < 1/24;
-  el("openingTitle").hidden = false;
-  dialog.onclick = dismissStudio;
+  dialog.setAttribute("aria-label", "Ryzakka");
+  dialog.onclick = event => {
+    if (!event.target.closest("a")) dismissStudio();
+  };
   dialog.oncancel = e => { e.preventDefault(); dismissStudio(); };
   dialog.showModal();
   document.body.classList.remove("booting");
@@ -19759,8 +20075,19 @@ function openStudio() {
   function expose(now) {
     if (!dialog.open) return;
     startTime ??= now;
-    const seconds = (now - startTime) / 1000;
-    if (seconds >= studioDuration) return dismissStudio();
+    const frame = openingCard((now - startTime) / 1000);
+    if (frame.card === "done") return dismissStudio();
+    if (frame.card === "developer") {
+      el("studioFilm").style.opacity = frame.opacity;
+      studioFrame = requestAnimationFrame(expose);
+      return;
+    }
+    if (el("openingTitle").hidden) {
+      el("signature").hidden = true;
+      el("openingTitle").hidden = false;
+      dialog.setAttribute("aria-label", "Please Open");
+    }
+    const seconds = frame.time;
     if (!hissing && seconds >= .18) {
       hissing = true;
       fx.studio("hum");
@@ -19773,7 +20100,9 @@ function openStudio() {
     studioFrame = requestAnimationFrame(expose);
   }
   Promise.all([lettering,el("wordmark").decode().catch(() => {})]).then(() => {
-    if (dialog.open) studioFrame = requestAnimationFrame(expose);
+    if (!dialog.open) return;
+    drawSignature();
+    studioFrame = requestAnimationFrame(expose);
   });
 }
 
@@ -19789,8 +20118,16 @@ function dismissStudio() {
 function showStudioCredit() {
   studioBell = false;
   el("openingTitle").hidden = true;
-  el("closingVersion").textContent = el("closeCredits").querySelector(".release").textContent;
+  el("signature").hidden = false;
+  drawSignature();
+  const site = el("creditSite"), link = el("closingSite");
+  el("closingVersion").textContent = site.querySelector(".release").textContent;
   el("closingVersion").hidden = false;
+  link.href = site.href;
+  link.target = site.target;
+  link.rel = site.rel;
+  link.innerHTML = site.querySelector(".studioSite").innerHTML;
+  link.hidden = false;
   el("studio").setAttribute("aria-label", "Ryzakka");
   el("studio").showModal();
   drawStudio(0, true, false);
@@ -19804,7 +20141,6 @@ function drawOpening(seconds, frame) {
   const w = title.width, h = title.height;
   const edge = (1 - pose.gap) * w / 2;
   el("openingTitle").lastElementChild.style.opacity = pose.inscription;
-  el("signature").style.opacity = pose.signature;
   ink.clearRect(0, 0, w, h);
   ink.save();
   ink.beginPath();
@@ -19844,16 +20180,18 @@ function drawOpening(seconds, frame) {
 
 function drawStudio(seconds, closing, reflection) {
   const film = el("studioFilm");
-  const logo = el("wordmark");
-  const g = el("signature").getContext("2d");
   const frame = studioExposure(seconds, closing, reflection, reduced);
   film.style.opacity = frame.opacity;
-  if (closing) el("signature").style.opacity = 1;
-  else drawOpening(seconds, frame);
+  if (!closing) drawOpening(seconds, frame);
   if (closing && seconds >= 1.65 && !studioBell) {
     studioBell = true;
     fx.studio("bell");
   }
+}
+
+function drawSignature() {
+  const logo = el("wordmark");
+  const g = el("signature").getContext("2d");
   if (!logo.naturalWidth) return;
   g.clearRect(0,0,g.canvas.width,g.canvas.height);
   g.drawImage(logo,0,0,g.canvas.width,g.canvas.height);
@@ -23354,6 +23692,7 @@ el("endBus").onclick = () => {
 document.addEventListener("keydown", (e) => {
   if (el("trainer").open) return;
   if (el("studio").open) {
+    if (e.code === "Enter" && e.target === el("closingSite")) return;
     if (["Enter","Space","Escape"].includes(e.code)) {
       e.preventDefault();
       if (!e.repeat) dismissStudio();
@@ -23445,6 +23784,7 @@ function applyLanguage(code) {
   words = languages[code];
   chapters = chapterList(words);
   for (const picker of languagePickers) picker.value = code;
+  el("languageCode").textContent = code.split("-")[0].toUpperCase();
   document.documentElement.lang = code;
   // Canvas labels use the same regional glyphs as the menu.
   uiScript = code === "zh-Hans" ? "Chinese" : code === "ko" ? "Korean" : "Japanese";

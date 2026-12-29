@@ -1947,11 +1947,11 @@ test("Wet steps alternate, grow nearer and leave time to seal the lift", () => {
 });
 
 const languages = require("./languages.js");
-test("All five languages cover every menu, control and story field", () => {
+test("All six languages cover every menu, control and story field", () => {
   const html = require("node:fs").readFileSync(require.resolve("./index.html"), "utf8");
   const keys = [...html.matchAll(/data-(?:text|label)="(\w+)"/g)].map((m) => m[1]);
   const options = [...html.matchAll(/<option value="([\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(options, ["id", "en", "ja", "zh-Hans", "ko"]);
+  assert.deepEqual(options, ["id", "ms-MY", "en", "ja", "zh-Hans", "ko"]);
   assert.deepEqual(Object.keys(languages), options);
   function check(value, reference, path) {
     assert.equal(typeof value, typeof reference, path);
@@ -3937,7 +3937,17 @@ test("Only a selected opening can show the figure during the brief splice", () =
   }
 });
 
-test("Please Open is fully revealed before the small Ryzakka signature", () => {
+test("Ryzakka fades out before Please Open starts on its own clock", () => {
+  const { openingCard } = require("./studio.js");
+  assert.deepEqual(openingCard(0), { card:"developer", opacity:0 });
+  assert.deepEqual(openingCard(.8), { card:"developer", opacity:1 });
+  assert.ok(openingCard(1.6).opacity < .3);
+  assert.deepEqual(openingCard(1.7), { card:"title", time:0 });
+  assert.equal(openingCard(5.2).card, "title");
+  assert.equal(openingCard(5.3).card, "done");
+});
+
+test("The game title opens on its own and respects reduced motion", () => {
   const { openingPose } = require("./studio.js");
   assert.equal(openingPose(.1, false).gap, 0);
   assert.equal(openingPose(.1, true).gap, 1);
@@ -3945,9 +3955,7 @@ test("Please Open is fully revealed before the small Ryzakka signature", () => {
   assert.ok(halfway.gap > 0 && halfway.gap < 1);
   for (const reduced of [true, false]) {
     assert.equal(openingPose(1.1, reduced).gap, 1);
-    assert.equal(openingPose(1.1, reduced).signature, 0);
-    assert.ok(openingPose(1.4, reduced).signature > 0);
-    assert.deepEqual(openingPose(1.8, reduced), { gap: 1, inscription: 1, signature: 1 });
+    assert.deepEqual(openingPose(1.8, reduced), { gap: 1, inscription: 1 });
   }
 });
 

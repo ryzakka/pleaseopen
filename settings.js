@@ -46,7 +46,9 @@ function bindSettings() {
   el("screenSetting").hidden = !document.fullscreenEnabled;
   el("screenSetting").onclick = () => el("full").click();
   el("creditsButton").onclick = () => credits.showModal();
-  credits.onclick = () => credits.close();
+  credits.onclick = event => {
+    if (!event.target.closest("a")) credits.close();
+  };
   el("gift").onclick = () => toggleForm(form.hidden);
   field.oninput = () => { el("giftNotice").textContent = ""; };
   form.onsubmit = async event => {

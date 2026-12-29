@@ -1486,6 +1486,7 @@ el("endBus").onclick = () => {
 document.addEventListener("keydown", (e) => {
   if (el("trainer").open) return;
   if (el("studio").open) {
+    if (e.code === "Enter" && e.target === el("closingSite")) return;
     if (["Enter","Space","Escape"].includes(e.code)) {
       e.preventDefault();
       if (!e.repeat) dismissStudio();
@@ -1577,6 +1578,7 @@ function applyLanguage(code) {
   words = languages[code];
   chapters = chapterList(words);
   for (const picker of languagePickers) picker.value = code;
+  el("languageCode").textContent = code.split("-")[0].toUpperCase();
   document.documentElement.lang = code;
   // Canvas labels use the same regional glyphs as the menu.
   uiScript = code === "zh-Hans" ? "Chinese" : code === "ko" ? "Korean" : "Japanese";

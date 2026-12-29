@@ -21,9 +21,10 @@ function setupSignature() {
   });
 }
 
-// One title card per page load. The closing card instead uses the reel
+// The two opening cards share a clock. The closing card uses the reel
 // clock so skipping or pausing a chapter cannot leave a second loop alive.
 const studioDuration = 3.6;
+const developerDuration = 1.7;
 const spliceAt = 2.06;
 let studioFrame, studioBell;
 
@@ -38,23 +39,31 @@ function studioExposure(seconds, closing, reflection, reduced) {
     silhouette: splice && reflection,
   };
 }
-// The door opens first. Keep the signature at its final position as it fades in.
+// Fade all the way to black before switching to the title's own clock.
+function openingCard(seconds) {
+  if (seconds < developerDuration) {
+    return { card: "developer", opacity: Math.max(0, Math.min(1, seconds/.38, (developerDuration-seconds)/.36)) };
+  }
+  const time = seconds - developerDuration;
+  return { card: seconds < developerDuration + studioDuration ? "title" : "done", time };
+}
 function openingPose(seconds, reduced) {
   const ramp = n => Math.min(1, Math.max(0, n));
   const slide = ramp((seconds - .18) / .91);
   return {
     gap: reduced ? 1 : slide * slide * (3 - 2 * slide),
     inscription: ramp((seconds - .9) / .32),
-    signature: ramp((seconds - 1.17) / .55),
   };
 }
-if (typeof module !== "undefined") module.exports = { studioExposure, openingPose };
+if (typeof module !== "undefined") module.exports = { studioExposure, openingPose, openingCard };
 
 function openStudio() {
   const dialog = el("studio");
   const reflection = Math.random() < 1/24;
-  el("openingTitle").hidden = false;
-  dialog.onclick = dismissStudio;
+  dialog.setAttribute("aria-label", "Ryzakka");
+  dialog.onclick = event => {
+    if (!event.target.closest("a")) dismissStudio();
+  };
   dialog.oncancel = e => { e.preventDefault(); dismissStudio(); };
   dialog.showModal();
   document.body.classList.remove("booting");
@@ -63,8 +72,19 @@ function openStudio() {
   function expose(now) {
     if (!dialog.open) return;
     startTime ??= now;
-    const seconds = (now - startTime) / 1000;
-    if (seconds >= studioDuration) return dismissStudio();
+    const frame = openingCard((now - startTime) / 1000);
+    if (frame.card === "done") return dismissStudio();
+    if (frame.card === "developer") {
+      el("studioFilm").style.opacity = frame.opacity;
+      studioFrame = requestAnimationFrame(expose);
+      return;
+    }
+    if (el("openingTitle").hidden) {
+      el("signature").hidden = true;
+      el("openingTitle").hidden = false;
+      dialog.setAttribute("aria-label", "Please Open");
+    }
+    const seconds = frame.time;
     if (!hissing && seconds >= .18) {
       hissing = true;
       fx.studio("hum");
@@ -77,7 +97,9 @@ function openStudio() {
     studioFrame = requestAnimationFrame(expose);
   }
   Promise.all([lettering,el("wordmark").decode().catch(() => {})]).then(() => {
-    if (dialog.open) studioFrame = requestAnimationFrame(expose);
+    if (!dialog.open) return;
+    drawSignature();
+    studioFrame = requestAnimationFrame(expose);
   });
 }
 
@@ -93,8 +115,16 @@ function dismissStudio() {
 function showStudioCredit() {
   studioBell = false;
   el("openingTitle").hidden = true;
-  el("closingVersion").textContent = el("closeCredits").querySelector(".release").textContent;
+  el("signature").hidden = false;
+  drawSignature();
+  const site = el("creditSite"), link = el("closingSite");
+  el("closingVersion").textContent = site.querySelector(".release").textContent;
   el("closingVersion").hidden = false;
+  link.href = site.href;
+  link.target = site.target;
+  link.rel = site.rel;
+  link.innerHTML = site.querySelector(".studioSite").innerHTML;
+  link.hidden = false;
   el("studio").setAttribute("aria-label", "Ryzakka");
   el("studio").showModal();
   drawStudio(0, true, false);
@@ -108,7 +138,6 @@ function drawOpening(seconds, frame) {
   const w = title.width, h = title.height;
   const edge = (1 - pose.gap) * w / 2;
   el("openingTitle").lastElementChild.style.opacity = pose.inscription;
-  el("signature").style.opacity = pose.signature;
   ink.clearRect(0, 0, w, h);
   ink.save();
   ink.beginPath();
@@ -148,16 +177,18 @@ function drawOpening(seconds, frame) {
 
 function drawStudio(seconds, closing, reflection) {
   const film = el("studioFilm");
-  const logo = el("wordmark");
-  const g = el("signature").getContext("2d");
   const frame = studioExposure(seconds, closing, reflection, reduced);
   film.style.opacity = frame.opacity;
-  if (closing) el("signature").style.opacity = 1;
-  else drawOpening(seconds, frame);
+  if (!closing) drawOpening(seconds, frame);
   if (closing && seconds >= 1.65 && !studioBell) {
     studioBell = true;
     fx.studio("bell");
   }
+}
+
+function drawSignature() {
+  const logo = el("wordmark");
+  const g = el("signature").getContext("2d");
   if (!logo.naturalWidth) return;
   g.clearRect(0,0,g.canvas.width,g.canvas.height);
   g.drawImage(logo,0,0,g.canvas.width,g.canvas.height);
