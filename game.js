@@ -300,6 +300,7 @@ function arrive() {
   else showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
   if (stop.odd && !logbook.testing) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
+  if (chapter === dollId && stop.actors[0]?.stage) fx.exhibit(stop.actors[0].stage);
   showDestination();
   if (isLift(chapter)) el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
@@ -1539,6 +1540,8 @@ function updateTools() {
 }
 el("audio").onclick = () => {
   muted = fx.toggle();
+  if (!muted && chapter === dollId && state === "visit" && !isFinite(shut) && stop.actors[0]?.stage)
+    fx.exhibit(stop.actors[0].stage, t);
   updateTools();
 };
 if (!document.fullscreenEnabled) el("full").hidden = true;

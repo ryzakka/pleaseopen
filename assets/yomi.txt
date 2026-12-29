@@ -1,0 +1,47 @@
+Please Open · sound.zip · mono MP3, 24 kHz, 80 kbps
+Clips in bank order. Source times in seconds before filtering, fades and level matching.
+
+shards       0.102– 1.650  breaking_a_glass.mp3
+rubble      20.560–22.260  breaking_concrete.mp3
+siteA        0.000– 4.510  building_subdivision1.mp3
+siteB        6.020–10.280  building_subdivision2.mp3
+siteC        2.550– 7.860  building_subdivision3.mp3
+key          0.008– 0.272  button04a.mp3
+keyPair      0.009– 0.605  button04b.mp3
+ghost        0.780– 4.890  dragon-studio-ghost-whisper-351569.mp3
+drip         0.067– 1.640  dropping.mp3
+escalator    1.320– 6.540  escalator.mp3
+behind       0.030– 2.170  freesound_community-075283_quotbehind-youquot-whisper-86744.mp3
+child        1.100– 1.930  freesound_community-child-giggle-81205.mp3
+obon         1.600– 6.030  freesound_community-japanese-obon-festival-traditional-music-56482.mp3
+summer       1.600– 5.500  freesound_community-japanese-summer-festival-72084.mp3
+bottle       0.042– 1.520  glass_rolling.mp3
+ironA        0.080– 2.910  knocking_an_iron_door1.mp3
+ironB        0.054– 2.020  knocking_an_iron_door2.mp3
+ironC        0.092– 1.570  knocking_an_iron_door3.mp3
+ironD        0.040– 1.630  knocking_an_iron_door4.mp3
+ironE        0.045– 2.230  knocking_an_iron_door5.mp3
+stormA       0.460– 5.520  lightning1.mp3
+stormB       1.150– 5.250  lightning2.mp3
+stormC       8.430–13.100  lightning3.mp3
+coughA       1.330– 2.560  man_coughing1.mp3
+coughB       0.085– 1.340  man_coughing2.mp3
+waltz        0.000– 8.930  musicbox-doublemanekin.mp3
+ballet       2.200–11.130  musicbox-singlemanekin.mp3
+ring         0.130– 1.300  phone_calling.mp3
+busy         0.400– 2.080  phone_interruption.mp3
+dial         0.280– 1.740  phone_sound.mp3
+buzzA        0.100– 1.450  phone_vibration1.mp3
+buzzB        0.015– 1.770  phone_vibration2.mp3
+can          0.020– 1.290  rolling_can.mp3
+runnerDoor   0.410– 1.960  tanweraman-sliding-door-261122.mp3
+giggle       0.110– 2.070  u_39er8q3as7-giggle-339074.mp3
+hit          0.039– 1.620  universfield-horror-hit-443980.mp3
+impact       0.064– 2.300  universfield-horror-impact-hit-567238.mp3
+swell        1.140– 4.830  universfield-horror-suspense-riser-02-636237.mp3
+rise         0.780– 4.360  universfield-horror-suspense-riser-636236.mp3
+pounding     0.060– 1.890  universfield-intense-door-knocking-637240.mp3
+shout        0.650– 2.310  universfield-male-scream-121085.mp3
+shriek       1.266– 2.960  virtual_vibes-woman-scream-sound-hd-379381.mp3
+coughC       0.008– 1.050  woman_coughing1.mp3
+coughD       0.058– 1.800  woman_coughing3.mp3

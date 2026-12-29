@@ -23,6 +23,19 @@ panggil, atau lampu merah untuk mencoba memancing reaksi. Lift kadang diam.
 Waktu berhenti selama tab tersembunyi atau pemain membuka dialog dan bab.
 Suara mengikuti pengaturan gim dan izin putar otomatis peramban.
 
+## Suara di kota Yomi
+
+Suara latar mengikuti lokasi. Kadang terdengar batuk di bangsal atau di bus,
+kaleng menggelinding di minimarket, guntur di tengah hujan, atau sayup-sayup
+suara festival dari peron Jalur Aone. Suara ini bisa terdengar ketika semua
+orang di depan pintu aman. Gunakan headphone untuk mendengar arah ketukan
+dan bisikan di dalam kabin.
+
+Di Gudang Manekin, kotak musik balerina dan pasangan penari memainkan
+lagu berbeda. Lagu hanya mengikuti jenis panggung. Perhatikan gerakan
+manekin untuk memutuskan kapan harus menutup pintu. Saat suara diaktifkan
+kembali, lagu berlanjut sesuai posisi panggung.
+
 ## Pengaturan
 
 Ketuk roda gigi di sudut kanan atas beranda untuk mengatur suara, layar penuh
@@ -945,6 +958,12 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `actors.js` memproyeksikan bagian tubuh hantu bertekstur ke layar dengan memperhitungkan kedalaman.
 - `score.js` menyusun potongan musik untuk Web Audio. File `pagi-yang-dijanjikan.mp3` dan `masih-menunggu.mp3` disalin ke Pages dan disematkan dalam HTML mandiri. Pertahankan letak frase saat mengekspor ulang. Rekaman kedua memuat dua bagian tambahan mulai detik 31 dan 52. Sumber bunyi piano tegak dan gesekan senar berasal dari [VS Chamber Orchestra Community Edition](https://github.com/sgossner/VSCO-2-CE) oleh Versilian Studios, Sam Gossner dan Simon Dalzell.
 - `audio.js` memadukan sintesis Web Audio, gema stereo dan 23 cuplikan dari `soundeffect.zip` dalam `assets/foley.wav`. Bank ini juga memuat dua pengumuman minimarket dengan suara sintetis Mei (lihat `assets/mei-LICENSE.txt`). Daftar sumber dan waktu potongan ada di `assets/foley.txt`. Gim tetap memakai sintesis bila rekaman belum siap. Langkah mengikuti posisi dan kecepatan NPC. Suara acak dari lorong bisa muncul tanpa hantu.
+- Bank tambahan `assets/yomi.mp3` memuat 44 cuplikan dari `sound.zip` dalam
+  format mono 24 kHz. Nama sumber dan waktu potong ada di `assets/yomi.txt`.
+  Urutan cuplikan mengikuti `yomiClips` di `audio.js` dengan jeda 120 ms di
+  antara cuplikan. Keduanya harus diperbarui bersama jika potongan berubah.
+  Build Pages menyalin bank sebagai berkas terpisah. Ekspor HTML mandiri
+  menyematkannya. Bank lama tetap dapat dipakai jika bank baru gagal dimuat.
 - `assets/` memuat ilustrasi dan sprite yang dibuat untuk gim ini dengan bantuan AI,
   serta font Anton, Noto Serif CJK JP, SC dan KR (subset) dan IBM Plex Mono beserta lisensinya.
 - `node --test test.cjs` menguji rute, batas waktu, gerak lift, langkah NPC, audio, dan tata letak kabin. Gunakan Node.js 20 atau lebih baru.

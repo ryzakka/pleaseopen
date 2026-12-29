@@ -6456,3 +6456,65 @@ test("A late score joins the film in progress, respects skips, and never restart
   assert.match(sources.at(-1).buffer,/pagi-yang-dijanjikan/);
   assert.equal(requests.length,2);
 });
+
+const { yomiClips, roomRecording, clipWindow } = require("./audio.js");
+
+test("Yomi bank follows the source cuts with padding between cues", () => {
+  const fs = require("node:fs");
+  const manifest = fs.readFileSync(require.resolve("./assets/yomi.txt"), "utf8");
+  const lines = manifest.trim().split("\n").slice(3);
+  const names = new Set();
+  let cursor = 0;
+  for (const line of lines) {
+    const [, key, from, to, file] = line.match(/^(\w+)\s+([\d.]+)–\s*([\d.]+)\s+(.+\.mp3)$/);
+    const length = Math.round(1000 * (Number(to) - Number(from)));
+    assert.deepEqual(yomiClips[key], [cursor, length], file);
+    cursor += length + 120;
+    names.add(file);
+  }
+  assert.equal(names.size, 44);
+  assert.equal(lines.length, Object.keys(yomiClips).length);
+  // Constant 80 kbps, allowing one header and the encoder padding.
+  const bytes = fs.statSync(require.resolve("./assets/yomi.mp3")).size;
+  assert.ok(Math.abs(bytes - cursor * 10) < 2048);
+});
+
+test("Room sounds have quiet intervals and select clips for their location", () => {
+  assert.equal(roomRecording("rain", .56), null);
+  assert.equal(roomRecording("press", 0), null);
+  assert.equal(roomRecording("shutter", .99).name, "escalator");
+  for (const [room, names] of [
+    ["relay", ["dial", "busy", "ring"]],
+    ["rain", ["stormA", "stormB", "stormC"]],
+    ["wheel", ["coughA", "coughB", "coughC", "coughD"]],
+  ]) {
+    const heard = new Set();
+    for (let i = 0; i < 100; i++) {
+      const cue = roomRecording(room, i / 100);
+      if (!cue) continue;
+      assert.ok(yomiClips[cue.name] && cue.gain > 0 && cue.gain <= .25);
+      heard.add(cue.name);
+    }
+    assert.deepEqual([...heard], names);
+  }
+});
+
+test("Music boxes cover each turn and resuming cannot cross into the next sound", () => {
+  for (const stage of ["ballet", "waltz"]) {
+    const span = clipWindow(stage);
+    const resumed = clipWindow(stage, 1, Infinity, 3);
+    assert.equal(resumed.start, span.start + 3);
+    assert.equal(resumed.duration, span.duration - 3);
+    assert.equal(clipWindow(stage, 1, Infinity, span.duration), null);
+  }
+  assert.notEqual(clipWindow("ballet").start, clipWindow("waltz").start);
+  for (const soft of [false, true]) {
+    for (const s of Dolls.route(seal, soft)) {
+      const a = s.actors[0];
+      if (a?.stage) assert.ok(clipWindow(a.stage).duration >= a.at);
+    }
+  }
+  assert.equal(clipWindow("shriek", .94, 1.54).duration, 1.54);
+  assert.equal(clipWindow("slide").duration, opening);
+  assert.equal(clipWindow("railDoor", 1.12, closing).duration, closing);
+});

@@ -4069,8 +4069,88 @@ const clips = {
   closingTime: [37249, 2030],
   goHome: [39303, 1186],
 };
+// Milliseconds into yomi.mp3. The 120 ms gaps isolate the transients
+// when a decoder keeps MP3 encoder padding. Source cuts in yomi.txt.
+const yomiClips = {
+  shards: [0, 1548],
+  rubble: [1668, 1700],
+  siteA: [3488, 4510],
+  siteB: [8118, 4260],
+  siteC: [12498, 5310],
+  key: [17928, 264],
+  keyPair: [18312, 596],
+  ghost: [19028, 4110],
+  drip: [23258, 1573],
+  escalator: [24951, 5220],
+  behind: [30291, 2140],
+  child: [32551, 830],
+  obon: [33501, 4430],
+  summer: [38051, 3900],
+  bottle: [42071, 1478],
+  ironA: [43669, 2830],
+  ironB: [46619, 1966],
+  ironC: [48705, 1478],
+  ironD: [50303, 1590],
+  ironE: [52013, 2185],
+  stormA: [54318, 5060],
+  stormB: [59498, 4100],
+  stormC: [63718, 4670],
+  coughA: [68508, 1230],
+  coughB: [69858, 1255],
+  waltz: [71233, 8930],
+  ballet: [80283, 8930],
+  ring: [89333, 1170],
+  busy: [90623, 1680],
+  dial: [92423, 1460],
+  buzzA: [94003, 1350],
+  buzzB: [95473, 1755],
+  can: [97348, 1270],
+  runnerDoor: [98738, 1550],
+  giggle: [100408, 1960],
+  hit: [102488, 1581],
+  impact: [104189, 2236],
+  swell: [106545, 3690],
+  rise: [110355, 3580],
+  pounding: [114055, 1830],
+  shout: [116005, 1660],
+  shriek: [117785, 1694],
+  coughC: [119599, 1042],
+  coughD: [120761, 1742],
+};
+
+// These are location cues, independent of the identity of the next visitor.
+// One draw leaves silence between the rarer noises.
+const roomRecordings = {
+  rain: [.56, .20, "stormA", "stormB", "stormC"],
+  bath: [.47, .25, "drip"],
+  pipe: [.28, .22, "drip"],
+  shutter: [1, .16, "escalator"],
+  kitchen: [.46, .20, "can", "bottle"],
+  wheel: [.44, .17, "coughA", "coughB", "coughC", "coughD"],
+  relay: [.32, .075, "dial", "busy", "ring"],
+  xray: [.31, .11, "ring"],
+  rig: [.62, .16, "siteA"],
+  rebar: [.62, .16, "siteB"],
+  gust: [.36, .15, "siteC"],
+};
+function roomRecording(room, roll) {
+  const options = roomRecordings[room];
+  if (!options || roll >= options[0]) return null;
+  const [chance, gain, ...names] = options;
+  return { name: names[Math.floor(roll / chance * names.length)], gain };
+}
+// Offsets are in source time. The playback limit and the elapsed time
+// after toggling sound are on the game clock, regardless of pitch.
+function clipWindow(name, rate = 1, limit = Infinity, elapsed = 0) {
+  const [offset, length] = yomiClips[name] ?? clips[name];
+  const duration = Math.min(limit, length / 1000 / rate - elapsed);
+  if (duration <= 0) return null;
+  return { start: offset / 1000 + elapsed * rate, duration };
+}
 if (typeof module !== "undefined")
-  module.exports = { stepMix, roomTones, liftSounds, clips };
+  module.exports = {
+    stepMix, roomTones, liftSounds, clips, yomiClips, roomRecording, clipWindow,
+  };
 
 const fx = (() => {
   let score;
@@ -4089,43 +4169,55 @@ const fx = (() => {
     muted = false;
   const random = (min, max) => min + (max - min) * Math.random();
 
-  // Load the bank on the title screen and decode when audio initializes.
+  // Load both banks independently and decode when audio initializes.
   // Missed cues stay synthetic. Never replay them from a load callback.
-  const bank = typeof window !== "undefined" && window.AudioContext
-    ? fetch(textureBank.foley).then(r => r.arrayBuffer()).catch(() => null) : null;
-  let foyerMix, recordings, foot = 0;
+  function loadBank(url) {
+    if (typeof window === "undefined" || !window.AudioContext) return;
+    return fetch(url).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+  }
+  const bank = loadBank(textureBank.foley);
+  const yomiBank = loadBank("yomi.mp3");
+  let foyerMix, recordings, yomi, foot = 0;
+  const pick = names => names[Math.floor(Math.random() * names.length)];
   const active = new Map();
   function track(src, gain, end, group) {
     active.set(src, { group, gain, end });
     src.onended = () => active.delete(src);
     src.stop(end);
   }
-  function cut(group) {
+  function cut(group, fade = .02) {
     for (const [src, clip] of active) {
       if (group && group !== clip.group) continue;
       const now = ac.currentTime;
       if (clip.end <= now) continue;
       if (clip.gain.cancelAndHoldAtTime) clip.gain.cancelAndHoldAtTime(now);
       else clip.gain.cancelScheduledValues(now);
-      clip.gain.setTargetAtTime(0, now, 0.004);
-      src.stop(Math.min(now + 0.02, clip.end));
+      clip.gain.setTargetAtTime(0, now, fade / 5);
+      src.stop(Math.min(now + fade, clip.end));
       active.delete(src);
     }
   }
-  function sample(name, volume, target = master, { group, rate = 1, limit = Infinity } = {}) {
-    if (muted || !recordings) return false;
-    const [offset, length] = clips[name];
-    const duration = Math.min(limit, length / 1000 / rate);
+  function sample(name, volume, target = master,
+    { group, rate = 1, limit = Infinity, delay = 0, elapsed = 0 } = {}) {
+    const sound = yomiClips[name] ? yomi : recordings;
+    if (muted || !sound) return false;
+    const span = clipWindow(name, rate, limit, elapsed);
+    if (!span) return false;
+    const { start, duration } = span;
     const src = ac.createBufferSource();
-    src.buffer = recordings;
+    src.buffer = sound;
     src.playbackRate.value = rate;
     const g = level(volume);
-    const now = ac.currentTime;
+    const now = ac.currentTime + delay;
     const end = now + duration;
+    if (elapsed) {
+      g.gain.setValueAtTime(0, now);
+      g.gain.linearRampToValueAtTime(volume, now + Math.min(.04, duration / 5));
+    }
     g.gain.setValueAtTime(volume, end - Math.min(0.065, duration / 5));
     g.gain.linearRampToValueAtTime(0, end);
     src.connect(g).connect(target);
-    src.start(now, offset / 1000);
+    src.start(now, start);
     track(src, g.gain, end, group);
     return true;
   }
@@ -4303,6 +4395,8 @@ const fx = (() => {
       ac = new AudioContext();
       bank?.then(bytes => bytes && ac.decodeAudioData(bytes))
         .then(buffer => { recordings = buffer; }).catch(() => {});
+      yomiBank?.then(bytes => bytes && ac.decodeAudioData(bytes))
+        .then(buffer => { yomi = buffer; }).catch(() => {});
       master = level(muted ? 0 : 0.64);
       score = createScorePlayer(ac,master);
       const limiter = ac.createDynamicsCompressor();
@@ -4363,9 +4457,11 @@ const fx = (() => {
       ear.connect(foyerMix);
       if (name==="slide" || name==="scrape") {
         const duration = name==="slide" ? 1.48 : .48;
+        if (name==="slide") sample("runnerDoor", .25, ear, { limit: duration });
         creak(0,duration,.78,.071,ear);
         play(630,190,duration,.097,0,true,ear,.15);
       } else if (name==="reply" || name==="glass") {
+        if (name==="reply" && sample("ironD", .28, ear, {limit:1.5})) return;
         knock(0,.115,ear);
         if (name==="reply") knock(.43,.079,ear);
       } else if (name==="motor") {
@@ -4373,6 +4469,7 @@ const fx = (() => {
         play(169,92,4.5,.12,.13,true,ear,.37);
         creak(2.4,1,.52,.041,ear);
       } else if (name==="break") {
+        if (sample("shards", .27, ear)) return;
         play(1670,3900,.21,.16,0,true,ear);
         for(let i=0;i<5;i++)play(2800+i*331,2200,.117,.024,.5+i*.069,false,ear);
       } else if (name==="turn") creak(0,.26,1.64,.086,ear);
@@ -4454,6 +4551,7 @@ const fx = (() => {
         play(88,48,1.75,.105,0,false,ear,.32);
         play(620,380,1.52,.073,0,true,ear,.26);
       } else if(name==="glass" || name==="frost") {
+        if (name==="glass" && sample("bottle",.23,ear)) return;
         for (const delay of [0,.105,.29]) {
           play(2680,2340,.175,.025,delay,false,ear);
           play(4550,1130,.107,.097,delay,true,ear);
@@ -4465,11 +4563,14 @@ const fx = (() => {
         creak(.02,1.19,.8,.12,ear);
         for (let i=0;i<6;i++) knock(i*.18,.059,ear);
       } else if(name==="rattle" || name==="reach") {
+        if (name==="rattle" && sample("can",.25,ear)) return;
         play(930,189,.53,.135,0,true,ear);
         knock(.19,.108,ear);
         knock(.33,.081,ear);
       } else if(name==="knock") {
-        knock(0,.18,ear); knock(.23,.125,ear);
+        if (!sample(pick(["ironB","ironC","ironE"]), .22, ear, {limit:.87})) {
+          knock(0,.18,ear); knock(.23,.125,ear);
+        }
         sample("stepC",.26,ear);
       } else if(name==="cart") {
         for(let i=0;i<7;i++)knock(i*.16,.072,ear);
@@ -4490,7 +4591,9 @@ const fx = (() => {
       } else if(name==="drag") {
         play(820,170,.34,.068,0,true,ear,.07);
         play(136,60,.14,.063,.32,false,ear);
-      } else if(name==="drip")play(1280,550,.14,.038,0,false,ear);
+      } else if(name==="drip") {
+        if (!sample("drip", .21, ear)) play(1280,550,.14,.038,0,false,ear);
+      }
       else if(name==="grab") {this.jamClick(true);creak(0,.65,.71,.14);}
       else if(name==="beat")play(72,40,.29,.18);
       else if(name==="announce") {
@@ -4547,7 +4650,8 @@ const fx = (() => {
         for(let n=1;n<=6;n++)knock(span*n/6,.058,source);
         play(390,1110,span-latch,.17,latch,true,source);
       } else if (!hinged) {
-        play(940,370,span-latch,.16,latch,true,source);
+        if (!sample("runnerDoor", .3, source, {delay:latch, limit:span-latch, group:"hall"}))
+          play(940,370,span-latch,.16,latch,true,source);
         knock(span,.11,source);
       } else if (wood) {
         if (!sample("wood", 0.38, source))
@@ -4795,7 +4899,7 @@ const fx = (() => {
     toyLaugh(side) {
       if (!ac || muted) return;
       const out = inHall(side*.56,.64);
-      if (sample("laugh",.39,out,{rate:1.16})) return;
+      if (sample("child",.37,out) || sample("laugh",.39,out,{rate:1.16})) return;
       // Short breathy doublets if the recording has not decoded yet.
       for (const d of [0,.12,.27,.46,.6]) {
         play(620-d*124,376,.137,.053,d,false,out);
@@ -4885,9 +4989,19 @@ const fx = (() => {
         play(788,520,.44,.06,.01,false,out);
       } else this.unmask(lane);
     },
+    // The turntable belongs to the exhibit, including its safe version.
+    // On unmute join the current turn instead of restarting the tune.
+    exhibit(stage, elapsed = 0) {
+      if (!ac || muted) return;
+      cut("exhibit");
+      sample(stage, .24, inHall(0, .21), {group:"exhibit", elapsed});
+    },
     wing(name, side) {
       if (!ac || muted) return;
       const source = inHall(side * 0.44, 0.38);
+      const recording = roomRecording(name, Math.random());
+      if (recording) sample(recording.name, recording.gain, source,
+        {group:"hall", delay:random(.46, 1.18)});
       const [hz, end, gain, seconds] = roomTones[name] ?? siteTones[name];
       play(hz, end, seconds, gain, 0.08, true, source, 0.85);
       if (name === "rig" || name === "rebar") {
@@ -4953,12 +5067,15 @@ const fx = (() => {
       if (!ac || muted) return;
       const target = inHall(side * 0.77, 0.73);
       if (kind === "knock") {
+        if (sample(pick(["ironA","ironD","pounding"]), .27, target, {group:"hall"})) return;
         knock(0, 0.17, target);
         knock(0.18, 0.12, target);
         knock(0.73, 0.091, inHall(-side * 0.8, 0.85));
       } else if (kind === "shadow") {
-        if (voice.type === "wood" || voice.type === "brass")
-          sample("laugh", 0.28, target, { rate: 0.91 });
+        if (voice.type === "wood" || voice.type === "brass") {
+          if (!sample("giggle", .24, target, {group:"hall", rate:.94}))
+            sample("laugh", 0.28, target, { rate: 0.91 });
+        }
         target.pan.setValueAtTime(-side * 0.83, ac.currentTime);
         target.pan.linearRampToValueAtTime(side * 0.83, ac.currentTime + 1.37);
         play(520, 2350, 1.42, 0.18, 0.04, true, target, 0.53);
@@ -5072,6 +5189,7 @@ const fx = (() => {
           play(1890,310,0.18,0.19,d,true,ear);
         }
       } else if (omen === "march") {
+        sample("obon", .11, ear, {group:"hall", limit:2.65});
         for (let i=0;i<5;i++) {
           play(96,51,0.22,0.18,i*0.33);
           play(1430,280,0.24,0.2,i*0.33,true,ear);
@@ -5109,6 +5227,7 @@ const fx = (() => {
     mineBreak(role,side,collapse) {
       if (!ac || muted) return;
       const out=inHall(side*.5,.46);
+      if (collapse) sample("rubble", .26, out, {group:"hall"});
       for (let i=0;i<(collapse?10:4);i++) {
         const delay=i*.044;
         play(2400-i*115,158,.105,.083,delay,true,out);
@@ -5202,6 +5321,7 @@ const fx = (() => {
     platform(hall) {
       if (!ac || muted) return;
       const air = inHall(0.2,0.23);
+      if (hall === 1) sample("summer", .075, air, {group:"hall", delay:.35});
       if (hall === 5) this.railSign("crossing");
       else if (hall === 3 || hall === 7)
         play(hall === 3 ? 370 : 860,129,5,0.19,0,true,air,0.6);
@@ -5240,8 +5360,10 @@ const fx = (() => {
       if (kind==="runner") {
         for(let i=0;i<6;i++) knock(0.18*i,0.106,ear);
       } else if (kind==="bag") {
+        sample(pick(["buzzA","buzzB"]), .11, ear, {group:"ride"});
         for (let i=0;i<6;i++) play(3700,1200,0.18,0.063,0.09*i,true,ear);
       } else if (kind==="cough") {
+        if (sample(pick(["coughA","coughB","coughC","coughD"]), .26, ear, {group:"ride"})) return;
         for(const start of [0,0.32]) {
           play(1040,295,0.25,0.138,start,true,ear);
           play(163,84,0.21,0.069,start,false,ear);
@@ -5262,6 +5384,10 @@ const fx = (() => {
     door(open, duration = open ? opening : closing) {
       if (!ac) return;
       const { type, drive, bell } = voice;
+      if (!open) {
+        cut("hall", .28);
+        cut("exhibit", .52);
+      }
       if (type === "train") {
         cut("signal");
         sample("railDoor", 0.42, master, { rate: open ? 1 : 1.12, limit: duration });
@@ -5292,9 +5418,11 @@ const fx = (() => {
       if (!open) {
         // The switch and relay engage before the rollers take up the load.
         play(drive * 22, 340, 0.084, 0.19, 0, true);
-        if (type === "inverter") play(1430, 1428, 0.13, 0.062);
-        else if (type === "pneumatic") play(562, 558, 0.19, 0.068);
-        else if (type === "wood") play(380, 144, 0.18, 0.135);
+        if (type === "inverter" || type === "brass") {
+          if (!sample("key", .115)) play(1430, 1428, 0.13, 0.062);
+        } else if (type === "pneumatic") {
+          if (!sample("keyPair", .10)) play(562, 558, 0.19, 0.068);
+        } else if (type === "wood") play(380, 144, 0.18, 0.135);
         else knock(0.012, type === "chain" ? 0.21 : 0.14);
       }
       passage.gain.setTargetAtTime(
@@ -5621,6 +5749,7 @@ const fx = (() => {
       ear.pan.value = side * (kind === "reflection" ? 0.82 : 0.45);
       ear.connect(master);
       if (kind === "reflection") {
+        sample("behind", .36, ear, {limit:2.05});
         // Inhale, pause, then a rough exhale beside the listener.
         play(580, 1980, 0.64, 0.19, 0, true, ear, 0.26);
         play(920, 2800, 0.44, 0.1, 0.19, true, ear, 0.15);
@@ -5632,6 +5761,7 @@ const fx = (() => {
           play(1640, 970, 0.29, 0.018, d, false, ear, 0.04);
         }
       } else {
+        sample("ghost", .29, ear, {limit:2.06, elapsed:.52});
         // Fingers catch the frame, then skid down the glass after the head.
         knock(0.26, 0.24, ear);
         knock(0.32, 0.12, ear);
@@ -5736,12 +5866,14 @@ const fx = (() => {
     },
     latch() {
       if (!ac) return;
+      cut("hall", .18);
       passage.gain.setTargetAtTime(0.035, ac.currentTime, 0.048);
       play(129, 32, 0.42, 0.31);
       knock(0, 0.33);
       knock(0.115, 0.15);
     },
     lostFloor() {
+      sample(pick(["swell","rise"]), .185, master, {group:"hall"});
       creak(0.1, 1.83, 0.43, 0.17);
       play(86, 28, 2.62, 0.25, 0.08);
       knock(1.18, 0.083);
@@ -5816,8 +5948,10 @@ const fx = (() => {
     alarm(worker, spirit, form) {
       cut();
       const high = form === "cartBoy" || spirit === 0 || form === "doll" || form === "teke";
-      const recorded = sample(high ? "scream" : "cry", 0.38, master,
-        { rate: spirit === 2 ? 0.94 : 1, limit: 1.54 });
+      const options = { rate: spirit === 2 ? 0.94 : 1, limit: 1.54 };
+      sample(high ? "hit" : "impact", .36, master, {limit:1.54});
+      const recorded = sample(high ? "shriek" : "shout", .43, master, options) ||
+        sample(high ? "scream" : "cry", .38, master, options);
       if (worker != null) {
         // Metal tearing, a valve squeal, relay clicks or a deep press.
         const hz = [850, 1640, 3200, 260][worker];
@@ -23666,6 +23800,7 @@ function arrive() {
   else showFloor(stop.odd ? "--" : stop.phantom ? 0 : stop.floor);
   if (stop.odd && !logbook.testing) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
+  if (chapter === dollId && stop.actors[0]?.stage) fx.exhibit(stop.actors[0].stage);
   showDestination();
   if (isLift(chapter)) el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
@@ -24905,6 +25040,8 @@ function updateTools() {
 }
 el("audio").onclick = () => {
   muted = fx.toggle();
+  if (!muted && chapter === dollId && state === "visit" && !isFinite(shut) && stop.actors[0]?.stage)
+    fx.exhibit(stop.actors[0].stage, t);
   updateTools();
 };
 if (!document.fullscreenEnabled) el("full").hidden = true;
