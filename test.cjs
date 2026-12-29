@@ -1260,6 +1260,71 @@ test("The grip interrupts footsteps, the kick repels the pursuer, both resume at
     }
 });
 
+const Recovery = require("./recovery.js");
+test("The two actors share a single pose from ankle contact to the exact kick", () => {
+  for (const length of [0, 0.5, 1]) for (const lane of [-1,1]) {
+    const stop = tripLanding(0, 1, lane);
+    stop.floor = 25;
+    planGrab(stop, length, 0);
+    const [runner, pursuer] = stop.actors;
+    const {start, release} = pursuer.grab;
+    for (const worker of [false, true]) {
+      const at = t => Recovery.action(Gait.walk(runner,t).fall,worker,false,false);
+      const poses = new Set();
+      for (let i = 0; i < 100; i++) {
+        const t = start + (release-start)*i/100;
+        const p = at(t);
+        assert.equal(p.paired, Gait.walk(pursuer,t).holding);
+        assert.equal(p.sheet,worker ? "shiftFall" : "ankle");
+        poses.add(p.frame);
+      }
+      assert.equal(poses.size,4);
+      assert.ok(!at(start-.001).paired && !at(release).paired);
+      assert.ok(at(release).lift > 0 && at(release+.4).lift < at(release).lift);
+      assert.ok(Math.abs(at(runner.trip.end-.01).lift) < 1e-9);
+      assert.ok(Gait.walk(runner, runner.trip.end).running);
+    }
+  }
+  for (const soft of [true,false]) {
+    const drag = t => Recovery.grip(t,soft).drag;
+    assert.ok(drag(.30) > drag(.46) && drag(.71) > drag(.30));
+    assert.ok(drag(.99) < drag(.71));
+  }
+});
+
+test("Ankle, scramble and factory frames stay inside their sheets and fit narrow jambs", () => {
+  for (const [sheet, count] of [["ankle",4],["scramble",4],["shiftFall",16]]) {
+    const data = require("node:fs").readFileSync(require.resolve("./assets/"+sheet+".webp"));
+    assert.equal(data.toString("ascii",8,16),"WEBPVP8X");
+    assert.ok(data[20]&16);
+    const width = data.readUIntLE(24,3)+1, height = data.readUIntLE(27,3)+1;
+    for (let skin=0;skin<4;skin++) for (let i=0;i<count;i++) {
+      const rect = Recovery.crop(sheet,skin,i);
+      const [x,y,w,h] = rect;
+      assert.ok(x>=0 && y>=0 && w>0 && h>0 && x+w<=width && y+h<=height);
+      for (const aspect of [.36,.43,.69,1.1]) for (const center of [415,480,545]) {
+        const p = Recovery.fitPair(center,190,rect,aspect);
+        assert.ok(Math.abs(p.x-480)+p.size*w/h/2 < 300*aspect);
+      }
+    }
+  }
+});
+
+test("A normal fall catches on palms and recovers, with the same costume until the first sprint", () => {
+  const [runner] = tripLanding().actors;
+  for (const worker of [false,true]) {
+    const frames = new Set();
+    for (let i=0;i<124;i++) {
+      const {fall} = Gait.walk(runner,runner.trip.start+i/100);
+      const p = Recovery.action(fall,worker,false,false);
+      assert.equal(p.sheet==="shiftFall",worker);
+      assert.ok(!p.paired);
+      frames.add(p.sheet+p.frame);
+    }
+    assert.ok(frames.size >= (worker ? 8 : 10));
+  }
+});
+
 test("Closing during a grip, after boarding and past the deadline has three distinct outcomes", () => {
   const windows = [];
   for (const floor of [2, 25, 49]) {

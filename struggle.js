@@ -74,11 +74,27 @@ const Struggle = (() => {
     const pull=ease((t-.28)/.42) + .6*ease((t-1)/.38) - .4*ease((t-.70)/.22);
     const grip=ease((t+.12)/.42)*(1-ease((t-breakFree)/.36));
     const drag=c.move==="ankle";
+    if (drag) {
+      // Keep the two locally costumed figures together through a first
+      // pull, a planted palm, a second pull and the sprint out of reach.
+      const resist = ease((t-.59)/.25);
+      const tug = ease((t-.30)/.25) - .62*resist + .93*ease((t-.89)/.25);
+      const release = ease((t-breakFree)/(run-breakFree));
+      const skid = tug * (1-release);
+      const kick = Math.sin(Math.PI*release);
+      return {
+        t,frame,
+        x: -20 + 27*skid - (c.soft ? 4 : 12)*kick,
+        y: -14*skid - 4*kick,
+        scale: 1 - .065*skid,
+        dash: ramp((t-run)/(c.safe-c.hit-run)), rush: chase*(.63+.37*chase),
+      };
+    }
     const strain=c.soft ? 0 : Math.sin(t*21)*grip;
     return {
       t,frame,
-      x:20+(drag ? 30*pull-32 : 5*pull-6)*grip+2*strain,
-      y:drag ? -12*pull*grip : 0,
+      x:20+(5*pull-6)*grip+2*strain,
+      y:0,
       dash:ramp((t-run)/(c.safe-c.hit-run)), rush:chase*(.63+.37*chase),
     };
   }
@@ -192,7 +208,7 @@ function strugglePair(g,c,m) {
   const [sx,sy,w,h,height]=struggleStrips[c.id][c.move][m.frame];
   const rect=[art["grip"+c.id],sx,sy,w,h];
   const dip=c.soft ? 0 : .19*Math.exp(-9*Math.abs(m.t-.28));
-  sprite(rect,m.x,m.y,height,.83-dip,g);
+  sprite(rect,m.x,m.y,height*(m.scale ?? 1),.83-dip,g);
 }
 
 function drawStruggleScene(c, seconds) {
@@ -280,6 +296,7 @@ function struggleAudio(c,prev,now) {
     else if(c.move==="lift") fx.chain(false);
     else fx.drag(c.side);
   }
+  if(c.move==="ankle" && cross(.89)) fx.scuff(c.side);
   if(cross(.94)) fx.plea(-c.side);
   if(cross(Struggle.breakFree)) fx.drop();
   if(cross(c.safe-c.hit-.28)) fx.rush();

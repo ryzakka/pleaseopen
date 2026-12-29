@@ -1073,14 +1073,14 @@ const fx = (() => {
       play(142, 51, 0.34, 0.275, contact + 0.036, false, target, 0.009);
       play(530, 99, 0.34, 0.19, contact + 0.065, true, target, 0.028);
       // Breath catches and the planted shoe scuffs on the way back up.
-      play(595, 1530, 0.37, 0.15, 0.56 / npcRate, true, target, 0.1);
+      play(595, 1530, 0.37, 0.15, (0.535 + (grab?.duration ?? 0)) / npcRate, true, target, 0.1);
       if (grab) {
         const reach = contact + 0.11 / npcRate;
         const kick = reach + (grab.release - grab.start) / npcRate;
         const tiles = inHall(-lane * 0.28, 0.25);
         play(940, 160, 0.16, 0.23, reach, true, tiles, 0.007);
-        for (const beat of [0.14, 0.49]) {
-          const tug = reach + (beat * grab.duration) / npcRate;
+        for (const beat of Recovery.tugs) {
+          const tug = reach + beat * (kick - reach);
           play(2100, 410, 0.31, 0.19, tug, true, target, 0.025);
           play(320, 89, 0.25, 0.14, tug + 0.08, true, tiles, 0.05);
         }
@@ -1585,6 +1585,12 @@ const fx = (() => {
       play(165, 43, 0.42, 0.28);
       play(360, 2150, 0.38, 0.31, 0, true);
       play(1700, 210, 0.68, 0.23, 0.115, true);
+    },
+    scuff(side) {
+      if (!ac || muted) return;
+      const floor = inHall(side * .35, .22);
+      play(1450, 290, .26, .13, 0, true, floor, .026);
+      play(180, 80, .17, .09, .06, false, floor);
     },
     drag(side) {
       if (!ac || muted) return;

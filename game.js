@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   el("makerIcon").decode(),
   ...[
-    "cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
+    "ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
     ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
@@ -878,6 +878,8 @@ function drawPerson(a, actor, time) {
   }
   const pose = entrancePose(a, clock);
   const motion = Gait.walk(a, clock);
+  // The runner draws the entire pair while the ankle is held.
+  if (motion.holding) return;
   if (motion.lane != null) a = projectLane({ ...a, lane: motion.lane });
   if (a.watchAt != null && clock >= a.watchAt) {
     motion.phase = a.form === "doll" ? 0 : 1;
@@ -957,40 +959,11 @@ function panicFrame(skin, m) {
     m.flip,
   ];
 }
-// Individual crops keep the palms, knee and planted shoe on the wet tile.
-// Each frame has a different silhouette and amount of foreshortening.
-function drawFall(a, motion, x, feet, h, light) {
-  const { pose, stage, progress, struggle } = motion.fall;
-  if (struggle != null) return drawStruggle(a, struggle, x, feet, h, light);
-  const edge = [27, 288, 519, 778, 1021, 1270, 1517];
-  const base = [250, 507, 764, 1020][a.skin];
-  const height = base - a.skin * 256;
-  const frame = [
-    art.trip,
-    edge[pose],
-    a.skin * 256,
-    edge[pose + 1] - edge[pose],
-    height,
-    a.lane > 0,
-  ];
-  const scale = h / [292, 323, 337, 330, 313, 281][pose];
-  const weight = [0, 0.38, 0.71, 0.85, 1, 0.84, 0.52, 0];
-  const lean =
-    weight[stage] + smooth(progress) * (weight[stage + 1] - weight[stage]);
-  const angle = [0, 0.115, 0.065, 0.02, 0, -0.055, -0.08, 0];
-  const pitch = angle[stage] + progress * (angle[stage + 1] - angle[stage]);
-  ctx.save();
-  ctx.translate(x + a.lane * lean * h * 0.045, feet);
-  ctx.rotate(a.lane * pitch);
-  const rect = motion.ghost ? grinFrame(a, motion, frame) : frame;
-  sprite(rect, 0, 0, rect[4] * scale, light * (1 - 0.065 * lean));
-  ctx.restore();
-}
 function drawResident(a, motion, left, pose, g = ctx, shade = 1) {
   const approach = motion.left ?? left;
   const { height: h, feet } = standingProjection(approach, pose, a.skin);
   const { phase } = motion;
-  const gait = Math.sin((phase * Math.PI) / 2);
+  const gait = motion.fall ? 0 : Math.sin((phase * Math.PI) / 2);
   const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
   const x = 480 + h * (lane * (pose?.out ?? 1) * 0.235 + 0.012 * gait);
   const light =

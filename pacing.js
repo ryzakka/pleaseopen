@@ -423,6 +423,7 @@ function planFinalStrides(rooms, chapter, seal, reduced, random) {
       if (chapter === 5) {
         // The seated woman and the kneeling runner use the machinist poses.
         if (a.trip) a.role = 1;
+        if (a.grab) a.role = 0;
         if (a.role == null) {
           const free = [0, 1, 2, 3].filter(
             (role) => !s.actors.some((n) => n.role === role),

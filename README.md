@@ -876,8 +876,10 @@ Di salah satu lantai yang berisi dua orang dan satu hantu, orang kedua bisa
 tertinggal beberapa langkah. Perhatikan lorong sebelum menutup pintu.
 Dalam 25% perjalanan, satu orang yang panik tersandung, jatuh, lalu bangkit dan
 berlari lagi. Dalam sekitar 7–8% perjalanan, Teke-Teke mencengkeram kaki orang
-yang jatuh itu. Ia meronta selama sekitar dua detik, menendang hingga lepas,
-lalu berlari lagi. Jika pintu tertutup saat ia masih dicengkeram, ia terseret
+yang jatuh itu. Ia menahan diri dengan telapak tangan, terseret dua kali,
+lalu menendang lepas, menapak dengan satu kaki dan kembali berlari.
+Di pabrik, pekerja bertopi hijau ditarik oleh mekanik berhelm kuning.
+Jika pintu tertutup saat ia masih dicengkeram, ia terseret
 menjauh. Jika ia berhasil lepas, tunggu sampai ia masuk sebelum menutup pintu.
 Lampu bisa meredup perlahan
 saat orang terjatuh maupun di lantai lain. Mode kurangi gerakan menonaktifkan redupan.

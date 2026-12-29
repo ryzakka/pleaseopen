@@ -158,20 +158,6 @@ function dollFrame(frame, still) {
   return [visitorLayer, 0, 0, 384, 610, false];
 }
 
-// The reaching sleeve is articulated separately while the hand is
-// on the ankle. Cut it at the shoulder seam of the first crawl frame.
-let torso;
-function grabbingTorso() {
-  if (torso) return torso;
-  torso = document.createElement("canvas");
-  torso.width = 384;
-  torso.height = 414;
-  const g = torso.getContext("2d");
-  g.drawImage(art.visitors, 0, 610, 384, 414, 0, 0, 384, 414);
-  g.globalCompositeOperation = "destination-out";
-  g.fill(new Path2D("M0 212 L135 212 L131 278 L141 340 L180 385 L180 414 H0Z"));
-  return torso;
-}
 function drawVisitor(a, time, m, peek, pose) {
   const lane = a.lane || (a.skin % 2 ? -0.04 : 0.04);
   const { phase, left } = m;
@@ -203,15 +189,10 @@ function drawVisitor(a, time, m, peek, pose) {
     ];
     // Follow the palms along the tiles, then rise to the threshold.
     const base = feet - Math.max(0, h - 295) * 0.59;
-    if (m.holding) {
-      rect[0] = grabbingTorso();
-      rect[1] = rect[2] = 0;
-      rect[3] = 384;
-    }
     sprite(
       rect,
-      x + lane * h * 0.24 * (m.grip ?? 0),
-      base,
+      x + lane * h * 0.06 * (m.grip ?? 0),
+      base + h * .12 * (m.grip ?? 0),
       h * 0.57,
       light * 1.13,
     );

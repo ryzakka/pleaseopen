@@ -201,7 +201,7 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
       ? motion.phase * 4
       : motion.phase;
   const shift = Math.sin((phase * Math.PI) / 2);
-  const stride = actor.chair || motion.still ? 0 : motion.running ? 1.75 : 1;
+  const stride = actor.chair || motion.still || motion.fall ? 0 : motion.running ? 1.75 : 1;
   const turn = doorStride(actor, pose);
   const footsteps = chapter < 6 && !turn && !motion.rear && !actor.chair &&
     !actor.mutation && !motion.fall && !motion.tilt;
@@ -219,8 +219,8 @@ function drawLocal(actor, clock, motion, pose, left, peek, g = ctx, shade = 1) {
   if (actor.mutation) return drawMutation(g, actor, motion, x, y, h, light * shade);
   if (actor.cast===siteId && (actor.form==="breach" || actor.crutch || actor.portrait!=null))
     return drawCasualty(g,actor,clock,motion,x,y,h,light*shade);
-  if (chapter === 5 && motion.fall)
-    return workerFall(actor, clock, motion, x, feet, h, light);
+  if (chapter === 5 && actor.grab && drawShiftGrab(actor, clock, x, feet, h, light)) return;
+  if (chapter === 5 && motion.fall) return drawFall(actor, motion, x, feet, h, light);
   const sprint = footsteps && motion.running && !motion.still;
   const charge = sprint && ghost && chapter < 5 ? chaseFrame(chapter, actor.role, phase) : null;
   const body = charge ? [art[charge.sheet], ...charge.rect, charge.flip]

@@ -28,9 +28,9 @@ const Gait = (() => {
     // and stride after the kick, without skipping a recovery pose.
     const grab = trip.grab;
     const end = trip.end - (grab?.duration ?? 0);
-    const held =
-      grab && time >= grab.start && time < trip.start + 0.75 + grab.duration;
-    const struggle = held ? (time - grab.start) / grab.duration : undefined;
+    const held = grab && time >= grab.start && time < grab.release
+      ? (time - grab.start) / (grab.release - grab.start) : undefined;
+    const sinceKick = grab && time >= grab.release ? time - grab.release : undefined;
     if (grab) time -= Math.max(0, Math.min(grab.duration, time - grab.start));
     const age = time - trip.start;
     const braking = trip.land - trip.start;
@@ -52,7 +52,8 @@ const Gait = (() => {
     const stage = keys.findLastIndex((key) => time >= key);
     return {
       advance,
-      struggle,
+      age, sinceKick,
+      struggle: held,
       stage,
       pose: [0, 1, 3, 2, 3, 4, 5][stage],
       progress: (time - keys[stage]) / (keys[stage + 1] - keys[stage]),

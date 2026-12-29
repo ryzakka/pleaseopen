@@ -25,15 +25,16 @@ function workerFrame(a, clock, motion, frame) {
   const [img, x, y, w, h, flip] = frame;
   const seated = img === art.seat5;
   const run = img === art.rush;
-  const marks = seated ? shiftRise : run ? shiftRun[a.role] : shiftWalk[a.role];
-  const i = 2 * (seated ? Math.round(x / 313.5) : run
+  const rising = img === art.shiftFall;
+  const marks = rising ? [156,770,470,738,779,692,1090,685] : seated ? shiftRise : run ? shiftRun[a.role] : shiftWalk[a.role];
+  const i = 2 * (seated || rising ? Math.floor((x + w / 2) / 313.5) : run
     ? Number(x === runFrames[5][2 * a.role + 1][0]) : Math.round(x / 181));
   const g = brush;
   g.clearRect(0, 0, w, h);
   g.drawImage(img, x, y, w, h, 0, 0, w, h);
   g.save();
   g.translate(marks[i] - x, marks[i + 1] - (seated ? 0 : y));
-  const scale = seated || run ? 1.52 : 1;
+  const scale = rising ? 1.33 : seated || run ? 1.52 : 1;
   g.scale(scale, scale);
   if (visor) {
     // The yard sprint art shows the welder after he has taken off his visor.
@@ -220,16 +221,4 @@ function factoryScare(g, actor, age, shake) {
   edge.addColorStop(1, "#060304");
   g.fillStyle = edge;
   g.fillRect(0, 0, 960, 540);
-}
-
-// A stumble drops the machinist onto one knee. Reverse the rising
-// sequence on the way down and keep the same cap during the recovery.
-function workerFall(a, clock, motion, x, feet, h, light) {
-  const { stage, progress, struggle } = motion.fall;
-  if (struggle != null) return drawStruggle(a, struggle, x, feet, h, light);
-  const pose = [7, 6, 5, 4, 5, 6, 7][stage];
-  const depth = [0.9, 0.8, 0.63, 0.57, 0.6, 0.68, 0.81, 0.94];
-  const height = depth[stage] + smooth(progress) * (depth[stage + 1] - depth[stage]);
-  const frame = workerFrame(a, clock, motion, seatedFrame(5, pose));
-  sprite(frame, x, feet, h * height, light);
 }
