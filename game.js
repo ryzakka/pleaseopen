@@ -177,6 +177,7 @@ function start() {
   fx.init();
   if (state !== "menu" && state !== "result") return;
   resetDrill();
+  previousPattern = "";
   el("loading").textContent = "";
   el("result").close();
   el("menu").hidden = true;

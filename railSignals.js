@@ -1,6 +1,7 @@
 // Village pursuits run on the platform clock. The preview starts before
 // boarding, but the first live contact always follows the last passenger.
 function planRailSignals(stops, history, reduced, random = Math.random) {
+  const paceFor = typeof module === "undefined" ? doorPace : require("./cadence.js").doorPace;
   const deck = history.signals ??= { left: [] };
   const used = [];
   for (const s of stops) {
@@ -27,8 +28,11 @@ function planRailSignals(stops, history, reduced, random = Math.random) {
     const changes = keys.filter((k, i) => i && keys[i-1] !== k).length;
     const live = s.actors.at(-2).at;
     const preview = .76 - .14 * heat + (reduced ? .31 : 0);
-    const window = .43 - .13 * heat + (keys.length - 1) * (.185 - .025 * heat)
-      + changes * .115 + pause + (pause ? .045 : 0) + (reduced ? .85 : 0);
+    // The short arrow sequences keep their own order and blackout. Give
+    // them the same reserve as the station, plus time to switch contacts.
+    const pace = paceFor(7, heat);
+    const window = pace.read + (keys.length-1)*pace.interval + changes*pace.switchDelay
+      + pause + pace.margin + (reduced ? .85 : 0);
     a.reveal = a.runAt = live - preview;
     a.at = live + window;
     a.signal = {id, live, keys, pause, taps: 0, last: -Infinity, resume: -Infinity,

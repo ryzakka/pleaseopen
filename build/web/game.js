@@ -1709,7 +1709,7 @@ const Stride = (() => {
     }
   }
 
-  function challenge(event, kind, start, end, duration, chapter, actor, anomaly = false) {
+  function challenge(event, kind, start, end, duration, chapter, actor) {
     let steps = length;
     if (kind === "shutter") steps = 4;
     if (kind === "cage") steps = 6;
@@ -1724,7 +1724,7 @@ const Stride = (() => {
     const dash = chapter >= 9 || kind === "signal" ? 6 : 4;
     // Small gaps (a hand under a shutter, someone climbing the cage)
     // start with a slower struggle, not a full-length hallway run.
-    return course(start,end,duration,steps,dash,steps < 14 ? .5 : 1,0,anomaly);
+    return course(start,end,duration,steps,dash,steps < 14 ? .5 : 1,0,true);
   }
   // A mistake spends actual floor intervals. Map the new position back
   // to the event clock, so collision and rendering cannot disagree.
@@ -1734,12 +1734,15 @@ const Stride = (() => {
     const leap = Math.min(p.surge,dt * (p.reduced ? 8 : 15));
     p.surge -= leap;
     const normal = now + dt * scale * p.speed;
-    if (!leap && p.mistakes < 3) return normal - now;
+    if (!leap && p.mistakes < p.chargeAt) return normal - now;
     // The short cage climb has six steps rather than sixteen.
-    const distance = p.anomaly ? leap * path.steps / length : leap;
-    const target = path.sample(normal).left - distance;
+    const distance = leap * path.steps / length;
+    // On a long sequence, one step can otherwise skip several seconds.
+    // Limit only the jump, never the sustained increase in pursuit speed.
+    const cap = normal + scale * p.maxLoss * leap / p.lunge;
+    const target = Math.max(path.sample(cap).left,path.sample(normal).left - distance);
     const rush = path.sample(now).left - dt * (p.reduced ? 8 : 12);
-    const left = p.mistakes >= 3 ? Math.min(rush,target) : target;
+    const left = p.mistakes >= p.chargeAt ? Math.min(rush,target) : target;
     return (left <= 0 ? deadline + 1e-7 : Math.max(normal,path.clockAt(left))) - now;
   }
   return {length, metres, speeds, seconds, course, landing, challenge, advance};
@@ -13652,6 +13655,7 @@ function forestSign(e, now) {
 // Village pursuits run on the platform clock. The preview starts before
 // boarding, but the first live contact always follows the last passenger.
 function planRailSignals(stops, history, reduced, random = Math.random) {
+  const paceFor = typeof module === "undefined" ? doorPace : require("./cadence.js").doorPace;
   const deck = history.signals ??= { left: [] };
   const used = [];
   for (const s of stops) {
@@ -13678,8 +13682,11 @@ function planRailSignals(stops, history, reduced, random = Math.random) {
     const changes = keys.filter((k, i) => i && keys[i-1] !== k).length;
     const live = s.actors.at(-2).at;
     const preview = .76 - .14 * heat + (reduced ? .31 : 0);
-    const window = .43 - .13 * heat + (keys.length - 1) * (.185 - .025 * heat)
-      + changes * .115 + pause + (pause ? .045 : 0) + (reduced ? .85 : 0);
+    // The short arrow sequences keep their own order and blackout. Give
+    // them the same reserve as the station, plus time to switch contacts.
+    const pace = paceFor(7, heat);
+    const window = pace.read + (keys.length-1)*pace.interval + changes*pace.switchDelay
+      + pause + pace.margin + (reduced ? .85 : 0);
     a.reveal = a.runAt = live - preview;
     a.at = live + window;
     a.signal = {id, live, keys, pause, taps: 0, last: -Infinity, resume: -Infinity,
@@ -16267,9 +16274,9 @@ function shopResultPhoto(g, lost) {
     );
   });
 }
-function shopKeys() {
-  for (const up of [false, true]) {
-    const g = el(up ? "openKey" : "key").getContext("2d");
+function shopKeys(practiceKey) {
+  for (const up of practiceKey ? [false] : [false,true]) {
+    const g = (practiceKey ?? el(up ? "openKey" : "key")).getContext("2d");
     g.clearRect(0, 0, 192, 192);
     for (const [r, colors] of [
       [95, ["#77746b", "#000", "#a6a297"]],
@@ -17329,7 +17336,7 @@ function chapterCard(n) {
   el("site").textContent = c.site;
   el("warning").textContent = locked ? chapterRequirement(previous, n) : c.warning;
   el("enter").disabled = locked || !ready;
-  el("practice").hidden = locked || !ready || chapterNumber(n) < 4;
+  el("practice").hidden = locked || !ready;
   el("enter").textContent = !ready ? words.loading : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))
@@ -17600,7 +17607,7 @@ function mineRoute(seal, reduced, random = Math.random) {
     level.actors.push(ghost);
     level.breach=ghost;
     if (jam) {
-      level.wedge={kind:"winch",launch:.94,release:rush,deadline:at,
+      level.wedge={kind:"winch",progress:jams.indexOf(i)/(jams.length-1),launch:.94,release:rush,deadline:at,
         needed:1,strokes:[],end:Infinity,lastTap:-Infinity};
     }
     return level;
@@ -20127,120 +20134,197 @@ function drawTether(a, s, now) {
 
 ;
 const advanceThreat = (typeof module === "undefined" ? Stride : require("./stride.js")).advance;
-// Each sequence uses real seconds for the hands and a separate clock for
-// the approaching figure. A mistake advances the latter, never the cue.
-// Scope the extra reaction time to unlisted stops and hoist failures.
-// A hook, a normal KRL arrow sequence or a thrown tool keeps its own pace.
-function challengePattern(bab, event, mode, reduced, random = Math.random) {
-  const anomaly = mode === "odd" || mode === "forest" || mode === "cage" ||
-    event.kind === "phantom" || event.kind === "winch" || event.kind === "plastic";
-  return doorPattern(bab, event.fault || event.kind || mode, reduced, random, anomaly);
+// Rows use campaign numbers, never the internal scene IDs. Times are real
+// seconds. The margin is the target at full pressure, after the last input.
+// min/max stages, spare, pulse, green, release
+// prettier-ignore
+const doorLevels = [
+  null,
+  [2, 2, 2.50, 1.08, .83, .65],
+  [2, 3, 2.20, 1.04, .79, .65],
+  [2, 3, 1.90, 1.00, .75, .65],
+  [3, 3, 1.70,  .98, .71, .50],
+  [3, 4, 1.50,  .95, .68, .50],
+  [3, 4, 1.30,  .92, .65, .50],
+  [4, 5, 1.15,  .90, .64, .50],
+  [4, 5,  .95,  .76, .52, .38],
+  [4, 5,  .80,  .71, .46, .38],
+  [5, 6,  .65,  .66, .40, .38],
+  [5, 6,  .45,  .56, .34, .30],
+  [5, 7,  .35,  .52, .30, .30],
+];
+
+function doorPace(bab, progress = 1, reduced = false) {
+  const [min, max, spare, pulse, green, band] = doorLevels[bab];
+  const heat = Math.max(0, Math.min(1, progress));
+  const pressure = 0.8 + 0.2 * heat;
+  const ease = reduced ? 1.35 : 1;
+  const tier = bab <= 3 ? 0 : bab <= 7 ? 1 : bab <= 10 ? 2 : 3;
+  return {
+    pressure,
+    min,
+    max,
+    heat,
+    ease,
+    tier,
+    margin: (spare * ease) / pressure,
+    read: 0.3 * ease,
+    interval: 0.19 * ease,
+    switchDelay: 0.2 * ease,
+    tempo: (pulse + 0.02 * (1 - heat)) * ease,
+    tolerance: ((green + 0.01 * (1 - heat)) * ease) / 2,
+    band: band * ease,
+    maxTaps: [4, 5, 7, 9][tier],
+    misses: [2, 1, 1, 0][tier],
+    // Penalties are measured in sixteenths even on a four-step shutter.
+    lunge: ([0.5, 1, 1.25, 1.75][tier] * pressure) / ease,
+    penalty: ([0.022, 0.032, 0.057, 0.076][tier] * pressure) / ease,
+    maxLoss: ([0.25, 0.45, 0.52, 0.6][tier] * pressure) / ease,
+    chargeAt: [4, 3, 3, 2][tier],
+  };
+}
+
+function challengePattern(bab, event, mode, reduced, random = Math.random, progress = 1, previous = "") {
+  const kind = event.fault || event.kind || mode;
+  // Compare what a player actually presses, ignoring tiny changes in timing.
+  // Bound retries even with a deterministic random source.
+  let p;
+  for (let i = 0; i < 8; i++) {
+    p = doorPattern(bab, kind, reduced, random, progress);
+    p.signature = p.stages.map((s) => (s.open ? "L" : "R") + s.type + s.n).join("/");
+    if (p.signature !== previous) break;
+  }
+  return p;
 }
 
 function openContact(kind, i, count) {
-  return kind === "power" ? i === 0 : kind === "rebound" ? i === 1 :
-    kind === "relay" && (count-i)%2 === 0;
+  return kind === "power"
+    ? i === 0
+    : kind === "rebound"
+      ? i === 1
+      : kind === "relay" && (count - i) % 2 === 0;
 }
 
-function doorPattern(bab, kind, reduced, random = Math.random, anomaly = false) {
-  const difficulty = (bab - 1) / 9;
-  const pick = list => list[Math.floor(random() * list.length)];
-  const ease = reduced ? 1.35 : 1;
-  const count = (bab <= 3 ? 2 : bab <= 6 ? 3 : bab < 10 ? 4 : 5) +
-    (random() < .34 ? 1 : 0) + (!anomaly && bab >= 10 && random() < .25 ? 1 : 0);
-  // The first seven chapters use a predictable pulse. Aone's separate
-  // arrow-only signal has its own clock and never consumes a beat.
+function doorPattern(bab, kind, reduced, random = Math.random, progress = 1) {
+  const pace = doorPace(bab, progress, reduced);
+  const { min, max, heat, tier, margin, ease, tolerance, band } = pace;
+  const pick = (list) => list[Math.floor(random() * list.length)];
+  let count = min;
+  for (let extra = min; extra < max; extra++) if (random() < 0.22 + 0.4 * heat) count++;
   const steady = bab <= 7 && kind !== "signal";
-  const pulse = (bab <= 3 ? 1 : bab <= 6 ? .95 : .90) * ease;
-  const beats = (anomaly ? .61 - .11*difficulty : .49 - .18*difficulty) * ease;
-  const tolerance = steady ? (pulse - .26*ease)/2 :
-    (anomaly ? .204 - .033*difficulty : .15 - .069*difficulty) * ease;
-  const interval = (anomaly ? .24 - .025*difficulty : .202 - .052*difficulty) * ease;
+  const { interval } = pace;
   const stages = [];
-  const reactionTime = (anomaly ? .49 - .05*difficulty : .37 - .11*difficulty) * ease;
-  let budget = 0;
-  const emphasis = [null, "tap", "tap", "hold", "beat", "tap", "beat", "beat", "beat", "hold", "hold", "beat", "tap"];
-  // The first cart teaches the brake. Later encounters mix in the relays.
+  const emphasis = [
+    null,
+    "tap",
+    "tap",
+    "hold",
+    "beat",
+    "tap",
+    "beat",
+    "beat",
+    "beat",
+    "hold",
+    "hold",
+    "beat",
+    "tap",
+  ];
   const lesson = bab === 1 && kind === "cart";
-  const focus = lesson ? "tap" : random() < .65 ? emphasis[bab] : pick(["beat","tap","hold"]);
+  const focus = lesson ? "tap" : random() < 0.65 ? emphasis[bab] : pick(["beat", "tap", "hold"]);
   const types = ["tap", focus];
   if (count >= 4) {
     for (const type of ["beat", "hold"]) if (!types.includes(type)) types.push(type);
   }
-  while (types.length < count) types.push(lesson ? "tap" : pick(["tap", "tap", "beat", "hold"]));
-  // Keep an orange motor stroke at the end of every two-brake reset.
-  const relay = ["power", "rebound", "relay"].includes(kind);
-  if (relay && !types.includes("hold")) types[0] = "hold";
+  while (types.length < count) types.push(pick(["tap", "tap", "beat", "hold"]));
   for (let i = types.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i+1));
+    const j = Math.floor(random() * (i + 1));
     [types[i], types[j]] = [types[j], types[i]];
   }
-  if (relay) {
+  if (["power", "rebound", "relay"].includes(kind)) {
     const n = types.indexOf("tap");
-    [types[n], types[count-1]] = [types[count-1], types[n]];
+    [types[n], types[count - 1]] = [types[count - 1], types[n]];
   }
+  // Calibrate against the same reference hands throughout the campaign:
+  // 300 ms to read, 190 ms between taps, 200 ms after the release light.
+  // Red pauses and every required beat are always paid for in full.
+  let budget = margin;
+  const beatOffset = steady ? 0.26 * ease - tolerance : 0.12 * ease;
   for (const [i, type] of types.entries()) {
     const open = openContact(kind, i, count);
-    const n = type === "hold" ? 1 : type === "beat" ? 2 + Math.floor(random()*2) :
-      bab >= 8 && !relay ? pick(anomaly ? [2, 3, 4, 5, 5, 6, 7] : [1, 3, 4, 5, 5, 6, 7, 9]) :
-      3 + Math.floor(random() * (bab < 4 ? 3 : 4));
-    const pause = i ? (.25 + random() * .36) * ease : 0;
-    const band = (anomaly ? .44 - .076*difficulty : .29 - .14*difficulty) * ease;
-    const duration = (.46 + random() * .48) * ease;
-    const steadyBeat = steady && type === "beat";
-    const tempo = steadyBeat ? pulse : beats * (.95 + random() * .17);
-    const switching = i > 0 && open !== stages[i-1].open;
-    const lead = steadyBeat ? (switching ? .65 : .45)*ease :
-      anomaly && type === "beat" ? .24*ease : 0;
-    const cost = pause + (type === "beat" ? lead + tempo*n : reactionTime +
-      (type === "hold" ? duration + band*.5 : (n-1)*interval));
-    const retry = steadyBeat ? tempo :
-      anomaly ? (type === "hold" ? duration + band + reactionTime : tempo) : 0;
-    stages.push({type, n, pause, band, duration, tempo, lead, open, cost, retry});
+    const switching = i > 0 && open !== stages[i - 1].open;
+    const minTaps = tier === 0 ? 2 : 3;
+    const n =
+      type === "hold"
+        ? 1
+        : type === "beat"
+          ? 2 + Math.floor(random() * 2)
+          : minTaps + Math.floor(random() * (pace.maxTaps - minTaps + 1));
+    const pause = i ? (0.25 + random() * 0.36) * ease : 0;
+    const duration = (0.46 + random() * 0.48) * ease;
+    const tempo = pace.tempo + (steady ? 0 : (random() - 0.5) * 0.04 * ease);
+    const swap = switching ? pace.switchDelay : 0;
+    const lead = type === "beat" ? (steady ? 0.45 * ease + swap : 0.24 * ease) : 0;
+    const read = pace.read + swap;
+    const cost =
+      pause +
+      (type === "beat"
+        ? lead + tempo * n + beatOffset
+        : read + (type === "hold" ? duration + 0.2 * ease : (n - 1) * interval));
+    stages.push({ type, n, pause, band, duration, tempo, lead, open, cost });
     budget += cost;
   }
-  // Give long, late-chapter approaches more room for the first lunge.
-  const margin = (anomaly ? .95 - .18*difficulty : .46 - .34*difficulty) * ease;
-  // Reserve one retry through the final cue. A hold needs its entire
-  // duration again after a miss, whereas a lost beat costs one pulse.
-  // One missed pulse can be replayed. Include it in the pursuit clock
-  // even on ordinary doors, without stacking it on the anomaly reserve.
-  budget += Math.max(...stages.map(s => s.retry));
-  if (anomaly) budget += .59*difficulty*ease;
   return {
-    stages, tolerance, reduced, anomaly, steady, missedBeatAt: -Infinity, total: stages.reduce((n,s)=>n+s.n,0),
-    interval, margin, budget: budget + margin,
-    time: 0, index: 0, hits: 0, start: 0, beat: stages[0].tempo + stages[0].lead, held: null,
-    mistakes: 0, speed: 1, surge: 0, errorAt: -Infinity, done: false,
-    penalty: (.115 + .095*difficulty) / ease,
+    stages,
+    tolerance,
+    reduced,
+    steady,
+    missedBeatAt: -Infinity,
+    replayUntil: -Infinity,
+    freeBeats: pace.misses,
+    beatOffset,
+    pressure: pace.pressure,
+    total: stages.reduce((n, s) => n + s.n, 0),
+    interval,
+    margin,
+    budget,
+    time: 0,
+    index: 0,
+    hits: 0,
+    start: 0,
+    beat: stages[0].tempo + stages[0].lead,
+    held: null,
+    mistakes: 0,
+    speed: 1,
+    surge: 0,
+    errorAt: -Infinity,
+    done: false,
+    penalty: pace.penalty,
+    maxLoss: pace.maxLoss,
+    lunge: pace.lunge,
+    chargeAt: pace.chargeAt,
   };
 }
 
-// Fast hands can save time for recovery, but cannot bank whole seconds
-// before the last cue. Tighten the approach rate, never jump the clock.
-// Leave the final red pause intact and never undo a previous penalty.
+// Fast hands can make up a mistake but cannot bank seconds at the sill.
+// Never undo a lunge, shorten a pause or move the displayed target.
 function finalApproach(p, remaining, scale) {
   if (p.done || p.index !== p.stages.length - 1) return scale;
   const s = p.stages[p.index];
-  const cost = !p.hits ? s.cost : s.type === "beat"
-    ? p.beat - p.time + s.tempo * (s.n - p.hits - 1)
-    : (s.n - p.hits) * p.interval;
-  const retryUsed = p.mistakes || (s.type === "beat" && isFinite(p.missedBeatAt));
-  const reserve = retryUsed ? 0 : s.retry;
-  return Math.max(scale, remaining / (cost*p.speed + p.margin + reserve));
+  const cost = !p.hits
+    ? s.cost
+    : s.type === "beat"
+      ? p.beat - p.time + s.tempo * (s.n - p.hits - 1) + p.beatOffset
+      : (s.n - p.hits) * p.interval;
+  return Math.max(scale, remaining / ((cost + p.margin) * p.speed));
 }
 
 function doorFault(p) {
-  // A late finger can land just after the missed pulse was charged.
-  // Reject that tap without charging the same miss a second time.
-  if (p.anomaly && p.time - p.errorAt < .14) return false;
-  p.mistakes++;
-  p.errorAt = p.time;
-  // Spend the first two lunges in floor intervals. The third is a charge.
-  if (p.mistakes <= 2) p.surge += p.mistakes + (p.anomaly ? 0 : 1);
-  const penalty = p.anomaly ? p.penalty * (p.mistakes === 1 ? .15 : .6) : p.penalty;
-  p.speed = Math.min(2.8, p.speed + penalty);
   p.held = null;
+  if (p.time - p.errorAt < 0.14) return false;
+  p.errorAt = p.time;
+  p.mistakes++;
+  if (p.mistakes < p.chargeAt) p.surge += p.lunge * p.mistakes;
+  p.speed = Math.min(2.8, p.speed + p.penalty * (p.mistakes === 1 ? 0.5 : 1));
   return false;
 }
 
@@ -20255,22 +20339,28 @@ function crossedBeat(p, previous) {
 // A miss costs a beat, not the entire phrase. No tap can be banked
 // during a red interval, and a hold scores only on release.
 function advancePattern(p, dt, drill) {
+  const replay = Math.max(0, Math.min(dt, p.replayUntil - p.time));
   p.time += dt;
   const s = p.stages[p.index];
   if (s?.type === "beat" && p.time > p.beat + p.tolerance) {
     p.beat += s.tempo;
-    if (!p.steady || isFinite(p.missedBeatAt)) doorFault(p);
+    if (p.freeBeats > 0) {
+      p.freeBeats--;
+      // Keep the pursuer moving, with a little relief for the replay.
+      p.replayUntil = p.time + s.tempo;
+    } else doorFault(p);
     p.missedBeatAt = p.time;
   }
   if (p.held != null && p.time > p.held + s.duration + s.band) doorFault(p);
-  return drill ? advanceThreat(drill, dt) : dt * p.speed;
+  const chase = dt - 0.25 * replay;
+  return drill ? advanceThreat(drill, chase) : chase * p.speed;
 }
 
 function patternPress(p, open, release = false) {
   if (p.done || (release && p.held == null)) return false;
   const s = p.stages[p.index];
   // A late touch belongs to the missed pulse, not to the next one.
-  if (p.steady && s.type === "beat" && p.time - p.missedBeatAt < .14) return false;
+  if (s.type === "beat" && p.time - p.missedBeatAt < 0.14 && p.time < p.beat - p.tolerance) return false;
   if (p.time < p.start || open !== s.open) return doorFault(p);
   if (s.type === "hold") {
     if (!release) {
@@ -20300,22 +20390,38 @@ function patternPress(p, open, release = false) {
 
 // Practice has no pursuer or deadline. Both drills use the live input rules.
 function practicePattern(bab, kind, guided, reduced, random = Math.random) {
-  const p = doorPattern(bab, kind, reduced, random, true);
+  const p = doorPattern(bab, kind, reduced, random, 1);
   if (!guided) return p;
   const ease = reduced ? 1.35 : 1;
-  p.tolerance = (p.steady ? .42 : .25)*ease;
-  p.stages = ["tap","hold","beat","tap"].map((type,i,order) => ({
-    type, n: [3,1,3,2][i], open:openContact(kind,i,order.length),
-    pause:i ? 1.1*ease : 0, band:.65*ease, duration:.9*ease,
-    lead:type==="beat" ? .8*ease : 0, tempo:(p.steady ? 1.15 : .95)*ease
+  p.tolerance = (p.steady ? 0.42 : 0.25) * ease;
+  p.stages = ["tap", "hold", "beat", "tap"].map((type, i, order) => ({
+    type,
+    n: [3, 1, 3, 2][i],
+    open: openContact(kind, i, order.length),
+    pause: i ? 1.1 * ease : 0,
+    band: 0.65 * ease,
+    duration: 0.9 * ease,
+    lead: type === "beat" ? 0.8 * ease : 0,
+    tempo: (p.steady ? 1.15 : 0.95) * ease,
   }));
-  p.total = p.stages.reduce((n,s)=>n+s.n,0);
+  p.freeBeats = Infinity;
+  p.total = p.stages.reduce((n, s) => n + s.n, 0);
   p.beat = p.stages[0].tempo;
   return p;
 }
 
 if (typeof module !== "undefined")
-  module.exports = {crossedBeat, practicePattern, finalApproach, challengePattern, doorPattern, doorFault, advancePattern, patternPress};
+  module.exports = {
+    doorPace,
+    crossedBeat,
+    practicePattern,
+    finalApproach,
+    challengePattern,
+    doorPattern,
+    doorFault,
+    advancePattern,
+    patternPress,
+  };
 
 ;
 // Stable scene IDs, independent of the order on the chapter select screen.
@@ -20448,6 +20554,18 @@ function counterCrawl(c,x,feet,h,light) {
 // The latch continues to use the original event clock (including sounds,
 // boarding, hit detection and animations). Only an active jam changes speed.
 let drill = null;
+let previousPattern = "";
+
+function drillProgress(event) {
+  if (chapter === shopId) return visitor.minute / 360;
+  // Public stop numbers persist when a new survival circuit replaces stops.
+  if (chapter === 6 || chapter === 7) {
+    const n=stop.number-1;
+    return chapter===6 ? busHeat(n) : n/(n+11);
+  }
+  if (event.kind==="winch") return event.progress;
+  return index / Math.max(1,stops.length-2);
+}
 function doorTarget() {
   if (state === "travel" && stop.snag && t-hold >= stop.snag.release)
     return [stop.snag, "cage", t-hold];
@@ -20466,7 +20584,9 @@ function doorTarget() {
 function beginDrill(event, kind, now) {
   delete event.counter;
   const signal = kind === "signal";
-  const p = challengePattern(chapterNumber(chapter), event, kind, reduced);
+  const p = challengePattern(chapterNumber(chapter), event, kind, reduced,
+    Math.random, drillProgress(event), previousPattern);
+  if (!signal) previousPattern=p.signature;
   const deadline = signal ? stop.pursuer.at : event.deadline;
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
   const enemy = kind === "wedge" ? stop.actors.at(-1) : kind === "snare" && event.kind === "line" ? stop.mutant : null;
@@ -20474,7 +20594,7 @@ function beginDrill(event, kind, now) {
     enemy ? {depth:enemy.stock ? Dolls.releaseDepth : Gait.walk(enemy, now*npcRate).left} :
     event.kind === "cart" ? {progress:twinMotion(event,now).stride/boySteps} : null;
   const path = event.path = Stride.challenge(event,kind,now,deadline,
-    signal ? deadline-now : p.budget,chapter,anchor,p.anomaly);
+    signal ? deadline-now : p.budget,chapter,anchor);
   if (enemy) {
     // Actor poses use NPC clock units. The door uses event seconds.
     enemy.track = {start:now*npcRate, end:enemy.at, attack:true, sample:clock=>path.sample(clock/npcRate)};
@@ -20488,9 +20608,6 @@ function beginDrill(event, kind, now) {
   if (signal) {
     path.phase = anchor.phase;
     // These pursuers already supply their own short left/right sequences.
-    // A three-arrow sprint can last only 620 ms. Reserve enough of
-    // that approach for the impact pose to register after a first miss.
-    p.penalty *= Math.min(1,(deadline-now)/2);
     p.stages = [];
     return d;
   }
@@ -20818,11 +20935,11 @@ function bindTraining() {
   };
 
   el("practice").onclick = () => {
-    if (!ready || !logbook.available(selected) || chapterNumber(selected)<4) return;
+    if (!ready || !logbook.available(selected)) return;
     id = selected;
     fx.init();
     const title = train() ? words.rail.unknown : id===6 ? words.bus.odd :
-      id===dollId ? chapters[id].name : id===mineId ? words.training.brake : id===siteId ? words.training.cage :
+      id===dollId || chapterNumber(id)<=3 ? chapters[id].name : id===mineId ? words.training.brake : id===siteId ? words.training.cage :
       id===3 || id===4 ? words.odd+" · 00" : words.odd;
     slate("trainingSlate",words.chapter(digits(chapterNumber(id))),words.practice);
     el("trainingTitle").textContent = title;
@@ -20830,7 +20947,7 @@ function bindTraining() {
     mixButton.textContent = words.training.mix;
     faults.hidden = left.hidden = !train();
     faults.replaceChildren();
-    fault = "odd";
+    fault = id===shopId ? "shutter" : "odd";
     const canvas = right.firstElementChild;
     if (train()) {
       fault = "pressure";
@@ -20842,10 +20959,11 @@ function bindTraining() {
         faults.append(b);
       }
       railKeys(left.firstElementChild,canvas);
-    } else if (id===6) busButton(canvas);
+    } else if (id===shopId) shopKeys(canvas);
+    else if (id===6) busButton(canvas);
     else makeElevator(art.lift,art.interiors,art.cover,id).paintClose(canvas);
     left.setAttribute("aria-label",words.rail.open);
-    right.setAttribute("aria-label",(train() ? words.rail : id===6 ? words.bus : words).close);
+    right.setAttribute("aria-label",(train() ? words.rail : id===shopId ? words.shop : id===6 ? words.bus : words).close);
     begin(true);
     dialog.showModal();
   };
@@ -21325,6 +21443,7 @@ function start() {
   fx.init();
   if (state !== "menu" && state !== "result") return;
   resetDrill();
+  previousPattern = "";
   el("loading").textContent = "";
   el("result").close();
   el("menu").hidden = true;

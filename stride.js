@@ -163,7 +163,7 @@ const Stride = (() => {
     }
   }
 
-  function challenge(event, kind, start, end, duration, chapter, actor, anomaly = false) {
+  function challenge(event, kind, start, end, duration, chapter, actor) {
     let steps = length;
     if (kind === "shutter") steps = 4;
     if (kind === "cage") steps = 6;
@@ -178,7 +178,7 @@ const Stride = (() => {
     const dash = chapter >= 9 || kind === "signal" ? 6 : 4;
     // Small gaps (a hand under a shutter, someone climbing the cage)
     // start with a slower struggle, not a full-length hallway run.
-    return course(start,end,duration,steps,dash,steps < 14 ? .5 : 1,0,anomaly);
+    return course(start,end,duration,steps,dash,steps < 14 ? .5 : 1,0,true);
   }
   // A mistake spends actual floor intervals. Map the new position back
   // to the event clock, so collision and rendering cannot disagree.
@@ -188,12 +188,15 @@ const Stride = (() => {
     const leap = Math.min(p.surge,dt * (p.reduced ? 8 : 15));
     p.surge -= leap;
     const normal = now + dt * scale * p.speed;
-    if (!leap && p.mistakes < 3) return normal - now;
+    if (!leap && p.mistakes < p.chargeAt) return normal - now;
     // The short cage climb has six steps rather than sixteen.
-    const distance = p.anomaly ? leap * path.steps / length : leap;
-    const target = path.sample(normal).left - distance;
+    const distance = leap * path.steps / length;
+    // On a long sequence, one step can otherwise skip several seconds.
+    // Limit only the jump, never the sustained increase in pursuit speed.
+    const cap = normal + scale * p.maxLoss * leap / p.lunge;
+    const target = Math.max(path.sample(cap).left,path.sample(normal).left - distance);
     const rush = path.sample(now).left - dt * (p.reduced ? 8 : 12);
-    const left = p.mistakes >= 3 ? Math.min(rush,target) : target;
+    const left = p.mistakes >= p.chargeAt ? Math.min(rush,target) : target;
     return (left <= 0 ? deadline + 1e-7 : Math.max(normal,path.clockAt(left))) - now;
   }
   return {length, metres, speeds, seconds, course, landing, challenge, advance};

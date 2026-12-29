@@ -208,13 +208,13 @@ guncangan tambahan.
 
 ## Latihan sebelum bab janggal
 
-Di layar **Pilih bab**, pilih salah satu Bab 04–12 yang sudah terbuka.
+Di layar **Pilih bab**, pilih salah satu Bab 01–12 yang sudah terbuka.
 Tekan **Latihan** di samping tombol masuk. Kamu bisa kembali kapan saja
 tanpa mengubah rekor atau progres bab.
 
 - **Panduan** memperagakan ketukan, jeda merah, tekan-tahan, dan irama
   dalam empat tahap pelan. Ikuti aba-aba pada tombol yang menyala.
-- **Pola acak** memakai tempo dan variasi bab yang dipilih. Tidak ada
+- **Pola acak** memakai tempo akhir bab yang dipilih. Tidak ada
   pengejar atau batas waktu keseluruhan. Ulangi bagian yang meleset.
 - Di KRL, pilih **Macet**, **Padam**, **Pantul**, atau **Relai**. Gunakan
   panah kiri untuk tombol hijau dan kanan untuk jingga. Spasi menutup pintu.
@@ -232,44 +232,48 @@ papan ketik. Keempat aba-aba bisa berganti di tengah serangan.
 - **Ikuti irama** berarti ketuk sekali tiap kali garis mencapai zona terang.
 - **Tekan tahan** berarti tahan hingga muncul **Lepas!** lalu segera lepas.
 
-Di Bab 01–07, bunyi irama menandai awal zona hijau. Ketuk sekali saat
-tombol menyala. Jarak antarketukan tetap 1 detik di Bab 01–03, 0,95 detik
-di Bab 04–06, dan 0,90 detik di Bab 07. Sekali per gangguan, jika satu
-bunyi terlewat, tunggu bunyi berikutnya. Hitungan tetap sama dan hantu
-terus mendekat tanpa menyambar. Salah tombol tetap dihitung.
+Bunyi irama menandai awal zona hijau di Bab 01–07 dan bagian tengah
+zona di Bab 08–12. Ketuk sekali saat tombol menyala. Garis merah tipis
+menunjukkan sisa jarak pengejar. Angka di kanan menunjukkan tahap saat ini.
 
-Angka di kanan menunjukkan tahap saat ini. Garis merah tipis menunjukkan
-sisa jarak ke pintu. Salah tombol, melewatkan irama setelah kesempatan
-mengulang habis, menekan saat jeda,
-atau melepas di luar zona membuat hantu menyambar lebih dekat dan makin
-cepat sampai akhir serangan. Ketukan selama jeda tidak disimpan.
-Perhatikan geraknya. Anak di apartemen bisa melompati keranjang, sosok
-di sekolah bisa menjatuhkan diri dari atas, dan pekerja di proyek bisa
-menarik tubuhnya naik dengan kedua tangan. Setelah menyambar, hantu
-terus mengejar dari tempat ia mendarat. Kesalahan beruntun tetap
-mempercepat serangan meski animasi sebelumnya masih berlangsung.
-Pada pola biasa, kesalahan pertama memangkas dua langkah acuan dan
-kesalahan kedua tiga langkah lagi. Bab awal memakai dua atau tiga tahap.
-Pola biasa di Menara Kasumi bisa mencapai tujuh tahap.
+### Kesulitan gangguan
 
-Pada lantai, halte, atau stasiun janggal, lift barang yang tersangkut,
-dan gangguan rem tambang, polanya paling panjang enam tahap dengan
-maksimal tujuh ketukan per tahap. Waktu untuk mengikuti irama dan melepas
-tombol lebih panjang. Kesalahan pertama memangkas 1/16 jalur dan kesalahan
-kedua 2/16 jalur. Selama 140 milidetik setelah kesalahan, ketukan yang
-meleset tidak menambah hukuman. Ketukan yang tepat tetap diterima.
+Pintu tertahan dan kejadian janggal menggunakan aturan waktu yang sama.
+Urutan, jumlah ketukan, durasi tahan, dan jeda diacak. Gim mengundi ulang
+jika urutan tombol dan hitungannya sama dengan gangguan sebelumnya.
 
-Pada kedua jenis pola, kesalahan ketiga memicu serbuan setidaknya 6×,
-atau 4× bila pengurangan gerakan aktif. Mode ini juga memperlebar waktu
-respons dan meringankan hukuman.
+| Bab | Tahap | Ketuk per rentetan | Waktu melepas | Irama yang boleh terlewat |
+|---|---|---|---|---|
+| 01–03 | 2–3 | 2–4 | 650 ms | 2 |
+| 04–07 | 3–5 | 3–5 | 500 ms | 1 |
+| 08–10 | 4–6 | 3–7 | 380 ms | 1 |
+| 11–12 | 5–7 | 3–9 | 300 ms | 0 |
 
-Waktu yang dihemat di awal bisa membantu mengejar ketertinggalan.
-Di Bab 08–11, irama pertama tiap tahap janggal mendapat tambahan 240
-milidetik untuk membaca aba-aba. Jika belum melakukan kesalahan, cadangan waktu
-tetap tersedia untuk mencoba lagi pada tahap terakhir. Di Bab 11, waktu
-melepas tombol sekitar 356 milidetik tanpa pengurangan gerakan.
-Jeda merah tetap termasuk dalam hitungan. Sinyal panah pendek di KRL
-memakai batas tersendiri sesuai panjang urutan dan pergantian arah.
+Setiap gangguan memiliki jatah irama terlewat sendiri. Jika masih ada
+jatah, tunggu bunyi berikutnya. Pengejar tetap mendekat tanpa menyambar.
+Kesalahan tombol, menekan saat merah, dan melepas di luar zona langsung
+dihitung. Selama 140 milidetik setelah kesalahan, ketukan meleset tidak
+menambah hukuman. Ketukan yang tepat tetap diterima.
+
+Setelah menyambar, hantu mempertahankan jarak yang sudah ditempuh dan
+bergerak lebih cepat. Satu sambaran punya batas waktu yang bisa diambil
+agar jarak yang pendek atau pola yang panjang tidak memicu kekalahan
+seketika. Hantu menyerbu pada kesalahan keempat di Bab 01–03, ketiga di
+Bab 04–10, dan kedua di Bab 11–12. Mode pengurangan gerakan memperlebar
+zona dan memperlambat serbuan.
+
+Tekanan naik dari 80% menuju 100% mengikuti posisi hentian atau jam
+jaga di minimarket. Nomor halte dan stasiun terus bertambah setelah
+terminal. Di tambang, lima gangguan rem berurutan memakai 80%, 85%,
+90%, 95%, lalu 100% di B01. Dalam satu bab, makin tinggi tekanan,
+makin pendek cadangan waktu dan makin besar peluang mendapat tahap tambahan.
+
+Perhitungan mencakup seluruh jeda dan irama. Acuannya 300 ms untuk
+merespons, 190 ms antarketukan, dan 200 ms untuk melepas setelah aba-aba.
+Di KRL, pindah tombol mendapat tambahan 200 ms. Dengan tempo acuan dan
+tekanan penuh, target sisa waktu berurutan dari Bab 01 hingga 12 adalah
+2,50 / 2,20 / 1,90 / 1,70 / 1,50 / 1,30 / 1,15 / 0,95 / 0,80 / 0,65 /
+0,45 / 0,35 detik. Waktu yang tersisa bergantung pada respons pemain.
 
 ## Bab 12 · Gudang Manekin
 
@@ -475,7 +479,7 @@ sendiri. Tunggu sampai salah satu tombol menyala.
 
 Saat muncul **Ikuti irama**, ketuk sekali tiap bunyi. Bunyi menandai awal
 zona hijau. Dalam permainan dan latihan **Pola acak**, jarak antarketukan
-tetap 0,90 detik dan zona hijau berlangsung 0,64 detik. Kamu mendapat
+berkisar 0,90–0,92 detik dan zona hijau berlangsung 0,64–0,65 detik. Kamu mendapat
 tambahan 0,20 detik sebelum irama pertama jika harus berganti tombol.
 **Panduan** dan mode pengurangan gerak tetap lebih pelan.
 

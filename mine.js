@@ -52,7 +52,7 @@ function mineRoute(seal, reduced, random = Math.random) {
     level.actors.push(ghost);
     level.breach=ghost;
     if (jam) {
-      level.wedge={kind:"winch",launch:.94,release:rush,deadline:at,
+      level.wedge={kind:"winch",progress:jams.indexOf(i)/(jams.length-1),launch:.94,release:rush,deadline:at,
         needed:1,strokes:[],end:Infinity,lastTap:-Infinity};
     }
     return level;

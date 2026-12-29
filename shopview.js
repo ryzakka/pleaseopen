@@ -146,9 +146,9 @@ function shopResultPhoto(g, lost) {
     );
   });
 }
-function shopKeys() {
-  for (const up of [false, true]) {
-    const g = el(up ? "openKey" : "key").getContext("2d");
+function shopKeys(practiceKey) {
+  for (const up of practiceKey ? [false] : [false,true]) {
+    const g = (practiceKey ?? el(up ? "openKey" : "key")).getContext("2d");
     g.clearRect(0, 0, 192, 192);
     for (const [r, colors] of [
       [95, ["#77746b", "#000", "#a6a297"]],

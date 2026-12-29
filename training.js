@@ -116,11 +116,11 @@ function bindTraining() {
   };
 
   el("practice").onclick = () => {
-    if (!ready || !logbook.available(selected) || chapterNumber(selected)<4) return;
+    if (!ready || !logbook.available(selected)) return;
     id = selected;
     fx.init();
     const title = train() ? words.rail.unknown : id===6 ? words.bus.odd :
-      id===dollId ? chapters[id].name : id===mineId ? words.training.brake : id===siteId ? words.training.cage :
+      id===dollId || chapterNumber(id)<=3 ? chapters[id].name : id===mineId ? words.training.brake : id===siteId ? words.training.cage :
       id===3 || id===4 ? words.odd+" · 00" : words.odd;
     slate("trainingSlate",words.chapter(digits(chapterNumber(id))),words.practice);
     el("trainingTitle").textContent = title;
@@ -128,7 +128,7 @@ function bindTraining() {
     mixButton.textContent = words.training.mix;
     faults.hidden = left.hidden = !train();
     faults.replaceChildren();
-    fault = "odd";
+    fault = id===shopId ? "shutter" : "odd";
     const canvas = right.firstElementChild;
     if (train()) {
       fault = "pressure";
@@ -140,10 +140,11 @@ function bindTraining() {
         faults.append(b);
       }
       railKeys(left.firstElementChild,canvas);
-    } else if (id===6) busButton(canvas);
+    } else if (id===shopId) shopKeys(canvas);
+    else if (id===6) busButton(canvas);
     else makeElevator(art.lift,art.interiors,art.cover,id).paintClose(canvas);
     left.setAttribute("aria-label",words.rail.open);
-    right.setAttribute("aria-label",(train() ? words.rail : id===6 ? words.bus : words).close);
+    right.setAttribute("aria-label",(train() ? words.rail : id===shopId ? words.shop : id===6 ? words.bus : words).close);
     begin(true);
     dialog.showModal();
   };

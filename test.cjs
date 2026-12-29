@@ -4574,7 +4574,7 @@ test("Rail switch deadlines contract with distance and allow extra time for redu
 });
 
 const Stride = require("./stride.js");
-const {crossedBeat, practicePattern, challengePattern, doorPattern, advancePattern, patternPress, finalApproach, doorFault} = require("./cadence.js");
+const {doorPace, crossedBeat, practicePattern, challengePattern, doorPattern, advancePattern, patternPress, finalApproach, doorFault} = require("./cadence.js");
 
 test("Guided rehearsal teaches all four actions, including every Aone contact order", () => {
   for (const [kind, order] of Object.entries({
@@ -4626,30 +4626,53 @@ test("Random practice has the chapter's live cadence, including reduced motion",
   }
 });
 
-test("The last anomaly hold retains a retry even after an early fast stage", () => {
-  for (const [bab,mode,event] of [[7,"forest",{fault:"pressure"}],
-    [10,"cage",{fault:"cut"}], [11,"wedge",{kind:"winch"}]]) {
-    let seed = 737;
-    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    let holds = 0;
-    for (let i=0;i<100;i++) {
-      const p = challengePattern(bab,event,mode,false,random);
-      const last = p.stages.at(-1);
-      if (last.type !== "hold") continue;
-      holds++;
-      p.index = p.stages.length-1;
-      assert.ok(last.band>=.35);
-      const remaining = last.cost+6;
-      const initial = finalApproach(p,remaining,1);
-      assert.ok(remaining/initial > last.cost+last.duration+last.band+.39);
-      doorFault(p);
-      assert.ok(finalApproach(p,remaining,1)>initial);
+test("Reference hands finish with the chapter reserve, including red pauses and side changes",()=>{
+  let seed=498;
+  const random=()=>(seed=seed*16807%2147483647)/2147483647;
+  const margins=[2.5,2.2,1.9,1.7,1.5,1.3,1.15,.95,.80,.65,.45,.35];
+  for(let bab=1;bab<=12;bab++) for(const progress of [0,.5,1]){
+    const pressure=.8+.2*progress;
+    const patterns=new Set();
+    let previous="";
+    for(let i=0;i<80;i++){
+      const kind=bab===7?"relay":bab===1?"cart":"jam";
+      const p=challengePattern(bab,{kind},"snare",false,random,progress,previous);
+      patterns.add(p.signature);
+      previous=p.signature;
+      assert.equal(p.pressure,pressure);
+      const [min,max]=[[2,2],[2,3],[2,3],[3,3],[3,4],[3,4],[4,5],[4,5],[4,5],[5,6],[5,6],[5,7]][bab-1];
+      assert.ok(p.stages.length>=min && p.stages.length<=max);
+      assert.ok(p.stages.every(s=>s.n<=(bab<=3?4:bab<=7?5:bab<=10?7:9)));
+      let spent=0,scale=1;
+      const wait=dt=>spent+=advancePattern(p,dt)*scale;
+      for(const [j,s] of p.stages.entries()){
+        const swap=j>0 && s.open!==p.stages[j-1].open;
+        wait(s.pause);
+        for(let k=0;k<s.n;k++){
+          wait(s.type==="beat"?p.beat-p.time+(p.steady?.26-p.tolerance:.12):k?.19:swap?.50:.30);
+          if(s.type==="hold"){
+            assert.equal(patternPress(p,s.open),false);
+            wait(s.duration+.2);
+          }
+          assert.ok(patternPress(p,s.open,s.type==="hold"));
+          scale=finalApproach(p,p.budget-spent,scale);
+        }
+      }
+      assert.ok(p.done && !p.mistakes);
+      assert.ok(Math.abs((p.budget-spent)/scale-margins[bab-1]/pressure)<1e-8);
     }
-    assert.ok(holds>0);
+    assert.ok(patterns.size>=8);
   }
 });
 
-test("Chapters 1–7 allow one missed pulse per encounter, including ordinary doors", () => {
+test("Kuroiwa's five brake failures raise pressure from 80% to 100% in order",()=>{
+  const {mineRoute}=require("./mine.js");
+  const jams=mineRoute(seal,false).filter(s=>s.wedge);
+  assert.deepEqual(jams.map(s=>Math.round(100*doorPace(11,s.wedge.progress).pressure)),[80,85,90,95,100]);
+  assert.equal(jams.at(-1).floor,1);
+});
+
+test("Chapters 1–7 allow two early or one intermediate missed pulse per encounter", () => {
   for (let bab=1;bab<=7;bab++) for (const reduced of [false,true]) {
     const ease = reduced ? 1.35 : 1;
     const kind = bab===7 ? "relay" : bab===3 ? "shutter" : "hook";
@@ -4658,15 +4681,15 @@ test("Chapters 1–7 allow one missed pulse per encounter, including ordinary do
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     let played = 0;
     for (let run=0;run<50;run++) {
-      const p = doorPattern(bab,kind,reduced,random,bab===7);
+      const p = doorPattern(bab,kind,reduced,random);
       const i = p.stages.findIndex(s=>s.type==="beat");
       if (i<0) continue;
       played++;
       const s=p.stages[i];
-      const period=bab<=3 ? 1 : bab<=6 ? .95 : .90;
+      const period=[1.08,1.04,1,.98,.95,.92,.90][bab-1];
       assert.equal(s.tempo,period*ease);
-      assert.ok(Math.abs(p.tolerance*2-(period-.26)*ease)<1e-8);
-      assert.ok(p.budget>=p.stages.reduce((sum,item)=>sum+item.cost,0)+s.tempo);
+      assert.ok(Math.abs(p.tolerance*2-[.83,.79,.75,.71,.68,.65,.64][bab-1]*ease)<1e-8);
+      assert.ok(p.budget>p.stages.reduce((sum,item)=>sum+item.cost,0)+s.tempo*(bab<=3?1.75:1));
       p.index=i;
       p.beat=s.tempo+s.lead;
       advancePattern(p,p.beat+p.tolerance+.03);
@@ -4679,6 +4702,10 @@ test("Chapters 1–7 allow one missed pulse per encounter, including ordinary do
       assert.ok(crossedBeat(p,p.time-.02));
       advancePattern(p,.55);
       assert.ok(patternPress(p,s.open));
+      if (bab<=3) {
+        advancePattern(p,p.beat+p.tolerance-p.time+.01);
+        assert.equal(p.mistakes,0);
+      }
       advancePattern(p,p.beat+p.tolerance-p.time+.01);
       assert.equal(p.mistakes,1);
       assert.ok(p.surge>0);
@@ -4687,9 +4714,9 @@ test("Chapters 1–7 allow one missed pulse per encounter, including ordinary do
   }
 });
 
-test("Later chapters still penalize the first missed pulse and sound at the midpoint", () => {
-  for (let bab=8;bab<=11;bab++) {
-    const p=doorPattern(bab,"jam",false,()=>0,true);
+test("Chapters 8–10 forgive one miss, 11–12 none, and cues sound at midpoint", () => {
+  for (let bab=8;bab<=12;bab++) {
+    const p=doorPattern(bab,"jam",false,()=>0);
     p.index=p.stages.findIndex(s=>s.type==="beat");
     p.beat=p.stages[p.index].tempo+p.stages[p.index].lead;
     advancePattern(p,p.beat-p.tolerance+.01);
@@ -4697,6 +4724,10 @@ test("Later chapters still penalize the first missed pulse and sound at the midp
     advancePattern(p,p.tolerance);
     assert.equal(crossedBeat(p,p.time-.02),true);
     advancePattern(p,p.tolerance);
+    if(bab<=10) {
+      assert.equal(p.mistakes,0);
+      advancePattern(p,p.beat+p.tolerance-p.time+.01);
+    }
     assert.equal(p.mistakes,1);
   }
 });
@@ -4716,7 +4747,7 @@ test("All four station faults use a steady beat and allow time to switch sides",
           assert.equal(s.tempo,.90*ease);
           const switched = j>0 && s.open!==p.stages[j-1].open;
           assert.equal(s.lead,(switched ? .65 : .45)*ease);
-          assert.equal(s.cost,s.pause+(s.lead+s.n*s.tempo));
+          assert.equal(s.cost,s.pause+(s.lead+s.n*s.tempo+p.beatOffset));
         }
       }
     }
@@ -4745,42 +4776,35 @@ test("Station audio cues fire once when green begins, including in both practice
   }
 });
 
-test("Only unlisted stops and hoist failures receive the wider timing windows", () => {
-  for (const [bab, mode, event] of [
-    [1,"snare",{kind:"cart"}], [3,"shutter",{}], [7,"signal",{}],
-    [8,"snare",{kind:"line"}], [10,"wedge",{kind:"cane"}],
-  ]) {
-    assert.deepEqual(challengePattern(bab,event,mode,false,()=>0),
-      doorPattern(bab,event.kind || mode,false,()=>0));
-  }
-  for (const [bab, mode, event] of [
-    [4,"odd",{}], [5,"odd",{}], [6,"snare",{kind:"phantom"}],
-    [7,"forest",{fault:"relay"}], [8,"snare",{kind:"phantom"}],
-    [9,"odd",{}], [10,"cage",{}], [11,"wedge",{kind:"winch"}],
-  ]) {
-    for (const reduced of [false,true]) for (const roll of [0,.99]) {
-      const p = challengePattern(bab,event,mode,reduced,()=>roll);
-      assert.ok(p.anomaly && p.stages.length <= 6);
-      assert.ok(p.stages.every(s=>s.n<=7 && s.band>=.27));
-      assert.ok(p.margin>=.53 && p.tolerance>=.125);
+test("Every jam on a route shares its chapter limits regardless of path length",()=>{
+  for(let bab=1;bab<=12;bab++) for(const reduced of [true,false]) {
+    const level=doorPace(bab,.4,reduced);
+    for(const mode of ["shutter","snare","odd","forest","cage","wedge"]) {
+      const p=challengePattern(bab,{},mode,reduced,()=>.5,.4);
+      assert.equal(p.margin,level.margin);
+      assert.equal(p.tolerance,level.tolerance);
+      assert.equal(p.freeBeats,level.misses);
+      assert.ok(p.stages.every(s=>s.band===level.band));
     }
   }
 });
 
 test("A late tap after an anomaly beat misses once and the next pulse is playable", () => {
   const p = challengePattern(8,{kind:"phantom"},"snare",false,()=>0);
-  assert.equal(p.stages[0].type,"beat");
   advancePattern(p,p.beat+p.tolerance+.01);
+  assert.equal(p.freeBeats,0);
+  assert.equal(p.stages[0].type,"beat");
+  advancePattern(p,p.beat+p.tolerance-p.time+.01);
   advancePattern(p,.04);
   assert.equal(patternPress(p,false),false);
   assert.equal(p.hits,0);
   assert.equal(p.mistakes,1);
-  assert.equal(p.surge,1);
+  assert.equal(p.surge,1.25);
   advancePattern(p,p.beat-p.time);
   assert.ok(patternPress(p,false));
   assert.equal(patternPress(p,true),false);
   assert.equal(p.mistakes,2);
-  assert.equal(p.surge,3);
+  assert.equal(p.surge,3.75);
   advancePattern(p,.15);
   assert.equal(patternPress(p,true),false);
   assert.equal(p.mistakes,3);
@@ -4788,11 +4812,11 @@ test("A late tap after an anomaly beat misses once and the next pulse is playabl
 
 test("A player can recover from an early wrong button on both long and short anomaly paths", () => {
   for (const [bab, chapter, mode, event] of [
-    [7,7,"forest",{fault:"relay"}], [10,9,"cage",{}], [11,10,"wedge",{kind:"winch"}],
+    [3,8,"shutter",{}], [7,7,"forest",{fault:"relay"}], [10,9,"cage",{}], [11,10,"wedge",{kind:"winch"}], [12,11,"wedge",{kind:"plastic"}],
   ]) {
     const p = challengePattern(bab,event,mode,false,()=>0);
     const deadline = 5;
-    const path = Stride.challenge(event,mode,0,deadline,p.budget,chapter,{depth:8},p.anomaly);
+    const path = Stride.challenge(event,mode,0,deadline,p.budget,chapter,{depth:bab===12?2.35:8});
     const d = {p,event:{path},now:0,deadline,scale:deadline/p.budget};
     function wait(dt) {
       while (dt>1e-8) {
@@ -4804,13 +4828,13 @@ test("A player can recover from an early wrong button on both long and short ano
     }
     assert.equal(patternPress(p,!p.stages[0].open),false);
     wait(.08);
-    assert.ok(path.sample(d.now).u < .1);
+    assert.ok(path.sample(d.now).u < .15);
     while (!p.done) {
       const s = p.stages[p.index];
-      wait(s.type==="beat" ? p.beat-p.time : Math.max(0,p.start-p.time)+(p.hits ? .175 : .31));
+      wait(s.type==="beat" ? p.beat-p.time : Math.max(0,p.start-p.time)+(p.hits ? .145 : .23));
       if (s.type==="hold") {
         patternPress(p,s.open);
-        wait(s.duration+.21);
+        wait(s.duration+.12);
       }
       assert.ok(patternPress(p,s.open,s.type==="hold"));
       d.scale = finalApproach(p,deadline-d.now,d.scale);
@@ -4823,7 +4847,7 @@ test("Every chapter can finish its jam before impact with just the existing acti
   let seed = 937;
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const modes = new Set();
-  for (let bab=1; bab<=11; bab++) for (const reduced of [true,false]) {
+  for (let bab=1; bab<=12; bab++) for (const reduced of [true,false]) {
     for (let n=0; n<110; n++) {
       const kind = bab===7 ? ["pressure","power","relay","rebound"][n%4] : bab<=2 ? "cart" : "jam";
       const p = doorPattern(bab, kind, reduced, random);
@@ -4867,6 +4891,7 @@ test("A red interval rejects surplus taps and accelerates the threat without mov
   assert.ok(advancePattern(p,.07)>.07);
   assert.equal(p.start,target);
   assert.equal(p.time,.07);
+  advancePattern(p,.08);
   const speed=p.speed;
   assert.equal(patternPress(p,false),false);
   assert.ok(p.speed>speed);
@@ -4901,7 +4926,8 @@ test("Off-beat and wrong-switch taps never pay a tooth, missed beats retry at th
   assert.equal(patternPress(p,false),false);
   advancePattern(p,beat+p.tolerance+.01);
   assert.equal(p.beat,beat+stage.tempo);
-  assert.equal(p.mistakes,2);
+  assert.equal(p.mistakes,1);
+  assert.equal(p.freeBeats,0);
   advancePattern(p,p.beat-p.time);
   assert.equal(patternPress(p,true),false);
   assert.equal(p.hits,0);
@@ -4922,8 +4948,7 @@ test("The final cue cannot inherit banked seconds, even after very fast taps", (
     const remaining = last.cost+3;
     const rate = finalApproach(p,remaining,1);
     const spare = remaining/rate-last.cost;
-    const retry = bab<=7 && last.type==="beat" ? last.tempo : 0;
-    assert.ok(Math.abs(spare-(.46-.34*(bab-1)/9)-retry)<1e-9);
+    assert.ok(Math.abs(spare-p.margin)<1e-9);
     assert.equal(finalApproach(p,.05,rate),rate);
     if (last.type==="tap" && last.n>1) {
       p.hits = last.n-1;
@@ -4944,9 +4969,12 @@ test("Faults stack even during a lunge and never move a hold or beat target", ()
   assert.ok(debit>advancePattern(normal,.2));
   assert.ok(debit>advancePattern(slow,.2));
   assert.equal(p.beat,beat);
-  assert.ok(Math.abs(p.tolerance-.081)<1e-9);
+  assert.ok(Math.abs(p.tolerance-.20)<1e-9);
   const speed=p.speed;
   doorFault(p);
+  doorFault(p);
+  assert.equal(p.mistakes,2); // one touch cannot charge twice
+  advancePattern(p,.15);
   doorFault(p);
   assert.ok(p.speed>speed && p.mistakes===3);
   const path = Stride.course(0,8,8);
@@ -5146,7 +5174,7 @@ test("Faults consume real steps, keep their gains and end in a full charge acros
         assert.ok(path.sample(d.now).left<before);
       }
     }
-    for (const gain of [2,3]) {
+    for (const gain of [.5,1,1.5]) {
       doorFault(p);
       const initial=path.sample(d.now).left;
       run(fps/2);
@@ -5154,9 +5182,9 @@ test("Faults consume real steps, keep their gains and end in a full charge acros
     }
     doorFault(p);
     run(fps/2);
-    assert.ok(path.sample(d.now).left<3);
+    assert.ok(path.sample(d.now).left<4);
     while (d.now<8) run(1);
-    assert.ok(p.time<1.8);
+    assert.ok(p.time<2.4);
   }
 });
 
@@ -5659,7 +5687,8 @@ test("A plastic hand accepts only Close and the same pattern can release the gat
   const {lastPortrait}=require("./cinema.js");
   const wedge=level.wedge;
   const p=challengePattern(12,wedge,"wedge",false,()=>.4);
-  assert.ok(p.anomaly);
+  assert.equal(p.chargeAt,2);
+  assert.equal(p.freeBeats,0);
   assert.ok(p.stages.every(s=>!s.open && ["hold","beat","tap"].includes(s.type)));
   wedge.patterned=true;
   wedge.needed=p.total;
@@ -5715,5 +5744,59 @@ test("Shirogane lamps dip independently after latching and follow the glass stri
     assert.equal(frame(hold).dim,0);
     assert.equal(frame(hold).hall,0);
     assert.equal(frame(hold+.7),null);
+  }
+});
+
+test("A repeat rerolls the actual inputs, not just a different pause", () => {
+  let draws=0;
+  const first=challengePattern(1,{kind:"cart"},"snare",false,()=>{draws++;return 0;});
+  // Recreate the same first draw, then take the other end of the range.
+  const random=()=>draws-- > 0 ? 0 : .95;
+  const next=challengePattern(1,{kind:"cart"},"snare",false,random,1,first.signature);
+  assert.notEqual(next.signature,first.signature);
+  assert.deepEqual(next.stages.map(s=>s.n),[4,4]);
+});
+
+test("Two early mistakes on the four-step shutter still leave time to recover", () => {
+  for(const roll of [0,.3,.75,.99]) {
+    const p=challengePattern(3,{},"shutter",false,()=>roll);
+    const path=Stride.challenge({},"shutter",0,4,p.budget,8);
+    const d={p,event:{path},now:0,deadline:4,scale:4/p.budget};
+    function wait(dt) {
+      while(dt>1e-8) {
+        const tick=Math.min(dt,1/60);
+        d.now+=advancePattern(p,tick,d);
+        assert.ok(d.now<d.deadline);
+        dt-=tick;
+      }
+    }
+    for(let i=0;i<2;i++) {
+      assert.equal(patternPress(p,true),false);
+      wait(.18);
+    }
+    assert.equal(p.mistakes,2);
+    while(!p.done) {
+      const s=p.stages[p.index];
+      wait(s.type==="beat" ? p.beat-p.time : p.hits ? .19 : Math.max(0,p.start-p.time)+.30);
+      if(s.type==="hold") {
+        patternPress(p,false);
+        wait(s.duration+.2);
+      }
+      assert.ok(patternPress(p,false,s.type==="hold"));
+      d.scale=finalApproach(p,d.deadline-d.now,d.scale);
+    }
+    assert.equal(p.mistakes,2);
+  }
+});
+
+test("Fault escalation and release windows follow the four campaign bands", () => {
+  for(let bab=1;bab<=12;bab++) {
+    const tier=bab<=3?0:bab<=7?1:bab<=10?2:3;
+    const p=challengePattern(bab,{},"jam",false);
+    assert.equal(p.chargeAt,[4,3,3,2][tier]);
+    assert.ok(p.stages.every(s=>s.band===[.65,.5,.38,.30][tier]));
+    const early=doorPace(bab,0),late=doorPace(bab,1),soft=doorPace(bab,1,true);
+    assert.ok(early.margin>late.margin && early.tempo>late.tempo && early.penalty<late.penalty);
+    assert.ok(soft.margin>late.margin && soft.lunge<late.lunge && soft.band>late.band);
   }
 });

@@ -1,6 +1,18 @@
 // The latch continues to use the original event clock (including sounds,
 // boarding, hit detection and animations). Only an active jam changes speed.
 let drill = null;
+let previousPattern = "";
+
+function drillProgress(event) {
+  if (chapter === shopId) return visitor.minute / 360;
+  // Public stop numbers persist when a new survival circuit replaces stops.
+  if (chapter === 6 || chapter === 7) {
+    const n=stop.number-1;
+    return chapter===6 ? busHeat(n) : n/(n+11);
+  }
+  if (event.kind==="winch") return event.progress;
+  return index / Math.max(1,stops.length-2);
+}
 function doorTarget() {
   if (state === "travel" && stop.snag && t-hold >= stop.snag.release)
     return [stop.snag, "cage", t-hold];
@@ -19,7 +31,9 @@ function doorTarget() {
 function beginDrill(event, kind, now) {
   delete event.counter;
   const signal = kind === "signal";
-  const p = challengePattern(chapterNumber(chapter), event, kind, reduced);
+  const p = challengePattern(chapterNumber(chapter), event, kind, reduced,
+    Math.random, drillProgress(event), previousPattern);
+  if (!signal) previousPattern=p.signature;
   const deadline = signal ? stop.pursuer.at : event.deadline;
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
   const enemy = kind === "wedge" ? stop.actors.at(-1) : kind === "snare" && event.kind === "line" ? stop.mutant : null;
@@ -27,7 +41,7 @@ function beginDrill(event, kind, now) {
     enemy ? {depth:enemy.stock ? Dolls.releaseDepth : Gait.walk(enemy, now*npcRate).left} :
     event.kind === "cart" ? {progress:twinMotion(event,now).stride/boySteps} : null;
   const path = event.path = Stride.challenge(event,kind,now,deadline,
-    signal ? deadline-now : p.budget,chapter,anchor,p.anomaly);
+    signal ? deadline-now : p.budget,chapter,anchor);
   if (enemy) {
     // Actor poses use NPC clock units. The door uses event seconds.
     enemy.track = {start:now*npcRate, end:enemy.at, attack:true, sample:clock=>path.sample(clock/npcRate)};
@@ -41,9 +55,6 @@ function beginDrill(event, kind, now) {
   if (signal) {
     path.phase = anchor.phase;
     // These pursuers already supply their own short left/right sequences.
-    // A three-arrow sprint can last only 620 ms. Reserve enough of
-    // that approach for the impact pose to register after a first miss.
-    p.penalty *= Math.min(1,(deadline-now)/2);
     p.stages = [];
     return d;
   }
