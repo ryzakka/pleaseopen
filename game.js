@@ -497,7 +497,7 @@ function leaveLanding() {
 function boardPassenger(a) {
   boardingAt = a.at / npcRate;
   passengers.push(a);
-  fx.board(Math.sign(a.lane) || -1, a.chair || a.stage, a.panic);
+  fx.board(Math.sign(a.lane) || -1, a.chair, a.panic);
   el("aboard").textContent = digits(passengers.length);
   if (!reduced)
     el("count").animate(
@@ -1263,7 +1263,7 @@ function renderScene() {
         )
       : 0;
   if ((shock || impact || stop.dimAt != null || threat || chapter===dollId) && !reduced)
-    cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0, (warehouse?.dim ?? 0)*.65)));
+    cab.style.setProperty("--dip", String(Math.max(dim * 0.14, hit?.dim ?? 0, warehouse?.blackout ?? (warehouse?.dim ?? 0)*.65)));
   const shutting = isFinite(shut);
   const progress = moving ? 1 : shutting ? (t - shut) / closing : t / opening;
   const doorTime = moving ? 1 + t / closing : progress;
@@ -1344,8 +1344,9 @@ function renderScene() {
     (ride ? .078 * recoil((moving ? t - hold : t + ride.duration) - ride.brake, 10, 4) : 0)
   );
   elevator.light(ctx, t, reduced, layout.aspect, snag ? snag.roll*6 : pendulum);
-  if (snag && snag.blackout) {
-    ctx.fillStyle = "rgba(2,3,6,"+snag.blackout+")";
+  const blackout = warehouse?.blackout ?? snag?.blackout;
+  if (blackout) {
+    ctx.fillStyle = "rgba(2,3,6,"+blackout+")";
     ctx.fillRect(-24,-24,1008,588);
   }
   if (moving && !reduced) {

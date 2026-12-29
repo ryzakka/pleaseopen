@@ -341,7 +341,8 @@ langkah pegawai. Kepala bisa miring sedikit atau kelingking berkedut hanya
 sekali. Segera tutup pintu begitu melihatnya.
 
 Dua hentian acak menampilkan panggung putar, satu dengan balerina dan satu
-dengan pasangan berdansa. Biarkan pegawai pengiring masuk jika hanya
+dengan pasangan berdansa. Panggung tetap di tempatnya saat pegawai masuk
+lift. Biarkan pegawai pengiring masuk jika hanya
 dudukan yang berputar. Segera tutup jika pergelangan tangan balerina turun
 atau penari bergaun merah menoleh dari pasangannya. Setiap panggung bisa
 aman atau berhantu. Ada sedikitnya empat hentian lain di antara keduanya.
@@ -349,7 +350,12 @@ aman atau berhantu. Ada sedikitnya empat hentian lain di antara keduanya.
 Kotak musik mengikuti putaran dudukan. Sesekali roda tersendat dan nada
 berikutnya terlambat. Ini bisa terjadi pada kedua jenis manekin. Gerak
 pergelangan atau kepala tetap menjadi petunjuk. Pengaturan Kurangi Gerakan
-menonaktifkan sendatan tanpa menghilangkan musik.
+menonaktifkan sendatan dan pemadaman panggung tanpa menghilangkan musik.
+
+Sesekali lampu padam sekitar setengah detik saat panggung berputar. Musik
+terus terdengar. Saat terang kembali, lihat apakah pergelangan tangan atau
+kepala penari berubah posisi terhadap tubuhnya. Pemadaman dapat terjadi
+pada panggung aman maupun berhantu, paling banyak sekali per perjalanan.
 
 Setelah pembuka bab, video membandingkan sebelas pasang manekin. Di kiri
 ada manekin aman, di kanan ada manekin berhantu. Bagian bawah memperbesar

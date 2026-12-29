@@ -160,9 +160,20 @@ const Dolls = (() => {
         });
       }
     });
+    // Only one exhibit may lose power. The motor and music box keep
+    // running, so the light returns partway through the existing pose.
+    if(!soft && random()<.32) {
+      const a=levels[pair[random()<.5?0:1]].actors[0];
+      a.outage={off:a.cue-.14-.14*random(),on:a.cue+a.span*(.29+.08*random())};
+    }
+  }
+  function stageDarkness(a,time) {
+    if(!a?.outage) return 0;
+    const {off,on}=a.outage;
+    return Math.max(0,Math.min(1,(time-off)/.045,(on-time)/.075));
   }
   // The drum and the display share a shaft. Count only elapsed motion,
-  // leaving the cart, the attendant and the door on the landing clock.
+  // leaving the attendant and the door on the landing clock.
   function shaftTime(a,time) {
     let elapsed=time;
     for(const stop of a.stalls ?? []) {
@@ -186,20 +197,10 @@ const Dolls = (() => {
     if(a.kind==="M" && step>=0 && step<13) return 86+angle;
     return ((angle%80)+80)%80;
   }
-  function stagePose(a,time,aspect) {
-    const u=Math.max(0,Math.min(1,time/a.at));
-    const side=Math.sign(a.lane);
-    // Keep the entire extended arm inside even the portrait opening
-    // until the observation interval is over. Then roll past the sill.
-    const sight=Math.min(1,aspect/.54);
-    const approach=1-Math.max(0,Math.min(1,(a.at-time)/1.8));
-    const far=(238+96*u)*sight;
-    const height=far+(616-far)*approach*approach;
-    const x=480-side*height*.058;
-    const feet=281+height*.59;
-    const workerH=height*.69;
-    const escortX=480+side*Math.min(height*.36,aspect*251-workerH*.10);
-    return {x,feet,height,escortX,workerH,workerY:281+workerH*.72};
+  // Fixed in the gallery, independent of the worker and boarding camera.
+  function stagePose(a,aspect) {
+    const height=Math.min(348,aspect*640);
+    return {x:480-Math.sign(a.lane)*height*.068,feet:281+height*.59,height};
   }
   function departure(level,time,seal) {
     const a=level.load;
@@ -208,8 +209,7 @@ const Dolls = (() => {
     const scene=time>=a.drop ? "glass" : level.scene;
     return {type:"display",scene,hold:level.hold};
   }
-  // Short, slow steps while the motor turns. As the cart rolls over
-  // the last tiles the escort accelerates on the same curve as the base.
+  // The attendant speeds up after passing the fixed display.
   function escortClock(a,time) {
     if(!a.stage) return time;
     const roll=Math.max(0,time-(a.at-1.8));
@@ -271,7 +271,7 @@ const Dolls = (() => {
         violence*.93*pulse(blow-.02,.26)),
     };
   }
-  return {sheets,shaftTime,musicTime,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
+  return {sheets,shaftTime,musicTime,stageDarkness,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
 })();
 if(typeof module!=="undefined") module.exports=Dolls;
 
@@ -324,6 +324,7 @@ function updateWarehouse(prev) {
   }
   for(const a of stop.actors) {
     if(a.stage && !isFinite(shut)) {
+      if(a.outage && crossing(a.outage.off)) fx.dimLamp();
       for(const stall of a.stalls) {
         const release=stall.start+stall.duration;
         if(crossing(stall.start) || crossing(release)) {
@@ -343,9 +344,7 @@ function updateWarehouse(prev) {
         if(beat(t)!==beat(prev)) {
           if(a.trolley) fx.wheel(a.at-t,a.lane);
           else fx.step(a.at-t,a.lane);
-          if(a.stage) {
-            if(beat(t)%3===0) fx.wheel(a.at-t,-a.lane);
-          } else if(beat(t)===4) fx.plastic(a.lane);
+          if(!a.stage && beat(t)===4) fx.plastic(a.lane);
         }
       } else if(t>=a.run) {
         const step=time=>Math.floor(a.track ? a.track.sample(time).contacts : (time-a.run)*6);
@@ -384,7 +383,9 @@ function warehouseShock(moving) {
   if(reduced) return null;
   const side=Math.sign(stop.load?.lane ?? stop.side);
   if(!moving) {
-    // Only a delivery that actually breaks loose can disturb an open car.
+    const dark=Dolls.stageDarkness(stop.actors[0],t);
+    if(dark) return {x:0,y:0,dim:dark,blackout:dark};
+    // Only a delivery that actually breaks loose can shake an open car.
     const drop=stop.load?.drop;
     if(drop==null || drop>shut || t<drop || t>=drop+.55) return null;
     const age=t-drop;
@@ -519,12 +520,17 @@ function carrierFrame(a,phase,back) {
 }
 
 function carrierPose(a,time,left) {
-  const {height,feet}=standingProjection(left);
-  const m=Dolls.loadMotion(a,time,reduced);
+  // Approach beside the pedestal, passing in front only after the tell.
+  const narrow=clamp((.65-layout.aspect)/.22);
+  const distance=a.stage ? Math.max(0,left)*(.33+.35*clamp((2-left)/2)+.93*narrow) : left;
+  const {height,feet}=standingProjection(distance);
+  const m=Dolls.loadMotion(a,Dolls.escortClock(a,time),reduced);
   const lane=projectLane(a).lane;
   const h=height*chapters[dollId].height[a.role]*(1-m.dip);
   const [,,w,frameH]=carrierRects[a.role][0];
-  const requested=480+height*(lane*(.235+.23*clamp(left))+m.sway);
+  const requested=a.stage
+    ? 480+Math.sign(lane)*Math.min(126,layout.aspect*200)+height*m.sway
+    : 480+height*(lane*(.235+.23*clamp(left))+m.sway);
   const x=Dolls.corridorX(requested,h*w/frameH,layout.aspect);
   return {x,feet,h};
 }
@@ -535,29 +541,21 @@ function danceImage(a,clock) {
   const frame=Dolls.danceFrame(a,clock);
   return [art[a.stage],(frame%12)*240,Math.floor(frame/12)*264,240,264];
 }
-function drawExhibit(g,a,clock,light,inside) {
-  const p=Dolls.stagePose(a,clock,layout.aspect);
-  const side=Math.sign(a.lane);
-  const move=inside ? smooth((inside.u-.055)/.55) : 0;
-  const step=inside ? Dolls.turnStage(inside.u) : -1;
-  const footTime=Dolls.escortClock(a,clock);
-  const frame=step<0 ? carrierImage(a.role,Dolls.column(a,footTime),side) :
-    turnLoad(a.role,step,side);
-  const m=Dolls.loadMotion(a,footTime,reduced);
-  sprite(frame,p.escortX+p.workerH*m.sway,p.workerY,p.workerH*(1-m.dip),light*.79,g);
-  sprite(danceImage(a,clock),p.x-side*move*438,p.feet,p.height,light,g);
+function drawExhibit(a,clock) {
+  const p=Dolls.stagePose(a,layout.aspect);
+  sprite(danceImage(a,clock),p.x,p.feet,p.height,.93);
 }
-
 function drawCarrier(g,a,time,left,light) {
-  if(a.stage) return drawExhibit(g,a,time,.86+.14*clamp(time/a.at));
   const {x,feet,h}=carrierPose(a,time,left);
-  sprite(deliveryImage(a,time),x,feet,h,light,g);
+  const frame=a.stage ? carrierImage(a.role,Dolls.column(a,Dolls.escortClock(a,time)),a.lane)
+    : deliveryImage(a,time);
+  sprite(frame,x,feet,h,a.stage ? .78+.2*clamp(time/a.at) : light,g);
 }
 
 // The trolley pivots around its rear wheels as the pusher takes the turn.
 function drawLoadInside(g,a,clock,pose,anchor) {
-  if(a.stage) return drawExhibit(g,a,clock,pose.light,pose);
   const stage=Dolls.turnStage(pose.u);
+  if(a.stage && stage<0) return drawCarrier(g,a,clock,0,pose.light);
   const {feet,h}=carrierPose(a,clock,0);
   const turn=smooth((pose.u-.09)/.36);
   const push=a.trolley ? .085 : a.role===7 ? .025 : .01;
@@ -678,7 +676,7 @@ function displayAttack(a,age) {
     // The display keeps turning behind the wire glass until the impact.
     ctx.save();
     ctx.globalAlpha*=1-smooth((u-beats.clamp)/.16);
-    drawExhibit(ctx,a,contact+age,.88);
+    drawCarrier(ctx,a,contact+age,deliveryDepth(a,contact),.88);
     ctx.restore();
     return;
   }
@@ -767,6 +765,12 @@ function warehouseLanding(floor,shadow) {
   if(!current) return;
   ctx.save();
   actorSpace();
+  // Keep the plinth on the landing, including through the glass after
+  // the attendant boards. Draw the nearer subject last.
+  const exhibit=level.actors[0];
+  const inFront=exhibit?.stage && !leaving && (clock<exhibit.cue+exhibit.span ||
+    carrierPose(exhibit,clock,deliveryDepth(exhibit,clock)).feet<Dolls.stagePose(exhibit,layout.aspect).feet);
+  if(exhibit?.stage && !inFront) drawExhibit(exhibit,clock);
   if(level.terminal) {
     if(state==="exit") warehouseExit(lobbyTime(t));
   } else if(leaving && departure.type==="display") {
@@ -782,6 +786,7 @@ function warehouseLanding(floor,shadow) {
       }
     }
   }
+  if(inFront) drawExhibit(exhibit,clock);
   ctx.restore();
   if(shadow>0) {
     ctx.fillStyle="rgba(2,5,8,"+shadow+")";

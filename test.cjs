@@ -6079,12 +6079,41 @@ test("The spindle stays in phase through the single wrist or head movement in bo
     const pace=t=>Dolls.escortClock(a,t+.1)-Dolls.escortClock(a,t);
     assert.ok(pace(1)>0 && pace(1)<pace(6) && pace(6)<pace(6.8));
     for(const aspect of [.34,.43,.69]){
-      const p=Dolls.stagePose(a,a.cue+a.span,aspect);
-      assert.deepEqual(p,Dolls.stagePose(safe,a.cue+a.span,aspect));
+      const p=Dolls.stagePose(a,aspect);
+      assert.deepEqual(p,Dolls.stagePose(safe,aspect));
       assert.ok(Math.abs(p.x-480)+p.height*.36<aspect*280);
       assert.ok(p.feet-p.height>0 && p.feet<540);
     }
   }
+});
+
+test("A rare gallery blackout leaves the shaft running and reveals only the haunted pose",()=>{
+  let seed=811, darkRuns=0;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const variants=new Set();
+  for(let run=0;run<1000;run++) {
+    const reduced=run%5===0;
+    const events=Dolls.route(seal,reduced,random).flatMap(s=>s.actors).filter(a=>a.outage);
+    assert.ok(events.length<=(reduced?0:1));
+    darkRuns+=events.length;
+    for(const a of events) {
+      const {off,on}=a.outage;
+      variants.add([a.stage,a.kind,a.spin].join("/"));
+      assert.ok(off<a.cue && on>a.cue && on-off<.7);
+      assert.equal(Dolls.stageDarkness(a,off),0);
+      assert.equal(Dolls.stageDarkness(a,a.cue),1);
+      assert.equal(Dolls.stageDarkness(a,on),0);
+      assert.ok(a.cue+a.span-on>.5);
+      assert.ok(a.stalls.every(s=>s.start+s.duration<off));
+      assert.ok(Math.abs(Dolls.musicTime(a,on)-Dolls.musicTime(a,off)-(on-off))<1e-8);
+      assert.ok(Dolls.danceFrame(a,off)<80);
+      assert.equal(Dolls.danceFrame(a,on)>=80,a.kind==="M");
+      const normal=Dolls.danceFrame({...a,kind:"H"},on);
+      assert.equal(normal,a.kind==="H"?Dolls.danceFrame(a,on):(Dolls.danceFrame(a,on)-86+80)%80);
+    }
+  }
+  assert.equal(variants.size,8);
+  assert.ok(darkRuns>200 && darkRuns<310);
 });
 
 test("Shirogane's old gears can catch on either load without covering a tell",()=>{
