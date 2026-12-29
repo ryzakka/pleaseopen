@@ -27,7 +27,9 @@ Suara mengikuti pengaturan gim dan izin putar otomatis peramban.
 
 Ketuk roda gigi di sudut kanan atas beranda untuk mengatur suara, layar penuh
 (jika tersedia), dan bahasa. **Kredit** menampilkan logo Ryzakka dan versi gim.
-Ketuk di mana saja untuk menutup kredit.
+Saat kredit dibuka, logo berkedip dua kali lalu menetap. Jika pengaturan
+perangkat mengurangi gerakan, logo langsung tampil diam. Ketuk di mana saja
+untuk menutup kredit.
 
 **Kode hadiah** belum memberikan hadiah. Kode tester membuka semua bab
 selama satu sesi dengan catatan progres dan skor tersendiri di memori.

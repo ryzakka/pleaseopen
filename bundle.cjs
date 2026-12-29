@@ -129,7 +129,7 @@ const html = read("index.html")
     fs.copyFileSync(path.join(__dirname, "assets", name), pageFile(name));
     return tag.replace("assets/", "");
   })
-  .replace(/assets\/ryzakka(?:-credit|-icon)?\.png/g, name => {
+  .replace(/assets\/ryzakka(?:-credit(?:-dim)?|-icon)?\.png/g, name => {
     if (!pages) return data(name);
     const file = path.basename(name);
     fs.copyFileSync(path.join(__dirname, name), pageFile(file));
