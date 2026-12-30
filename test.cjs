@@ -6396,10 +6396,44 @@ test("Correct practice taps, holds and beats stop the threat in every chapter", 
 const Album = require("./album.js");
 const FilmText = require("./filmtext.js");
 
+test("Chapter cards and transport summaries use localized counts and actions", () => {
+  const totals = ["18 orang","18 orang","18 people","18人","18人","18명"];
+  for (const [i,pack] of Object.values(languages).entries()) {
+    assert.ok(pack.ventRecord(23,18).endsWith(totals[i]));
+    assert.match(pack.shop.alarm,/▼/);
+  }
+  assert.match(languages.en.bus.breach(1),/was 1 passenger inside/);
+  assert.match(languages.en.bus.breach(2),/were 2 passengers inside/);
+  assert.match(languages.en.rail.stats(32,4),/32 boarded/);
+});
+
+test("Legacy hospital tapes distinguish nurses from doctors in both separation scenes", () => {
+  const context = {
+    Album, FilmText, reelOrder:require("./story.js").reelOrder, ventId:12, shopId:8, mineId:10, dollId:11,
+    document:{documentElement:{}}, digits:n=>String(n).padStart(2,"0"), isLift:c=>c===3
+  };
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("./recordings.js"),"utf8"),context);
+  for (const [code,copy] of Object.entries(FilmText)) {
+    context.document.documentElement.lang = code;
+    context.words = languages[code];
+    context.chapters = context.words.chapters;
+    for (const c of [3,12]) for (const safe of [true,false]) {
+      const people = [
+        {name:"Kayo",role:0,safe,floor:7,photo:19,bond:{relation:3,picture:19,other:"Kenta"}},
+        {name:"Kenta",role:c===3?4:1,safe:!safe,floor:6,photo:7}
+      ];
+      const scene = context.filmScript({c,good:false,people}).find(s=>s.pair);
+      assert.equal(scene.tag,c===12 ? copy.nurse[0] : copy.ties[3]);
+      const line = c===12 ? copy.nurse[safe?1:2] : copy.separated[safe?4:5];
+      assert.equal(scene.line,line.replace("A","Kayo").replace("B","Kenta"));
+    }
+  }
+});
+
 test("The archive has a full voice, both endings and every keepsake in six languages", () => {
   assert.deepEqual(Object.keys(FilmText),Object.keys(languages));
   for (const copy of Object.values(FilmText)) {
-    for (const [section,count] of Object.entries({labels:14,chapters:65,photos:24,ties:15,separated:12})) {
+    for (const [section,count] of Object.entries({labels:14,chapters:65,photos:24,ties:15,separated:12,nurse:3})) {
       assert.equal(copy[section].length,count);
       assert.ok(copy[section].every(text=>typeof text==="string" && text.trim().length));
     }

@@ -168,6 +168,16 @@ function filmstrip(tutorial, current) {
   });
 }
 
+// Keep the selected frame visible without scrolling the whole dialog.
+function revealChapter() {
+  const strip = el("chapters");
+  const selected = strip.querySelector('[aria-pressed="true"]');
+  if (!selected || strip.scrollWidth <= strip.clientWidth) return;
+  const frame = selected.getBoundingClientRect(), view = strip.getBoundingClientRect();
+  if (frame.left < view.left || frame.right > view.right)
+    strip.scrollLeft += frame.left - view.left - (view.width - frame.width) / 2;
+}
+
 function journeyGoal(n) {
   return words.journey(milestones[n], chapters[following(n)].name, n === 6);
 }
@@ -198,7 +208,7 @@ function chapterCard(n) {
   el("enter").textContent = !ready ? words.loading : n===ventId ? words.vent.enter : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))
-    : logbook.record(n) == null ? n===ventId ? words.vent.room+" 01 → "+Vent.rooms+"  /  "+c.target+" 人" : words.capacity(c.target) + (n===mineId ? "  /  B50\u00a0↑\u00a000" : "  /  50 → 01")
+    : logbook.record(n) == null ? n===ventId ? words.ventRecord(Vent.rooms,c.target) : words.capacity(c.target) + (n===mineId ? "  /  B50\u00a0↑\u00a000" : "  /  50 → 01")
     : words.record(logbook.latest[scoreSlot(n)], logbook.record(n), c.target);
   setPrint(el("photo"), n, false);
   filmstrip(false, n);
@@ -206,6 +216,7 @@ function chapterCard(n) {
     el("story").showModal();
     startDrizzle();
   }
+  revealChapter();
 }
 function lessonForChapter(id) {
   const special = lessonChapters.indexOf(id);

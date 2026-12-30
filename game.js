@@ -23,6 +23,7 @@ function resizeCabin() {
   front.style.height = cabinHeight * layout.scale + "px";
 }
 new ResizeObserver(resizeCabin).observe(cab);
+new ResizeObserver(revealChapter).observe(el("chapters"));
 const closeButton = el("close");
 const art = {};
 const clamp = (n) => Math.min(1, Math.max(0, n));
@@ -1643,6 +1644,13 @@ function applyLanguage(code) {
   uiScript = code === "zh-Hans" ? "Chinese" : code === "ko" ? "Korean" : "Japanese";
   document.documentElement.style.setProperty("--cjk", uiScript);
   document.title = "Please Open — " + words.tower;
+  document.querySelector('meta[property="og:locale"]').content = words.page.locale;
+  for (const [key, value] of Object.entries({
+    title:document.title, description:words.page.description, "image:alt":words.page.imageAlt
+  })) {
+    for (const meta of document.querySelectorAll(`meta[property="og:${key}"],meta[name="twitter:${key}"],meta[name="${key}"]`))
+      meta.content = value;
+  }
   for (const node of document.querySelectorAll("[data-text]")) {
     const parts = words[node.dataset.text].split("**");
     node.replaceChildren(...parts.map((part, i) => {

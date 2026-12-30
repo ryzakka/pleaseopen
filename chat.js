@@ -9,12 +9,12 @@
     ja:"タップして入力", "zh-Hans":"轻触输入", ko:"탭하여 입력"
   };
   const labels = {
-    id: "Komunitas|Global|Menghubungkan…|Luring · mencoba lagi|pemain daring|Nama|Penghuni|Tulis pesan…|Kirim|Pesan publik · Jangan bagikan data pribadi|Belum ada pesan. Mulai obrolan.|Tunggu sebentar sebelum mengirim lagi.|Gagal mengirim. Coba lagi.|Periksa nama dan isi pesan.|Pengaturan chat|Layar penuh|Panel kecil|Tutup|Ikon chat|Chat saat bermain|Pesan transparan|Lencana pesan baru|Opasitas pesan|Terhubung",
-    en: "Community|Global|Connecting…|Offline · retrying|online|Name|Resident|Write a message…|Send|Public chat · Keep personal details private|No messages yet. Start the conversation.|Wait a moment before sending again.|Could not send. Try again.|Check your name and message.|Chat settings|Full screen|Small panel|Close|Chat icon|Chat during play|Live overlay|Unread badge|Message opacity|Connected",
-    "ms-MY": "Komuniti|Global|Menyambung…|Luar talian · mencuba lagi|dalam talian|Nama|Penghuni|Tulis mesej…|Hantar|Sembang awam · Jangan kongsi maklumat peribadi|Belum ada mesej. Mulakan sembang.|Tunggu sebentar sebelum menghantar lagi.|Gagal menghantar. Cuba lagi.|Semak nama dan mesej.|Tetapan sembang|Skrin penuh|Panel kecil|Tutup|Ikon sembang|Sembang semasa bermain|Mesej lut sinar|Lencana mesej baharu|Kelegapan mesej|Bersambung",
-    ja: "コミュニティ|全体|接続中…|オフライン・再試行中|人が接続中|名前|住人|メッセージを入力…|送信|公開チャット・個人情報は書かないでください|まだメッセージはありません。|少し待ってから送信してください。|送信できません。もう一度お試しください。|名前と内容を確認してください。|チャット設定|全画面|小窓|閉じる|チャットアイコン|プレイ中のチャット|メッセージ表示|未読バッジ|不透明度|接続済み",
-    "zh-Hans": "社区|全球|连接中…|离线 · 重试中|人在线|昵称|住户|输入消息…|发送|公开聊天 · 请勿透露个人信息|暂无消息，开始聊天吧。|请稍后再发送。|发送失败，请重试。|请检查昵称和消息。|聊天设置|全屏|小窗口|关闭|聊天图标|游戏中聊天|透明消息|未读标记|消息不透明度|已连接",
-    ko: "커뮤니티|전체|연결 중…|오프라인 · 재시도 중|명 접속 중|이름|입주민|메시지 입력…|보내기|공개 채팅 · 개인 정보를 공유하지 마세요|첫 메시지를 보내세요.|잠시 후 다시 보내세요.|전송 실패. 다시 시도하세요.|이름과 메시지를 확인하세요.|채팅 설정|전체 화면|작은 창|닫기|채팅 아이콘|게임 중 채팅|투명 메시지|읽지 않은 메시지|메시지 불투명도|연결됨"
+    id: "Komunitas|Global|Menghubungkan…|Luring · mencoba lagi|# daring|Nama|Penghuni|Tulis pesan…|Kirim|Pesan publik · Jangan bagikan data pribadi|Belum ada pesan. Mulai obrolan.|Tunggu sebentar sebelum mengirim lagi.|Gagal mengirim. Coba lagi.|Periksa nama dan isi pesan.|Pengaturan chat|Layar penuh|Panel kecil|Tutup|Ikon chat|Chat saat bermain|Pesan transparan|Lencana pesan baru|Opasitas pesan|Terhubung",
+    en: "Community|Global|Connecting…|Offline · retrying|# online|Name|Resident|Write a message…|Send|Public chat · Keep personal details private|No messages yet. Start the conversation.|Wait a moment before sending again.|Could not send. Try again.|Check your name and message.|Chat settings|Full screen|Small panel|Close|Chat icon|Chat during play|Live overlay|Unread badge|Message opacity|Connected",
+    "ms-MY": "Komuniti|Global|Menyambung…|Luar talian · mencuba lagi|# dalam talian|Nama|Penghuni|Tulis mesej…|Hantar|Sembang awam · Jangan kongsi maklumat peribadi|Belum ada mesej. Mulakan sembang.|Tunggu sebentar sebelum menghantar lagi.|Gagal menghantar. Cuba lagi.|Semak nama dan mesej.|Tetapan sembang|Skrin penuh|Panel kecil|Tutup|Ikon sembang|Sembang semasa bermain|Mesej lut sinar|Lencana mesej baharu|Kelegapan mesej|Bersambung",
+    ja: "コミュニティ|全体|接続中…|オフライン・再試行中|#人が接続中|名前|住人|メッセージを入力…|送信|公開チャット・個人情報は書かないでください|まだメッセージはありません。|少し待ってから送信してください。|送信できません。もう一度お試しください。|名前と内容を確認してください。|チャット設定|全画面|小窓|閉じる|チャットアイコン|プレイ中のチャット|メッセージ表示|未読バッジ|不透明度|接続済み",
+    "zh-Hans": "社区|全球|连接中…|离线 · 重试中|#人在线|昵称|住户|输入消息…|发送|公开聊天 · 请勿透露个人信息|暂无消息，开始聊天吧。|请稍后再发送。|发送失败，请重试。|请检查昵称和消息。|聊天设置|全屏|小窗口|关闭|聊天图标|游戏中聊天|透明消息|未读标记|消息不透明度|已连接",
+    ko: "커뮤니티|전체|연결 중…|오프라인 · 재시도 중|#명 접속 중|이름|입주민|메시지 입력…|보내기|공개 채팅 · 개인 정보를 공유하지 마세요|첫 메시지를 보내세요.|잠시 후 다시 보내세요.|전송 실패. 다시 시도하세요.|이름과 메시지를 확인하세요.|채팅 설정|전체 화면|작은 창|닫기|채팅 아이콘|게임 중 채팅|투명 메시지|읽지 않은 메시지|메시지 불투명도|연결됨"
   };
   function read(key, fallback) {
     try { return localStorage.getItem("pleaseopen.chat."+key) ?? fallback; }
@@ -71,6 +71,12 @@
     showName(name || read("name",copy[6]));
   }
   alias.onblur = commitName;
+  let noticeIndex = 9;
+  function showNotice(index) {
+    noticeIndex = index;
+    notice.textContent = copy[index];
+    notice.classList.toggle("error",index!==9);
+  }
   function language() {
     copy = (labels[document.documentElement.lang] || labels.en).split("|");
     $("chatTitle").textContent = copy[0];
@@ -82,18 +88,17 @@
     countChars(message);
     message.placeholder = copy[7];
     message.setAttribute("aria-label",copy[7]);
-    label(radio, copy[0]);
+    badge();
     label($("send"),copy[8]);
     $("chatSettingsTitle").textContent = $("chatSetting").querySelector("span").textContent = copy[14];
     label($("closeChat"),copy[17]);
-    notice.textContent = copy[9];
-    notice.classList.remove("error");
+    showNotice(noticeIndex);
     options.forEach((id,i) => $(id).nextElementSibling.textContent = copy[18+i]);
     status();
   }
   function status() {
     $("linkState").textContent = accessible === false ? copy[3] :
-      connected && count ? count+" "+copy[4] : accessible ? copy[23] : copy[2];
+      connected && count ? copy[4].replace("#",count) : accessible ? copy[23] : copy[2];
     $("signal").classList.toggle("online", accessible === true);
     log.dataset.empty = accessible ? copy[10] : "";
   }
@@ -121,6 +126,8 @@
     if (header) header.insertBefore(radio,header.lastElementChild);
     else if (page==="menu") menuTools.insertBefore(radio,$("settingsButton"));
     else if (radio.parentElement!==corner) corner.append(radio);
+    // Keep the chapter layout stable when the composer hides the feed.
+    corner.classList.toggle("withFeed",archive && $("liveChat").checked);
     allowLive = !chat.open && $("liveChat").checked && (playing || archive || page==="menu");
     pinned = playing || archive;
     if (!allowLive || (!pinned && air.classList.contains("pinned"))) air.replaceChildren();
@@ -327,8 +334,7 @@
     if (!name || !text) {
       if (!name) $("editName").click();
       else message.focus();
-      notice.classList.add("error");
-      notice.textContent = copy[13];
+      showNotice(13);
       return;
     }
     if ($("send").disabled) return;
@@ -341,14 +347,12 @@
       log.scrollTop = log.scrollHeight;
       message.value = "";
       countChars(message);
-      notice.classList.remove("error");
-      notice.textContent = copy[9];
+      showNotice(9);
       if (!chat.classList.contains("wide")) composer(false);
       accessible = true;
       status();
     } catch (err) {
-      notice.classList.add("error");
-      notice.textContent = copy[err.message==="slow_down"?11:err.message==="invalid_message"?13:12];
+      showNotice(err.message==="slow_down"?11:err.message==="invalid_message"?13:12);
     } finally {
       message.readOnly = false;
       $("send").disabled = false;

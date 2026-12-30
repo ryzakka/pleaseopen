@@ -47,10 +47,13 @@ function filmScript(tape) {
   if (pair) {
     const {a,b,outcome} = pair;
     const {picture,relation}=a.bond;
-    const caption = relation===0 ? ties[11+outcome]
+    // Older tapes share the hospital bond ID. The chapter determines the profession.
+    const nursing = c===ventId && relation===3;
+    const caption = nursing && (outcome===1 || outcome===2) ? copy.nurse[outcome]
+      : relation===0 ? ties[11+outcome]
       : outcome===1 || outcome===2 ? copy.separated[(relation-1)*2+outcome-1] : ties[7+outcome];
     const line=caption.replace(/[AB]/g,key=>(key==="A"?a:b).name.split(" ")[0]);
-    shots.push({pair, photo:picture, tag:ties[relation], heading:a.name+"  /  "+b.name,
+    shots.push({pair, photo:picture, tag:nursing ? copy.nurse[0] : ties[relation], heading:a.name+"  /  "+b.name,
       line, duration:5.6});
   }
   if (!good) {

@@ -81,9 +81,9 @@ Kudengar mereka bercakap di luar. Aku mencoba ikut bicara, sekadar memastikan.|A
 Koleksi Baru|Koleksi Baharu|New Arrivals|新しいコレクション|新藏品|새로운 수집품
 Aku begitu takut membiarkan sesuatu masuk… sampai lupa ada yang minta tolong.|Aku terlalu takut membenarkan sesuatu masuk… hingga terlupa ada yang meminta tolong.|I was so afraid of letting something in… I forgot someone needed my help.|何かを入れるのが怖くて…助けを求める人のことを忘れた。|我太怕放进来什么东西……竟忘了还有人在求救。|무언가 들어올까 봐 겁이 나서… 살려 달라는 사람을 잊었다.
 Aku berjanji tak akan melepas tangan mereka.|Aku berjanji takkan melepaskan tangan mereka.|I promised I wouldn’t let go.|その手を離さないと約束した。|我答应过不会松手。|그 손을 놓지 않겠다고 약속했다.
-Tangan terakhir|Tangan terakhir|The Last Hand|最後の手|最后一只手|마지막 손
+Tangan Terakhir|Tangan Terakhir|The Last Hand|最後の手|最后一只手|마지막 손
 Tangan terakhir yang kutarik justru membantuku berdiri.|Orang terakhir yang kutarik membantu aku bangun.|The last person I pulled up helped me to my feet.|最後に引き上げた人が、今度は私を起こしてくれた。|最后被我拉上来的人，伸手扶我站了起来。|마지막으로 끌어 올린 사람이 나를 일으켜 줬다.
-Ketukan dari bawah|Ketukan dari bawah|Knocks Below|足もとの音|脚下的敲击声|발밑의 노크
+Ketukan di Balik Plafon|Ketukan di Sebalik Siling|Knocks Below|足もとの音|脚下的敲击声|발밑의 노크
 Sudah di luar pun, aku masih mendengar ketukan itu.|Walaupun sudah di luar, aku masih terdengar ketukan itu.|Even outside, I could still hear the knocking.|外に出ても、まだあの音が聞こえた。|到了外面，我还听得见那阵敲击声。|밖으로 나와서도 그 소리가 들렸다.
 `;
   const photos = `
@@ -127,7 +127,7 @@ A dan B. Inilah kenangan yang mereka tinggalkan berdua.|A dan B. Inilah kenangan
 Misaki memeluk Yuta begitu erat sampai topinya jatuh.|Misaki memeluk Yuta begitu erat hingga topinya terjatuh.|Misaki hugged Yuta so tightly his cap fell off.|美咲がぎゅっと抱きしめると、優太の帽子が落ちた。|美咲紧紧抱着优太，连帽子都掉了。|미사키가 유타를 꼭 안아 주자 모자가 떨어졌다.
 Misaki mencari topi kuning Yuta di antara orang-orang yang keluar.|Misaki mencari topi kuning Yuta dalam kalangan orang yang keluar.|Misaki searched every face for Yuta’s yellow cap.|美咲は降りてくる人の中に優太の黄色い帽子を探した。|美咲在人群里找着优太的黄帽子。|미사키는 사람들 틈에서 유타의 노란 모자를 찾았다.
 Yuta menunggu di depan lift. “Ibu naik yang berikutnya, kan?”|Yuta menunggu di depan lif. “Mak naik lif selepas ini, kan?”|Yuta waited by the lift. “Mum’s on the next one, right?”|優太は扉の前で待った。「お母さん、次ので来るよね？」|优太站在电梯前等着。“妈妈坐下一趟，对吧？”|유타는 문 앞에서 기다렸다. “엄마는 다음 거 타고 오지?”
-Misaki dan Yuta akan membuat sarapan bersama lagi pagi ini.|Misaki dan Yuta sepatutnya menyediakan sarapan bersama pagi ini.|Misaki and Yuta were going to make breakfast together again today.|今朝も美咲と優太は一緒に朝ご飯を作るはずだった。|美咲和优太本来约好今天早上再一起做早饭。|오늘도 미사키와 유타는 함께 아침을 만들기로 했다.
+Pagi ini, Misaki dan Yuta seharusnya membuat sarapan bersama lagi.|Misaki dan Yuta sepatutnya menyediakan sarapan bersama pagi ini.|Misaki and Yuta were going to make breakfast together again today.|今朝も美咲と優太は一緒に朝ご飯を作るはずだった。|美咲和优太本来约好今天早上再一起做早饭。|오늘도 미사키와 유타는 함께 아침을 만들기로 했다.
 `;
   const separated = `
 A melipat payung. Selama ini B yang memeganginya.|A melipat payung. Selalunya B yang memegangnya.|A folded the umbrella. That was always B’s job.|Aは傘を畳んだ。いつもはBの役目だった。|A收起了伞。平时都是B来收的。|A는 우산을 접었다. 늘 B의 몫이던 일이었다.
@@ -143,8 +143,13 @@ B tetap menunggu di tempat biasa. Dulu A tak pernah terlambat.|B terus menanti d
 A menyimpan karcis istrinya. Tangan yang biasa digenggamnya tak ada.|A menyimpan tiket isterinya. Tangan yang selalu digenggamnya tiada lagi.|A kept his wife’s ticket. His other hand was empty.|Aは妻の切符を握った。もう片方の手は空っぽだった。|A攥着妻子的票。另一只手却空了。|A는 아내의 표를 쥐었다. 다른 손은 비어 있었다.
 B memesan dua cangkir teh. Lalu pelan-pelan mengembalikan satu.|B memesan dua cawan teh. Kemudian perlahan-lahan memulangkan satu.|B ordered two cups of tea. Then quietly handed one back.|Bはお茶を二つ頼んだ。それから静かに一つ返した。|B要了两杯茶。又默默退回了一杯。|B는 차 두 잔을 주문했다. 그러고는 조용히 한 잔을 돌려주었다.
 `;
+  const nurse = `
+Perawat dan pasien|Jururawat dan pesakit|Nurse and patient|看護師と患者|护士与病人|간호사와 환자
+Perawat A masih menggenggam gelang pasien bertuliskan nama B.|Jururawat A masih menggenggam gelang pesakit yang tertera nama B.|Nurse A was still clutching B’s hospital bracelet.|看護師のAはBの入院用リストバンドを握りしめていた。|护士A还攥着写有B名字的住院腕带。|간호사 A의 손에는 B의 환자 팔찌가 들려 있었다.
+B terus bertanya kapan perawat A akan menyusul.|B asyik bertanya bila jururawat A akan tiba.|B kept asking when Nurse A would be along.|Bは看護師のAがいつ来るのか何度も聞いた。|B反复问，护士A什么时候能来。|B는 간호사 A가 언제 오냐고 자꾸 물었다.
+`;
   return Object.fromEntries(locales.map((key,i)=>[key,{
-    labels:column(labels,i),chapters:column(chapters,i),photos:column(photos,i),ties:column(ties,i),separated:column(separated,i)
+    labels:column(labels,i),chapters:column(chapters,i),photos:column(photos,i),ties:column(ties,i),separated:column(separated,i),nurse:column(nurse,i)
   }]));
 })();
 if (typeof module!=="undefined") module.exports=FilmText;

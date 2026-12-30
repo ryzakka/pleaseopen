@@ -188,7 +188,7 @@ if (pages) {
   const manifest = pageFile("version.json");
   const previous = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest,"utf8")) : {build:0};
   const build = previous.build + Number(previous.fingerprint !== fingerprint);
-  html = html.replace('<html lang="en">','<html lang="en" data-build="'+build+'">');
+  html = html.replace('<html ', '<html data-build="'+build+'" ');
   fs.writeFileSync(manifest,JSON.stringify({version,build,fingerprint})+"\n");
 }
 fs.writeFileSync(output, html);
