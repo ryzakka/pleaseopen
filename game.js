@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   el("makerIcon").decode(),
   ...[
-    "lastReach","pitReach","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
+    "lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
     ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
@@ -285,6 +285,7 @@ function arrive() {
   if (stop.scare) lastScare = stop.scare;
   if (stop.rescue) lastRescue = stop.rescue.kind;
   npcRate = stop.rate ?? chapters[chapter].rate;
+  Betrayal.decide(stop.rescue,missed,npcRate);
   if (!isLift(chapter)) Stride.landing(stop, chapter, npcRate);
   impact = null;
   departure = null;
@@ -391,7 +392,7 @@ function closeLift() {
     return;
   }
   // Do not replay a second abduction if the doors shut during this grip.
-  const abandoned = stop.clash && blocked(stop.clash.human) ||
+  const abandoned = stop.rescue?.betrayal || stop.clash && blocked(stop.clash.human) ||
     stop.rescue?.human && blocked(stop.rescue.human);
   departure = abandoned ? {type:"leave",hold:0} : planDeparture(
     stop.actors,
@@ -454,7 +455,7 @@ function impactAge() {
   return (impact.actor ? elapsed * npcRate : elapsed) - impact.delay;
 }
 function blocked(a) {
-  if (a.signal?.done) return true;
+  if (a.captured || a.signal?.done) return true;
   return blockedByDoor(a.at, shut * npcRate, seal * npcRate);
 }
 function lobbyTime(time) {
@@ -1233,7 +1234,8 @@ function renderScene() {
     const z = reduced ? 1 : smooth(t / 0.21);
     ctx.save();
     if (chapter !== dollId && !reduced) Fright.camera(ctx,killer,t);
-    if (chapter === dollId) dollScare(killer,t);
+    if (killer.returned) betrayalPortrait(ctx,killer.returned,960,540,t,reduced);
+    else if (chapter === dollId) dollScare(killer,t);
     else if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260,t);
     else if (killer.forest) forestScare(killer,t,shake);
     else if (chapter === 7) railScare(killer, z, shake);
@@ -1262,7 +1264,7 @@ function renderScene() {
       ctx.restore();
     }
     ctx.restore();
-    if (chapter !== dollId && !reduced) Fright.foreground(ctx,killer,t);
+    if (chapter !== dollId && !reduced && !killer.returned) Fright.foreground(ctx,killer,t);
     ctx.fillStyle = "rgba(12,0,0," + smooth((t - 0.83) / 0.77) + ")";
     ctx.fillRect(0, 0, 960, 540);
     return;

@@ -75,7 +75,7 @@ const Rescue = (() => {
       const s=levels[i];
       // Give pairs a chance before using a single-person slot. Prefer
       // unobstructed corridors to replacing a regular room entrance.
-      const help=humans===2 && random()<.32;
+      const help=humans===2 && random()<.48;
       pool.push({i,humans,help,order:random()+(help?1:0)-(s.actors.some(a=>a.entry) ? .27:0)});
     }
     pool.sort((a,b)=>b.order-a.order);
@@ -322,7 +322,8 @@ function falseCrawl(c,m,time) {
 
 function queueRescue(layers,c,seconds) {
   const failed=c.human && blocked(c.human);
-  const time=failed ? Math.min(seconds,shut+.24,c.safe-.001) : Math.min(seconds,c.danger);
+  const time=failed ? Math.min(seconds,shut+.24,c.safe-.001) :
+    Math.min(seconds,c.danger,c.betrayal ? shut+seal : Infinity);
   if (time<c.hit-2.94) return;
   const m=Rescue.pose(c,time), h=m.height;
   const light=.5+.43*m.advance;
@@ -336,7 +337,9 @@ function queueRescue(layers,c,seconds) {
     ctx.restore();
   });
   if (!c.human) return add(m.ground,()=>falseCrawl(c,m,time));
-  if (time<c.danger || !impact) add(m.ghostGround,()=>rescuePursuer(c,m));
+  if (c.betrayal) {
+    if (queueBetrayal(add,c,m)) return;
+  } else if (time<c.danger || !impact) add(m.ghostGround,()=>rescuePursuer(c,m));
   if (time>=c.safe) return;
   const turning=c.friend && m.a<.235;
   if (turning) {
@@ -373,7 +376,10 @@ function rescueBoarding(g,c,age,unit,canvas) {
   const scale=unit/(1-.68*u);
   g.scale(c.side*scale,scale);
   g.globalAlpha=1-smooth((u-.44)/.56);
-  paintRescueBody(g,c,m,(c.friend ? 0 : .074*m.height)+u*u*195,
+  if (c.betrayal) {
+    const p=Betrayal.escape(Betrayal.cross);
+    betrayalRunner(g,c,Betrayal.cross+age,p.x+u*u*195,p.feet-281,p.height);
+  } else paintRescueBody(g,c,m,(c.friend ? 0 : .074*m.height)+u*u*195,
     m.base-281+(low?u*80:0),.94-.65*u,age);
   g.restore();
   return true;
@@ -384,7 +390,12 @@ function rescueShock(c,time) {
   const elapsed=time-c.hit;
   const contact=c.kind==="freeze" ? .98 : .26;
   const recoilAt=t=>t<0?0:Math.sin(t*43)*Math.exp(-t*10);
-  const bump=recoilAt(elapsed-contact)+(c.kind==="ankle" ? .7*recoilAt(elapsed-1.05):0);
+  let bump=recoilAt(elapsed-contact)+(c.kind==="ankle" ? .7*recoilAt(elapsed-1.05):0);
+  if (c.betrayal) {
+    const {rise,land}=c.betrayal;
+    bump+=.52*recoilAt(elapsed-1.81)+1.06*recoilAt(elapsed-2.44)+
+      .65*recoilAt(elapsed-3.06)+.57*recoilAt(elapsed-rise-.48)+1.37*recoilAt(elapsed-land);
+  }
   if (Math.abs(bump)<.004) return;
   return {x:bump*c.side*3.2,y:bump*6.3,dim:Math.abs(bump)*.48};
 }
@@ -395,6 +406,7 @@ function rescueAudio(c,prev,now) {
   if (cross(-.44)) fx.gasp(side);
   if (c.kind!=="freeze" && cross(0)) fx.stumble(side,.26,false);
   if (c.kind==="help" && cross(.64)) fx.plea(-side);
+  if (c.betrayal && a>=Betrayal.shove) return betrayalAudio(c,prev-c.hit,a);
   if (c.kind==="back" && cross(.78)) fx.plea(side);
   if (c.kind==="ankle") {
     if (cross(.53)) fx.drag(side);

@@ -182,13 +182,25 @@ atau membungkuk untuk menyambar korban yang mengelak. Gim mengundi
 gerakannya saat menyusun perjalanan. Urutan gambar mengikuti posisi di
 lantai sehingga merunduk atau melompat tidak mengubah siapa yang di depan.
 
-Jika seseorang berbalik dan memapah temannya, tunggu angka penumpang
+Jika kedua orang tetap saling memapah, tunggu angka penumpang
 bertambah dua sebelum menutup pintu. Keduanya melewati ambang bersamaan.
 Menutup terlalu awal bisa meninggalkan keduanya. Hantu sudah menerjang
 ketika korban masih di lantai. Dengarkan langkahnya yang makin rapat.
 Begitu kedua orang itu masuk, waktu untuk menekan tombol tutup hanya
 1,04–1,34 detik di Bab 02 dan 0,36–0,54 detik di Bab 11. Mode **Kurangi
 gerak** memberi tambahan 0,52 detik.
+
+**Pengkhianatan.** Jika ada penumpang yang tertinggal di lantai sebelumnya,
+orang yang baru ditolong terkadang mendorong penolongnya ke arah hantu.
+Peluangnya 40% saat adegan pertolongan berdua terpilih dan syarat ini
+terpenuhi. Pemain yang belum kehilangan siapa pun tetap bisa menyelamatkan keduanya.
+
+Setelah dorongan, tutup pintu segera setelah **satu** orang masuk.
+Penolong yang ditangkap masuk daftar memoriam. Jika pintu masih terbuka,
+ia bangkit bersama hantu yang menggigitnya. Keduanya melompat ke ambang
+lift. Pada kecepatan biasa, tombol tutup masih bisa ditekan hingga
+0,45 detik setelah penolong mendarat. Mode **Kurangi gerak** memperpanjang
+kesempatan itu menjadi 0,97 detik.
 
 Dalam satu perjalanan lift, variasi ini bisa absen atau muncul hingga dua
 kali dengan sedikitnya empat hentian lain di antaranya. Gerakannya tidak

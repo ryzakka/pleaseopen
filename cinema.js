@@ -413,7 +413,10 @@ function lastPassenger(g, actor) {
   p.translate(cx, h / 2);
   if (actor.oddAttack === "ceiling" || actor.entry?.type === "ceiling") p.rotate(Math.PI);
   if (name === "lastBus" && actor.lane < 0) p.scale(-1, 1);
-  if (name === "specter") {
+  if (actor.returned) {
+    p.translate(-w/2,-h/2);
+    betrayalPortrait(p,actor.returned,w,h,0,true);
+  } else if (name === "specter") {
     const height = actor.crawl ? 444 : 810;
     p.drawImage(art.ghosts, 406, actor.crawl ? 810 : 0, 428, height,
       -360, -226, 720, height * 720 / 428);

@@ -6965,3 +6965,73 @@ test("The same tile at a bus stop has one depth for seated, standing, and distan
     }
   }
 });
+
+const Betrayal=require("./betrayal.js");
+function aidPair(id,soft=false,rate=1.27) {
+  const stop=escapeStop("HHG",rate);
+  brink.plan([{},stop,{}],id,1,seal,soft,null,()=>0);
+  Album.cast(id,[stop]);
+  return stop.rescue;
+}
+test("Betrayal rolls once on arrival, never blocks a perfect run or an ordinary solo rescue",()=>{
+  for(const [missed,chance,active] of [[0,0,false],[1,.4,false],[1,.39,true],[4,.15,true]]){
+    const c=aidPair(1);
+    const before=c.danger;
+    Betrayal.decide(c,missed,1.27,()=>chance);
+    assert.equal(!!c.betrayal,active);
+    assert.equal(!!c.friend.captured,active);
+    assert.equal(c.danger>before,active);
+    const after=c.danger;
+    Betrayal.decide(c,2,1.27,()=>assert.fail("cannot reroll the event"));
+    assert.equal(c.danger,after);
+  }
+  const solo=escapeStop("HG");
+  brink.plan([{},solo,{}],4,1,seal,false,null,()=>0);
+  Betrayal.decide(solo.rescue,1,1.27,()=>0);
+  assert.equal(solo.rescue.betrayal,undefined);
+});
+test("One escape, one memorial entry and one shared deadline for the returning pair",()=>{
+  for(const id of [1,2,3,4,5,9,10]) for(const soft of [true,false]) for(const rate of [.83,1.47]){
+    const c=aidPair(id,soft,rate);
+    const name=c.friend.bio.name;
+    Betrayal.decide(c,1,rate,()=>.22);
+    const {rise,leap,land,entry}=c.betrayal;
+    assert.ok(c.safe<c.hit+rise && rise<leap && leap<land && land<entry-seal);
+    assert.equal(c.human.at,c.safe*rate);
+    assert.equal(c.spirit.at,c.danger*rate);
+    assert.ok(c.friend.captured && !c.human.captured);
+    const film=Album.collect(id,[c.human],[c.friend]);
+    assert.equal(film.good,false);
+    assert.deepEqual(film.people.filter(p=>!p.safe).map(p=>p.name),[name]);
+    const closed=(a,t)=>blockedByDoor(a.at,t*rate,seal*rate);
+    assert.ok(closed(c.human,c.safe-seal));
+    assert.ok(!closed(c.human,c.safe));
+    assert.ok(closed(c.spirit,c.hit+land));
+    assert.ok(closed(c.spirit,c.danger-seal));
+    assert.ok(!closed(c.spirit,c.danger-seal+.001));
+  }
+});
+test("The pair lands close to the player without snapping back or changing layer in mid-air",()=>{
+  for(const soft of [true,false]) {
+    const c=aidPair(10,soft);
+    Betrayal.decide(c,2,1.27,()=>0);
+    const b=c.betrayal;
+    let previous=[0,0];
+    for(let age=b.rise;age<b.entry;age+=1/120){
+      const pair=[true,false].map(helper=>Betrayal.rush(c,age,helper));
+      assert.ok(pair[0].feet>=pair[1].feet);
+      pair.forEach((p,i)=>{
+        assert.ok(p.height>=previous[i] && p.lift>=0);
+        previous[i]=p.height;
+      });
+    }
+    for(const helper of [true,false]){
+      const at=age=>Betrayal.rush(c,age,helper);
+      assert.ok(at(b.leap+.27).lift>0);
+      assert.ok(at(b.land+.1).height>380);
+      assert.equal(at(b.entry).lift,0);
+      assert.ok(Math.abs(at(b.entry).height-552)<1e-6);
+    }
+    assert.equal(Betrayal.escape(Betrayal.cross).height,552);
+  }
+});
