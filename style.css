@@ -1684,6 +1684,8 @@ form button {
 }
 .cueRisk {height:2px;margin-top:7px;background:#3d1c18;color:#ec4e38;--glow:#ec3b23ba}
 .cueRisk::before {transform:scaleX(var(--life))}
+#melodyTrack {width:100%;height:auto;margin:1px 0 6px}
+#cadence:has(#melodyTrack:not([hidden])) .cueRisk {display:none}
 #cueOrder {
   display:flex;justify-content:center;align-items:center;gap:4cqw;
   margin:0 auto 7px;padding:0 0 6px;border-bottom:1px solid #433a30;

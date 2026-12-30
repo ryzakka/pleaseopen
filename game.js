@@ -315,6 +315,7 @@ function arrive() {
   if (stop.odd && !logbook.testing) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
   closeButton.classList.toggle("stageWait", !!stop.stageUnlock);
+  if (stop.melody) el("hint").textContent = "";
   if (stop.stageUnlock) {
     el("hint").textContent = "";
     fx.exhibit(stop.actors[0].stage);
@@ -351,6 +352,7 @@ function closeLift() {
     return;
   }
   if (state !== "visit" || t < (stop.stageUnlock ?? opening) || isFinite(shut)) return;
+  if (stop.melody) return soloTurn(true);
   if (stop.wedge && t>=stop.wedge.launch) {
     if (pumpCage(stop.wedge,t)) fx.jamClick(true);
     return;
@@ -383,16 +385,8 @@ function closeLift() {
     }
     return;
   }
+  if (chapter === dollId) return sealWarehouse();
   shut = t;
-  if (chapter === dollId) {
-    departure = Dolls.departure(stop,shut,seal);
-    hold = departure.hold;
-    closeButton.disabled = true;
-    closeButton.classList.add("pushed");
-    el("hint").textContent = "";
-    fx.door(false);
-    return;
-  }
   const slam = Leap.slam(stop.actors.at(-1)?.leap,shut,seal,closing);
   closeButton.classList.add("pushed");
   if (!isLift(chapter)) {
@@ -1613,8 +1607,16 @@ function updateTools() {
 }
 el("audio").onclick = () => {
   muted = fx.toggle();
-  if (!muted && chapter === dollId && state === "visit" && !isFinite(shut) && stop.actors[0]?.stage)
-    fx.exhibit(stop.actors[0].stage, Dolls.musicTime(stop.actors[0], t));
+  if (!muted && chapter === dollId && state === "visit" && !isFinite(shut)) {
+    const a=stop.actors[0];
+    if(a?.stage) fx.exhibit(a.stage,Dolls.musicTime(a,t));
+    // Muting cancels even scheduled attacks. Re-arm only future tines.
+    if(stop.melody) {
+      const m=stop.melody;
+      m.scheduled=m.notes.filter(n=>n.at<=t).length;
+      Dolls.playNotes(m,t,fx.tine);
+    }
+  }
   updateTools();
 };
 if (!document.fullscreenEnabled) el("full").hidden = true;

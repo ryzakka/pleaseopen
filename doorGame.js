@@ -99,6 +99,7 @@ function resetDrill() {
   delete cab.dataset.contact;
   delete cab.dataset.recoil;
   el("cadence").hidden = true;
+  el("melodyTrack").hidden = true;
 }
 
 function syncDrill() {
@@ -229,6 +230,11 @@ function bindDoorActions() {
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
       if (e.button !== 0 || busPause.open) return;
+      if(!open && chapter===dollId && state==="visit" && stop.melody){
+        e.preventDefault();
+        if(e.isPrimary) closeLift();
+        return;
+      }
       if(chapter===shinkId && state==="visit"){
         e.preventDefault();
         if(!e.isPrimary || !pressShink(open,e.pointerId))return;
@@ -261,6 +267,7 @@ function bindDoorActions() {
     for (const name of ["pointercancel","lostpointercapture"])
       button.addEventListener(name, e => cancel(e.pointerId));
     button.onclick = e => {
+      if(!open && chapter===dollId && state==="visit" && stop.melody && (e.detail || e.pointerType)) return;
       if(chapter===shinkId){
         if(!e.detail && !e.pointerType && !busPause.open && state==="visit"){
           pressShink(open,"click");
@@ -298,6 +305,11 @@ function bindDoorActions() {
   }
   document.addEventListener("keydown", e => {
     if (busPause.open) return;
+    if(chapter===dollId && state==="visit" && stop.melody && e.code==="Enter" && e.target===closeButton){
+      e.preventDefault();
+      if(!e.repeat) closeLift();
+      return;
+    }
     if(chapter===shinkId && state==="visit" && !el("trainer").open &&
         (["Space","ArrowUp"].includes(e.code) || (e.code==="Enter" && [closeButton,el("railOpen")].includes(e.target)))) {
       e.preventDefault();e.stopImmediatePropagation();

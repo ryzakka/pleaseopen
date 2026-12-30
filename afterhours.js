@@ -31,7 +31,7 @@ const AfterHours = (() => {
   const ease=x=>unit(x)**2*(3-2*unit(x));
   function protectedScene(level) {
     return level.terminal || level.odd || level.phantom || level.forest ||
-      level.snare || level.wedge || level.snag || level.incident || level.stageUnlock ||
+      level.snare || level.wedge || level.snag || level.incident || level.stageUnlock || level.melody ||
       level.rescue || level.clash || level.alarm || level.pursuer?.signal;
   }
   function route(id,random=Math.random) {

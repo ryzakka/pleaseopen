@@ -50,7 +50,7 @@ const languages = {
       relay: "Relai",
       complete: "Pola selesai. Kamu siap kembali ke pilihan bab.",
     },
-    cadence: {wait: "Tunggu", tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
+    cadence: {melody: "Ketuk tiap nada", done: "Selesai", wait: "Tunggu", tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Dorong","wrist":"Bebaskan diri","fall":"Panjat","gate":"Kisi"},
     shink: {"enter": "Naik kereta", "car": "Gerbong", "open": "Buka pintu", "close": "Tutup pintu", "action": "Lempar", "wait": "Biarkan mereka lewat.", "exit": "Kabin masinis", "lost": "Zombie menerobos", "aboard": "Penumpang selamat", "view": "Shinkansen", "odd": ["Jamuan tengah malam", "Gerbong terbalik", "Bagasi lepas", "Ranjang kosong"]},
     vent: {"enter":"Naik ke plafon","room":"Ruang","open":"Buka ventilasi","close":"Tutup ventilasi","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga darurat","lost":"Sesuatu ikut naik","view":"Rumah Sakit Jiwa","aboard":"Orang di atas plafon"},
@@ -64,7 +64,7 @@ const languages = {
       ["KRL malam", "Di bab 07, tekan hijau untuk membuka pintu di setiap stasiun. Tunggu manusia naik. Tekan jingga untuk menutup sebelum hantu masuk.", "Spasi untuk pintu biasa. Saat disergap, ikuti lampu. Ketuk ← hijau atau → jingga sesuai urutan. Tanda Ⅱ berarti tunggu lampu menyala lagi."],
       ["Di atas plafon","Bab 09. Tombol kisi (Spasi) membuka dan menutup ventilasi. Saat tangan menyala, tahan atau ketuk tombol tangan (↑) sesuai petunjuk. Jika muncul angka, lepas lalu ketuk sebanyak itu.","Awasi wajah dan tangan mereka. Jika hantu masuk, permainan berakhir. Saat ada gangguan, ikuti tombol yang menyala. Jika diminta diam, jangan sentuh keduanya."],
       ["Shinkansen", "Bab 10. Buka pintu dengan tombol kanan (Spasi). Gunakan tangan kiri (↑) untuk melempar koper atau tabung. Ketuk atau tahan sesuai isyarat. Gerbong 00. Ikuti isyarat lempar dan tutup saat sosok menyerang.", "Saat pintu tertahan, ikuti pola kedua tombol. Tutup setelah orang terakhir. Menutup lebih awal akan meninggalkan penumpang. Saat ada yang dicengkeram, ikuti pola lempar untuk membebaskannya."],
-      ["Gudang Manekin","Di Bab 14, amati barang bawaan pegawai. Manekin patah bisa aman. Amati baik-baik. Kepalanya mungkin miring sedikit atau kelingkingnya bergerak sekejap. Putaran tersendat itu wajar. Waspadai pergelangan tangan atau kepala penari yang bergerak sendiri.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup."],
+      ["Gudang Manekin","Di Bab 14, amati barang bawaan pegawai. Manekin patah bisa aman. Amati baik-baik. Kepalanya mungkin miring sedikit atau kelingkingnya bergerak sekejap. Putaran tersendat itu wajar. Waspadai pergelangan tangan atau kepala penari yang bergerak sendiri.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup. Saat balerina tampil sendirian, ketuk tombol tutup sekali tiap nada saat not melewati garis."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
     ok: "Mengerti",
@@ -414,7 +414,7 @@ const languages = {
       relay: "Geganti",
       complete: "Corak selesai. Anda boleh kembali ke pilihan bab.",
     },
-    cadence: {wait: "Tunggu", tap: "Ketik", beat: "Ikut rentak", now: "Ketik!", stop: "Jangan ketik", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
+    cadence: {melody: "Ketik setiap nada", done: "Selesai", wait: "Tunggu", tap: "Ketik", beat: "Ikut rentak", now: "Ketik!", stop: "Jangan ketik", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Tolak","wrist":"Bebaskan diri","fall":"Panjat","gate":"Jeriji"},
     shink: {"enter": "Naik tren", "car": "Koc", "open": "Buka pintu", "close": "Tutup pintu", "action": "Baling", "wait": "Biarkan mereka masuk.", "exit": "Kabin pemandu", "lost": "Zombi menerobos", "aboard": "Penumpang selamat", "view": "Shinkansen", "odd": ["Jamuan tengah malam", "Koc terbalik", "Bagasi terlepas", "Katil kosong"]},
     vent: {"enter":"Naik ke siling","room":"Bilik","open":"Buka jeriji","close":"Tutup jeriji","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga kecemasan","lost":"Ada yang ikut naik","view":"Hospital Psikiatri","aboard":"Orang di atas siling"},
@@ -428,7 +428,7 @@ const languages = {
       ["Tren malam", "Dalam bab 07, tekan butang hijau untuk membuka pintu di setiap stesen. Tunggu manusia naik. Tekan butang jingga untuk menutup pintu sebelum hantu masuk.", "Tekan bar ruang untuk pintu biasa. Apabila diserang, ikut lampu. Ketik ← hijau atau → jingga mengikut turutan. Apabila Ⅱ muncul, tunggu lampu menyala semula."],
       ["Di atas siling","Bab 09. Butang jeriji (bar ruang) membuka dan menutup lubang udara. Apabila butang tangan (↑) menyala, tekan dan tahan atau ketik mengikut arahan. Jika nombor muncul, lepaskan dan ketik sebanyak itu.","Perhatikan muka dan tangan mereka. Jika hantu masuk, permainan tamat. Ketika diganggu, ikut butang yang menyala. Jika disuruh diam, jangan sentuh kedua-duanya."],
       ["Shinkansen", "Bab 10. Buka pintu di kanan (Spasi). Guna tangan kiri (↑) untuk membaling beg atau alat pemadam api. Ketik atau tahan mengikut isyarat. Koc 00. Ikut isyarat baling dan tutup apabila susuk itu menyerang.", "Jika pintu tersekat, ikut pola kedua-dua butang. Tutup selepas orang terakhir masuk. Penumpang lain akan tertinggal jika ditutup awal. Jika penumpang dicengkam, ikut corak balingan untuk membebaskannya."],
-      ["Gudang patung peraga", "Bab 14. Perhatikan patung yang dibawa pekerja. Patung yang patah mungkin selamat. Kepalanya mungkin senget sedikit atau jari kelingkingnya bergerak seketika. Putaran tapak kadangkala tersekat. Awas jika pergelangan tangan atau kepala penari bergerak sendiri.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup."],
+      ["Gudang patung peraga", "Bab 14. Perhatikan patung yang dibawa pekerja. Patung yang patah mungkin selamat. Kepalanya mungkin senget sedikit atau jari kelingkingnya bergerak seketika. Putaran tapak kadangkala tersekat. Awas jika pergelangan tangan atau kepala penari bergerak sendiri.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup. Apabila penari balet muncul sendirian, ketik butang tutup sekali bagi setiap not yang melintasi garisan."],
     ],
     motion: "Lampu mungkin berkelip. Aktifkan Kurangkan Gerakan pada peranti dan muatkan semula halaman untuk mematikan kesan ini.",
     ok: "Faham",
@@ -743,7 +743,7 @@ const languages = {
       relay: "Relay",
       complete: "Pattern complete. You can return to chapter select.",
     },
-    cadence: {wait: "Wait", tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Hold", keep: "Hold…", release: "Release!"},
+    cadence: {melody: "Tap each note", done: "Complete", wait: "Wait", tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Hold", keep: "Hold…", release: "Release!"},
     ventOdd: {"chase":"Crawl","still":"Don't move","ward":"Push away","wrist":"Break free","fall":"Climb","gate":"Grille"},
     shink: {"enter": "Board train", "car": "Car", "open": "Open door", "close": "Close door", "action": "Throw", "wait": "Let them through.", "exit": "Driver’s cab", "lost": "The infected broke through", "aboard": "Passengers saved", "view": "Shinkansen", "odd": ["Midnight service", "Upside down", "Loose baggage", "Empty berths"]},
     vent: {"enter":"Enter crawlspace","room":"Room","open":"Open vent","close":"Close vent","pull":"PULL","wait":"Watch who looks up.","exit":"Fire escape","lost":"Something followed you up","view":"Psychiatric Hospital","aboard":"People in the crawlspace"},
@@ -757,7 +757,7 @@ const languages = {
       ["Night train", "In chapter 07, press green to open at each station. Let people board, then press orange to close before a ghost gets in.", "Space operates normal doors. During an attack, follow the lights. Tap ← green or → orange in order. At Ⅱ, wait for the light to return."],
       ["Above the ceiling","Chapter 09. Use the grille switch (Space) to open and close the vent. When the hand lights up, hold or tap it (↑) as shown. If a number appears, let go and tap that many times.","Watch their faces and hands. One spirit gets in and it’s over. If interrupted, follow the lit switch. When told to keep still, touch neither switch."],
       ["Shinkansen", "Chapter 10. Open with the right switch (Space). Use the left hand (↑) to throw luggage or an extinguisher. Tap or hold as shown. Car 00. Follow the throw and door cues as the figure attacks.", "If the door jams, follow the cues on both switches. Close after the last person. Closing early leaves the others behind. Follow the throw pattern to free a grabbed passenger."],
-      ["Mannequin Storage","In Chapter 14, watch what the staff carry. Broken mannequins can be safe. Watch for a slight tilt of the head or a brief twitch of the little finger. The turntable may stutter on its own. Watch for a wrist or a head moving on its own.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close."],
+      ["Mannequin Storage","In Chapter 14, watch what the staff carry. Broken mannequins can be safe. Watch for a slight tilt of the head or a brief twitch of the little finger. The turntable may stutter on its own. Watch for a wrist or a head moving on its own.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close. When the ballerina spins alone, tap Close once per note as it crosses the line."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
     ok: "Got it",
@@ -1107,7 +1107,7 @@ const languages = {
       relay: "リレー",
       complete: "練習完了。章選択に戻れます。",
     },
-    cadence: {wait: "待て", tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
+    cadence: {melody: "音に合わせて", done: "完了", wait: "待て", tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
     ventOdd: {"chase":"這って逃げろ","still":"動くな","ward":"押し返せ","wrist":"振りほどけ","fall":"よじ登れ","gate":"格子"},
     shink: {"enter": "乗車する", "car": "車両", "open": "扉を開ける", "close": "扉を閉める", "action": "投げる", "wait": "乗客を通せ。", "exit": "運転室", "lost": "感染者が侵入した", "aboard": "救出した乗客", "view": "新幹線", "odd": ["深夜の食堂車", "逆さの車両", "崩れる荷物", "無人の寝台"]},
     vent: {"enter":"天井裏へ","room":"部屋","open":"通気口を開ける","close":"通気口を閉める","pull":"引け","wait":"見上げる顔を確かめろ。","exit":"非常階段","lost":"何かが登ってきた","view":"廃精神科病院","aboard":"天井裏の人数"},
@@ -1121,7 +1121,7 @@ const languages = {
       ["終電", "第07章では各駅で緑のボタンを押して扉を開けます。人が乗ったら幽霊が入る前に橙のボタンで閉めましょう。", "通常はスペースで開閉。襲われたら光るボタンを順に押す。緑は左キー、橙は右キー。Ⅱで再点灯を待つ。"],
       ["天井裏","第09章。格子ボタン（スペース）で通気口を開閉する。手のボタン（↑）が光ったら、指示に従って長押しか連打。数字が出たら一度離し、その回数だけ押せ。","顔と手をよく見ろ。霊を一体でも入れたら終わりだ。異変が起きたら光るボタンに従え。「動くな」と出たら両方から手を離せ。"],
       ["新幹線", "第10章。右のボタン（スペース）で扉を開ける。左の手（↑）で鞄や消火器を投げる。表示に従って連打か長押し。 00号車では影が襲ってきたら、合図どおりに投げて扉を閉めよう。", "扉を押さえられたら両方のボタンの合図に従う。最後の一人が通ったら閉めよう。早く閉めると乗客が取り残される。 乗客がつかまれたら、合図に合わせて投げて助けよう。"],
-      ["マネキン倉庫","第14章では従業員の荷物を見ろ。壊れていても安全なことがある。首がわずかに傾いたり、小指が一瞬動いたりしないか、よく見ろ。回転台が一瞬止まるのは普通だ。手首や首だけが動いたら危険だ。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。"],
+      ["マネキン倉庫","第14章では従業員の荷物を見ろ。壊れていても安全なことがある。首がわずかに傾いたり、小指が一瞬動いたりしないか、よく見ろ。回転台が一瞬止まるのは普通だ。手首や首だけが動いたら危険だ。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。 バレリーナが一体だけなら、音符が線を通るたびに「閉」を一度押せ。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
     ok: "わかった",
@@ -1471,7 +1471,7 @@ const languages = {
       relay: "继电器",
       complete: "练习完成。可以返回章节选择。",
     },
-    cadence: {wait: "等待", tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
+    cadence: {melody: "跟随音符轻按", done: "完成", wait: "等待", tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
     ventOdd: {"chase":"快爬","still":"别动","ward":"推开","wrist":"挣脱","fall":"爬上去","gate":"格栅"},
     shink: {"enter": "上车", "car": "车厢", "open": "开门", "close": "关门", "action": "投掷", "wait": "让乘客通过。", "exit": "驾驶室", "lost": "感染者闯了进来", "aboard": "获救乘客", "view": "新干线", "odd": ["午夜餐车", "倒置车厢", "行李坠落", "空荡的卧铺"]},
     vent: {"enter":"爬进吊顶","room":"房间","open":"打开通风口","close":"关闭通风口","pull":"拉","wait":"看清抬头的人。","exit":"消防梯","lost":"有东西跟上来了","view":"废弃精神病院","aboard":"吊顶内的人数"},
@@ -1485,7 +1485,7 @@ const languages = {
       ["夜班电车", "第07章中，每到一站，按绿色按钮开门。等乘客上车，在鬼进来之前按橙色按钮关门。", "平时可用空格键开关车门。遇袭时按顺序点击亮起的按钮。←是绿色，→是橙色。遇到Ⅱ，等灯重新亮起。"],
       ["天花板上","第09章。按格栅键（空格）开关通风口。手掌键（↑）亮起后，按提示长按或连点。出现数字时先松开，再按显示的次数点击。","看清脸和手。放进一个幽灵就会失败。遇到异常时，按提示操作亮起的按键。看到“别动”时，两个键都不要碰。"],
       ["新干线", "第10章。用右键（空格）开门。按左侧手掌键（↑）扔出行李或灭火器。根据提示连点或长按。 在00号车厢，黑影扑来时按提示投掷、关门。", "门被卡住时，根据提示交替使用两个按键。最后一人通过后马上关门。过早关门会落下乘客。 乘客被抓住时，按提示投掷救人。"],
-      ["人体模型仓库","第14章要观察员工搬运的模型。残缺的模型也可能安全。仔细看，头可能微微一偏，小指也可能只动一下。转台偶尔卡顿是正常的。留意手腕或头部是否自己动了。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。"],
+      ["人体模型仓库","第14章要观察员工搬运的模型。残缺的模型也可能安全。仔细看，头可能微微一偏，小指也可能只动一下。转台偶尔卡顿是正常的。留意手腕或头部是否自己动了。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。 芭蕾舞人偶单独旋转时，每当音符经过竖线，按一次关门键。"],
     ],
     motion: "游戏中有闪烁灯光。要关闭闪烁，请在设备上开启减少动态效果，然后重新加载页面。",
     ok: "知道了",
@@ -1829,7 +1829,7 @@ const languages = {
       relay: "릴레이",
       complete: "연습 완료. 장 선택 화면으로 돌아갈 수 있어요.",
     },
-    cadence: {wait: "대기", tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르기", keep: "유지…", release: "놓으세요!"},
+    cadence: {melody: "음마다 누르기", done: "완료", wait: "대기", tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르기", keep: "유지…", release: "놓으세요!"},
     ventOdd: {"chase":"기어가기","still":"움직이지 마","ward":"밀어내기","wrist":"뿌리치기","fall":"올라가기","gate":"덮개"},
     shink: {"enter": "탑승하기", "car": "객차", "open": "문 열기", "close": "문 닫기", "action": "던지기", "wait": "승객을 통과시키세요.", "exit": "운전실", "lost": "감염자가 들어왔다", "aboard": "구조한 승객", "view": "신칸센", "odd": ["한밤의 식당칸", "뒤집힌 객차", "쏟아지는 짐", "빈 침대칸"]},
     vent: {"enter":"천장 위로","room":"방","open":"환기구 열기","close":"환기구 닫기","pull":"당겨","wait":"올려다보는 얼굴을 살피세요.","exit":"비상계단","lost":"무언가 따라왔다","view":"폐정신병원","aboard":"천장 위 인원"},
@@ -1843,7 +1843,7 @@ const languages = {
       ["심야 전철", "07장에서는 역마다 초록색 버튼으로 문을 여세요. 사람들을 태운 뒤 귀신이 타기 전에 주황색 버튼으로 닫으세요.", "평소에는 스페이스바로 문을 조작합니다. 습격을 받으면 불이 켜진 순서대로 누르세요. ←는 초록색, →는 주황색입니다. Ⅱ에서는 다시 켜질 때까지 기다리세요."],
       ["천장 위","09장. 덮개 버튼(스페이스바)으로 환기구를 열고 닫습니다. 손 버튼(↑)이 켜지면 안내에 따라 길게 누르거나 연타하세요. 숫자가 뜨면 손을 뗐다가 표시된 횟수만큼 누르세요.","얼굴과 손을 살피세요. 귀신이 하나라도 들어오면 끝입니다. 이상 현상이 일어나면 불이 켜진 버튼을 따르세요. ‘움직이지 마’가 뜨면 두 버튼에서 손을 떼세요."],
       ["신칸센", "10장. 오른쪽 버튼(스페이스)으로 문을 여세요. 왼쪽 손 버튼(↑)으로 가방이나 소화기를 던지세요. 표시에 따라 연타하거나 길게 누르세요. 00호차에서는 괴물이 덮칠 때 신호에 맞춰 던지고 문을 닫으세요.", "문이 막히면 두 버튼의 지시를 따르세요. 마지막 사람이 지나면 닫으세요. 일찍 닫으면 승객이 남습니다. 승객이 붙잡히면 신호에 맞춰 던져 구하세요."],
-      ["마네킹 창고","14장에서는 직원들이 옮기는 짐을 보세요. 부서진 마네킹도 안전할 수 있어요. 고개가 살짝 기울거나 새끼손가락이 순간 움찔하는지 살피세요. 회전판이 잠깐 멈추는 건 정상입니다. 손목이나 고개가 따로 움직이는지 살피세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요."],
+      ["마네킹 창고","14장에서는 직원들이 옮기는 짐을 보세요. 부서진 마네킹도 안전할 수 있어요. 고개가 살짝 기울거나 새끼손가락이 순간 움찔하는지 살피세요. 회전판이 잠깐 멈추는 건 정상입니다. 손목이나 고개가 따로 움직이는지 살피세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요. 발레리나가 혼자 돌면 음표가 선을 지날 때마다 닫기 버튼을 한 번씩 누르세요."],
     ],
     motion: "불빛이 깜빡입니다. 깜빡임을 끄려면 기기에서 동작 줄이기를 켠 뒤 새로고침하세요.",
     ok: "확인",
@@ -5268,6 +5268,19 @@ const fx = (() => {
       cut("exhibit", .035);
       if (elapsed === null) return;
       sample(stage, .24, inHall(0, .21), {group:"exhibit", elapsed});
+    },
+    // A single music-box tine. All partials share one attack so there
+    // are no extra clicks or echoes to mistake for another required tap.
+    tine(pitch,delay) {
+      if(!ac || muted) return;
+      const hz=440*2**(pitch/12);
+      const ring=(ratio,duration,gain)=>play(hz*ratio,hz*ratio*.999,duration,
+        gain,delay,false,master,.004,"exhibit");
+      ring(1,1.18,.129);
+      ring(1.003,.83,.048);
+      ring(2.008,.36,.041);
+      ring(3.94,.105,.021);
+      play(3780,1190,.042,.046,delay,true,master,.002,"exhibit");
     },
     stageReady() {
       if (!ac || muted) return;
@@ -14297,7 +14310,7 @@ const AfterHours = (() => {
   const ease=x=>unit(x)**2*(3-2*unit(x));
   function protectedScene(level) {
     return level.terminal || level.odd || level.phantom || level.forest ||
-      level.snare || level.wedge || level.snag || level.incident || level.stageUnlock ||
+      level.snare || level.wedge || level.snag || level.incident || level.stageUnlock || level.melody ||
       level.rescue || level.clash || level.alarm || level.pursuer?.signal;
   }
   function route(id,random=Math.random) {
@@ -23833,9 +23846,71 @@ const Dolls = (() => {
       return level;
     });
     exhibits(levels,soft,random,seal);
+    addSolo(levels,soft,pick);
     levels.push({chapter:11,rate:1,hall:4,actors:[],floor:1,terminal:true});
     return levels;
   }
+  // A solo has no delivery, victim or passenger. Use an unused floor so
+  // neither the two staffed exhibits nor the 25 rescues are displaced.
+  function addSolo(levels,soft,pick) {
+    const gaps=[];
+    for(let i=1;i<=levels.length;i++){
+      const above=levels[i-1], below=levels[i];
+      for(let floor=above.floor-1;floor>(below?.floor??1);floor--){
+        const clear=i>=3 && i<=levels.length-2 && ![above,below].some(s=>
+          s?.stageUnlock || s?.load?.attack || s?.hall===3);
+        gaps.push({floor,i,clear});
+      }
+    }
+    const quiet=gaps.filter(g=>g.clear);
+    const {floor,i}=pick(quiet.length?quiet:gaps);
+    const side=pick([-1,1]);
+    const dancer={stage:"ballet",cast:11,face:0,role:2,kind:"M",lane:0,
+      spin:side,solo:true,span:soft?1.34:1};
+    const melody=score(soft,pick);
+    levels.splice(i,0,{chapter:11,rate:1,hall:5,floor,side,actors:[],dancer,melody});
+  }
+
+  // Original music-box phrases, in semitones above A4. Each pin on the
+  // drum is both a struck tine and one required press, including the coda.
+  function score(soft,pick) {
+    const pulse=soft?.62:pick([.5,.53,.56]);
+    const phrase=pick([[7,8,14,11, 7,8,15,14, 11,8,2,7],
+                       [2,7,11,8, 2,7,14,15, 14,11,8,7],
+                       [14,11,8,7, 14,15,19,14, 8,11,2,7]]);
+    const rhythm=pick([[1,1,1.5,2, 1,1,1.5,2, 1,1,1.5],
+                       [1,1,2,1.5, 1,1,2,1.5, 1,1.5,1],
+                       [1.5,1,1,2, 1.5,1,1,2, 1,1,2]]);
+    let at=2.65;
+    const notes=phrase.map((pitch,i)=>{
+      const note={at,pitch};
+      at+=(rhythm[i]??0)*pulse;
+      return note;
+    });
+    return {notes,hits:0,scheduled:0,early:soft?.20:.155,late:soft?.28:.215,
+      status:"playing",finish:at+.54};
+  }
+  function judge(m,time,press=false) {
+    if(m.status!=="playing") return m.status;
+    const note=m.notes[m.hits];
+    if(!note) {
+      if(time>=m.finish) m.status="won";
+    } else if(time>note.at+m.late) m.status="lost";
+    else if(press && time>=m.notes[0].at-m.early) {
+      if(time<note.at-m.early) m.status="lost";
+      else m.hits++;
+    }
+    return m.status;
+  }
+  function playNotes(m,time,play) {
+    // Schedule only the next few frames. The game clock can stop when
+    // the tab is hidden or advance more slowly on a busy device.
+    while(m.scheduled<m.notes.length && m.notes[m.scheduled].at<=time+.09){
+      const note=m.notes[m.scheduled++];
+      play(note.pitch,Math.max(0,note.at-time));
+    }
+  }
+
   // Use two existing solo calls. Preserve the staff roster count, first
   // delivery, blackout gallery and all emergency encounters. A turntable
   // can be safe or haunted independently of its dance and rotation.
@@ -23911,6 +23986,7 @@ const Dolls = (() => {
   function danceFrame(a,time) {
     // Anchor the starting angle to the tell, so there is no catch-up
     // jump and no change to the duration or orientation of its 13 poses.
+    if(a.solo) return (80+a.spin*(Math.floor(time*13/a.span)%80))%80;
     const elapsed=time>=a.cue ? time-a.cue : shaftTime(a,time)-shaftTime(a,a.cue);
     const step=Math.floor(elapsed*13/a.span);
     const angle=(step-6)*a.spin;
@@ -24000,7 +24076,7 @@ const Dolls = (() => {
         violence*.93*pulse(blow-.02,.26)),
     };
   }
-  return {sheets,snapAt,porcelainFrame,shaftTime,musicTime,stageDarkness,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
+  return {judge,playNotes,sheets,snapAt,porcelainFrame,shaftTime,musicTime,stageDarkness,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
 })();
 if(typeof module!=="undefined") module.exports=Dolls;
 
@@ -24037,7 +24113,32 @@ const afterRects = [
 
 // One time base for the goods, footsteps and collision with the sill.
 // Hands that catch in the door use the standard cadence and fault clock.
+function soloTurn(press) {
+  const m=stop.melody;
+  const result=Dolls.judge(m,t,press);
+  if(result==="playing") {
+    Dolls.playNotes(m,t,fx.tine);
+    closeButton.disabled=(!m.hits && t<m.notes[0].at-m.early) || m.hits===m.notes.length;
+    if(t>=opening) paintMelody(m,t);
+    return;
+  }
+  resetDrill();
+  if(result==="lost") return catchPlayer(stop.dancer);
+  sealWarehouse();
+}
+
+function sealWarehouse() {
+  shut=t;
+  departure=Dolls.departure(stop,shut,seal);
+  hold=departure.hold;
+  closeButton.disabled=true;
+  closeButton.classList.add("pushed");
+  el("hint").textContent="";
+  fx.door(false);
+}
+
 function updateWarehouse(prev) {
+  if(stop.melody && !isFinite(shut)) return soloTurn(false);
   const crossing=mark=>prev<mark && t>=mark;
   if(crossing(stop.stageUnlock ?? opening)) {
     closeButton.disabled=false;
@@ -24579,6 +24680,7 @@ function warehouseLanding(floor,shadow) {
   actorSpace();
   // Keep the plinth on the landing, including through the glass after
   // the attendant boards. Draw the nearer subject last.
+  if(level.melody) drawExhibit(level.dancer,clock);
   const exhibit=level.actors[0];
   const inFront=exhibit?.stage && !leaving && (clock<exhibit.cue+exhibit.span ||
     carrierPose(exhibit,clock,deliveryDepth(exhibit,clock)).feet<Dolls.stagePose(exhibit,layout.aspect).feet);
@@ -27367,6 +27469,45 @@ function paintVentCue(v,s,index,total,fill,life,hits,afterHold) {
     segments:action==="tap" ? s.n : 1});
 }
 
+// Solo Shirogane exhibit. The same note times drive the brass pins,
+// the physical key, sound and scoring. The strip itself takes no input.
+function paintMelody(m,time) {
+  const note=m.notes[m.hits];
+  // Light slightly ahead of the strike, but accept anticipatory taps.
+  const lit=note && time>=note.at-.085;
+  cab.dataset.contact=lit?"close":"stop";
+  cab.dataset.drill=lit?"now":"beat";
+  showCue({icon:"close",action:!note?"done":lit?"now":"melody",
+    step:m.hits,total:m.notes.length,fill:m.hits/m.notes.length,segments:m.notes.length});
+  const strip=el("melodyTrack");
+  strip.hidden=false;
+  const g=strip.getContext("2d");
+  const x=116, speed=250;
+  g.clearRect(0,0,strip.width,strip.height);
+  g.fillStyle="#b1a18350";
+  for(let i=0;i<5;i++) g.fillRect(0,12+i*12,strip.width,1);
+  g.fillStyle=lit?"#80edbc55":"#b1a18326";
+  g.fillRect(x-m.late*speed,0,(m.early+m.late)*speed,72);
+  g.fillStyle=lit?"#c8ffe4":"#ead3ab";
+  g.fillRect(x-2,0,4,72);
+  for(const [i,n] of m.notes.entries()){
+    const px=x+(n.at-time)*speed;
+    if(px< -15 || px>strip.width+15) continue;
+    const y=58-2*(n.pitch-2);
+    if(Math.abs(n.at-time)<.075){
+      g.strokeStyle="#f3f2d4";g.lineWidth=2;
+      g.beginPath();g.arc(x,y,14,0,2*Math.PI);g.stroke();
+    }
+    g.fillStyle=i<m.hits?"#9bceac":lit && i===m.hits?"#c4ffe2":"#ffbf75";
+    g.beginPath();g.ellipse(px,y,11,8,-.41,0,2*Math.PI);g.fill();
+    g.fillRect(px+7,y-22,3,21);
+    if(i<m.hits){
+      g.fillStyle="#162a22";
+      g.beginPath();g.ellipse(px,y,6,4,-.41,0,2*Math.PI);g.fill();
+    }
+  }
+}
+
 ;
 // The latch continues to use the original event clock (including sounds,
 // boarding, hit detection and animations). Only an active jam changes speed.
@@ -27469,6 +27610,7 @@ function resetDrill() {
   delete cab.dataset.contact;
   delete cab.dataset.recoil;
   el("cadence").hidden = true;
+  el("melodyTrack").hidden = true;
 }
 
 function syncDrill() {
@@ -27599,6 +27741,11 @@ function bindDoorActions() {
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
       if (e.button !== 0 || busPause.open) return;
+      if(!open && chapter===dollId && state==="visit" && stop.melody){
+        e.preventDefault();
+        if(e.isPrimary) closeLift();
+        return;
+      }
       if(chapter===shinkId && state==="visit"){
         e.preventDefault();
         if(!e.isPrimary || !pressShink(open,e.pointerId))return;
@@ -27631,6 +27778,7 @@ function bindDoorActions() {
     for (const name of ["pointercancel","lostpointercapture"])
       button.addEventListener(name, e => cancel(e.pointerId));
     button.onclick = e => {
+      if(!open && chapter===dollId && state==="visit" && stop.melody && (e.detail || e.pointerType)) return;
       if(chapter===shinkId){
         if(!e.detail && !e.pointerType && !busPause.open && state==="visit"){
           pressShink(open,"click");
@@ -27668,6 +27816,11 @@ function bindDoorActions() {
   }
   document.addEventListener("keydown", e => {
     if (busPause.open) return;
+    if(chapter===dollId && state==="visit" && stop.melody && e.code==="Enter" && e.target===closeButton){
+      e.preventDefault();
+      if(!e.repeat) closeLift();
+      return;
+    }
     if(chapter===shinkId && state==="visit" && !el("trainer").open &&
         (["Space","ArrowUp"].includes(e.code) || (e.code==="Enter" && [closeButton,el("railOpen")].includes(e.target)))) {
       e.preventDefault();e.stopImmediatePropagation();
@@ -28773,6 +28926,7 @@ function arrive() {
   if (stop.odd && !logbook.testing) rememberOdd(chapter, stop.odd);
   if (stop.phantom) fx.lostFloor();
   closeButton.classList.toggle("stageWait", !!stop.stageUnlock);
+  if (stop.melody) el("hint").textContent = "";
   if (stop.stageUnlock) {
     el("hint").textContent = "";
     fx.exhibit(stop.actors[0].stage);
@@ -28809,6 +28963,7 @@ function closeLift() {
     return;
   }
   if (state !== "visit" || t < (stop.stageUnlock ?? opening) || isFinite(shut)) return;
+  if (stop.melody) return soloTurn(true);
   if (stop.wedge && t>=stop.wedge.launch) {
     if (pumpCage(stop.wedge,t)) fx.jamClick(true);
     return;
@@ -28841,16 +28996,8 @@ function closeLift() {
     }
     return;
   }
+  if (chapter === dollId) return sealWarehouse();
   shut = t;
-  if (chapter === dollId) {
-    departure = Dolls.departure(stop,shut,seal);
-    hold = departure.hold;
-    closeButton.disabled = true;
-    closeButton.classList.add("pushed");
-    el("hint").textContent = "";
-    fx.door(false);
-    return;
-  }
   const slam = Leap.slam(stop.actors.at(-1)?.leap,shut,seal,closing);
   closeButton.classList.add("pushed");
   if (!isLift(chapter)) {
@@ -30071,8 +30218,16 @@ function updateTools() {
 }
 el("audio").onclick = () => {
   muted = fx.toggle();
-  if (!muted && chapter === dollId && state === "visit" && !isFinite(shut) && stop.actors[0]?.stage)
-    fx.exhibit(stop.actors[0].stage, Dolls.musicTime(stop.actors[0], t));
+  if (!muted && chapter === dollId && state === "visit" && !isFinite(shut)) {
+    const a=stop.actors[0];
+    if(a?.stage) fx.exhibit(a.stage,Dolls.musicTime(a,t));
+    // Muting cancels even scheduled attacks. Re-arm only future tines.
+    if(stop.melody) {
+      const m=stop.melody;
+      m.scheduled=m.notes.filter(n=>n.at<=t).length;
+      Dolls.playNotes(m,t,fx.tine);
+    }
+  }
   updateTools();
 };
 if (!document.fullscreenEnabled) el("full").hidden = true;

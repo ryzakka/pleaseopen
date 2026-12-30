@@ -565,7 +565,14 @@ tutup begitu tombol menyala.
 Jika hanya dudukan yang berputar, biarkan pegawai masuk. Setiap panggung bisa
 aman atau berhantu. Ada sedikitnya empat hentian lain di antara keduanya.
 
-Kotak musik mengikuti putaran dudukan. Sesekali roda tersendat dan nada
+Satu lantai acak tambahan berisi **Manekin Melodi**. Balerina berputar
+sendirian tanpa pegawai. Ketuk tombol tutup atau tekan Spasi sekali untuk
+setiap nada saat not melewati garis. Ikuti jeda antarnada. Pita not dan
+lampu tombol tetap mengikuti irama saat suara dimatikan. Setelah 12 nada
+tepat, pintu menutup otomatis. Ketukan ekstra atau nada yang terlewat
+mengakhiri permainan. Jumlah pegawai yang harus ditolong tetap 25.
+
+Pada kedua panggung dengan pegawai, kotak musik mengikuti putaran dudukan. Sesekali roda tersendat dan nada
 berikutnya terlambat. Ini bisa terjadi pada kedua jenis manekin. Gerak
 pergelangan atau kepala tetap menjadi petunjuk. Pengaturan Kurangi Gerakan
 menonaktifkan sendatan dan pemadaman panggung tanpa menghilangkan musik.

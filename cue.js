@@ -91,3 +91,42 @@ function paintVentCue(v,s,index,total,fill,life,hits,afterHold) {
     count:action==="tap" ? s.n-hits : null, step:index+1,total,fill,life,
     segments:action==="tap" ? s.n : 1});
 }
+
+// Solo Shirogane exhibit. The same note times drive the brass pins,
+// the physical key, sound and scoring. The strip itself takes no input.
+function paintMelody(m,time) {
+  const note=m.notes[m.hits];
+  // Light slightly ahead of the strike, but accept anticipatory taps.
+  const lit=note && time>=note.at-.085;
+  cab.dataset.contact=lit?"close":"stop";
+  cab.dataset.drill=lit?"now":"beat";
+  showCue({icon:"close",action:!note?"done":lit?"now":"melody",
+    step:m.hits,total:m.notes.length,fill:m.hits/m.notes.length,segments:m.notes.length});
+  const strip=el("melodyTrack");
+  strip.hidden=false;
+  const g=strip.getContext("2d");
+  const x=116, speed=250;
+  g.clearRect(0,0,strip.width,strip.height);
+  g.fillStyle="#b1a18350";
+  for(let i=0;i<5;i++) g.fillRect(0,12+i*12,strip.width,1);
+  g.fillStyle=lit?"#80edbc55":"#b1a18326";
+  g.fillRect(x-m.late*speed,0,(m.early+m.late)*speed,72);
+  g.fillStyle=lit?"#c8ffe4":"#ead3ab";
+  g.fillRect(x-2,0,4,72);
+  for(const [i,n] of m.notes.entries()){
+    const px=x+(n.at-time)*speed;
+    if(px< -15 || px>strip.width+15) continue;
+    const y=58-2*(n.pitch-2);
+    if(Math.abs(n.at-time)<.075){
+      g.strokeStyle="#f3f2d4";g.lineWidth=2;
+      g.beginPath();g.arc(x,y,14,0,2*Math.PI);g.stroke();
+    }
+    g.fillStyle=i<m.hits?"#9bceac":lit && i===m.hits?"#c4ffe2":"#ffbf75";
+    g.beginPath();g.ellipse(px,y,11,8,-.41,0,2*Math.PI);g.fill();
+    g.fillRect(px+7,y-22,3,21);
+    if(i<m.hits){
+      g.fillStyle="#162a22";
+      g.beginPath();g.ellipse(px,y,6,4,-.41,0,2*Math.PI);g.fill();
+    }
+  }
+}

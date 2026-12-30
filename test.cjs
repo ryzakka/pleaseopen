@@ -5906,6 +5906,7 @@ test("Shirogane has 25 eligible staff and a readable last delivery on every mixe
     let previous=-10, rescued=0;
     for(const [index,level] of levels.slice(0,-1).entries()) {
       assert.ok(level.floor>levels[index+1].floor);
+      if(level.melody) continue; // The unstaffed solo is tested separately.
       const {actors,load}=level;
       const humans=actors.filter(a=>a.kind==="H");
       const staff=humans.length+(load ? load.role===7 ? 2:1 : 0);
@@ -6049,7 +6050,7 @@ test("Two Shirogane exhibits use separated single calls without displacing the g
   const outcomes=new Set(),orders=new Set();
   for(let run=0;run<350;run++){
     const stops=Dolls.route(seal,run%2===0,random);
-    const events=stops.filter(s=>s.hall===5);
+    const events=stops.filter(s=>s.hall===5 && !s.melody);
     assert.equal(events.length,2);
     assert.deepEqual(stops.filter(s=>s.stageUnlock!=null),events);
     assert.ok(stops.indexOf(events[0])>=2);
@@ -8203,6 +8204,70 @@ test("Car 00 attacks cross the booth, ceiling, cases and floor on their own path
       Shink.tick(v,.29,emit);
       assert.equal(zeroMotion(v,soft).col,3);
       assert.ok(impact.targetY>.2 && impact.targetY<.65);
+    }
+  }
+});
+
+test("One solo music box occupies its own random floor on every Shirogane trip",()=>{
+  let seed=314;
+  const random=()=>(seed=seed*16807%2147483647)/2147483647;
+  const floors=new Set(), scores=new Set(), rhythms=new Set();
+  for(let run=0;run<500;run++){
+    const levels=Dolls.route(seal,run%2===0,random);
+    const solos=levels.filter(s=>s.melody);
+    assert.equal(solos.length,1);
+    const [s]=solos;
+    assert.ok(s.floor<50 && s.floor>1);
+    assert.equal(s.hall,5);
+    assert.equal(s.dancer.stage,"ballet");
+    assert.deepEqual(s.actors,[]);
+    assert.ok(!s.load && !s.wedge && !s.stageUnlock && !s.flicker);
+    assert.equal(levels.filter(x=>x.stageUnlock).length,2);
+    assert.equal(levels.flatMap(x=>x.actors).filter(a=>a.kind==="H").length,25);
+    const {notes,early,late}=s.melody;
+    assert.equal(notes.length,12);
+    assert.ok(notes[0].at>opening+1.4);
+    for(let i=1;i<notes.length;i++)assert.ok(notes[i].at-notes[i-1].at>early+late);
+    const frames=notes.map(n=>Dolls.danceFrame(s.dancer,n.at));
+    assert.ok(frames.every(n=>n>=0 && n<80) && new Set(frames).size>=8);
+    floors.add(s.floor);
+    scores.add(notes.map(n=>n.pitch).join());
+    rhythms.add(notes.map(n=>n.at).join());
+  }
+  assert.ok(floors.size>25 && rhythms.size>=6 && scores.size>=3);
+});
+
+test("Music-box attacks, valid taps and the automatic latch share a score at different frame rates",()=>{
+  for(const soft of [true,false]) for(const fps of [15,30,60,120]){
+    const m=Dolls.route(seal,soft).find(s=>s.melody).melody;
+    const heard=[];
+    for(let now=0; now<m.finish;now+=1/fps){
+      Dolls.playNotes(m,now,(pitch,delay)=>heard.push({pitch,at:now+delay}));
+      const due=m.notes[m.hits]?.at;
+      assert.equal(Dolls.judge(m,now,now>=due),"playing");
+    }
+    assert.deepEqual(heard,m.notes);
+    assert.equal(m.hits,12);
+    assert.equal(Dolls.judge(m,m.finish),"won");
+    assert.equal(Dolls.judge(m,m.finish+1,true),"won");
+  }
+});
+
+test("The solo ignores opening taps but a missed, early or duplicate note loses immediately",()=>{
+  for(const soft of [true,false]){
+    const score=()=>Dolls.route(seal,soft).find(s=>s.melody).melody;
+    const m=score(),at=m.notes[0].at;
+    assert.equal(Dolls.judge(m,opening,true),"playing");
+    assert.equal(m.hits,0);
+    assert.equal(Dolls.judge(m,at+m.late+.001),"lost");
+    assert.equal(Dolls.judge(m,at+1,true),"lost");
+    for(const kind of ["early","duplicate","late"]){
+      const run=score();
+      assert.equal(Dolls.judge(run,at-run.early,true),"playing");
+      assert.equal(run.hits,1);
+      const next=run.notes[1].at;
+      const wrong=kind==="early"?next-run.early-.001:kind==="duplicate"?at:next+run.late+.001;
+      assert.equal(Dolls.judge(run,wrong,true),"lost");
     }
   }
 });

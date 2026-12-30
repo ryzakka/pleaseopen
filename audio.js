@@ -1189,6 +1189,19 @@ const fx = (() => {
       if (elapsed === null) return;
       sample(stage, .24, inHall(0, .21), {group:"exhibit", elapsed});
     },
+    // A single music-box tine. All partials share one attack so there
+    // are no extra clicks or echoes to mistake for another required tap.
+    tine(pitch,delay) {
+      if(!ac || muted) return;
+      const hz=440*2**(pitch/12);
+      const ring=(ratio,duration,gain)=>play(hz*ratio,hz*ratio*.999,duration,
+        gain,delay,false,master,.004,"exhibit");
+      ring(1,1.18,.129);
+      ring(1.003,.83,.048);
+      ring(2.008,.36,.041);
+      ring(3.94,.105,.021);
+      play(3780,1190,.042,.046,delay,true,master,.002,"exhibit");
+    },
     stageReady() {
       if (!ac || muted) return;
       // A small dry relay click at the panel, distinct from a closing door.

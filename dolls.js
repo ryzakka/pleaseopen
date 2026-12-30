@@ -117,9 +117,71 @@ const Dolls = (() => {
       return level;
     });
     exhibits(levels,soft,random,seal);
+    addSolo(levels,soft,pick);
     levels.push({chapter:11,rate:1,hall:4,actors:[],floor:1,terminal:true});
     return levels;
   }
+  // A solo has no delivery, victim or passenger. Use an unused floor so
+  // neither the two staffed exhibits nor the 25 rescues are displaced.
+  function addSolo(levels,soft,pick) {
+    const gaps=[];
+    for(let i=1;i<=levels.length;i++){
+      const above=levels[i-1], below=levels[i];
+      for(let floor=above.floor-1;floor>(below?.floor??1);floor--){
+        const clear=i>=3 && i<=levels.length-2 && ![above,below].some(s=>
+          s?.stageUnlock || s?.load?.attack || s?.hall===3);
+        gaps.push({floor,i,clear});
+      }
+    }
+    const quiet=gaps.filter(g=>g.clear);
+    const {floor,i}=pick(quiet.length?quiet:gaps);
+    const side=pick([-1,1]);
+    const dancer={stage:"ballet",cast:11,face:0,role:2,kind:"M",lane:0,
+      spin:side,solo:true,span:soft?1.34:1};
+    const melody=score(soft,pick);
+    levels.splice(i,0,{chapter:11,rate:1,hall:5,floor,side,actors:[],dancer,melody});
+  }
+
+  // Original music-box phrases, in semitones above A4. Each pin on the
+  // drum is both a struck tine and one required press, including the coda.
+  function score(soft,pick) {
+    const pulse=soft?.62:pick([.5,.53,.56]);
+    const phrase=pick([[7,8,14,11, 7,8,15,14, 11,8,2,7],
+                       [2,7,11,8, 2,7,14,15, 14,11,8,7],
+                       [14,11,8,7, 14,15,19,14, 8,11,2,7]]);
+    const rhythm=pick([[1,1,1.5,2, 1,1,1.5,2, 1,1,1.5],
+                       [1,1,2,1.5, 1,1,2,1.5, 1,1.5,1],
+                       [1.5,1,1,2, 1.5,1,1,2, 1,1,2]]);
+    let at=2.65;
+    const notes=phrase.map((pitch,i)=>{
+      const note={at,pitch};
+      at+=(rhythm[i]??0)*pulse;
+      return note;
+    });
+    return {notes,hits:0,scheduled:0,early:soft?.20:.155,late:soft?.28:.215,
+      status:"playing",finish:at+.54};
+  }
+  function judge(m,time,press=false) {
+    if(m.status!=="playing") return m.status;
+    const note=m.notes[m.hits];
+    if(!note) {
+      if(time>=m.finish) m.status="won";
+    } else if(time>note.at+m.late) m.status="lost";
+    else if(press && time>=m.notes[0].at-m.early) {
+      if(time<note.at-m.early) m.status="lost";
+      else m.hits++;
+    }
+    return m.status;
+  }
+  function playNotes(m,time,play) {
+    // Schedule only the next few frames. The game clock can stop when
+    // the tab is hidden or advance more slowly on a busy device.
+    while(m.scheduled<m.notes.length && m.notes[m.scheduled].at<=time+.09){
+      const note=m.notes[m.scheduled++];
+      play(note.pitch,Math.max(0,note.at-time));
+    }
+  }
+
   // Use two existing solo calls. Preserve the staff roster count, first
   // delivery, blackout gallery and all emergency encounters. A turntable
   // can be safe or haunted independently of its dance and rotation.
@@ -195,6 +257,7 @@ const Dolls = (() => {
   function danceFrame(a,time) {
     // Anchor the starting angle to the tell, so there is no catch-up
     // jump and no change to the duration or orientation of its 13 poses.
+    if(a.solo) return (80+a.spin*(Math.floor(time*13/a.span)%80))%80;
     const elapsed=time>=a.cue ? time-a.cue : shaftTime(a,time)-shaftTime(a,a.cue);
     const step=Math.floor(elapsed*13/a.span);
     const angle=(step-6)*a.spin;
@@ -284,7 +347,7 @@ const Dolls = (() => {
         violence*.93*pulse(blow-.02,.26)),
     };
   }
-  return {sheets,snapAt,porcelainFrame,shaftTime,musicTime,stageDarkness,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
+  return {judge,playNotes,sheets,snapAt,porcelainFrame,shaftTime,musicTime,stageDarkness,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
 })();
 if(typeof module!=="undefined") module.exports=Dolls;
 
@@ -321,7 +384,32 @@ const afterRects = [
 
 // One time base for the goods, footsteps and collision with the sill.
 // Hands that catch in the door use the standard cadence and fault clock.
+function soloTurn(press) {
+  const m=stop.melody;
+  const result=Dolls.judge(m,t,press);
+  if(result==="playing") {
+    Dolls.playNotes(m,t,fx.tine);
+    closeButton.disabled=(!m.hits && t<m.notes[0].at-m.early) || m.hits===m.notes.length;
+    if(t>=opening) paintMelody(m,t);
+    return;
+  }
+  resetDrill();
+  if(result==="lost") return catchPlayer(stop.dancer);
+  sealWarehouse();
+}
+
+function sealWarehouse() {
+  shut=t;
+  departure=Dolls.departure(stop,shut,seal);
+  hold=departure.hold;
+  closeButton.disabled=true;
+  closeButton.classList.add("pushed");
+  el("hint").textContent="";
+  fx.door(false);
+}
+
 function updateWarehouse(prev) {
+  if(stop.melody && !isFinite(shut)) return soloTurn(false);
   const crossing=mark=>prev<mark && t>=mark;
   if(crossing(stop.stageUnlock ?? opening)) {
     closeButton.disabled=false;
@@ -863,6 +951,7 @@ function warehouseLanding(floor,shadow) {
   actorSpace();
   // Keep the plinth on the landing, including through the glass after
   // the attendant boards. Draw the nearer subject last.
+  if(level.melody) drawExhibit(level.dancer,clock);
   const exhibit=level.actors[0];
   const inFront=exhibit?.stage && !leaving && (clock<exhibit.cue+exhibit.span ||
     carrierPose(exhibit,clock,deliveryDepth(exhibit,clock)).feet<Dolls.stagePose(exhibit,layout.aspect).feet);
