@@ -8225,7 +8225,7 @@ test("One solo music box occupies its own random floor on every Shirogane trip",
     assert.equal(levels.filter(x=>x.stageUnlock).length,2);
     assert.equal(levels.flatMap(x=>x.actors).filter(a=>a.kind==="H").length,25);
     const {notes,early,late}=s.melody;
-    assert.equal(notes.length,12);
+    assert.equal(notes.length,32);
     assert.ok(notes[0].at>opening+1.4);
     for(let i=1;i<notes.length;i++)assert.ok(notes[i].at-notes[i-1].at>early+late);
     const frames=notes.map(n=>Dolls.danceFrame(s.dancer,n.at));
@@ -8247,13 +8247,13 @@ test("Music-box attacks, valid taps and the automatic latch share a score at dif
       assert.equal(Dolls.judge(m,now,now>=due),"playing");
     }
     assert.deepEqual(heard,m.notes);
-    assert.equal(m.hits,12);
+    assert.equal(m.hits,m.notes.length);
     assert.equal(Dolls.judge(m,m.finish),"won");
     assert.equal(Dolls.judge(m,m.finish+1,true),"won");
   }
 });
 
-test("The solo ignores opening taps but a missed, early or duplicate note loses immediately",()=>{
+test("The solo ignores opening taps but latches a missed, early or duplicate note immediately",()=>{
   for(const soft of [true,false]){
     const score=()=>Dolls.route(seal,soft).find(s=>s.melody).melody;
     const m=score(),at=m.notes[0].at;
@@ -8269,5 +8269,55 @@ test("The solo ignores opening taps but a missed, early or duplicate note loses 
       const wrong=kind==="early"?next-run.early-.001:kind==="duplicate"?at:next+run.late+.001;
       assert.equal(Dolls.judge(run,wrong,true),"lost");
     }
+  }
+});
+
+test("Each solo accelerates through four phrases, with no overlapping tap windows",()=>{
+  for(const soft of [true,false])for(const r of [0,.4,.999]){
+    const m=Dolls.route(seal,soft,()=>r).find(s=>s.melody).melody;
+    let previous=Infinity;
+    for(let bar=0;bar<4;bar++){
+      const phrase=m.notes.slice(bar*8,bar*8+8);
+      const mean=(phrase.at(-1).at-phrase[0].at)/7;
+      assert.ok(mean<previous);
+      previous=mean;
+    }
+    assert.ok(m.finish>19 && m.finish<29);
+    for(let i=1;i<m.notes.length;i++)assert.ok(m.notes[i].at-m.notes[i-1].at>m.early+m.late);
+    for(const [i,note] of m.notes.entries())
+      assert.equal(Dolls.judge(m,note.at+(i%2 ? .18 : -.14),true),"playing");
+    assert.equal(Dolls.judge(m,m.finish),"won");
+    assert.equal(Dolls.soloScare(m,m.finish,false),null);
+  }
+});
+
+test("A wrong or missing pin silences the box, locks the spindle and delays contact until after the stare",()=>{
+  const {turn,stare,release,impact}=Dolls.soloBeats;
+  for(const soft of [true,false])for(const byPress of [true,false]){
+    const level=Dolls.route(seal,soft).find(s=>s.melody);
+    const m=level.melody;
+    for(const note of m.notes.slice(0,21))Dolls.judge(m,note.at,true);
+    const now=byPress?m.notes[20].at+.08:m.notes[21].at+m.late+.01;
+    assert.equal(Dolls.judge(m,now,byPress),"lost");
+    assert.equal(m.failedAt,now);
+    Dolls.playNotes(m,now+1,()=>assert.fail("note after stop"));
+    const frames=new Set(),heads=new Set(),rush=new Set();
+    for(let i=0;i<impact*120;i++){
+      const age=i/120;
+      assert.equal(Dolls.judge(m,now+age,true),"lost");
+      frames.add(Dolls.danceFrame(level.dancer,m.failedAt));
+      const shot=Dolls.soloScare(m,now+age,soft);
+      heads.add(shot.head);
+      if(age<turn) assert.equal(shot.head,0);
+      if(age>=stare) assert.equal(shot.head,14);
+      if(age<release) assert.equal(shot.rush,-1);
+      else rush.add(shot.rush);
+      if(soft) assert.equal(shot.dark+shot.focus,0);
+    }
+    assert.equal(m.hits,21);
+    assert.equal(m.failedAt,now);
+    assert.equal(frames.size,1);
+    assert.equal(heads.size,15);
+    assert.equal(rush.size,24);
   }
 });

@@ -3,7 +3,7 @@
 const Dolls = (() => {
   const releaseDepth = 2.35;
   const stageLock = 7;
-  const sheets = ["ballet","waltz","porcelain","velvetHall","watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
+  const sheets = ["ballet","waltz","porcelain","balletTurn","balletRush","velvetHall","watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
   const extremes = ["pieces","head","inverted","hand","stowaway","spring"];
   const roles = {
     pieces:[0,2], head:[3], inverted:[6,7], hand:[2,3,5],
@@ -145,21 +145,54 @@ const Dolls = (() => {
   // Original music-box phrases, in semitones above A4. Each pin on the
   // drum is both a struck tine and one required press, including the coda.
   function score(soft,pick) {
-    const pulse=soft?.62:pick([.5,.53,.56]);
-    const phrase=pick([[7,8,14,11, 7,8,15,14, 11,8,2,7],
-                       [2,7,11,8, 2,7,14,15, 14,11,8,7],
-                       [14,11,8,7, 14,15,19,14, 8,11,2,7]]);
-    const rhythm=pick([[1,1,1.5,2, 1,1,1.5,2, 1,1,1.5],
-                       [1,1,2,1.5, 1,1,2,1.5, 1,1.5,1],
-                       [1.5,1,1,2, 1.5,1,1,2, 1,1,2]]);
+    // Four eight-note phrases. Shorter spacing, not a narrower input
+    // window, makes the closing bars harder. Even the closest pins have
+    // separate windows at both speeds.
+    const tempo=soft?1.28:pick([1,1.04,1.08]);
+    const [a,b,c,d]=pick([[7,8,14,11],[2,7,11,8],[14,11,8,7]]);
+    const phrases=[
+      [a,b,c,d, a,b,15,14],
+      [d,c,b,a, 7,11,14,19],
+      [a,b,c,19, 15,14,11,8],
+      [14,11,8,7, 8,2,8,7]
+    ];
+    const beats=[
+      pick([[2,2,3,3,2,2,2,4],[2,3,2,3,2,2,3,3]]),
+      pick([[2,2,2,3,2,2,2,3],[2,2,3,2,2,2,3,2]]),
+      pick([[2,2,2,2,2,2,2,3],[2,2,2,3,2,2,2,2]]),
+      [2,2,2,2,2,2,2,2]
+    ];
+    const ticks=[.30,.264,.226,.20];
     let at=2.65;
-    const notes=phrase.map((pitch,i)=>{
-      const note={at,pitch};
-      at+=(rhythm[i]??0)*pulse;
-      return note;
-    });
+    const notes=[];
+    for(const [bar,pitches] of phrases.entries()){
+      for(const [i,pitch] of pitches.entries()){
+        notes.push({at,pitch});
+        at+=ticks[bar]*tempo*beats[bar][i];
+      }
+    }
     return {notes,hits:0,scheduled:0,early:soft?.20:.155,late:soft?.28:.215,
-      status:"playing",finish:at+.54};
+      status:"playing",finish:notes.at(-1).at+.54};
+  }
+
+  // Keep the verdict latched while the player is still looking out of
+  // the open elevator. All failure cues use time since that same input.
+  const soloBeats={turn:.49,stare:2.05,release:2.61,impact:3.25};
+  function soloScare(m,time,soft) {
+    if(m?.failedAt==null) return null;
+    const age=time-m.failedAt;
+    const {turn,stare,release,impact}=soloBeats;
+    const ease=(a,b)=>{
+      const u=Math.max(0,Math.min(1,(age-a)/(b-a)));
+      return u*u*(3-2*u);
+    };
+    const look=ease(turn,stare);
+    return {
+      age,head:Math.round(look*14),
+      rush:age<release?-1:Math.min(23,Math.floor(24*(age-release)/(impact-release))),
+      focus:soft?0:ease(.22,stare)*.62,
+      dark:soft?0:ease(release-.092,release)*(1-ease(release,release+.09)),
+    };
   }
   function judge(m,time,press=false) {
     if(m.status!=="playing") return m.status;
@@ -171,9 +204,11 @@ const Dolls = (() => {
       if(time<note.at-m.early) m.status="lost";
       else m.hits++;
     }
+    if(m.status==="lost") m.failedAt=time;
     return m.status;
   }
   function playNotes(m,time,play) {
+    if(m.status!=="playing") return;
     // Schedule only the next few frames. The game clock can stop when
     // the tab is hidden or advance more slowly on a busy device.
     while(m.scheduled<m.notes.length && m.notes[m.scheduled].at<=time+.09){
@@ -347,7 +382,7 @@ const Dolls = (() => {
         violence*.93*pulse(blow-.02,.26)),
     };
   }
-  return {judge,playNotes,sheets,snapAt,porcelainFrame,shaftTime,musicTime,stageDarkness,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
+  return {judge,playNotes,soloBeats,soloScare,sheets,snapAt,porcelainFrame,shaftTime,musicTime,stageDarkness,danceFrame,stagePose,escortClock,route,departure,steps,loadMotion,turnStage,corridorX,column,tellSpan,guideFrame,twitch,disturbance,beats,extremes,releaseDepth};
 })();
 if(typeof module!=="undefined") module.exports=Dolls;
 
@@ -394,7 +429,11 @@ function soloTurn(press) {
     return;
   }
   resetDrill();
-  if(result==="lost") return catchPlayer(stop.dancer);
+  if(result==="lost"){
+    closeButton.disabled=true;
+    fx.stopTines();
+    return;
+  }
   sealWarehouse();
 }
 
@@ -409,7 +448,18 @@ function sealWarehouse() {
 }
 
 function updateWarehouse(prev) {
-  if(stop.melody && !isFinite(shut)) return soloTurn(false);
+  if(stop.melody && !isFinite(shut)){
+    const m=stop.melody;
+    if(m.status!=="lost") return soloTurn(false);
+    const age=t-m.failedAt;
+    for(const [cue,mark] of Object.entries(Dolls.soloBeats)){
+      if(prev-m.failedAt<mark && age>=mark){
+        if(cue==="impact") return catchPlayer(stop.dancer);
+        fx.dancerCue(cue,stop.side);
+      }
+    }
+    return;
+  }
   const crossing=mark=>prev<mark && t>=mark;
   if(crossing(stop.stageUnlock ?? opening)) {
     closeButton.disabled=false;
@@ -493,6 +543,12 @@ function warehouseShock(moving) {
   if(reduced) return null;
   const side=Math.sign(stop.load?.lane ?? stop.side);
   if(!moving) {
+    const solo=Dolls.soloScare(stop.melody,t,false);
+    if(solo){
+      const kick=recoil(solo.age-Dolls.soloBeats.release,39,9);
+      return {x:3*kick,y:-5*kick,swing:.12*kick,dim:.48*solo.focus+solo.dark,
+        blackout:solo.dark,hall:0};
+    }
     const dark=Dolls.stageDarkness(stop.actors[0],t);
     if(dark) return {x:0,y:0,dim:dark,blackout:dark};
     // Only a delivery that actually breaks loose can shake an open car.
@@ -657,6 +713,43 @@ function drawExhibit(a,clock) {
   const p=Dolls.stagePose(a,layout.aspect);
   sprite(danceImage(a,clock),p.x,p.feet,p.height,.93);
 }
+// Each turn cel was rendered with the original ballerina's camera,
+// including the arm crossing in front of her face at some angles.
+// Composite it once at native resolution so the seam and reflection agree.
+let turnLayer;
+function frozenBallet(a,at,head) {
+  const body=danceImage(a,at);
+  if(!head) return body;
+  const tile=Dolls.danceFrame(a,at)*14+head-1;
+  if(turnLayer?.tile!==tile){
+    const frame=turnLayer?.frame ?? document.createElement("canvas");
+    frame.width=240;frame.height=264;
+    const g=frame.getContext("2d");
+    g.drawImage(...body,0,0,240,264);
+    g.clearRect(88,12,64,56);
+    g.drawImage(art.balletTurn,(tile%35)*64,Math.floor(tile/35)*56,64,56,88,12,64,56);
+    turnLayer={frame,tile};
+  }
+  return [turnLayer.frame,0,0,240,264];
+}
+function soloImage(level,clock,scare) {
+  const a=level.dancer;
+  if(!scare) return drawExhibit(a,clock);
+  const {x,feet,height}=Dolls.stagePose(a,layout.aspect);
+  if(scare.rush<0){
+    sprite(frozenBallet(a,level.melody.failedAt,scare.head),x,feet,height,.93);
+    return;
+  }
+  const frame=scare.rush;
+  const h=height*(1+(reduced?0:.32*smooth((frame-5)/17)));
+  const rect=[art.balletRush,frame%6*400,Math.floor(frame/6)*440,400,440];
+  // The lens follows the head as the dancer drops to her knees, then
+  // lunges off the plinth. The reach and foreshortening are in the asset.
+  const aim=reduced?0:smooth((frame-13)/10);
+  const dx=h*(.072*aim+.095*aim**3);
+  const dy=h*(.052*aim+.104*aim**3);
+  sprite(rect,x+dx,feet+(h-height)*.62-dy,h,1);
+}
 function drawCarrier(g,a,time,left,light,position=carrierPose(a,time,left)) {
   const {x,feet,h}=position;
   const frame=a.stage ? carrierImage(a.role,Dolls.column(a,Dolls.escortClock(a,time)),a.lane)
@@ -717,9 +810,12 @@ function dollScare(a,age) {
   const rush=reduced ? 1 : smooth(age/.23);
   const reach=reduced ? 0 : smooth((age-.72)/.23);
   const snap=reduced ? 0 : recoil(age-Dolls.snapAt,42,10);
-  const size=404+516*rush+395*reach;
-  const x=480+side*((1-rush)*99-54*snap+reach*42);
-  const y=320+size*.081+96*(1-rush)+snap*23;
+  // The soloist is already at the lens. Skip the old side-on approach
+  // so her face never retreats when the glass gives way.
+  const approach=a.solo?.89+.11*rush:rush;
+  const size=404+516*approach+395*reach;
+  const x=480+side*((1-approach)*99-54*snap+reach*42);
+  const y=320+size*.081+96*(1-approach)+snap*23;
   const [sheet,tile]=locationTile(dollId,stop.hall);
   const hall=art[sheet];
   ctx.drawImage(hall,...tileRect(hall,sheet,tile),0,0,960,540);
@@ -729,7 +825,8 @@ function dollScare(a,age) {
     // The partner watches over the shoulder before turning a beat later.
     porcelain(Dolls.porcelainFrame(age-.17,reduced),480-side*(146+86*rush),277,539,-side);
   }
-  porcelain(Dolls.porcelainFrame(age,reduced),x,y,size,side);
+  const frame=Dolls.porcelainFrame(age,reduced);
+  porcelain(a.solo?Math.max(8,frame):frame,x,y,size,side);
   if(!reduced) {
     const dim=.72*(1-smooth(Math.abs(age-.44)/.069));
     ctx.fillStyle="rgba(4,4,5,"+dim+")";
@@ -938,6 +1035,15 @@ function warehouseLanding(floor,shadow) {
   const level=floor===stop.floor ? stop : stops[index+1];
   const leaving=state==="travel", current=level===stop;
   const clock=!current?0:leaving?shut+closing+t:t;
+  const scare=current && Dolls.soloScare(level.melody,clock,reduced);
+  ctx.save();
+  if(scare?.focus){
+    // Push the camera toward the head, then follow it back to the sill.
+    const f=scare.focus, y=185;
+    ctx.translate(480,y);
+    ctx.scale(1+f,1+f);
+    ctx.translate(-480,-y);
+  }
   const [key,tile]=locationTile(dollId,level.hall);
   const hall=art[key];
   const blackout=clock-level.flicker;
@@ -945,13 +1051,17 @@ function warehouseLanding(floor,shadow) {
   if(level.hall===3 && blackout>.32 && !reduced)
     ctx.drawImage(art.watchers,480-width/2,0,width,540);
   else ctx.drawImage(hall,...tileRect(hall,key,tile),480-width/2,0,width,540);
-  if(!current) return;
+  if(!current) {ctx.restore();return;}
+  if(scare?.focus){
+    ctx.fillStyle="rgba(2,3,5,"+scare.focus*.69+")";
+    ctx.fillRect(0,0,960,540);
+  }
   nightAir.draw(ctx,level.scenery,clock,180,0,600,540,layout.aspect);
   ctx.save();
   actorSpace();
   // Keep the plinth on the landing, including through the glass after
   // the attendant boards. Draw the nearer subject last.
-  if(level.melody) drawExhibit(level.dancer,clock);
+  if(level.melody) soloImage(level,clock,scare);
   const exhibit=level.actors[0];
   const inFront=exhibit?.stage && !leaving && (clock<exhibit.cue+exhibit.span ||
     carrierPose(exhibit,clock,deliveryDepth(exhibit,clock)).feet<Dolls.stagePose(exhibit,layout.aspect).feet);
@@ -975,6 +1085,7 @@ function warehouseLanding(floor,shadow) {
     layers.draw();
   }
   if(inFront) drawExhibit(exhibit,clock);
+  ctx.restore();
   ctx.restore();
   if(shadow>0) {
     ctx.fillStyle="rgba(2,5,8,"+shadow+")";

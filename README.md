@@ -568,9 +568,13 @@ aman atau berhantu. Ada sedikitnya empat hentian lain di antara keduanya.
 Satu lantai acak tambahan berisi **Manekin Melodi**. Balerina berputar
 sendirian tanpa pegawai. Ketuk tombol tutup atau tekan Spasi sekali untuk
 setiap nada saat not melewati garis. Ikuti jeda antarnada. Pita not dan
-lampu tombol tetap mengikuti irama saat suara dimatikan. Setelah 12 nada
+lampu tombol tetap mengikuti irama saat suara dimatikan. Melodi terdiri dari
+empat bagian yang masing-masing berisi delapan nada. Jarak antarnada
+makin rapat, tetapi toleransi ketukan tetap sama. Setelah 32 ketukan
 tepat, pintu menutup otomatis. Ketukan ekstra atau nada yang terlewat
-mengakhiri permainan. Jumlah pegawai yang harus ditolong tetap 25.
+menghentikan musik dan putaran balerina. Kepalanya perlahan menoleh
+sebelum ia menerjang lift dan permainan berakhir. Jumlah pegawai yang
+harus ditolong tetap 25.
 
 Pada kedua panggung dengan pegawai, kotak musik mengikuti putaran dudukan. Sesekali roda tersendat dan nada
 berikutnya terlambat. Ini bisa terjadi pada kedua jenis manekin. Gerak

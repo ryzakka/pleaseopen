@@ -1202,6 +1202,27 @@ const fx = (() => {
       ring(3.94,.105,.021);
       play(3780,1190,.042,.046,delay,true,master,.002,"exhibit");
     },
+    stopTines() {
+      // Also cancel the next pin if it is inside the scheduling lookahead.
+      cut("exhibit",.008);
+      if(!ac || muted) return;
+      play(1280,190,.077,.082,0,true,master,.002);
+      play(227,76,.106,.055);
+    },
+    dancerCue(cue,side) {
+      if(!ac || muted) return;
+      if(cue==="turn"){
+        creak(0,1.43,.68,.062,inHall(side*.14,.18));
+        play(136,88,1.49,.047,0,false,master,.28);
+      }else if(cue==="stare"){
+        play(2120,594,.061,.094,0,true,master,.002);
+        play(840,580,.062,.09,.07,true,master,.002);
+      }else if(cue==="release"){
+        knock(0,.15);
+        play(394,2970,.51,.176,.072,true,master,.32);
+        play(61,158,.48,.136,.12,false,master,.29);
+      }
+    },
     stageReady() {
       if (!ac || muted) return;
       // A small dry relay click at the panel, distinct from a closing door.

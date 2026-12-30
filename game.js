@@ -352,7 +352,10 @@ function closeLift() {
     return;
   }
   if (state !== "visit" || t < (stop.stageUnlock ?? opening) || isFinite(shut)) return;
-  if (stop.melody) return soloTurn(true);
+  if (stop.melody) {
+    if (stop.melody.status==="playing") soloTurn(true);
+    return;
+  }
   if (stop.wedge && t>=stop.wedge.launch) {
     if (pumpCage(stop.wedge,t)) fx.jamClick(true);
     return;
