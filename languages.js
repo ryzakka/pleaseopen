@@ -345,7 +345,7 @@ const languages = {
         roles: ["Perawat","Pasien","Petugas","Pengunjung"],
         panel: "TSUKISHIRO",
       },
-      {"name": "Shinkansen", "site": "Stasiun Hoshimi", "intro": "Kereta terakhir tertahan di peron. Dari gerbong delapan, aku mendengar pintu dipukul dari dalam.", "warning": "Buka pintu kanan untuk penumpang. Ikuti isyarat tangan untuk melempar barang. Tutup segera setelah orang terakhir lewat.", "outside": "Di kabin masinis, kudengar mereka bernapas lega.", "waiting": "Masih ada yang menggedor kaca saat kami pergi.", "roles": ["Kondektur", "Penumpang", "Pegawai", "Mahasiswi", "Ayah"], "panel": "HOSHIMI"},
+      {"name": "Shinkansen", "site": "Stasiun Hoshimi", "intro": "Kereta terakhir tertahan di peron. Dari gerbong delapan, aku mendengar pintu dipukul dari dalam.", "warning": "Buka pintu kanan untuk penumpang. Ikuti isyarat tangan untuk melempar barang. Tutup segera setelah orang terakhir lewat.", "outside": "Di kabin masinis, kudengar mereka bernapas lega.", "waiting": "Masih ada yang menggedor kaca saat kami pergi.", "roles": ["Kondektur", "Penumpang", "Pegawai", "Mahasiswi", "Ayah", "Kakek", "Pramugari", "Pendaki", "Wanita berkimono"], "panel": "HOSHIMI"},
     ],
     endings: [
       {
@@ -686,7 +686,7 @@ const languages = {
         roles: ["Jururawat","Pesakit","Petugas","Pelawat"],
         panel: "TSUKISHIRO",
       },
-      {"name": "Shinkansen", "site": "Stesen Hoshimi", "intro": "Kereta api terakhir terkandas di platform. Dari koc lapan, aku terdengar pintu diketuk dari dalam.", "warning": "Buka pintu di kanan. Ikut isyarat tangan untuk membaling barang. Tutup sebaik sahaja penumpang terakhir masuk.", "outside": "Di kabin pemandu, mereka menarik nafas lega.", "waiting": "Masih ada yang mengetuk cermin semasa kami pergi.", "roles": ["Konduktor", "Penumpang", "Pekerja", "Pelajar", "Bapa"], "panel": "HOSHIMI"},
+      {"name": "Shinkansen", "site": "Stesen Hoshimi", "intro": "Kereta api terakhir terkandas di platform. Dari koc lapan, aku terdengar pintu diketuk dari dalam.", "warning": "Buka pintu di kanan. Ikut isyarat tangan untuk membaling barang. Tutup sebaik sahaja penumpang terakhir masuk.", "outside": "Di kabin pemandu, mereka menarik nafas lega.", "waiting": "Masih ada yang mengetuk cermin semasa kami pergi.", "roles": ["Konduktor", "Penumpang", "Pekerja", "Pelajar", "Bapa", "Datuk", "Pramugari", "Pendaki", "Wanita berkimono"], "panel": "HOSHIMI"},
     ],
     endings: [
       { title: "Pengakhiran buruk", voice: "Banyak tingkap masih bercahaya.", last: "Lampu di hentian bas masih berkelip." },
@@ -1038,7 +1038,7 @@ const languages = {
         roles: ["Nurse","Patient","Orderly","Visitor"],
         panel: "TSUKISHIRO",
       },
-      {"name": "Shinkansen", "site": "Hoshimi Station", "intro": "The last train is stranded at the platform. From car eight I hear someone pounding on the doors from inside.", "warning": "Open the door on the right. Follow the hand signal to throw luggage. Close as soon as the last passenger crosses.", "outside": "In the cab I could hear them breathing again.", "waiting": "They were still beating on the glass when we left.", "roles": ["Conductor", "Passenger", "Office worker", "Student", "Father"], "panel": "HOSHIMI"},
+      {"name": "Shinkansen", "site": "Hoshimi Station", "intro": "The last train is stranded at the platform. From car eight I hear someone pounding on the doors from inside.", "warning": "Open the door on the right. Follow the hand signal to throw luggage. Close as soon as the last passenger crosses.", "outside": "In the cab I could hear them breathing again.", "waiting": "They were still beating on the glass when we left.", "roles": ["Conductor", "Passenger", "Office worker", "Student", "Father", "Elderly man", "Train attendant", "Hiker", "Woman in a kimono"], "panel": "HOSHIMI"},
     ],
     endings: [
       {
@@ -1402,7 +1402,7 @@ const languages = {
         roles: ["看護師","患者","職員","見舞客"],
         panel: "TSUKISHIRO",
       },
-      {"name": "新幹線", "site": "星見駅", "intro": "最終列車がホームに停まったままだ。八号車で、誰かが内側から扉を叩いている。", "warning": "右のボタンで扉を開け、手の合図で荷物を投げろ。最後の一人が通ったらすぐ閉めろ。", "outside": "運転室で、ようやく皆の安堵の息が聞こえた。", "waiting": "あの窓を叩く音が、まだ耳に残っている。", "roles": ["車掌", "乗客", "会社員", "学生", "父親"], "panel": "HOSHIMI"},
+      {"name": "新幹線", "site": "星見駅", "intro": "最終列車がホームに停まったままだ。八号車で、誰かが内側から扉を叩いている。", "warning": "右のボタンで扉を開け、手の合図で荷物を投げろ。最後の一人が通ったらすぐ閉めろ。", "outside": "運転室で、ようやく皆の安堵の息が聞こえた。", "waiting": "あの窓を叩く音が、まだ耳に残っている。", "roles": ["車掌", "乗客", "会社員", "学生", "父親", "老紳士", "客室乗務員", "登山客", "着物の女性"], "panel": "HOSHIMI"},
     ],
     endings: [
       {
@@ -1772,7 +1772,7 @@ const languages = {
         roles: ["护士","病人","护工","访客"],
         panel: "TSUKISHIRO",
       },
-      {"name": "新干线", "site": "星见站", "intro": "末班列车停在站台。我在八号车厢听见有人从里面拍门。", "warning": "按右键开门，看到手掌提示就投掷物品。最后一人通过后立即关门。", "outside": "到了驾驶室，我才听见大家松了一口气。", "waiting": "离开时，身后还传来拍打玻璃的声音。", "roles": ["列车员", "旅客", "上班族", "学生", "父亲"], "panel": "HOSHIMI"},
+      {"name": "新干线", "site": "星见站", "intro": "末班列车停在站台。我在八号车厢听见有人从里面拍门。", "warning": "按右键开门，看到手掌提示就投掷物品。最后一人通过后立即关门。", "outside": "到了驾驶室，我才听见大家松了一口气。", "waiting": "离开时，身后还传来拍打玻璃的声音。", "roles": ["列车员", "旅客", "上班族", "学生", "父亲", "老人", "乘务员", "登山客", "和服女子"], "panel": "HOSHIMI"},
     ],
     endings: [
       { title: "坏结局", voice: "还有那么多扇窗亮着灯。", last: "呼叫按钮的灯还在闪。" },
@@ -2130,7 +2130,7 @@ const languages = {
         roles: ["간호사","환자","직원","방문객"],
         panel: "TSUKISHIRO",
       },
-      {"name": "신칸센", "site": "호시미역", "intro": "막차가 승강장에 멈춰 있다. 8호차 안에서 누군가 문을 두드린다.", "warning": "오른쪽 버튼으로 문을 열고 손 표시가 뜨면 물건을 던져라. 마지막 승객이 지나가면 바로 닫아라.", "outside": "운전실에서야 안도의 한숨이 들렸다.", "waiting": "떠날 때까지도 유리창을 두드리는 소리가 들렸다.", "roles": ["차장", "승객", "회사원", "학생", "아버지"], "panel": "HOSHIMI"},
+      {"name": "신칸센", "site": "호시미역", "intro": "막차가 승강장에 멈춰 있다. 8호차 안에서 누군가 문을 두드린다.", "warning": "오른쪽 버튼으로 문을 열고 손 표시가 뜨면 물건을 던져라. 마지막 승객이 지나가면 바로 닫아라.", "outside": "운전실에서야 안도의 한숨이 들렸다.", "waiting": "떠날 때까지도 유리창을 두드리는 소리가 들렸다.", "roles": ["차장", "승객", "회사원", "학생", "아버지", "노신사", "승무원", "등산객", "기모노를 입은 여성"], "panel": "HOSHIMI"},
     ],
     endings: [
       { title: "배드 엔딩", voice: "아직도 불이 켜진 창문이 많다.", last: "호출 버튼은 여전히 깜빡인다." },

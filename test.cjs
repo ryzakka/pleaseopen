@@ -7864,7 +7864,7 @@ test("Hoshimi switches allow full and partial rescues and preserve each missing 
   }
 });
 test("Hoshimi grabs the seal, cancels interrupted holds, penalizes a false beat and breaches once",()=>{
-  const actor={kind:"G",role:6,style:5,speed:1}, v=Shink.enter({floor:1,actors:[actor,{kind:"H"}]});
+  const actor={kind:"G",role:10,style:5,speed:1}, v=Shink.enter({floor:1,actors:[actor,{kind:"H"}]});
   const sounds=[],emit=e=>sounds.push(e);
   Shink.press(v,"door",1,emit);
   Shink.tick(v,.5,emit);
@@ -7912,4 +7912,80 @@ test("Players who finished Tsukishiro before Hoshimi keep factory access and the
     assert.equal(read().record(5),22);
     assert.equal(read().record(12),18);
   }finally{if(prev)global.localStorage=prev;else delete global.localStorage;}
+});
+
+test("Hoshimi has nine distinct travelers and six threats, with chases on opposite sides",()=>{
+  let seed=951;
+  const rand=()=>(seed=seed*16807%2147483647)/2147483647;
+  const chases=new Set(), slams=new Set();
+  for(let run=0;run<100;run++){
+    const cars=Shink.route(rand);
+    const cast=new Set(), previous={};
+    for(const car of cars){
+      const riders=new Set();
+      slams.add(car.aftershock);
+      for(const [i,a] of car.actors.entries()){
+        assert.notEqual(a.role,previous[a.kind]);
+        previous[a.kind]=a.role;
+        cast.add(a.role);
+        if(a.kind==="H"){
+          assert.ok(a.role>=0 && a.role<Shink.civilians);
+          assert.ok(!riders.has(a.role));
+          riders.add(a.role);
+          assert.equal(!!a.panic,!!car.actors[i+1].chase);
+        }else{
+          assert.ok(a.role>=Shink.civilians && a.role<Shink.civilians+Shink.infected);
+          chases.add(a.chase);
+          if(a.chase){
+            assert.equal(car.actors[i-1].kind,"H");
+            assert.equal(a.lane,-car.actors[i-1].lane);
+          }
+        }
+      }
+    }
+    assert.equal(cast.size,15);
+  }
+  assert.equal(chases.size,2);
+  assert.equal(slams.size,2);
+});
+
+test("Hoshimi lunges keep the reaction budget and the grip survives until impact",()=>{
+  const attack=surge=>{
+    const v=Shink.enter({floor:4,actors:[{kind:"G",role:11,chase:true,surge,speed:1,style:0}]});
+    Shink.press(v,"door",1);
+    Shink.tick(v,.5,undefined,()=>0);
+    return v;
+  };
+  const v=attack(true), ordinary=attack(false);
+  assert.equal(v.budget,ordinary.budget);
+  for(let i=0;i<63;i++){
+    const before=v.progress;
+    for(const x of [v,ordinary])Shink.tick(x,x.budget/100);
+    assert.ok(v.progress>=before);
+    assert.equal(v.force,ordinary.force);
+  }
+  assert.ok(v.progress>ordinary.progress && v.force);
+  const grip=Shink.contact(v);
+  assert.ok(grip>0 && grip<1);
+  Shink.press(v,"throw",1);
+  Shink.press(v,"throw",1);
+  assert.equal(v.phase,"strike");
+  assert.equal(Shink.contact(v),grip);
+  const events=[];
+  for(let i=0;i<12;i++)Shink.tick(v,.04,name=>events.push(name));
+  assert.deepEqual(events,["hit"]);
+});
+
+test("Hoshimi only pounds a sealed door once, without reopening or costing a rescue",()=>{
+  for(const aftershock of [true,false]){
+    const v=Shink.enter({floor:8,aftershock,actors:[{kind:"G",role:13,speed:1,style:0}]});
+    const events=[];
+    Shink.press(v,"door",1);
+    Shink.tick(v,.5);
+    Shink.press(v,"door",1);
+    for(let i=0;i<50;i++)Shink.tick(v,.03,e=>events.push(e));
+    assert.deepEqual(events,aftershock?["seal","slam"]:["seal"]);
+    assert.equal(v.open,0);
+    assert.equal(v.phase,"cross");
+  }
 });

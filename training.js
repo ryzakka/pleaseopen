@@ -190,8 +190,9 @@ function bindTraining() {
     resetDrill();
     p=source=null;
     const car=Shink.route()[4];
-    car.actors=[car.actors[0],{kind:"G",role:5,style:guided?2:Math.floor(Math.random()*6),speed:1,lane:1},
-      car.actors.find((a,i)=>a.kind==="H" && i>0),car.actors.at(-1)];
+    const attacker=car.actors.find(a=>a.kind==="G");
+    car.actors=[{...car.actors[0],panic:attacker.chase,lane:-attacker.lane},{...attacker,style:guided?2:attacker.style,speed:1},
+      {...car.actors.find((a,i)=>a.kind==="H" && i>0),panic:false},{...car.actors.at(-1),chase:false}];
     car.people=2;
     rehearsal=Shink.enter(car,true);
     previous=performance.now();
@@ -200,7 +201,7 @@ function bindTraining() {
   function practiceCar(now){
     if(!dialog.open || !rehearsal?.car)return;
     const v=rehearsal;
-    Shink.tick(v,Math.min(.08,(now-previous)/1000),name=>fx.express(name));
+    Shink.tick(v,Math.min(.08,(now-previous)/1000),(name,a)=>fx.express(name,a));
     previous=now;
     shinkControls(v);
     renderShink(v);present();
@@ -242,7 +243,7 @@ function bindTraining() {
   function input(open, up, key) {
     if(dialog.open && rehearsal?.car){
       if(up)Shink.release(rehearsal,key);
-      else Shink.press(rehearsal,open?"throw":"door",key,name=>fx.express(name));
+      else Shink.press(rehearsal,open?"throw":"door",key,(name,a)=>fx.express(name,a));
       source=rehearsal.source;
       shinkControls(rehearsal);
       return;

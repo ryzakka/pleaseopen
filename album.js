@@ -12,7 +12,7 @@ const Album = (() => {
     "f32 m49 m7 m42","m26 m21 m31 f18","f20 f22 f33 m34","m34 f23 m22 m34 m69 f68",
     "f15 m15 f29 m46","m31 m24 m24 m42","f26 m67 m21 f26 m30 f66 m15 m44","f38 m46 m35 f23",
     "f22 m21 f68 m39 f32 m22","m39 m25 m28 m22","m29 m23 m26",
-    "m22 f23 m32 m37 f27 m26 m30 m25 m49","f26 m65 m28 f32","m31 f24 m26 f20 m49","f25 m27 f59 m39",
+    "m22 f23 m32 m37 f27 m26 m30 m25 m49","f26 m65 m28 f32","m31 f24 m26 f20 m49 m66 f23 m21 f36","f25 m27 f59 m39",
   ].map(row => row.split(" "));
   // Roles, relationship, shared photograph. Only real people in this run
   // can be paired. Pairing must never move a stop or add an NPC.

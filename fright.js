@@ -155,6 +155,7 @@ const Fright = (() => {
     ventFear:{3:[107,106,24,13,-.07],7:[124,139,14,5,-.29],11:[113,113,23,14,-.31]},
     ventCrawler:{5:[102,67,19,12,Math.PI]},
     twins:{14:[106,131,18,10,-.08]},
+    shinkFaces:[[103,124,21,9],[104,134,18,11],[105,137,21,12],[109,119,19,10],[103,135,21,9],[110,138,17,10]],
     lastBus:Array.from({length:8},()=>[119,109,20,13,-.57]),
     drowned:[[119,138,10,9,-.31]],
     scares: [[90,87,11,6,1.43],null,[134,140,11,5,-.28],null],
@@ -179,7 +180,7 @@ const Fright = (() => {
       [89,149,20,9,.33],[107,142,20,12,-.26],[99,125,26,9],[119,131,23,11,-.5],
       [116,128,22,8,-.46],[117,147,20,13],[116,132,26,10,-.36],[125,146,22,12,-.58]]
   };
-  const grids = {lastBus:4,ventFear:4,ventCrawler:3,twins:4,drowned:1,last:4,shopFaces:3,shopMasks:3,huntFaces:4,omenFaces:3};
+  const grids = {shinkFaces:3,lastBus:4,ventFear:4,ventCrawler:3,twins:4,drowned:1,last:4,shopFaces:3,shopMasks:3,huntFaces:4,omenFaces:3};
   // Keep a single source tile and its small moving parts, never a full
   // copy of every atlas. Rebuild on a different attacker, not every tick.
   let cached;
@@ -237,6 +238,10 @@ const Fright = (() => {
     ventCrawler:{5:[[85,118,7],[126,114,7]]},
     twins:{14:[[85,94,4],[125,92,4]]},
     drowned:{0:[[91,81,5],[118,63,5]]},
+    shinkFaces:[
+      [[77,59,5],[128,59,5]],[[78,71,4],[126,70,4]],[[79,70,5],[131,69,5]],
+      [[83,56,4],[131,55,4]],[[77,68,5],[127,68,5]],[[83,72,4],[130,72,4]]
+    ],
     lastBus:Object.fromEntries(Array.from({length:8},(_,i)=>[i,[[93,87,4],[121,65,4]]])),
     siteFaces:{0:[[88,84,6],[128,88,6]]},
     mineFaces:{0:[[91,83,6],[125,85,6]],2:[[86,51,7],[140,54,7]]},

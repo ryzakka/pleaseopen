@@ -2,17 +2,43 @@
 // count for that car. Fallen infected never consume a passenger slot.
 const Shink = (() => {
   const goal=44, cars=8;
+  const civilians=9, infected=6;
+  // Balance the entire run, drawing a different costume for each person
+  // in a car. Carry the last draw across the connecting door.
+  function casting(count,random){
+    const uses=Array(count).fill(0);
+    let last;
+    return seen=>{
+      if(seen.size===count)seen.clear();
+      const pool=uses.map((_,i)=>i).filter(i=>!seen.has(i) && i!==last);
+      const min=Math.min(...pool.map(i=>uses[i]));
+      const choices=pool.filter(i=>uses[i]===min);
+      last=choices[Math.floor(random()*choices.length)];
+      uses[last]++;
+      seen.add(last);
+      return last;
+    };
+  }
   function route(random=Math.random) {
     const counts=[3,4,5,5,6,6,7,8];
     for(let i=6;i>1;i--) {
       const j=1+Math.floor(random()*i);
       [counts[i],counts[j]]=[counts[j],counts[i]];
     }
-    let last=-1;
+    const traveler=casting(civilians,random), attacker=casting(infected,random);
     return counts.map((n,i)=>{
       const actors=[], floor=cars-i;
-      const addZombie=()=>actors.push({kind:"G",role:5+Number(random()<.5),
-        style:Math.floor(random()*(i<1?2:i<4?4:6)),speed:.86+.24*random(),lane:random()<.5?-1:1});
+      const riders=new Set(), threats=new Set();
+      const addZombie=()=>{
+        const before=actors.at(-1);
+        const chase=before.kind==="H" && random()<.47;
+        const lane=chase ? -before.lane : random()<.5?-1:1;
+        if(chase)before.panic=true;
+        const role=civilians+attacker(threats);
+        actors.push({kind:"G",role,chase,lane,
+          style:Math.floor(random()*(i<1?2:i<4?4:6)),speed:.86+.24*random(),
+          surge:random()<.43, heavy:random()<.5});
+      };
       // Divide into small parties. Consecutive threats can separate two
       // groups, but there is always someone to rescue after an ambush.
       let party=0;
@@ -22,12 +48,11 @@ const Shink = (() => {
           if(i>=2 && random()<.10+i*.035)addZombie();
           party=0;
         }
-        last=last<0?1:(last+1+Math.floor(random()*4))%5;
-        actors.push({kind:"H",role:last,lane:random()<.5?-1:1});
+        actors.push({kind:"H",role:traveler(riders),lane:random()<.5?-1:1});
         party++;
       }
       addZombie();
-      return {floor,actors,hall:i%2,people:n};
+      return {floor,actors,hall:i%2,people:n,aftershock:random()<.42};
     });
   }
   function pattern(style,random) {
@@ -47,7 +72,9 @@ const Shink = (() => {
   function phase(v,name) {v.phase=name;v.elapsed=0;v.source=null;v.held=0;}
   function arrive(v,random,emit) {
     const a=actor(v), depth=(cars-v.car.floor)/7;
-    v.progress=v.pos ? .14 : 0;
+    v.progress=a.chase ? .36 : v.pos ? .14 : 0;
+    v.start=v.progress;
+    v.force=false;v.grab=0;v.dent=0;v.flash=0;
     if(a.kind==="H") {
       phase(v,"walk");
       v.span=(v.pos?1.32:1.85)-.36*depth;
@@ -62,20 +89,32 @@ const Shink = (() => {
     v.budget=work+.21*v.steps.length+(1.47-.76*depth)*a.speed+(v.practice ? .78 : 0);
     v.limit=v.budget;
     v.final=v.pos===v.car.actors.length-1;
-    v.force=false;v.grab=0;
-    emit("rush");
+    emit("rush",a);
   }
   function fault(v,emit) {
     v.limit-=.22;
+    v.flash=.68;
     v.shake=1;
     emit("fault");
   }
   function advance(v,emit) {
     v.hit=0;v.held=0;v.source=null;
     if(++v.stage<v.steps.length)return;
+    v.contact=contact(v);
+    v.pressure=pressure(v);
     phase(v,"strike");
     v.impact=0;
     emit("throw");
+  }
+  function pressure(v){
+    if(v.phase==="strike")return v.pressure;
+    return .36+.13*(v.stage+(v.hit+v.held)/4)/v.steps.length;
+  }
+  function contact(v){
+    if(!v.force)return 0;
+    if(v.phase==="strike")return v.contact;
+    const f=Math.max(0,Math.min(1,(v.elapsed-v.grab)/.22));
+    return f*f*(3-2*f);
   }
   function press(v,key,id,emit=()=>{}) {
     if(v.phase==="sealed" && key==="door") {
@@ -119,7 +158,8 @@ const Shink = (() => {
       case "walk":{
         const prev=v.progress;
         v.progress=Math.min(1,v.progress+dt/v.span);
-        if(Math.floor(prev*5)!==Math.floor(v.progress*5))emit("step");
+        if(a.panic && prev<.48 && v.progress>=.48)emit("gasp",a);
+        if(Math.floor(prev*5)!==Math.floor(v.progress*5))emit("step",a);
         if(v.progress===1){
           v.safe++;emit("saved",a);v.pos++;
           arrive(v,random,emit);
@@ -131,13 +171,17 @@ const Shink = (() => {
         if(v.limit<=0){phase(v,"caught");emit("lost",a);break;}
         const s=current(v);
         const was=v.progress;
-        v.progress=Math.max(v.progress,1-v.limit/v.budget);
-        if(Math.floor(was*8)<Math.floor(v.progress*8))emit("step");
-        if(!v.force && !v.lastChance && (v.progress>.56 || s.key==="door" && (!v.final || v.elapsed>.64))){
-          v.force=true;v.grab=v.elapsed;v.shake=1;emit("jam");
+        // Acceleration affects the silhouette and footfalls, never the
+        // input window. A pursuing figure starts where it was last seen.
+        const t=1-v.limit/v.budget;
+        const travel=a.surge && !v.lastChance ? .47*t+.53*Math.min(1,Math.max(0,(t-.23)/.33)) : t;
+        v.progress=Math.max(v.progress,v.start+(1-v.start)*travel);
+        if(Math.floor(was*8)<Math.floor(v.progress*8))emit("step",a);
+        if(!v.force && !v.lastChance && (t>.56 || s.key==="door" && (!v.final || v.elapsed>.64))){
+          v.force=true;v.grab=v.elapsed;v.shake=1;emit("jam",a);
         }
         if(v.force && Math.floor(v.elapsed*3)>Math.floor((v.elapsed-dt)*3)){
-          v.shake=.58;emit("pound");
+          v.shake=.58;v.dent=v.age;emit("pound",a);
         }
         if(s.wait || v.source!=null) {
           v.held+=dt;
@@ -153,22 +197,28 @@ const Shink = (() => {
           if(v.closeAfter){phase(v,"closing");emit("close");break;}
           if(v.final){
             // A throw only buys a short reprieve against the last infected.
-            phase(v,"fight");v.force=false;v.grab=0;v.progress=.24;v.stage=v.hit=0;
+            phase(v,"fight");v.force=false;v.grab=0;v.start=v.progress=.24;v.stage=v.hit=0;
             v.budget=1.72;v.limit=v.budget;v.steps=[{key:"door",n:1}];v.lastChance=true;
           }else {v.pos++;arrive(v,random,emit);}
         }
         break;
       case "closing":
         v.open=Math.max(0,1-v.elapsed/.36);
-        if(v.open===0){phase(v,"cross");emit("seal");}
+        if(v.open===0){
+          v.slam=a.kind==="G" && v.car.aftershock;
+          phase(v,"cross");emit("seal");
+        }
         break;
       case "cross":
+        if(v.slam && v.elapsed-dt<.16 && v.elapsed>=.16){
+          v.shake=1;v.flash=.52;emit("slam",a);
+        }
         if(v.elapsed>=1.45)return "next";
         break;
       case "caught":
         if(v.elapsed>=1.65)return "lost";
     }
   }
-  return {cars,goal,route,enter,actor,current,pattern,press,release,tick};
+  return {cars,goal,civilians,infected,contact,pressure,route,enter,actor,current,pattern,press,release,tick};
 })();
 if(typeof module!=="undefined")module.exports=Shink;

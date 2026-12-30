@@ -2218,15 +2218,25 @@ const fx = (() => {
       play(3120, 170, 0.76, 0.32, 0, true);
       play(174, 53, 0.9, 0.21);
     },
-    express(event) {
+    express(event,actor) {
       if(!ac || muted)return;
       if(event==="open" || event==="close"){
         play(1850,310,.43,.11,0,true);
         play(210,96,.4,.075);
         knock(.37,.13);
       } else if(event==="rush"){
+        const voice=actor.role-Shink.civilians, lane=inHall(actor.lane*.45,.19);
         play(124,54,.69,.13);
-        sample("shout",.09,master,{rate:.74,limit:.55});
+        sample(voice%2?"shriek":"shout",actor.chase?.13:.096,lane,
+          {rate:[.78,.89,.69,.61,.87,1.04][voice],limit:actor.surge?.68:.47});
+      } else if(event==="gasp"){
+        this.gasp(actor.lane);
+      } else if(event==="slam"){
+        knock(0,.24);
+        play(105,33,.47,.2);
+        sample("ironC",.16,master,{rate:.75,limit:.57});
+        play(2310,510,.27,.083,.035,true);
+        knock(.17,.08);
       } else if(event==="jam" || event==="fault" || event==="hit"){
         knock(0,.28);knock(.08,.13);
         sample("ironC",.14,master,{rate:event==="hit"?.89:1.17,limit:.46});

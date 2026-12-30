@@ -8,21 +8,30 @@ function shinkSprite(role,pose) {
     const [cast,row]=[[1,0],[2,0],[0,1]][role-2];
     return castFrame({cast,role:row},pose).slice(0,5);
   }
+  const dead=role>=Shink.civilians;
+  const row=dead?role-Shink.civilians:role;
+  if(dead && row>=2 || !dead && row>=5) {
+    const sheet=dead?art.shinkDead:art.shinkGuests;
+    const size=sheet.width/4;
+    // Align feet and centre of mass across poses, including the raised suitcase.
+    const center=dead?[178,476,782,1095]:[159,468,779,1093];
+    return [sheet,center[pose]-142,Math.round((row-(dead?2:5))*size),284,Math.floor(size)];
+  }
   const size=art.shinkCast.width/4;
-  const row=role<2?role:role-3;
-  return [art.shinkCast,pose*size+2,row*size+2,size-4,size-4];
+  const castRow=dead?row+2:row;
+  return [art.shinkCast,pose*size+2,castRow*size+2,size-4,size-4];
 }
 function shinkFace(g,role,w,h,time){
-  const sheet=art.lastBus, col=role===5?0:3, row=role===5?1:0;
-  const side=sheet.width/4;
+  const sheet=art.shinkFaces, face=role-Shink.civilians;
+  const col=face%3, row=Math.floor(face/3), side=sheet.width/3;
   const age=reduced?.36:time;
   const jump=smooth(age/.17)+.23*smooth((age-.52)/.07);
-  const size=Math.max(w,h)*(1.06+.23*jump);
+  const size=Math.max(w,h)*(1.02+.17*jump);
   g.save();
   g.fillStyle="#050407";g.fillRect(0,0,w,h);
   g.translate(w/2,h/2);
   g.rotate(reduced?0:.08*Math.sin(age*37)*Math.exp(-age*3));
-  Fright.portrait(g,age,sheet,col*side+2,row*side+2,side-4,side-4,-size*.5,-size*.44,size,size);
+  Fright.portrait(g,age,sheet,col*side+2,row*side+2,side-4,side-4,-size*.5,-size*.48,size,size);
   g.restore();
 }
 function shinkKeys(open){
@@ -48,6 +57,23 @@ function shinkKeys(open){
     g.restore();
   }
 }
+// Match the inside edges of the photographed vestibule to the sliding leaf.
+// Crop only the outer edges on phones, keeping the opening in the same place.
+function shinkWall(g,w,h,left,alert) {
+  const wall=art.shinkCab;
+  const side=Math.max(left+2,h*.32);
+  g.drawImage(wall,0,0,537,wall.height,left-side,0,side,h);
+  g.drawImage(wall,1128,0,544,wall.height,w-left,0,side,h);
+  g.drawImage(wall,537,0,591,106,left,0,w-left*2,h*.084);
+  if(alert>0){
+    const x=w-left+side*.154,y=h*.24,r=h*.28;
+    const glow=g.createRadialGradient(x,y,0,x,y,r);
+    glow.addColorStop(0,"rgba(255,155,77,"+alert+")");
+    glow.addColorStop(.24,"rgba(255,43,7,"+alert*.57+")");
+    glow.addColorStop(1,"#ff300000");
+    g.fillStyle=glow;g.fillRect(x-r,y-r,r*2,r*2);
+  }
+}
 function renderShink(v){
   const g=busFrame.getContext("2d"), w=busFrame.width,h=busFrame.height;
   const a=Shink.actor(v), z=v.phase, age=v.elapsed;
@@ -57,13 +83,14 @@ function renderShink(v){
     return;
   }
   const cross=z==="cross", fighting=z==="fight", strike=z==="strike";
+  const slam=cross && v.slam;
   const shake=reduced?0:v.shake;
   const bump=shake*Math.sin(v.age*67);
-  const width=Math.min(w*.955,h*.73), left=(w-width)*.5;
+  const width=Math.min(w*.955,h*.80), left=(w-width)*.5;
   const top=h*.084, tall=h*.902;
-  const push=fighting && v.force;
-  const gripPhase=v.force ? smooth((age-v.grab)/.17) : 0;
-  const lean=push ? .36+.13*(v.stage+(v.hit+v.held)/4)/v.steps.length-.026*bump : 0;
+  const recoil=strike?smooth((age-.185)/.405):0;
+  const gripPhase=Shink.contact(v)*(1-recoil);
+  const lean=gripPhase ? Shink.pressure(v)-.026*bump : 0;
   const opening=smooth(v.open)*(1-lean*gripPhase);
   const slide=left-width*opening;
   const steel=art.shinkSteel;
@@ -72,40 +99,91 @@ function renderShink(v){
   g.translate(w/2+bump*6,h/2+4*shake*Math.sin(v.age*94));
   const zoom=1+.023*shake+(cross && !reduced?.17*smooth(age/.8):0);
   g.scale(zoom,zoom);g.translate(-w/2,-h/2);
-  g.drawImage(steel,5,5,616,616,0,0,w,h);
-  g.fillStyle="#07111ab0";g.fillRect(0,0,w,h);
+  const danger=fighting || strike || slam || a.panic && v.progress>.44;
+  const alert=danger?(reduced?.32:.54+.31*Math.sin(v.age*9)):0;
+  shinkWall(g,w,h,left,alert);
+  g.fillStyle=danger?"#13050347":"#07111a5c";g.fillRect(0,0,w,h);
   g.shadowColor="#000";g.shadowBlur=19;
   g.fillStyle="#080707";g.fillRect(left-10,top-9,width+20,tall+21);g.shadowBlur=0;
   g.save();g.beginPath();g.roundRect(left,top,width,tall,8);g.clip();
   g.save();g.translate(left,top);ventStill(g,v.car.hall,art.shinkansen,width,tall);g.restore();
   const progress=v.progress;
   const exit=a.kind==="H" && progress>.79 && z==="walk";
+  let fingers;
   function person(actor,p,active) {
     const human=actor.kind==="H";
-    const recoil=active && strike?smooth((age-.18)/.4):0;
-    const stride=p*(human?6:10);
+    const hit=active?recoil:0;
+    const grip=active?gripPhase:0;
+    const rush=human && actor.panic?smooth((p-.41)/.17):0;
+    const type=actor.role-Shink.civilians;
+    const stride=p*(human?5:8)+rush*.96;
     const sway=reduced?0:Math.sin(stride*Math.PI);
-    const gait=human && actor.role>1?Math.floor(stride*2)%4:Math.floor(stride)%2;
-    const pose=recoil>.08?3:!human && (p>.55 || push) ? 2:gait;
+    let pose=Math.floor(stride)%2;
+    if(human){
+      if(actor.role>=2){
+        const beat=Math.floor(stride*2)%4;
+        pose=actor.role<5?beat:[0,1,2,1][beat];
+      }
+      if(actor.panic && p>.45 && p<.59){
+        if(actor.role>=5)pose=3;
+        else if(actor.role<2)pose=2;
+      }
+    }else if(hit>.04)pose=3;
+    else if(p>.55 || grip>.32 || actor.surge && p>.42 || slam)pose=2;
     const out=human?smooth((p-.79)/.21):0;
     const d=.18+.22*p+.67*p*p+.52*out;
-    const reach=active && !human && v.force ? (.64+.54*p)*(strike?1:gripPhase) : 0;
-    const size=tall*Math.max(d,reach)*(1-.43*recoil);
-    const foot=top+tall*.39+size*.78+tall*.42*recoil;
-    const x=w*.5+width*actor.lane*(.054+.93*out**2+.45*recoil)+sway*size*.017;
-    const y=foot-size*.5+Math.abs(sway)*size*.013;
+    const pound=!reduced && active && v.dent && !strike?Math.max(0,1-(v.age-v.dent)/.16):0;
+    const reach=Math.max(0,.91+.28*p-d)*grip;
+    const depth=tall*(d+reach+.055*pound*grip)*(1-.43*hit);
+    const size=depth*(human?chapters[shinkId].height[actor.role]:1);
+    const foot=top+tall*.39+depth*.78+tall*.51*hit;
+    const turn=human?rush*.07:Math.sin(p*Math.PI)*[.07,.12,.04,.10,.045,.085][type];
+    // Pull the shoulder into the remaining aperture, leaving the face
+    // visible above the fingers curled around the rubber edge.
+    const lane=actor.lane*(.048+turn+.98*out**2);
+    const reachX=lean-.5+.19;
+    const x=w*.5+width*(lane+(reachX-lane)*grip+actor.lane*.45*hit)+sway*size*.013;
+    const y=foot-size*.5+Math.abs(sway)*size*.01;
     g.save();g.translate(x,foot);g.scale(1,.15);
     const shade=g.createRadialGradient(0,0,0,0,0,size*.24);
     shade.addColorStop(0,"#000c");shade.addColorStop(1,"#0000");
     g.fillStyle=shade;g.fillRect(-size*.25,-size*.25,size*.5,size*.5);g.restore();
-    ventFigure(g,shinkSprite(actor.role,pose),x,y,size,
-      sway*.028+actor.lane*(out*.2+recoil*.83)+(human?0:bump*.048),1-recoil);
+    const tilt=human?rush*.06:bump*.048+turn*Math.sin(stride*1.12);
+    const angle=sway*.024+actor.lane*(out*.2+hit*.83+tilt);
+    const frame=shinkSprite(actor.role,pose);
+    ventFigure(g,frame,x,y,size,angle,1-hit);
+    if(grip && pose===2){
+      // Local coordinates of the reaching hand in each full-body illustration.
+      // Bring only those same fingers in front of the seal, with the body's
+      // exact transform so the wrist stays attached through shake and recoil.
+      const [dx,dy]=[[-.226,-.284],[-.258,-.32],[-.183,-.123],
+        [-.196,-.106],[-.213,-.073],[-.207,-.096]][type];
+      fingers=()=>{
+        g.save();g.translate(x,y);g.rotate(angle);
+        g.beginPath();g.ellipse(dx*size,dy*size,.098*size,.086*size,0,0,Math.PI*2);g.clip();
+        ventFigure(g,frame,0,0,size,0,smooth((grip-.72)/.28));
+        g.restore();
+      };
+    }
   }
   const next=v.car.actors[v.pos+1];
-  if(next && progress>.56 && !cross)person(next,.14*smooth((progress-.56)/.44),false);
-  if(!exit && !cross)person(a,progress,true);
-  const flicker=reduced?0:Math.sin(v.age*32)>.7 && Math.sin(v.age*2.7)>.65?.24:0;
-  g.fillStyle="rgba(4,9,17,"+(.17+flicker)+")";g.fillRect(left,top,width,tall);
+  if(next && !cross && z!=="closing"){
+    const start=next.chase?.4:.56;
+    if(progress>start || strike){
+      const follow=smooth((progress-start)/(1-start));
+      person(next,(next.chase?.36:.14)*Math.max(follow,recoil),false);
+    }
+  }
+  if(slam)person(a,progress+(1-progress)*smooth(age/.16),true);
+  else if(!exit && !cross)person(a,progress,true);
+  const flicker=reduced?0:Math.sin(v.age*32)>.7 && Math.sin(v.age*2.7)>.65?.19:0;
+  g.fillStyle="rgba(4,9,17,"+(.12+flicker)+")";g.fillRect(left,top,width,tall);
+  if(alert){
+    const wash=g.createLinearGradient(left,0,left+width,0);
+    wash.addColorStop(0,"#be310000");
+    wash.addColorStop(1,"rgba(219,45,13,"+alert*.33+")");
+    g.fillStyle=wash;g.fillRect(left,top,width,tall);
+  }
   if(opening<1) {
     const glass=[slide+width*.155,top+tall*.104,width*.69,tall*.48,18];
     g.save();g.beginPath();g.rect(slide,top,width,tall);g.roundRect(...glass);g.clip("evenodd");
@@ -115,34 +193,30 @@ function renderShink(v){
     g.lineWidth=2;g.strokeStyle="#767870";g.stroke();g.fillStyle="#58716d36";g.fill();
     g.fillStyle="#07090c";g.fillRect(slide+width-7,top,7,tall);
     g.fillStyle="#baa571";g.fillRect(slide+width-9,top,2,tall);
-    if(push) {
-      // The hand rides the rubber seal as each blow pushes the door back.
-      const row=a.role===5?1:2;
-      const grip=width*(.33+.11*progress);
-      const x=slide+width;
-      const y=top+tall*(.4+.07*a.lane)+bump*8;
-      ventFigure(g,[art.latches,2*313+4,row*313+30,305,238],x+grip*.18,y,grip,Math.PI+.12*bump,gripPhase);
-    }
+    fingers?.();
     g.font="bold "+Math.round(width*.081)+"px Mincho,serif";g.textAlign="center";g.fillStyle="#dbd6bf";
     g.fillText("自 動 扉",slide+width*.5,top+tall*.7);
   }
   g.restore();
   if(exit)person(a,progress,true);
-  if(strike && age<.31) {
-    const u=age/.185, item=a.style%2;
-    const size=width*(.36-.22*Math.min(1,u));
-    ventFigure(g,item?[steel,796,638,295,600]:[steel,35,689,564,524],
-      w/2+width*(.4-.4*u),h*(.96-.44*Math.min(u,1)-.18*Math.sin(u*Math.PI)),size,u*4.6);
+  if(strike && age<.53) {
+    const u=Math.min(1,age/.185), fall=(age-.185)/.345;
+    const size=width*(.4-.23*u);
+    const target=.5+a.lane*.09+gripPhase*(lean-.31-a.lane*.09);
+    const x=.9+(target-.9)*u-recoil*.26;
+    const y=.96-.51*u-.18*Math.sin(u*Math.PI)+.68*Math.max(0,fall)**2;
+    ventFigure(g,a.heavy?[steel,796,638,295,600]:[steel,35,689,564,524],
+      left+width*x,h*y,size,u*4.6+recoil*3);
   }
-  if(!reduced && (v.flash || push)){
-    g.fillStyle="rgba(157,17,0,"+(.28*v.flash+(push?.07+.04*bump:0))+")";g.fillRect(0,0,w,h);
+  if(!reduced && (v.flash || gripPhase)){
+    g.fillStyle="rgba(157,17,0,"+(.28*v.flash+gripPhase*(.07+.04*bump))+")";g.fillRect(0,0,w,h);
   }
   const shadow=g.createRadialGradient(w/2,h*.47,width*.22,w/2,h*.47,Math.max(w*.65,h*.62));
   shadow.addColorStop(0,"#0000");shadow.addColorStop(1,"#050307eb");
   g.fillStyle=shadow;g.fillRect(0,0,w,h);
   g.restore();
   if(cross){
-    g.save();g.globalAlpha=smooth((age-.22)/.51);
+    g.save();g.globalAlpha=smooth((age-(slam?.47:.22))/.51);
     if(v.car.floor===1)shinkPhoto(g,3);
     else {
       const move=reduced?0:smooth((age-.22)/1.23);
@@ -195,9 +269,9 @@ function shinkSound(name,a){
   }else if(name==="lost"){
     killer=a;
     beginBreach();
-    fx.alarm(null,a.role-5);
-  }else if(name==="step")fx.step(1.7-trainVisit.progress,0,trainVisit.phase==="fight");
-  else fx.express(name);
+    fx.alarm(null,[1,0,1,0,2,0][a.role-Shink.civilians]);
+  }else if(name==="step")fx.step(1.7-trainVisit.progress,a.lane*.53,trainVisit.phase==="fight");
+  else fx.express(name,a);
 }
 function pressShink(left,id){
   const ok=Shink.press(trainVisit,left?"throw":"door",id,shinkSound);
