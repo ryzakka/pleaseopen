@@ -240,10 +240,12 @@ wajah mereka ketika mereka mendongak. Ada dua tombol dalam bab ini.
   menunjukkan kemajuan tarikan. Garis kuning menunjukkan sisa waktu.
 
 Empat kali dalam perjalanan, seseorang terpeleset atau ditarik hantu.
-Tahan dahulu. Begitu angka muncul, lepaskan dan ketuk tombol tangan
-4–7 kali. Menutup kisi terlalu dini atau kehabisan waktu membuat
-orang itu tertinggal. Jika hantu masuk, bab berakhir. Latihan di Cara
-bermain menggunakan kedua tombol yang sama dan mengulang saat gagal.
+Tahan dahulu. Saat diminta, lepaskan lalu ketuk tombol tangan 4–7 kali.
+Jika jeda antarketukan terlalu lama, hantu bisa menyentak sekali lagi.
+Ketukan yang berhasil tetap dihitung. Menutup kisi terlalu dini atau
+kehabisan waktu membuat orang itu tertinggal. Jika hantu masuk, bab berakhir.
+Latihan di Cara Bermain memakai kedua tombol yang sama. Jika gagal,
+latihan otomatis diulang.
 
 Acuan jarak dalam gim sama untuk semua ruangan. Sisi bawah ventilasi
 berada 2,40 m di atas lantai. Bingkai setebal 10 cm menempatkan bibir
@@ -253,7 +255,10 @@ menjangkau 60 cm ke bawah sehingga titik jemput berada di 1,90 m.
 Setelah tarikan berhasil, animasi penyelamatan berlangsung
 2,10 detik. Telapak bertumpu pada bingkai, lutut terangkat, lalu penyintas
 merangkak ke samping. Hitungan bertambah ketika seluruh tubuh sudah lewat.
-Waktu untuk menutup kisi saat dikejar tetap dihitung setelah penyelamatan.
+Hantu yang mengejar sudah bisa menerjang selagi penyintas memanjat.
+Semakin lama tarikan, semakin sedikit waktu untuk menutup kisi. Begitu
+tombol kisi menyala kembali, pemain masih punya setidaknya 0,58 detik.
+Jika nyaris terlambat, jari hantu tersangkut sebentar di sela kisi.
 Jika terlambat, cakar mencengkeram bibir atas dan hantu naik ke plafon
 sebelum menerkam. Gerakan ini mengikuti waktu di `Vent.climb`.
 

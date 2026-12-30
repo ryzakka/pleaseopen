@@ -7333,9 +7333,10 @@ test("All four Tsukishiro survivors cross the same rim before the counter change
       Vent.tick(v,1/60,event=>cues.push(event));
     }
     assert.ok(Math.abs(last-deck)<1e-8);
-    assert.deepEqual(cues,["brace","scrape","saved"]);
+    assert.deepEqual(cues.filter(c=>c!=="pulse"),room.spirit ?
+      ["brace","scrape","rush","saved"] : ["brace","scrape","saved"]);
     assert.ok(Vent.active(v));
-    if(room.spirit)assert.ok(v.attack>v.age);
+    if(room.spirit)assert.ok(v.attack<v.age && v.attack+room.margin-v.age>=.58-1e-8);
   }
 });
 
@@ -7495,4 +7496,56 @@ test("Pages update prompt waits for the menu, remembers Later and preserves the 
   assert.deepEqual(devices.filter(d=>d.open),[node("updateAndroid")]);
   node("updateNow").onclick();
   assert.equal(target.href,"https://example.org/?lang=id&po_build=4#menu");
+});
+
+test("A Tsukishiro grab punishes a stall once without losing completed taps",()=>{
+  const room=Vent.route().find(r=>r.kind==="grab");
+  const v=Vent.enter(room), cues=[];
+  const tick=dt=>Vent.tick(v,dt,name=>cues.push(name));
+  Vent.press(v);
+  tick(room.reach+1);
+  pullForTest(v);tick(room.hold);
+  pullForTest(v);
+  assert.equal(v.taps,1);
+  const quick={...v};
+  tick(.55);tick(.32);
+  assert.equal(v.taps,1);
+  assert.equal(cues.filter(c=>c==="yank").length,1);
+  assert.ok(cues.includes("pulse"));
+  assert.ok(Vent.pressure(v)>Vent.pressure(quick));
+  for(const run of [quick,v]){
+    while(run.phase==="assist")pullForTest(run);
+    assert.equal(run.phase,"pull");
+    Vent.tick(run,Vent.climb.clear+.02);
+    assert.ok(run.safe && Vent.active(run));
+    assert.ok(Vent.height(run,true).jump>0);
+    assert.ok(run.attack+room.margin-run.age>=.58);
+  }
+  assert.ok(v.attack-v.age<quick.attack-quick.age);
+});
+
+test("Only a last-instant seal catches fingers, with no attack after the latch",()=>{
+  for(const kind of ["lone","tail","grab"])for(const soft of [true,false]){
+    const room=Vent.route(Math.random,soft).find(r=>r.kind===kind);
+    const v=Vent.enter(room);
+    Vent.press(v);
+    if(room.actor){
+      Vent.tick(v,room.reach+1);
+      while(v.phase==="assist"){
+        pullForTest(v);
+        Vent.tick(v,.16);
+      }
+      while(!v.safe)Vent.tick(v,.06);
+      assert.ok(v.attack+room.margin-v.age>=(soft?1:.58));
+    }
+    for(const remaining of [.52,.2]){
+      const c={...v}, cues=[];
+      Vent.tick(c,c.attack+room.margin-remaining-c.age);
+      assert.ok(Vent.press(c));
+      for(let i=0;i<60;i++)Vent.tick(c,1/60,x=>cues.push(x));
+      assert.equal(cues.filter(x=>x==="rake").length,Number(remaining<.38));
+      assert.equal(c.phase,"closing");
+      assert.ok(cues.includes("seal") && !cues.includes("claws"));
+    }
+  }
 });

@@ -2390,3 +2390,8 @@ header > #radio svg {width:19px;height:19px}
   #updateSteps p {padding-bottom:5px}
   #updateSteps {margin-bottom:0}
 }
+#cab[data-chapter="12"].ventDanger #key {
+  filter:brightness(1.45) drop-shadow(0 0 7px #fd5a29);
+  box-shadow:0 0 0 2px #f58947,0 0 19px #ed350b;
+}
+#cab[data-chapter="12"].ventDanger #hint {color:#ffdbc3;background:#430d08df}

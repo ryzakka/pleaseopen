@@ -141,7 +141,7 @@ function bindTraining() {
   let rehearsal;
   function sound(name) {
     if(name==="step")fx.step(1,0);
-    else fx.duct(name,rehearsal.room.side,0);
+    else fx.duct(name,rehearsal.room.side,0,Vent.pressure(rehearsal));
   }
   function drawRescue() {
     ventControls(rehearsal,true);

@@ -758,8 +758,17 @@ const fx = (() => {
         play(511,187,.12,.13,.14,false,out);
       }
     },
-    duct(event,side,saved) {
-      if(!ac || muted) return;
+    duct(event,side,saved,danger=0) {
+      if(!ac)return;
+      // Let the sound of the ward through the opening. This bus may
+      // still be muffled by the previous chapter's closed doors.
+      if(event==="open" || event==="seal")
+        passage.gain.setTargetAtTime(event==="open"?.83:.055,ac.currentTime,.095);
+      if(muted)return;
+      if(event==="pulse"){
+        this.distress({beat:.075+.125*danger});
+        return;
+      }
       const out=inHall(side*.39,.51);
       if(event==="ready"){
         knock(0,.074);
@@ -772,7 +781,15 @@ const fx = (() => {
         play(1220,330,.48,.13,.035,true,master,.055);
       } else if(event==="rustle"){
         play(740,310,.28,.085,0,true,out,.04);
-      } else if(event==="slide"){
+      } else if(event==="rake"){
+        sample("ironC",.18,master,{rate:1.18,limit:.48});
+        play(2480,450,.34,.15,0,true,master,.024);
+        knock(.03,.25);
+      } else if(event==="yank"){
+        knock(0,.21);
+        this.gasp(side);
+        play(192,43,.38,.24);
+      } else if(event==="slide" || event==="open"){
         creak(0,.49,1.13,.13);
         play(1420,366,.46,.16,0,true);
         knock(.04,.105);
@@ -808,6 +825,11 @@ const fx = (() => {
         play(4360,180,.16,.13,0,true,out);
         knock(.12,.12,out);
       } else {
+        if(event==="grab") {
+          sample("shout",.22,out,{rate:1.08,limit:.87});
+          knock(0,.23);
+        }
+        if(event==="rush")sample("shriek",.165,out,{rate:.89,limit:.88});
         const attack=event==="caught", rush=event==="rush";
         const gain=attack?.29:.14;
         const source=attack?master:out;

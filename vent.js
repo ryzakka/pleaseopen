@@ -97,7 +97,7 @@ const Vent = (() => {
       const hold=!actor || tapsOnly ? 0 : struggle ? .52+.18*heat : .75+.33*heat;
       const need=struggle ? 4+Math.floor(heat*3)+Math.floor(random()*2)
         : tapsOnly ? 3+Math.floor(heat*2.5) : 0;
-      return {kind,entry,reveal,hold,actor,actors:actor?[actor]:[],spirit,hall:hall(),floor:i+1,side,reach,need,
+      return {kind,entry,reveal,hold,soft,actor,actors:actor?[actor]:[],spirit,hall:hall(),floor:i+1,side,reach,need,
         margin:1.42-.58*heat+random()*.23+(soft?.57:0),
         window:(1.58-.42*heat+hold+need*(.28-.06*heat)+(struggle?.57:0))*(soft?1.5:1),
         flicker:entry==="walk" && random()<.31 ? 1.05+random()*.48 : Infinity};
@@ -105,14 +105,41 @@ const Vent = (() => {
   }
   function enter(room) {
     return {room,age:0,phase:"sealed",since:0,held:0,source:null,taps:0,safe:false,failed:false,shut:Infinity,
+      snatch:Infinity,liftAt:Infinity,slipped:false,jerk:-Infinity,beat:-Infinity,
       attack:room.kind==="lone" ? room.reach : Infinity};
   }
   function change(v,phase) {v.phase=phase;v.since=v.age;}
-  // The pursuer keeps all the ground it gained while the player pulled.
-  // Neither lifting the survivor nor missing the grip resets this clock.
+  // The pursuit starts during the rescue. The longer a grip takes, the
+  // further the ghost is through its jump by the time both feet clear.
   function pursuit(v,time=v.age) {
     const r=v.room;
-    return r.kind==="grab" ? unit((time-r.reach-.94)/r.window) : 0;
+    if(!r.actor || !r.spirit)return 0;
+    const wait=unit((time-r.reach-.94)/r.window);
+    const leap=ease((time-v.snatch)/.20);
+    const climbUp=ease((time-v.liftAt)/climb.clear);
+    return .31*wait+.29*leap+.4*climbUp;
+  }
+  function lift(v) {
+    v.source=null;
+    change(v,"pull");
+    v.liftAt=v.age;
+    const r=v.room;
+    if(!r.spirit)return;
+    const delay=unit((v.age-r.reach-.94)/r.window);
+    // Reserve a full response after the switch lights, even at low FPS.
+    const limit=r.margin-.67-(r.soft?.50:0);
+    // Leave room for hesitation to matter even in the final rooms.
+    const start=Math.min(limit*.54,r.kind==="grab"?.48:.30);
+    const lead=start+(limit-start)*Math.min(1,.82*delay+(v.slipped?.25:0));
+    v.attack=v.liftAt+climb.clear-lead;
+  }
+  function pressure(v) {
+    if(!v.room.spirit)return 0;
+    const jump=unit((v.age-v.attack)/v.room.margin);
+    return Math.max(pursuit(v)*.82,jump);
+  }
+  function closeCall(v) {
+    return v.phase==="closing" && v.shut>v.attack+v.room.margin-.38;
   }
   function active(v) {
     return v.phase==="sealed" || v.phase==="watch" && v.age>=.65 ||
@@ -127,7 +154,7 @@ const Vent = (() => {
       v.shut=v.age;
       change(v,"closing");
     }
-    emit("slide");
+    emit(v.phase==="watch"?"open":"slide");
     return true;
   }
   function holding(v) {
@@ -148,8 +175,7 @@ const Vent = (() => {
     if(!holding(v)){
       v.lastTug=v.age;
       if(++v.taps===v.room.need) {
-        v.source=null;
-        change(v,"pull");
+        lift(v);
       }
     }
     return true;
@@ -164,6 +190,7 @@ const Vent = (() => {
     const crossed=t=>before<t && v.age>=t;
     const elapsed=v.age-v.since;
     if (v.phase==="closing") {
+      if(crossed(v.shut+.26) && closeCall(v))emit("rake");
       if(crossed(v.shut+.48)) emit("seal");
       if(crossed(v.shut+.72) && r.spirit && v.shut>v.attack-.65) emit("hit");
       if(elapsed>1.22) {change(v,"travel"); emit("crawl");}
@@ -178,26 +205,40 @@ const Vent = (() => {
       if(crossed(v.since+climb.breach)) emit("caught");
       return elapsed>climb.end ? "lost" : undefined;
     }
+    if(crossed(v.attack)) emit("rush");
+    const danger=pressure(v);
+    if(danger>.07 && v.age-v.beat>.63-.29*danger){
+      v.beat=v.age;
+      emit("pulse");
+    }
     if (v.phase==="assist") {
       if(holding(v)) {
         const remaining=Math.min(dt,Math.max(0,v.since+r.window-before));
         v.held=Math.max(0,Math.min(r.hold,v.held+(v.source==null?-.55:1)*remaining));
         if(!holding(v)){
           if(!r.need) {
-            v.source=null;
-            change(v,"pull");
+            lift(v);
             emit("tug");
             return;
           }
+          v.jerk=v.age;
+          if(r.kind==="grab")v.snatch=v.age;
           emit(r.kind==="grab"?"grab":"slip");
         }
+      }
+      // One extra yank when the player freezes mid-rescue. Keep all
+      // successful taps and leave the original grip deadline intact.
+      if(!v.slipped && v.age-Math.max(v.snatch,v.lastTug??0)>(r.soft?.91:.54)) {
+        v.slipped=true;
+        v.jerk=v.age;
+        emit("yank");
       }
       if(elapsed>=r.window) {
         v.source=null;
         v.failed=true;
         v.dropAt=v.age;
         change(v,"watch");
-        if(r.spirit) v.attack=v.age+.5;
+        if(r.spirit) v.attack=v.age;
         emit("drop");
       }
       return;
@@ -208,7 +249,7 @@ const Vent = (() => {
       if (elapsed>=climb.clear) {
         v.safe=true;
         change(v,"watch");
-        if (r.spirit) v.attack=v.age+(r.kind==="grab"?.35:.62);
+        if(r.spirit) v.attack=Math.max(v.attack,v.age+.58-r.margin);
         emit("saved");
       }
       return;
@@ -223,10 +264,9 @@ const Vent = (() => {
         emit("ready");
       }
     }
-    if(crossed(v.attack)) emit("rush");
     if(v.age>=v.attack+r.margin) {change(v,"caught");emit("claws");}
   }
-  return {route,enter,press,active,tug,release,holding,progress,tick,goal,rooms,pursuit,unit,height,hatch,deck,climb,slide};
+  return {route,enter,press,active,tug,release,holding,progress,tick,goal,rooms,pursuit,unit,height,hatch,deck,climb,slide,pressure,closeCall};
 })();
 if(typeof module!=="undefined") module.exports=Vent;
 
@@ -234,7 +274,7 @@ let ventVisit;
 function ventSound(name) {
   if(name==="saved") passengers.push(ventVisit.room.actor);
   if(name==="step") fx.step(Math.max(.4,ventVisit.room.reach-ventVisit.age)*2,ventVisit.room.side*.38);
-  else fx.duct(name,ventVisit.room.side,passengers.length);
+  else fx.duct(name,ventVisit.room.side,passengers.length,Vent.pressure(ventVisit));
 }
 function ventControls(v=ventVisit,practice=false) {
   const w=words.vent, r=v.room, hand=el("railOpen");
@@ -242,6 +282,7 @@ function ventControls(v=ventVisit,practice=false) {
   closeButton.disabled=!Vent.active(v);
   hand.disabled=!help;
   cab.classList.toggle("gripping",help);
+  cab.classList.toggle("ventDanger",v.phase==="watch" && v.age>=v.attack);
   cab.classList.toggle("pulling",v.source!=null);
   const grille=sealed?w.open:w.close;
   if(closeButton.getAttribute("aria-label")!==grille){
@@ -250,9 +291,10 @@ function ventControls(v=ventVisit,practice=false) {
   }
   if(!practice && el("aboard").textContent!==digits(passengers.length))
     el("aboard").textContent=digits(passengers.length);
-  const cue=Vent.holding(v) ? words.cadence.hold : words.cadence.tap+" × "+(r.need-v.taps);
+  const cue=Vent.holding(v) ? words.cadence.hold :
+    r.hold && !v.taps && v.source!=null ? words.cadence.release : words.cadence.tap+" × "+(r.need-v.taps);
   const hint=sealed ? w.open : help ? w.pull+" · "+cue :
-    v.phase!=="watch" ? "" : v.safe||v.failed ? w.close : w.wait;
+    v.phase!=="watch" ? "" : v.safe||v.failed||v.age>=v.attack ? w.close : w.wait;
   if(el("hint").textContent!==hint)el("hint").textContent=hint;
   if(help)cab.style.setProperty("--grip",Vent.progress(v));
 }
