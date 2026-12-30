@@ -486,12 +486,6 @@ const ductView=(()=>{
       ventFigure(g,portrait,w/2,h/2,Math.min(w*1.22,h*1.4)*(.68+.32*attack),0,attack);
       darken(g,w,h,smooth((after-1.13)/.67));
     } else if(won)darken(g,w,h,smooth((after-.58)/.48));
-    else if(VentOdd.ready(o)){
-      const len=Math.min(w*.64,h*.43);
-      const y=h*(h>w?.727:.905);
-      g.fillStyle="#100905cb";g.fillRect((w-len)/2-2,y-2,len+4,9);
-      g.fillStyle="#ecb678";g.fillRect((w-len)/2,y,len*(1-VentOdd.urgency(o)),4);
-    }
   }
   function draw(v) {
     const g=busFrame.getContext("2d"), w=busFrame.width, h=busFrame.height;

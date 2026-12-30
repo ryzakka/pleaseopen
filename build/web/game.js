@@ -50,7 +50,7 @@ const languages = {
       relay: "Relai",
       complete: "Pola selesai. Kamu siap kembali ke pilihan bab.",
     },
-    cadence: {tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tekan tahan", keep: "Tahan…", release: "Lepas!"},
+    cadence: {wait: "Tunggu", tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Dorong","wrist":"Bebaskan diri","fall":"Panjat","gate":"Kisi"},
     vent: {"enter":"Naik ke plafon","room":"Ruang","open":"Buka ventilasi","close":"Tutup ventilasi","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga darurat","lost":"Sesuatu ikut naik","view":"Rumah Sakit Jiwa","aboard":"Orang di atas plafon"},
     ventRecord: (rooms, n) => "Ruang 01–" + rooms + " · " + n + " orang",
@@ -410,7 +410,7 @@ const languages = {
       relay: "Geganti",
       complete: "Corak selesai. Anda boleh kembali ke pilihan bab.",
     },
-    cadence: {tap: "Ketik", beat: "Ikut rentak", now: "Ketik!", stop: "Jangan ketik", hold: "Tekan dan tahan", keep: "Tahan…", release: "Lepas!"},
+    cadence: {wait: "Tunggu", tap: "Ketik", beat: "Ikut rentak", now: "Ketik!", stop: "Jangan ketik", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Tolak","wrist":"Bebaskan diri","fall":"Panjat","gate":"Jeriji"},
     vent: {"enter":"Naik ke siling","room":"Bilik","open":"Buka jeriji","close":"Tutup jeriji","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga kecemasan","lost":"Ada yang ikut naik","view":"Hospital Psikiatri","aboard":"Orang di atas siling"},
     ventRecord: (rooms, n) => "Bilik 01–" + rooms + " · " + n + " orang",
@@ -735,7 +735,7 @@ const languages = {
       relay: "Relay",
       complete: "Pattern complete. You can return to chapter select.",
     },
-    cadence: {tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Press and hold", keep: "Hold…", release: "Release!"},
+    cadence: {wait: "Wait", tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Hold", keep: "Hold…", release: "Release!"},
     ventOdd: {"chase":"Crawl","still":"Don't move","ward":"Push away","wrist":"Break free","fall":"Climb","gate":"Grille"},
     vent: {"enter":"Enter crawlspace","room":"Room","open":"Open vent","close":"Close vent","pull":"PULL","wait":"Watch who looks up.","exit":"Fire escape","lost":"Something followed you up","view":"Psychiatric Hospital","aboard":"People in the crawlspace"},
     ventRecord: (rooms, n) => "Rooms 01–" + rooms + " · " + n + (n===1 ? " person" : " people"),
@@ -1095,7 +1095,7 @@ const languages = {
       relay: "リレー",
       complete: "練習完了。章選択に戻れます。",
     },
-    cadence: {tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
+    cadence: {wait: "待て", tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
     ventOdd: {"chase":"這って逃げろ","still":"動くな","ward":"押し返せ","wrist":"振りほどけ","fall":"よじ登れ","gate":"格子"},
     vent: {"enter":"天井裏へ","room":"部屋","open":"通気口を開ける","close":"通気口を閉める","pull":"引け","wait":"見上げる顔を確かめろ。","exit":"非常階段","lost":"何かが登ってきた","view":"廃精神科病院","aboard":"天井裏の人数"},
     ventRecord: (rooms, n) => "部屋 01–" + rooms + " · " + n + "人",
@@ -1455,7 +1455,7 @@ const languages = {
       relay: "继电器",
       complete: "练习完成。可以返回章节选择。",
     },
-    cadence: {tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
+    cadence: {wait: "等待", tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
     ventOdd: {"chase":"快爬","still":"别动","ward":"推开","wrist":"挣脱","fall":"爬上去","gate":"格栅"},
     vent: {"enter":"爬进吊顶","room":"房间","open":"打开通风口","close":"关闭通风口","pull":"拉","wait":"看清抬头的人。","exit":"消防梯","lost":"有东西跟上来了","view":"废弃精神病院","aboard":"吊顶内的人数"},
     ventRecord: (rooms, n) => "房间 01–" + rooms + " · " + n + "人",
@@ -1809,7 +1809,7 @@ const languages = {
       relay: "릴레이",
       complete: "연습 완료. 장 선택 화면으로 돌아갈 수 있어요.",
     },
-    cadence: {tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르세요", keep: "유지…", release: "놓으세요!"},
+    cadence: {wait: "대기", tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르기", keep: "유지…", release: "놓으세요!"},
     ventOdd: {"chase":"기어가기","still":"움직이지 마","ward":"밀어내기","wrist":"뿌리치기","fall":"올라가기","gate":"덮개"},
     vent: {"enter":"천장 위로","room":"방","open":"환기구 열기","close":"환기구 닫기","pull":"당겨","wait":"올려다보는 얼굴을 살피세요.","exit":"비상계단","lost":"무언가 따라왔다","view":"폐정신병원","aboard":"천장 위 인원"},
     ventRecord: (rooms, n) => "방 01–" + rooms + " · " + n + "명",
@@ -16916,37 +16916,29 @@ if (typeof module !== "undefined")
 
 function clearSignal() {
   delete cab.dataset.signal;
-  const hint = el("hint");
-  delete hint.dataset.sequence;
-  hint.style.removeProperty("--time");
-  hint.textContent = "";
+  el("cadence").hidden = true;
+  el("hint").textContent = "";
   el("railOpen").disabled = closeButton.disabled = true;
+}
+
+function paintSignal(a) {
+  const s = a.signal, cue = signalCue(a,t);
+  if (!cue) return;
+  const preview = t < s.live;
+  const action = preview ? "ready" : cue.ready ? "tap" : "wait";
+  showCue({
+    action, icon:cue.ready ? (cue.green ? "left" : "right") : "pause",
+    count:cue.ready ? cue.count : null, order:s,
+    step:s.taps+1, total:s.keys.length, segments:s.keys.length,
+    fill:s.taps/s.keys.length, life:(a.at-t)/(a.at-s.live),
+  });
 }
 
 function signalControls(a) {
   const s = a.signal, cue = signalCue(a, t);
   if (!cue) return clearSignal();
-  const hint = el("hint");
-  const pack = words.rail;
-  const label = t < s.live ? pack.ready : !cue.ready ? pack.hold : pack.tap(cue.green, cue.count);
-  if (hint.dataset.sequence !== label) {
-    const order = document.createElement("span");
-    order.className = "relayOrder";
-    order.setAttribute("aria-hidden", "true");
-    for (const [i, green] of s.keys.entries()) {
-      if (s.pause && i === 2) {
-        const gap = document.createElement("b");
-        gap.className = s.taps >= 2 && t >= s.resume ? "spent" : "";
-        order.append(gap);
-      }
-      const arrow = document.createElement("i");
-      arrow.className = i < s.taps ? "spent" : green ? "left" : "right";
-      order.append(arrow);
-    }
-    hint.dataset.sequence = label;
-    hint.replaceChildren(order, label);
-  }
-  hint.style.setProperty("--time", clamp((a.at - t) / (a.at - s.live)));
+  // A signal is visible before its drill can accept input.
+  if (t < s.live) paintSignal(a);
   el("railOpen").disabled = !cue.ready || !cue.green;
   closeButton.disabled = !cue.ready || cue.green;
   cab.dataset.signal = !cue.ready ? "wait" : cue.green ? "green" : "orange";
@@ -19278,15 +19270,12 @@ function ventControls(v=ventVisit,practice=false) {
       closeButton.setAttribute("aria-label",w.close);
       ventKey(el("key"),"close");
     }
-    const label=words.ventOdd;
-    const act=gate?label.gate:label[o.type];
-    const cue=s.hold ? words.cadence.hold :
-      v.source!=null && !o.done && o.steps[o.index-1]?.hold ? words.cadence.release :
-      words.cadence.tap+(s.n>1?" × "+(s.n-o.done):"");
-    const hint=o.end?"":s.key==="still" && o.age>o.intro-.83 ? label.still :
-      !live?"":cue===words.cadence.release?cue:act+" · "+cue;
-    if(el("hint").textContent!==hint)el("hint").textContent=hint;
-    cab.style.setProperty("--grip",VentOdd.progress(o));
+    if(el("hint").textContent)el("hint").textContent="";
+    if(live || (!o.end && s.key==="still" && o.age>o.intro-.83)) {
+      const urgency=VentOdd.urgency(o);
+      paintVentCue(v,s,o.index,o.steps.length,s.key==="still" ? urgency : VentOdd.progress(o),
+        1-urgency,o.done,o.steps[o.index-1]?.hold);
+    } else if(!el("cadence").hidden) el("cadence").hidden=true;
     return;
   }
   closeButton.disabled=!Vent.active(v);
@@ -19301,12 +19290,15 @@ function ventControls(v=ventVisit,practice=false) {
   }
   if(!practice && el("aboard").textContent!==digits(passengers.length))
     el("aboard").textContent=digits(passengers.length);
-  const cue=Vent.holding(v) ? words.cadence.hold :
-    r.hold && !v.taps && v.source!=null ? words.cadence.release : words.cadence.tap+" × "+(r.need-v.taps);
-  const hint=sealed ? w.open : help ? w.pull+" · "+cue :
-    v.phase!=="watch" ? "" : v.safe||v.failed||v.age>=v.attack ? w.close : w.wait;
+  if(help) {
+    // Rescue practice and real rescues share one deadline across both actions.
+    const hold=Vent.holding(v), index=!hold && r.hold ? 1 : 0;
+    const s={key:"hand",hold,n:r.need};
+    paintVentCue(v,s,index,r.hold && r.need ? 2 : 1,
+      hold ? v.held/r.hold : v.taps/r.need,1-(v.age-v.since)/r.window,v.taps,index===1);
+  } else if(!el("cadence").hidden) el("cadence").hidden=true;
+  const hint=sealed ? w.open : v.phase!=="watch" ? "" : v.safe||v.failed||v.age>=v.attack ? w.close : w.wait;
   if(el("hint").textContent!==hint)el("hint").textContent=hint;
-  if(help)cab.style.setProperty("--grip",Vent.progress(v));
 }
 function enterVentRoom() {
   stop=stops[index];
@@ -19861,12 +19853,6 @@ const ductView=(()=>{
       ventFigure(g,portrait,w/2,h/2,Math.min(w*1.22,h*1.4)*(.68+.32*attack),0,attack);
       darken(g,w,h,smooth((after-1.13)/.67));
     } else if(won)darken(g,w,h,smooth((after-.58)/.48));
-    else if(VentOdd.ready(o)){
-      const len=Math.min(w*.64,h*.43);
-      const y=h*(h>w?.727:.905);
-      g.fillStyle="#100905cb";g.fillRect((w-len)/2-2,y-2,len+4,9);
-      g.fillStyle="#ecb678";g.fillRect((w-len)/2,y,len*(1-VentOdd.urgency(o)),4);
-    }
   }
   function draw(v) {
     const g=busFrame.getContext("2d"), w=busFrame.width, h=busFrame.height;
@@ -25929,6 +25915,101 @@ const Distress = (() => {
 if (typeof module !== "undefined") module.exports = Distress;
 
 ;
+// The same display serves the campaign and rehearsal. Callers supply
+// progress from their own clocks. This layer never handles a press.
+function showCue({icon, action, count, step, total, fill, life, segments, band, order}) {
+  const box = el("cadence"), title = el("cadenceCue"), symbol = el("cueSymbol");
+  const sequence = el("cueOrder");
+  const label = action === "ready" ? words.rail.ready : words.cadence[action];
+  const message = label + (count == null ? "" : " ×" + count);
+  const tone = action === "stop" || action === "wait" ? "red" :
+    action === "ready" ? "white" :
+    ["release","now"].includes(action) || ["left","hand"].includes(icon) ? "mint" : "amber";
+  if (box.dataset.tone !== tone) box.dataset.tone = tone;
+  if (title.textContent !== message) {
+    title.textContent = message;
+    // A CJK glyph occupies about the width of two Latin letters.
+    const units = message.replace(/[^\x00-\xff…]/g,"xx").length;
+    title.style.setProperty("--letters",Math.max(11,units));
+  }
+  if (box.dataset.icon !== icon) {
+    box.dataset.icon = icon;
+    symbol.setAttribute("href","#cue-"+icon);
+  }
+  const control = ["hand","left"].includes(icon) ? el("railOpen") :
+    ["pause","stop"].includes(icon) ? null : closeButton;
+  const name = control?.getAttribute("aria-label");
+  const accessible = name ? name + " · " + message : message;
+  if (title.getAttribute("aria-label") !== accessible) title.setAttribute("aria-label",accessible);
+  const steps = step+" / "+total;
+  if (el("cadenceSteps").textContent !== steps) el("cadenceSteps").textContent = steps;
+  if (sequence.hidden !== !order) sequence.hidden = !order;
+  if (order) showOrder(sequence,order);
+  box.classList.toggle("timed",band != null);
+  box.style.setProperty("--band",(band ?? 1)*100+"%");
+  box.style.setProperty("--fill",clamp(fill));
+  box.style.setProperty("--segment",100/(segments || 1)+"%");
+  if (life != null) box.style.setProperty("--life",clamp(life));
+  if (box.hidden) box.hidden = false;
+}
+
+function showOrder(row,s) {
+  const key = s.keys.join() + "/" + s.taps + "/" + !!s.pause + "/" + (t < s.resume);
+  if (row.dataset.sequence === key) return;
+  row.dataset.sequence = key;
+  row.replaceChildren();
+  for (const [i,green] of s.keys.entries()) {
+    if (s.pause && i === 2) {
+      const gap = document.createElement("b");
+      gap.className = s.taps >= 2 && t >= s.resume ? "spent" : "";
+      row.append(gap);
+    }
+    const arrow = document.createElement("i");
+    arrow.classList.add(green ? "left" : "right");
+    if (i < s.taps) arrow.classList.add("spent");
+    else if (i === s.taps) arrow.classList.add("current");
+    row.append(arrow);
+  }
+}
+
+// This is a pause between stages, distinct from a no-touch encounter.
+function paintCue(p, chapter) {
+  const stage = p.stages[p.index];
+  const wait = p.time < p.start;
+  const pressing = p.held != null;
+  const elapsed = pressing ? p.time - p.held : 0;
+  const beat = stage.type === "beat";
+  const lit = beat && Math.abs(p.time-p.beat) <= p.tolerance;
+  const action = wait ? "wait" : beat ? (lit ? "now" : "beat") :
+    stage.type === "tap" ? "tap" : !pressing ? "hold" : elapsed >= stage.duration ? "release" : "keep";
+  const icon = wait ? "pause" : chapter === 7 ? (stage.open ? "left" : "right") :
+    chapter === siteId ? "gate" : chapter === shopId ? "down" : "close";
+  cab.dataset.drill = action;
+  cab.dataset.contact = wait || action === "beat" ? "stop" : stage.open ? "open" : "close";
+  const pulse = stage.tempo + (!p.hits && p.beat < p.start + stage.tempo*2 ? stage.lead : 0);
+  const fill = wait ? 1 - (p.start-p.time)/stage.pause :
+    beat ? 1 - (p.beat+p.tolerance-p.time)/(pulse+p.tolerance) :
+    stage.type === "hold" ? elapsed/(stage.duration+stage.band) : p.hits/stage.n;
+  const band = wait ? null : beat ? 1-2*p.tolerance/(pulse+p.tolerance) :
+    stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : null;
+  showCue({icon,action,step:p.index+1,total:p.stages.length,fill,band,
+    count:wait || stage.type==="hold" ? null : stage.n-p.hits,
+    segments:action==="tap" ? stage.n : 1});
+  return action;
+}
+
+// Holds in the duct advance automatically. Only request a release when
+// a finger still occupies the switch required for the next burst.
+function paintVentCue(v,s,index,total,fill,life,hits,afterHold) {
+  const pressed = v.source != null;
+  const action = s.key === "still" ? "stop" : s.hold ? (pressed ? "keep" : "hold") :
+    afterHold && !hits && pressed ? "release" : "tap";
+  showCue({action,icon:s.key === "still" ? "stop" : s.key === "gate" ? "grille" : "hand",
+    count:action==="tap" ? s.n-hits : null, step:index+1,total,fill,life,
+    segments:action==="tap" ? s.n : 1});
+}
+
+;
 // The latch continues to use the original event clock (including sounds,
 // boarding, hit detection and animations). Only an active jam changes speed.
 let drill = null;
@@ -26112,44 +26193,14 @@ function paintDrill(d, now) {
   closeButton.disabled = false;
   if (chapter === 7 || chapter === shopId) el("railOpen").disabled = false;
   if (kind === "signal") {
+    paintSignal(stop.pursuer);
     cab.dataset.contact = cab.dataset.signal === "wait" ? "stop" :
       cab.dataset.signal === "green" ? "open" : "close";
     return;
   }
   const box = el("cadence");
   box.style.setProperty("--life", 1 - near);
-  paintCue(p,chapter,cab,box,el("cadenceCue"),el("cadenceSteps"));
-}
-
-function paintCue(p, chapter, panel, box, title, steps) {
-  const stage = p.stages[p.index];
-  const wait = p.time < p.start;
-  const pressing = p.held != null;
-  const elapsed = pressing ? p.time - p.held : 0;
-  const beat = stage.type === "beat";
-  const lit = beat && Math.abs(p.time-p.beat) <= p.tolerance;
-  const action = wait ? "stop" : beat ? (lit ? "now" : "beat") :
-    stage.type === "tap" ? "tap" : !pressing ? "hold" : elapsed >= stage.duration ? "release" : "keep";
-  const label = words.cadence;
-  const text = chapter===ventId && action==="tap" ? words.vent.pull : label[action];
-  const left = stage.n - p.hits;
-  const sign = stage.open ? "← " : chapter === 7 ? "→ " : chapter === shopId ? "▼ " : "";
-  const message = (wait ? "" : sign) + text + (!wait && stage.type !== "hold" ? "  ×" + left : "");
-  box.hidden = false;
-  if (title.textContent !== message) title.textContent = message;
-  panel.dataset.drill = action;
-  panel.dataset.contact = wait || action === "beat" ? "stop" : stage.open ? "open" : "close";
-  const pulse = stage.tempo + (!p.hits && p.beat < p.start + stage.tempo*2 ? stage.lead : 0);
-  const value = wait ? 1 - (p.start-p.time)/stage.pause :
-    beat ? 1 - (p.beat+p.tolerance-p.time)/(pulse+p.tolerance) :
-    stage.type === "hold" ? elapsed/(stage.duration+stage.band) : p.hits/stage.n;
-  const band = wait ? 1 : beat ? 1-2*p.tolerance/(pulse+p.tolerance) :
-    stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : 1;
-  box.style.setProperty("--band", band*100+"%");
-  box.style.setProperty("--fill", clamp(value));
-  const count = (p.index+1) + " / " + p.stages.length;
-  if (steps.textContent !== count) steps.textContent = count;
-  return action;
+  paintCue(p,chapter);
 }
 
 // Pointer capture lets a finger drift off the button during a hold. A
@@ -26349,21 +26400,28 @@ function bindTraining() {
   let p, fault, guided, source, previous, frameId, level, origin;
   let closed, target, lastPaint, panel;
   let template, chase, retryIn, footfall;
+  function resultCue(success) {
+    meter.dataset.tone = success ? "mint" : "red";
+    meter.classList.remove("timed");
+    meter.style.setProperty("--fill",success ? 1 : 0);
+    meter.style.setProperty("--band","100%");
+    meter.style.setProperty("--segment","100%");
+    el("cadenceCue").removeAttribute("aria-label");
+    el("cadenceCue").textContent = success ? "✓" : "↻";
+  }
   function render(feedback) {
     if (p.done) {
       cab.dataset.contact = "done";
       cab.dataset.drill = "done";
-      meter.style.setProperty("--fill",1);
-      meter.style.setProperty("--band","0%");
-      el("cadenceCue").textContent = "✓";
+      resultCue(true);
       hint.textContent = guided ? words.training.done : words.training.complete;
       hint.classList.remove("miss");
       return;
     }
-    const action = paintCue(p,chapter,cab,meter,el("cadenceCue"),el("cadenceSteps"));
+    const action = paintCue(p,chapter);
     // Keep the correction visible until the next attempt or stage.
     const stage = p.stages[p.index];
-    const help = action === "stop" ? "stop" : stage.type;
+    const help = action === "wait" ? "stop" : stage.type;
     if (feedback || hint.dataset.help !== help) {
       hint.dataset.help = help;
       hint.textContent = words.training[feedback || help];
@@ -26402,7 +26460,7 @@ function bindTraining() {
         retryIn = .55;
         cab.dataset.contact = cab.dataset.drill = "stop";
         if (!reduced) cab.dataset.recoil = "1";
-        el("cadenceCue").textContent = "↻";
+        resultCue(false);
         hint.textContent = words.training.retry;
         hint.classList.add("miss");
         fx.relayFault(1,{id:chapter,side:0,move:level.crawl ? "crawl" : "rush"});

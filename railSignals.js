@@ -73,37 +73,29 @@ if (typeof module !== "undefined")
 
 function clearSignal() {
   delete cab.dataset.signal;
-  const hint = el("hint");
-  delete hint.dataset.sequence;
-  hint.style.removeProperty("--time");
-  hint.textContent = "";
+  el("cadence").hidden = true;
+  el("hint").textContent = "";
   el("railOpen").disabled = closeButton.disabled = true;
+}
+
+function paintSignal(a) {
+  const s = a.signal, cue = signalCue(a,t);
+  if (!cue) return;
+  const preview = t < s.live;
+  const action = preview ? "ready" : cue.ready ? "tap" : "wait";
+  showCue({
+    action, icon:cue.ready ? (cue.green ? "left" : "right") : "pause",
+    count:cue.ready ? cue.count : null, order:s,
+    step:s.taps+1, total:s.keys.length, segments:s.keys.length,
+    fill:s.taps/s.keys.length, life:(a.at-t)/(a.at-s.live),
+  });
 }
 
 function signalControls(a) {
   const s = a.signal, cue = signalCue(a, t);
   if (!cue) return clearSignal();
-  const hint = el("hint");
-  const pack = words.rail;
-  const label = t < s.live ? pack.ready : !cue.ready ? pack.hold : pack.tap(cue.green, cue.count);
-  if (hint.dataset.sequence !== label) {
-    const order = document.createElement("span");
-    order.className = "relayOrder";
-    order.setAttribute("aria-hidden", "true");
-    for (const [i, green] of s.keys.entries()) {
-      if (s.pause && i === 2) {
-        const gap = document.createElement("b");
-        gap.className = s.taps >= 2 && t >= s.resume ? "spent" : "";
-        order.append(gap);
-      }
-      const arrow = document.createElement("i");
-      arrow.className = i < s.taps ? "spent" : green ? "left" : "right";
-      order.append(arrow);
-    }
-    hint.dataset.sequence = label;
-    hint.replaceChildren(order, label);
-  }
-  hint.style.setProperty("--time", clamp((a.at - t) / (a.at - s.live)));
+  // A signal is visible before its drill can accept input.
+  if (t < s.live) paintSignal(a);
   el("railOpen").disabled = !cue.ready || !cue.green;
   closeButton.disabled = !cue.ready || cue.green;
   cab.dataset.signal = !cue.ready ? "wait" : cue.green ? "green" : "orange";

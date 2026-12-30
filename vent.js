@@ -323,15 +323,12 @@ function ventControls(v=ventVisit,practice=false) {
       closeButton.setAttribute("aria-label",w.close);
       ventKey(el("key"),"close");
     }
-    const label=words.ventOdd;
-    const act=gate?label.gate:label[o.type];
-    const cue=s.hold ? words.cadence.hold :
-      v.source!=null && !o.done && o.steps[o.index-1]?.hold ? words.cadence.release :
-      words.cadence.tap+(s.n>1?" × "+(s.n-o.done):"");
-    const hint=o.end?"":s.key==="still" && o.age>o.intro-.83 ? label.still :
-      !live?"":cue===words.cadence.release?cue:act+" · "+cue;
-    if(el("hint").textContent!==hint)el("hint").textContent=hint;
-    cab.style.setProperty("--grip",VentOdd.progress(o));
+    if(el("hint").textContent)el("hint").textContent="";
+    if(live || (!o.end && s.key==="still" && o.age>o.intro-.83)) {
+      const urgency=VentOdd.urgency(o);
+      paintVentCue(v,s,o.index,o.steps.length,s.key==="still" ? urgency : VentOdd.progress(o),
+        1-urgency,o.done,o.steps[o.index-1]?.hold);
+    } else if(!el("cadence").hidden) el("cadence").hidden=true;
     return;
   }
   closeButton.disabled=!Vent.active(v);
@@ -346,12 +343,15 @@ function ventControls(v=ventVisit,practice=false) {
   }
   if(!practice && el("aboard").textContent!==digits(passengers.length))
     el("aboard").textContent=digits(passengers.length);
-  const cue=Vent.holding(v) ? words.cadence.hold :
-    r.hold && !v.taps && v.source!=null ? words.cadence.release : words.cadence.tap+" × "+(r.need-v.taps);
-  const hint=sealed ? w.open : help ? w.pull+" · "+cue :
-    v.phase!=="watch" ? "" : v.safe||v.failed||v.age>=v.attack ? w.close : w.wait;
+  if(help) {
+    // Rescue practice and real rescues share one deadline across both actions.
+    const hold=Vent.holding(v), index=!hold && r.hold ? 1 : 0;
+    const s={key:"hand",hold,n:r.need};
+    paintVentCue(v,s,index,r.hold && r.need ? 2 : 1,
+      hold ? v.held/r.hold : v.taps/r.need,1-(v.age-v.since)/r.window,v.taps,index===1);
+  } else if(!el("cadence").hidden) el("cadence").hidden=true;
+  const hint=sealed ? w.open : v.phase!=="watch" ? "" : v.safe||v.failed||v.age>=v.attack ? w.close : w.wait;
   if(el("hint").textContent!==hint)el("hint").textContent=hint;
-  if(help)cab.style.setProperty("--grip",Vent.progress(v));
 }
 function enterVentRoom() {
   stop=stops[index];

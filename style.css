@@ -1597,46 +1597,6 @@ form button {
 #studioSkip:focus-visible {outline:1px solid #b3a68a85;outline-offset:0}
 #studioSkip:hover {color:#fff}
 
-/* Aone relay order and remaining time stay visible while both keys are dark. */
-#cab[data-chapter="7"] #hint[data-sequence] {
-  height:clamp(44px,8vh,68px)!important;
-  bottom:2%;
-  grid-template-rows: 1fr 1fr;
-  padding:3px 0 5px;
-  line-height:1.05;
-  background:linear-gradient(90deg,transparent,#080908f5 15% 85%,transparent);
-}
-#cab[data-chapter="7"].portrait #hint[data-sequence] {bottom:20%}
-#cab[data-signal="wait"] #hint {color:#f5e8d4}
-.relayOrder {
-  display:flex;
-  align-items:center;
-  gap:clamp(5px,1vh,10px);
-  height:100%;
-  color:#e7ddcd;
-}
-.relayOrder i {
-  width:clamp(16px,2.9vh,27px);
-  height:75%;
-  background:#ffad55;
-  clip-path:polygon(0 36%,54% 36%,54% 0,100% 50%,54% 100%,54% 64%,0 64%);
-}
-.relayOrder .left {transform:scaleX(-1);background:#93ff97}
-.relayOrder b {height:65%;width:9px;border-inline:3px solid currentColor}
-.relayOrder .spent {opacity:.2}
-.relayOrder i.spent {clip-path:inset(38% 36%);background:#fff}
-#hint[data-sequence]::after {
-  content:"";
-  position:absolute;
-  bottom:0;
-  width:70%;
-  height:3px;
-  transform:scaleX(var(--time));
-  transform-origin:left;
-  background:#eb583c;
-  box-shadow:0 0 6px #ec3b26;
-}
-
 /* The switch rim, not an extra control, carries the relay indication. */
 #cab :is(#close,#railOpen,#key,#openKey) {
   touch-action:none;
@@ -1645,7 +1605,6 @@ form button {
   -webkit-touch-callout:none;
   -webkit-user-drag:none;
 }
-#cab[data-drill] #hint {visibility:hidden}
 #cab[data-contact] :is(#key,#openKey) {
   filter:brightness(.48)!important;
   box-shadow:none!important;
@@ -1661,41 +1620,87 @@ form button {
 #cab[data-contact="stop"] #railOpen #openKey {
   filter:brightness(.63) drop-shadow(0 0 7px #e02c1c)!important;
 }
+/* A single passive display. The physical switches remain the only targets. */
 #cadence {
-  --ink:#ffca81;
-  --hot:#ffad4d;
-  z-index:6;
-  left:50%; bottom:5%;
-  transform:translateX(-50%);
-  width:min(304px,68vw,55vh);
-  padding:8px 16px 12px;
-  color:var(--ink);
-  font: bold clamp(13px,2.45vh,18px)/1.3 Mono;
-  background:linear-gradient(90deg,#100c0ace,#0c0908fa 30% 70%,#100c0ace);
-  border-block:1px solid #af95664d;
-  pointer-events:none;
-  text-shadow:0 0 7px #d96a3766;
+  --ink:#ffbf75; --glow:#ff802794;
+  --fill:0; --life:1; --band:100%; --segment:100%;
+  z-index:6; left:50%; bottom:5%; transform:translateX(-50%);
+  width:min(326px,42vw,65dvh); padding:9px 16px 11px;
+  container-type:inline-size;
+  font:600 16px/1 Mono,var(--cjk,Japanese),monospace;
+  color:var(--ink); pointer-events:none; user-select:none;
+  background:repeating-linear-gradient(#110d0bbf 0 1px,#06050475 1px 3px),
+    linear-gradient(100deg,#17130fee,#070707f5 55%,#15120ef2);
+  box-shadow:0 4px 20px #000b,0 0 0 2px #0a0908da,inset 0 0 0 1px #7b705d88;
 }
-#cab.portrait #cadence {bottom:19%}
+#cadence::before,#cadence::after {
+  content:""; position:absolute; inset:0; opacity:.75;
+  background:linear-gradient(90deg,currentColor 9px,transparent 9px calc(100% - 9px),currentColor 0) top/100% 1px no-repeat;
+}
+#cadence::after {transform:rotate(180deg)}
+#cadence[data-tone="mint"] {--ink:#a5ecc8;--glow:#6ae9ab87}
+#cadence[data-tone="red"] {--ink:#ff806b;--glow:#f33d2e89}
+#cadence[data-tone="white"] {--ink:#e8decd;--glow:#e2ccb458}
+#cadence:not([hidden]) + #hint {visibility:hidden}
+#cab.portrait #cadence {bottom:max(19.2%,94px);width:min(296px,91vw)}
 #cab[data-chapter="8"] #cadence {bottom:auto;top:22%}
-#cab:not(.portrait):is([data-chapter="6"],[data-chapter="7"]) #cadence {bottom:1%}
-#cab[data-drill="stop"] #cadence {--ink:#ff8770;--hot:#d03929}
-#cab:is([data-drill="release"],[data-drill="now"],[data-contact="open"]) #cadence {
-  --ink:#b4efab;--hot:#a9e480;
+#cab:not(.portrait):is([data-chapter="6"],[data-chapter="7"]) #cadence {bottom:3%}
+.cueRow {
+  display:flex;align-items:center;height:34px;gap:4cqw;margin-bottom:6px;
 }
-#cadenceSteps {float:right;font-size:.75em;color:#bcac93;line-height:1.8}
-#cadence .timing {
-  margin-top:5px;
-  height:7px;
-  background:linear-gradient(90deg,#514739 var(--band),#71ae7e var(--band));
+.cueRow svg {
+  width:min(11cqw,28px);height:min(11cqw,28px);
+  fill:currentColor;stroke:none;flex:none;filter:drop-shadow(0 0 4px var(--glow));
 }
-#cadence .timing::before,#cadence::after {
-  content:"";display:block;height:100%;transform-origin:left;
-  transform:scaleX(var(--fill));background:var(--hot);
+#cadenceCue {
+  white-space:nowrap;letter-spacing:.05em;text-transform:uppercase;
+  font-size:min(22px,calc(93cqw / var(--letters,11)));
+  text-shadow:0 0 10px var(--glow);-webkit-text-stroke:.3px;
 }
-#cadence::after {
-  position:absolute;bottom:2px;left:6%;width:88%;height:2px;
-  background:#de4b31;transform:scaleX(var(--life));
+#cadenceSteps {
+  margin-left:auto;font-size:min(16px,6cqw);color:#e9decc;white-space:nowrap;
+}
+#cadence .timing,.cueRisk {height:6px;background:#494139;position:relative}
+#cadence .timing {background:linear-gradient(90deg,#494139 var(--band),#679079 var(--band))}
+#cadence .timing::before,.cueRisk::before {
+  content:"";display:block;height:100%;transform-origin:left;transform:scaleX(var(--fill));
+  background:currentColor;box-shadow:0 0 6px var(--glow);
+}
+#cadence .timing::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent calc(100% - 3px),#100e0c 0) 0 0 / var(--segment) 100%;
+}
+#cadence.timed .timing i {
+  position:absolute;width:3px;top:-3px;bottom:-3px;left:calc(100% * var(--fill) - 1px);
+  background:#fff6e0;box-shadow:0 0 4px #ffecdbaa;
+}
+.cueRisk {height:2px;margin-top:7px;background:#3d1c18;color:#ec4e38;--glow:#ec3b23ba}
+.cueRisk::before {transform:scaleX(var(--life))}
+#cueOrder {
+  display:flex;justify-content:center;align-items:center;gap:4cqw;
+  margin:0 auto 7px;padding:0 0 6px;border-bottom:1px solid #433a30;
+}
+#cueOrder i {
+  width:min(9cqw,22px);height:18px;position:relative;color:#ffbf75;
+}
+#cueOrder i::before {
+  content:"";position:absolute;inset:0;background:currentColor;
+  clip-path:polygon(0 34%,54% 34%,54% 0,100% 50%,54% 100%,54% 66%,0 66%);
+}
+#cueOrder .left {transform:scaleX(-1);color:#a5ecc8}
+#cueOrder .current::after {
+  content:"";position:absolute;inset:auto 0 -4px;height:2px;
+  background:currentColor;box-shadow:0 0 6px currentColor;
+}
+#cueOrder b {height:13px;width:8px;border-inline:2px solid #e9decc}
+#cueOrder .spent {opacity:.36;color:#b6a58d}
+@media (max-height:560px) {
+  #cadence {padding:5px 10px 7px}
+  .cueRow {height:24px;margin-bottom:4px}
+  .cueRow svg {max-height:22px}
+  #cueOrder {margin-bottom:3px}
+  #cueOrder i {height:13px}
+  .cueRisk {margin-top:5px}
 }
 #cab[data-recoil]::after {
   content:"";position:absolute;inset:0;z-index:7;pointer-events:none;
@@ -1856,30 +1861,17 @@ form button {
   top:16%;
 }
 #trainingHint,#trainer #cab :is(#count,#hint) {display:none}
-#trainer #cab #cadence {
-  width:min(90%,clamp(302px,45dvh,480px));bottom:8%;top:auto;
-  padding:.65em 1em .72em;font-size:clamp(15px,2.2dvh,22px);
-  font-family:Mono,var(--cjk,Japanese),monospace;
-  background:linear-gradient(90deg,#090807b8,#080706ef 20% 80%,#090807b8);
-}
-#trainer #cab.portrait #cadence {bottom:max(19%,94px)}
-#trainer #cab[data-chapter="7"].portrait #cadence {bottom:23%}
-#trainer #cab[data-chapter="7"]:not(.portrait) #cadence {width:min(43%,420px);bottom:4%}
-#trainer #cab[data-chapter="8"] #cadence {top:24%;bottom:auto}
+#trainer #cab[data-chapter="8"].portrait #cadence {top:max(24%,calc(16% + 48px));bottom:auto}
+#trainer #cab[data-chapter="12"] #trainingHint {display:none}
 #trainer #trainingHint {
   display:grid;align-items:center;min-height:2.8em;margin-top:.6em;
   font-size:clamp(12px,1.68dvh,17px);font-weight:normal;line-height:1.4;
   color:#e6dbc4;text-align:center;text-wrap:balance;text-shadow:0 1px 2px black;
 }
 #trainer #trainingHint.miss {color:#ff9d82}
-#trainer #cab[data-contact=done] #cadence {--ink:#b4efab;--hot:#a9e480}
 @media (orientation:landscape) and (max-height:560px) {
-  #trainer #cab #cadence {bottom:4%;width:min(46%,305px);font-size:14px;padding:.45em .75em}
-  #trainer #cab.lift:not(.portrait) #cadence {width:min(46%,54dvh,305px)}
-  #trainer #cab:is([data-chapter="6"],[data-chapter="7"]) #cadence {
-    left:5%;transform:none;bottom:5%;
-  }
-  #trainer #cab[data-chapter="8"] #cadence {top:19%;bottom:auto}
+  #trainer #cab[data-chapter="8"]:not(.portrait) #cadence {top:max(19%,calc(56px + env(safe-area-inset-top)));bottom:auto}
+  #trainer #trainingHint {font-size:11px;line-height:1.18;margin-top:.45em;min-height:0}
 }
 /* A shelf of two-sided night recordings. */
 #vault {
@@ -1971,11 +1963,6 @@ form button {
 #cab[data-chapter="12"] button:disabled :is(#key,#openKey) {filter:brightness(.47)}
 #cab[data-chapter="12"].gripping #openKey {box-shadow:0 0 15px #8eeac4;filter:brightness(1.24)}
 #cab[data-chapter="12"].pulling #openKey {transform:scale(.91);filter:brightness(1.6)}
-#cab[data-chapter="12"].gripping #hint {color:#c4ecd8;background:#0a110fea}
-#cab[data-chapter="12"].gripping #hint::after {
-  content:"";position:absolute;bottom:0;left:0;width:100%;height:3px;background:#9dddc1;
-  transform-origin:left;transform:scaleX(var(--grip));
-}
 #trainer #cab[data-chapter="12"] #hint:not(:empty) {display:grid}
 #cab[data-chapter="12"]:not(.portrait) #hint {width:39%!important}
 #cab[data-chapter="12"].portrait #hint {bottom:max(21%,92px)}
@@ -2399,8 +2386,3 @@ header > #radio svg {width:19px;height:19px}
    requested one, and leave both dark while the player must stay still. */
 #cab[data-chapter="12"].ventOdd:not(.gripping) #openKey,
 #cab[data-chapter="12"].ventOdd:not(.ventDanger) #key {filter:brightness(.42)}
-#cab[data-chapter="12"].ventOdd.ventDanger #hint::after {
-  content:"";position:absolute;bottom:0;left:0;width:100%;height:3px;background:#f49e58;
-  transform-origin:left;transform:scaleX(var(--grip));
-}
-#cab[data-chapter="12"].ventOdd:not(.gripping):not(.ventDanger) #hint {background:#200808ed;color:#ffcfac}

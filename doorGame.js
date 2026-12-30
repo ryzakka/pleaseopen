@@ -181,44 +181,14 @@ function paintDrill(d, now) {
   closeButton.disabled = false;
   if (chapter === 7 || chapter === shopId) el("railOpen").disabled = false;
   if (kind === "signal") {
+    paintSignal(stop.pursuer);
     cab.dataset.contact = cab.dataset.signal === "wait" ? "stop" :
       cab.dataset.signal === "green" ? "open" : "close";
     return;
   }
   const box = el("cadence");
   box.style.setProperty("--life", 1 - near);
-  paintCue(p,chapter,cab,box,el("cadenceCue"),el("cadenceSteps"));
-}
-
-function paintCue(p, chapter, panel, box, title, steps) {
-  const stage = p.stages[p.index];
-  const wait = p.time < p.start;
-  const pressing = p.held != null;
-  const elapsed = pressing ? p.time - p.held : 0;
-  const beat = stage.type === "beat";
-  const lit = beat && Math.abs(p.time-p.beat) <= p.tolerance;
-  const action = wait ? "stop" : beat ? (lit ? "now" : "beat") :
-    stage.type === "tap" ? "tap" : !pressing ? "hold" : elapsed >= stage.duration ? "release" : "keep";
-  const label = words.cadence;
-  const text = chapter===ventId && action==="tap" ? words.vent.pull : label[action];
-  const left = stage.n - p.hits;
-  const sign = stage.open ? "← " : chapter === 7 ? "→ " : chapter === shopId ? "▼ " : "";
-  const message = (wait ? "" : sign) + text + (!wait && stage.type !== "hold" ? "  ×" + left : "");
-  box.hidden = false;
-  if (title.textContent !== message) title.textContent = message;
-  panel.dataset.drill = action;
-  panel.dataset.contact = wait || action === "beat" ? "stop" : stage.open ? "open" : "close";
-  const pulse = stage.tempo + (!p.hits && p.beat < p.start + stage.tempo*2 ? stage.lead : 0);
-  const value = wait ? 1 - (p.start-p.time)/stage.pause :
-    beat ? 1 - (p.beat+p.tolerance-p.time)/(pulse+p.tolerance) :
-    stage.type === "hold" ? elapsed/(stage.duration+stage.band) : p.hits/stage.n;
-  const band = wait ? 1 : beat ? 1-2*p.tolerance/(pulse+p.tolerance) :
-    stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : 1;
-  box.style.setProperty("--band", band*100+"%");
-  box.style.setProperty("--fill", clamp(value));
-  const count = (p.index+1) + " / " + p.stages.length;
-  if (steps.textContent !== count) steps.textContent = count;
-  return action;
+  paintCue(p,chapter);
 }
 
 // Pointer capture lets a finger drift off the button during a hold. A

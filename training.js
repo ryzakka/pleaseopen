@@ -57,21 +57,28 @@ function bindTraining() {
   let p, fault, guided, source, previous, frameId, level, origin;
   let closed, target, lastPaint, panel;
   let template, chase, retryIn, footfall;
+  function resultCue(success) {
+    meter.dataset.tone = success ? "mint" : "red";
+    meter.classList.remove("timed");
+    meter.style.setProperty("--fill",success ? 1 : 0);
+    meter.style.setProperty("--band","100%");
+    meter.style.setProperty("--segment","100%");
+    el("cadenceCue").removeAttribute("aria-label");
+    el("cadenceCue").textContent = success ? "✓" : "↻";
+  }
   function render(feedback) {
     if (p.done) {
       cab.dataset.contact = "done";
       cab.dataset.drill = "done";
-      meter.style.setProperty("--fill",1);
-      meter.style.setProperty("--band","0%");
-      el("cadenceCue").textContent = "✓";
+      resultCue(true);
       hint.textContent = guided ? words.training.done : words.training.complete;
       hint.classList.remove("miss");
       return;
     }
-    const action = paintCue(p,chapter,cab,meter,el("cadenceCue"),el("cadenceSteps"));
+    const action = paintCue(p,chapter);
     // Keep the correction visible until the next attempt or stage.
     const stage = p.stages[p.index];
-    const help = action === "stop" ? "stop" : stage.type;
+    const help = action === "wait" ? "stop" : stage.type;
     if (feedback || hint.dataset.help !== help) {
       hint.dataset.help = help;
       hint.textContent = words.training[feedback || help];
@@ -110,7 +117,7 @@ function bindTraining() {
         retryIn = .55;
         cab.dataset.contact = cab.dataset.drill = "stop";
         if (!reduced) cab.dataset.recoil = "1";
-        el("cadenceCue").textContent = "↻";
+        resultCue(false);
         hint.textContent = words.training.retry;
         hint.classList.add("miss");
         fx.relayFault(1,{id:chapter,side:0,move:level.crawl ? "crawl" : "rush"});

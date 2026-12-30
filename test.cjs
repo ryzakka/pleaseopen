@@ -7691,3 +7691,64 @@ test("All 18 rescues remain possible with unexpected rooms, false trails and slo
     assert.equal(count,18);
   }
 });
+
+test("Door cues follow the actual beat, hold and pause windows without advancing the pattern", () => {
+  const context = {cab:{dataset:{}}, siteId:9, shopId:8};
+  const vm = require("node:vm");
+  vm.runInNewContext(require("node:fs").readFileSync(require.resolve("./cue.js"),"utf8"),context);
+  let shown;
+  context.showCue = cue => { shown = cue; };
+  const p = practicePattern(7,"relay",true,false);
+  function check(chapter,action,icon,count) {
+    const before = structuredClone(p);
+    context.paintCue(p,chapter);
+    assert.deepEqual(p,before);
+    assert.deepEqual([shown.action,shown.icon,shown.count],[action,icon,count]);
+    assert.equal(shown.step,p.index+1);
+    assert.equal(shown.total,p.stages.length);
+  }
+  check(7,"tap","left",3);
+  for(let i=0;i<3;i++)patternPress(p,true);
+  check(7,"wait","pause",null);
+  advancePattern(p,p.start-p.time);
+  check(7,"hold","right",null);
+  patternPress(p,false);
+  advancePattern(p,p.stages[1].duration-.01);
+  check(7,"keep","right",null);
+  assert.ok(shown.fill<shown.band);
+  advancePattern(p,.02);
+  check(7,"release","right",null);
+  assert.ok(shown.fill>=shown.band);
+  assert.ok(patternPress(p,false,true));
+  advancePattern(p,p.start-p.time);
+  check(7,"beat","left",3);
+  advancePattern(p,p.beat-p.time);
+  check(7,"now","left",3);
+  assert.ok(shown.fill>=shown.band);
+  for (const [chapter,icon] of [[0,"close"],[6,"close"],[8,"down"],[9,"gate"],[10,"close"],[11,"close"]]) {
+    context.paintCue(practicePattern(1,"odd",true,false),chapter);
+    assert.equal(shown.icon,icon);
+  }
+});
+
+test("Ventilation prompts distinguish automatic holds, release before a burst and complete silence", () => {
+  const context = {};
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("./cue.js"),"utf8"),context);
+  let shown;
+  context.showCue = cue => { shown = cue; };
+  const v={source:0};
+  context.paintVentCue(v,{key:"hand",hold:.8},0,2,.91,.6,0,false);
+  assert.equal(shown.action,"keep");
+  assert.equal(shown.band,undefined);
+  const gate={key:"gate",n:5};
+  context.paintVentCue(v,gate,1,2,0,.95,0,true);
+  assert.equal(shown.action,"release");
+  v.source=null;
+  context.paintVentCue(v,gate,1,2,.4,.8,2,true);
+  assert.deepEqual([shown.action,shown.icon,shown.count],["tap","grille",3]);
+  context.paintVentCue(v,{key:"still"},0,1,.31,.69,0,false);
+  assert.deepEqual([shown.action,shown.icon,shown.life],["stop","stop",.69]);
+  for (const {cadence} of Object.values(languages)) {
+    assert.ok(cadence.wait && cadence.stop && cadence.wait!==cadence.stop);
+  }
+});

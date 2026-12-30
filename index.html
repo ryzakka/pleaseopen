@@ -35,6 +35,15 @@
   <body class="booting">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
+        <symbol id="cue-close" viewBox="0 0 28 28"><path d="M2 3V25L12 14ZM26 3V25L16 14ZM13 2H15V26H13Z"/></symbol>
+        <symbol id="cue-gate" viewBox="0 0 28 28"><path d="M2 2H26L14 12ZM2 26H26L14 16ZM2 13H26V15H2Z"/></symbol>
+        <symbol id="cue-down" viewBox="0 0 28 28"><path d="M1 4H27L14 25Z"/></symbol>
+        <symbol id="cue-left" viewBox="0 0 28 28"><path d="M1 14L12 4V11H27V17H12V24Z"/></symbol>
+        <symbol id="cue-right" viewBox="0 0 28 28"><path d="M27 14L16 4V11H1V17H16V24Z"/></symbol>
+        <symbol id="cue-pause" viewBox="0 0 28 28"><path d="M4 3H11V25H4ZM17 3H24V25H17Z"/></symbol>
+        <symbol id="cue-stop" viewBox="0 0 28 28"><path fill="none" stroke="currentColor" stroke-width="3" d="M14 2a12 12 0 1 1-.01 0ZM6 6l16 16"/></symbol>
+        <symbol id="cue-hand" viewBox="27 29 128 128"><path fill-rule="evenodd" d="M68 150 L40 104 Q33 88 48 91 L66 107 V60 Q72 48 79 60 V93 H85 V45 Q92 32 99 45 V91 H105 V52 Q112 39 119 52 V95 H125 V69 Q132 55 139 69 V117 L126 150Z M83 123 L102 102 L121 123 H109 V141 H95 V123Z"/></symbol>
+        <symbol id="cue-grille" viewBox="30 30 132 132"><path d="M52 37H140L96 73ZM52 155H140L96 119ZM42 80H150V86H42ZM42 93H150V99H42ZM42 106H150V112H42Z"/></symbol>
         <symbol id="moveIcon" viewBox="0 0 24 24">
           <path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/>
         </symbol>
@@ -188,7 +197,7 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.14.0</span>
+        <span class="release">v1.14.1</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -261,9 +270,14 @@
         </button>
         <canvas id="boarding" aria-hidden="true"></canvas>
         <div id="cadence" hidden>
-          <span id="cadenceSteps" aria-hidden="true"></span>
-          <strong id="cadenceCue" role="status"></strong>
-          <div class="timing"></div>
+          <div id="cueOrder" aria-hidden="true" hidden></div>
+          <div class="cueRow">
+            <svg aria-hidden="true"><use id="cueSymbol"/></svg>
+            <strong id="cadenceCue" role="status"></strong>
+            <span id="cadenceSteps"></span>
+          </div>
+          <div class="timing"><i></i></div>
+          <div class="cueRisk"></div>
           <span id="trainingHint" role="status"></span>
         </div>
         <div id="hint" role="status"></div>
@@ -562,6 +576,7 @@
     <script src="cadence.js"></script>
     <script src="counter.js"></script>
     <script src="distress.js"></script>
+    <script src="cue.js"></script>
     <script src="doorGame.js"></script>
     <script src="training.js"></script>
     <script src="struggle.js"></script>
