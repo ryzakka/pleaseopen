@@ -198,6 +198,18 @@ sebelum garis waktu habis. Jika gagal, orang itu tertinggal. Hantu
 yang masih mengejar harus dihalangi dengan menutup kisi. Jika hantu
 mencapai lubang, bab berakhir. Latihan tersedia dari Cara bermain.
 
+Acuan jarak dalam gim sama untuk semua ruangan. Sisi bawah ventilasi
+berada 2,40 m di atas lantai. Bingkai setebal 10 cm menempatkan bibir
+atas di 2,50 m dengan bukaan bersih 1,10 × 1,10 m. Tangan pemain
+menjangkau 60 cm ke bawah sehingga titik jemput berada di 1,90 m.
+
+Setelah tangan bertemu atau ketukan terakhir berhasil, tarikan berlangsung
+2,10 detik. Telapak bertumpu pada bingkai, lutut terangkat, lalu penyintas
+merangkak ke samping. Hitungan bertambah ketika seluruh tubuh sudah lewat.
+Waktu untuk menutup kisi saat dikejar tetap dihitung setelah penyelamatan.
+Jika terlambat, cakar mencengkeram bibir atas dan hantu naik ke plafon
+sebelum menerkam. Gerakan ini mengikuti waktu di `Vent.climb`.
+
 Rekor lama dan akses ke Pabrik Industri yang sudah terbuka dipertahankan.
 Bab baru memiliki slot sendiri dan harus diselesaikan untuk epilog 13 bab.
 

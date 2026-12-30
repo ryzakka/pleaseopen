@@ -782,6 +782,17 @@ const fx = (() => {
           }
         }
         if(event==="saved")play(540,910,.36,.09,.05,true,master,.11);
+      } else if(event==="brace" || event==="claws" || event==="scrape"){
+        const rail=inHall(side*.56,.16);
+        if(event==="scrape"){
+          play(1200,180,.58,.12,0,true,rail,.08);
+          knock(.19,.075,rail);
+        } else {
+          const claws=event==="claws";
+          knock(0,claws?.24:.13,rail);
+          knock(.075,claws?.17:.07,master);
+          creak(.04,.35,claws?1.46:.76,claws?.18:.085,rail);
+        }
       } else if(event==="short"){
         play(4360,180,.16,.13,0,true,out);
         knock(.12,.12,out);

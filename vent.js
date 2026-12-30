@@ -4,6 +4,41 @@ const Vent = (() => {
   const rooms = 23;
   const goal = 18;
   const unit = x => Math.min(1,Math.max(0,x));
+  // Metres from the ward floor. The playable plane is the TOP of the lip.
+  const hatch=Object.freeze({ceiling:2.40,rim:.10,width:1.10,arm:.60,eye:1.50});
+  const deck=hatch.ceiling+hatch.rim;
+  const climb=Object.freeze({brace:.72,knee:1.24,clear:2.10,breach:.87,end:2.30});
+  const ease=x=>unit(x)**2*(3-2*unit(x));
+  const stature=[1.60,1.67,1.76,1.63];
+  // Follow the head through the duct, including the short hop to grasp
+  // the player's wrists. Keep the feet and their floor shadow separate.
+  function height(v,ghost=false) {
+    const r=v.room, actor=ghost?r.spirit:r.actor;
+    const tall=stature[actor.role], at=v.age-r.reach;
+    const reach=ghost?0:ease((at-.16)/.78);
+    const grip=Math.max(0,deck-hatch.arm-tall-.25)*reach;
+    const pull=v.phase==="pull"?v.age-v.since:0;
+    const fall=v.failed?ease((v.age-v.dropAt)/.48):0;
+    const jump=ghost?unit((v.age-v.attack)/r.margin):0;
+    const caught=ghost && v.phase==="caught"?v.age-v.since:0;
+    let feet;
+    if(ghost) {
+      // The last possible input is just before the claws reach the lip.
+      feet=(deck-tall-.23)*jump**2;
+      if(caught>0) feet+=.54*ease(caught/.31)+.62*ease((caught-.30)/.40);
+    } else {
+      const effort=v.room.need ? unit((v.taps-(1-ease((v.age-(v.lastTug??-1))/.14)))/r.need) : 0;
+      const lift=ease(pull/climb.brace);
+      feet=(grip+effort*.22)*(1-lift)*(1-fall)+(deck-tall+.20)*lift
+        +.58*ease((pull-climb.brace)/(climb.knee-climb.brace))
+        + (tall-.78)*ease((pull-climb.knee)/.52);
+    }
+    // Fold at the waist once shoulders clear the opening.
+    const head=Math.min(tall+feet,deck+.54);
+    const hands=Math.min(deck,head+(ghost?.23:.25*reach));
+    const scale=hatch.eye/(hatch.eye+deck-head);
+    return {feet,head,hands,scale,reach,jump,fall,pull,caught};
+  }
   function route(random=Math.random,soft=false) {
     function shuffle(list) {
       for(let i=list.length-1;i>0;i--){
@@ -63,6 +98,7 @@ const Vent = (() => {
   function press(v,emit=()=>{}) {
     if (!active(v)) return false;
     if (v.phase==="assist") {
+      v.lastTug=v.age;
       emit("tug");
       if (++v.taps===v.room.need) change(v,"pull");
     } else {
@@ -88,7 +124,10 @@ const Vent = (() => {
       if (elapsed>=1.52) return "next";
       return;
     }
-    if (v.phase==="caught") return elapsed>1.48 ? "lost" : undefined;
+    if (v.phase==="caught") {
+      if(crossed(v.since+climb.breach)) emit("caught");
+      return elapsed>climb.end ? "lost" : undefined;
+    }
     if(crossed(.04)) emit("slide");
     if (v.phase==="assist") {
       if(elapsed>=r.window) {
@@ -101,7 +140,9 @@ const Vent = (() => {
       return;
     }
     if (v.phase==="pull") {
-      if (elapsed>=.86) {
+      if(crossed(v.since+climb.brace)) emit("brace");
+      if(crossed(v.since+climb.knee)) emit("scrape");
+      if (elapsed>=climb.clear) {
         v.safe=true;
         change(v,"watch");
         if (r.spirit) v.attack=v.age+(r.kind==="grab"?.35:.62);
@@ -118,9 +159,9 @@ const Vent = (() => {
       }
     }
     if(crossed(v.attack)) emit("rush");
-    if(v.age>=v.attack+r.margin) {change(v,"caught");emit("caught");}
+    if(v.age>=v.attack+r.margin) {change(v,"caught");emit("claws");}
   }
-  return {route,enter,press,active,tick,goal,rooms,pursuit,unit};
+  return {route,enter,press,active,tick,goal,rooms,pursuit,unit,height,hatch,deck,climb};
 })();
 if(typeof module!=="undefined") module.exports=Vent;
 

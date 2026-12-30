@@ -7209,3 +7209,59 @@ test("The new slot preserves factory access and the original twelve film rows",(
     assert.equal(read().record(12),18);
   }finally{if(old)global.localStorage=old;else delete global.localStorage}
 });
+
+test("All four Tsukishiro survivors cross the same rim before the counter changes",()=>{
+  const {deck,hatch,climb}=Vent;
+  assert.equal(deck,2.50);
+  for(const kind of ["clear","slip","grab"])for(let role=0;role<4;role++){
+    const room=Vent.route().find(r=>r.kind===kind);
+    room.actor.role=role;
+    const v=Vent.enter(room), cues=[];
+    while(v.phase==="watch")Vent.tick(v,1/60);
+    const grip=Vent.height(v);
+    assert.ok(grip.hands>=deck-hatch.arm);
+    assert.ok(grip.head<hatch.ceiling);
+    while(v.phase==="assist"){
+      Vent.press(v);
+      if(v.phase==="assist")Vent.tick(v,.15);
+    }
+    let last=0;
+    while(!v.safe){
+      assert.equal(Vent.press(v),false);
+      const z=Vent.height(v);
+      assert.ok(z.feet>=last-1e-8 && z.feet<=deck+1e-8);
+      if(z.pull>=climb.brace)assert.ok(z.head>deck && z.hands===deck);
+      last=z.feet;
+      Vent.tick(v,1/60,event=>cues.push(event));
+    }
+    assert.ok(Math.abs(last-deck)<1e-8);
+    assert.deepEqual(cues,["brace","scrape","saved"]);
+    assert.ok(Vent.active(v));
+    if(room.spirit)assert.ok(v.attack>v.age);
+  }
+});
+
+test("A ghost climbs past the grate only after the last possible seal",()=>{
+  for(let role=0;role<3;role++)for(const hz of [15,60,144]){
+    const room=Vent.route().find(r=>r.kind==="lone");
+    room.spirit.role=role;
+    const v=Vent.enter(room), cues=[];
+    const tick=()=>Vent.tick(v,1/hz,event=>cues.push(event));
+    while(v.age+1/hz<v.attack+room.margin)tick();
+    const sealed={...v};
+    assert.ok(Vent.press(sealed));
+    for(let i=0;i<hz;i++)Vent.tick(sealed,1/hz);
+    assert.equal(sealed.phase,"closing");
+    assert.ok(Vent.height(v,true).hands<Vent.deck);
+    tick();
+    assert.equal(v.phase,"caught");
+    assert.equal(Vent.press(v),false);
+    assert.equal(cues.at(-1),"claws");
+    assert.equal(Vent.height(v,true).hands,Vent.deck);
+    for(let i=0;i<hz*.6;i++)tick();
+    assert.ok(Vent.height(v,true).head>Vent.deck);
+    assert.ok(!cues.includes("caught"));
+    for(let i=0;i<hz;i++)tick();
+    assert.equal(cues.at(-1),"caught");
+  }
+});
