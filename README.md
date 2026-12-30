@@ -179,8 +179,11 @@ sendirian juga meniru orang jatuh.
 
 Jika seseorang berbalik dan memapah temannya, tunggu angka penumpang
 bertambah dua sebelum menutup pintu. Keduanya melewati ambang bersamaan.
-Menutup terlalu awal bisa meninggalkan keduanya. Hantu terus mendekat
-selama mereka berusaha berdiri.
+Menutup terlalu awal bisa meninggalkan keduanya. Hantu sudah menerjang
+ketika korban masih di lantai. Dengarkan langkahnya yang makin rapat.
+Begitu kedua orang itu masuk, waktu untuk menekan tombol tutup hanya
+1,04–1,34 detik di Bab 02 dan 0,36–0,54 detik di Bab 11. Mode **Kurangi
+gerak** memberi tambahan 0,52 detik.
 
 Dalam satu perjalanan lift, variasi ini bisa absen atau muncul hingga dua
 kali dengan sedikitnya empat hentian lain di antaranya. Gerakannya tidak

@@ -6840,3 +6840,42 @@ test("Even the longest mine route can run without a last-second escape",()=>{
   assert.equal(rolls,10);
   assert.ok(levels.every(s=>!s.rescue));
 });
+
+test("Rescue projection keeps scale continuous through the second tug, recovery and boarding",()=>{
+  for (const [kind,duration] of Object.entries(brink.durations)) {
+    const c={hit:3,safe:3+duration,danger:4+duration,kind};
+    for (const hz of [30,60,120]) {
+      let prev=brink.pose(c,0);
+      for (let i=1;i<=Math.ceil(hz*c.danger);i++) {
+        const m=brink.pose(c,i/hz);
+        assert.ok(m.height>=prev.height && m.size>=prev.size,kind);
+        assert.ok(m.height/prev.height<1+2/hz,kind);
+        assert.ok(m.stride>=prev.stride && m.stride-prev.stride<6/hz,kind);
+        prev=m;
+      }
+    }
+    const impact=brink.pose(c,c.hit);
+    const down=brink.pose(c,c.hit+duration*.55);
+    const crossing=brink.pose(c,c.safe);
+    assert.ok(impact.size>impact.height*.82);
+    assert.ok(down.size>down.height,kind);
+    assert.ok(crossing.size>410 && crossing.size<crossing.height);
+    assert.equal(brink.pose(c,c.danger).size,552);
+  }
+});
+
+test("Close pursuit allows a clean rescue but reaches the door on a late press",()=>{
+  for (const id of [1,2,4,3,5,9,10]) {
+    const s=escapeStop();
+    brink.plan([{},s,{}],id,1,seal,false,null,()=>0);
+    const {danger,safe,human,friend,spirit}=s.rescue;
+    const window=danger-safe-seal;
+    assert.ok(window>=.35 && window<1.36);
+    if(id===10)assert.ok(window<.4);
+    const feasible=safe+.30;
+    assert.ok(!blockedByDoor(human.at/s.rate,feasible,seal));
+    assert.ok(!blockedByDoor(friend.at/s.rate,feasible,seal));
+    assert.ok(blockedByDoor(spirit.at/s.rate,feasible,seal));
+    assert.ok(!blockedByDoor(spirit.at/s.rate,safe+window+.01,seal));
+  }
+});

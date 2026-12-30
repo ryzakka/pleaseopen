@@ -670,11 +670,11 @@ function shopSlider(g, v, W, H) {
   const lateral = (1 - run) ** 3;
   const depth = .4 * run + .6 * run * run;
   const x = W * (.5 + v.side * ((v.scramble ? .28 : .61) * lateral - .11 * Math.sin(Math.PI * run)));
-  const floor = H * (.79 + .176 * depth + .228 * inside);
-  const scale = H * (.48 + .43 * depth + inside * 1.57);
+  const floor = H * (.79 + .176 * depth + .228 * inside + (v.scramble ? .07*(1-depth):0));
+  const scale = H * (.48 + .43 * depth + inside * 1.57 + (v.scramble ? .29*(1-depth):0));
   shopBody(g, {
     role: v.slider, ghost: true, pose: 6, age: v.age,
-    reach: .35 + run * .53 + inside * .12, x, floor, scale,
+    reach: (v.scramble ? .68+.2*run : .35+.53*run) + inside*.12, x, floor, scale,
   });
 }
 
@@ -1041,10 +1041,10 @@ function renderShop(v, seconds) {
 // A slider first appears between the shelves while the customer is down.
 // Resolve the normal rescue and shutter input only after they pass the sill.
 function shopPursuit(g,v,W,H,elapsed) {
-  const u=smooth((elapsed-1.08)/2.33);
+  const u=.76*smooth((elapsed-.94)/1.24)+.24*smooth((elapsed-2.18)/1.23);
   if (!u) return;
-  shopBody(g,{role:v.slider,ghost:true,pose:6,age:v.age,reach:.64+.14*Math.sin(elapsed*14),
-    x:W*(.5+v.side*(.11+.17*u)), floor:H*(.57+.22*u),scale:H*(.18+.3*u)});
+  shopBody(g,{role:v.slider,ghost:true,pose:6,age:v.age,reach:.68+.11*(1-u)*Math.sin(elapsed*14),
+    x:W*(.5+v.side*(.11+.17*u)), floor:H*(.57+.29*u),scale:H*(.18+.59*u)});
 }
 function shopScramble(g,v,W,H) {
   const age=v.age-v.phaseAt;
@@ -1056,7 +1056,7 @@ function shopScramble(g,v,W,H) {
   const shift=run*run;
   const weight=v.reduced ? 0 : Math.sin(16*age);
   const pose=6*down*(1-getUp);
-  shopBody(g,{role:v.role,age:v.age,pose,reach:.66+.27*weight,step:run?[1,0,2,0][Math.floor(run*7)%4]:0,
-    x:W*(.51-v.side*(shift*1.28+.03*run)+weight*.009),floor:H*(.99+shift*.58),
-    scale:H*(1+.11*down+.16*run+.84*shift)});
+  shopBody(g,{role:v.role,age:v.age,pose,reach:.68+.11*weight,step:run?[1,0,2,0][Math.floor(run*7)%4]:0,
+    x:W*(.5-v.side*(shift*1.28+.03*run)+weight*.006),floor:H*(.969+shift*.58),
+    scale:H*(.95+.13*down+.16*run+.84*shift)});
 }

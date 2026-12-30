@@ -410,7 +410,7 @@ function shopMotion(v) {
   const elapsed = (admitted ? v.phaseAt : v.age) - v.noticed;
   const bend = Math.max(0, Math.min(6, elapsed / pace));
   const ready = Math.max(0, elapsed - pace * 6);
-  const walk = admitted && !v.breach ? Math.max(0, (dt - 0.62) / 1.41) : 0;
+  const walk = admitted && !v.breach && !v.scramble ? Math.max(0, (dt - 0.62) / 1.41) : 0;
   const rush = admitted && v.breach ? Math.min(1, dt / 0.85) : 0;
   const press = v.required ? 1 - v.taps / v.required : 0;
   const rise = admitted && !v.breach ? Math.min(1, Math.max(0, (dt - 0.09) / 0.72)) : 0;
