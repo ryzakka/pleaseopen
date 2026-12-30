@@ -11,6 +11,7 @@ function filmLibrary() {
 const filmWords = () => FilmText[document.documentElement.lang] || FilmText.en;
 const filmIndex = c => (reelOrder.indexOf(c))*5;
 function filmPlace(c,p) {
+  if (c===14) return Shrine.hours[Math.floor((p.floor-1)/4)]+"ノ刻";
   if (c===13) return words.shink.car+" "+digits(p.floor);
   if (c===ventId) return words.vent.room+" "+digits(p.floor);
   if (c===shopId) return p.place;
@@ -74,12 +75,14 @@ function recordChapter(c,saved,lost) {
   return tape;
 }
 function stillTile(g,img,tile) {
+  if (tile===reelOrder.indexOf(14)) return shrineOutcome(g,img===art.reunion);
   if (tile===reelOrder.indexOf(13)) return ventStill(g,img===art.reunion?3:1,art.shinkansen);
   if (tile===reelOrder.indexOf(ventId)) return ventStill(g,img===art.reunion?2:3);
   const w = img.width/3, h = img.height/4;
   g.drawImage(img,tile%3*w+3,Math.floor(tile/3)*h+3,w-6,h-6,0,0,960,480);
 }
 function keepsakeFrame(c,p) {
+  if (c===14) return shrineSprite(p.role,false,1);
   if (c===13) return shinkSprite(p.role,0);
   if (c===ventId) return ventSprite(false,p.role,2);
   if (c===7) return villageFrame(p,0,false,false);
@@ -101,6 +104,7 @@ function drawPortrait(g,p,x,h,light=1) {
   g.restore();
 }
 function lastLocation(g,p) {
+  if (chapter===14) return shrineStill(g,art.shrineYard);
   if (chapter===13) return ventStill(g,p.hall,art.shinkansen);
   if (chapter===ventId) return ventStill(g,p.hall,art.ventRooms);
   if (chapter===shopId) {
@@ -145,6 +149,7 @@ function exposeRecord(g,shot,move,u) {
       drawPortrait(g,pair.a,480-spread+approach,590,pair.a.safe?1:trace);
       drawPortrait(g,pair.b,480+spread-approach,pair.b.age<13?455:590,pair.b.safe?1:trace);
     } else drawPortrait(g,p,480,p.chair?535:695);
+    if(chapter===14){g.restore();return;}
     g.globalAlpha=cross;
     stillTile(g,shot.photo<12?art.snapshots:art.keepsakes,shot.photo%12);
     g.globalAlpha=1;

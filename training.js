@@ -221,9 +221,41 @@ function bindTraining() {
     }
     frameId=requestAnimationFrame(practiceCar);
   }
+  // Practise one mixed arrival without changing the saved vigil or its cast.
+  function shrinePractice(again){
+    cancelAnimationFrame(frameId);
+    resetDrill();
+    p=source=null;
+    const pairs=again ? [again] : Shrine.route(guided || reduced).filter(l=>
+      l.actors.length===2 && l.actors[1].kind==="G");
+    rehearsal=Shrine.visit(guided ? pairs[0] : pairs[Math.floor(Math.random()*pairs.length)]);
+    previous=performance.now();
+    practiseSeal(previous);
+  }
+  function practiseSeal(now){
+    if(!dialog.open || chapter!==shrineId)return;
+    const v=rehearsal;
+    const result=Shrine.tick(v,Math.min(.08,(now-previous)/1000),(event,value,side)=>{
+      if(event!=="safe" && event!=="caught")fx.shrine(event,value,side);
+    });
+    previous=now;
+    right.disabled=!!v.caught || v.age<.55 || isFinite(v.seal);
+    right.classList.toggle("pushed",isFinite(v.seal));
+    el("hint").textContent=v.caught?words.shrine.lost:v.left.length?words.shrine.wait:
+      v.entered.length?(isFinite(v.seal)?"":words.shrine.close):guided?words.shrine.wait:"";
+    renderShrine(v);
+    present();
+    if(result){
+      if(v.caught || v.left.length)return shrinePractice(v.level);
+      el("hint").textContent="✓";
+      return;
+    }
+    frameId=requestAnimationFrame(practiseSeal);
+  }
   function begin(slow) {
     guided = slow;
     mixButton.setAttribute("aria-pressed",!guided);
+    if(chapter===shrineId)return shrinePractice();
     if(chapter===shinkId)return trainPractice();
     if(chapter===ventId)return startRescue();
     rehearsal=null;
@@ -248,6 +280,10 @@ function bindTraining() {
   }
 
   function input(open, up, key) {
+    if(dialog.open && chapter===shrineId){
+      if(!up && !open)Shrine.close(rehearsal,event=>fx.shrine(event));
+      return;
+    }
     if(dialog.open && rehearsal?.car){
       if(up)Shink.release(rehearsal,key);
       else Shink.press(rehearsal,open?"throw":"door",key,(name,a)=>fx.express(name,a));
@@ -285,7 +321,7 @@ function bindTraining() {
 
   function cancel() {
     if(rehearsal?.car)Shink.release(rehearsal,source);
-    else if (rehearsal)Vent.release(rehearsal,source);
+    else if (rehearsal?.room)Vent.release(rehearsal,source);
     if (p) p.held = null;
     source = null;
   }
@@ -337,6 +373,8 @@ function bindTraining() {
     const [id,kind] = picker.value.split("-");
     if (!id || !logbook.available(Number(id))) return;
     chapter = Number(id);
+    el("hint").textContent="";
+    right.classList.remove("pushed");
     fault = kind || (chapter === 7 ? "relay" : chapter === shopId ? "shutter" : "odd");
     el("trainingNumber").textContent = digits(chapterNumber(chapter));
     level = {

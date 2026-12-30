@@ -90,6 +90,11 @@ Semua Tiket Lengkap|Semua Tiket Ada|Every Ticket Accounted For|全員分の切�
 Kuhitung lagi tiket mereka. Tak ada satu pun yang tertinggal.|Aku mengira tiket sekali lagi. Semua ada.|I counted the tickets one more time. Everyone was here.|切符を数え直した。みんないる。|我又数了一遍车票。大家都在。|표를 다시 세어 봤다. 모두 여기 있다.
 Di Balik Kaca|Di Sebalik Kaca|Behind the Glass|窓の向こう|玻璃之后|유리창 너머
 Saat menutup pintu itu, aku tak sanggup menoleh lagi.|Selepas menutup pintu itu, aku tak sanggup menoleh lagi.|Once I shut that door, I couldn't look back.|あの扉を閉めたあと、振り返れなかった。|关上那扇门后，我再也不敢回头。|그 문을 닫고 나서 차마 뒤돌아볼 수 없었다.
+Aku berjanji menjaga pintu sampai fajar.|Aku berjanji menjaga pintu hingga subuh.|I promised to guard the door until dawn.|夜明けまで戸を守ると誓った。|我答应守到天亮。|동이 틀 때까지 문을 지키겠다고 약속했다.
+Delapan belas pasang sandal|Lapan belas pasang selipar|Eighteen pairs of sandals|十八足の草履|十八双草鞋|열여덟 켤레의 신발
+Aku membuka pintu. Kali ini kami melangkah keluar bersama.|Aku membuka pintu. Kali ini kami keluar bersama-sama.|I slid the doors open. This time we stepped outside together.|戸を開けた。今度は皆で外へ出た。|我拉开门。这次我们一起走了出去。|문을 열었다. 이번에는 모두 함께 밖으로 나갔다.
+Di balik pintu kertas|Di sebalik pintu kertas|Beyond the paper doors|障子の向こう|纸门之外|종이문 너머
+Lonceng terakhir sudah lama reda. Aku masih mendengar ketukan.|Loceng terakhir sudah lama senyap. Aku masih terdengar ketukan.|The last bell faded long ago. I can still hear the knocking.|最後の鐘はとうに消えた。まだ戸を叩く音がする。|钟声早已消散。我还听得见敲门声。|마지막 종소리가 사라진 지 오래다. 아직도 문 두드리는 소리가 들린다.
 `;
   const photos = `
 Telur dadar hari Minggu selalu dibuat berdua.|Setiap Ahad, telur dadar dimasak berdua.|Sunday omelettes were always a job for two.|日曜の卵焼きはいつも二人で作った。|周日的煎蛋总是两个人一起做。|일요일 달걀말이는 늘 둘이 만들었다.

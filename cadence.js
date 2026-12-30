@@ -19,6 +19,7 @@ const doorLevels = [
   [5, 7,  .35,  .52, .30, .30],
   [5, 7,  .35,  .52, .30, .30],
   [5, 7,  .35,  .52, .30, .30],
+  [5, 7,  .35,  .52, .30, .30],
 ];
 
 function doorPace(bab, progress = 1, reduced = false) {

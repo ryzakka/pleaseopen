@@ -70,10 +70,11 @@ let loadFailed = false,
   ready = false;
 Promise.all([
   lettering,
+  document.fonts.load("22px Japanese", Shrine.hours),
   el("makerIcon").decode(),
   ...[
     "shinkansen","shinkCast","shinkSteel","shinkGuests","shinkDead","shinkFaces","shinkCab","shinkRiders","shinkVisitors","shinkAmbush","shinkZero","shinkAttack","shinkClash","shinkObjects","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
-    ...Dolls.sheets,
+    ...Shrine.sheets, ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
     "mine", "miners", "mineFaces",
@@ -186,13 +187,14 @@ function equipCabin() {
   cab.style.removeProperty("--spill");
   for (const key of ["view","count","close"]) {
     const tag = key === "count" ? "aboard" : key;
-    el(key).setAttribute("aria-label", (chapter===shinkId ? words.shink : chapter===ventId ? words.vent : chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
+    el(key).setAttribute("aria-label", (chapter===shrineId ? words.shrine : chapter===shinkId ? words.shink : chapter===ventId ? words.vent : chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
   }
   el("railOpen").hidden = ![7,shopId,ventId,shinkId].includes(chapter);
   el("railOpen").setAttribute("aria-label", chapter===shinkId ? words.shink.action : chapter===ventId ? words.vent.pull : chapter === shopId ? words.shop.open : words.rail.open);
   if (!isLift(chapter)) {
     elevator = { model: chapter };
-    if (chapter===shinkId) shinkKeys(true);
+    if (chapter===shrineId) shrineKey();
+    else if (chapter===shinkId) shinkKeys(true);
     else if (chapter === ventId) ventKey(el("openKey"),"pull");
     else if (chapter === shopId) shopKeys();
     else if (chapter === 7) railKeys();
@@ -224,8 +226,9 @@ function start() {
   equipCabin();
   nextRoom=AfterHours.route(chapter);
   npcRate = chapters[chapter].rate;
-  if (chapter === shopId || chapter===ventId || chapter===shinkId) {
-    if(chapter===shinkId)startShink();
+  if ([shopId,ventId,shinkId,shrineId].includes(chapter)) {
+    if(chapter===shrineId)startShrine();
+    else if(chapter===shinkId)startShink();
     else if (chapter===ventId) startVent();
     else startShop();
     lastFrame = performance.now();
@@ -338,6 +341,7 @@ function arrive() {
   } else fx.door(true);
 }
 function closeLift() {
+  if (chapter===shrineId) return sealShrine();
   if (chapter===shinkId) return;
   if (chapter===ventId) return pressVent();
   if (chapter === shopId) return pressShop(false);
@@ -538,6 +542,7 @@ function boardPassenger(a) {
 }
 function stepGame(dt) {
   if (state === "memory") return advanceMemory(dt);
+  if (chapter===shrineId) return updateShrine(dt);
   if (chapter===shinkId) return updateShink(dt);
   if (chapter===ventId) return updateVent(dt);
   if (chapter === shopId) return updateShop(dt);
@@ -1235,6 +1240,7 @@ function drawBoarding() {
 
 function draw() {
   if (state === "memory") return memoryScene();
+  if (chapter===shrineId) { renderShrine(vigil);present();return; }
   if (chapter===shinkId) { renderShink(trainVisit);present();return; }
   if (chapter===ventId) { renderVent(ventVisit); present(); return; }
   if (chapter === shopId) { renderShop(visitor, shift.seconds); present(); return; }
@@ -1533,8 +1539,8 @@ el("pauseBus").onclick = () => {
   if (isLift(chapter) || !["visit", "travel", "exit", "platform"].includes(state)) return;
   el("pauseTitle").textContent = words.bus.pause;
   busPause.querySelector(".kicker").textContent = chapters[chapter].site;
-  el("busStats").textContent = chapter===shinkId ? shinkLabel(trainVisit)+" · "+words.score(passengers.length,missed) : chapter===ventId ? ventLabel()+" · "+words.score(passengers.length,missed) : chapter === shopId ? shopStats() : busStats();
-  el("endBus").textContent = chapter===shinkId || chapter===ventId ? words.menu : chapter === shopId ? words.shop.quit : words.bus.end;
+  el("busStats").textContent = chapter===shrineId ? words.score(passengers.length,missed) : chapter===shinkId ? shinkLabel(trainVisit)+" · "+words.score(passengers.length,missed) : chapter===ventId ? ventLabel()+" · "+words.score(passengers.length,missed) : chapter === shopId ? shopStats() : busStats();
+  el("endBus").textContent = chapter===shrineId || chapter===shinkId || chapter===ventId ? words.menu : chapter === shopId ? words.shop.quit : words.bus.end;
   fx.pause();
   busPause.showModal();
 };
@@ -1545,7 +1551,7 @@ busPause.onclose = () => {
 };
 el("endBus").onclick = () => {
   busPause.close();
-  if (chapter===shinkId || chapter===ventId) { state="result";goHome();return; }
+  if (chapter===shrineId || chapter===shinkId || chapter===ventId) { state="result";goHome();return; }
   if (chapter === shopId) finishShop("quit");
   else endBus(false);
 };

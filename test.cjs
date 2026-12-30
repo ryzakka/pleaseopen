@@ -1507,7 +1507,7 @@ test("Story progress unlocks in order, remembers personal bests and keeps the tr
   progress.complete(2, 15);
   progress.complete(6, 13);
   assert.equal(progress.unlocked(), 6);
-  assert.equal(progress.best.length, 12);
+  assert.equal(progress.best.length, 13);
 });
 
 test("Each chapter has a distinct cabin and long windows inside each sliding door", () => {
@@ -1649,7 +1649,7 @@ test("All three endings use the latest completed runs, including zero survivors"
     const log = progressLog();
     assert.ok(log.available(5));
     assert.equal(log.unlocked(), 8);
-    assert.deepEqual(log.latest, [...previous,null,null,null,null,null,null,null]);
+    assert.deepEqual(log.latest, [...previous,null,null,null,null,null,null,null,null]);
     log.complete(8, 0);
     assert.equal(storyEnding(log.latest), null);
     assert.equal(storyEnding([13, 13, 13, 13]), null);
@@ -1665,6 +1665,7 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(11, 25);
     log.complete(12,18);
     log.complete(13,44);
+    log.complete(14,18);
     assert.equal(storyEnding(log.latest).title, "True Ending");
     log.complete(0, 12);
     assert.equal(storyEnding(progressLog().latest).title, "Normal Ending");
@@ -1679,7 +1680,8 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(11, 13);
     log.complete(12,9);
     log.complete(13,22);
-    assert.equal(storyEnding(log.latest).total, 133);
+    log.complete(14,9);
+    assert.equal(storyEnding(log.latest).total, 142);
     assert.equal(storyEnding(log.latest).title, "Normal Ending");
     log.complete(2, 1);
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
@@ -2176,10 +2178,10 @@ test("Translation preserves the three endings, rescue thresholds and film frames
   for (const pack of Object.values(languages)) {
     assert.equal(storyEnding([13, 13, 13, 13], pack), null);
     for (const [counts, index] of [
-      [[13, 13, 12, 11, 0, 0, 12, 13, 14, 13, 9, 22], 0],
-      [[13, 13, 13, 11, 0, 0, 12, 13, 14, 13, 9, 22], 1],
-      [[13, 13, 15, 17, 20, 22, 23, 26, 28, 25, 18, 44], 1],
-      [[13, 13, 15, 17, 20, 22, 24, 26, 28, 25, 18, 44], 2],
+      [[13, 13, 12, 11, 0, 0, 12, 13, 14, 13, 9, 22, 9], 0],
+      [[13, 13, 13, 11, 0, 0, 12, 13, 14, 13, 9, 22, 9], 1],
+      [[13, 13, 15, 17, 20, 22, 23, 26, 28, 25, 18, 44, 18], 1],
+      [[13, 13, 15, 17, 20, 22, 24, 26, 28, 25, 18, 44, 18], 2],
     ]) {
       const ending = storyEnding(counts, pack);
       assert.equal(ending.index, index);
@@ -2977,7 +2979,7 @@ test("Each opening has a unique Japanese address matching its romanized block nu
 test("Guide lessons follow playable chapters, including both travel milestones and tester access", () => {
   const { campaign } = require("./story.js");
   const log = progressLog();
-  const unlockAt = [1, 1, 1, 3, 5, 7, 9, 10, 14];
+  const unlockAt = [1, 1, 1, 3, 5, 7, 9, 10, 14, 15];
   for (const [index, id] of campaign.entries()) {
     const available = unlockAt.filter(first => first <= index + 1).length;
     for (const page of unlockAt.keys()) assert.equal(log.lessonAvailable(page), page < available);
@@ -2996,7 +2998,7 @@ test("Guide lessons follow playable chapters, including both travel milestones a
 
 test("The illustrated guide has a title, instructions and a warning in each language", () => {
   for (const pack of Object.values(languages)) {
-    assert.equal(pack.lessons.length, 9);
+    assert.equal(pack.lessons.length, 10);
     assert.match(pack.lessons[5][1], /07/);
     for (const page of pack.lessons) {
       assert.equal(page.length, 3);
@@ -3258,7 +3260,7 @@ test("Train records do not change a completed story or the Kisaragi high score",
     assert.equal(busRecord().best, 8);
     assert.equal(busRecord("pleaseopen.rail.1").best, 72);
     const log = progressLog();
-    assert.deepEqual(log.latest, [...targets.slice(0,7),null,null,null,null,null]);
+    assert.deepEqual(log.latest, [...targets.slice(0,7),null,null,null,null,null,null]);
     log.complete(9, 26);
     assert.equal(storyEnding(log.latest), null);
     log.complete(10, 28);
@@ -3266,11 +3268,12 @@ test("Train records do not change a completed story or the Kisaragi high score",
     log.complete(11, 25);
     log.complete(12,18);
     log.complete(13,44);
+    log.complete(14,18);
     log.complete(7, 25);
     log.complete(7, 72);
     assert.equal(log.available(7), true);
     assert.deepEqual(log.latest, targets);
-    assert.equal(storyEnding(log.latest).total, 265);
+    assert.equal(storyEnding(log.latest).total, 283);
   } finally {
     if (old) global.localStorage = old;
     else delete global.localStorage;
@@ -3393,12 +3396,12 @@ test("Forest close-ups match the selected spirit and reduced motion adds two sec
   }
 });
 
-test("The fourteen chapters retain stable scene IDs, with bus and rail milestones in order", () => {
+test("The fifteen chapters retain stable scene IDs, with bus and rail milestones in order", () => {
   const { busRecord } = require("./bus.js");
   const { campaign, following, chapterNumber, milestones } = require("./story.js");
   assert.deepEqual(campaign.map(id=>allChapters[id].name),[
     "Apartemen Tua","Apartemen Baru","Minimarket","Pusat Perbelanjaan","Bus Terakhir",
-    "Sekolah","KRL Malam","Rumah Sakit","Rumah Sakit Jiwa","Shinkansen","Pabrik Industri","Proyek Terbengkalai","Tambang Batu Bara","Gudang Manekin"
+    "Sekolah","KRL Malam","Rumah Sakit","Rumah Sakit Jiwa","Shinkansen","Pabrik Industri","Proyek Terbengkalai","Tambang Batu Bara","Gudang Manekin","Kuil Jepang"
   ]);
   assert.deepEqual(milestones,{6:25,7:32});
   const bus=busRecord(), train=busRecord("pleaseopen.rail.1");
@@ -4229,7 +4232,8 @@ test("A nine-chapter save opens Kasumi without mixing its score with train or sh
     read().complete(12,18);
     assert.equal(storyEnding(read().latest),null);
     read().complete(13,44);
-    assert.equal(storyEnding(read().latest).total,265);
+    read().complete(14,18);
+    assert.equal(storyEnding(read().latest).total,283);
   } finally {if(old)global.localStorage=old;else delete global.localStorage;}
 });
 
@@ -6295,7 +6299,7 @@ test("Fault escalation and release windows follow the four campaign bands", () =
   }
 });
 
-test("Tester runs open all 14 chapters and keep player saves and survival records isolated", () => {
+test("Tester runs open all 15 chapters and keep player saves and survival records isolated", () => {
   const { busRecord } = require("./bus.js");
   const old = global.localStorage;
   const saved = new Map();
@@ -6312,12 +6316,12 @@ test("Tester runs open all 14 chapters and keep player saves and survival record
     const temp = progressLog(busRecord(null),busRecord(null),true);
     assert.equal(temp.record(0),null);
     assert.equal(temp.bus.best,0);
-    for(let n=0;n<14;n++) {
+    for(let n=0;n<15;n++) {
       assert.equal(temp.prerequisite(n),null);
       assert.ok(temp.available(n));
       assert.ok(!temp.cleared(n));
     }
-    assert.ok(!temp.available(14));
+    assert.ok(!temp.available(15));
     temp.complete(11,25);
     temp.complete(8,16);
     temp.bus.note(80);
@@ -6439,12 +6443,12 @@ test("Legacy hospital tapes distinguish nurses from doctors in both separation s
 test("The archive has a full voice, both endings and every keepsake in six languages", () => {
   assert.deepEqual(Object.keys(FilmText),Object.keys(languages));
   for (const copy of Object.values(FilmText)) {
-    for (const [section,count] of Object.entries({labels:14,chapters:70,photos:24,ties:15,separated:12,nurse:3})) {
+    for (const [section,count] of Object.entries({labels:14,chapters:75,photos:24,ties:15,separated:12,nurse:3})) {
       assert.equal(copy[section].length,count);
       assert.ok(copy[section].every(text=>typeof text==="string" && text.trim().length));
     }
     const titles=copy.chapters.filter((_,i)=>i%5===1||i%5===3);
-    assert.equal(new Set(titles).size,28);
+    assert.equal(new Set(titles).size,30);
   }
 });
 
@@ -7291,8 +7295,8 @@ test("A missed grip costs one person, but only a breach ends the chapter",()=>{
 
 test("The new slot preserves factory access and the original twelve film rows",()=>{
   const {reelOrder,campaign,scoreSlot}=require("./story.js");
-  assert.deepEqual(campaign.slice(7),[3,12,13,5,9,10,11]);
-  assert.deepEqual(reelOrder,[0,1,8,2,6,4,7,3,5,9,10,11,12,13]);
+  assert.deepEqual(campaign.slice(7),[3,12,13,5,9,10,11,14]);
+  assert.deepEqual(reelOrder,[0,1,8,2,6,4,7,3,5,9,10,11,12,13,14]);
   assert.equal(scoreSlot(12),10);
   const old=global.localStorage;
   let save=JSON.stringify({best:targets.slice(0,10),store:11,priorUnlocks:[]});
@@ -8350,4 +8354,94 @@ test("Both music-box casts cover all 80 frozen angles, head turns and frames of 
       assert.deepEqual([data.readUIntLE(24,3)+1,data.readUIntLE(27,3)+1],[w,h]);
     }
   }
+});
+
+const Shrine = require("./shrine.js");
+test("Akatsuki has six watches and all 18 guests can reach shelter in either mode",()=>{
+  let seed=312;
+  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  const noop=()=>{};
+  for(const soft of [true,false])for(let run=0;run<60;run++){
+    const night=Shrine.route(soft,random);
+    assert.equal(night.length,24);
+    const guests=new Set(),spirits=new Set();
+    let safe=0;
+    for(const [i,level] of night.entries()){
+      assert.equal(level.watch,Math.floor(i/4));
+      assert.equal(level.floor,i+1);
+      assert.match(level.actors.map(a=>a.kind).join(""),/^(H|G|HG|HH)$/);
+      const ghost=level.actors.find(a=>a.kind==="G");
+      if(ghost){
+        spirits.add(ghost.role);
+        if(ghost.disguise)assert.ok(ghost.reveal>ghost.start && ghost.at-ghost.reveal>=1.4);
+      }
+      const v=Shrine.visit(level);
+      let status;
+      for(let t=0;t<220&&!status;t++){
+        if(ghost && ghost.at-v.age<=.62)Shrine.close(v,noop);
+        status=Shrine.tick(v,.04,noop);
+      }
+      assert.equal(status,"next");
+      assert.equal(v.left.length,0);
+      for(const a of v.entered)guests.add(a.role);
+      safe+=v.entered.length;
+      if(i%4===3)assert.equal(safe,3*(level.watch+1));
+    }
+    assert.equal(guests.size,8);
+    assert.equal(spirits.size,4);
+    assert.equal(safe,18);
+  }
+});
+
+test("The shrine doors shut once, cannot skip time and need time to catch a pursuer",()=>{
+  const level=Shrine.route().find(l=>l.actors.map(a=>a.kind).join("")==="HG");
+  const cues=[],emit=name=>cues.push(name);
+  const [guest,spirit]=level.actors;
+  const early=Shrine.visit(level);
+  Shrine.close(early,emit);
+  assert.equal(early.seal,Infinity);
+  Shrine.tick(early,1,emit);
+  assert.equal(Shrine.open(early),1);
+  Shrine.close(early,emit);
+  Shrine.close(early,emit);
+  assert.equal(cues.filter(x=>x==="slide").length,2);
+  assert.equal(Shrine.tick(early,level.duration-1.1,emit),null);
+  assert.deepEqual(early.left,[guest]);
+  assert.equal(Shrine.open(early),0);
+  assert.equal(Shrine.tick(early,.11,emit),"next");
+  for(const margin of [.36,.14,0]){
+    const v=Shrine.visit(level);
+    Shrine.tick(v,spirit.at-margin,emit);
+    assert.deepEqual(v.entered,[guest]);
+    Shrine.close(v,emit);
+    Shrine.tick(v,margin+.01,emit);
+    if(margin>.3){
+      assert.equal(v.caught,null);
+      assert.equal(v.impact,spirit.at);
+    }else{
+      assert.equal(v.caught,spirit);
+      assert.equal(Shrine.tick(v,1.4,emit),"lost");
+    }
+  }
+});
+
+test("An older save unlocks the shrine and its lesson only after Shirogane",()=>{
+  const old=global.localStorage;
+  const best=targets.slice(0,12);
+  best[9]=null;
+  let save=JSON.stringify({best,store:18});
+  try{
+    global.localStorage={getItem:key=>key==="pleaseopen.chapters.2"?save:null,setItem:(_,v)=>save=v};
+    const read=()=>progressLog({best:30},{best:35});
+    const log=read();
+    assert.ok(log.available(11));
+    assert.ok(!log.available(14) && !log.lessonAvailable(9));
+    log.complete(11,25);
+    assert.equal(read().unlocked(),14);
+    assert.equal(read().record(14),null);
+    assert.ok(read().lessonAvailable(9));
+    assert.equal(storyEnding(read().latest),null);
+    read().complete(14,18);
+    assert.equal(storyEnding(read().latest).index,2);
+  }finally{if(old)global.localStorage=old;else delete global.localStorage}
 });

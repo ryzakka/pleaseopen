@@ -875,9 +875,37 @@ const fx = (() => {
         if(rush||attack)for(const f of [347,358])play(f,attack?87:650,.68,gain*.36,.02,false,source,.11);
       }
     },
+    shrine(cue,u,side) {
+      if(!ac || muted)return;
+      if(cue==="step"){
+        const volume=.025+.125*u*u;
+        const out=inHall(side*.16,.18);
+        play(133,67,.16,volume,0,false,out,.007);
+        play(1230,311,.23,volume*.58,.012,true,out,.009);
+      }else if(cue==="bell"){
+        const out=inHall(.08,.5);
+        for(const [f,g] of [[149,.093],[151,.054],[367,.037],[628,.022],[952,.014]])
+          play(f,f*.997,5.6,g,0,false,out,.009);
+        knock(0,.064,out);
+      }else if(cue==="rain"){
+        for(const delay of [0,1.9,3.8,5.7])
+          play(2900,1650,3.9,.029,delay,true,master,.95);
+      }else if(cue==="slide"){
+        creak(0,.38,.92,.064,master);
+        play(880,176,.46,.17,0,true,master,.11);
+        knock(.37,.092);
+      }else if(cue==="hit"){
+        knock(0,.26);knock(.13,.13);creak(.1,.7,.69,.14,master);
+      }else if(cue==="tear"){
+        play(1800,258,.36,.135,0,true);
+        play(168,51,.49,.13);
+      }else if(cue==="wind"){
+        play(350,69,1.69,.22,0,true,master,.28);
+      }
+    },
     building(chapter) {
       cut();
-      voice = chapter===13 ? {type:"train",buzz:528,flutter:3.8,hum:1.05} : chapter === 12 ? {type:"duct",buzz:779,flutter:3.5,hum:.81} : chapter === 11 ? {type:"chain",buzz:1117,flutter:4.46,hum:.89,drive:61,joint:.52,bell:733} : chapter === 10 ? {type:"cage",buzz:639,flutter:7.8,hum:.93,drive:39,joint:.77,bell:315} : chapter === 9 ? {type:"cage", buzz:832, flutter:5.7, hum:.82, drive:47, joint:.66, bell:392} : chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
+      voice = chapter===14 ? {type:"shrine",buzz:165,flutter:.45,hum:.06} : chapter===13 ? {type:"train",buzz:528,flutter:3.8,hum:1.05} : chapter === 12 ? {type:"duct",buzz:779,flutter:3.5,hum:.81} : chapter === 11 ? {type:"chain",buzz:1117,flutter:4.46,hum:.89,drive:61,joint:.52,bell:733} : chapter === 10 ? {type:"cage",buzz:639,flutter:7.8,hum:.93,drive:39,joint:.77,bell:315} : chapter === 9 ? {type:"cage", buzz:832, flutter:5.7, hum:.82, drive:47, joint:.66, bell:392} : chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
       if (!ac) return;
       // Retune the shared lamp even if the player switches chapters on mute.
       const now = ac.currentTime;

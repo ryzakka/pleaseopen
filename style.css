@@ -736,6 +736,11 @@ form button {
   unicode-range: U+3000-9FFF, U+FF00-FFEF;
 }
 @font-face {
+  font-family: Japanese;
+  src: url(assets/shrine.woff);
+  unicode-range: U+30CE, U+4E11, U+4EA5, U+523B, U+5348, U+536F, U+5B50, U+5BC5, U+5C71, U+5DF3, U+620C, U+6642, U+6681, U+672A, U+7533, U+793E, U+795E, U+8FB0, U+9022, U+9149, U+9589, U+969C, U+9B54;
+}
+@font-face {
   font-family: Chinese;
   src: url(assets/chinese.woff) format("woff");
   unicode-range: U+3000-9FFF, U+FF00-FFEF;
@@ -964,30 +969,30 @@ form button {
 }
 
 /* The bus is a single moving view, including its destination blind. */
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) #view {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) #view {
   inset:0!important; margin:auto;
   width:min(100%,177.78dvh)!important; height:100%!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) .tools {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) .tools {
   display:flex;top:10px!important;left:8px!important;
   width:auto!important;height:44px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) #count {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) #count {
   left:4%!important;bottom:5%;top:auto!important;width:auto!important;height:34px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) #close {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) #close {
   left:auto!important;top:auto!important;right:10%;bottom:9%;
   width:clamp(61px,13dvh,115px)!important;height:clamp(61px,13dvh,115px)!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) #hint {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) #hint {
   left:50%!important;top:auto!important;transform:translateX(-50%);
   bottom:13%;width:47%!important;height:36px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]).portrait #hint {bottom:23%;width:90%!important}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]).portrait #hint {bottom:23%;width:90%!important}
 #cab[data-chapter="6"].portrait #close {right:7%;bottom:4%}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]).portrait #count {bottom:7%}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) :is(#close,#railOpen)::before {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]).portrait #count {bottom:7%}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) :is(#close,#railOpen)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -1002,7 +1007,7 @@ form button {
     radial-gradient(circle at 90% 90%, #161412 2%, #837059 2.5%, transparent 4%),
     url(assets/grain.svg), linear-gradient(115deg, #736650, #2d2721 36%, #453931 60%, #0f0e0c);
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) #close:disabled.pushed #key {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) #close:disabled.pushed #key {
   filter: brightness(.66);
   box-shadow: 0 0 4px #190901;
 }
@@ -1973,7 +1978,7 @@ form button {
 #cab:is([data-chapter="12"],[data-chapter="13"]) button:disabled :is(#key,#openKey) {filter:brightness(.47)}
 #cab:is([data-chapter="12"],[data-chapter="13"]).gripping #openKey {box-shadow:0 0 15px #8eeac4;filter:brightness(1.24)}
 #cab:is([data-chapter="12"],[data-chapter="13"]).pulling #openKey {transform:scale(.91);filter:brightness(1.6)}
-#trainer #cab:is([data-chapter="12"],[data-chapter="13"]) #hint:not(:empty) {display:grid}
+#trainer #cab:is([data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) #hint:not(:empty) {display:grid}
 #cab:is([data-chapter="12"],[data-chapter="13"]):not(.portrait) #hint {width:39%!important}
 #cab:is([data-chapter="12"],[data-chapter="13"]).portrait #hint {bottom:max(21%,92px)}
 
@@ -2396,3 +2401,12 @@ header > #radio svg {width:19px;height:19px}
    requested one, and leave both dark while the player must stay still. */
 #cab:is([data-chapter="12"],[data-chapter="13"]).ventOdd:not(.gripping) #openKey,
 #cab:is([data-chapter="12"],[data-chapter="13"]).ventOdd:not(.ventDanger) #key {filter:brightness(.42)}
+
+/* Akatsuki's lacquer seal and mechanical dial share the wooden jamb. */
+#cab[data-chapter="14"] #close::before {display:none}
+#cab[data-chapter="14"] #close {right:max(7%,calc(50% - 68dvh))!important;transform:translateX(50%);bottom:17%}
+#cab[data-chapter="14"] #key {border-radius:50%;box-shadow:0 4px 12px #000}
+#cab[data-chapter="14"] #close:disabled #key {filter:brightness(.54)}
+#cab[data-chapter="14"].portrait #close {right:16%!important;bottom:4.8%;width:clamp(58px,min(19vw,10dvh),90px)!important;height:clamp(58px,min(19vw,10dvh),90px)!important}
+#cab[data-chapter="14"] #hint {bottom:4%}
+#cab[data-chapter="14"] #hint:empty {display:none}

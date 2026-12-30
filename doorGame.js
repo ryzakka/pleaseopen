@@ -6,7 +6,7 @@ let distressFrame = null;
 // Only unlisted stops have a lead-in. Normal passengers and the mannequin
 // inspection window must never give away the identity of the visitor.
 function impendingJam() {
-  if (reduced || chapter===shinkId || chapter===ventId || chapter === shopId) return null;
+  if (reduced || chapter===shrineId || chapter===shinkId || chapter===ventId || chapter === shopId) return null;
   if (state === "travel" && stop.snag)
     return Distress.warning(stop.snag.release - (t-hold));
   if (state !== "visit" || isFinite(shut)) return null;
@@ -26,7 +26,7 @@ function drillProgress(event) {
   return index / Math.max(1,stops.length-2);
 }
 function doorTarget() {
-  if (chapter===shinkId || chapter===ventId) return;
+  if (chapter===shrineId || chapter===shinkId || chapter===ventId) return;
   if (state === "travel" && stop.snag && t-hold >= stop.snag.release)
     return [stop.snag, "cage", t-hold];
   if (state !== "visit") return;
@@ -230,7 +230,7 @@ function bindDoorActions() {
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
       if (e.button !== 0 || busPause.open) return;
-      if(!open && chapter===dollId && state==="visit" && stop.melody){
+      if(!open && state==="visit" && (chapter===shrineId || chapter===dollId && stop.melody)){
         e.preventDefault();
         if(e.isPrimary) closeLift();
         return;
@@ -267,7 +267,7 @@ function bindDoorActions() {
     for (const name of ["pointercancel","lostpointercapture"])
       button.addEventListener(name, e => cancel(e.pointerId));
     button.onclick = e => {
-      if(!open && chapter===dollId && state==="visit" && stop.melody && (e.detail || e.pointerType)) return;
+      if(!open && state==="visit" && (chapter===shrineId || chapter===dollId && stop.melody) && (e.detail || e.pointerType)) return;
       if(chapter===shinkId){
         if(!e.detail && !e.pointerType && !busPause.open && state==="visit"){
           pressShink(open,"click");

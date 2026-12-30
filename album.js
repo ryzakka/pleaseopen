@@ -12,16 +12,17 @@ const Album = (() => {
     "f32 m49 m7 m42","m26 m21 m31 f18","f20 f22 f33 m34","m34 f23 m22 m34 m69 f68",
     "f15 m15 f29 m46","m31 m24 m24 m42","f26 m67 m21 f26 m30 f66 m15 m44","f38 m46 m35 f23",
     "f22 m21 f68 m39 f32 m22","m39 m25 m28 m22","m29 m23 m26",
-    "m22 f23 m32 m37 f27 m26 m30 m25 m49","f26 m65 m28 f32","m31 f24 m26 f20 m49 m66 f23 m21 f36 f26 m45 f44 m16 f23 m24 f24 f16","f25 m27 f59 m39",
+    "m22 f23 m32 m37 f27 m26 m30 m25 m49","f26 m65 m28 f32","m31 f24 m26 f20 m49 m66 f23 m21 f36 f26 m45 f44 m16 f23 m24 f24 f16","m30 f21 m65 f25 m28 f60 m44 f22","f25 m27 f59 m39",
   ].map(row => row.split(" "));
   // Roles, relationship, shared photograph. Only real people in this run
   // can be paired. Pairing must never move a stop or add an NPC.
   const bonds = [
     [0,2,0,0],[0,3,1,1],[0,1,2,8],[0,4,3,19],[0,1,4,5],[0,2,5,10],
-    [1,5,6,7],[0,3,1,6],[0,1,2,3],[0,2,2,9],[0,1,5,10],[0,2,2,11],[0,1,3,19],[2,3,1,6],
+    [1,5,6,7],[0,3,1,6],[0,1,2,3],[0,2,2,9],[0,1,5,10],[0,2,2,11],[0,1,3,19],[2,3,1,6],[3,7,1,1],
   ];
   const pick = (list,random) => list[Math.floor(random()*list.length)];
   function memoriesFor(c,age) {
+    if (c === 14) return [1,7,8,12,14,17,19,20];
     if (age < 13) return [2,4,14,17,16,0,21];
     if (age < 21) return [5,3,6,17,15,10,14,16,18];
     if (age >= 65) return [7,19,13,12,1,22,6,23];
