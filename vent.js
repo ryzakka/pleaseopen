@@ -10,6 +10,14 @@ const Vent = (() => {
   const climb=Object.freeze({brace:.72,knee:1.24,clear:2.10,breach:.87,end:2.30});
   const ease=x=>unit(x)**2*(3-2*unit(x));
   const stature=[1.60,1.67,1.76,1.63];
+  // The first occupant can already be at the grille. They recoil into the
+  // ward before the usual reach or lunge. A pursuer starts further back.
+  const slide = .62;
+  function proximity(v,ghost) {
+    const r=v.room;
+    if(r.entry!=="close" || (ghost && r.actor)) return 0;
+    return 1-ease((v.age-slide)/(r.reach-slide));
+  }
   // Follow the head through the duct, including the short hop to grasp
   // the player's wrists. Keep the feet and their floor shadow separate.
   function height(v,ghost=false) {
@@ -33,11 +41,13 @@ const Vent = (() => {
         +.58*ease((pull-climb.brace)/(climb.knee-climb.brace))
         + (tall-.78)*ease((pull-climb.knee)/.52);
     }
+    const close=proximity(v,ghost);
+    feet+=(hatch.ceiling-.08-tall)*close;
     // Fold at the waist once shoulders clear the opening.
     const head=Math.min(tall+feet,deck+.54);
-    const hands=Math.min(deck,head+(ghost?.23:.25*reach));
+    const hands=Math.min(deck,head+(ghost ? .23*(1-close) : .25*reach));
     const scale=hatch.eye/(hatch.eye+deck-head);
-    return {feet,head,hands,scale,reach,jump,fall,pull,caught};
+    return {feet,head,hands,scale,reach,jump,fall,pull,caught,close};
   }
   function route(random=Math.random,soft=false) {
     function shuffle(list) {
@@ -67,23 +77,30 @@ const Vent = (() => {
       group.splice(1+Math.floor(random()*(group.length-1)),0,kind);
       sequence.push(...group);
     }
+    // Introduce both surprises after a normal walk. Shuffle independently
+    // of the occupants so even the first close face could be a survivor.
+    const entrances=["walk","below","close"];
+    const opening=["walk",...shuffle(["below","close",entrances[Math.floor(random()*entrances.length)]])];
+    const visitorEntry=cycle(entrances.length), loneEntry=cycle(entrances.length);
     const gripStyle=cycle(3);
     return sequence.map((kind,i)=>{
       const heat=i/(rooms-1), side=random()<.5 ? -1 : 1;
       const actor=kind==="lone" ? null : {kind:"H",role:human(),lane:side};
       const threat=["grab","lone","tail"].includes(kind);
       const spirit=threat ? {kind:"G",role:ghost(),move:approach()} : null;
-      const steps=2.14+random()*.42-heat*.61;
-      const reach=.68+steps;
+      const entry=opening[i] ?? entrances[actor ? visitorEntry() : loneEntry()];
+      const reach=entry==="walk" ? 2.82+random()*.42-heat*.61
+        : entry==="below" ? 1.38+random()*.63 : 1.12+random()*.28;
+      const reveal=entry==="below" ? reach-.34 : entry==="close" ? .32 : reach;
       const struggle=kind==="grab" || kind==="slip";
       const tapsOnly=actor && !struggle && i>0 && gripStyle()===0;
       const hold=!actor || tapsOnly ? 0 : struggle ? .52+.18*heat : .75+.33*heat;
       const need=struggle ? 4+Math.floor(heat*3)+Math.floor(random()*2)
         : tapsOnly ? 3+Math.floor(heat*2.5) : 0;
-      return {kind,hold,actor,actors:actor?[actor]:[],spirit,hall:hall(),floor:i+1,side,reach,need,
+      return {kind,entry,reveal,hold,actor,actors:actor?[actor]:[],spirit,hall:hall(),floor:i+1,side,reach,need,
         margin:1.42-.58*heat+random()*.23+(soft?.57:0),
         window:(1.58-.42*heat+hold+need*(.28-.06*heat)+(struggle?.57:0))*(soft?1.5:1),
-        flicker:random()<.31 ? 1.05+random()*.48 : Infinity};
+        flicker:entry==="walk" && random()<.31 ? 1.05+random()*.48 : Infinity};
     });
   }
   function enter(room) {
@@ -197,7 +214,9 @@ const Vent = (() => {
       return;
     }
     if (!v.safe && !v.failed) {
-      for (let k=0;k<5;k++) if(crossed(.69+(r.reach-.68)*k/5)) emit("step");
+      if(r.entry==="walk") {
+        for (let k=0;k<5;k++) if(crossed(.69+(r.reach-.68)*k/5)) emit("step");
+      } else if(crossed(r.reveal)) emit(r.entry==="close" ? "rattle" : "rustle");
       if (crossed(r.flicker)) emit("short");
       if (r.actor && crossed(r.reach+.94)) {
         change(v,"assist");
@@ -207,7 +226,7 @@ const Vent = (() => {
     if(crossed(v.attack)) emit("rush");
     if(v.age>=v.attack+r.margin) {change(v,"caught");emit("claws");}
   }
-  return {route,enter,press,active,tug,release,holding,progress,tick,goal,rooms,pursuit,unit,height,hatch,deck,climb};
+  return {route,enter,press,active,tug,release,holding,progress,tick,goal,rooms,pursuit,unit,height,hatch,deck,climb,slide};
 })();
 if(typeof module!=="undefined") module.exports=Vent;
 

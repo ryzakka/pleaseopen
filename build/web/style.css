@@ -2100,6 +2100,10 @@ header > #radio svg {width:19px;height:19px}
   }
   #chat:not(.wide) #broadcast>div {gap:3px}
   #chat:not(.wide) #messageCount {font-size:9px}
+  /* Leave the ward number visible until the player moves the chat. */
+  #game:has(#cab[data-chapter="12"]) ~ #chatCorner:not(.moved) {
+    top:calc(max(18px,env(safe-area-inset-top)) + 40px);
+  }
   /* Stay in the side margin beyond the lift floor display. */
   #game:has(#cab.lift:not(.portrait)) ~ #chatCorner:has(#air.pinned):not(:has(#chatStream[hidden])) {
     width:clamp(152px,calc(50vw - 61dvh - 8px),220px);

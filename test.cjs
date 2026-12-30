@@ -7167,6 +7167,52 @@ test("Tsukishiro varies the route while spacing the four manual rescues",()=>{
   assert.ok(orders.size>100);
 });
 
+test("The first ward teaches walking, then both survivors and ghosts can surprise the player",()=>{
+  const entries=rooms=>new Set(rooms.map(r=>r.entry));
+  const all=new Set(["walk","below","close"]);
+  for(const roll of [0,.25,.55,.999]){
+    const rooms=Vent.route(()=>roll);
+    assert.equal(rooms[0].entry,"walk");
+    assert.deepEqual(entries(rooms.slice(0,4)),all);
+    assert.deepEqual(entries(rooms.filter(r=>r.actor)),all);
+    assert.deepEqual(entries(rooms.filter(r=>!r.actor)),all);
+  }
+});
+
+test("Vent arrivals cue only their own motion and leave time to close after a surprise",()=>{
+  for(const soft of [false,true])for(const roll of [0,.25,.55,.999]){
+    for(const room of Vent.route(()=>roll,soft)){
+      const v=Vent.enter(room), cues=[];
+      const tick=()=>Vent.tick(v,.08,name=>cues.push(name));
+      tick();
+      assert.equal(v.age,0);
+      assert.ok(Vent.press(v));
+      while(v.age<.4)tick();
+      const occupant=Vent.height(v,!room.actor);
+      if(room.entry==="close"){
+        assert.deepEqual(cues,["rattle"]);
+        assert.ok(occupant.head>Vent.hatch.ceiling-.1 && occupant.head<Vent.hatch.ceiling);
+        assert.ok(occupant.hands<Vent.deck);
+      } else {
+        assert.deepEqual(cues,[]);
+        assert.equal(occupant.feet,0);
+      }
+      if(room.actor && room.spirit)assert.equal(Vent.height(v,true).close,0);
+      while(v.age<room.reach)tick();
+      assert.equal(Vent.height(v,!room.actor).close,0);
+      const sounds=cues.filter(name=>name!=="rush" && name!=="short");
+      assert.deepEqual(sounds,room.entry==="walk" ? Array(5).fill("step")
+        : [room.entry==="below" ? "rustle" : "rattle"]);
+      if(!room.actor){
+        const ready={...v,age:.65};
+        assert.ok(Vent.active(ready));
+        Vent.tick(ready,1.30);
+        assert.ok(Vent.press(ready));
+      }
+    }
+  }
+});
+
 function pullForTest(v) {
   if(Vent.holding(v)){
     if(v.source==null)assert.ok(Vent.tug(v,1));

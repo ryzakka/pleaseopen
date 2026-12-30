@@ -764,6 +764,14 @@ const fx = (() => {
       if(event==="ready"){
         knock(0,.074);
         play(880,530,.16,.078,.012,false,master);
+      } else if(event==="rattle"){
+        // A palm on the grille and a close exhale, human or otherwise.
+        knock(0,.19,master);
+        knock(.073,.09,out);
+        play(124,49,.26,.14,0,false,master);
+        play(1220,330,.48,.13,.035,true,master,.055);
+      } else if(event==="rustle"){
+        play(740,310,.28,.085,0,true,out,.04);
       } else if(event==="slide"){
         creak(0,.49,1.13,.13);
         play(1420,366,.46,.16,0,true);

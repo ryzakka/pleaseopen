@@ -141,24 +141,25 @@ const ductView=(()=>{
   function person(g,v,age,edge) {
     const r=v.room;
     if(!r.actor || v.safe)return;
-    const {feet,hands:palm,scale,reach,fall,pull}=Vent.height(v);
-    const walk=Vent.unit((age-.68)/(r.reach-.68)), step=walk*5;
+    const {feet,hands:palm,scale,reach,fall,pull,close}=Vent.height(v);
+    const walking=r.entry==="walk";
+    const walk=walking?Vent.unit((age-.68)/(r.reach-.68)):1, step=walk*5;
     const at=age-r.reach, role=r.actor.role;
     const shiver=v.phase==="assist" && !reduced ? Math.sin(age*19)*(v.room.need?.86:.22) : 0;
     const up=smooth(pull/Vent.climb.brace);
     const turn=smooth((pull-.90)/.51);
     const crawl=Vent.unit((pull-1.29)/(Vent.climb.clear-1.29));
     const stride=crawl*crawl*(1.65-.65*crawl);
-    const alpha=smooth((age-.45)/.73)*(1-fall);
+    const alpha=(walking?smooth((age-.45)/.73):smooth(age/.16))*(1-fall);
     const x=270+r.side*(Math.sin(walk*Math.PI)*39+up*8+turn*71+stride*(edge+530))+shiver*4;
-    const y=95+walk*204+reach*9+up*86+turn*26+stride*183+Math.sin(crawl*Math.PI*4)*10
+    const y=95+walk*204+close*120+reach*9+up*86+turn*26+stride*183+Math.sin(crawl*Math.PI*4)*10
       -Math.abs(Math.sin(step*Math.PI))*5-119*fall;
-    const size=ppm*scale*(.41+.39*walk+.12*reach-.10*up);
+    const size=ppm*scale*(.41+.39*walk+.12*reach-.10*up+.68*close);
     const angle=.032*Math.sin(step*Math.PI)+shiver*.021+r.side*(.08*turn+.24*stride);
     shadow(g,258,95+walk*350,132+feet*32,38+feet*31,.86*alpha/(1+feet*3));
     const release=v.phase==="closing"?1-smooth((age-v.shut)/.22):1;
     const grip=smooth((at-.38)/.57)*(1-fall)*(1-smooth((pull-.37)/.36))*release;
-    const col=walk<1 ? Math.floor(step)%2 : at<.35 ? 2 : at<.68 ? 3 : 4;
+    const col=age<r.reveal ? Math.floor(walking ? step : 0)%2 : at<.35 ? 2 : at<.68 ? 3 : 4;
     if(palm<Vent.deck) {
       const frame=pull>=.36 ? climbing(false,role,0) : ventSprite(false,role,col);
       ventFigure(g,frame,x,y,size,angle,alpha);
@@ -197,19 +198,20 @@ const ductView=(()=>{
     const r=v.room, a=r.spirit;
     if(!a)return;
     const lone=r.kind==="lone";
-    const start=lone?.58:r.reach+(r.kind==="grab"?.27:1.12);
-    if(age<start)return;
+    const waiting=lone && r.entry!=="walk";
+    const start=lone ? .58 : r.reach+(r.kind==="grab"?.27:1.12);
+    if(!waiting && age<start)return;
     const z=Vent.height(v,true);
-    const chase=smooth((age-start)/(lone?r.reach-start:1.2));
+    const chase=waiting?1:smooth((age-start)/(lone?r.reach-start:1.2));
     const rush=z.jump*z.jump, near=Vent.pursuit(v,age);
     const phase=age*9, sway=reduced?0:Math.sin(phase);
-    const mouth=lone && a.move===1 && age<v.attack-.12;
+    const mouth=lone && !waiting && a.move===1 && age<v.attack-.12;
     const spring=a.move===2 ? Math.sin(z.jump*Math.PI) : 0;
     const wall=a.move===0 ? Math.sin(chase*Math.PI) : 0;
     const drift=r.side*((lone?0:92)*chase*(1-rush)+wall*153);
     const x=270+drift+sway*(z.jump*6+4);
-    const y=100+chase*(lone?160:69)+(near*61)*(1-rush)+rush*(lone?69:160)-spring*42;
-    const wide=ppm*z.scale*(.42+chase*(lone?.46:.26)+near*.19);
+    const y=100+chase*(lone?160:69)+z.close*160+(near*61)*(1-rush)+rush*(lone?69:160)-spring*42;
+    const wide=ppm*z.scale*(.42+chase*(lone?.46:.26)+near*.19+z.close*.60);
     const size=wide+(ppm*.97-wide)*rush;
     shadow(g,x,y+size*.37,size*.51,size*.18,.9/(1+z.feet*3));
     if(v.phase==="caught"){
@@ -224,10 +226,11 @@ const ductView=(()=>{
         ventFigure(g,climbing(true,a.role,col),x,anchor,width,sway*.03);
       };
     }
-    const col=z.jump>.31||near>.35 ? 2 : chase>.9||z.jump>0 ? 1 : 0;
+    const bowed=waiting && age<r.reveal;
+    const col=bowed?0:z.jump>.31||near>.35 ? 2 : chase>.9||z.jump>0 ? 1 : 0;
     const rect=mouth?ventSprite(false,a.role,Math.floor(phase*.7)%2)
       :z.jump>.72?climbing(true,a.role,1):z.jump>.31?climbing(true,a.role,0):ventSprite(true,a.role,col);
-    ventFigure(g,rect,x,y,size,wall*r.side*.84+sway*.037,smooth((age-start)/.36));
+    ventFigure(g,rect,x,y,size,wall*r.side*.84+sway*.037,waiting?smooth(age/.16):smooth((age-start)/.36));
   }
   function draw(v) {
     const g=busFrame.getContext("2d"), w=busFrame.width, h=busFrame.height;
@@ -240,7 +243,8 @@ const ductView=(()=>{
     const shut=v.phase==="closing";
     const impact=shut&&v.room.spirit&&v.shut>v.attack-.65?Math.exp(-Math.abs(elapsed-.72)*11):0;
     const jolt=breach?Math.exp(-elapsed*5):v.phase==="pull"?Math.exp(-Math.abs(elapsed-Vent.climb.brace)*13):0;
-    const tremor=reduced?0:impact*10+jolt*7+(v.phase==="assist"?2.4:.45);
+    const knock=v.room.entry==="close" && age>=v.room.reveal ? Math.exp(-(age-v.room.reveal)*15) : 0;
+    const tremor=reduced?0:impact*10+jolt*7+knock*6+(v.phase==="assist"?2.4:.45);
     g.save();
     g.fillStyle="#0a0807";g.fillRect(0,0,w,h);
     if(v.phase==="travel"){
@@ -274,11 +278,14 @@ const ductView=(()=>{
     g.save();
     g.beginPath();g.rect(0,0,540,540);g.clip();
     ventStill(g,v.room.hall,art.ventRooms,540,540);
-    const above=spirit(g,v,age);
-    const survivor=person(g,v,age,left*540/size);
+    // The sealed slats must not reveal the waiting face in advance. As the
+    // grille slides away its lower edge uncovers the head, then the eyes.
+    const visible=v.phase!=="sealed";
+    const above=visible ? spirit(g,v,age) : null;
+    const survivor=visible ? person(g,v,age,left*540/size) : null;
     light(g,v,age);
     throat(g);
-    const closed=shut?smooth(elapsed/.47):1-smooth(age/.62);
+    const closed=shut?smooth(elapsed/.47):1-smooth(age/Vent.slide);
     grille(g,closed);
     g.restore();
     if(!closed || shut){
