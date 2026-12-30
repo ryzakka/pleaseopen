@@ -7864,7 +7864,7 @@ test("Hoshimi switches allow full and partial rescues and preserve each missing 
   }
 });
 test("Hoshimi grabs the seal, cancels interrupted holds, penalizes a false beat and breaches once",()=>{
-  const actor={kind:"G",role:10,style:5,speed:1}, v=Shink.enter({floor:1,actors:[actor,{kind:"H"}]});
+  const actor={kind:"G",role:18,style:5,speed:1}, v=Shink.enter({floor:1,actors:[actor,{kind:"H"}]});
   const sounds=[],emit=e=>sounds.push(e);
   Shink.press(v,"door",1,emit);
   Shink.tick(v,.5,emit);
@@ -7914,7 +7914,7 @@ test("Players who finished Tsukishiro before Hoshimi keep factory access and the
   }finally{if(prev)global.localStorage=prev;else delete global.localStorage;}
 });
 
-test("Hoshimi has nine distinct travelers and six threats, with chases on opposite sides",()=>{
+test("Hoshimi has seventeen distinct travelers and six threats, with chases on opposite sides",()=>{
   let seed=951;
   const rand=()=>(seed=seed*16807%2147483647)/2147483647;
   const chases=new Set(), slams=new Set();
@@ -7943,7 +7943,7 @@ test("Hoshimi has nine distinct travelers and six threats, with chases on opposi
         }
       }
     }
-    assert.equal(cast.size,15);
+    assert.equal(cast.size,23);
   }
   assert.equal(chases.size,2);
   assert.equal(slams.size,2);
@@ -7951,7 +7951,7 @@ test("Hoshimi has nine distinct travelers and six threats, with chases on opposi
 
 test("Hoshimi lunges keep the reaction budget and the grip survives until impact",()=>{
   const attack=surge=>{
-    const v=Shink.enter({floor:4,actors:[{kind:"G",role:11,chase:true,surge,speed:1,style:0}]});
+    const v=Shink.enter({floor:4,actors:[{kind:"G",role:19,chase:true,surge,speed:1,style:0}]});
     Shink.press(v,"door",1);
     Shink.tick(v,.5,undefined,()=>0);
     return v;
@@ -7978,7 +7978,7 @@ test("Hoshimi lunges keep the reaction budget and the grip survives until impact
 
 test("Hoshimi only pounds a sealed door once, without reopening or costing a rescue",()=>{
   for(const aftershock of [true,false]){
-    const v=Shink.enter({floor:8,aftershock,actors:[{kind:"G",role:13,speed:1,style:0}]});
+    const v=Shink.enter({floor:8,aftershock,actors:[{kind:"G",role:21,speed:1,style:0}]});
     const events=[];
     Shink.press(v,"door",1);
     Shink.tick(v,.5);
@@ -7988,4 +7988,102 @@ test("Hoshimi only pounds a sealed door once, without reopening or costing a res
     assert.equal(v.open,0);
     assert.equal(v.phase,"cross");
   }
+});
+
+test("Hoshimi spreads specials across the train, never on the last switch",()=>{
+  let seed=714;
+  const rand=()=>(seed=seed*16807%2147483647)/2147483647;
+  const runs=new Set();
+  for(let i=0;i<120;i++){
+    const cars=Shink.route(rand), plan=[];
+    for(const car of cars){
+      const attacks=car.actors.filter(a=>a.attack);
+      assert.ok(attacks.length<=1);
+      assert.equal(car.actors.at(-1).attack,undefined);
+      if(attacks.length){
+        const j=car.actors.indexOf(attacks[0]);
+        assert.equal(car.actors[j-1].kind,"H");
+        assert.ok(car.actors.slice(j+1).some(a=>a.kind==="H"));
+      }
+      plan.push(attacks[0]?.attack||"-");
+    }
+    assert.ok(plan.every((attack,i)=>!i||plan[i-1]!==attack));
+    for(const k of ["seat","leap","snatch","-"])assert.equal(plan.filter(x=>x===k).length,2);
+    runs.add(plan.join());
+  }
+  assert.ok(runs.size>25);
+});
+
+function shinkScenario(attack,rescue=0){
+  const rider={kind:"H",role:15,lane:-1,panic:true};
+  const enemy={kind:"G",role:20,style:0,attack,rescue,lane:1,speed:1};
+  const actors=[rider,enemy,{kind:"H",role:9,lane:1},{kind:"G",role:19,style:0,speed:1}];
+  const v=Shink.enter({floor:4,people:2,hall:0,actors});
+  const events=[],emit=(name,a)=>events.push([name,a]);
+  const tick=dt=>Shink.tick(v,dt,emit,()=>.4);
+  const press=key=>Shink.press(v,key,1,emit);
+  press("door");
+  for(let i=0;i<300 && v.phase!=="fight";i++)tick(.02);
+  assert.equal(Shink.actor(v),enemy);
+  return {v,press,tick,rider,events};
+}
+test("Hoshimi leaps from ten steps to two and the seat reveal starts at five",()=>{
+  const distance=v=>(1-v.progress)*Stride.length*Stride.metres;
+  const {v,tick,events}=shinkScenario("leap");
+  assert.equal(distance(v),7.5);
+  tick(.35);
+  assert.ok(v.air>0 && v.air<1 && !v.force);
+  tick(.2);
+  assert.ok(Math.abs(distance(v)-1.5)<1e-6);
+  tick(.12);
+  assert.ok(distance(v)<1.5);
+  assert.equal(events.filter(([e])=>e==="land").length,1);
+  const seat=shinkScenario("seat");
+  assert.equal(distance(seat.v),3.75);
+  seat.tick(.2);
+  assert.ok(seat.v.rise>0 && seat.v.rise<1 && !seat.v.force);
+  seat.tick(.4);
+  assert.ok(distance(seat.v)<3.75);
+});
+
+test("A held rider crosses only once, after the right sequence and the throw",()=>{
+  for(const rescue of [0,1,2]){
+    const {v,rider,tick,press,events}=shinkScenario("snatch",rescue);
+    assert.equal(v.victim,rider);
+    for(let n=0;n<150 && v.phase==="fight";n++){
+      const s=Shink.current(v);
+      if(!s.wait && v.source==null)press("throw");
+      tick(.025);
+    }
+    assert.equal(v.phase,"strike");
+    assert.equal(v.safe,0);
+    tick(.6);
+    assert.equal(Shink.actor(v),rider);
+    assert.equal(v.progress,Shink.caughtAt);
+    assert.equal(v.safe,0);
+    tick(.52);
+    assert.equal(v.safe,1);
+    assert.equal(v.pos,2);
+    assert.deepEqual(events.filter(([e])=>e==="saved"),[["saved",rider]]);
+    assert.equal(events.filter(([e])=>e==="hit").length,1);
+    assert.equal(Shink.leftBehind(v).length,1);
+  }
+});
+test("Abandonment, mistimed taps and a failed rescue retain the correct identities",()=>{
+  const early=shinkScenario("snatch");
+  early.press("door");early.tick(.4);
+  assert.equal(early.v.phase,"cross");
+  assert.deepEqual(Shink.leftBehind(early.v),[early.rider,early.v.car.actors[2]]);
+  const {v,press,tick,events}=shinkScenario("snatch");
+  press("throw");press("throw");
+  assert.ok(Shink.current(v).wait);
+  const limit=v.limit;
+  press("throw");
+  assert.ok(v.limit<limit);
+  tick(v.limit+.01);
+  assert.equal(v.phase,"overrun");
+  tick(.5);
+  assert.equal(v.phase,"caught");
+  assert.equal(v.safe,0);
+  assert.deepEqual(events.filter(([e])=>e==="lost"),[["lost",v.car.actors[1]]]);
 });

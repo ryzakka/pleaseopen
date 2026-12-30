@@ -191,7 +191,8 @@ function bindTraining() {
     p=source=null;
     const car=Shink.route()[4];
     const attacker=car.actors.find(a=>a.kind==="G");
-    car.actors=[{...car.actors[0],panic:attacker.chase,lane:-attacker.lane},{...attacker,style:guided?2:attacker.style,speed:1},
+    const attack=guided?undefined:attacker.attack;
+    car.actors=[{...car.actors[0],panic:attacker.chase,lane:-attacker.lane},{...attacker,attack,style:guided?2:attacker.style,speed:1},
       {...car.actors.find((a,i)=>a.kind==="H" && i>0),panic:false},{...car.actors.at(-1),chase:false}];
     car.people=2;
     rehearsal=Shink.enter(car,true);

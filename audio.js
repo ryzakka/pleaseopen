@@ -2224,6 +2224,15 @@ const fx = (() => {
         play(1850,310,.43,.11,0,true);
         play(210,96,.4,.075);
         knock(.37,.13);
+      } else if(event==="land"){
+        knock(0,.19);knock(.064,.095);
+        play(149,46,.28,.16);
+      } else if(event==="snatch" || event==="seat"){
+        const near=inHall(actor.lane*.62,.13);
+        if(event==="snatch")this.gasp(-actor.lane);
+        else sample("ironC",.12,near,{rate:1.26,limit:.33});
+        play(1190,163,.22,.11,0,true,near);
+        sample("shout",.12,near,{rate:.82,limit:.45,delay:.087});
       } else if(event==="rush"){
         const voice=actor.role-Shink.civilians, lane=inHall(actor.lane*.45,.19);
         play(124,54,.69,.13);

@@ -8,6 +8,11 @@ function shinkSprite(role,pose) {
     const [cast,row]=[[1,0],[2,0],[0,1]][role-2];
     return castFrame({cast,role:row},pose).slice(0,5);
   }
+  if(role>=9 && role<Shink.civilians){
+    const sheet=role<13?art.shinkRiders:art.shinkVisitors;
+    const cell=sheet.width/4;
+    return [sheet,pose*cell+4,((role-9)%4)*cell+3,cell-8,cell-6];
+  }
   const dead=role>=Shink.civilians;
   const row=dead?role-Shink.civilians:role;
   if(dead && row>=2 || !dead && row>=5) {
@@ -20,6 +25,24 @@ function shinkSprite(role,pose) {
   const size=art.shinkCast.width/4;
   const castRow=dead?row+2:row;
   return [art.shinkCast,pose*size+2,castRow*size+2,size-4,size-4];
+}
+function shinkAttackFrame(type,row){
+  const sheet=art.shinkAmbush;
+  const [y,h]=[[10,260],[270,258],[530,293],[829,194]][row];
+  return [sheet,type*256+5,y,251,h];
+}
+// Trace the top and aisle edge of the nearest seat in the source photograph.
+// Use the same cover crop as ventStill at every aspect ratio.
+function shinkSeat(g,hall,left,top,width,tall,side){
+  const scale=Math.max(width/(art.shinkansen.width/2-5),tall/(art.shinkansen.height/2-5));
+  const unit=scale*art.shinkansen.width/900;
+  g.save();g.translate(left+width/2,top+tall/2);g.scale(-side*unit,unit);
+  g.beginPath();g.moveTo(-225,-3);g.lineTo(-96,-3);g.quadraticCurveTo(-87,-3,-87,6);
+  g.lineTo(-87,85);g.lineTo(-80,86);g.lineTo(-80,225);g.lineTo(-225,225);
+  g.closePath();g.clip();
+  g.scale(-side/unit,1/unit);g.translate(-width/2,-tall/2);
+  ventStill(g,hall,art.shinkansen,width,tall);
+  g.restore();
 }
 function shinkFace(g,role,w,h,time){
   const sheet=art.shinkFaces, face=role-Shink.civilians;
@@ -99,7 +122,7 @@ function renderShink(v){
   g.translate(w/2+bump*6,h/2+4*shake*Math.sin(v.age*94));
   const zoom=1+.023*shake+(cross && !reduced?.17*smooth(age/.8):0);
   g.scale(zoom,zoom);g.translate(-w/2,-h/2);
-  const danger=fighting || strike || slam || a.panic && v.progress>.44;
+  const danger=fighting || z==="overrun" || strike || slam || a.panic && v.progress>.44;
   const alert=danger?(reduced?.32:.54+.31*Math.sin(v.age*9)):0;
   shinkWall(g,w,h,left,alert);
   g.fillStyle=danger?"#13050347":"#07111a5c";g.fillRect(0,0,w,h);
@@ -116,7 +139,11 @@ function renderShink(v){
     const grip=active?gripPhase:0;
     const rush=human && actor.panic?smooth((p-.41)/.17):0;
     const type=actor.role-Shink.civilians;
-    const stride=p*(human?5:8)+rush*.96;
+    const hostage=v.victim===actor;
+    const holding=active && v.victim && z!=="overrun";
+    const leap=active && actor.attack==="leap" && !v.landed;
+    const seat=active && actor.attack==="seat" && v.rise<1;
+    const stride=active?v.contacts||0:p*(human?5:8);
     const sway=reduced?0:Math.sin(stride*Math.PI);
     let pose=Math.floor(stride)%2;
     if(human){
@@ -128,6 +155,7 @@ function renderShink(v){
         if(actor.role>=5)pose=3;
         else if(actor.role<2)pose=2;
       }
+      if(hostage)pose=actor.role>=5?3:2;
     }else if(hit>.04)pose=3;
     else if(p>.55 || grip>.32 || actor.surge && p>.42 || slam)pose=2;
     const out=human?smooth((p-.79)/.21):0;
@@ -135,23 +163,48 @@ function renderShink(v){
     const pound=!reduced && active && v.dent && !strike?Math.max(0,1-(v.age-v.dent)/.16):0;
     const reach=Math.max(0,.91+.28*p-d)*grip;
     const depth=tall*(d+reach+.055*pound*grip)*(1-.43*hit);
-    const size=depth*(human?chapters[shinkId].height[actor.role]:1);
+    const airborne=leap && v.air>.06 && hit<.04;
+    const low=hit<.04 && (leap && !airborne || seat && v.rise<.52);
+    const sinking=holding && hit>.34;
+    const size=depth*(human?chapters[shinkId].height[actor.role]:sinking?.57:low?.59:airborne?.81:1);
     const foot=top+tall*.39+depth*.78+tall*.51*hit;
     const turn=human?rush*.07:Math.sin(p*Math.PI)*[.07,.12,.04,.10,.045,.085][type];
     // Pull the shoulder into the remaining aperture, leaving the face
     // visible above the fingers curled around the rubber edge.
     const lane=actor.lane*(.048+turn+.98*out**2);
     const reachX=lean-.5+.19;
-    const x=w*.5+width*(lane+(reachX-lane)*grip+actor.lane*.45*hit)+sway*size*.013;
-    const y=foot-size*.5+Math.abs(sway)*size*.01;
+    const struggle=reduced?0:Math.sin(v.age*16);
+    const drop=z==="overrun"?smooth(age/.31):0;
+    const shift=hostage ? actor.lane*(.106+.012*struggle+.48*drop) :
+      holding ? actor.lane*(.126+.014*struggle+.23*hit) :
+      seat ? actor.lane*(.42-(.42-Math.abs(lane))*smooth(v.rise)) :
+      lane+(reachX-lane)*grip+actor.lane*.45*hit;
+    const x=w*.5+width*shift+sway*size*.013;
+    const lift=leap && !reduced?.19*Math.sin(Math.PI*v.air):0;
+    const y=foot-size*.5+Math.abs(sway)*size*.01+tall*((seat?.25*(1-smooth(v.rise)):0)-lift+(hostage?.35*drop:0));
     g.save();g.translate(x,foot);g.scale(1,.15);
     const shade=g.createRadialGradient(0,0,0,0,0,size*.24);
     shade.addColorStop(0,"#000c");shade.addColorStop(1,"#0000");
     g.fillStyle=shade;g.fillRect(-size*.25,-size*.25,size*.5,size*.5);g.restore();
     const tilt=human?rush*.06:bump*.048+turn*Math.sin(stride*1.12);
-    const angle=sway*.024+actor.lane*(out*.2+hit*.83+tilt);
-    const frame=shinkSprite(actor.role,pose);
-    ventFigure(g,frame,x,y,size,angle,1-hit);
+    const angle=hostage?actor.lane*(.087+.051*struggle+drop):sway*.024+actor.lane*(out*.2+hit*.83+tilt);
+    const row=sinking?3:holding && hit<.06?2:low?0:airborne?1:-1;
+    const frame=row<0?shinkSprite(actor.role,pose):shinkAttackFrame(type,row);
+    const mirror=(holding && actor.lane<0) || (hostage && actor.lane>0);
+    function figure(){
+      g.save();g.translate(x,y);g.rotate(angle);if(mirror)g.scale(-1,1);
+      ventFigure(g,frame,0,0,size,0,1-hit);g.restore();
+    }
+    figure();
+    if(seat)shinkSeat(g,v.car.hall,left,top,width,tall,actor.lane);
+    if(row===2){
+      // Redraw the extended forearm over the victim's shoulder.
+      fingers=()=>{
+        g.save();g.translate(x,y);g.rotate(angle);if(mirror)g.scale(-1,1);
+        g.beginPath();g.ellipse(-size*.232,-size*.19,size*.199,size*.137,-.17,0,Math.PI*2);
+        g.clip();ventFigure(g,frame,0,0,size);g.restore();
+      };
+    }
     if(grip && pose===2){
       // Local coordinates of the reaching hand in each full-body illustration.
       // Bring only those same fingers in front of the seal, with the body's
@@ -166,16 +219,24 @@ function renderShink(v){
       };
     }
   }
-  const next=v.car.actors[v.pos+1];
-  if(next && !cross && z!=="closing"){
-    const start=next.chase?.4:.56;
+  const next=v.car.actors[v.pos+(v.freed?2:1)];
+  if(next && !v.victim && next.attack!=="seat" && !cross && z!=="closing" &&
+     (a.attack!=="seat" || v.rise===1 || strike)){
+    const snatch=next.attack==="snatch";
+    const start=snatch?.25:next.chase?.4:.56;
     if(progress>start || strike){
-      const follow=smooth((progress-start)/(1-start));
-      person(next,(next.chase?.36:.14)*Math.max(follow,recoil),false);
+      const end=snatch?Shink.caughtAt:1;
+      const follow=smooth((progress-start)/(end-start));
+      const target=Shink.firstPosition(next,1);
+      person(next,Math.min(progress,target*Math.max(follow,recoil)),false);
     }
   }
   if(slam)person(a,progress+(1-progress)*smooth(age/.16),true);
   else if(!exit && !cross)person(a,progress,true);
+  if(v.victim && !cross){
+    person(v.victim,Shink.caughtAt,false);
+    fingers?.();fingers=null;
+  }
   const flicker=reduced?0:Math.sin(v.age*32)>.7 && Math.sin(v.age*2.7)>.65?.19:0;
   g.fillStyle="rgba(4,9,17,"+(.12+flicker)+")";g.fillRect(left,top,width,tall);
   if(alert){
@@ -202,8 +263,9 @@ function renderShink(v){
   if(strike && age<.53) {
     const u=Math.min(1,age/.185), fall=(age-.185)/.345;
     const size=width*(.4-.23*u);
-    const target=.5+a.lane*.09+gripPhase*(lean-.31-a.lane*.09);
-    const x=.9+(target-.9)*u-recoil*.26;
+    const target=.5+a.lane*(v.victim ? .14 : .09)+gripPhase*(lean-.31-a.lane*.09);
+    const origin=v.victim && a.lane<0 ? .1 : .9;
+    const x=origin+(target-origin)*u-recoil*.26;
     const y=.96-.51*u-.18*Math.sin(u*Math.PI)+.68*Math.max(0,fall)**2;
     ventFigure(g,a.heavy?[steel,796,638,295,600]:[steel,35,689,564,524],
       left+width*x,h*y,size,u*4.6+recoil*3);
@@ -303,7 +365,7 @@ function updateShink(dt){
   const result=Shink.tick(v,dt,shinkSound);
   if(result==="lost")return finishShink(true);
   if(result==="next"){
-    const people=stop.actors.slice(v.pos).filter(a=>a.kind==="H");
+    const people=Shink.leftBehind(v);
     missed+=people.length;
     if(people.length)missedFloors.push({floor:stop.floor,people});
     if(++index===stops.length)return finishShink(false);

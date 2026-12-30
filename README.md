@@ -297,10 +297,21 @@ jumlah yang lolos di gerbong ini. Angka di bawah menunjukkan total satu rangkaia
   masih ada kesempatan singkat untuk menutup. Menutup lebih awal membuat
   penumpang yang belum menyeberang tertinggal di gerbong tersebut.
 
-Sembilan penampilan penumpang diacak tanpa pengulangan dalam satu gerbong.
+Tujuh belas penampilan penumpang diacak tanpa pengulangan dalam satu gerbong.
 Enam jenis zombie memiliki potret masing-masing. Sesekali penumpang menoleh
 dan zombie menerjang dari sisi lain lorong. Lampu darurat dan bunyi benturan
 mengikuti serangan. Gedoran setelah pintu terkunci tidak perlu ditangkis.
+
+Dalam empat gerbong pertama dan empat gerbong terakhir, tiga penyergapan
+muncul dalam urutan acak. Satu gerbong di tiap kelompok tanpa penyergapan.
+Lintasan penuh memakai 16 langkah × 75 cm. Waktu tanggap mengikuti pola tombol.
+
+- Pelompat merunduk pada jarak sepuluh langkah dan mendarat dua langkah dari pintu.
+- Penyergap bangkit dari balik kursi terdekat di kiri atau kanan, lima langkah dari pintu.
+- Jika seseorang dicengkeram, ikuti pola tombol lempar (ketuk, tahan, atau jeda).
+  Lemparan yang berhasil menjatuhkan zombie. Penumpang baru dihitung setelah
+  ia melewati pintu. Menutup pintu sebelum itu meninggalkannya. Jika waktu
+  habis, zombie menerobos.
 
 Latihan mengulang gerbong pendek saat pemain gagal. Mencapai kabin masinis
 membuka Pabrik Industri. Skor Shinkansen disimpan terpisah dari KRL dan bus.
