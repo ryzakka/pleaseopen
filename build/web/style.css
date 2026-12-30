@@ -296,6 +296,11 @@ h2 {
 form button {
   width: 100%;
 }
+/* Missed taps must not trigger double-tap zoom. Keep pinch zoom available. */
+#game,
+#trainer {
+  touch-action: manipulation;
+}
 #game {
   background: #070608;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
