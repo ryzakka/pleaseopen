@@ -23,7 +23,12 @@ function practicePursuer(actor, motion) {
 }
 
 function practiceScene(level, seconds, closed, motion) {
-  if (chapter === 7) renderRail(level, seconds, closed);
+  if (chapter===ventId) {
+    const room={hall:0,side:-1,reach:1,kind:"grab",need:5,window:1,actor:{role:0},
+      spirit:{role:2,move:1},floor:1,flicker:Infinity};
+    renderVent({...Vent.enter(room),age:1.94+motion.u,since:1.94,phase:"assist",
+      taps:Math.round(motion.u*4)},closed);
+  } else if (chapter === 7) renderRail(level, seconds, closed);
   else if (chapter === 6) renderBus(level, seconds, closed);
   else if (chapter === shopId) {
     renderShop({phase:"practice", position:.55*(1-closed), age:seconds, motion,
@@ -140,6 +145,13 @@ function bindTraining() {
     guided = slow;
     mixButton.setAttribute("aria-pressed",!guided);
     template = practicePattern(chapterNumber(chapter),fault,guided,reduced);
+    if (chapter===ventId) {
+      const n=guided?4:5+Math.floor(Math.random()*3);
+      const budget=(guided?4:.94+n*.22)*(reduced?1.5:1);
+      template.stages=[{type:"tap",n,open:false,pause:0,cost:budget}];
+      template.budget=budget;
+      template.total=n;
+    }
     restart();
   }
 

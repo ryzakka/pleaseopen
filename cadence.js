@@ -17,6 +17,7 @@ const doorLevels = [
   [5, 6,  .65,  .66, .40, .38],
   [5, 6,  .45,  .56, .34, .30],
   [5, 7,  .35,  .52, .30, .30],
+  [5, 7,  .35,  .52, .30, .30],
 ];
 
 function doorPace(bab, progress = 1, reduced = false) {
@@ -92,6 +93,7 @@ function doorPattern(bab, kind, reduced, random = Math.random, progress = 1) {
     "hold",
     "hold",
     "beat",
+    "tap",
     "tap",
   ];
   const lesson = bab === 1 && kind === "cart";

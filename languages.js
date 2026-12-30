@@ -18,7 +18,7 @@ const languages = {
     tapMode: "Pola ketukan",
     arrowMode: "Ketukan arah",
     unavailable: "Buka gim melalui HTTPS untuk memakai kode.",
-    tagline: "Dua belas bab. Satu malam.\nAntar yang masih hidup pulang.",
+    tagline: "Tiga belas bab. Satu malam.\nAntar yang masih hidup pulang.",
     headphones: "Gunakan headphone untuk pengalaman terbaik",
     start: "Mulai bermain",
     resume: "Lanjutkan",
@@ -48,6 +48,7 @@ const languages = {
       complete: "Pola selesai. Kamu siap kembali ke pilihan bab.",
     },
     cadence: {tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tekan tahan", keep: "Tahan…", release: "Lepas!"},
+    vent: {"enter":"Naik ke plafon","room":"Ruang","close":"Tutup ventilasi","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga darurat","lost":"Sesuatu ikut naik","view":"Rumah Sakit Jiwa","aboard":"Orang di atas plafon"},
     lessons: [
       ["Tunggu penumpang", "Pintu terbuka sendiri. Antar penghuni dari lantai 50 ke lobi. Biarkan mereka masuk sampai angka penumpang bertambah.", "Yang tertinggal menentukan akhir bab. Jika satu hantu masuk, permainan berakhir."],
       ["Kenali hantu", "Perhatikan mata, leher, dan senyum. Waspadai langkah tanpa sosok, perempuan dengan boneka, dan murid yang merayap.", "Hantu bisa ikut meminta tolong. Mulai bab 04, sosok yang duduk membelakangimu bisa tiba-tiba menerkam."],
@@ -55,7 +56,8 @@ const languages = {
       ["Minimarket", "Bab 03. Ketuk ▲ untuk membuka sedikit atau tahan agar pintu terus naik. Lepas untuk berhenti. Di ¼, tekan ▲ lagi untuk menerima atau ketuk ▼ sampai rapat untuk menolak.", "Kaki melayang, darah yang naik, atau gerakan kaki tambahan menandakan bahaya. Siapa pun bisa merunduk. Saat macet, ikuti aba-aba ▼."],
       ["Bus terakhir", "Di bab 05, naikkan sebanyak mungkin penumpang. Setiap kali mereka turun di terminal, bus berangkat lagi. Skor terus bertambah.", "Waspadai sosok yang meniru penumpang. Ketuk ikon jeda atau tekan P untuk berhenti sejenak."],
       ["KRL malam", "Di bab 07, tekan hijau untuk membuka pintu di setiap stasiun. Tunggu manusia naik. Tekan jingga untuk menutup sebelum hantu masuk.", "Spasi untuk pintu biasa. Saat disergap, ikuti lampu. Ketuk ← hijau atau → jingga sesuai urutan. Tanda Ⅱ berarti tunggu lampu menyala lagi."],
-      ["Gudang Manekin","Di Bab 12, amati barang bawaan pegawai. Manekin patah bisa aman. Amati baik-baik. Kepalanya mungkin miring sedikit atau kelingkingnya bergerak sekejap. Putaran tersendat itu wajar. Waspadai pergelangan tangan atau kepala penari yang bergerak sendiri.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup."],
+      ["Di atas plafon","Bab 09. Orang akan ditarik otomatis. Jika terpeleset atau disambar, ketuk sesuai angka TARIK. Setelah mereka aman, tutup ventilasi untuk merangkak ke ruang berikutnya.","Waspadai wajah dan tangan saat mereka mendongak. Jika hantu masuk, permainan berakhir."],
+      ["Gudang Manekin","Di Bab 13, amati barang bawaan pegawai. Manekin patah bisa aman. Amati baik-baik. Kepalanya mungkin miring sedikit atau kelingkingnya bergerak sekejap. Putaran tersendat itu wajar. Waspadai pergelangan tangan atau kepala penari yang bergerak sendiri.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
     ok: "Mengerti",
@@ -202,6 +204,7 @@ const languages = {
       "“Lampu di helmku masih menyala. Kalian bisa melihatnya?”",
       "“Kalian sudah melihat matahari?”",
       "“Kalian juga melihat kepalanya menoleh?”",
+      "“Jangan lepas tanganku.”",
     ],
     chapters: [
       {
@@ -324,6 +327,16 @@ const languages = {
         roles: ["Badan","Troli","Kardus","Tanpa kepala","Kepala","Gendongan","Terbalik","Berdua","Tiga manekin"],
         panel: "SHIROGANE",
       },
+      {
+        name: "Rumah Sakit Jiwa",
+        site: "RSJ Tsukishiro",
+        intro: "Bangsal ini sudah lama ditutup. Di bawah kakiku, seseorang mengetuk plafon dari dalam ruang isolasi.",
+        warning: "Biarkan manusia meraih tanganmu. Tutup kisi sebelum hantu naik. Saat muncul TARIK, ketuk tombol yang sama berulang kali.",
+        outside: "Di tangga darurat, akhirnya kami bisa bernapas lega.",
+        waiting: "Dari bawah plafon masih terdengar ketukan.",
+        roles: ["Perawat","Pasien","Petugas","Pengunjung"],
+        panel: "TSUKISHIRO",
+      },
     ],
     endings: [
       {
@@ -360,7 +373,7 @@ const languages = {
     tapMode: "Corak ketukan",
     arrowMode: "Ketukan ikut arah",
     unavailable: "Buka permainan melalui HTTPS untuk menggunakan kod.",
-    tagline: "Dua belas bab. Satu malam.\nBawa yang terselamat pulang.",
+    tagline: "Tiga belas bab. Satu malam.\nBawa yang terselamat pulang.",
     headphones: "Gunakan fon kepala untuk pengalaman terbaik",
     start: "Mula bermain",
     resume: "Teruskan",
@@ -390,6 +403,7 @@ const languages = {
       complete: "Corak selesai. Anda boleh kembali ke pilihan bab.",
     },
     cadence: {tap: "Ketuk", beat: "Ikut rentak", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tekan dan tahan", keep: "Tahan…", release: "Lepas!"},
+    vent: {"enter":"Naik ke siling","room":"Bilik","close":"Tutup jeriji","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga kecemasan","lost":"Ada yang ikut naik","view":"Hospital Psikiatri","aboard":"Orang di atas siling"},
     lessons: [
       ["Tunggu penumpang", "Pintu terbuka sendiri. Bawa penghuni dari tingkat 50 ke lobi. Tunggu sehingga bilangan penumpang bertambah sebelum menutup pintu.", "Nasib mereka yang tertinggal menentukan kesudahan bab. Jika satu hantu masuk, permainan tamat."],
       ["Kenal pasti hantu", "Perhatikan mata, leher dan senyuman mereka. Awas jika terdengar tapak kaki tanpa kelibat sesiapa, atau terlihat wanita membawa anak patung dan murid yang merangkak.", "Hantu juga boleh merayu minta tolong. Mulai bab 04, orang yang duduk membelakangi anda boleh menerkam secara tiba-tiba."],
@@ -397,7 +411,8 @@ const languages = {
       ["Pasar mini", "Bab 03. Ketuk ▲ untuk membuka sedikit atau tahan supaya pintu terus naik. Lepaskan untuk berhenti. Pada bukaan ¼, tekan ▲ lagi untuk membenarkan masuk atau ketuk ▼ hingga rapat untuk menolak.", "Kaki terapung, darah mengalir ke atas atau sepasang kaki tambahan menandakan bahaya. Sesiapa pun boleh menunduk. Jika tersekat, ikut isyarat ▼."],
       ["Bas terakhir", "Dalam bab 05, bawa seramai mungkin penumpang. Setiap kali mereka turun di terminal, bas bergerak semula. Markah terus bertambah.", "Awas, ada yang menyamar sebagai penumpang. Ketuk ikon jeda atau tekan P untuk berhenti sebentar."],
       ["Tren malam", "Dalam bab 07, tekan butang hijau untuk membuka pintu di setiap stesen. Tunggu manusia naik. Tekan butang jingga untuk menutup pintu sebelum hantu masuk.", "Tekan bar ruang untuk pintu biasa. Apabila diserang, ikut lampu. Ketuk ← hijau atau → jingga mengikut turutan. Apabila Ⅱ muncul, tunggu lampu menyala semula."],
-      ["Gudang patung peraga", "Bab 12. Perhatikan patung yang dibawa pekerja. Patung yang patah mungkin selamat. Kepalanya mungkin senget sedikit atau jari kelingkingnya bergerak seketika. Putaran tapak kadangkala tersekat. Awas jika pergelangan tangan atau kepala penari bergerak sendiri.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup."],
+      ["Di atas siling","Bab 09. Mereka ditarik secara automatik. Jika tergelincir atau disambar, ketik mengikut angka TARIK. Tutup jeriji untuk merangkak ke bilik seterusnya.","Perhatikan muka dan tangan mereka. Jika hantu masuk, permainan tamat."],
+      ["Gudang patung peraga", "Bab 13. Perhatikan patung yang dibawa pekerja. Patung yang patah mungkin selamat. Kepalanya mungkin senget sedikit atau jari kelingkingnya bergerak seketika. Putaran tapak kadangkala tersekat. Awas jika pergelangan tangan atau kepala penari bergerak sendiri.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup."],
     ],
     motion: "Lampu mungkin berkelip. Aktifkan Kurangkan Gerakan pada peranti dan muatkan semula halaman untuk mematikan kesan ini.",
     ok: "Faham",
@@ -544,6 +559,7 @@ const languages = {
       "“Lampu di topi aku masih menyala. Kamu nampak tak?”",
       "“Kamu dah nampak matahari?”",
       "“Kamu pun nampak kepala patung itu berpaling?”",
+      "“Jangan lepaskan tangan saya.”",
     ],
     chapters: [
       {
@@ -643,6 +659,16 @@ const languages = {
         waiting: "Mereka mengira semula kad pekerja. Ada yang belum turun.",
         roles: ["Badan", "Troli", "Kotak", "Tanpa kepala", "Kepala", "Dukung", "Terbalik", "Berdua", "Tiga patung"], panel: "SHIROGANE",
       },
+      {
+        name: "Hospital Psikiatri",
+        site: "Hospital Tsukishiro",
+        intro: "Wad ini sudah lama ditutup. Ada orang mengetuk siling dari dalam bilik pengasingan.",
+        warning: "Biarkan mereka berpaut. Tutup jeriji sebelum hantu naik. Apabila TARIK muncul, ketik butang yang sama berulang kali.",
+        outside: "Kami menarik nafas lega di tangga kecemasan.",
+        waiting: "Masih ada ketukan dari bawah siling.",
+        roles: ["Jururawat","Pesakit","Petugas","Pelawat"],
+        panel: "TSUKISHIRO",
+      },
     ],
     endings: [
       { title: "Pengakhiran buruk", voice: "Banyak tingkap masih bercahaya.", last: "Lampu di hentian bas masih berkelip." },
@@ -667,7 +693,7 @@ const languages = {
     tapMode: "Tap patterns",
     arrowMode: "Directional taps",
     unavailable: "Open the game over HTTPS to use a code.",
-    tagline: "Twelve chapters. One night.\nGet the living home.",
+    tagline: "Thirteen chapters. One night.\nGet the living home.",
     headphones: "Headphones recommended",
     start: "Start game",
     resume: "Continue",
@@ -697,6 +723,7 @@ const languages = {
       complete: "Pattern complete. You can return to chapter select.",
     },
     cadence: {tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Press and hold", keep: "Hold…", release: "Release!"},
+    vent: {"enter":"Enter crawlspace","room":"Room","close":"Close vent","pull":"PULL","wait":"Watch who looks up.","exit":"Fire escape","lost":"Something followed you up","view":"Psychiatric Hospital","aboard":"People in the crawlspace"},
     lessons: [
       ["Let people in", "Doors open automatically. Bring people down from floor 50 to the lobby. Wait for the passenger count to rise as each person boards.", "Who you leave behind changes the ending. If a single ghost enters, the game is over."],
       ["Spot the ghost", "Check their eyes, necks and smiles. Watch for footprints without a body, a woman carrying a doll and a crawling student.", "Ghosts may beg for help. From chapter 04, a seated figure facing away can suddenly turn and lunge."],
@@ -704,7 +731,8 @@ const languages = {
       ["Minimarket", "Chapter 03. Tap ▲ to lift a little or hold to raise the shutter. Release to stop. At ¼, press ▲ again to admit or tap ▼ until sealed to refuse.", "Floating feet, rising blood or extra moving shoes mean danger. Anyone can crouch. If jammed, follow the ▼ cues."],
       ["Last bus", "Pick up as many people as you can in chapter 05. Everyone gets off at the terminal, then the bus sets out again. Your score carries over.", "Watch for ghosts copying other riders. Tap pause or press P to take a break."],
       ["Night train", "In chapter 07, press green to open at each station. Let people board, then press orange to close before a ghost gets in.", "Space operates normal doors. During an attack, follow the lights. Tap ← green or → orange in order. At Ⅱ, wait for the light to return."],
-      ["Mannequin Storage","In Chapter 12, watch what the staff carry. Broken mannequins can be safe. Watch for a slight tilt of the head or a brief twitch of the little finger. The turntable may stutter on its own. Watch for a wrist or a head moving on its own.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close."],
+      ["Above the ceiling","Chapter 09. You pull people up automatically. If they slip or get grabbed, tap as many times as PULL shows. Close the vent to crawl to the next room.","Check their faces and hands as they look up. Let one spirit through and it’s over."],
+      ["Mannequin Storage","In Chapter 13, watch what the staff carry. Broken mannequins can be safe. Watch for a slight tilt of the head or a brief twitch of the little finger. The turntable may stutter on its own. Watch for a wrist or a head moving on its own.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
     ok: "Got it",
@@ -851,6 +879,7 @@ const languages = {
       "“My headlamp is still on. Can you see it?”",
       "“Can you see the sun yet?”",
       "“Did you see it turn its head too?”",
+      "“Don’t let go of my hand.”",
     ],
     chapters: [
       {
@@ -973,6 +1002,16 @@ const languages = {
         roles: ["Torso","Trolley","Box","Headless","Head","Piggyback","Upside down","Pair","Three dummies"],
         panel: "SHIROGANE",
       },
+      {
+        name: "Psychiatric Hospital",
+        site: "Tsukishiro Hospital",
+        intro: "The ward closed years ago. Someone in the isolation room is knocking on the ceiling beneath my feet.",
+        warning: "Let people reach for you. Close the vent before a spirit climbs in. When PULL appears, tap the same button repeatedly.",
+        outside: "On the fire escape we finally caught our breath.",
+        waiting: "The knocking under the ceiling never stopped.",
+        roles: ["Nurse","Patient","Orderly","Visitor"],
+        panel: "TSUKISHIRO",
+      },
     ],
     endings: [
       {
@@ -1009,7 +1048,7 @@ const languages = {
     tapMode: "タップ練習",
     arrowMode: "左右の操作",
     unavailable: "コードを使うにはHTTPSで開いてください。",
-    tagline: "十二の章。一つの夜。\n生きている人を家に届けろ。",
+    tagline: "十三の章。一つの夜。\n生きている人を家に届けろ。",
     headphones: "ヘッドホンでのプレイを推奨します",
     start: "ゲーム開始",
     resume: "続きから",
@@ -1039,6 +1078,7 @@ const languages = {
       complete: "練習完了。章選択に戻れます。",
     },
     cadence: {tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
+    vent: {"enter":"天井裏へ","room":"部屋","close":"通気口を閉める","pull":"引け","wait":"見上げる顔を確かめろ。","exit":"非常階段","lost":"何かが登ってきた","view":"廃精神科病院","aboard":"天井裏の人数"},
     lessons: [
       ["人を乗せる", "扉は自動で開きます。50階からロビーまで人を送り届けます。人が乗り込んで、人数が増えるのを待ちましょう。", "誰を残したかで結末が変わります。幽霊が一体でも乗るとゲームオーバーです。"],
       ["幽霊を見抜く", "目や首、口元に注目。姿のない足跡、人形を抱えた女、床をはう生徒に気をつけてください。", "幽霊も助けを求めます。第04章からは、背を向けて座る人が振り向いて襲うこともあります。"],
@@ -1046,7 +1086,8 @@ const languages = {
       ["閉店後", "第03章。▲を押すと少し開き、長押しで上がり続ける。離すと止まる。¼で一度離し、再び▲で中に入れる。断る時は閉まるまで▼を押す。", "浮いた足、上る血、余分な靴に注意。人間も幽霊もしゃがむ。止まったら▼の合図に従う。"],
       ["終バス", "第05章はできるだけ多くの人を乗せます。全員が終点で降りても、運行と乗車人数の記録は続きます。", "乗客をまねる幽霊に注意。一時停止ボタンかPキーで休憩できます。"],
       ["終電", "第07章では各駅で緑のボタンを押して扉を開けます。人が乗ったら幽霊が入る前に橙のボタンで閉めましょう。", "通常はスペースで開閉。襲われたら光るボタンを順に押す。緑は左キー、橙は右キー。Ⅱで再点灯を待つ。"],
-      ["マネキン倉庫","第12章では従業員の荷物を見ろ。壊れていても安全なことがある。首がわずかに傾いたり、小指が一瞬動いたりしないか、よく見ろ。回転台が一瞬止まるのは普通だ。手首や首だけが動いたら危険だ。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。"],
+      ["天井裏","第09章。人は自動で引き上げる。滑ったり掴まれたりしたら「引け」の回数だけ押せ。通気口を閉じて次の部屋へ進め。","顔と手をよく見ろ。霊を一体でも入れたら終わりだ。"],
+      ["マネキン倉庫","第13章では従業員の荷物を見ろ。壊れていても安全なことがある。首がわずかに傾いたり、小指が一瞬動いたりしないか、よく見ろ。回転台が一瞬止まるのは普通だ。手首や首だけが動いたら危険だ。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
     ok: "わかった",
@@ -1193,6 +1234,7 @@ const languages = {
       "「まだライトがついてるよ。見える？」",
       "「もう、お日さまは見えるかい」",
       "「今、首が動いたの、見えた？」",
+      "「手を離さないで」",
     ],
     chapters: [
       {
@@ -1315,6 +1357,16 @@ const languages = {
         roles: ["胴体","台車","段ボール","首なし","頭部","背負い","逆さ","二人組","三体"],
         panel: "SHIROGANE",
       },
+      {
+        name: "廃精神科病院",
+        site: "月城病院",
+        intro: "とうに閉鎖された病棟。足の下で、隔離室の誰かが天井を叩いている。",
+        warning: "人なら手を取れ。霊が登る前に通気口を閉めろ。「引け」が出たら同じボタンを連打しろ。",
+        outside: "非常階段で、ようやく息をついた。",
+        waiting: "天井を叩く音がまだ聞こえる。",
+        roles: ["看護師","患者","職員","見舞客"],
+        panel: "TSUKISHIRO",
+      },
     ],
     endings: [
       {
@@ -1351,7 +1403,7 @@ const languages = {
     tapMode: "点击节奏",
     arrowMode: "方向点击",
     unavailable: "请通过 HTTPS 打开游戏以使用代码。",
-    tagline: "十二章故事，漫漫一夜。\n送活着的人回家。",
+    tagline: "十三章故事，漫漫一夜。\n送活着的人回家。",
     headphones: "建议佩戴耳机",
     start: "开始游戏",
     resume: "继续游戏",
@@ -1381,6 +1433,7 @@ const languages = {
       complete: "练习完成。可以返回章节选择。",
     },
     cadence: {tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
+    vent: {"enter":"爬进吊顶","room":"房间","close":"关闭通风口","pull":"拉","wait":"看清抬头的人。","exit":"消防梯","lost":"有东西跟上来了","view":"废弃精神病院","aboard":"吊顶内的人数"},
     lessons: [
       ["让乘客进来", "电梯门会自动打开。把乘客从50楼送到大堂。每进来一个人，确认乘客人数增加后再关门。", "留下了谁，会影响结局。只要有一个鬼混进来，游戏就会结束。"],
       ["辨认鬼魂", "留意眼睛、脖子和笑容。当心凭空出现的脚印、抱着玩偶的女人和爬行的学生。", "鬼也会求救。从第04章起，背对你坐着的人可能突然转身扑来。"],
@@ -1388,7 +1441,8 @@ const languages = {
       ["便利店", "第03章。轻触▲将卷帘门升起一点，长按持续升起，松手即停。升到¼时松手，再按▲放人进来，或连按▼直到门完全关上。", "双脚悬空、血滴倒流或多出一双移动的鞋，都意味着危险。谁都可能蹲下。卡住时跟随▼提示。"],
       ["末班公交", "第05章中，尽量多接乘客。到终点站后，乘客全部下车，公交车会再次出发，人数继续累计。", "当心模仿其他乘客的鬼。轻触暂停按钮或按P键可暂停游戏。"],
       ["夜班电车", "第07章中，每到一站，按绿色按钮开门。等乘客上车，在鬼进来之前按橙色按钮关门。", "平时可用空格键开关车门。遇袭时按顺序点击亮起的按钮。←是绿色，→是橙色。遇到Ⅱ，等灯重新亮起。"],
-      ["人体模型仓库","第12章要观察员工搬运的模型。残缺的模型也可能安全。仔细看，头可能微微一偏，小指也可能只动一下。转台偶尔卡顿是正常的。留意手腕或头部是否自己动了。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。"],
+      ["天花板上","第09章。你会自动把人拉上来。有人滑落或被抓住时，按“拉”显示的次数点击。关上通风口，爬到下一间。","看清脸和手。放进一个幽灵就会失败。"],
+      ["人体模型仓库","第13章要观察员工搬运的模型。残缺的模型也可能安全。仔细看，头可能微微一偏，小指也可能只动一下。转台偶尔卡顿是正常的。留意手腕或头部是否自己动了。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。"],
     ],
     motion: "游戏中有闪烁灯光。要关闭闪烁，请在设备上开启减少动态效果，然后重新加载页面。",
     ok: "知道了",
@@ -1540,6 +1594,7 @@ const languages = {
       "“我的头灯还亮着。你看得见吗？”",
       "“你们看到太阳了吗？”",
       "“你也看见它转头了吗？”",
+      "“别松开我的手。”",
     ],
     chapters: [
       {
@@ -1663,6 +1718,16 @@ const languages = {
         roles: ["躯干","推车","纸箱","无头","头部","背负","倒挂","双人","三个模型"],
         panel: "SHIROGANE",
       },
+      {
+        name: "废弃精神病院",
+        site: "月城医院",
+        intro: "病区早已封闭。脚下的隔离室里，却有人在敲天花板。",
+        warning: "让活人抓住你的手。在幽灵爬上来前关上通风口。出现“拉”时连按同一个按钮。",
+        outside: "到了消防梯，我们终于松了口气。",
+        waiting: "天花板下仍有敲击声。",
+        roles: ["护士","病人","护工","访客"],
+        panel: "TSUKISHIRO",
+      },
     ],
     endings: [
       { title: "坏结局", voice: "还有那么多扇窗亮着灯。", last: "呼叫按钮的灯还在闪。" },
@@ -1687,7 +1752,7 @@ const languages = {
     tapMode: "탭 패턴",
     arrowMode: "방향 탭",
     unavailable: "코드를 사용하려면 HTTPS로 게임을 열어 주세요.",
-    tagline: "열두 개의 이야기, 단 하룻밤.\n살아 있는 이들을 집으로 보내세요.",
+    tagline: "열세 개의 이야기, 단 하룻밤.\n살아 있는 이들을 집으로 보내세요.",
     headphones: "헤드폰 착용을 권장합니다",
     start: "게임 시작",
     resume: "이어하기",
@@ -1717,6 +1782,7 @@ const languages = {
       complete: "연습 완료. 장 선택 화면으로 돌아갈 수 있어요.",
     },
     cadence: {tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르세요", keep: "유지…", release: "놓으세요!"},
+    vent: {"enter":"천장 위로","room":"방","close":"환기구 닫기","pull":"당겨","wait":"올려다보는 얼굴을 살피세요.","exit":"비상계단","lost":"무언가 따라왔다","view":"폐정신병원","aboard":"천장 위 인원"},
     lessons: [
       ["승객 태우기", "문은 자동으로 열립니다. 50층부터 로비까지 사람들을 데려가세요. 한 명씩 탈 때마다 승객 수가 늘어나는지 확인하세요.", "누구를 남겨 두고 가느냐에 따라 결말이 달라집니다. 귀신이 하나라도 타면 게임이 끝납니다."],
       ["귀신 알아보기", "눈과 목, 입가를 살피세요. 주인 없는 발자국, 인형을 안은 여자, 기어 오는 학생을 조심하세요.", "귀신도 살려 달라고 애원합니다. 04장부터는 등을 보이고 앉아 있던 사람이 갑자기 돌아서서 달려들기도 합니다."],
@@ -1724,7 +1790,8 @@ const languages = {
       ["편의점", "03장. ▲를 짧게 누르면 조금 열리고, 길게 누르면 계속 올라갑니다. 손을 떼면 멈춥니다. ¼에서 손을 뗀 뒤 ▲를 다시 누르면 들입니다. 거절하려면 닫힐 때까지 ▼를 누르세요.", "떠 있는 발, 거꾸로 흐르는 피, 따로 움직이는 신발은 위험 신호입니다. 사람도 몸을 숙일 수 있습니다. 걸리면 ▼ 신호를 따르세요."],
       ["마지막 버스", "05장에서는 최대한 많은 승객을 태우세요. 종점에서 모두 내리면 버스는 다시 출발합니다. 탑승 인원은 계속 누적됩니다.", "다른 승객을 흉내 내는 귀신을 조심하세요. 일시 정지 버튼이나 P 키로 잠시 쉴 수 있습니다."],
       ["심야 전철", "07장에서는 역마다 초록색 버튼으로 문을 여세요. 사람들을 태운 뒤 귀신이 타기 전에 주황색 버튼으로 닫으세요.", "평소에는 스페이스바로 문을 조작합니다. 습격을 받으면 불이 켜진 순서대로 누르세요. ←는 초록색, →는 주황색입니다. Ⅱ에서는 다시 켜질 때까지 기다리세요."],
-      ["마네킹 창고","12장에서는 직원들이 옮기는 짐을 보세요. 부서진 마네킹도 안전할 수 있어요. 고개가 살짝 기울거나 새끼손가락이 순간 움찔하는지 살피세요. 회전판이 잠깐 멈추는 건 정상입니다. 손목이나 고개가 따로 움직이는지 살피세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요."],
+      ["천장 위","09장. 사람은 자동으로 끌어 올립니다. 미끄러지거나 붙잡히면 ‘당겨’에 뜬 횟수만큼 누르세요. 환기구를 닫으면 다음 방으로 기어갑니다.","얼굴과 손을 살피세요. 귀신이 하나라도 들어오면 끝입니다."],
+      ["마네킹 창고","13장에서는 직원들이 옮기는 짐을 보세요. 부서진 마네킹도 안전할 수 있어요. 고개가 살짝 기울거나 새끼손가락이 순간 움찔하는지 살피세요. 회전판이 잠깐 멈추는 건 정상입니다. 손목이나 고개가 따로 움직이는지 살피세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요."],
     ],
     motion: "불빛이 깜빡입니다. 깜빡임을 끄려면 기기에서 동작 줄이기를 켠 뒤 새로고침하세요.",
     ok: "확인",
@@ -1876,6 +1943,7 @@ const languages = {
       "“제 헤드램프가 아직 켜져 있어요. 보이세요?”",
       "“이제 해가 보이나요?”",
       "“방금 고개 돌리는 거 봤어요?”",
+      "“내 손을 놓지 마세요.”",
     ],
     chapters: [
       {
@@ -1998,6 +2066,16 @@ const languages = {
         waiting: "사원증을 다시 세어 본다. 아직 내려오지 않은 사람이 있다.",
         roles: ["몸통","손수레","상자","머리 없음","머리","등에 업기","거꾸로","두 명","세 개"],
         panel: "SHIROGANE",
+      },
+      {
+        name: "폐정신병원",
+        site: "쓰키시로 병원",
+        intro: "오래전 폐쇄된 병동이다. 발밑 격리실에서 누군가 천장을 두드린다.",
+        warning: "사람이 손을 잡게 두세요. 귀신이 오르기 전에 환기구를 닫으세요. ‘당겨’가 뜨면 같은 버튼을 연타하세요.",
+        outside: "비상계단에서야 숨을 돌렸다.",
+        waiting: "천장 아래에서 아직도 두드리는 소리가 난다.",
+        roles: ["간호사","환자","직원","방문객"],
+        panel: "TSUKISHIRO",
       },
     ],
     endings: [

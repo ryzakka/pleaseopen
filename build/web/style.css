@@ -944,30 +944,30 @@ form button {
 }
 
 /* The bus is a single moving view, including its destination blind. */
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) #view {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) #view {
   inset:0!important; margin:auto;
   width:min(100%,177.78dvh)!important; height:100%!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) .tools {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) .tools {
   display:flex;top:10px!important;left:8px!important;
   width:auto!important;height:44px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) #count {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) #count {
   left:4%!important;bottom:5%;top:auto!important;width:auto!important;height:34px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) #close {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) #close {
   left:auto!important;top:auto!important;right:10%;bottom:9%;
   width:clamp(61px,13dvh,115px)!important;height:clamp(61px,13dvh,115px)!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) #hint {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) #hint {
   left:50%!important;top:auto!important;transform:translateX(-50%);
   bottom:13%;width:47%!important;height:36px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]).portrait #hint {bottom:23%;width:90%!important}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]).portrait #hint {bottom:23%;width:90%!important}
 #cab[data-chapter="6"].portrait #close {right:7%;bottom:4%}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]).portrait #count {bottom:7%}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) :is(#close,#railOpen)::before {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]).portrait #count {bottom:7%}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) :is(#close,#railOpen)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -982,7 +982,7 @@ form button {
     radial-gradient(circle at 90% 90%, #161412 2%, #837059 2.5%, transparent 4%),
     url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDAiIGhlaWdodD0iMTQwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii40NiIgbnVtT2N0YXZlcz0iMyIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz48L2ZpbHRlcj48cGF0aCBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMjEiIGZpbHRlcj0idXJsKCNuKSIgZD0iTTAgMGgxNDB2MTQwSDB6Ii8+PC9zdmc+Cg==), linear-gradient(115deg, #736650, #2d2721 36%, #453931 60%, #0f0e0c);
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"]) #close:disabled.pushed #key {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) #close:disabled.pushed #key {
   filter: brightness(.66);
   box-shadow: 0 0 4px #190901;
 }
@@ -1167,7 +1167,7 @@ form button {
 .filmstrip {
   position:relative;
   display:grid;
-  grid-template-columns: repeat(12,minmax(0,1fr));
+  grid-template-columns: repeat(13,minmax(0,1fr));
   flex:none;
   gap:clamp(6px,.8vw,20px);
   padding:clamp(12px,1.7dvh,25px) 0;
@@ -1224,7 +1224,7 @@ form button {
 .filmstrip button:enabled:is(:hover,[aria-pressed="true"]) canvas {filter:none}
 .filmstrip button[aria-pressed="true"] {box-shadow:0 0 0 1px #c54734}
 .filmstrip button[aria-pressed="true"] span {background:#a12d20;color:#fff0db}
-#lessons {grid-template-columns: repeat(7,minmax(0,1fr))}
+#lessons {grid-template-columns: repeat(8,minmax(0,1fr))}
 #lessons canvas {object-position:50% 32%}
 #motionNotice {max-width:42ch}
 #prologue {background:#030304;overflow:hidden}
@@ -1323,7 +1323,9 @@ form button {
   #story.locked .panorama {height:66dvh}
   #story.locked .caption {margin-bottom:5dvh}
   #story.locked #warning {font-size:clamp(13px,3.55vw,18px)}
-  #chapters {grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1.4vw,12px)}
+  #chapters {grid-template-columns:repeat(14,minmax(0,1fr));gap:clamp(3px,1vw,9px)}
+  #chapters button {grid-column:span 2}
+  #chapters button:nth-child(8) {grid-column:2/span 2}
   #chapters button {height:clamp(46px,min(14vw,8dvh),92px)}
   .filmstrip button svg {margin-top:12px}
   .filmstrip span {padding:.12em .26em;font-size:clamp(11px,2.7vw,15px)}
@@ -1925,3 +1927,18 @@ form button {
   #tapes button {padding:8px;min-height:118px}
   #vault h2 {letter-spacing:0}
 }
+
+/* Tsukishiro's single brass catch stays under the thumb in portrait. */
+#ventNumber {display:none}
+#game #cab[data-chapter="12"] #ventNumber {
+  display:block;position:absolute;top:max(18px,env(safe-area-inset-top));right:4%;
+  padding:.38em .8em;color:#e6d7be;font:600 clamp(12px,1.9dvh,17px) monospace;
+  letter-spacing:.08em;text-transform:uppercase;background:#100e0bcb;
+  border:1px solid #99816872;box-shadow:0 2px 6px #0009;pointer-events:none
+}
+#cab[data-chapter="12"] #hint {bottom:1.6%;font-size:clamp(13px,2.25dvh,19px)}
+#cab[data-chapter="12"].portrait #hint {bottom:20%;width:96%!important}
+#cab[data-chapter="12"] #close {right:7%;bottom:7%}
+#cab[data-chapter="12"] :is(#key,#close) {border-radius:13%}
+#cab[data-chapter="12"].gripping #key {box-shadow:0 0 15px #ff9619;filter:brightness(1.45)}
+#cab[data-chapter="12"].gripping #hint {color:#ffc36c;letter-spacing:.12em;background:#180904dc}

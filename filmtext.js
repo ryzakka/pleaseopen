@@ -80,6 +80,11 @@ Yang Bernyawa|Yang Bernyawa|The Living|命あるもの|有生命的人|살아 �
 Kudengar mereka bercakap di luar. Aku mencoba ikut bicara, sekadar memastikan.|Aku dengar mereka berbual di luar. Aku cuba bersuara, sekadar hendak memastikan.|I heard them talking outside. I tried to speak too, just to make sure.|外で話す声がした。念のため、私も声を出してみた。|外面有人在说话。我也试着出了声，只是想确认一下。|밖에서 말소리가 들렸다. 나도 확인하고 싶어 입을 열어 봤다.
 Koleksi Baru|Koleksi Baharu|New Arrivals|新しいコレクション|新藏品|새로운 수집품
 Aku begitu takut membiarkan sesuatu masuk… sampai lupa ada yang minta tolong.|Aku terlalu takut membenarkan sesuatu masuk… hingga terlupa ada yang meminta tolong.|I was so afraid of letting something in… I forgot someone needed my help.|何かを入れるのが怖くて…助けを求める人のことを忘れた。|我太怕放进来什么东西……竟忘了还有人在求救。|무언가 들어올까 봐 겁이 나서… 살려 달라는 사람을 잊었다.
+Aku berjanji tak akan melepas tangan mereka.|Aku berjanji takkan melepaskan tangan mereka.|I promised I wouldn’t let go.|その手を離さないと約束した。|我答应过不会松手。|그 손을 놓지 않겠다고 약속했다.
+Tangan terakhir|Tangan terakhir|The Last Hand|最後の手|最后一只手|마지막 손
+Tangan terakhir yang kutarik justru membantuku berdiri.|Orang terakhir yang kutarik membantu aku bangun.|The last person I pulled up helped me to my feet.|最後に引き上げた人が、今度は私を起こしてくれた。|最后被我拉上来的人，伸手扶我站了起来。|마지막으로 끌어 올린 사람이 나를 일으켜 줬다.
+Ketukan dari bawah|Ketukan dari bawah|Knocks Below|足もとの音|脚下的敲击声|발밑의 노크
+Sudah di luar pun, aku masih mendengar ketukan itu.|Walaupun sudah di luar, aku masih terdengar ketukan itu.|Even outside, I could still hear the knocking.|外に出ても、まだあの音が聞こえた。|到了外面，我还听得见那阵敲击声。|밖으로 나와서도 그 소리가 들렸다.
 `;
   const photos = `
 Telur dadar hari Minggu selalu dibuat berdua.|Setiap Ahad, telur dadar dimasak berdua.|Sunday omelettes were always a job for two.|日曜の卵焼きはいつも二人で作った。|周日的煎蛋总是两个人一起做。|일요일 달걀말이는 늘 둘이 만들었다.

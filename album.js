@@ -12,20 +12,20 @@ const Album = (() => {
     "f32 m49 m7 m42","m26 m21 m31 f18","f20 f22 f33 m34","m34 f23 m22 m34 m69 f68",
     "f15 m15 f29 m46","m31 m24 m24 m42","f26 m67 m21 f26 m30 f66 m15 m44","f38 m46 m35 f23",
     "f22 m21 f68 m39 f32 m22","m39 m25 m28 m22","m29 m23 m26",
-    "m22 f23 m32 m37 f27 m26 m30 m25 m49","f25 m27 f59 m39",
+    "m22 f23 m32 m37 f27 m26 m30 m25 m49","f26 m65 m28 f32","f25 m27 f59 m39",
   ].map(row => row.split(" "));
   // Roles, relationship, shared photograph. Only real people in this run
   // can be paired. Pairing must never move a stop or add an NPC.
   const bonds = [
     [0,2,0,0],[0,3,1,1],[0,1,2,8],[0,4,3,19],[0,1,4,5],[0,2,5,10],
-    [1,5,6,7],[0,3,1,6],[0,1,2,3],[0,2,2,9],[0,1,5,10],[0,2,2,11],
+    [1,5,6,7],[0,3,1,6],[0,1,2,3],[0,2,2,9],[0,1,5,10],[0,2,2,11],[0,1,3,19],
   ];
   const pick = (list,random) => list[Math.floor(random()*list.length)];
   function memoriesFor(c,age) {
     if (age < 13) return [2,4,14,17,16,0,21];
     if (age < 21) return [5,3,6,17,15,10,14,16,18];
     if (age >= 65) return [7,19,13,12,1,22,6,23];
-    const local = [[0,4,2],[1,13],[3,16],[19,7],[5,17],[9,21],[1,6],[6,18],[14,16],[9,21],[9,10,21],[11,23]][c];
+    const local = [[0,4,2],[1,13],[3,16],[19,7],[5,17],[9,21],[1,6],[6,18],[14,16],[9,21],[9,10,21],[11,23],[19,7,13]][c];
     return [...local,8,10,12,13,14,15,16,18,19,20,22,23,11,1,6];
   }
   function cast(c, levels, random = Math.random) {
@@ -35,7 +35,7 @@ const Album = (() => {
       for (const a of level.actors) {
         if (a.kind !== "H") continue;
         const r = a.role ?? 9 + (a.skin ?? 0);
-        const type = a.role == null ? roles[12][a.skin ?? 0] : a.helper ? "f23" : roles[c][r];
+        const type = a.role == null ? roles.at(-1)[a.skin ?? 0] : a.helper ? "f23" : roles[c][r];
         const base = Number(type.slice(1));
         // Draw without replacement within a costume. A returning identity
         // has the same name, age, costume and set of keepsakes on other runs.

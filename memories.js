@@ -210,6 +210,8 @@ function memoryScene() {
         g.fillRect(x, 0, side * 490, 480);
       }
     }
+  } else if (shot.exterior===ventId) {
+    ventStill(g,0);
   } else {
     const tile = chapter===dollId ? (shot.lobby ? 11 : 10) : chapter===mineId ? 9 : chapter === 6 ? 7 : shot.lobby ? 5 : shot.exterior === siteId ? 8 : shot.exterior === 5 ? 6 : shot.exterior;
     refugeScene(g, tile, shot, move);

@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   el("makerIcon").decode(),
   ...[
-    "afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
+    "ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
     ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
@@ -177,19 +177,21 @@ let stops,
   lastFrame;
 function equipCabin() {
   cab.dataset.chapter = chapter;
+  cab.classList.remove("gripping");
   cab.classList.toggle("lift", isLift(chapter));
   ride = null;
   cab.style.removeProperty("--shift");
   cab.style.removeProperty("--spill");
   for (const key of ["view","count","close"]) {
     const tag = key === "count" ? "aboard" : key;
-    el(key).setAttribute("aria-label", (chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
+    el(key).setAttribute("aria-label", (chapter===ventId ? words.vent : chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
   }
   el("railOpen").hidden = chapter !== 7 && chapter !== shopId;
   el("railOpen").setAttribute("aria-label", chapter === shopId ? words.shop.open : words.rail.open);
   if (!isLift(chapter)) {
     elevator = { model: chapter };
-    if (chapter === shopId) shopKeys();
+    if (chapter === ventId) ventKey(el("key"));
+    else if (chapter === shopId) shopKeys();
     else if (chapter === 7) railKeys();
     else busButton(el("key"));
   } else if (elevator?.model !== chapter) {
@@ -218,8 +220,9 @@ function start() {
   equipCabin();
   nextRoom=AfterHours.route(chapter);
   npcRate = chapters[chapter].rate;
-  if (chapter === shopId) {
-    startShop();
+  if (chapter === shopId || chapter===ventId) {
+    if (chapter===ventId) startVent();
+    else startShop();
     lastFrame = performance.now();
     draw();
     requestAnimationFrame(frame);
@@ -251,7 +254,7 @@ function start() {
   if (isLift(chapter) && chapter !== dollId) {
     for (const level of stops)
       Stride.landing(level, chapter, level.rate ?? chapters[chapter].rate, roomBounds);
-    Leap.plan(stops,chapterNumber(chapter),reduced,chapters[chapter].rate,haunting);
+    Leap.plan(stops,reelOrder.indexOf(chapter)+1,reduced,chapters[chapter].rate,haunting);
     Struggle.plan(stops,chapter,chapters[chapter].rate,reduced,haunting);
     Rescue.plan(stops,chapter,chapters[chapter].rate,seal,reduced,haunting,Math.random,lastRescue);
   }
@@ -325,6 +328,7 @@ function arrive() {
   } else fx.door(true);
 }
 function closeLift() {
+  if (chapter===ventId) return pressVent();
   if (chapter === shopId) return pressShop(false);
   if (busPause.open) return;
   if (state === "travel" && stop.snag) {
@@ -523,6 +527,7 @@ function boardPassenger(a) {
 }
 function stepGame(dt) {
   if (state === "memory") return advanceMemory(dt);
+  if (chapter===ventId) return updateVent(dt);
   if (chapter === shopId) return updateShop(dt);
   if (chapter === 7) busRun.clock += dt;
   if (state === "platform") return;
@@ -1216,6 +1221,7 @@ function drawBoarding() {
 
 function draw() {
   if (state === "memory") return memoryScene();
+  if (chapter===ventId) { renderVent(ventVisit); present(); return; }
   if (chapter === shopId) { renderShop(visitor, shift.seconds); present(); return; }
   if (!isLift(chapter)) {
     if (state === "caught") {
@@ -1510,8 +1516,8 @@ el("pauseBus").onclick = () => {
   if (isLift(chapter) || !["visit", "travel", "exit", "platform"].includes(state)) return;
   el("pauseTitle").textContent = words.bus.pause;
   busPause.querySelector(".kicker").textContent = chapters[chapter].site;
-  el("busStats").textContent = chapter === shopId ? shopStats() : busStats();
-  el("endBus").textContent = chapter === shopId ? words.shop.quit : words.bus.end;
+  el("busStats").textContent = chapter===ventId ? ventLabel()+" · "+words.score(passengers.length,missed) : chapter === shopId ? shopStats() : busStats();
+  el("endBus").textContent = chapter===ventId ? words.menu : chapter === shopId ? words.shop.quit : words.bus.end;
   fx.pause();
   busPause.showModal();
 };
@@ -1522,6 +1528,7 @@ busPause.onclose = () => {
 };
 el("endBus").onclick = () => {
   busPause.close();
+  if (chapter===ventId) { state="result";goHome();return; }
   if (chapter === shopId) finishShop("quit");
   else endBus(false);
 };

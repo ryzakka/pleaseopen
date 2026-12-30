@@ -13,6 +13,7 @@ const districts = [
   ["霞埠頭", "Kasumi-futo", "4-9-1"],
   ["黒岩山", "Kuroiwa-yama", "2-8-4"],
   ["白銀通", "Shirogane-dori", "5-7-2"],
+  ["月城町","Tsukishiro-cho","4-7-9"],
 ];
 function streetAddress(n) {
   const [area, roman, block] = districts[n];
@@ -26,6 +27,7 @@ if (typeof module !== "undefined") module.exports = { streetAddress };
 
 // The same 3:2 negatives are used in the selector, strip and opening shot.
 function streetPhoto(g, n) {
+  if (n===ventId) return printTile(g,art.ventFilm,0);
   if (n === dollId) return printTile(g,art.shirogane,0);
   if (n === mineId) return printTile(g,art.mine,3);
   if (n === siteId) {
@@ -42,6 +44,7 @@ function printTile(g, sheet, n) {
     0, 0, g.canvas.width, g.canvas.height);
 }
 function hallPhoto(g, n) {
+  if (n===ventId) return printTile(g,art.ventFilm,1);
   if (n === shopId) return shopPhoto(g, true);
   const [sheet, tile] = locationTile(n, [0, 1, 2, 0, 1, 1, 0, 0, null, 7, 0, 3][n]);
   const image = art[sheet];
@@ -51,7 +54,8 @@ function hallPhoto(g, n) {
 }
 function lessonPhoto(g, page) {
   const { width: w, height: h } = g.canvas;
-  if (page === 6) {
+  if (page===6) return ventPhoto(g);
+  if (page === 7) {
     hallPhoto(g,dollId);
     sprite(carrierImage(0,1),w*.34,h*1.56,h*1.53,1,g);
     sprite(carrierImage(2,1),w*.67,h*1.56,h*1.53,1,g);
@@ -95,10 +99,10 @@ function setPrint(canvas, n, tutorial) {
     inscription.lang = "ja";
     frame.append(inscription);
   }
-  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","人形"][n]
+  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","人形"][n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = !tutorial && n===dollId ? "十二" : !tutorial && n===mineId ? "十一" : "一二三四五六七八九十"[tutorial ? n : chapterNumber(n)-1];
+  seal.textContent = [..."一二三四五六七八九十","十一","十二","十三"][tutorial?n:chapterNumber(n)-1];
   if (seal.textContent.length > 1) seal.style.height = "2.5em";
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
@@ -191,10 +195,10 @@ function chapterCard(n) {
   el("warning").textContent = locked ? chapterRequirement(previous, n) : c.warning;
   el("enter").disabled = locked || !ready;
   el("chapterGuide").hidden = locked || !ready;
-  el("enter").textContent = !ready ? words.loading : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
+  el("enter").textContent = !ready ? words.loading : n===ventId ? words.vent.enter : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))
-    : logbook.record(n) == null ? words.capacity(c.target) + (n===mineId ? "  /  B50\u00a0↑\u00a000" : "  /  50 → 01")
+    : logbook.record(n) == null ? n===ventId ? words.vent.room+" 01 → "+Vent.rooms+"  /  "+c.target+" 人" : words.capacity(c.target) + (n===mineId ? "  /  B50\u00a0↑\u00a000" : "  /  50 → 01")
     : words.record(logbook.latest[scoreSlot(n)], logbook.record(n), c.target);
   setPrint(el("photo"), n, false);
   filmstrip(false, n);
@@ -444,7 +448,7 @@ function lastPassenger(g, actor) {
 // epilogue must never replace the ghost, the score or the surviving cast.
 function prepareResult(lost, landing) {
   const c = chapters[chapter];
-  const bus = !isLift(chapter);
+  const bus = !isLift(chapter) && chapter!==ventId;
   const status = lost ? "lost" : bus ? "stopped" : !missed ? "saved"
     : passengers.length ? "arrived" : "empty";
   el("result").dataset.end = status;
@@ -456,7 +460,7 @@ function prepareResult(lost, landing) {
   const seal = document.createElement("b");
   seal.textContent = "終";
   const inscription = {
-    lost: "最後の乗客", stopped: "運行終了", saved: "全員生還",
+    lost: chapter===ventId ? "天井裏の影" : "最後の乗客", stopped: "運行終了", saved: "全員生還",
     arrived: "残された人々", empty: "静寂",
   };
   el("scrollTitle").replaceChildren(inscription[status], seal);
@@ -464,7 +468,10 @@ function prepareResult(lost, landing) {
   photo.width = 900;
   photo.height = 600;
   const g = photo.getContext("2d");
-  if (chapter === shopId) shopResultPhoto(g, lost);
+  if (chapter===ventId) {
+    if (lost) ventPhoto(g,killer);
+    else printTile(g,art.ventFilm,missed?3:2);
+  } else if (chapter === shopId) shopResultPhoto(g, lost);
   else if (lost) lastPassenger(g, killer);
   else if (bus) streetPhoto(g, chapter);
   else {

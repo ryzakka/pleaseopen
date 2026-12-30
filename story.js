@@ -7,18 +7,21 @@ const shopId = 8;
 const siteId = 9;
 const mineId = 10;
 const dollId = 11;
+const ventId = 12;
 // The first three lessons teach the shared controls, then each needs its own chapter.
-const lessonChapters = [null, null, null, shopId, 6, 7, dollId];
+const lessonChapters = [null, null, null, shopId, 6, 7, ventId, dollId];
 const isLift = id => id < 6 || id === siteId || id === mineId || id === dollId;
-const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId, mineId, dollId];
+// Published leap sheets and film reels keep their original row numbers.
+const reelOrder = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId, mineId, dollId, ventId];
+const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, ventId, 5, siteId, mineId, dollId];
 const chapterNumber = id => campaign.indexOf(id) + 1;
 const following = id => campaign[chapterNumber(id)];
 const milestones = { 6: 25, 7: 32 };
 const previousMilestones = { 6: 20, 7: 25 };
 // Preserve saved slots independently of campaign order. Rail and shop
 // have their own records. New lift scores go at the end.
-const scoreSlot = id => id === dollId ? 9 : id === mineId ? 8 : id === siteId ? 7 : id < 7 ? id : -1;
-const targets = [...liftTargets, 24, 26, 28, 25];
+const scoreSlot = id => id === ventId ? 10 : id === dollId ? 9 : id === mineId ? 8 : id === siteId ? 7 : id < 7 ? id : -1;
+const targets = [...liftTargets, 24, 26, 28, 25, 18];
 const rescueTotal = targets.reduce((sum, n) => sum+n, 0);
 const chapterSettings = [
   { hour: "23.46", height: [0.94, 1, 0.71, 1], rate: 0.72, tone: "#542006" },
@@ -33,6 +36,7 @@ const chapterSettings = [
   { hour: "04.53", height: [1.01,.95,1.04,.98], rate: 1.08, tone: "#68351e" },
   { hour: "05.02", height: [1,.96,1.04], rate: 1.12, tone: "#183832" },
   { hour: "05.09", height: [1,.96,1,1.02,.95,1,.99,.98,.96], rate: 1, tone: "#344235" },
+  { hour: "01.58", height:[1,1,1,1], rate:1, tone:"#33463e" },
 ];
 const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
 function chapterList(pack) {
@@ -357,7 +361,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
 
 if (typeof module !== "undefined")
   module.exports = {
-    chapters, targets, scoreSlot, campaign, chapterNumber, following, milestones,
+    chapters, targets, scoreSlot, campaign, chapterNumber, following, milestones, reelOrder,
     fitRoomDoor,
     dressRoute,
     locationTile,
@@ -412,7 +416,12 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   }
   // Chapter previews and play access must agree, including older saves
   // where a school result can predate the bus passenger milestone.
+  // Players who could already enter Kurogane keep it, even with no score
+  // in the inserted chapter. Never grant this exemption to a new save.
+  const priorFactory = saved?.priorFactory === true ||
+    (Array.isArray(saved?.best) && saved.best.length<=10 && best[3]!=null && available(3));
   function prerequisite(id) {
+    if (id===5 && priorFactory) return null;
     if (testing || id === campaign[0] || id <= legacy) return null;
     const previous = campaign[campaign.indexOf(id) - 1];
     if (!available(previous) || !cleared(previous)) return previous;
@@ -435,7 +444,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   }
   function save() {
     if (testing) return;
-    try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy, priorUnlocks })); } catch {}
+    try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy, priorUnlocks, priorFactory })); } catch {}
   }
   // Snapshot access once, before the first new run. Even an empty list must
   // persist so a later score of 20 or 25 cannot qualify by reloading the page.

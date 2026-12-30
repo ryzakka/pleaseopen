@@ -6,7 +6,7 @@ let distressFrame = null;
 // Only unlisted stops have a lead-in. Normal passengers and the mannequin
 // inspection window must never give away the identity of the visitor.
 function impendingJam() {
-  if (reduced || chapter === shopId) return null;
+  if (reduced || chapter===ventId || chapter === shopId) return null;
   if (state === "travel" && stop.snag)
     return Distress.warning(stop.snag.release - (t-hold));
   if (state !== "visit" || isFinite(shut)) return null;
@@ -26,6 +26,7 @@ function drillProgress(event) {
   return index / Math.max(1,stops.length-2);
 }
 function doorTarget() {
+  if (chapter===ventId) return;
   if (state === "travel" && stop.snag && t-hold >= stop.snag.release)
     return [stop.snag, "cage", t-hold];
   if (state !== "visit") return;
@@ -199,7 +200,7 @@ function paintCue(p, chapter, panel, box, title, steps) {
   const action = wait ? "stop" : beat ? (lit ? "now" : "beat") :
     stage.type === "tap" ? "tap" : !pressing ? "hold" : elapsed >= stage.duration ? "release" : "keep";
   const label = words.cadence;
-  const text = label[action];
+  const text = chapter===ventId && action==="tap" ? words.vent.pull : label[action];
   const left = stage.n - p.hits;
   const sign = stage.open ? "← " : chapter === 7 ? "→ " : chapter === shopId ? "▼ " : "";
   const message = (wait ? "" : sign) + text + (!wait && stage.type !== "hold" ? "  ×" + left : "");

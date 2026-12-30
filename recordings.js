@@ -9,8 +9,9 @@ function filmLibrary() {
   return testFilms.get(logbook);
 }
 const filmWords = () => FilmText[document.documentElement.lang] || FilmText.en;
-const filmIndex = c => (chapterNumber(c)-1)*5;
+const filmIndex = c => (reelOrder.indexOf(c))*5;
 function filmPlace(c,p) {
+  if (c===ventId) return words.vent.room+" "+digits(p.floor);
   if (c===shopId) return p.place;
   if (c===6 || c===7) return digits(p.number)+" · "+p.place;
   return c===mineId ? "B"+digits(p.floor) : words.floor(digits(p.floor));
@@ -25,7 +26,7 @@ function filmScript(tape) {
   const transit = c===6 || c===7;
   const tag = chapters[c].site + (transit ? "  /  "+labels[12] : "");
   const shots = [{establish:c, tag, line:copy.chapters[index], duration:3.8}];
-  const outcome = {illustration:good?"reunion":"absence",tile:chapterNumber(c)-1,
+  const outcome = {illustration:good?"reunion":"absence",tile:reelOrder.indexOf(c),
     knocks:!good && c===mineId, tag, line:copy.chapters[index+(good?2:4)], duration:5.15};
   if (good && (isLift(c)||c===6)) {
     const escape = chapterShots(c,[],aboard,words)[0];
@@ -69,10 +70,12 @@ function recordChapter(c,saved,lost) {
   return tape;
 }
 function stillTile(g,img,tile) {
+  if (tile===reelOrder.indexOf(ventId)) return ventStill(g,img===art.reunion?2:3);
   const w = img.width/3, h = img.height/4;
   g.drawImage(img,tile%3*w+3,Math.floor(tile/3)*h+3,w-6,h-6,0,0,960,480);
 }
 function keepsakeFrame(c,p) {
+  if (c===ventId) return ventSprite(false,p.role,2);
   if (c===7) return villageFrame(p,0,false,false);
   if (c===shopId) return [p.role<3 ? art.shopCast : art.shopStaff,...shopperFrames[p.role][0]];
   if (p.role==null) return human(p.skin,0,false);
@@ -92,6 +95,7 @@ function drawPortrait(g,p,x,h,light=1) {
   g.restore();
 }
 function lastLocation(g,p) {
+  if (chapter===ventId) return ventStill(g,p.hall,art.ventRooms);
   if (chapter===shopId) {
     if (p.hall==null) shopPhoto(g,true);
     else {
@@ -174,7 +178,7 @@ function openArchive() {
       if (tape) {
         total++;
         g.scale(.3,.3);
-        stillTile(g,good?art.reunion:art.absence,chapterNumber(c)-1);
+        stillTile(g,good?art.reunion:art.absence,reelOrder.indexOf(c));
         button.onclick=()=>replayTape(tape,button);
       } else {
         const pixels=g.createImageData(288,144);
@@ -192,7 +196,7 @@ function openArchive() {
     }
     grid.append(row);
   }
-  el("vaultTitle").textContent=copy.labels[0]+"   "+digits(total)+" / 24";
+  el("vaultTitle").textContent=copy.labels[0]+"   "+digits(total)+" / "+(campaign.length*2);
   vault.showModal();
   vault.scrollTop=0;
 }
