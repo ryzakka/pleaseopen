@@ -7,18 +7,19 @@ dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
 ## Komunitas
 
-Ikon obrolan di beranda berada di antara bahasa dan pengaturan. Pesan baru
-muncul sebentar dan lencana merah menghitung pesan yang belum dibaca.
-Di pemilihan bab, obrolan muncul tepat di bawah tombol kembali. Saat bermain,
-dua atau tiga pesan terakhir tampil sebagai teks kecil di kanan atas tanpa
-menangkap sentuhan. Chat saat bermain aktif secara bawaan. Pilihan yang
-sebelumnya disimpan pemain tetap berlaku.
+Ketuk ikon obrolan di antara bahasa dan pengaturan di beranda untuk membuka
+halaman Komunitas layar penuh. Lencana merah menghitung pesan yang belum dibaca
+dan hilang saat obrolan dibuka.
 
-Ketuk ikon untuk mengetik dan menghapus tanda belum dibaca. Permainan dijeda
-selama kolom ketik terbuka. Ikon penggeser membuka pengaturan nama dan tampilan.
-Ikon perbesar membuka Komunitas layar penuh tanpa menghapus draf pesan.
-Jika ikon dimatikan, buka ikon obrolan di bagian atas Pengaturan untuk
-mengaktifkannya kembali. Esc menutup obrolan.
+Di pemilihan bab dan saat bermain, hingga sepuluh pesan terbaru tampil di kanan
+atas sesuai ruang layar. Pilih *Ketuk untuk mengetik* untuk menampilkan kolom
+pesan dan tombol kirim. Setelah pesan terkirim, keduanya disembunyikan lagi.
+Ketuk ikon kecil untuk membaca riwayat. Permainan dijeda selama panel terbuka.
+
+Ikon penggeser membuka pengaturan nama dan tampilan. Ikon perbesar membuka
+Komunitas layar penuh tanpa menghapus draf pesan. Chat saat bermain aktif
+secara bawaan. Jika ikon dimatikan, buka ikon obrolan di bagian atas
+Pengaturan untuk mengaktifkannya kembali. Esc menutup obrolan.
 
 Nama, kunci tamu acak dan preferensi disimpan di peramban. Menghapus data
 situs mengganti identitas tamu. Nama bebas dipilih, jadi perhatikan kode

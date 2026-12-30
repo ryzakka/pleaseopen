@@ -4,6 +4,10 @@
   const $ = id => document.getElementById(id);
   const chat = $("chat"), radio = $("radio"), air = $("air"), log = $("transmissions");
   const alias = $("alias"), message = $("message"), notice = $("radioNotice");
+  const tapLabels = {
+    id:"Ketuk untuk mengetik", en:"Tap to type", "ms-MY":"Ketik untuk menaip",
+    ja:"タップして入力", "zh-Hans":"轻触输入", ko:"탭하여 입력"
+  };
   const labels = {
     id: "Komunitas|Global|Menghubungkan…|Luring · mencoba lagi|online|Nama|Penghuni|Tulis pesan…|Kirim|Pesan publik · Jangan bagikan data pribadi|Belum ada pesan. Mulai obrolan.|Tunggu sebentar sebelum mengirim lagi.|Gagal mengirim. Coba lagi.|Periksa nama dan isi pesan.|Pengaturan chat|Layar penuh|Panel kecil|Tutup|Ikon chat|Chat saat bermain|Pesan transparan|Lencana pesan baru|Opasitas pesan|Terhubung",
     en: "Community|Global|Connecting…|Offline · retrying|online|Name|Resident|Write a message…|Send|Public chat · Keep personal details private|No messages yet. Start the conversation.|Wait a moment before sending again.|Could not send. Try again.|Check your name and message.|Chat settings|Full screen|Small panel|Close|Chat icon|Chat during play|Live overlay|Unread badge|Message opacity|Connected",
@@ -36,6 +40,8 @@
   function language() {
     copy = (labels[document.documentElement.lang] || labels.en).split("|");
     $("chatTitle").textContent = copy[0];
+    $("tapToChat").textContent = $("tapToWrite").textContent =
+      tapLabels[document.documentElement.lang] || tapLabels.en;
     $("room").textContent = copy[1];
     $("aliasLabel").textContent = copy[5];
     alias.value = read("name",copy[6]);
@@ -85,6 +91,7 @@
     if (!allowLive || (!pinned && air.classList.contains("pinned"))) air.replaceChildren();
     air.classList.toggle("pinned",pinned);
     corner.hidden = !enabled || !!header || chat.open;
+    $("tapToChat").hidden = !allowLive || !pinned || radio.hidden;
     renderCorner();
     air.style.opacity = $("opacityChat").value/100;
     chat.style.setProperty("--live-opacity",air.style.opacity);
@@ -106,9 +113,19 @@
       place();
     };
   });
+  function composer(show) {
+    $("broadcast").hidden = !show;
+    $("tapToWrite").hidden = show;
+    log.scrollTop = log.scrollHeight;
+  }
+  function startTyping() {
+    composer(true);
+    message.focus({preventScroll:true});
+  }
   function resize(full) {
     chat.classList.toggle("wide",full);
     (full ? $("broadcast") : $("radioOptions")).prepend($("chatName"));
+    composer(full);
     label($("resizeChat"),copy[full?16:15]);
     $("resizeChat").querySelector("use").setAttribute("href",full?"#shrink":"#expand");
     log.scrollTop = log.scrollHeight;
@@ -128,7 +145,7 @@
   }
   window.visualViewport?.addEventListener("resize",fitKeyboard);
   window.visualViewport?.addEventListener("scroll",fitKeyboard);
-  function openOverlay() {
+  function openChat(full, typing = false) {
     if (chat.open) return;
     paused = ["visit","travel","platform"].includes(state);
     if (paused) fx.pause();
@@ -140,15 +157,17 @@
     chat.style.setProperty("--chat-top",Math.max(8,anchor.top)+"px");
     chat.style.setProperty("--chat-right",Math.max(10,innerWidth-anchor.right)+"px");
     chat.showModal();
-    resize(false);
+    resize(full);
     fitKeyboard();
     place();
-    message.focus({preventScroll:true});
+    if (typing) startTyping();
     refresh();
   }
   $("tune").onclick = () => tune($("radioOptions").hidden);
   $("resizeChat").onclick = () => resize(!chat.classList.contains("wide"));
-  radio.onclick = openOverlay;
+  radio.onclick = () => openChat(radio.parentElement === menuTools);
+  $("tapToChat").onclick = () => openChat(false,true);
+  $("tapToWrite").onclick = startTyping;
   $("closeChat").onclick = () => chat.close();
   chat.onclick = e => { if (e.target===chat) chat.close(); };
   chat.onclose = () => {
@@ -158,7 +177,7 @@
   };
   // Stop capture-phase game shortcuts too, without suppressing text editing.
   window.addEventListener("keydown",e=>{
-    if (chat.open || radio.contains(e.target)) e.stopPropagation();
+    if (chat.open || radio.contains(e.target) || e.target===$("tapToChat")) e.stopPropagation();
   },true);
 
   function lineFor(row) {
@@ -169,9 +188,21 @@
   }
   function renderCorner() {
     if (!allowLive || !pinned) return;
-    const latest = [...rows.keys()].sort((a,b)=>b-a).slice(0,3).reverse();
+    const latest = [...rows.keys()].sort((a,b)=>b-a).slice(0,10).reverse();
     air.replaceChildren(...latest.map(id=>lineFor(rows.get(id))));
+    fitFeed();
   }
+  // Fit whole messages, newest first, after wrapping or rotating the phone.
+  function fitFeed() {
+    if (!allowLive || !pinned || !air.clientWidth) return;
+    const lines = [...air.children];
+    lines.forEach(line=>line.hidden=false);
+    const limit = parseFloat(getComputedStyle(air).maxHeight);
+    const bottom = lines.at(-1)?.getBoundingClientRect().bottom;
+    const cutoff = lines.findIndex(line=>bottom-line.getBoundingClientRect().top <= limit+1);
+    for (const line of lines.slice(0,cutoff)) line.hidden=true;
+  }
+  window.addEventListener("resize",fitFeed);
   function paint() {
     const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
     const ordered = [...rows.keys()].sort((a,b)=>a-b);
@@ -275,6 +306,7 @@
       save("name",name);
       notice.classList.remove("error");
       notice.textContent = copy[9];
+      if (!chat.classList.contains("wide")) composer(false);
       accessible = true;
       status();
     } catch (err) {
@@ -283,7 +315,7 @@
     } finally {
       message.readOnly = false;
       $("send").disabled = false;
-      if (chat.open) message.focus();
+      if (chat.open && !$("broadcast").hidden) message.focus();
     }
   };
   language();

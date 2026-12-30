@@ -163,7 +163,7 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.13.1</span>
+        <span class="release">v1.13.2</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -411,7 +411,12 @@
         <path d="M3 5h18v13H11l-5 3v-3H3zM7 10v3m3-5v7m3-6v5m3-4v3"/>
       </svg><small hidden></small>
     </button>
-    <div id="chatCorner"><div id="air" aria-hidden="true"></div></div>
+    <div id="chatCorner">
+      <div id="chatStream">
+        <div id="air" aria-hidden="true"></div>
+        <button id="tapToChat" class="typeHint" aria-haspopup="dialog" aria-controls="chat" hidden></button>
+      </div>
+    </div>
     <dialog id="chat" aria-labelledby="chatTitle">
       <section id="frequency">
         <div id="chatArt" aria-hidden="true">
@@ -435,6 +440,7 @@
             <label><input type="range" min="35" max="100" id="opacityChat"><span></span></label>
           </section>
           <div id="transmissions" tabindex="0" role="log" aria-live="polite"></div>
+          <button id="tapToWrite" class="typeHint" aria-controls="broadcast" hidden></button>
           <form id="broadcast" autocomplete="off" novalidate>
             <label id="chatName"><span id="aliasLabel"></span><input form="broadcast" id="alias" maxlength="18" required spellcheck="false"></label>
             <div><input id="message" maxlength="240" required enterkeyhint="send"><button id="send"><svg viewBox="0 0 24 24"><path d="m3 4 18 8-18 8 3-8zM6 12h15"/></svg></button></div>
