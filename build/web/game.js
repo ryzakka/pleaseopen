@@ -48,7 +48,7 @@ const languages = {
       complete: "Pola selesai. Kamu siap kembali ke pilihan bab.",
     },
     cadence: {tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tekan tahan", keep: "Tahan…", release: "Lepas!"},
-    vent: {"enter":"Naik ke plafon","room":"Ruang","close":"Tutup ventilasi","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga darurat","lost":"Sesuatu ikut naik","view":"Rumah Sakit Jiwa","aboard":"Orang di atas plafon"},
+    vent: {"enter":"Naik ke plafon","room":"Ruang","open":"Buka ventilasi","close":"Tutup ventilasi","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga darurat","lost":"Sesuatu ikut naik","view":"Rumah Sakit Jiwa","aboard":"Orang di atas plafon"},
     lessons: [
       ["Tunggu penumpang", "Pintu terbuka sendiri. Antar penghuni dari lantai 50 ke lobi. Biarkan mereka masuk sampai angka penumpang bertambah.", "Yang tertinggal menentukan akhir bab. Jika satu hantu masuk, permainan berakhir."],
       ["Kenali hantu", "Perhatikan mata, leher, dan senyum. Waspadai langkah tanpa sosok, perempuan dengan boneka, dan murid yang merayap.", "Hantu bisa ikut meminta tolong. Mulai bab 04, sosok yang duduk membelakangimu bisa tiba-tiba menerkam."],
@@ -56,7 +56,7 @@ const languages = {
       ["Minimarket", "Bab 03. Ketuk ▲ untuk membuka sedikit atau tahan agar pintu terus naik. Lepas untuk berhenti. Di ¼, tekan ▲ lagi untuk menerima atau ketuk ▼ sampai rapat untuk menolak.", "Kaki melayang, darah yang naik, atau gerakan kaki tambahan menandakan bahaya. Siapa pun bisa merunduk. Saat macet, ikuti aba-aba ▼."],
       ["Bus terakhir", "Di bab 05, naikkan sebanyak mungkin penumpang. Setiap kali mereka turun di terminal, bus berangkat lagi. Skor terus bertambah.", "Waspadai sosok yang meniru penumpang. Ketuk ikon jeda atau tekan P untuk berhenti sejenak."],
       ["KRL malam", "Di bab 07, tekan hijau untuk membuka pintu di setiap stasiun. Tunggu manusia naik. Tekan jingga untuk menutup sebelum hantu masuk.", "Spasi untuk pintu biasa. Saat disergap, ikuti lampu. Ketuk ← hijau atau → jingga sesuai urutan. Tanda Ⅱ berarti tunggu lampu menyala lagi."],
-      ["Di atas plafon","Bab 09. Orang akan ditarik otomatis. Jika terpeleset atau disambar, ketuk sesuai angka TARIK. Setelah mereka aman, tutup ventilasi untuk merangkak ke ruang berikutnya.","Waspadai wajah dan tangan saat mereka mendongak. Jika hantu masuk, permainan berakhir."],
+      ["Di atas plafon","Bab 09. Tombol kisi (Spasi) membuka dan menutup ventilasi. Saat tangan menyala, tahan atau ketuk tombol tangan (↑) sesuai petunjuk. Jika muncul angka, lepas lalu ketuk sebanyak itu.","Waspadai wajah dan tangan saat mereka mendongak. Jika hantu masuk, permainan berakhir."],
       ["Gudang Manekin","Di Bab 13, amati barang bawaan pegawai. Manekin patah bisa aman. Amati baik-baik. Kepalanya mungkin miring sedikit atau kelingkingnya bergerak sekejap. Putaran tersendat itu wajar. Waspadai pergelangan tangan atau kepala penari yang bergerak sendiri.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
@@ -331,7 +331,7 @@ const languages = {
         name: "Rumah Sakit Jiwa",
         site: "RSJ Tsukishiro",
         intro: "Bangsal ini sudah lama ditutup. Di bawah kakiku, seseorang mengetuk plafon dari dalam ruang isolasi.",
-        warning: "Biarkan manusia meraih tanganmu. Tutup kisi sebelum hantu naik. Saat muncul TARIK, ketuk tombol yang sama berulang kali.",
+        warning: "Buka kisi. Gunakan tombol tangan untuk menarik orang. Begitu mereka aman, tutup kisi sebelum hantu naik.",
         outside: "Di tangga darurat, akhirnya kami bisa bernapas lega.",
         waiting: "Dari bawah plafon masih terdengar ketukan.",
         roles: ["Perawat","Pasien","Petugas","Pengunjung"],
@@ -403,7 +403,7 @@ const languages = {
       complete: "Corak selesai. Anda boleh kembali ke pilihan bab.",
     },
     cadence: {tap: "Ketuk", beat: "Ikut rentak", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tekan dan tahan", keep: "Tahan…", release: "Lepas!"},
-    vent: {"enter":"Naik ke siling","room":"Bilik","close":"Tutup jeriji","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga kecemasan","lost":"Ada yang ikut naik","view":"Hospital Psikiatri","aboard":"Orang di atas siling"},
+    vent: {"enter":"Naik ke siling","room":"Bilik","open":"Buka jeriji","close":"Tutup jeriji","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga kecemasan","lost":"Ada yang ikut naik","view":"Hospital Psikiatri","aboard":"Orang di atas siling"},
     lessons: [
       ["Tunggu penumpang", "Pintu terbuka sendiri. Bawa penghuni dari tingkat 50 ke lobi. Tunggu sehingga bilangan penumpang bertambah sebelum menutup pintu.", "Nasib mereka yang tertinggal menentukan kesudahan bab. Jika satu hantu masuk, permainan tamat."],
       ["Kenal pasti hantu", "Perhatikan mata, leher dan senyuman mereka. Awas jika terdengar tapak kaki tanpa kelibat sesiapa, atau terlihat wanita membawa anak patung dan murid yang merangkak.", "Hantu juga boleh merayu minta tolong. Mulai bab 04, orang yang duduk membelakangi anda boleh menerkam secara tiba-tiba."],
@@ -411,7 +411,7 @@ const languages = {
       ["Pasar mini", "Bab 03. Ketuk ▲ untuk membuka sedikit atau tahan supaya pintu terus naik. Lepaskan untuk berhenti. Pada bukaan ¼, tekan ▲ lagi untuk membenarkan masuk atau ketuk ▼ hingga rapat untuk menolak.", "Kaki terapung, darah mengalir ke atas atau sepasang kaki tambahan menandakan bahaya. Sesiapa pun boleh menunduk. Jika tersekat, ikut isyarat ▼."],
       ["Bas terakhir", "Dalam bab 05, bawa seramai mungkin penumpang. Setiap kali mereka turun di terminal, bas bergerak semula. Markah terus bertambah.", "Awas, ada yang menyamar sebagai penumpang. Ketuk ikon jeda atau tekan P untuk berhenti sebentar."],
       ["Tren malam", "Dalam bab 07, tekan butang hijau untuk membuka pintu di setiap stesen. Tunggu manusia naik. Tekan butang jingga untuk menutup pintu sebelum hantu masuk.", "Tekan bar ruang untuk pintu biasa. Apabila diserang, ikut lampu. Ketuk ← hijau atau → jingga mengikut turutan. Apabila Ⅱ muncul, tunggu lampu menyala semula."],
-      ["Di atas siling","Bab 09. Mereka ditarik secara automatik. Jika tergelincir atau disambar, ketik mengikut angka TARIK. Tutup jeriji untuk merangkak ke bilik seterusnya.","Perhatikan muka dan tangan mereka. Jika hantu masuk, permainan tamat."],
+      ["Di atas siling","Bab 09. Butang jeriji (Space) membuka dan menutup lubang udara. Apabila butang tangan (↑) menyala, tekan dan tahan atau ketik mengikut arahan. Jika nombor muncul, lepaskan dan ketik sebanyak itu.","Perhatikan muka dan tangan mereka. Jika hantu masuk, permainan tamat."],
       ["Gudang patung peraga", "Bab 13. Perhatikan patung yang dibawa pekerja. Patung yang patah mungkin selamat. Kepalanya mungkin senget sedikit atau jari kelingkingnya bergerak seketika. Putaran tapak kadangkala tersekat. Awas jika pergelangan tangan atau kepala penari bergerak sendiri.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup."],
     ],
     motion: "Lampu mungkin berkelip. Aktifkan Kurangkan Gerakan pada peranti dan muatkan semula halaman untuk mematikan kesan ini.",
@@ -663,7 +663,7 @@ const languages = {
         name: "Hospital Psikiatri",
         site: "Hospital Tsukishiro",
         intro: "Wad ini sudah lama ditutup. Ada orang mengetuk siling dari dalam bilik pengasingan.",
-        warning: "Biarkan mereka berpaut. Tutup jeriji sebelum hantu naik. Apabila TARIK muncul, ketik butang yang sama berulang kali.",
+        warning: "Buka jeriji. Tarik mereka dengan butang tangan. Sebaik sahaja mereka selamat, tutup jeriji sebelum hantu naik.",
         outside: "Kami menarik nafas lega di tangga kecemasan.",
         waiting: "Masih ada ketukan dari bawah siling.",
         roles: ["Jururawat","Pesakit","Petugas","Pelawat"],
@@ -723,7 +723,7 @@ const languages = {
       complete: "Pattern complete. You can return to chapter select.",
     },
     cadence: {tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Press and hold", keep: "Hold…", release: "Release!"},
-    vent: {"enter":"Enter crawlspace","room":"Room","close":"Close vent","pull":"PULL","wait":"Watch who looks up.","exit":"Fire escape","lost":"Something followed you up","view":"Psychiatric Hospital","aboard":"People in the crawlspace"},
+    vent: {"enter":"Enter crawlspace","room":"Room","open":"Open vent","close":"Close vent","pull":"PULL","wait":"Watch who looks up.","exit":"Fire escape","lost":"Something followed you up","view":"Psychiatric Hospital","aboard":"People in the crawlspace"},
     lessons: [
       ["Let people in", "Doors open automatically. Bring people down from floor 50 to the lobby. Wait for the passenger count to rise as each person boards.", "Who you leave behind changes the ending. If a single ghost enters, the game is over."],
       ["Spot the ghost", "Check their eyes, necks and smiles. Watch for footprints without a body, a woman carrying a doll and a crawling student.", "Ghosts may beg for help. From chapter 04, a seated figure facing away can suddenly turn and lunge."],
@@ -731,7 +731,7 @@ const languages = {
       ["Minimarket", "Chapter 03. Tap ▲ to lift a little or hold to raise the shutter. Release to stop. At ¼, press ▲ again to admit or tap ▼ until sealed to refuse.", "Floating feet, rising blood or extra moving shoes mean danger. Anyone can crouch. If jammed, follow the ▼ cues."],
       ["Last bus", "Pick up as many people as you can in chapter 05. Everyone gets off at the terminal, then the bus sets out again. Your score carries over.", "Watch for ghosts copying other riders. Tap pause or press P to take a break."],
       ["Night train", "In chapter 07, press green to open at each station. Let people board, then press orange to close before a ghost gets in.", "Space operates normal doors. During an attack, follow the lights. Tap ← green or → orange in order. At Ⅱ, wait for the light to return."],
-      ["Above the ceiling","Chapter 09. You pull people up automatically. If they slip or get grabbed, tap as many times as PULL shows. Close the vent to crawl to the next room.","Check their faces and hands as they look up. Let one spirit through and it’s over."],
+      ["Above the ceiling","Chapter 09. Use the grille switch (Space) to open and close the vent. When the hand lights up, hold or tap it (↑) as shown. If a number appears, let go and tap that many times.","Check their faces and hands as they look up. Let one spirit through and it’s over."],
       ["Mannequin Storage","In Chapter 13, watch what the staff carry. Broken mannequins can be safe. Watch for a slight tilt of the head or a brief twitch of the little finger. The turntable may stutter on its own. Watch for a wrist or a head moving on its own.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
@@ -1006,7 +1006,7 @@ const languages = {
         name: "Psychiatric Hospital",
         site: "Tsukishiro Hospital",
         intro: "The ward closed years ago. Someone in the isolation room is knocking on the ceiling beneath my feet.",
-        warning: "Let people reach for you. Close the vent before a spirit climbs in. When PULL appears, tap the same button repeatedly.",
+        warning: "Open the vent. Use the hand button to pull people up. Once they’re safe, shut the grille before a spirit gets through.",
         outside: "On the fire escape we finally caught our breath.",
         waiting: "The knocking under the ceiling never stopped.",
         roles: ["Nurse","Patient","Orderly","Visitor"],
@@ -1078,7 +1078,7 @@ const languages = {
       complete: "練習完了。章選択に戻れます。",
     },
     cadence: {tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
-    vent: {"enter":"天井裏へ","room":"部屋","close":"通気口を閉める","pull":"引け","wait":"見上げる顔を確かめろ。","exit":"非常階段","lost":"何かが登ってきた","view":"廃精神科病院","aboard":"天井裏の人数"},
+    vent: {"enter":"天井裏へ","room":"部屋","open":"通気口を開ける","close":"通気口を閉める","pull":"引け","wait":"見上げる顔を確かめろ。","exit":"非常階段","lost":"何かが登ってきた","view":"廃精神科病院","aboard":"天井裏の人数"},
     lessons: [
       ["人を乗せる", "扉は自動で開きます。50階からロビーまで人を送り届けます。人が乗り込んで、人数が増えるのを待ちましょう。", "誰を残したかで結末が変わります。幽霊が一体でも乗るとゲームオーバーです。"],
       ["幽霊を見抜く", "目や首、口元に注目。姿のない足跡、人形を抱えた女、床をはう生徒に気をつけてください。", "幽霊も助けを求めます。第04章からは、背を向けて座る人が振り向いて襲うこともあります。"],
@@ -1086,7 +1086,7 @@ const languages = {
       ["閉店後", "第03章。▲を押すと少し開き、長押しで上がり続ける。離すと止まる。¼で一度離し、再び▲で中に入れる。断る時は閉まるまで▼を押す。", "浮いた足、上る血、余分な靴に注意。人間も幽霊もしゃがむ。止まったら▼の合図に従う。"],
       ["終バス", "第05章はできるだけ多くの人を乗せます。全員が終点で降りても、運行と乗車人数の記録は続きます。", "乗客をまねる幽霊に注意。一時停止ボタンかPキーで休憩できます。"],
       ["終電", "第07章では各駅で緑のボタンを押して扉を開けます。人が乗ったら幽霊が入る前に橙のボタンで閉めましょう。", "通常はスペースで開閉。襲われたら光るボタンを順に押す。緑は左キー、橙は右キー。Ⅱで再点灯を待つ。"],
-      ["天井裏","第09章。人は自動で引き上げる。滑ったり掴まれたりしたら「引け」の回数だけ押せ。通気口を閉じて次の部屋へ進め。","顔と手をよく見ろ。霊を一体でも入れたら終わりだ。"],
+      ["天井裏","第09章。格子ボタン（スペース）で通気口を開閉する。手のボタン（↑）が光ったら、指示に従って長押しか連打。数字が出たら一度離し、その回数だけ押せ。","顔と手をよく見ろ。霊を一体でも入れたら終わりだ。"],
       ["マネキン倉庫","第13章では従業員の荷物を見ろ。壊れていても安全なことがある。首がわずかに傾いたり、小指が一瞬動いたりしないか、よく見ろ。回転台が一瞬止まるのは普通だ。手首や首だけが動いたら危険だ。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
@@ -1361,7 +1361,7 @@ const languages = {
         name: "廃精神科病院",
         site: "月城病院",
         intro: "とうに閉鎖された病棟。足の下で、隔離室の誰かが天井を叩いている。",
-        warning: "人なら手を取れ。霊が登る前に通気口を閉めろ。「引け」が出たら同じボタンを連打しろ。",
+        warning: "格子を開け、手のボタンで人を引き上げろ。助けたら霊が入る前に格子を閉じろ。",
         outside: "非常階段で、ようやく息をついた。",
         waiting: "天井を叩く音がまだ聞こえる。",
         roles: ["看護師","患者","職員","見舞客"],
@@ -1433,7 +1433,7 @@ const languages = {
       complete: "练习完成。可以返回章节选择。",
     },
     cadence: {tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
-    vent: {"enter":"爬进吊顶","room":"房间","close":"关闭通风口","pull":"拉","wait":"看清抬头的人。","exit":"消防梯","lost":"有东西跟上来了","view":"废弃精神病院","aboard":"吊顶内的人数"},
+    vent: {"enter":"爬进吊顶","room":"房间","open":"打开通风口","close":"关闭通风口","pull":"拉","wait":"看清抬头的人。","exit":"消防梯","lost":"有东西跟上来了","view":"废弃精神病院","aboard":"吊顶内的人数"},
     lessons: [
       ["让乘客进来", "电梯门会自动打开。把乘客从50楼送到大堂。每进来一个人，确认乘客人数增加后再关门。", "留下了谁，会影响结局。只要有一个鬼混进来，游戏就会结束。"],
       ["辨认鬼魂", "留意眼睛、脖子和笑容。当心凭空出现的脚印、抱着玩偶的女人和爬行的学生。", "鬼也会求救。从第04章起，背对你坐着的人可能突然转身扑来。"],
@@ -1441,7 +1441,7 @@ const languages = {
       ["便利店", "第03章。轻触▲将卷帘门升起一点，长按持续升起，松手即停。升到¼时松手，再按▲放人进来，或连按▼直到门完全关上。", "双脚悬空、血滴倒流或多出一双移动的鞋，都意味着危险。谁都可能蹲下。卡住时跟随▼提示。"],
       ["末班公交", "第05章中，尽量多接乘客。到终点站后，乘客全部下车，公交车会再次出发，人数继续累计。", "当心模仿其他乘客的鬼。轻触暂停按钮或按P键可暂停游戏。"],
       ["夜班电车", "第07章中，每到一站，按绿色按钮开门。等乘客上车，在鬼进来之前按橙色按钮关门。", "平时可用空格键开关车门。遇袭时按顺序点击亮起的按钮。←是绿色，→是橙色。遇到Ⅱ，等灯重新亮起。"],
-      ["天花板上","第09章。你会自动把人拉上来。有人滑落或被抓住时，按“拉”显示的次数点击。关上通风口，爬到下一间。","看清脸和手。放进一个幽灵就会失败。"],
+      ["天花板上","第09章。按格栅键（空格）开关通风口。手掌键（↑）亮起后，按提示长按或连点。出现数字时先松开，再按显示的次数点击。","看清脸和手。放进一个幽灵就会失败。"],
       ["人体模型仓库","第13章要观察员工搬运的模型。残缺的模型也可能安全。仔细看，头可能微微一偏，小指也可能只动一下。转台偶尔卡顿是正常的。留意手腕或头部是否自己动了。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。"],
     ],
     motion: "游戏中有闪烁灯光。要关闭闪烁，请在设备上开启减少动态效果，然后重新加载页面。",
@@ -1722,7 +1722,7 @@ const languages = {
         name: "废弃精神病院",
         site: "月城医院",
         intro: "病区早已封闭。脚下的隔离室里，却有人在敲天花板。",
-        warning: "让活人抓住你的手。在幽灵爬上来前关上通风口。出现“拉”时连按同一个按钮。",
+        warning: "打开格栅，用手掌键把人拉上来。人一上来就关好格栅，别让幽灵爬进来。",
         outside: "到了消防梯，我们终于松了口气。",
         waiting: "天花板下仍有敲击声。",
         roles: ["护士","病人","护工","访客"],
@@ -1782,7 +1782,7 @@ const languages = {
       complete: "연습 완료. 장 선택 화면으로 돌아갈 수 있어요.",
     },
     cadence: {tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르세요", keep: "유지…", release: "놓으세요!"},
-    vent: {"enter":"천장 위로","room":"방","close":"환기구 닫기","pull":"당겨","wait":"올려다보는 얼굴을 살피세요.","exit":"비상계단","lost":"무언가 따라왔다","view":"폐정신병원","aboard":"천장 위 인원"},
+    vent: {"enter":"천장 위로","room":"방","open":"환기구 열기","close":"환기구 닫기","pull":"당겨","wait":"올려다보는 얼굴을 살피세요.","exit":"비상계단","lost":"무언가 따라왔다","view":"폐정신병원","aboard":"천장 위 인원"},
     lessons: [
       ["승객 태우기", "문은 자동으로 열립니다. 50층부터 로비까지 사람들을 데려가세요. 한 명씩 탈 때마다 승객 수가 늘어나는지 확인하세요.", "누구를 남겨 두고 가느냐에 따라 결말이 달라집니다. 귀신이 하나라도 타면 게임이 끝납니다."],
       ["귀신 알아보기", "눈과 목, 입가를 살피세요. 주인 없는 발자국, 인형을 안은 여자, 기어 오는 학생을 조심하세요.", "귀신도 살려 달라고 애원합니다. 04장부터는 등을 보이고 앉아 있던 사람이 갑자기 돌아서서 달려들기도 합니다."],
@@ -1790,7 +1790,7 @@ const languages = {
       ["편의점", "03장. ▲를 짧게 누르면 조금 열리고, 길게 누르면 계속 올라갑니다. 손을 떼면 멈춥니다. ¼에서 손을 뗀 뒤 ▲를 다시 누르면 들입니다. 거절하려면 닫힐 때까지 ▼를 누르세요.", "떠 있는 발, 거꾸로 흐르는 피, 따로 움직이는 신발은 위험 신호입니다. 사람도 몸을 숙일 수 있습니다. 걸리면 ▼ 신호를 따르세요."],
       ["마지막 버스", "05장에서는 최대한 많은 승객을 태우세요. 종점에서 모두 내리면 버스는 다시 출발합니다. 탑승 인원은 계속 누적됩니다.", "다른 승객을 흉내 내는 귀신을 조심하세요. 일시 정지 버튼이나 P 키로 잠시 쉴 수 있습니다."],
       ["심야 전철", "07장에서는 역마다 초록색 버튼으로 문을 여세요. 사람들을 태운 뒤 귀신이 타기 전에 주황색 버튼으로 닫으세요.", "평소에는 스페이스바로 문을 조작합니다. 습격을 받으면 불이 켜진 순서대로 누르세요. ←는 초록색, →는 주황색입니다. Ⅱ에서는 다시 켜질 때까지 기다리세요."],
-      ["천장 위","09장. 사람은 자동으로 끌어 올립니다. 미끄러지거나 붙잡히면 ‘당겨’에 뜬 횟수만큼 누르세요. 환기구를 닫으면 다음 방으로 기어갑니다.","얼굴과 손을 살피세요. 귀신이 하나라도 들어오면 끝입니다."],
+      ["천장 위","09장. 덮개 버튼(스페이스바)으로 환기구를 열고 닫습니다. 손 버튼(↑)이 켜지면 안내에 따라 길게 누르거나 연타하세요. 숫자가 뜨면 손을 뗐다가 표시된 횟수만큼 누르세요.","얼굴과 손을 살피세요. 귀신이 하나라도 들어오면 끝입니다."],
       ["마네킹 창고","13장에서는 직원들이 옮기는 짐을 보세요. 부서진 마네킹도 안전할 수 있어요. 고개가 살짝 기울거나 새끼손가락이 순간 움찔하는지 살피세요. 회전판이 잠깐 멈추는 건 정상입니다. 손목이나 고개가 따로 움직이는지 살피세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요."],
     ],
     motion: "불빛이 깜빡입니다. 깜빡임을 끄려면 기기에서 동작 줄이기를 켠 뒤 새로고침하세요.",
@@ -2071,7 +2071,7 @@ const languages = {
         name: "폐정신병원",
         site: "쓰키시로 병원",
         intro: "오래전 폐쇄된 병동이다. 발밑 격리실에서 누군가 천장을 두드린다.",
-        warning: "사람이 손을 잡게 두세요. 귀신이 오르기 전에 환기구를 닫으세요. ‘당겨’가 뜨면 같은 버튼을 연타하세요.",
+        warning: "덮개를 열고 손 버튼으로 사람을 끌어 올리세요. 사람이 올라오면 귀신이 들어오기 전에 덮개를 닫으세요.",
         outside: "비상계단에서야 숨을 돌렸다.",
         waiting: "천장 아래에서 아직도 두드리는 소리가 난다.",
         roles: ["간호사","환자","직원","방문객"],
@@ -4787,7 +4787,10 @@ const fx = (() => {
     duct(event,side,saved) {
       if(!ac || muted) return;
       const out=inHall(side*.39,.51);
-      if(event==="slide"){
+      if(event==="ready"){
+        knock(0,.074);
+        play(880,530,.16,.078,.012,false,master);
+      } else if(event==="slide"){
         creak(0,.49,1.13,.13);
         play(1420,366,.46,.16,0,true);
         knock(.04,.105);
@@ -18743,7 +18746,7 @@ const Vent = (() => {
       feet=(deck-tall-.23)*jump**2;
       if(caught>0) feet+=.54*ease(caught/.31)+.62*ease((caught-.30)/.40);
     } else {
-      const effort=v.room.need ? unit((v.taps-(1-ease((v.age-(v.lastTug??-1))/.14)))/r.need) : 0;
+      const effort=progress(v);
       const lift=ease(pull/climb.brace);
       feet=(grip+effort*.22)*(1-lift)*(1-fall)+(deck-tall+.20)*lift
         +.58*ease((pull-climb.brace)/(climb.knee-climb.brace))
@@ -18783,6 +18786,7 @@ const Vent = (() => {
       group.splice(1+Math.floor(random()*(group.length-1)),0,kind);
       sequence.push(...group);
     }
+    const gripStyle=cycle(3);
     return sequence.map((kind,i)=>{
       const heat=i/(rooms-1), side=random()<.5 ? -1 : 1;
       const actor=kind==="lone" ? null : {kind:"H",role:human(),lane:side};
@@ -18790,15 +18794,19 @@ const Vent = (() => {
       const spirit=threat ? {kind:"G",role:ghost(),move:approach()} : null;
       const steps=2.14+random()*.42-heat*.61;
       const reach=.68+steps;
-      const need=kind==="grab" || kind==="slip" ? 4+Math.floor(heat*3)+Math.floor(random()*2) : 0;
-      return {kind,actor,actors:actor?[actor]:[],spirit,hall:hall(),floor:i+1,side,reach,need,
+      const struggle=kind==="grab" || kind==="slip";
+      const tapsOnly=actor && !struggle && i>0 && gripStyle()===0;
+      const hold=!actor || tapsOnly ? 0 : struggle ? .52+.18*heat : .75+.33*heat;
+      const need=struggle ? 4+Math.floor(heat*3)+Math.floor(random()*2)
+        : tapsOnly ? 3+Math.floor(heat*2.5) : 0;
+      return {kind,hold,actor,actors:actor?[actor]:[],spirit,hall:hall(),floor:i+1,side,reach,need,
         margin:1.42-.58*heat+random()*.23+(soft?.57:0),
-        window:(.94+need*(.27-.06*heat))*(soft?1.5:1),
+        window:(1.58-.42*heat+hold+need*(.28-.06*heat)+(struggle?.57:0))*(soft?1.5:1),
         flicker:random()<.31 ? 1.05+random()*.48 : Infinity};
     });
   }
   function enter(room) {
-    return {room,age:0,phase:"watch",since:0,taps:0,safe:false,failed:false,shut:Infinity,
+    return {room,age:0,phase:"sealed",since:0,held:0,source:null,taps:0,safe:false,failed:false,shut:Infinity,
       attack:room.kind==="lone" ? room.reach : Infinity};
   }
   function change(v,phase) {v.phase=phase;v.since=v.age;}
@@ -18809,22 +18817,50 @@ const Vent = (() => {
     return r.kind==="grab" ? unit((time-r.reach-.94)/r.window) : 0;
   }
   function active(v) {
-    return v.phase==="assist" || v.phase==="watch" && v.age>=.65;
+    return v.phase==="sealed" || v.phase==="watch" && v.age>=.65 ||
+      v.phase==="assist" && v.source==null;
   }
+  // One switch runs the grille. Closing early always abandons the visitor.
   function press(v,emit=()=>{}) {
     if (!active(v)) return false;
-    if (v.phase==="assist") {
-      v.lastTug=v.age;
-      emit("tug");
-      if (++v.taps===v.room.need) change(v,"pull");
+    if (v.phase==="sealed") {
+      change(v,"watch");
     } else {
       v.shut=v.age;
       change(v,"closing");
-      emit("slide");
+    }
+    emit("slide");
+    return true;
+  }
+  function holding(v) {
+    return v.held<v.room.hold;
+  }
+  function progress(v) {
+    const r=v.room;
+    const weight=r.hold ? r.need ? .4 : 1 : 0;
+    const taps=v.taps-1+ease((v.age-(v.lastTug??-1))/.14);
+    return weight*(v.held/(r.hold||1))+(1-weight)*unit(taps/(r.need||1));
+  }
+  // Each contact belongs to one room and one input. A held press never
+  // supplies a tap when the grip slips and the instruction changes.
+  function tug(v,source,emit=()=>{}) {
+    if(v.phase!=="assist" || v.source!=null)return false;
+    v.source=source;
+    emit("tug");
+    if(!holding(v)){
+      v.lastTug=v.age;
+      if(++v.taps===v.room.need) {
+        v.source=null;
+        change(v,"pull");
+      }
     }
     return true;
   }
+  function release(v,source) {
+    if(v.source===source)v.source=null;
+  }
   function tick(v,dt,emit=()=>{}) {
+    if(v.phase==="sealed")return;
     const r=v.room, before=v.age;
     v.age+=dt;
     const crossed=t=>before<t && v.age>=t;
@@ -18844,9 +18880,22 @@ const Vent = (() => {
       if(crossed(v.since+climb.breach)) emit("caught");
       return elapsed>climb.end ? "lost" : undefined;
     }
-    if(crossed(.04)) emit("slide");
     if (v.phase==="assist") {
+      if(holding(v)) {
+        const remaining=Math.min(dt,Math.max(0,v.since+r.window-before));
+        v.held=Math.max(0,Math.min(r.hold,v.held+(v.source==null?-.55:1)*remaining));
+        if(!holding(v)){
+          if(!r.need) {
+            v.source=null;
+            change(v,"pull");
+            emit("tug");
+            return;
+          }
+          emit(r.kind==="grab"?"grab":"slip");
+        }
+      }
       if(elapsed>=r.window) {
+        v.source=null;
         v.failed=true;
         v.dropAt=v.age;
         change(v,"watch");
@@ -18870,14 +18919,14 @@ const Vent = (() => {
       for (let k=0;k<5;k++) if(crossed(.69+(r.reach-.68)*k/5)) emit("step");
       if (crossed(r.flicker)) emit("short");
       if (r.actor && crossed(r.reach+.94)) {
-        change(v,r.need?"assist":"pull");
-        emit(r.kind==="grab"?"grab":r.need?"slip":"tug");
+        change(v,"assist");
+        emit("ready");
       }
     }
     if(crossed(v.attack)) emit("rush");
     if(v.age>=v.attack+r.margin) {change(v,"caught");emit("claws");}
   }
-  return {route,enter,press,active,tick,goal,rooms,pursuit,unit,height,hatch,deck,climb};
+  return {route,enter,press,active,tug,release,holding,progress,tick,goal,rooms,pursuit,unit,height,hatch,deck,climb};
 })();
 if(typeof module!=="undefined") module.exports=Vent;
 
@@ -18887,16 +18936,25 @@ function ventSound(name) {
   if(name==="step") fx.step(Math.max(.4,ventVisit.room.reach-ventVisit.age)*2,ventVisit.room.side*.38);
   else fx.duct(name,ventVisit.room.side,passengers.length);
 }
-function ventControls() {
-  const v=ventVisit, w=words.vent, r=v.room;
-  const help=v.phase==="assist";
+function ventControls(v=ventVisit,practice=false) {
+  const w=words.vent, r=v.room, hand=el("railOpen");
+  const help=v.phase==="assist", sealed=v.phase==="sealed";
   closeButton.disabled=!Vent.active(v);
+  hand.disabled=!help;
   cab.classList.toggle("gripping",help);
-  closeButton.setAttribute("aria-label",help?w.pull:w.close);
-  if(el("aboard").textContent!==digits(passengers.length)) el("aboard").textContent=digits(passengers.length);
-  const hint=help ? w.pull+" × "+(r.need-v.taps)
-    : v.phase!=="watch" ? "" : v.safe||v.failed ? w.close : w.wait;
-  if(el("hint").textContent!==hint) el("hint").textContent=hint;
+  cab.classList.toggle("pulling",v.source!=null);
+  const grille=sealed?w.open:w.close;
+  if(closeButton.getAttribute("aria-label")!==grille){
+    closeButton.setAttribute("aria-label",grille);
+    ventKey(el("key"),sealed?"open":"close");
+  }
+  if(!practice && el("aboard").textContent!==digits(passengers.length))
+    el("aboard").textContent=digits(passengers.length);
+  const cue=Vent.holding(v) ? words.cadence.hold : words.cadence.tap+" × "+(r.need-v.taps);
+  const hint=sealed ? w.open : help ? w.pull+" · "+cue :
+    v.phase!=="watch" ? "" : v.safe||v.failed ? w.close : w.wait;
+  if(el("hint").textContent!==hint)el("hint").textContent=hint;
+  if(help)cab.style.setProperty("--grip",Vent.progress(v));
 }
 function enterVentRoom() {
   stop=stops[index];
@@ -18992,7 +19050,7 @@ function ventPhoto(g,killer) {
   g.fillRect(0,0,w,h);
   ventFigure(g,ventSprite(!!killer,killer?.role??0,killer?3:4),w*.5,h*.55,h*1.13);
 }
-function ventKey(canvas) {
+function ventKey(canvas,action) {
   const g=canvas.getContext("2d");
   g.clearRect(0,0,192,192);
   g.save();
@@ -19003,7 +19061,15 @@ function ventKey(canvas) {
   g.fillStyle=grad;g.globalAlpha=.63;g.fillRect(0,0,192,192);g.globalAlpha=1;
   g.fillStyle="#120f0d";g.fillRect(14,15,164,160);
   g.fillStyle="#ffb463";g.shadowColor="#ff4c00";g.shadowBlur=15;
-  g.fill(new Path2D("M52 37H140L96 73ZM52 155H140L96 119Z"));
+  if(action==="pull"){
+    g.fillStyle="#b6decd";g.shadowColor="#61a282";
+    g.fill(new Path2D("M68 150 L40 104 Q33 88 48 91 L66 107 V60 Q72 48 79 60 V93 H85 V45 Q92 32 99 45 V91 H105 V52 Q112 39 119 52 V95 H125 V69 Q132 55 139 69 V117 L126 150Z"));
+    g.shadowBlur=0;g.fillStyle="#17302a";
+    g.fill(new Path2D("M83 123 L102 102 L121 123 H109 V141 H95 V123Z"));
+    g.restore();
+    return;
+  }
+  g.fill(new Path2D(action==="open"?"M52 66H140L96 30ZM52 126H140L96 162Z":"M52 37H140L96 73ZM52 155H140L96 119Z"));
   for(let i=0;i<3;i++)g.fillRect(42,80+i*13,108,6);
   g.restore();
 }
@@ -19101,7 +19167,7 @@ const ductView=(()=>{
     const {feet,hands:palm,scale,reach,fall,pull}=Vent.height(v);
     const walk=Vent.unit((age-.68)/(r.reach-.68)), step=walk*5;
     const at=age-r.reach, role=r.actor.role;
-    const shiver=v.phase==="assist" && !reduced ? Math.sin(age*19) : 0;
+    const shiver=v.phase==="assist" && !reduced ? Math.sin(age*19)*(v.room.need?.86:.22) : 0;
     const up=smooth(pull/Vent.climb.brace);
     const turn=smooth((pull-.90)/.51);
     const crawl=Vent.unit((pull-1.29)/(Vent.climb.clear-1.29));
@@ -19113,12 +19179,13 @@ const ductView=(()=>{
     const size=ppm*scale*(.41+.39*walk+.12*reach-.10*up);
     const angle=.032*Math.sin(step*Math.PI)+shiver*.021+r.side*(.08*turn+.24*stride);
     shadow(g,258,95+walk*350,132+feet*32,38+feet*31,.86*alpha/(1+feet*3));
-    const grip=smooth((at-.38)/.57)*(1-fall)*(1-smooth((pull-.37)/.36));
+    const release=v.phase==="closing"?1-smooth((age-v.shut)/.22):1;
+    const grip=smooth((at-.38)/.57)*(1-fall)*(1-smooth((pull-.37)/.36))*release;
     const col=walk<1 ? Math.floor(step)%2 : at<.35 ? 2 : at<.68 ? 3 : 4;
     if(palm<Vent.deck) {
       const frame=pull>=.36 ? climbing(false,role,0) : ventSprite(false,role,col);
       ventFigure(g,frame,x,y,size,angle,alpha);
-      if(grip>0)return ()=>hands(g,x,y,size,grip,at>=.94&&!v.failed);
+      if(grip>0)return ()=>hands(g,x,y,size,grip,at>=.94&&!v.failed&&(v.source!=null || pull>0 || Vent.progress(v)>.01));
       return;
     }
     // Pin each palm to the near sill as the torso changes direction.
@@ -19185,7 +19252,7 @@ const ductView=(()=>{
       :z.jump>.72?climbing(true,a.role,1):z.jump>.31?climbing(true,a.role,0):ventSprite(true,a.role,col);
     ventFigure(g,rect,x,y,size,wall*r.side*.84+sway*.037,smooth((age-start)/.36));
   }
-  function draw(v,practice) {
+  function draw(v) {
     const g=busFrame.getContext("2d"), w=busFrame.width, h=busFrame.height;
     const age=v.age, elapsed=age-v.since;
     const breach=v.phase==="caught";
@@ -19234,14 +19301,14 @@ const ductView=(()=>{
     const survivor=person(g,v,age,left*540/size);
     light(g,v,age);
     throat(g);
-    const closed=practice??(shut?smooth(elapsed/.47):1-smooth(age/.62));
+    const closed=shut?smooth(elapsed/.47):1-smooth(age/.62);
     grille(g,closed);
     g.restore();
-    if(!closed){
+    if(!closed || shut){
       above?.();
       survivor?.();
     }
-    if(v.phase==="assist" && practice==null){
+    if(v.phase==="assist"){
       g.fillStyle="#090807";g.fillRect(90,502,360,9);
       g.fillStyle="#efab64";g.fillRect(90,503,360*Vent.unit(1-elapsed/v.room.window),6);
     }
@@ -19258,8 +19325,8 @@ const ductView=(()=>{
   }
   return {draw};
 })();
-function renderVent(v,practice) {
-  ductView.draw(v,practice);
+function renderVent(v) {
+  ductView.draw(v);
 }
 
 ;
@@ -25406,6 +25473,7 @@ function bindDoorActions() {
   }
   function cancel(id) {
     const c = contacts.get(id);
+    if (c?.vent) Vent.release(c.vent,id);
     if (c?.shop) releaseShop(c.shop, true);
     if (drill?.source === id) drill.p.held = null;
     contacts.delete(id);
@@ -25414,7 +25482,8 @@ function bindDoorActions() {
     const c = contacts.get(id);
     if (!c) return;
     contacts.delete(id);
-    if (c.shop) releaseShop(c.shop, false);
+    if (c.vent) Vent.release(c.vent,id);
+    else if (c.shop) releaseShop(c.shop, false);
     else if (c.drill === drill && drill) drillAction(c.open, true, id);
   }
   function suspend() {
@@ -25430,6 +25499,14 @@ function bindDoorActions() {
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
       if (e.button !== 0 || busPause.open) return;
+      if (chapter===ventId && state==="visit" && open) {
+        e.preventDefault();
+        if(!e.isPrimary || !Vent.tug(ventVisit,e.pointerId,ventSound))return;
+        button.setPointerCapture(e.pointerId);
+        contacts.set(e.pointerId,{vent:ventVisit});
+        ventControls();
+        return;
+      }
       if (!drill && open && chapter === shopId && state === "visit") {
         e.preventDefault();
         if (!e.isPrimary || !shopCan(visitor, true)) return;
@@ -25453,6 +25530,12 @@ function bindDoorActions() {
         return;
       }
       if (!open) closeLift();
+      else if(chapter===ventId) {
+        if(!e.detail && !e.pointerType && state==="visit" && !busPause.open){
+          if(Vent.tug(ventVisit,"click",ventSound))Vent.release(ventVisit,"click");
+          ventControls();
+        }
+      }
       else if (chapter === shopId) {
         // Only assistive clicks lack a preceding physical press.
         if (!e.detail && !e.pointerType) pressShop(true);
@@ -25463,6 +25546,16 @@ function bindDoorActions() {
   }
   document.addEventListener("keydown", e => {
     if (busPause.open) return;
+    if (chapter===ventId && state==="visit" && !el("trainer").open &&
+        (e.code==="ArrowUp" || (e.code==="Enter" && e.target===el("railOpen")))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat && !contacts.has(e.code) && Vent.tug(ventVisit,e.code,ventSound)) {
+        contacts.set(e.code,{vent:ventVisit});
+        ventControls();
+      }
+      return;
+    }
     if (!drill && chapter === shopId && state === "visit" && !el("trainer").open &&
         (e.code === "ArrowUp" || (e.code === "Enter" && e.target === el("railOpen")))) {
       e.preventDefault();
@@ -25515,12 +25608,7 @@ function practicePursuer(actor, motion) {
 }
 
 function practiceScene(level, seconds, closed, motion) {
-  if (chapter===ventId) {
-    const room={hall:0,side:-1,reach:1,kind:"grab",need:5,window:1,actor:{role:0},
-      spirit:{role:2,move:1},floor:1,flicker:Infinity};
-    renderVent({...Vent.enter(room),age:1.94+motion.u,since:1.94,phase:"assist",
-      taps:Math.round(motion.u*4)},closed);
-  } else if (chapter === 7) renderRail(level, seconds, closed);
+  if (chapter === 7) renderRail(level, seconds, closed);
   else if (chapter === 6) renderBus(level, seconds, closed);
   else if (chapter === shopId) {
     renderShop({phase:"practice", position:.55*(1-closed), age:seconds, motion,
@@ -25633,17 +25721,53 @@ function bindTraining() {
     if (!p.done || closed !== target) frameId = requestAnimationFrame(tick);
   }
 
+  // Rehearse a whole vent rescue with the same switches, timer and grip
+  // as the chapter. This visit has no access to the campaign counter.
+  let rehearsal;
+  function sound(name) {
+    if(name==="step")fx.step(1,0);
+    else fx.duct(name,rehearsal.room.side,0);
+  }
+  function drawRescue() {
+    ventControls(rehearsal,true);
+    renderVent(rehearsal);
+    present();
+  }
+  function startRescue() {
+    cancelAnimationFrame(frameId);
+    resetDrill();
+    p=source=null;
+    const rooms=Vent.route(Math.random,reduced);
+    const room=guided?rooms.find(r=>r.kind==="grab"):rooms.filter(r=>r.actor)[Math.floor(Math.random()*Vent.goal)];
+    if(guided)Object.assign(room,{hold:.6,need:4,window:6,margin:3});
+    rehearsal=Vent.enter(room);
+    previous=performance.now();
+    drawRescue();
+    frameId=requestAnimationFrame(rehearse);
+  }
+  function rehearse(now) {
+    if(!dialog.open || !rehearsal)return;
+    const v=rehearsal;
+    Vent.tick(v,Math.min(.08,(now-previous)/1000),sound);
+    previous=now;
+    drawRescue();
+    if(v.failed || v.phase==="caught" || v.phase==="closing"&&!v.safe){
+      left.disabled=right.disabled=true;
+      el("hint").textContent=words.training.retry;
+      if(v.age-(v.dropAt??v.since)>.68)return startRescue();
+    } else if(v.phase==="closing" && v.age-v.since>.5){
+      el("hint").textContent="✓";
+      return;
+    }
+    frameId=requestAnimationFrame(rehearse);
+  }
+
   function begin(slow) {
     guided = slow;
     mixButton.setAttribute("aria-pressed",!guided);
+    if(chapter===ventId)return startRescue();
+    rehearsal=null;
     template = practicePattern(chapterNumber(chapter),fault,guided,reduced);
-    if (chapter===ventId) {
-      const n=guided?4:5+Math.floor(Math.random()*3);
-      const budget=(guided?4:.94+n*.22)*(reduced?1.5:1);
-      template.stages=[{type:"tap",n,open:false,pause:0,cost:budget}];
-      template.budget=budget;
-      template.total=n;
-    }
     restart();
   }
 
@@ -25664,6 +25788,15 @@ function bindTraining() {
   }
 
   function input(open, up, key) {
+    if(dialog.open && rehearsal) {
+      if(up) {
+        Vent.release(rehearsal,key);
+        if(source===key)source=null;
+      } else if(open && Vent.tug(rehearsal,key,sound))source=key;
+      else if(!open && !rehearsal.failed)Vent.press(rehearsal,sound);
+      drawRescue();
+      return;
+    }
     if (!dialog.open || !p || retryIn > 0 || p.done || (up && key !== source)) return;
     const stage = p.stages[p.index];
     const scored = patternPress(p,open,up);
@@ -25684,6 +25817,7 @@ function bindTraining() {
   }
 
   function cancel() {
+    if (rehearsal)Vent.release(rehearsal,source);
     if (p) p.held = null;
     source = null;
   }
@@ -25707,20 +25841,25 @@ function bindTraining() {
     const button = contact(e);
     if (!button) return;
     e.stopPropagation();
-    if (!e.detail) input(button === left,false,"click");
+    if (!e.detail && !e.pointerType) {
+      input(button === left,false,"click");
+      if(rehearsal)input(true,true,"click");
+    }
   },true);
-  dialog.onkeydown = e => {
-    if (e.target === picker) return;
+  // Disabling the grille after opening may send keyboard focus back to
+  // the document. Keep the two shortcuts active for the modal's lifetime.
+  document.addEventListener("keydown",e => {
+    if (!dialog.open || e.target === picker) return;
     const arrows = chapter === 7 ? ["ArrowLeft","ArrowRight"] :
-      chapter === shopId ? ["ArrowUp","ArrowDown"] : [];
+      chapter === shopId ? ["ArrowUp","ArrowDown"] : rehearsal ? ["ArrowUp"] : [];
     if (!arrows.includes(e.code) && e.code !== "Space" &&
         !(contact(e) && e.code === "Enter")) return;
     e.preventDefault();
     if (!e.repeat) input(e.code === arrows[0] || (e.code === "Enter" && e.target === left),false,e.code);
-  };
-  dialog.onkeyup = e => {
-    if (source === e.code) input(p.stages[p.index].open,true,e.code);
-  };
+  });
+  document.addEventListener("keyup",e => {
+    if (dialog.open && source === e.code) input(!!rehearsal || p.stages[p.index].open,true,e.code);
+  });
   window.addEventListener("blur",cancel);
   document.addEventListener("visibilitychange",cancel);
   guidedButton.onclick = () => begin(true);
@@ -25759,7 +25898,7 @@ function bindTraining() {
   dialog.onclose = () => {
     if (dialog.open) return;
     cancelAnimationFrame(frameId);
-    p = source = null;
+    p = source = rehearsal = null;
     resetDrill();
     chapter = origin;
     left.disabled = right.disabled = true;
@@ -26304,7 +26443,7 @@ let stops,
   lastFrame;
 function equipCabin() {
   cab.dataset.chapter = chapter;
-  cab.classList.remove("gripping");
+  cab.classList.remove("gripping","pulling");
   cab.classList.toggle("lift", isLift(chapter));
   ride = null;
   cab.style.removeProperty("--shift");
@@ -26313,11 +26452,11 @@ function equipCabin() {
     const tag = key === "count" ? "aboard" : key;
     el(key).setAttribute("aria-label", (chapter===ventId ? words.vent : chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
   }
-  el("railOpen").hidden = chapter !== 7 && chapter !== shopId;
-  el("railOpen").setAttribute("aria-label", chapter === shopId ? words.shop.open : words.rail.open);
+  el("railOpen").hidden = ![7,shopId,ventId].includes(chapter);
+  el("railOpen").setAttribute("aria-label", chapter===ventId ? words.vent.pull : chapter === shopId ? words.shop.open : words.rail.open);
   if (!isLift(chapter)) {
     elevator = { model: chapter };
-    if (chapter === ventId) ventKey(el("key"));
+    if (chapter === ventId) ventKey(el("openKey"),"pull");
     else if (chapter === shopId) shopKeys();
     else if (chapter === 7) railKeys();
     else busButton(el("key"));

@@ -23,12 +23,7 @@ function practicePursuer(actor, motion) {
 }
 
 function practiceScene(level, seconds, closed, motion) {
-  if (chapter===ventId) {
-    const room={hall:0,side:-1,reach:1,kind:"grab",need:5,window:1,actor:{role:0},
-      spirit:{role:2,move:1},floor:1,flicker:Infinity};
-    renderVent({...Vent.enter(room),age:1.94+motion.u,since:1.94,phase:"assist",
-      taps:Math.round(motion.u*4)},closed);
-  } else if (chapter === 7) renderRail(level, seconds, closed);
+  if (chapter === 7) renderRail(level, seconds, closed);
   else if (chapter === 6) renderBus(level, seconds, closed);
   else if (chapter === shopId) {
     renderShop({phase:"practice", position:.55*(1-closed), age:seconds, motion,
@@ -141,17 +136,53 @@ function bindTraining() {
     if (!p.done || closed !== target) frameId = requestAnimationFrame(tick);
   }
 
+  // Rehearse a whole vent rescue with the same switches, timer and grip
+  // as the chapter. This visit has no access to the campaign counter.
+  let rehearsal;
+  function sound(name) {
+    if(name==="step")fx.step(1,0);
+    else fx.duct(name,rehearsal.room.side,0);
+  }
+  function drawRescue() {
+    ventControls(rehearsal,true);
+    renderVent(rehearsal);
+    present();
+  }
+  function startRescue() {
+    cancelAnimationFrame(frameId);
+    resetDrill();
+    p=source=null;
+    const rooms=Vent.route(Math.random,reduced);
+    const room=guided?rooms.find(r=>r.kind==="grab"):rooms.filter(r=>r.actor)[Math.floor(Math.random()*Vent.goal)];
+    if(guided)Object.assign(room,{hold:.6,need:4,window:6,margin:3});
+    rehearsal=Vent.enter(room);
+    previous=performance.now();
+    drawRescue();
+    frameId=requestAnimationFrame(rehearse);
+  }
+  function rehearse(now) {
+    if(!dialog.open || !rehearsal)return;
+    const v=rehearsal;
+    Vent.tick(v,Math.min(.08,(now-previous)/1000),sound);
+    previous=now;
+    drawRescue();
+    if(v.failed || v.phase==="caught" || v.phase==="closing"&&!v.safe){
+      left.disabled=right.disabled=true;
+      el("hint").textContent=words.training.retry;
+      if(v.age-(v.dropAt??v.since)>.68)return startRescue();
+    } else if(v.phase==="closing" && v.age-v.since>.5){
+      el("hint").textContent="✓";
+      return;
+    }
+    frameId=requestAnimationFrame(rehearse);
+  }
+
   function begin(slow) {
     guided = slow;
     mixButton.setAttribute("aria-pressed",!guided);
+    if(chapter===ventId)return startRescue();
+    rehearsal=null;
     template = practicePattern(chapterNumber(chapter),fault,guided,reduced);
-    if (chapter===ventId) {
-      const n=guided?4:5+Math.floor(Math.random()*3);
-      const budget=(guided?4:.94+n*.22)*(reduced?1.5:1);
-      template.stages=[{type:"tap",n,open:false,pause:0,cost:budget}];
-      template.budget=budget;
-      template.total=n;
-    }
     restart();
   }
 
@@ -172,6 +203,15 @@ function bindTraining() {
   }
 
   function input(open, up, key) {
+    if(dialog.open && rehearsal) {
+      if(up) {
+        Vent.release(rehearsal,key);
+        if(source===key)source=null;
+      } else if(open && Vent.tug(rehearsal,key,sound))source=key;
+      else if(!open && !rehearsal.failed)Vent.press(rehearsal,sound);
+      drawRescue();
+      return;
+    }
     if (!dialog.open || !p || retryIn > 0 || p.done || (up && key !== source)) return;
     const stage = p.stages[p.index];
     const scored = patternPress(p,open,up);
@@ -192,6 +232,7 @@ function bindTraining() {
   }
 
   function cancel() {
+    if (rehearsal)Vent.release(rehearsal,source);
     if (p) p.held = null;
     source = null;
   }
@@ -215,20 +256,25 @@ function bindTraining() {
     const button = contact(e);
     if (!button) return;
     e.stopPropagation();
-    if (!e.detail) input(button === left,false,"click");
+    if (!e.detail && !e.pointerType) {
+      input(button === left,false,"click");
+      if(rehearsal)input(true,true,"click");
+    }
   },true);
-  dialog.onkeydown = e => {
-    if (e.target === picker) return;
+  // Disabling the grille after opening may send keyboard focus back to
+  // the document. Keep the two shortcuts active for the modal's lifetime.
+  document.addEventListener("keydown",e => {
+    if (!dialog.open || e.target === picker) return;
     const arrows = chapter === 7 ? ["ArrowLeft","ArrowRight"] :
-      chapter === shopId ? ["ArrowUp","ArrowDown"] : [];
+      chapter === shopId ? ["ArrowUp","ArrowDown"] : rehearsal ? ["ArrowUp"] : [];
     if (!arrows.includes(e.code) && e.code !== "Space" &&
         !(contact(e) && e.code === "Enter")) return;
     e.preventDefault();
     if (!e.repeat) input(e.code === arrows[0] || (e.code === "Enter" && e.target === left),false,e.code);
-  };
-  dialog.onkeyup = e => {
-    if (source === e.code) input(p.stages[p.index].open,true,e.code);
-  };
+  });
+  document.addEventListener("keyup",e => {
+    if (dialog.open && source === e.code) input(!!rehearsal || p.stages[p.index].open,true,e.code);
+  });
   window.addEventListener("blur",cancel);
   document.addEventListener("visibilitychange",cancel);
   guidedButton.onclick = () => begin(true);
@@ -267,7 +313,7 @@ function bindTraining() {
   dialog.onclose = () => {
     if (dialog.open) return;
     cancelAnimationFrame(frameId);
-    p = source = null;
+    p = source = rehearsal = null;
     resetDrill();
     chapter = origin;
     left.disabled = right.disabled = true;

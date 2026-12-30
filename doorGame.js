@@ -231,6 +231,7 @@ function bindDoorActions() {
   }
   function cancel(id) {
     const c = contacts.get(id);
+    if (c?.vent) Vent.release(c.vent,id);
     if (c?.shop) releaseShop(c.shop, true);
     if (drill?.source === id) drill.p.held = null;
     contacts.delete(id);
@@ -239,7 +240,8 @@ function bindDoorActions() {
     const c = contacts.get(id);
     if (!c) return;
     contacts.delete(id);
-    if (c.shop) releaseShop(c.shop, false);
+    if (c.vent) Vent.release(c.vent,id);
+    else if (c.shop) releaseShop(c.shop, false);
     else if (c.drill === drill && drill) drillAction(c.open, true, id);
   }
   function suspend() {
@@ -255,6 +257,14 @@ function bindDoorActions() {
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
       if (e.button !== 0 || busPause.open) return;
+      if (chapter===ventId && state==="visit" && open) {
+        e.preventDefault();
+        if(!e.isPrimary || !Vent.tug(ventVisit,e.pointerId,ventSound))return;
+        button.setPointerCapture(e.pointerId);
+        contacts.set(e.pointerId,{vent:ventVisit});
+        ventControls();
+        return;
+      }
       if (!drill && open && chapter === shopId && state === "visit") {
         e.preventDefault();
         if (!e.isPrimary || !shopCan(visitor, true)) return;
@@ -278,6 +288,12 @@ function bindDoorActions() {
         return;
       }
       if (!open) closeLift();
+      else if(chapter===ventId) {
+        if(!e.detail && !e.pointerType && state==="visit" && !busPause.open){
+          if(Vent.tug(ventVisit,"click",ventSound))Vent.release(ventVisit,"click");
+          ventControls();
+        }
+      }
       else if (chapter === shopId) {
         // Only assistive clicks lack a preceding physical press.
         if (!e.detail && !e.pointerType) pressShop(true);
@@ -288,6 +304,16 @@ function bindDoorActions() {
   }
   document.addEventListener("keydown", e => {
     if (busPause.open) return;
+    if (chapter===ventId && state==="visit" && !el("trainer").open &&
+        (e.code==="ArrowUp" || (e.code==="Enter" && e.target===el("railOpen")))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat && !contacts.has(e.code) && Vent.tug(ventVisit,e.code,ventSound)) {
+        contacts.set(e.code,{vent:ventVisit});
+        ventControls();
+      }
+      return;
+    }
     if (!drill && chapter === shopId && state === "visit" && !el("trainer").open &&
         (e.code === "ArrowUp" || (e.code === "Enter" && e.target === el("railOpen")))) {
       e.preventDefault();

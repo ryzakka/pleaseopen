@@ -27,7 +27,7 @@ function ventPhoto(g,killer) {
   g.fillRect(0,0,w,h);
   ventFigure(g,ventSprite(!!killer,killer?.role??0,killer?3:4),w*.5,h*.55,h*1.13);
 }
-function ventKey(canvas) {
+function ventKey(canvas,action) {
   const g=canvas.getContext("2d");
   g.clearRect(0,0,192,192);
   g.save();
@@ -38,7 +38,15 @@ function ventKey(canvas) {
   g.fillStyle=grad;g.globalAlpha=.63;g.fillRect(0,0,192,192);g.globalAlpha=1;
   g.fillStyle="#120f0d";g.fillRect(14,15,164,160);
   g.fillStyle="#ffb463";g.shadowColor="#ff4c00";g.shadowBlur=15;
-  g.fill(new Path2D("M52 37H140L96 73ZM52 155H140L96 119Z"));
+  if(action==="pull"){
+    g.fillStyle="#b6decd";g.shadowColor="#61a282";
+    g.fill(new Path2D("M68 150 L40 104 Q33 88 48 91 L66 107 V60 Q72 48 79 60 V93 H85 V45 Q92 32 99 45 V91 H105 V52 Q112 39 119 52 V95 H125 V69 Q132 55 139 69 V117 L126 150Z"));
+    g.shadowBlur=0;g.fillStyle="#17302a";
+    g.fill(new Path2D("M83 123 L102 102 L121 123 H109 V141 H95 V123Z"));
+    g.restore();
+    return;
+  }
+  g.fill(new Path2D(action==="open"?"M52 66H140L96 30ZM52 126H140L96 162Z":"M52 37H140L96 73ZM52 155H140L96 119Z"));
   for(let i=0;i<3;i++)g.fillRect(42,80+i*13,108,6);
   g.restore();
 }
@@ -136,7 +144,7 @@ const ductView=(()=>{
     const {feet,hands:palm,scale,reach,fall,pull}=Vent.height(v);
     const walk=Vent.unit((age-.68)/(r.reach-.68)), step=walk*5;
     const at=age-r.reach, role=r.actor.role;
-    const shiver=v.phase==="assist" && !reduced ? Math.sin(age*19) : 0;
+    const shiver=v.phase==="assist" && !reduced ? Math.sin(age*19)*(v.room.need?.86:.22) : 0;
     const up=smooth(pull/Vent.climb.brace);
     const turn=smooth((pull-.90)/.51);
     const crawl=Vent.unit((pull-1.29)/(Vent.climb.clear-1.29));
@@ -148,12 +156,13 @@ const ductView=(()=>{
     const size=ppm*scale*(.41+.39*walk+.12*reach-.10*up);
     const angle=.032*Math.sin(step*Math.PI)+shiver*.021+r.side*(.08*turn+.24*stride);
     shadow(g,258,95+walk*350,132+feet*32,38+feet*31,.86*alpha/(1+feet*3));
-    const grip=smooth((at-.38)/.57)*(1-fall)*(1-smooth((pull-.37)/.36));
+    const release=v.phase==="closing"?1-smooth((age-v.shut)/.22):1;
+    const grip=smooth((at-.38)/.57)*(1-fall)*(1-smooth((pull-.37)/.36))*release;
     const col=walk<1 ? Math.floor(step)%2 : at<.35 ? 2 : at<.68 ? 3 : 4;
     if(palm<Vent.deck) {
       const frame=pull>=.36 ? climbing(false,role,0) : ventSprite(false,role,col);
       ventFigure(g,frame,x,y,size,angle,alpha);
-      if(grip>0)return ()=>hands(g,x,y,size,grip,at>=.94&&!v.failed);
+      if(grip>0)return ()=>hands(g,x,y,size,grip,at>=.94&&!v.failed&&(v.source!=null || pull>0 || Vent.progress(v)>.01));
       return;
     }
     // Pin each palm to the near sill as the torso changes direction.
@@ -220,7 +229,7 @@ const ductView=(()=>{
       :z.jump>.72?climbing(true,a.role,1):z.jump>.31?climbing(true,a.role,0):ventSprite(true,a.role,col);
     ventFigure(g,rect,x,y,size,wall*r.side*.84+sway*.037,smooth((age-start)/.36));
   }
-  function draw(v,practice) {
+  function draw(v) {
     const g=busFrame.getContext("2d"), w=busFrame.width, h=busFrame.height;
     const age=v.age, elapsed=age-v.since;
     const breach=v.phase==="caught";
@@ -269,14 +278,14 @@ const ductView=(()=>{
     const survivor=person(g,v,age,left*540/size);
     light(g,v,age);
     throat(g);
-    const closed=practice??(shut?smooth(elapsed/.47):1-smooth(age/.62));
+    const closed=shut?smooth(elapsed/.47):1-smooth(age/.62);
     grille(g,closed);
     g.restore();
-    if(!closed){
+    if(!closed || shut){
       above?.();
       survivor?.();
     }
-    if(v.phase==="assist" && practice==null){
+    if(v.phase==="assist"){
       g.fillStyle="#090807";g.fillRect(90,502,360,9);
       g.fillStyle="#efab64";g.fillRect(90,503,360*Vent.unit(1-elapsed/v.room.window),6);
     }
@@ -293,6 +302,6 @@ const ductView=(()=>{
   }
   return {draw};
 })();
-function renderVent(v,practice) {
-  ductView.draw(v,practice);
+function renderVent(v) {
+  ductView.draw(v);
 }

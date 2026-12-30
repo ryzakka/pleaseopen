@@ -188,22 +188,26 @@ ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru
 
 Setelah Rumah Sakit Minato, pemain merangkak ke 23 ventilasi untuk
 mencapai tangga darurat. Ada 18 orang di empat jenis ruangan. Amati
-wajah mereka ketika mereka mendongak. Tunggu sampai tangan pemain
-menarik mereka ke atas dan jumlah orang bertambah. Ketuk tombol kisi
-atau tekan Spasi untuk menutup ventilasi dan pindah ke ruang berikutnya.
+wajah mereka ketika mereka mendongak. Ada dua tombol dalam bab ini.
 
-Dalam empat penyelamatan yang terpisah, seseorang terpeleset atau
-ditarik hantu. Saat **TARIK** muncul, ketuk tombol yang sama 4–7 kali
-sebelum garis waktu habis. Jika gagal, orang itu tertinggal. Hantu
-yang masih mengejar harus dihalangi dengan menutup kisi. Jika hantu
-mencapai lubang, bab berakhir. Latihan tersedia dari Cara bermain.
+- **Kisi** (Spasi) di kanan membuka ventilasi. Tekan lagi untuk menutup
+  dan pindah ruangan. Waktu di ruangan baru dimulai saat kisi dibuka.
+- **Tangan** (↑) di kiri menyala saat seseorang bisa ditolong. Tahan
+  sampai tarikan selesai atau ketuk 3–5 kali sesuai petunjuk. Garis hijau
+  menunjukkan kemajuan tarikan. Garis kuning menunjukkan sisa waktu.
+
+Empat kali dalam perjalanan, seseorang terpeleset atau ditarik hantu.
+Tahan dahulu. Begitu angka muncul, lepaskan dan ketuk tombol tangan
+4–7 kali. Menutup kisi terlalu dini atau kehabisan waktu membuat
+orang itu tertinggal. Jika hantu masuk, bab berakhir. Latihan di Cara
+bermain menggunakan kedua tombol yang sama dan mengulang saat gagal.
 
 Acuan jarak dalam gim sama untuk semua ruangan. Sisi bawah ventilasi
 berada 2,40 m di atas lantai. Bingkai setebal 10 cm menempatkan bibir
 atas di 2,50 m dengan bukaan bersih 1,10 × 1,10 m. Tangan pemain
 menjangkau 60 cm ke bawah sehingga titik jemput berada di 1,90 m.
 
-Setelah tangan bertemu atau ketukan terakhir berhasil, tarikan berlangsung
+Setelah tarikan berhasil, animasi penyelamatan berlangsung
 2,10 detik. Telapak bertumpu pada bingkai, lutut terangkat, lalu penyintas
 merangkak ke samping. Hitungan bertambah ketika seluruh tubuh sudah lewat.
 Waktu untuk menutup kisi saat dikejar tetap dihitung setelah penyelamatan.

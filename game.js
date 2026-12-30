@@ -177,7 +177,7 @@ let stops,
   lastFrame;
 function equipCabin() {
   cab.dataset.chapter = chapter;
-  cab.classList.remove("gripping");
+  cab.classList.remove("gripping","pulling");
   cab.classList.toggle("lift", isLift(chapter));
   ride = null;
   cab.style.removeProperty("--shift");
@@ -186,11 +186,11 @@ function equipCabin() {
     const tag = key === "count" ? "aboard" : key;
     el(key).setAttribute("aria-label", (chapter===ventId ? words.vent : chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
   }
-  el("railOpen").hidden = chapter !== 7 && chapter !== shopId;
-  el("railOpen").setAttribute("aria-label", chapter === shopId ? words.shop.open : words.rail.open);
+  el("railOpen").hidden = ![7,shopId,ventId].includes(chapter);
+  el("railOpen").setAttribute("aria-label", chapter===ventId ? words.vent.pull : chapter === shopId ? words.shop.open : words.rail.open);
   if (!isLift(chapter)) {
     elevator = { model: chapter };
-    if (chapter === ventId) ventKey(el("key"));
+    if (chapter === ventId) ventKey(el("openKey"),"pull");
     else if (chapter === shopId) shopKeys();
     else if (chapter === 7) railKeys();
     else busButton(el("key"));

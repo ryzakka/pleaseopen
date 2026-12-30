@@ -7121,7 +7121,8 @@ test("Tsukishiro varies the route while spacing the four manual rescues",()=>{
     for(const [i,r] of rooms.entries()){
       assert.equal(r.floor,i+1);
       if(i)assert.notEqual(r.hall,rooms[i-1].hall);
-      if(!r.need)continue;
+      assert.equal(!!(r.hold || r.need),!!r.actor);
+      if(!(r.hold && r.need))continue;
       assert.ok(i-lastPull>1);
       assert.ok(r.need>=4 && r.need<=7);
       assert.ok(r.window>.4+.19*r.need);
@@ -7132,17 +7133,30 @@ test("Tsukishiro varies the route while spacing the four manual rescues",()=>{
   assert.ok(orders.size>100);
 });
 
+function pullForTest(v) {
+  if(Vent.holding(v)){
+    if(v.source==null)assert.ok(Vent.tug(v,1));
+  } else {
+    Vent.release(v,1);
+    assert.ok(Vent.tug(v,1));
+    Vent.release(v,1);
+  }
+}
+
 test("A clean vent run always has time to pull everyone up and seal all 23 rooms",()=>{
   for(const soft of [false,true])for(const hz of [15,30,60,144]){
     let saved=0;
     for (const room of Vent.route(Math.random,soft)) {
       const v=Vent.enter(room);
+      Vent.tick(v,4);
+      assert.equal(v.age,0);
+      assert.ok(Vent.press(v));
       assert.equal(Vent.press(v),false);
       const events=[];
       let result,near=0;
       for(let i=0;i<16*hz && !result;i++){
         if(v.phase==="assist" && v.age-v.since>=.4+.19*v.taps){
-          assert.ok(Vent.press(v));
+          pullForTest(v);
           assert.equal(v.shut,Infinity);
         }
         if(v.phase==="watch" && (room.spirit?v.age>=v.attack+.46:v.safe))
@@ -7164,6 +7178,7 @@ test("A missed grip costs one person, but only a breach ends the chapter",()=>{
   for(const kind of ["lone","tail","grab","slip","clear"]){
     const room=Vent.route().find(r=>r.kind===kind);
     const early=Vent.enter(room);
+    Vent.press(early);
     Vent.tick(early,.8);
     assert.ok(Vent.press(early));
     assert.ok(!Vent.press(early));
@@ -7171,14 +7186,16 @@ test("A missed grip costs one person, but only a breach ends the chapter",()=>{
     assert.equal(Vent.tick(early,1.6),"next");
     assert.ok(!early.safe);
     const v=Vent.enter(room);
+    Vent.press(v);
     let result;
     for(let i=0;i<500&&!result;i++)result=Vent.tick(v,.04);
-    assert.equal(v.failed,!!room.need);
-    assert.equal(v.safe,!!room.actor&&!room.need);
+    assert.equal(v.failed,!!room.actor);
+    assert.equal(v.safe,false);
     assert.equal(result,room.spirit?"lost":undefined);
     assert.equal(Vent.press(v),!room.spirit);
     if(kind==="grab"){
       const fresh=Vent.enter(room);
+      Vent.press(fresh);
       while(!fresh.failed)Vent.tick(fresh,.04);
       assert.ok(Vent.press(fresh));
       assert.notEqual(fresh.phase,"caught");
@@ -7217,12 +7234,13 @@ test("All four Tsukishiro survivors cross the same rim before the counter change
     const room=Vent.route().find(r=>r.kind===kind);
     room.actor.role=role;
     const v=Vent.enter(room), cues=[];
+    Vent.press(v);
     while(v.phase==="watch")Vent.tick(v,1/60);
     const grip=Vent.height(v);
     assert.ok(grip.hands>=deck-hatch.arm);
     assert.ok(grip.head<hatch.ceiling);
     while(v.phase==="assist"){
-      Vent.press(v);
+      pullForTest(v);
       if(v.phase==="assist")Vent.tick(v,.15);
     }
     let last=0;
@@ -7246,6 +7264,7 @@ test("A ghost climbs past the grate only after the last possible seal",()=>{
     const room=Vent.route().find(r=>r.kind==="lone");
     room.spirit.role=role;
     const v=Vent.enter(room), cues=[];
+    Vent.press(v);
     const tick=()=>Vent.tick(v,1/hz,event=>cues.push(event));
     while(v.age+1/hz<v.attack+room.margin)tick();
     const sealed={...v};
@@ -7263,5 +7282,63 @@ test("A ghost climbs past the grate only after the last possible seal",()=>{
     assert.ok(!cues.includes("caught"));
     for(let i=0;i<hz;i++)tick();
     assert.equal(cues.at(-1),"caught");
+  }
+});
+
+test("Vent hand switch isolates holds, distinct taps and the grille latch",()=>{
+  const r=Vent.route().find(r=>r.kind==="grab");
+  const v=Vent.enter(r);
+  assert.equal(Vent.tug(v,1),false);
+  assert.equal(v.phase,"sealed");
+  assert.ok(Vent.press(v));
+  Vent.tick(v,r.reach+1);
+  assert.equal(v.phase,"assist");
+  assert.ok(Vent.tug(v,"finger"));
+  assert.equal(Vent.press(v),false);
+  Vent.tick(v,.3);
+  Vent.release(v,"finger");
+  const start=Vent.progress(v);
+  Vent.tick(v,.1);
+  assert.ok(Vent.progress(v)<start);
+  assert.ok(Vent.tug(v,"finger"));
+  Vent.tick(v,r.hold);
+  assert.equal(Vent.holding(v),false);
+  Vent.release(v,"wrong");
+  assert.equal(Vent.tug(v,"finger"),false);
+  assert.equal(v.taps,0);
+  for(let i=0;i<r.need;i++){
+    Vent.release(v,"finger");
+    assert.ok(Vent.tug(v,"finger"));
+    assert.equal(Vent.tug(v,"finger"),false);
+    assert.equal(v.taps,i+1);
+  }
+  assert.equal(v.phase,"pull");
+  assert.equal(Vent.press(v),false);
+  assert.equal(Vent.tug(v,"finger"),false);
+  Vent.tick(v,Vent.climb.clear+.01);
+  assert.ok(v.safe);
+  assert.ok(Vent.press(v));
+  assert.equal(v.phase,"closing");
+});
+
+test("The grille never rescues anyone and a held key cannot complete rapid taps",()=>{
+  const r=Vent.route().find(r=>r.need && !r.hold);
+  for(const abandon of [false,true]){
+    const v=Vent.enter(r);
+    Vent.press(v);
+    Vent.tick(v,r.reach+1);
+    if(abandon){
+      assert.ok(Vent.press(v));
+      assert.equal(v.phase,"closing");
+      assert.equal(v.taps,0);
+    } else {
+      Vent.tug(v,2);
+      Vent.tick(v,r.window+.05);
+      assert.equal(v.taps,1);
+      assert.equal(v.source,null);
+      assert.ok(v.failed);
+      assert.ok(Vent.press(v));
+    }
+    assert.ok(!v.safe);
   }
 });

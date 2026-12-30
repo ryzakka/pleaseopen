@@ -761,7 +761,10 @@ const fx = (() => {
     duct(event,side,saved) {
       if(!ac || muted) return;
       const out=inHall(side*.39,.51);
-      if(event==="slide"){
+      if(event==="ready"){
+        knock(0,.074);
+        play(880,530,.16,.078,.012,false,master);
+      } else if(event==="slide"){
         creak(0,.49,1.13,.13);
         play(1420,366,.46,.16,0,true);
         knock(.04,.105);
