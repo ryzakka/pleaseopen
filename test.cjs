@@ -6857,9 +6857,9 @@ test("Rescue projection keeps scale continuous through the second tug, recovery 
     const impact=brink.pose(c,c.hit);
     const down=brink.pose(c,c.hit+duration*.55);
     const crossing=brink.pose(c,c.safe);
-    assert.ok(impact.size>impact.height*.82);
-    assert.ok(down.size>down.height,kind);
-    assert.ok(crossing.size>410 && crossing.size<crossing.height);
+    assert.ok(impact.size>impact.height*.65 && impact.size<impact.height*.75);
+    assert.ok(down.size>down.height*.93 && down.size<down.height,kind);
+    assert.ok(crossing.size>400 && crossing.size<crossing.height);
     assert.equal(brink.pose(c,c.danger).size,552);
   }
 });
@@ -6877,5 +6877,91 @@ test("Close pursuit allows a clean rescue but reaches the door on a late press",
     assert.ok(!blockedByDoor(friend.at/s.rate,feasible,seal));
     assert.ok(blockedByDoor(spirit.at/s.rate,feasible,seal));
     assert.ok(!blockedByDoor(spirit.at/s.rate,safe+window+.01,seal));
+  }
+});
+
+const cameraTest = require("./entrances.js").Perspective;
+test("Standing scale and ground contact follow the same camera, including seated riders and long approaches",()=>{
+  const lens=cameraTest;
+  for (const cam of [lens.lift,lens.rail,lens.bus]) {
+    const plane=lens.project(0,cam);
+    for(const [steps,min,max] of [[0,1,1],[.2,.95,.99],[1,.85,.95],[2,.75,.85],[3,.65,.75]]){
+      const height=lens.behind(plane.height,steps);
+      const other=lens.atHeight(height,cam);
+      assert.ok(height/plane.height>=min && height/plane.height<=max);
+      assert.equal(other.feet<plane.feet,steps>0);
+    }
+  }
+  for (const id of [6,7]) for (const actor of [{seat:{}},{},{approach:"crosswalk"}]){
+    let last=cameraTest.transit(id,actor,2,0);
+    for(let i=1;i<=120;i++){
+      const p=cameraTest.transit(id,actor,2,i/120);
+      assert.ok(p.height>last.height && p.feet>last.feet);
+      last=p;
+    }
+    assert.ok(Math.abs(last.feet-(id===6?456:472))<1e-6);
+    assert.equal(last.height,id===6?338:335);
+  }
+});
+
+test("A rescue rolls once per stop, preserves timing and does not duplicate the chase on the next rescue",()=>{
+  const styles=new Set();
+  for(const roll of [0,.4,.8]){
+    const s=escapeStop(), random=()=>0;
+    let calls=0;
+    // Slot, eligibility, helper, priority and kind precede the chase.
+    brink.plan([{},s,{}],1,1,seal,false,null,()=>++calls===6 ? roll : random());
+    const c=s.rescue;
+    assert.equal(c.kind,"help");
+    styles.add(c.pursuit);
+    assert.equal(c.safe,c.hit+brink.durations.help);
+    assert.ok(Math.abs(c.danger-c.safe-seal-1.04)<1e-8);
+    for(let i=0;i<100;i++) brink.pose(c,i*.1);
+    assert.equal(c.pursuit,[...styles].at(-1));
+  }
+  assert.deepEqual(styles,new Set(["close","flank","snatch"]));
+  const levels=Array.from({length:16},()=>escapeStop("HG"));
+  for(let i=2;i<13;i++) levels[i].odd=true;
+  brink.plan(levels,10,1,seal,false,null,()=>0);
+  const events=levels.filter(s=>s.rescue).map(s=>s.rescue.pursuit);
+  assert.equal(events.length,2);
+  assert.equal(new Set(events).size,2);
+});
+
+test("Only a ghost that actually overtakes can cover the survivor, then falls behind without receding",()=>{
+  for(const kind of Object.keys(brink.durations)) for(const pursuit of ["close","flank","snatch"]){
+    const c={hit:3,safe:3+brink.durations[kind],kind,pursuit};
+    c.danger=c.safe+1.12;
+    let front=0,reach=0,prev=brink.pose(c,0);
+    for(let i=1;i<=Math.ceil(c.safe*120);i++){
+      const m=brink.pose(c,i/120);
+      assert.ok(m.size>=prev.size-1e-8 && m.height>=prev.height-1e-8);
+      assert.ok(m.size<=1.021*m.height);
+      assert.equal(m.ghostGround>m.ground,m.size>m.height);
+      const order=[],q=cameraTest.layers();
+      q.add(m.ghostGround,()=>order.push("ghost"));
+      q.add(m.ground,()=>order.push("human"));
+      q.draw();
+      if(order[1]==="ghost")front++;
+      if(m.reach>.8)reach++;
+      prev=m;
+    }
+    assert.equal(front>0,pursuit==="flank");
+    assert.equal(reach>0,pursuit==="snatch");
+    assert.ok(front<60 && prev.size<prev.height);
+  }
+});
+
+test("The same tile at a bus stop has one depth for seated, standing, and distant arrivals",()=>{
+  for (const hall of [0,1,2]) {
+    for (const height of [139,160,230,298,338]) {
+      const floor=cameraTest.pavement({height},hall);
+      for(const actor of [{seat:{}},{},{approach:"alley"}]){
+        const start=cameraTest.transit(6,actor,hall,0);
+        const u=1-(338/height-1)/(338/start.height-1);
+        const at=cameraTest.transit(6,actor,hall,u);
+        assert.ok(Math.abs(floor.feet-at.feet)<1e-6);
+      }
+    }
   }
 });

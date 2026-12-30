@@ -311,7 +311,8 @@ function forestPlatform(e, dx, time, visiting) {
     const progress = motion?.u ?? 0;
     const surge = progress / (3 - 2*progress);
     const pose = progress < .45 ? phase : 2+phase;
-    const height = 138 + 276*surge;
+    const plane=Perspective.approach(progress,138,Perspective.rail);
+    const height=plane.height;
     const x = 480 + (reduced ? 0 : e.side * (1-p) *
       (e.role === 2 ? 76*Math.sin(p*12) : 9*Math.sin(stride*Math.PI)));
     ctx.globalAlpha = smooth((age+0.64)/0.34);
@@ -319,12 +320,12 @@ function forestPlatform(e, dx, time, visiting) {
       // The mask dives off the platform, the others break their vigil.
       ctx.save();
       ctx.globalAlpha *= c.alpha;
-      const feet = Math.max(405+81*surge+height*c.dy, 95+height);
+      const feet = Math.max(plane.feet+height*c.dy, 95+height);
       ctx.translate(x+height*c.dx*.54,feet-height*.5);
       ctx.rotate(c.roll*.57);
       forestSpirit(e,2+(c.active ? c.step%2 : Math.floor(stride)%2),0,height*.5,height,.74+.42*surge,c.side<0);
       ctx.restore();
-    } else forestSpirit(e,pose,x,405+81*surge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
+    } else forestSpirit(e,pose,x,plane.feet,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
     ctx.globalAlpha = 1;
   }
   ctx.restore();

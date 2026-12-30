@@ -391,14 +391,16 @@ function oddAttack(event, time) {
     // the moving panes, even if the mistake precedes the first footprint.
     const u = event.path.sample(time).u;
     const reach = u/(4-3*u);
-    const h = 112 + 415*reach;
-    const feet = 301 + 275*reach;
+    const bus = chapter === 6;
+    const plane=bus ? Perspective.approach(u,74,Perspective.bus) : Perspective.approach(u,112);
+    // The bus anomaly scene already has a cabin transform.
+    const h=bus ? plane.height/.66 : plane.height;
+    const feet=bus ? (plane.feet-95)/.66 : plane.feet;
     const light = .35+.41*reach+.29*counterDepth(c,1)+.1*c.force;
     if (attack === "prints") drawFootprints(ctx, trail, time);
     if (!c.previousHits) ctx.globalAlpha *= smooth(c.age/.055);
     if (c.move === "crawl" || (c.move === "drop" && c.age>.32))
       return counterCrawl(c,480,feet,h,light);
-    const bus = chapter === 6;
     const frame = bus ? riderFrame(figure,c.step,true,false,true)
       : c.move === "drop" ? [art.huntSwing,...huntFrames[0][c.age < .13 ? 2 : 4]]
       : [art.kuroganeShift,384*figure.role+2,512*(c.step%2)+2,380,505];
@@ -415,7 +417,7 @@ function oddAttack(event, time) {
   const next = trail[i + 1]?.at ?? event.deadline;
   const phase = event.path ? 14*event.path.sample(time).u : i + (time - mark.at) / (next - mark.at);
   if (attack === "ceiling") {
-    const h = 520 / (1 + (14 - phase) * 0.35);
+    const {height:h}=Perspective.approach(phase/14,88);
     const x = 480 + (reduced ? 0 : Math.sin(phase * Math.PI / 2) * h * 0.047);
     ctx.translate(x, 238 - h * 0.65);
     ctx.rotate(Math.PI);
@@ -425,11 +427,11 @@ function oddAttack(event, time) {
     ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -h, w, h);
   } else {
     // The runner disappears mid-stride. Footfalls keep advancing in the gaps.
-    const h = 554 / (1 + (14 - phase) * 0.37);
+    const {height:h,feet}=Perspective.approach(phase/14,90);
     const lane = Math.sin(phase * 0.78) * (14 - phase) * 5.4;
     const visible = smooth((Math.cos(phase * 1.61 - 0.5) + 0.3) * 1.6);
     ctx.globalAlpha = reduced ? 0.8 : Math.max(visible, smooth((phase - 11) / 2));
-    sprite(escapeFrame(figure, phase * 2), 480 + lane, 258 + h * 0.68, h, 0.14);
+    sprite(escapeFrame(figure, phase * 2), 480 + lane, feet, h, 0.14);
   }
 }
 

@@ -449,13 +449,23 @@ function riderPortrait(g, a, size) {
 // Draw both the approaching stop and the people still outside as the bus
 // departs in street coordinates. A boarded rider never occupies a cabin seat.
 function busQueue(level, shift, age) {
+  const layers=Perspective.layers();
   ctx.save();
   ctx.translate(shift, 0);
   for (let i = level.actors.length - 1; i >= 0; i--) {
     const a = level.actors[i];
     if (age >= a.at && !blocked(a)) continue;
-    busPerson(a, Math.min(age, a.at), level.hall);
+    const time=Math.min(age,a.at);
+    if (a.leap) {
+      layers.add(leapFloor(a.leap,time,level.hall),()=>drawLeaper(ctx,a.leap,time,null,null,level.hall));
+      continue;
+    }
+    const m=busWalk(a,time);
+    if (m.hidden && !reduced) continue;
+    const projected=Perspective.transit(6,a,level.hall,m.u);
+    layers.add(projected.feet,()=>busPerson(a,time,m,projected));
   }
+  layers.draw();
   ctx.restore();
 }
 
@@ -479,16 +489,9 @@ function shadeRider([img, x, y, w, h, flip], exposure) {
   return [riderMask.canvas, 0, 0, w, h, flip];
 }
 
-function busPerson(a, age, hall) {
-  if (a.leap) return drawLeaper(ctx,a.leap,age);
-  const m = busWalk(a, age);
-  if (m.hidden && !reduced) return;
-  const far = a.approach === "crosswalk" || a.approach === "alley";
-  const depth = m.u / (1 + (1 - m.u) * (far ? 3.7 : 1.15));
-  const base = far ? 52 : hall === 2 && a.seat ? 111 : 139;
-  const h = (base + (338 - base) * depth) * chapters[6].height[a.role];
-  const ground = far ? 300 : a.seat ? [392, 397, 398][hall] : 390;
-  const feet = ground + (456 - ground) * depth;
+function busPerson(a, age, m, projected) {
+  const feet=projected.feet;
+  const h=projected.height*chapters[6].height[a.role];
   const stride = Math.sin(m.phase * Math.PI / 2);
   // Step out from the passenger's shoulder before the last safe press.
   const spread = smooth((m.u - 0.23) / 0.32) * (1 - smooth((m.u - 0.7) / 0.3));
@@ -498,7 +501,8 @@ function busPerson(a, age, hall) {
   const x = 480 + a.offset * (1 - smooth(m.u / 0.85)) * (1 - spread)
     + spread * flank + stride * h * 0.013;
   let frame = riderFrame(a, m.phase, m.ghost, false, m.running);
-  let size = h * (1 - (m.running ? 0.038 : 0.013) * stride * stride);
+  let size = h;
+  const lift=m.waiting ? 0 : h*(m.running ? .025 : .009)*stride*stride;
   if (a.seat && m.waiting) {
     const rise = clamp((age - a.seat.rise) / (a.start - a.seat.rise));
     const pose = rise < 0.1 ? 5 : rise < 0.46 ? 6 : rise < 0.7 ? 7 : rise < 0.93 ? 8 : 0;
@@ -513,7 +517,7 @@ function busPerson(a, age, hall) {
   oddGlow(x, feet - size * 0.6, h * 0.66, "#b1b1ae36");
   ctx.globalAlpha = 1;
   const exposure = m.light * (0.76 + 0.28 * m.u) * (m.hidden ? 0.32 : 1);
-  sprite(frame, x, feet, size, exposure);
+  sprite(frame,x,feet,size,exposure,ctx,null,lift);
   if (a.umbrella) {
     ctx.globalAlpha = 1 - smooth((m.u - 0.8) / 0.18);
     busUmbrella(x, feet, h, smooth((age - a.liftAt + 0.44) / 0.43), a.lane, m.light);
@@ -556,7 +560,7 @@ function busAnomaly(time) {
       sprite(
         riderFrame(actor, 0, front, !front),
         480 + (i - 1) * 91,
-        434,
+        (Perspective.atHeight(h*.66,Perspective.bus).feet-95)/.66,
         h,
         front ? 0.89 : 0,
       );
@@ -624,12 +628,13 @@ function renderBus(stop, t, practiceClosed) {
       const age = lobbyTime(t) - i * exitSpacing();
       if (age < 0 || age > 3.4) continue;
       const p = age / 3.4;
-      const h = 338 * chapters[6].height[passengers[i].role] / (1 + p * 3.2);
+      const plane=Perspective.project(p*3.2,Perspective.bus);
+      const h=plane.height*chapters[6].height[passengers[i].role];
       ctx.globalAlpha = smooth((1 - p) * 4);
       sprite(
         riderFrame(passengers[i], age * 5.7, false, true),
         480 + (i % 2 ? -1 : 1) * (39 + smooth(p) * 43),
-        300 + 0.46 * h,
+        plane.feet,
         h,
         0.81 - 0.32 * p,
       );
@@ -719,6 +724,6 @@ function renderBus(stop, t, practiceClosed) {
   busStraps(g, sway + (distressFrame?.swing ?? 0), w, top);
   // The boarding animation crosses the step in front of the window frames.
   g.translate(x, top);
-  for (const a of stop.actors) busBoarding(a, elapsed, g);
+  for (let i=stop.actors.length-1;i>=0;i--) busBoarding(stop.actors[i],elapsed,g);
   g.restore();
 }

@@ -272,39 +272,43 @@ function railLane(a, m) {
 }
 
 function railQueue(level, age) {
+  const layers=Perspective.layers();
   for (let i = level.actors.length - 1; i >= 0; i--) {
     const a = level.actors[i];
     if (a.paired) {
-      if (a.kind==="H") drawStruggleScene(level.clash,age);
+      if (a.kind==="H") queueStruggle(layers,level.clash,age);
       continue;
     }
     // The close-up replaces the figure outside as it strikes the glass.
     if (age >= a.at && (!blocked(a) || (a.chase && railNearMiss(a, shut, seal)))) continue;
     if (a.leap) {
-      drawLeaper(ctx,a.leap,Math.min(age,a.at));
+      const time=Math.min(age,a.at);
+      layers.add(leapFloor(a.leap,time),()=>drawLeaper(ctx,a.leap,time));
       continue;
     }
     const m = a.chase ? chaseMotion(a, age) : busWalk(a, Math.min(age, a.at));
     if (m.hidden && (a.chase || !reduced)) continue;
-    const p = m.u / (1 + (1 - m.u) * 1.55);
-    const stride = Math.sin(m.phase * Math.PI / 2);
-    const h = (133 + 202 * p) * chapters[7].height[a.role];
-    let x = m.x ?? railLane(a, m);
-    if (a.chase === "shadow" && age < a.reveal) {
-      const leader = level.actors[i - 1];
-      x += (railLane(leader, busWalk(leader, age)) - 480) * smooth((a.reveal - age) / .41);
-    }
-    const feet = 385 + 87 * p;
-    if (a.signal && m.ghost) {
-      drawSignalSpirit(a, m, x, feet, p, age);
-      continue;
-    }
-    const rect = villageFrame(a, m.phase, m.ghost, m.running);
-    const size = h * (1 - (m.running ? 0.046 : 0.014) * stride * stride);
-    const light = (0.09 + m.light * (0.76 + 0.22 * p)) * (m.hidden ? 0.35 : 1);
-    if (m.light < 1) oddGlow(x, feet - size * 0.58, h * 0.64, "#c6cfdb27");
-    sprite(rect, x + stride * h * 0.012, feet, size, light);
+    const projection=Perspective.transit(7,a,level.hall,m.u);
+    layers.add(projection.feet,()=>railPerson(a,m,age,level.actors[i-1],projection));
   }
+  layers.draw();
+}
+
+function railPerson(a,m,age,leader,{height,feet,p}) {
+  const stride = Math.sin(m.phase * Math.PI / 2);
+  const h = height * chapters[7].height[a.role];
+  let x = m.x ?? railLane(a, m);
+  if (a.chase === "shadow" && age < a.reveal) {
+    x += (railLane(leader, busWalk(leader, age)) - 480) * smooth((a.reveal - age) / .41);
+  }
+  if (a.signal && m.ghost) {
+    return drawSignalSpirit(a,m,x,feet,p,age,height);
+  }
+  const rect = villageFrame(a, m.phase, m.ghost, m.running);
+  const lift=h*(m.running ? .026 : .009)*stride*stride;
+  const light = (0.09 + m.light * (0.76 + 0.22 * p)) * (m.hidden ? 0.35 : 1);
+  if (m.light < 1) oddGlow(x, feet - h * 0.58, h * 0.64, "#c6cfdb27");
+  sprite(rect,x+stride*h*.012,feet,h,light,ctx,null,lift);
 }
 
 function railPlatform(level, dx, age, clock) {
@@ -331,10 +335,11 @@ function railPlatform(level, dx, age, clock) {
       const time = lobbyTime(t) - i * exitSpacing();
       if (time < 0 || time >= 3.4) continue;
       const p = time / 3.4;
-      const h = 335 * chapters[7].height[a.role] / (1 + p * 2.54);
+      const plane=Perspective.project(p*2.54,Perspective.rail);
+      const h=plane.height*chapters[7].height[a.role];
       ctx.globalAlpha = smooth((1-p)*4);
       sprite(villageFrame(a, time * 5.8, false, false, true),
-        480 + (i % 2 ? -1 : 1) * (33 + p * 28), 325 + 0.44 * h, h, 0.8 - 0.42 * p);
+        480 + (i % 2 ? -1 : 1) * (33 + p * 28), plane.feet, h, 0.8 - 0.42 * p);
     }
   }
   ctx.restore();
@@ -530,8 +535,8 @@ function renderRail(stop, t, practiceClosed) {
     g.fillRect(-x,540,w,h-540-y);
   }
   g.drawImage(scene,0,0);
-  for (const a of stop.actors) {
-    const age=elapsed-a.at;
+  for (let i=stop.actors.length-1;i>=0;i--) {
+    const a=stop.actors[i],age=elapsed-a.at;
     if (a.kind!=="H" || age<0 || age>1 || blocked(a)) continue;
     const phase=busWalk(a,a.at).phase+age*5.7;
     const height=(335+371*age)*chapters[7].height[a.role];

@@ -1,3 +1,63 @@
+// World contact is sampled before applying a character's stature, posture,
+// step lift, or jump. Each backdrop has its own horizon and threshold.
+const Perspective = (() => {
+  const lift={height:552, horizon:281, slope:.76};
+  const bus={height:338, horizon:327.56, slope:.38};
+  const rail={height:335, horizon:327.95, slope:.43};
+  function project(depth, lens=lift) {
+    const height=lens.height/(1+Math.max(0,depth));
+    return {height,feet:lens.horizon+lens.slope*height};
+  }
+  function atHeight(h,lens=lift) {
+    return project(lens.height/h-1,lens);
+  }
+  function approach(u,far,lens=lift) {
+    return project((lens.height/far-1)*(1-Math.min(1,Math.max(0,u))),lens);
+  }
+  function landing(left,pose) {
+    if (!pose || pose.ceiling) return project(left*.86);
+    const start=pose.doorwayHeight*.82, u=pose.fraction;
+    const frame=approach(u*(.13+.87*u),start);
+    // A side threshold can be raised relative to the main corridor.
+    frame.feet+=(pose.threshold-lift.horizon-lift.slope*start)*(1-easeEntry(u));
+    return frame;
+  }
+  function pavement(frame,hall) {
+    // Even an alley runner passes through the same floor line as a
+    // passenger leaving the bench. Both step up at the same threshold.
+    const bench=hall===2 ? 111 : 139;
+    const curb=[392,397,398][hall] ?? 390;
+    const y=frame.height;
+    const feet=y<bench ? 300+(curb-300)*(y-52)/(bench-52) :
+      curb+(456-curb)*(y-bench)/(bus.height-bench);
+    return {height:y,feet};
+  }
+  function transit(id,actor,hall,u) {
+    const train=id===7, lens=train?rail:bus;
+    const far=actor.approach==="crosswalk" || actor.approach==="alley";
+    const start=train ? 133 : far ? 52 : hall===2 && actor.seat ? 111 : 139;
+    const frame=approach(u,start,lens);
+    const p=(frame.height-start)/(lens.height-start);
+    return {...(train ? frame : pavement(frame,hall)),p};
+  }
+  // Relative gap in steps at the subject's depth. One, two and three
+  // steps project at 88%, 78% and 70% of that subject's standing scale.
+  const behind=(height,steps)=>height/(1+.14*steps);
+  function layers() {
+    const list=[];
+    return {
+      add(ground,paint) { list.push({ground,paint}); },
+      draw() {
+        // Stable ties preserve the existing overlap at contact. Never
+        // reorder the underlying roster (boarding, triggers, memorial).
+        list.sort((a,b)=>a.ground-b.ground);
+        for(const item of list) item.paint();
+      }
+    };
+  }
+  return {lift,bus,rail,project,atHeight,approach,landing,pavement,transit,behind,layers};
+})();
+
 // Geometry of the near and far jambs in the 600 × 540 corridor.
 // Both walls use local X increasing from the outer edge towards the lift axis.
 function roomBounds(entry) {
@@ -74,16 +134,7 @@ function entrancePose(a, time) {
 // The first step is mostly sideways, across the threshold.
 function standingProjection(left, pose, skin) {
   const stature = [0.97, 1.015, 0.945, 1.035][skin] ?? 1;
-  const atLift = 552;
-  let height = atLift / (1 + Math.max(left, 0) * 0.86);
-  let feet = 281 + 0.76 * height;
-  if (pose && !pose.ceiling) {
-    const start = pose.doorwayHeight * 0.82;
-    const u = pose.fraction;
-    const travel = u * (0.13 + 0.87 * u);
-    height = 1 / ((1 - travel) / start + travel / atLift);
-    feet = 281 + 0.76 * height + (pose.threshold - 281 - 0.76 * start) * (1 - easeEntry(u));
-  }
+  const {height,feet}=Perspective.landing(left,pose);
   return { height: height * stature, feet };
 }
 
@@ -130,6 +181,7 @@ if (typeof module !== "undefined")
     cabinStep,
     entrancePose,
     roomBounds,
+    Perspective,
     standingProjection,
     hingedLeaf,
     roomContact,

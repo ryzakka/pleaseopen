@@ -154,16 +154,16 @@ function guardPose(s, time) {
   const hook = s.kind === "hook";
   const run = Math.max(0, time - s.release);
   const u = clamp(run / (s.deadline - s.release));
-  let x = 0, h, frame;
+  let x = 0, h, frame, lift=0;
   if (time >= s.release) {
     const motion = s.path?.sample(time);
     const stride = motion?.contacts ?? 0;
     const progress = motion?.u ?? u;
     const base = hook ? 98 : 231;
-    h = 558 / (1 + (558/base-1)*(1-progress));
+    h = Perspective.approach(progress,base).height;
     x = hook ? 17*Math.sin(stride*Math.PI/2)*(1-progress) : -39*(1-smooth(progress*2.6));
     frame = hook ? 4 + Math.floor(stride*2)%4 : Math.floor(stride)%2;
-    if (!reduced) h -= Math.sin(stride*Math.PI)**2 * 3;
+    if (!reduced) lift = Math.sin(stride*Math.PI)**2 * 3;
   } else if (hook) {
     h = 70 + Math.min(time, 1.5) * 18.67;
     frame = age < -0.87 ? Math.floor(time / 0.48) % 2 : age < -0.43 ? 2 : 3;
@@ -186,8 +186,9 @@ function guardPose(s, time) {
     x += h*c.dx*.68;
     if (c.active) frame = 4+c.step%4;
   }
-  const feet = Math.max(h+12,281+h*(.76+(c?.dy ?? 0)));
-  return { x, h, frame, feet, c };
+  const ground=Perspective.atHeight(h).feet;
+  const feet=Math.max(h+12,ground+h*(c?.dy ?? 0));
+  return { x, h, frame, feet, ground, lift, c };
 }
 
 function drawSnare(level, time) {
@@ -195,10 +196,12 @@ function drawSnare(level, time) {
   if (s.kind === "cart") return drawTwins(s,time);
   const now = Math.min(time, isFinite(s.end) ? s.lastTap : s.deadline);
   if (s.kind === "line") return person(level.mutant, now * level.rate);
-  const paint = ({ x, h, frame, feet, c }, alpha) => {
+  const paint = ({ x, h, frame, feet, lift, c }, alpha) => {
+    ctx.save();
     ctx.globalAlpha = alpha*(c?.alpha ?? 1);
     // The guard retains the hook in his fist even during a low charge.
-    sprite([art.snare, ...guardFrames[frame]], 480 + x, feet, h, Math.min(1.14, 0.34 + h / 420));
+    sprite([art.snare, ...guardFrames[frame]], 480 + x, feet, h, Math.min(1.14, 0.34 + h / 420), ctx, null, lift);
+    ctx.restore();
   };
   ctx.save();
   actorSpace();
@@ -206,16 +209,21 @@ function drawSnare(level, time) {
     paint(guardPose(s, now - 0.13), 0.15);
     paint(guardPose(s, now - 0.065), 0.26);
   }
-  paint(guardPose(s, now), 1);
+  const guard=guardPose(s,now);
+  const layers=Perspective.layers();
+  layers.add(guard.ground,()=>paint(guard,1));
   if (s.kind === "grab") {
     const a = level.actors[0];
     if (now < s.contact) {
       const left = 1.64 + (s.contact - now) * 0.57;
-      drawResident({ ...a, lane: 0.22 * (1 - smooth(now / s.contact)) }, { phase: 3.5 * now }, left);
+      layers.add(standingProjection(left).feet,()=>drawResident(
+        { ...a, lane: .22*(1-smooth(now/s.contact)) },{phase:3.5*now},left));
     } else if (now >= a.panic.runAt && now < a.at) {
-      drawResident(projectLane(a), Gait.walk(a, now), a.at - now);
+      const m=Gait.walk(a,now);
+      layers.add(standingProjection(m.left??a.at-now).feet,()=>drawResident(projectLane(a),m,a.at-now));
     }
   }
+  layers.draw();
   ctx.restore();
 }
 

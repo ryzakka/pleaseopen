@@ -211,11 +211,19 @@ function strugglePair(g,c,m) {
   sprite(rect,m.x,m.y,height*(m.scale ?? 1),.83-dip,g);
 }
 
-function drawStruggleScene(c, seconds) {
+function queueStruggle(layers,c,seconds) {
+  const lens=c.id===7?Perspective.rail:Perspective.lift;
+  const contact=Perspective.atHeight(c.id===7?176:200,lens);
+  const progress=smooth((seconds-c.hit+1.9)/1.78);
+  const plane=Perspective.approach(progress,contact.height/2.36,
+    {...lens,height:contact.height});
+  layers.add(plane.feet,()=>drawStruggleScene(c,seconds,lens,contact));
+}
+function drawStruggleScene(c,seconds,lens,contact) {
   if (seconds<c.human.start) return;
   const g=ctx, rail=c.id===7;
   const {side,human,spirit}=c;
-  const floor=rail ? 414 : 435, scale=rail ? .88 : 1;
+  const floor=contact.feet, scale=contact.height/200;
   const late=Number.isFinite(shut) && blocked(human);
   const lost=late ? smooth((seconds-shut-.08)/.9) : 0;
   if(lost===1) return;
@@ -244,12 +252,13 @@ function drawStruggleScene(c, seconds) {
       // Footfalls advance with distance. The pursuer is already moving
       // while the passenger is escaping, even on a stop with a long gap.
       const p=m.rush, phase=p*18, bob=Math.sin(phase*Math.PI/2);
-      const size=rail ? 195+205*p*p : 195/(1-.69*p);
+      const plane=Perspective.approach(p,195*scale,lens);
+      const size=plane.height/scale;
       const arc=c.soft ? 0 : Math.sin(Math.PI*p);
       const swing=c.id===9 ? -53*arc : rail ? 37*arc : 0;
       const lurch=c.id===10 ? 19*arc : c.id===5 ? -20*arc : 0;
       const x=72*(1-p)+swing+7*bob;
-      const y=-12+(rail ? 74*p*p : (size-195)*.72)+lurch-(c.soft ? 0 : 7*Math.abs(bob));
+      const y=(plane.feet-floor)/scale+lurch-(c.soft ? 0 : 5*Math.abs(bob));
       g.save();
       g.translate(x,y);
       g.rotate((c.soft ? 0 : .044*bob)-.11*(1-p)+(c.id===3 ? .16*arc*bob : 0));
@@ -260,15 +269,18 @@ function drawStruggleScene(c, seconds) {
       const early=time<start;
       const u=early?smooth((time+1.9)/1.78):m.dash;
       const phase=early ? u*8 : u*13;
-      const size=early?200/(2.36-1.36*u):rail?200+181*u*u:200/(1-u*.638);
-      const y=early?(size-200)*(rail ? .38 : .76):rail?66*u*u:(size-200)*.76;
+      const plane=early ? Perspective.atHeight(contact.height/(2.36-1.36*u),lens)
+        : Perspective.approach(u,contact.height,lens);
+      const size=plane.height/scale;
+      const y=(plane.feet-floor)/scale;
       const x=early?-20-18*(1-u):rail?-20*(1-u):-size*.10;
       if (early && time>-.54) {
         const lunge=smooth((time+.54)/.42);
         g.save();
         g.globalAlpha*=lunge;
-        sprite(struggleFrame(spirit,4*lunge,true,true),123-54*lunge,-53+37*lunge,
-          121+58*lunge,.52+.22*lunge);
+        const stalk=Perspective.atHeight((121+58*lunge)*scale,lens);
+        sprite(struggleFrame(spirit,4*lunge,true,true),123-54*lunge,
+          (stalk.feet-floor)/scale,stalk.height/scale,.52+.22*lunge);
         g.restore();
       }
       const rect=struggleFrame(human,phase,false,!early);

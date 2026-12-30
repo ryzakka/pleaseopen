@@ -664,14 +664,19 @@ function shopSigns(g, v, x, y, h, sway) {
 // the threshold. At all other times the shutter and sill occlude the body.
 // Slide across the tiles first, then turn towards the viewer. Keep moving
 // behind the descending slats on a save. Only a late miss crosses the sill.
+function shopPlane(H,scale) {
+  // Low shutter camera. Register to the tile where a standing customer
+  // first plants their shoe. Hands can reach lower without changing depth.
+  return Perspective.atHeight(scale,{height:1.15*H,horizon:.49*H,slope:.5});
+}
 function shopSlider(g, v, W, H) {
   const run = clamp((v.age - v.slideAt) / (v.deadline - v.slideAt));
   const inside = v.phase === "slide" ? clamp((v.age - v.deadline) / .38) : 0;
   const lateral = (1 - run) ** 3;
   const depth = .4 * run + .6 * run * run;
   const x = W * (.5 + v.side * ((v.scramble ? .28 : .61) * lateral - .11 * Math.sin(Math.PI * run)));
-  const floor = H * (.79 + .176 * depth + .228 * inside + (v.scramble ? .07*(1-depth):0));
   const scale = H * (.48 + .43 * depth + inside * 1.57 + (v.scramble ? .29*(1-depth):0));
+  const floor=shopPlane(H,scale).feet+.228*inside*H;
   shopBody(g, {
     role: v.slider, ghost: true, pose: 6, age: v.age,
     reach: (v.scramble ? .68+.2*run : .35+.53*run) + inside*.12, x, floor, scale,
@@ -746,32 +751,33 @@ function shopThreshold(g, v, W, H) {
     H * (weight + sway * (0.003 + kneel * 0.008));
   const y = H * (0.969 + 0.003 * kneel + crossing * 0.58 + (ambush ? 0 : 0.13 * lunge));
   const lift = v.clue === "float" ? size * (0.055 + sway * 0.008) * (1 - kneel) : 0;
+  const layers=Perspective.layers();
+  const ground=shopPlane(H,size).feet;
   if (v.alarm) {
     for (const i of [-1, 1]) {
       const ax = W * (0.5 + i * 0.308) + sway * 3;
-      shopBody(g, {
+      const scale=Math.min(size*.94,W*.87)*(1+.5*advance);
+      const floor=shopPlane(H,scale).feet;
+      layers.add(floor,()=>shopBody(g, {
         role: (role + i + 6) % 6,
         pose: 6,
         reach: c ? .83 + i*c.beat*.16 : 0.84 + i * sway * 0.15,
         ghost: true,
-        scale: Math.min(H * 0.99, W * 0.87)*(1+.5*advance),
-        x: ax,
-        floor: H * 0.956,
-        age,
-      });
+        scale, x:ax, floor, age,
+      }));
     }
   }
   if (v.double && exposure < 2.65 && !ambush) {
     const dx = side * W * (0.145 + smooth((exposure - 1.4) / 1.25) * 0.7);
-    shopBody(g, {
+    const floor=shopPlane(H,size*.81).feet;
+    layers.add(floor,()=>shopBody(g, {
       role: (role + 1) % 6,
       pose: 0,
       step: exposure > 1.4 ? 1 + (Math.floor(age * 6) % 2) : 0,
       scale: size * 0.81,
       x: x + dx,
-      floor: y - H * 0.033,
-      age,
-    });
+      floor, age,
+    }));
   }
   if (v.clue === "shadow" && pose < 3) {
     for (const d of [-1, 1]) {
@@ -799,7 +805,7 @@ function shopThreshold(g, v, W, H) {
     );
     g.restore();
   }
-  shopBody(g, {
+  layers.add(ground,()=>shopBody(g, {
     role,
     pose,
     reach,
@@ -811,19 +817,21 @@ function shopThreshold(g, v, W, H) {
     lift,
     clue: v.clue,
     age,
-  });
+  }));
   if (ambush) {
-    shopBody(g, {
+    const scale=H*(.87+lunge*1.65);
+    const floor=shopPlane(H,scale).feet+.08*H*lunge;
+    layers.add(floor,()=>shopBody(g, {
       role: shopAttacker(v),
       pose: 6 * smooth(rush * 2.3),
       reach: lunge,
       ghost: true,
-      scale: H * (0.87 + lunge * 1.65),
+      scale,
       x: W * (0.5 + side * 0.145 * (1 - lunge)),
-      floor: H * (0.94 + 0.18 * lunge),
-      age,
-    });
+      floor, age,
+    }));
   }
+  layers.draw();
   if (pose < 3) {
     g.save();
     g.globalAlpha = 1 - smooth(pose / 3);
@@ -1043,8 +1051,9 @@ function renderShop(v, seconds) {
 function shopPursuit(g,v,W,H,elapsed) {
   const u=.76*smooth((elapsed-.94)/1.24)+.24*smooth((elapsed-2.18)/1.23);
   if (!u) return;
+  const plane=shopPlane(H,H*(.18+.59*u));
   shopBody(g,{role:v.slider,ghost:true,pose:6,age:v.age,reach:.68+.11*(1-u)*Math.sin(elapsed*14),
-    x:W*(.5+v.side*(.11+.17*u)), floor:H*(.57+.29*u),scale:H*(.18+.59*u)});
+    x:W*(.5+v.side*(.11+.17*u)), floor:plane.feet,scale:plane.height});
 }
 function shopScramble(g,v,W,H) {
   const age=v.age-v.phaseAt;

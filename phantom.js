@@ -85,7 +85,7 @@ function phantomHall(level) {
   const c = counterPose(jam);
   const reach = depth;
   const cx = 480 + (zoom * [[33,7,16,0],[12,11,10,9]][row][col] + sway)*(1-reach);
-  const h = 102 + reach*393, feet = 313 + reach*256;
+  const {height:h,feet}=Perspective.approach(run,102);
   const light = .38 + run*.65 + (1-run)*.34*counterDepth(c,1);
   if (c?.move === "crawl" || (c?.move === "drop" && c.age>.32))
     counterCrawl(c,cx,feet,h,light);

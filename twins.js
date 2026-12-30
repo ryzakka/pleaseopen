@@ -38,11 +38,16 @@ function planTwins(stops, chapter, reduced, random = Math.random) {
 // Start at the vanishing point as soon as the girl shoves the cart.
 // One path drives projection and sound.
 const boySteps = 21;
+// At the cart both children use the same floor, including the last
+// bound. Past the cart the boy rises toward the player's eye line.
+function childFloor(height) {
+  return 253+.92*height-95*(Math.max(0,height-175)/441)**2;
+}
 function boyPath(progress,side) {
   // Compress the distant stretch of the hall. The last few strides take
   // the boy right past the cart and up to the eye line of the player.
   const height = 32 + 98*progress + 486*progress**3;
-  const floor = 253 + .92*height - 95*progress**5;
+  const floor = childFloor(height);
   const lane = -side*Math.sin(Math.PI*progress)**2;
   return {height,floor,lane};
 }
@@ -127,6 +132,7 @@ function drawBoy(s,m) {
 function drawTwins(s,time) {
   const c = counterPose(s);
   const motion = twinMotion(s,time);
+  const ground=motion.floor;
   if (c) {
     // Clear the rim of the toy cart in one bound, knees up on takeoff.
     motion.floor += motion.height*c.dy;
@@ -141,18 +147,20 @@ function drawTwins(s,time) {
   const girlHeight = 147+13*shove+walk*15;
   const lane = Math.min(46,layout.aspect*85);
   const gx = s.side*(lane+walk*4+3*Math.sin(step*Math.PI));
-  const gy = 267+girlHeight*.94;
+  const gy=childFloor(girlHeight);
   const pose = laugh ? 1 : now<s.push-.18 || walk>0 ? 2+Math.floor(step)%2 : 0;
   ctx.save();
   actorSpace();
   ctx.translate(480,0);
   function girl() {
     const bounce = laugh && !reduced ? 2.7*Math.sin(31*(now-s.contact)) : 0;
-    sprite([art.twins,...girlFrames[pose]],gx,gy,girlHeight+bounce+.9*Math.sin(step*6.28),
+    sprite([art.twins,...girlFrames[pose]],gx,gy+bounce+.9*Math.sin(step*6.28),girlHeight,
       .72+walk*.065);
   }
-  if (motion.height<girlHeight) { drawBoy(s,motion); girl(); }
-  else { girl(); drawBoy(s,motion); }
+  const layers=Perspective.layers();
+  layers.add(gy,girl);
+  layers.add(ground,()=>drawBoy(s,motion));
+  layers.draw();
   // Keep the handle level with the palms before release. Perspective
   // foreshortens the first half of the roll. The rim tips on impact.
   const reach = flight/(2.05-1.05*flight);

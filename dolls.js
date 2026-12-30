@@ -569,8 +569,8 @@ function drawExhibit(a,clock) {
   const p=Dolls.stagePose(a,layout.aspect);
   sprite(danceImage(a,clock),p.x,p.feet,p.height,.93);
 }
-function drawCarrier(g,a,time,left,light) {
-  const {x,feet,h}=carrierPose(a,time,left);
+function drawCarrier(g,a,time,left,light,position=carrierPose(a,time,left)) {
+  const {x,feet,h}=position;
   const frame=a.stage ? carrierImage(a.role,Dolls.column(a,Dolls.escortClock(a,time)),a.lane)
     : deliveryImage(a,time);
   sprite(frame,x,feet,h,a.stage ? .78+.2*clamp(time/a.at) : light,g);
@@ -651,14 +651,18 @@ function dollScare(a,age) {
 
 // Attack poses are complete figures. The prone body and the loose
 // objects share the same vanishing point and accelerate independently.
+function attackPlane(a,time) {
+  const c=counterPose(stop.wedge);
+  const u=a.track?.sample(time).u ?? clamp((time-a.run)/(a.at-a.run));
+  return standingProjection(Dolls.releaseDepth*(1-u)*(1-counterDepth(c,.48)));
+}
 function brokenAttack(a,time) {
   const age=time-a.drop, run=time-a.run;
   const row=a.attack==="head"?1:["spring","inverted"].includes(a.attack)?2:0;
   const c=counterPose(stop.wedge);
   const phase=a.track?.sample(time);
   const u=phase?.u ?? clamp(run/(a.at-a.run));
-  const depth=Dolls.releaseDepth*(1-u)*(1-counterDepth(c,.48));
-  const {height,feet}=standingProjection(depth);
+  const {height,feet}=attackPlane(a,time);
   const side=Math.sign(a.lane);
   const x=480+side*44*(1-u)+height*(c?.dx??0);
   const ground=Math.min(542,feet)+(c?.dy??0)*height;
@@ -867,15 +871,18 @@ function warehouseLanding(floor,shadow) {
   } else if(leaving && departure.type==="display") {
     displayAttack(level.load,t);
   } else {
+    const layers=Perspective.layers();
     for(let i=level.actors.length-1;i>=0;i--){
       const a=level.actors[i];
       if(a.helper || clock<a.start || (clock>=a.at && !blocked(a))) continue;
-      if(a.attack && clock>=a.drop && a.drop<=shut) brokenAttack(a,clock);
+      if(a.attack && clock>=a.drop && a.drop<=shut) layers.add(attackPlane(a,clock).feet,()=>brokenAttack(a,clock));
       else {
         const depth=deliveryDepth(a,clock);
-        drawCarrier(ctx,a,clock,depth,.56+.46*clamp(1.72/depth));
+        const position=carrierPose(a,clock,depth);
+        layers.add(position.feet,()=>drawCarrier(ctx,a,clock,depth,.56+.46*clamp(1.72/depth),position));
       }
     }
+    layers.draw();
   }
   if(inFront) drawExhibit(exhibit,clock);
   ctx.restore();

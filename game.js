@@ -857,12 +857,13 @@ function projectLane(actor) {
   const lane = (actor.lane ?? 0) * Math.min(1, layout.aspect * 1.42);
   return lane === actor.lane ? actor : { ...actor, lane };
 }
-function person(actor, time = t * npcRate) {
-  ctx.save();
-  drawPerson(projectLane(actor), actor, time);
-  ctx.restore();
-}
-function drawPerson(a, actor, time) {
+function person(actor, time = t * npcRate, layers=null) {
+  let a=projectLane(actor);
+  function paint(feet,draw) {
+    const isolated=()=>{ ctx.save(); draw(); ctx.restore(); };
+    if (layers) layers.add(feet,isolated);
+    else isolated();
+  }
   if (chapter < 6 && impact?.actor === actor && time >= a.at) return;
   const stopAt =
     departure?.type === "watch" && departure.actor === actor
@@ -875,7 +876,7 @@ function drawPerson(a, actor, time) {
   const left = outside ? Math.max(a.at - time, 0.04) : a.at - time;
   if (left < 0) return;
   let clock = outside ? Math.min(time, a.at - 0.04) : time;
-  if (a.leap) return drawLeaper(ctx,a.leap,clock/a.pace);
+  if (a.leap) return paint(leapFloor(a.leap,clock/a.pace),()=>drawLeaper(ctx,a.leap,clock/a.pace));
   if (a.act && a.act.launch == null && outageAge < 0.58)
     clock = Math.min(clock, a.act.start - 0.001);
   if (a.trail) {
@@ -886,9 +887,8 @@ function drawPerson(a, actor, time) {
     if (!a.mask) return;
   }
   if (a.seat && ((!a.mask && a.kind !== "H") || clock < a.seat.launch)) {
-    actorSpace();
-    drawSeated(a, clock);
-    return;
+    const seat=seatedProjection(a,clock);
+    return paint(seat.feet,()=>{actorSpace();drawSeated(a,clock,seat);});
   }
   const pose = entrancePose(a, clock);
   const motion = Gait.walk(a, clock);
@@ -899,6 +899,11 @@ function drawPerson(a, actor, time) {
     motion.phase = a.form === "doll" ? 0 : 1;
     motion.still = true;
   }
+  const approach=motion.left ?? (motion.distance!=null ? motion.distance/Gait.speed : left);
+  const projected=Perspective.landing(approach,pose);
+  paint(projected.feet,()=>drawPerson(a,time,clock,pose,motion,left,outside,sealedAt,projected));
+}
+function drawPerson(a,time,clock,pose,motion,left,outside,sealedAt,projected) {
   if (pose && !pose.ceiling) {
     if (!pose.visible && !pose.lean) return;
     ctx.save();
@@ -917,11 +922,7 @@ function drawPerson(a, actor, time) {
     else if (a.kind === "H") drawResident(a, motion, left, pose);
     else if (a.form === "doll") drawVisitor(a, clock, motion, peek * 92, pose);
     else {
-      // Preserve the acceleration of a charge while fitting the same
-      // projection as the people who walk out of this room.
-      const initial = Gait.walk(a, a.entry.emerge).distance;
-      const fraction = clamp(1 - motion.distance / initial);
-      const { height, feet } = standingProjection(left, { ...pose, fraction });
+      const {height,feet}=projected;
       const distance = 538 / height;
       ctx.translate(0, feet - 281 - 0.76 * height);
       renderGhost(
@@ -952,7 +953,7 @@ function drawPerson(a, actor, time) {
     const lane = pose?.lane ?? (a.lane || (a.skin % 2 ? -0.035 : 0.035));
     const peek =
       outside && !a.lane ? smooth((time - sealedAt) / 0.28) * 0.2 : 0;
-    const distance = 0.975 + m.distance;
+    const distance = 538 / projected.height;
     const light = ghostLight(distance, left);
     renderGhost(ctx, m, lane * 0.245 + Math.sign(lane) * peek, distance, light);
     return;
@@ -1022,7 +1023,7 @@ function lobby() {
   passengers.forEach((actor, i) => {
     const elapsed = lobbyTime(t) - 0.54 * i;
     if (actor.helper || elapsed < 0 || elapsed > 3.4) return;
-    const depth = 700 / (1 + elapsed * 1.72);
+    const {height:depth,feet}=Perspective.project(elapsed*1.72,{...Perspective.lift,height:700});
     const h =
       depth * (actor.role == null ? 1 : chapters[chapter].height[actor.role]);
     const x =
@@ -1034,7 +1035,7 @@ function lobby() {
       actor.role != null
         ? castFrame(actor, elapsed * 5.3, false, true)
         : human(actor.skin, elapsed * 5.3, true);
-    sprite(rect, x, 280 + depth * 0.76, h, 0.72);
+    sprite(rect, x, feet, h, 0.72);
     ctx.globalAlpha = 1;
   });
 }
@@ -1106,29 +1107,33 @@ function landing(floor) {
       breachLight(level.breach,time);
     if (!leaving && haunting?.echo === index) distantFollower(ctx, haunting, t);
     if (visitor) room(ctx, image, visitor.entry, entrancePose(visitor, time));
-    if (level.bait && time >= level.bait.cross) drawBait(level.bait, time);
+    const layers=Perspective.layers();
+    if (level.bait) {
+      const slow=Gait.slowWorker(level.bait,time);
+      layers.add(standingProjection(slow.left).feet,()=>drawBait(level.bait,time));
+    }
     const drag =
       level === stop && departure?.type === "drag" && time >= departure.start;
     for (let k = level.actors.length - 1; k >= 0; k--) {
       const a = level.actors[k];
       if (a.rescuing) {
-        if (a===level.rescue.spirit) drawRescue(level.rescue,seconds);
+        if (a===level.rescue.spirit) queueRescue(layers,level.rescue,seconds);
         continue;
       }
       if (a.paired) {
-        if (a.kind==="H") drawStruggleScene(level.clash,seconds);
+        if (a.kind==="H") queueStruggle(layers,level.clash,seconds);
         continue;
       }
       if (drag && (a === departure.actor || a === departure.victim)) continue;
-      if (a.watchAt != null || time < a.at || blocked(a)) person(a, time);
+      if (a.watchAt != null || time < a.at || blocked(a)) person(a,time,layers);
     }
+    layers.draw();
     if (drag) {
       ctx.save();
       if (!departure.ankle) actorSpace();
       drawAbduction(ctx, departure, time - departure.start);
       ctx.restore();
     }
-    if (level.bait && time < level.bait.cross) drawBait(level.bait, time);
     const blink = level.actors.find((a) => a.act?.kind === "blink")?.act;
     if (blink && !reduced) {
       const f = (time - blink.start) / (blink.launch - blink.start);

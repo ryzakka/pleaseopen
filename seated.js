@@ -35,24 +35,27 @@ function seatedPose(a, time) {
   return 12 + Math.floor(progress * 8) % 4;
 }
 
-function drawSeated(a, time) {
+function seatedProjection(a,time) {
+  const advance=clamp((time-a.seat.launch)/(a.at-a.seat.launch));
+  const leap=!a.mask && a.seat.attack==="leap" && advance>0;
+  const depth=leap ? advance**2 : advance*(.6+.4*advance);
+  return {...Perspective.landing(.9*(1-depth)),advance,leap};
+}
+
+function drawSeated(a, time, projection) {
   const { face, launch } = a.seat;
   const attack = !a.mask && a.seat.attack;
   const pose = seatedPose(a, time);
   const frame = workerFrame(a, time, {}, seatedFrame(chapter, pose));
   const scale = chapters[chapter].height[a.role];
   const pivot = clamp((time - face) / (launch - face));
-  const advance = clamp((time - launch) / (a.at - launch));
+  const {advance,leap,feet}=projection;
   const ghost = attack && time >= face;
   const rise = !attack ? smooth((pivot - 0.25) / 0.75) : 0;
-  const leap = attack === "leap" && advance > 0;
-  const depth = leap ? advance ** 2 : advance * (0.6 + 0.4 * advance);
-  const zoom = 1 + depth * (reduced ? 0.55 : leap ? 2.4 : 1.55);
   const arc = leap && !reduced ? 4 * advance * (1 - advance) : 0;
   // The last bent-over pose meets the standing walk at the same floor line.
-  const feet = standingProjection(0.9).feet;
-  const base = feet + (zoom - 1) * 90;
-  const height = frame[4] * scale * (0.7 + rise * 0.14) * zoom;
+  const base = feet-Math.max(0,feet-498)*(leap ? .38 : .83)*advance;
+  const height = frame[4]*scale*(.7+rise*.14)*projection.height/standingProjection(.9).height;
   // Both figures turn in the same shadow and enter the lift light as they move.
   const light = 0.72 + 0.28 * (ghost ? 0.4 * pivot + 0.6 * advance : rise);
   if (leap) {

@@ -2522,7 +2522,14 @@ function leapAudio(j, before, now) {
   Leap.sounds(j,before,now,name=>fx.leap(name,j.side,j.path),left=>fx.step(left,j.side*.5));
 }
 
-function drawLeaper(g,j,time,width,height) {
+function leapPlane(left,hall) {
+  if (chapter===6) return Perspective.pavement(Perspective.project(.86*left,Perspective.bus),hall);
+  return Perspective.project(.86*left,chapter===7 ? Perspective.rail : Perspective.lift);
+}
+function leapFloor(j,time,hall) {
+  return leapPlane(Leap.pose(j,time).left,hall).feet;
+}
+function drawLeaper(g,j,time,width,height,hall) {
   // The latched door takes the last two steps. Keep the same body
   // approaching the pane, then let its close-up replace it exactly once.
   const hit = chapter!==shopId && impact?.leap===j ? impact : null;
@@ -2539,7 +2546,8 @@ function drawLeaper(g,j,time,width,height) {
     m.air=.45*thrust;
     m.lane=thrust*hit.x0/510;
   }
-  const z = .975 + Gait.speed*m.left;
+  const base=Perspective.landing(m.left);
+  const z = 538/base.height;
   const light = (.45+.63*clamp(2/z))*smooth((time-j.start)/.25);
   g.save();
   if (chapter === shopId) {
@@ -2554,15 +2562,17 @@ function drawLeaper(g,j,time,width,height) {
     g.scale(k,k);
     g.translate(-480,-281-234*perspective);
   } else if (!isLift(chapter)) {
-    g.translate(480,452);
-    g.scale(.68,.68);
-    g.translate(-480,-515);
+    const frame=leapPlane(m.left,hall);
+    const k=frame.height/base.height;
+    g.translate(480,frame.feet);
+    g.scale(k,k);
+    g.translate(-480,-base.feet);
   } else actorSpace();
   if (!m.ghost) {
     const frame = leapUniform(j.identity.role,m.walk);
-    const {height:h,feet} = standingProjection(m.left,null);
+    const {height:h,feet}=base;
     const stride = Math.sin(m.walk*Math.PI/2);
-    sprite(frame,480+h*(m.lane+.012*stride),feet,h*(1-.013*stride*stride),light,g);
+    sprite(frame,480+h*(m.lane+.012*stride),feet,h,light,g,null,.013*h*stride*stride);
   } else {
     drawLeapSprite(g,j,m,time,z,light);
   }
@@ -7052,14 +7062,16 @@ function oddAttack(event, time) {
     // the moving panes, even if the mistake precedes the first footprint.
     const u = event.path.sample(time).u;
     const reach = u/(4-3*u);
-    const h = 112 + 415*reach;
-    const feet = 301 + 275*reach;
+    const bus = chapter === 6;
+    const plane=bus ? Perspective.approach(u,74,Perspective.bus) : Perspective.approach(u,112);
+    // The bus anomaly scene already has a cabin transform.
+    const h=bus ? plane.height/.66 : plane.height;
+    const feet=bus ? (plane.feet-95)/.66 : plane.feet;
     const light = .35+.41*reach+.29*counterDepth(c,1)+.1*c.force;
     if (attack === "prints") drawFootprints(ctx, trail, time);
     if (!c.previousHits) ctx.globalAlpha *= smooth(c.age/.055);
     if (c.move === "crawl" || (c.move === "drop" && c.age>.32))
       return counterCrawl(c,480,feet,h,light);
-    const bus = chapter === 6;
     const frame = bus ? riderFrame(figure,c.step,true,false,true)
       : c.move === "drop" ? [art.huntSwing,...huntFrames[0][c.age < .13 ? 2 : 4]]
       : [art.kuroganeShift,384*figure.role+2,512*(c.step%2)+2,380,505];
@@ -7076,7 +7088,7 @@ function oddAttack(event, time) {
   const next = trail[i + 1]?.at ?? event.deadline;
   const phase = event.path ? 14*event.path.sample(time).u : i + (time - mark.at) / (next - mark.at);
   if (attack === "ceiling") {
-    const h = 520 / (1 + (14 - phase) * 0.35);
+    const {height:h}=Perspective.approach(phase/14,88);
     const x = 480 + (reduced ? 0 : Math.sin(phase * Math.PI / 2) * h * 0.047);
     ctx.translate(x, 238 - h * 0.65);
     ctx.rotate(Math.PI);
@@ -7086,11 +7098,11 @@ function oddAttack(event, time) {
     ctx.drawImage(img, sx, sy, sw, sh, -w / 2, -h, w, h);
   } else {
     // The runner disappears mid-stride. Footfalls keep advancing in the gaps.
-    const h = 554 / (1 + (14 - phase) * 0.37);
+    const {height:h,feet}=Perspective.approach(phase/14,90);
     const lane = Math.sin(phase * 0.78) * (14 - phase) * 5.4;
     const visible = smooth((Math.cos(phase * 1.61 - 0.5) + 0.3) * 1.6);
     ctx.globalAlpha = reduced ? 0.8 : Math.max(visible, smooth((phase - 11) / 2));
-    sprite(escapeFrame(figure, phase * 2), 480 + lane, 258 + h * 0.68, h, 0.14);
+    sprite(escapeFrame(figure, phase * 2), 480 + lane, feet, h, 0.14);
   }
 }
 
@@ -7157,11 +7169,16 @@ function planTwins(stops, chapter, reduced, random = Math.random) {
 // Start at the vanishing point as soon as the girl shoves the cart.
 // One path drives projection and sound.
 const boySteps = 21;
+// At the cart both children use the same floor, including the last
+// bound. Past the cart the boy rises toward the player's eye line.
+function childFloor(height) {
+  return 253+.92*height-95*(Math.max(0,height-175)/441)**2;
+}
 function boyPath(progress,side) {
   // Compress the distant stretch of the hall. The last few strides take
   // the boy right past the cart and up to the eye line of the player.
   const height = 32 + 98*progress + 486*progress**3;
-  const floor = 253 + .92*height - 95*progress**5;
+  const floor = childFloor(height);
   const lane = -side*Math.sin(Math.PI*progress)**2;
   return {height,floor,lane};
 }
@@ -7246,6 +7263,7 @@ function drawBoy(s,m) {
 function drawTwins(s,time) {
   const c = counterPose(s);
   const motion = twinMotion(s,time);
+  const ground=motion.floor;
   if (c) {
     // Clear the rim of the toy cart in one bound, knees up on takeoff.
     motion.floor += motion.height*c.dy;
@@ -7260,18 +7278,20 @@ function drawTwins(s,time) {
   const girlHeight = 147+13*shove+walk*15;
   const lane = Math.min(46,layout.aspect*85);
   const gx = s.side*(lane+walk*4+3*Math.sin(step*Math.PI));
-  const gy = 267+girlHeight*.94;
+  const gy=childFloor(girlHeight);
   const pose = laugh ? 1 : now<s.push-.18 || walk>0 ? 2+Math.floor(step)%2 : 0;
   ctx.save();
   actorSpace();
   ctx.translate(480,0);
   function girl() {
     const bounce = laugh && !reduced ? 2.7*Math.sin(31*(now-s.contact)) : 0;
-    sprite([art.twins,...girlFrames[pose]],gx,gy,girlHeight+bounce+.9*Math.sin(step*6.28),
+    sprite([art.twins,...girlFrames[pose]],gx,gy+bounce+.9*Math.sin(step*6.28),girlHeight,
       .72+walk*.065);
   }
-  if (motion.height<girlHeight) { drawBoy(s,motion); girl(); }
-  else { girl(); drawBoy(s,motion); }
+  const layers=Perspective.layers();
+  layers.add(gy,girl);
+  layers.add(ground,()=>drawBoy(s,motion));
+  layers.draw();
   // Keep the handle level with the palms before release. Perspective
   // foreshortens the first half of the roll. The rim tips on impact.
   const reach = flight/(2.05-1.05*flight);
@@ -7465,16 +7485,16 @@ function guardPose(s, time) {
   const hook = s.kind === "hook";
   const run = Math.max(0, time - s.release);
   const u = clamp(run / (s.deadline - s.release));
-  let x = 0, h, frame;
+  let x = 0, h, frame, lift=0;
   if (time >= s.release) {
     const motion = s.path?.sample(time);
     const stride = motion?.contacts ?? 0;
     const progress = motion?.u ?? u;
     const base = hook ? 98 : 231;
-    h = 558 / (1 + (558/base-1)*(1-progress));
+    h = Perspective.approach(progress,base).height;
     x = hook ? 17*Math.sin(stride*Math.PI/2)*(1-progress) : -39*(1-smooth(progress*2.6));
     frame = hook ? 4 + Math.floor(stride*2)%4 : Math.floor(stride)%2;
-    if (!reduced) h -= Math.sin(stride*Math.PI)**2 * 3;
+    if (!reduced) lift = Math.sin(stride*Math.PI)**2 * 3;
   } else if (hook) {
     h = 70 + Math.min(time, 1.5) * 18.67;
     frame = age < -0.87 ? Math.floor(time / 0.48) % 2 : age < -0.43 ? 2 : 3;
@@ -7497,8 +7517,9 @@ function guardPose(s, time) {
     x += h*c.dx*.68;
     if (c.active) frame = 4+c.step%4;
   }
-  const feet = Math.max(h+12,281+h*(.76+(c?.dy ?? 0)));
-  return { x, h, frame, feet, c };
+  const ground=Perspective.atHeight(h).feet;
+  const feet=Math.max(h+12,ground+h*(c?.dy ?? 0));
+  return { x, h, frame, feet, ground, lift, c };
 }
 
 function drawSnare(level, time) {
@@ -7506,10 +7527,12 @@ function drawSnare(level, time) {
   if (s.kind === "cart") return drawTwins(s,time);
   const now = Math.min(time, isFinite(s.end) ? s.lastTap : s.deadline);
   if (s.kind === "line") return person(level.mutant, now * level.rate);
-  const paint = ({ x, h, frame, feet, c }, alpha) => {
+  const paint = ({ x, h, frame, feet, lift, c }, alpha) => {
+    ctx.save();
     ctx.globalAlpha = alpha*(c?.alpha ?? 1);
     // The guard retains the hook in his fist even during a low charge.
-    sprite([art.snare, ...guardFrames[frame]], 480 + x, feet, h, Math.min(1.14, 0.34 + h / 420));
+    sprite([art.snare, ...guardFrames[frame]], 480 + x, feet, h, Math.min(1.14, 0.34 + h / 420), ctx, null, lift);
+    ctx.restore();
   };
   ctx.save();
   actorSpace();
@@ -7517,16 +7540,21 @@ function drawSnare(level, time) {
     paint(guardPose(s, now - 0.13), 0.15);
     paint(guardPose(s, now - 0.065), 0.26);
   }
-  paint(guardPose(s, now), 1);
+  const guard=guardPose(s,now);
+  const layers=Perspective.layers();
+  layers.add(guard.ground,()=>paint(guard,1));
   if (s.kind === "grab") {
     const a = level.actors[0];
     if (now < s.contact) {
       const left = 1.64 + (s.contact - now) * 0.57;
-      drawResident({ ...a, lane: 0.22 * (1 - smooth(now / s.contact)) }, { phase: 3.5 * now }, left);
+      layers.add(standingProjection(left).feet,()=>drawResident(
+        { ...a, lane: .22*(1-smooth(now/s.contact)) },{phase:3.5*now},left));
     } else if (now >= a.panic.runAt && now < a.at) {
-      drawResident(projectLane(a), Gait.walk(a, now), a.at - now);
+      const m=Gait.walk(a,now);
+      layers.add(standingProjection(m.left??a.at-now).feet,()=>drawResident(projectLane(a),m,a.at-now));
     }
   }
+  layers.draw();
   ctx.restore();
 }
 
@@ -7687,7 +7715,7 @@ function phantomHall(level) {
   const c = counterPose(jam);
   const reach = depth;
   const cx = 480 + (zoom * [[33,7,16,0],[12,11,10,9]][row][col] + sway)*(1-reach);
-  const h = 102 + reach*393, feet = 313 + reach*256;
+  const {height:h,feet}=Perspective.approach(run,102);
   const light = .38 + run*.65 + (1-run)*.34*counterDepth(c,1);
   if (c?.move === "crawl" || (c?.move === "drop" && c.age>.32))
     counterCrawl(c,cx,feet,h,light);
@@ -10318,6 +10346,66 @@ function drawOmen(g, actor, clock, motion, peek) {
 }
 
 ;
+// World contact is sampled before applying a character's stature, posture,
+// step lift, or jump. Each backdrop has its own horizon and threshold.
+const Perspective = (() => {
+  const lift={height:552, horizon:281, slope:.76};
+  const bus={height:338, horizon:327.56, slope:.38};
+  const rail={height:335, horizon:327.95, slope:.43};
+  function project(depth, lens=lift) {
+    const height=lens.height/(1+Math.max(0,depth));
+    return {height,feet:lens.horizon+lens.slope*height};
+  }
+  function atHeight(h,lens=lift) {
+    return project(lens.height/h-1,lens);
+  }
+  function approach(u,far,lens=lift) {
+    return project((lens.height/far-1)*(1-Math.min(1,Math.max(0,u))),lens);
+  }
+  function landing(left,pose) {
+    if (!pose || pose.ceiling) return project(left*.86);
+    const start=pose.doorwayHeight*.82, u=pose.fraction;
+    const frame=approach(u*(.13+.87*u),start);
+    // A side threshold can be raised relative to the main corridor.
+    frame.feet+=(pose.threshold-lift.horizon-lift.slope*start)*(1-easeEntry(u));
+    return frame;
+  }
+  function pavement(frame,hall) {
+    // Even an alley runner passes through the same floor line as a
+    // passenger leaving the bench. Both step up at the same threshold.
+    const bench=hall===2 ? 111 : 139;
+    const curb=[392,397,398][hall] ?? 390;
+    const y=frame.height;
+    const feet=y<bench ? 300+(curb-300)*(y-52)/(bench-52) :
+      curb+(456-curb)*(y-bench)/(bus.height-bench);
+    return {height:y,feet};
+  }
+  function transit(id,actor,hall,u) {
+    const train=id===7, lens=train?rail:bus;
+    const far=actor.approach==="crosswalk" || actor.approach==="alley";
+    const start=train ? 133 : far ? 52 : hall===2 && actor.seat ? 111 : 139;
+    const frame=approach(u,start,lens);
+    const p=(frame.height-start)/(lens.height-start);
+    return {...(train ? frame : pavement(frame,hall)),p};
+  }
+  // Relative gap in steps at the subject's depth. One, two and three
+  // steps project at 88%, 78% and 70% of that subject's standing scale.
+  const behind=(height,steps)=>height/(1+.14*steps);
+  function layers() {
+    const list=[];
+    return {
+      add(ground,paint) { list.push({ground,paint}); },
+      draw() {
+        // Stable ties preserve the existing overlap at contact. Never
+        // reorder the underlying roster (boarding, triggers, memorial).
+        list.sort((a,b)=>a.ground-b.ground);
+        for(const item of list) item.paint();
+      }
+    };
+  }
+  return {lift,bus,rail,project,atHeight,approach,landing,pavement,transit,behind,layers};
+})();
+
 // Geometry of the near and far jambs in the 600 × 540 corridor.
 // Both walls use local X increasing from the outer edge towards the lift axis.
 function roomBounds(entry) {
@@ -10394,16 +10482,7 @@ function entrancePose(a, time) {
 // The first step is mostly sideways, across the threshold.
 function standingProjection(left, pose, skin) {
   const stature = [0.97, 1.015, 0.945, 1.035][skin] ?? 1;
-  const atLift = 552;
-  let height = atLift / (1 + Math.max(left, 0) * 0.86);
-  let feet = 281 + 0.76 * height;
-  if (pose && !pose.ceiling) {
-    const start = pose.doorwayHeight * 0.82;
-    const u = pose.fraction;
-    const travel = u * (0.13 + 0.87 * u);
-    height = 1 / ((1 - travel) / start + travel / atLift);
-    feet = 281 + 0.76 * height + (pose.threshold - 281 - 0.76 * start) * (1 - easeEntry(u));
-  }
+  const {height,feet}=Perspective.landing(left,pose);
   return { height: height * stature, feet };
 }
 
@@ -10450,6 +10529,7 @@ if (typeof module !== "undefined")
     cabinStep,
     entrancePose,
     roomBounds,
+    Perspective,
     standingProjection,
     hingedLeaf,
     roomContact,
@@ -12604,6 +12684,8 @@ function drawShiftGrab(a, clock, x, feet, h, light) {
 // A last-second escape is scheduled before Album.cast. The door, boarding,
 // impact and ending systems all see the same people and arrival times.
 const Rescue = (() => {
+  const lens=typeof module==="undefined" ? Perspective : require("./entrances.js").Perspective;
+  const pursuits=["close","flank","snatch"];
   // Internal scene ID -> probability per eligible stop, then real seconds
   // remaining to PRESS close after the last person clears the threshold.
   const rules = {
@@ -12626,7 +12708,7 @@ const Rescue = (() => {
     return /^(H{1,2}G?|G)$/.test(s.actors.map(a=>a.kind==="H"?"H":"G").join(""));
   }
 
-  function stage(s,id,rate,seal,kind,soft,random) {
+  function stage(s,id,rate,seal,kind,soft,random,pursuit) {
     const [,lo,hi]=rules[id], side=random()<.5 ? -1 : 1;
     const worker=work(id), pair=kind==="help", mimic=kind==="mimic";
     const count=s.actors.filter(a=>a.kind==="H").length;
@@ -12642,7 +12724,9 @@ const Rescue = (() => {
       at:safe*rate,paired:true,rescuing:true,reveal:Infinity});
     const human=mimic ? null : person(worker ? 0 : undefined,worker?0:1,side*(pair ? .48:.21));
     const friend=pair ? person(({1:3,2:2,3:1,4:2,5:2,9:1,10:1})[id],0,-side*.48) : null;
-    const role=mimic || kind==="ankle" ? (worker ? 0 : 1) : pick(id===10 ? [0,1,2] : [0,1,2,3],random);
+    const role=mimic || kind==="ankle" ? (worker ? 0 : 1) :
+      pursuit==="snatch" && worker ? (id===5 ? 1 : 0) :
+      pick(id===10 ? [0,1,2] : [0,1,2,3],random);
     const spirit={kind:mimic?"M":"G",cast:id,role,skin:role,form:"resident",
       at:danger*rate,lane:-side*.54,paired:true,rescuing:true,
       reveal:(mimic?warning:hit-1.35)*rate,rushAt:(mimic?warning:safe-.35)*rate};
@@ -12651,7 +12735,7 @@ const Rescue = (() => {
     s.actors.splice(keep,s.actors.length-keep,...[friend,human,spirit].filter(Boolean));
     delete s.breach;
     delete s.dimAt;
-    s.rescue={id,side,kind,human,friend,spirit,worker,hit,safe,danger,warning,soft};
+    s.rescue={id,side,kind,pursuit,human,friend,spirit,worker,hit,safe,danger,warning,soft};
   }
 
   function plan(levels,id,baseRate,seal,soft,haunting,random=Math.random,previous) {
@@ -12678,48 +12762,65 @@ const Rescue = (() => {
       pool.push({i,humans,help,order:random()+(help?1:0)-(s.actors.some(a=>a.entry) ? .27:0)});
     }
     pool.sort((a,b)=>b.order-a.order);
-    const selected=[];
+    const selected=[], available=pursuits.slice();
     for (const {i,humans,help} of pool) {
       if (selected.length===limit) break;
       if (selected.some(n=>Math.abs(n-i)<5)) continue;
       const s=levels[i];
       let kinds=humans ? Object.keys(durations).filter(k=>k!=="help") : ["mimic"];
       if (help && !used.has("help")) kinds=["help"];
-      const choices=kinds.filter(k=>!used.has(k) && k!==previous);
+      const choices=kinds.filter(k=>!used.has(k) && k!==previous &&
+        (k!=="ankle" || available.includes("snatch")));
       if (!choices.length) continue;
       const kind=pick(choices,random);
-      stage(s,id,s.rate??baseRate,seal,kind,soft,random);
+      // The ankle strip already contains the attacker. A lone mimic
+      // has no one to pursue. Only roll for a real, independent chase.
+      const pursuit=kind==="ankle" ? "snatch" : kind==="mimic" ? null : pick(available,random);
+      if (available.includes(pursuit)) available.splice(available.indexOf(pursuit),1);
+      stage(s,id,s.rate??baseRate,seal,kind,soft,random,pursuit);
       selected.push(i);
       used.add(kind);
     }
   }
 
-  // Depth, gait and sound share a clock. The attacker breaks into a run
-  // during the fall and closes the last gap as the survivor crosses the sill.
+  // Position in world space, independent of the drawing currently used
+  // (standing, down on the tiles, or supporting the second passenger).
   function pose(c,time) {
-    const a=time-c.hit, end=c.safe??c.warning;
-    const u=unit(a/(end-c.hit)), advance=unit(1+a/2.94);
+    const a=time-c.hit, end=c.safe??c.warning, duration=end-c.hit;
+    const u=unit(a/duration), advance=unit(1+a/2.94);
     const sprint=unit((time-end)/(c.danger-end));
-    const lunge=ease((a+.13)/Math.min(1.26,(end-c.hit)*.68));
-    const charge=unit((u+.11)/.84);
-    const near=1.19-.55*lunge-.34*u;
-    const depth=5.6*(1-advance)+near*(1-sprint);
-    const size=552/(1+depth);
-    // Count heel strikes independently of projection, including while
-    // the attacker is almost hidden by the pair in the doorway.
-    const stride=2.94*advance*2.56+Math.max(0,a)*3.38+1.25*lunge+.92*sprint;
-    const push=ease((a-.5)/.2)-.57*ease((a-.75)/.19)+.8*ease((a-1.02)/.22);
-    const drag=c.kind==="ankle" ? push*(1-ease((a-1.36)/.57)) : 0;
     const low=["back","ankle","crawl","mimic"].includes(c.kind);
     const start=({freeze:.99,help:1.55,rise:.91,ankle:1.5})[c.kind]??.29;
-    const run=unit((a-start)/(end-c.hit-start));
+    const run=unit((a-start)/(duration-start));
     const path=run*run*(2-run);
-    // One camera scale for all poses. Draw the struggle as a pull along
-    // the floor. No repeated change in focal length with each tug.
-    const height=(low?280:294)/(1+(1-advance)*2.88-.45*path);
-    const feet=281+.76*height;
-    const base=low?Math.min(507,feet):feet;
-    return {a,advance,path,sprint,charge,lunge,stride,depth,size,drag,height,base};
+    const near=low ? 280 : 294;
+    const distance=(lens.lift.height/near-1)*(1-path)+(1-advance)*5.35;
+    const {height,feet}=lens.project(distance);
+    // The ground used for sorting is the feet under a standing figure.
+    // Keep the palms in view as the prone figure passes below the lens.
+    const base=low ? Math.min(507,feet) : feet;
+    const style=c.pursuit??"close";
+    const pass=style==="flank", grab=style==="snatch";
+    const peak=pass ? .62 : grab ? .55 : .59;
+    const windup=grab ? .235 : 0;
+    const lunge=ease((u-windup)/(peak-windup));
+    const charge=ease(u/peak);
+    const reach=grab ? ease((u-.34)/.21)*(1-ease((u-.59)/.23)) : 0;
+    // A flank crosses the passenger's plane for a fraction of a step.
+    // The survivor then accelerates past it. Both keep moving forward.
+    const gap=(1-lunge)*3.18+(pass ? -.14 : grab ? .08 : .26);
+    const atPeak=unit((peak*duration-start)/(duration-start));
+    const meet=lens.approach(atPeak*atPeak*(2-atPeak),near);
+    const release=unit((height-meet.height)/(lens.lift.height-meet.height));
+    const contact=lens.behind(Math.min(height,meet.height),gap);
+    const chase=contact+(408-contact)*release;
+    const depth=(lens.lift.height/chase-1)*(1-sprint);
+    const pursuer=lens.project(depth);
+    const stride=2.94*advance*2.56+Math.max(0,a)*3.38+.76*charge+.92*sprint;
+    const push=ease((a-.5)/.2)-.57*ease((a-.75)/.19)+.8*ease((a-1.02)/.22);
+    const drag=c.kind==="ankle" ? push*(1-ease((a-1.36)/.57)) : 0;
+    return {a,u,advance,path,sprint,charge,lunge,reach,stride,depth,drag,height,base,
+      ground:feet, size:pursuer.height, ghostGround:pursuer.feet};
   }
 
   // Use the existing late slider visits at the supermarket. No extra
@@ -12845,44 +12946,42 @@ function paintRescueBody(g,c,m,x,y,light,inside=0) {
 }
 
 function rescuePursuer(c,m) {
-  const {a,size,stride,charge,lunge,sprint}=m;
+  const {a,size,stride,charge,lunge,sprint,reach}=m;
   const ankle=c.kind==="ankle";
   if (ankle && a>=.4 && a<1.51) return;
-  const ghost=c.spirit;
-  let frame=castFrame(ghost,c.id===10?stride*4:stride*2,true);
+  const ghost=c.spirit, pass=c.pursuit==="flank", snatch=c.pursuit==="snatch";
+  // Select a real reaching stride during the swipe. Keep the broken
+  // neck tilted the same way instead of flipping the head each step.
+  const phase=reach>.56 ? 1 : stride*2;
+  let frame=castFrame(ghost,c.id===10?phase*2:phase,true);
   if (!c.worker && a>-.46) {
-    const running=chaseFrame(ghost.cast,ghost.role,stride*2);
+    const running=chaseFrame(ghost.cast,ghost.role,phase);
     frame=[art[running.sheet],...running.rect];
   }
-  // Maintain the direction of the broken neck across alternating strides.
-  frame[5]=false;
-  // Cut in behind the fallen passenger, then slip around the shoulder
-  // just as the helper takes their weight. Keep the face in the aperture.
-  const flank=Math.min(103,layout.aspect*153);
-  const cross=c.friend ? smooth((a+.96)/.78)*(1-smooth((a-.82)/.78)) : 0;
-  const lane=c.friend ? -1+1.38*cross : -.91+.42*lunge;
-  const dash=smooth((a-.03)/.34)*(1-smooth((a-.37)/.52));
-  const join=ankle ? smooth((a+.04)/.44)*(1-smooth((a-1.51)/.51)) : 0;
+  frame[5]=snatch;
   const beat=Math.sin(stride*Math.PI);
-  const offset=c.soft?0:beat*.017*size;
-  const x=(flank*lane+offset)*(1-sprint);
-  // The grip strip contains both bodies. Match its scale and side at
-  // contact and hold the ghost low while the survivor kicks free.
+  const arc=smooth((m.u-.28)/.25)*(1-smooth((m.u-.78)/.22));
+  const shoulder=c.friend ? .43 : .29;
+  const flank=Math.min(size*shoulder,layout.aspect*210);
+  const meet=c.friend ? smooth((a+.9)/.75)*(1-smooth((m.u-.54)/.31)) : 0;
+  const lane=pass ? .75+.26*arc : snatch ? .89-.36*reach : .83-.76*meet-.07*lunge;
+  const offset=c.soft ? 0 : beat*.012*size;
+  const x=(-flank*lane+offset)*(1-sprint);
+  const join=ankle ? smooth((a+.04)/.44)*(1-smooth((a-1.51)/.51)) : 0;
+  // Both characters are painted together during the ankle grip.
   if (join>.68) frame=c.worker ? [art.shiftFall,...Recovery.crop("shiftFall",0,12),true] :
     [art.grip3,576,130,132,182,true];
   else if (join>.24) frame=c.worker ? [art.shiftFall,...Recovery.crop("shiftFall",0,14),true] :
     [art.grip3,936,453,139,226,true];
   const crouch=c.worker ? 149 : 108;
-  const feet=281+.76*size-22*lunge;
+  const feet=m.ghostGround;
   const lift=c.soft?0:size*.018*beat*beat*(1-join);
-  // Follow the crown down to the victim's ankle, then back up when
-  // the grip breaks. The three drawings keep their own head sizes.
   const crown=(feet-size)*(1-join)+(m.base-21*m.drag-13-crouch)*join;
   const drawn=join>.68 ? crouch*(1+.29*(1-join)) :
     join>.24 ? size*(.88-.43*join) : size*(1-.18*join);
   ctx.save();
   ctx.translate(x*(1-join)-join*84,crown+drawn);
-  ctx.rotate(c.soft?0:.03*beat+.095*dash+.045*sprint);
+  ctx.rotate(c.soft ? .04*reach : .026*beat+.05*sprint+.22*reach-.04*arc);
   sprite(frame,0,0,drawn,.67+.32*charge,ctx,null,lift);
   ctx.restore();
 }
@@ -12904,45 +13003,45 @@ function falseCrawl(c,m,time) {
   }
 }
 
-function drawRescue(c,seconds) {
+function queueRescue(layers,c,seconds) {
   const failed=c.human && blocked(c.human);
-  // Early closure leaves the entire pair outside. Never play their
-  // boarding or a second unrelated capture behind the panes.
   const time=failed ? Math.min(seconds,shut+.24,c.safe-.001) : Math.min(seconds,c.danger);
   if (time<c.hit-2.94) return;
-  const m=Rescue.pose(c,time);
-  ctx.save();
-  actorSpace();
-  ctx.translate(480,0);
-  ctx.scale(c.side,1);
-  ctx.globalAlpha=smooth(m.advance*5)*(failed ? 1-smooth((seconds-shut-.27)/.77) : 1);
+  const m=Rescue.pose(c,time), h=m.height;
   const light=.5+.43*m.advance;
-  if (!c.human) falseCrawl(c,m,time);
-  else {
-    if (time<c.danger || !impact) rescuePursuer(c,m);
-    if (time<c.safe) {
-      const h=m.height;
-      const x=c.friend ? (m.a<.235 ? .2*h : 0) :
-        h*(.074-.042*m.drag);
-      if (c.friend && m.a<.235) {
-        // A profile drawing bridges the turn; never squash the helper
-        // horizontally. They brake as the other runner catches up.
-        const turn=smooth((m.a+.39)/.52);
-        const size=h*(1+.16*(1-smooth((m.a+.52)/.52)));
-        const helper=!c.worker && turn>.17 && turn<.77
-          ? [art.turn0,...roomSteps[1][0][turn<.41?1:0]]
-          : castFrame(c.worker?{cast:mineId,role:1}:{cast:1,role:0},
-              26*m.advance,false,turn>.48);
-        ctx.save();
-        ctx.translate(-h*(.307-.064*turn),281+.76*size);
-        ctx.rotate(c.soft?0:.055*Math.sin(turn*Math.PI));
-        sprite(helper,0,0,size,light);
-        ctx.restore();
-      }
-      paintRescueBody(ctx,c,m,x,m.base-21*m.drag,light);
-    }
+  const add=(ground,paint)=>layers.add(ground,()=>{
+    ctx.save();
+    actorSpace();
+    ctx.translate(480,0);
+    ctx.scale(c.side,1);
+    ctx.globalAlpha*=smooth(m.advance*5)*(failed ? 1-smooth((seconds-shut-.27)/.77) : 1);
+    paint();
+    ctx.restore();
+  });
+  if (!c.human) return add(m.ground,()=>falseCrawl(c,m,time));
+  if (time<c.danger || !impact) add(m.ghostGround,()=>rescuePursuer(c,m));
+  if (time>=c.safe) return;
+  const turning=c.friend && m.a<.235;
+  if (turning) {
+    const turn=smooth((m.a+.39)/.52);
+    const size=h*(1+.16*(1-smooth((m.a+.52)/.52)));
+    const feet=Perspective.atHeight(size).feet;
+    add(feet,()=>{
+      const helper=!c.worker && turn>.17 && turn<.77
+        ? [art.turn0,...roomSteps[1][0][turn<.41?1:0]]
+        : castFrame(c.worker?{cast:mineId,role:1}:{cast:1,role:0},
+            26*m.advance,false,turn>.48);
+      ctx.translate(-h*(.307-.064*turn),feet);
+      ctx.rotate(c.soft?0:.055*Math.sin(turn*Math.PI));
+      sprite(helper,0,0,size,light);
+    });
   }
-  ctx.restore();
+  // A shoulder dodge clears the passing lane, then settles back on
+  // the boarding anchor. Occlusion itself comes only from floor depth.
+  const evade=c.pursuit==="flank" ? smooth((m.u-.36)/.2)*(1-smooth((m.u-.75)/.25)) : m.reach;
+  const x=c.friend ? (turning ? .2*h : 0) : h*(.074-.042*m.drag);
+  const dodge=Math.min(h*.085,layout.aspect*44)*evade*(c.soft ? .46 : 1);
+  add(m.ground,()=>paintRescueBody(ctx,c,m,x+dodge,m.base-21*m.drag,light));
 }
 
 // Continue the same low pose across the sill, below the player's line
@@ -12985,14 +13084,17 @@ function rescueAudio(c,prev,now) {
     if (cross(1.04)) fx.scuff(side);
     if (cross(1.36)) fx.drop();
   }
-  if (c.human && cross(.15) && c.kind!=="ankle") fx.scuff(-side);
+  if (c.human && c.kind!=="ankle") {
+    const peak=c.pursuit==="flank" ? .54 : c.pursuit==="snatch" ? .43 : .28;
+    if (cross((c.safe-c.hit)*peak)) fx.scuff(-side);
+  }
   if (!c.human && cross(1.13)) fx.snap();
   if (cross((c.safe??c.warning)-c.hit-.35)) fx.rush();
   if (a<-2.94) return;
   const m=Rescue.pose(c,now), last=Rescue.pose(c,prev);
   if (c.human && Math.floor(last.stride)!==Math.floor(m.stride) &&
       !(c.kind==="ankle" && a>.25 && a<1.7))
-    fx.step(m.depth,-side,a>-.46);
+    fx.step(m.depth,c.pursuit==="close" && c.friend ? -side*(1-m.lunge) : -side,a>-.46);
   if (a>=0 && (c.kind==="crawl" || c.kind==="ankle" || c.kind==="back" || !c.human)) {
     if (a>.4 && !(c.kind==="ankle" && a<1.51) && Math.floor(a*3.2)!==Math.floor((prev-c.hit)*3.2))
       fx.step(1-m.path,side,false,true);
@@ -14643,24 +14745,27 @@ function seatedPose(a, time) {
   return 12 + Math.floor(progress * 8) % 4;
 }
 
-function drawSeated(a, time) {
+function seatedProjection(a,time) {
+  const advance=clamp((time-a.seat.launch)/(a.at-a.seat.launch));
+  const leap=!a.mask && a.seat.attack==="leap" && advance>0;
+  const depth=leap ? advance**2 : advance*(.6+.4*advance);
+  return {...Perspective.landing(.9*(1-depth)),advance,leap};
+}
+
+function drawSeated(a, time, projection) {
   const { face, launch } = a.seat;
   const attack = !a.mask && a.seat.attack;
   const pose = seatedPose(a, time);
   const frame = workerFrame(a, time, {}, seatedFrame(chapter, pose));
   const scale = chapters[chapter].height[a.role];
   const pivot = clamp((time - face) / (launch - face));
-  const advance = clamp((time - launch) / (a.at - launch));
+  const {advance,leap,feet}=projection;
   const ghost = attack && time >= face;
   const rise = !attack ? smooth((pivot - 0.25) / 0.75) : 0;
-  const leap = attack === "leap" && advance > 0;
-  const depth = leap ? advance ** 2 : advance * (0.6 + 0.4 * advance);
-  const zoom = 1 + depth * (reduced ? 0.55 : leap ? 2.4 : 1.55);
   const arc = leap && !reduced ? 4 * advance * (1 - advance) : 0;
   // The last bent-over pose meets the standing walk at the same floor line.
-  const feet = standingProjection(0.9).feet;
-  const base = feet + (zoom - 1) * 90;
-  const height = frame[4] * scale * (0.7 + rise * 0.14) * zoom;
+  const base = feet-Math.max(0,feet-498)*(leap ? .38 : .83)*advance;
+  const height = frame[4]*scale*(.7+rise*.14)*projection.height/standingProjection(.9).height;
   // Both figures turn in the same shadow and enter the lift light as they move.
   const light = 0.72 + 0.28 * (ghost ? 0.4 * pivot + 0.6 * advance : rise);
   if (leap) {
@@ -15879,7 +15984,8 @@ function forestPlatform(e, dx, time, visiting) {
     const progress = motion?.u ?? 0;
     const surge = progress / (3 - 2*progress);
     const pose = progress < .45 ? phase : 2+phase;
-    const height = 138 + 276*surge;
+    const plane=Perspective.approach(progress,138,Perspective.rail);
+    const height=plane.height;
     const x = 480 + (reduced ? 0 : e.side * (1-p) *
       (e.role === 2 ? 76*Math.sin(p*12) : 9*Math.sin(stride*Math.PI)));
     ctx.globalAlpha = smooth((age+0.64)/0.34);
@@ -15887,12 +15993,12 @@ function forestPlatform(e, dx, time, visiting) {
       // The mask dives off the platform, the others break their vigil.
       ctx.save();
       ctx.globalAlpha *= c.alpha;
-      const feet = Math.max(405+81*surge+height*c.dy, 95+height);
+      const feet = Math.max(plane.feet+height*c.dy, 95+height);
       ctx.translate(x+height*c.dx*.54,feet-height*.5);
       ctx.rotate(c.roll*.57);
       forestSpirit(e,2+(c.active ? c.step%2 : Math.floor(stride)%2),0,height*.5,height,.74+.42*surge,c.side<0);
       ctx.restore();
-    } else forestSpirit(e,pose,x,405+81*surge,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
+    } else forestSpirit(e,pose,x,plane.feet,height,0.51+0.6*p,Math.floor(stride/2)%2===1);
     ctx.globalAlpha = 1;
   }
   ctx.restore();
@@ -16136,18 +16242,18 @@ function updateSignal(a, prev) {
 
 // The changing stride stays attached to the feet on the platform. In the
 // last metre the hand and head fill the gap before the cut to the portrait.
-function drawSignalSpirit(a, m, x, feet, p, age) {
+function drawSignalSpirit(a, m, x, feet, p, age, height) {
   const s = a.signal, id = s.id;
   const u = clamp((age - a.reveal) / (a.at - a.reveal));
   const c = counterPose(s);
   if (c) {
     x += 265*c.dx;
-    feet = Math.max(385+87*p+163*c.dy, 223+274*p);
+    feet = Math.max(feet+163*c.dy, 223+274*p);
     ctx.save();
     ctx.globalAlpha *= c.alpha;
   }
   const pose = c?.active ? c.step%2 : Math.floor(m.phase / 2) % 2;
-  const h = (127 + 274 * p) * (1 - .035 * Math.sin(m.phase * Math.PI / 2) ** 2);
+  const h=height*chapters[7].height[a.role];
   const frame = [art.aoneRush, 384 * id + 2, 512 * pose + 2, 380, 508];
   if (!s.reduced && id === 3) {
     // A fox doubles back twice, leaving a fading image on the opposite side.
@@ -16473,39 +16579,43 @@ function railLane(a, m) {
 }
 
 function railQueue(level, age) {
+  const layers=Perspective.layers();
   for (let i = level.actors.length - 1; i >= 0; i--) {
     const a = level.actors[i];
     if (a.paired) {
-      if (a.kind==="H") drawStruggleScene(level.clash,age);
+      if (a.kind==="H") queueStruggle(layers,level.clash,age);
       continue;
     }
     // The close-up replaces the figure outside as it strikes the glass.
     if (age >= a.at && (!blocked(a) || (a.chase && railNearMiss(a, shut, seal)))) continue;
     if (a.leap) {
-      drawLeaper(ctx,a.leap,Math.min(age,a.at));
+      const time=Math.min(age,a.at);
+      layers.add(leapFloor(a.leap,time),()=>drawLeaper(ctx,a.leap,time));
       continue;
     }
     const m = a.chase ? chaseMotion(a, age) : busWalk(a, Math.min(age, a.at));
     if (m.hidden && (a.chase || !reduced)) continue;
-    const p = m.u / (1 + (1 - m.u) * 1.55);
-    const stride = Math.sin(m.phase * Math.PI / 2);
-    const h = (133 + 202 * p) * chapters[7].height[a.role];
-    let x = m.x ?? railLane(a, m);
-    if (a.chase === "shadow" && age < a.reveal) {
-      const leader = level.actors[i - 1];
-      x += (railLane(leader, busWalk(leader, age)) - 480) * smooth((a.reveal - age) / .41);
-    }
-    const feet = 385 + 87 * p;
-    if (a.signal && m.ghost) {
-      drawSignalSpirit(a, m, x, feet, p, age);
-      continue;
-    }
-    const rect = villageFrame(a, m.phase, m.ghost, m.running);
-    const size = h * (1 - (m.running ? 0.046 : 0.014) * stride * stride);
-    const light = (0.09 + m.light * (0.76 + 0.22 * p)) * (m.hidden ? 0.35 : 1);
-    if (m.light < 1) oddGlow(x, feet - size * 0.58, h * 0.64, "#c6cfdb27");
-    sprite(rect, x + stride * h * 0.012, feet, size, light);
+    const projection=Perspective.transit(7,a,level.hall,m.u);
+    layers.add(projection.feet,()=>railPerson(a,m,age,level.actors[i-1],projection));
   }
+  layers.draw();
+}
+
+function railPerson(a,m,age,leader,{height,feet,p}) {
+  const stride = Math.sin(m.phase * Math.PI / 2);
+  const h = height * chapters[7].height[a.role];
+  let x = m.x ?? railLane(a, m);
+  if (a.chase === "shadow" && age < a.reveal) {
+    x += (railLane(leader, busWalk(leader, age)) - 480) * smooth((a.reveal - age) / .41);
+  }
+  if (a.signal && m.ghost) {
+    return drawSignalSpirit(a,m,x,feet,p,age,height);
+  }
+  const rect = villageFrame(a, m.phase, m.ghost, m.running);
+  const lift=h*(m.running ? .026 : .009)*stride*stride;
+  const light = (0.09 + m.light * (0.76 + 0.22 * p)) * (m.hidden ? 0.35 : 1);
+  if (m.light < 1) oddGlow(x, feet - h * 0.58, h * 0.64, "#c6cfdb27");
+  sprite(rect,x+stride*h*.012,feet,h,light,ctx,null,lift);
 }
 
 function railPlatform(level, dx, age, clock) {
@@ -16532,10 +16642,11 @@ function railPlatform(level, dx, age, clock) {
       const time = lobbyTime(t) - i * exitSpacing();
       if (time < 0 || time >= 3.4) continue;
       const p = time / 3.4;
-      const h = 335 * chapters[7].height[a.role] / (1 + p * 2.54);
+      const plane=Perspective.project(p*2.54,Perspective.rail);
+      const h=plane.height*chapters[7].height[a.role];
       ctx.globalAlpha = smooth((1-p)*4);
       sprite(villageFrame(a, time * 5.8, false, false, true),
-        480 + (i % 2 ? -1 : 1) * (33 + p * 28), 325 + 0.44 * h, h, 0.8 - 0.42 * p);
+        480 + (i % 2 ? -1 : 1) * (33 + p * 28), plane.feet, h, 0.8 - 0.42 * p);
     }
   }
   ctx.restore();
@@ -16731,8 +16842,8 @@ function renderRail(stop, t, practiceClosed) {
     g.fillRect(-x,540,w,h-540-y);
   }
   g.drawImage(scene,0,0);
-  for (const a of stop.actors) {
-    const age=elapsed-a.at;
+  for (let i=stop.actors.length-1;i>=0;i--) {
+    const a=stop.actors[i],age=elapsed-a.at;
     if (a.kind!=="H" || age<0 || age>1 || blocked(a)) continue;
     const phase=busWalk(a,a.at).phase+age*5.7;
     const height=(335+371*age)*chapters[7].height[a.role];
@@ -17687,13 +17798,23 @@ function riderPortrait(g, a, size) {
 // Draw both the approaching stop and the people still outside as the bus
 // departs in street coordinates. A boarded rider never occupies a cabin seat.
 function busQueue(level, shift, age) {
+  const layers=Perspective.layers();
   ctx.save();
   ctx.translate(shift, 0);
   for (let i = level.actors.length - 1; i >= 0; i--) {
     const a = level.actors[i];
     if (age >= a.at && !blocked(a)) continue;
-    busPerson(a, Math.min(age, a.at), level.hall);
+    const time=Math.min(age,a.at);
+    if (a.leap) {
+      layers.add(leapFloor(a.leap,time,level.hall),()=>drawLeaper(ctx,a.leap,time,null,null,level.hall));
+      continue;
+    }
+    const m=busWalk(a,time);
+    if (m.hidden && !reduced) continue;
+    const projected=Perspective.transit(6,a,level.hall,m.u);
+    layers.add(projected.feet,()=>busPerson(a,time,m,projected));
   }
+  layers.draw();
   ctx.restore();
 }
 
@@ -17717,16 +17838,9 @@ function shadeRider([img, x, y, w, h, flip], exposure) {
   return [riderMask.canvas, 0, 0, w, h, flip];
 }
 
-function busPerson(a, age, hall) {
-  if (a.leap) return drawLeaper(ctx,a.leap,age);
-  const m = busWalk(a, age);
-  if (m.hidden && !reduced) return;
-  const far = a.approach === "crosswalk" || a.approach === "alley";
-  const depth = m.u / (1 + (1 - m.u) * (far ? 3.7 : 1.15));
-  const base = far ? 52 : hall === 2 && a.seat ? 111 : 139;
-  const h = (base + (338 - base) * depth) * chapters[6].height[a.role];
-  const ground = far ? 300 : a.seat ? [392, 397, 398][hall] : 390;
-  const feet = ground + (456 - ground) * depth;
+function busPerson(a, age, m, projected) {
+  const feet=projected.feet;
+  const h=projected.height*chapters[6].height[a.role];
   const stride = Math.sin(m.phase * Math.PI / 2);
   // Step out from the passenger's shoulder before the last safe press.
   const spread = smooth((m.u - 0.23) / 0.32) * (1 - smooth((m.u - 0.7) / 0.3));
@@ -17736,7 +17850,8 @@ function busPerson(a, age, hall) {
   const x = 480 + a.offset * (1 - smooth(m.u / 0.85)) * (1 - spread)
     + spread * flank + stride * h * 0.013;
   let frame = riderFrame(a, m.phase, m.ghost, false, m.running);
-  let size = h * (1 - (m.running ? 0.038 : 0.013) * stride * stride);
+  let size = h;
+  const lift=m.waiting ? 0 : h*(m.running ? .025 : .009)*stride*stride;
   if (a.seat && m.waiting) {
     const rise = clamp((age - a.seat.rise) / (a.start - a.seat.rise));
     const pose = rise < 0.1 ? 5 : rise < 0.46 ? 6 : rise < 0.7 ? 7 : rise < 0.93 ? 8 : 0;
@@ -17751,7 +17866,7 @@ function busPerson(a, age, hall) {
   oddGlow(x, feet - size * 0.6, h * 0.66, "#b1b1ae36");
   ctx.globalAlpha = 1;
   const exposure = m.light * (0.76 + 0.28 * m.u) * (m.hidden ? 0.32 : 1);
-  sprite(frame, x, feet, size, exposure);
+  sprite(frame,x,feet,size,exposure,ctx,null,lift);
   if (a.umbrella) {
     ctx.globalAlpha = 1 - smooth((m.u - 0.8) / 0.18);
     busUmbrella(x, feet, h, smooth((age - a.liftAt + 0.44) / 0.43), a.lane, m.light);
@@ -17794,7 +17909,7 @@ function busAnomaly(time) {
       sprite(
         riderFrame(actor, 0, front, !front),
         480 + (i - 1) * 91,
-        434,
+        (Perspective.atHeight(h*.66,Perspective.bus).feet-95)/.66,
         h,
         front ? 0.89 : 0,
       );
@@ -17862,12 +17977,13 @@ function renderBus(stop, t, practiceClosed) {
       const age = lobbyTime(t) - i * exitSpacing();
       if (age < 0 || age > 3.4) continue;
       const p = age / 3.4;
-      const h = 338 * chapters[6].height[passengers[i].role] / (1 + p * 3.2);
+      const plane=Perspective.project(p*3.2,Perspective.bus);
+      const h=plane.height*chapters[6].height[passengers[i].role];
       ctx.globalAlpha = smooth((1 - p) * 4);
       sprite(
         riderFrame(passengers[i], age * 5.7, false, true),
         480 + (i % 2 ? -1 : 1) * (39 + smooth(p) * 43),
-        300 + 0.46 * h,
+        plane.feet,
         h,
         0.81 - 0.32 * p,
       );
@@ -17957,7 +18073,7 @@ function renderBus(stop, t, practiceClosed) {
   busStraps(g, sway + (distressFrame?.swing ?? 0), w, top);
   // The boarding animation crosses the step in front of the window frames.
   g.translate(x, top);
-  for (const a of stop.actors) busBoarding(a, elapsed, g);
+  for (let i=stop.actors.length-1;i>=0;i--) busBoarding(stop.actors[i],elapsed,g);
   g.restore();
 }
 
@@ -19227,14 +19343,19 @@ function shopSigns(g, v, x, y, h, sway) {
 // the threshold. At all other times the shutter and sill occlude the body.
 // Slide across the tiles first, then turn towards the viewer. Keep moving
 // behind the descending slats on a save. Only a late miss crosses the sill.
+function shopPlane(H,scale) {
+  // Low shutter camera. Register to the tile where a standing customer
+  // first plants their shoe. Hands can reach lower without changing depth.
+  return Perspective.atHeight(scale,{height:1.15*H,horizon:.49*H,slope:.5});
+}
 function shopSlider(g, v, W, H) {
   const run = clamp((v.age - v.slideAt) / (v.deadline - v.slideAt));
   const inside = v.phase === "slide" ? clamp((v.age - v.deadline) / .38) : 0;
   const lateral = (1 - run) ** 3;
   const depth = .4 * run + .6 * run * run;
   const x = W * (.5 + v.side * ((v.scramble ? .28 : .61) * lateral - .11 * Math.sin(Math.PI * run)));
-  const floor = H * (.79 + .176 * depth + .228 * inside + (v.scramble ? .07*(1-depth):0));
   const scale = H * (.48 + .43 * depth + inside * 1.57 + (v.scramble ? .29*(1-depth):0));
+  const floor=shopPlane(H,scale).feet+.228*inside*H;
   shopBody(g, {
     role: v.slider, ghost: true, pose: 6, age: v.age,
     reach: (v.scramble ? .68+.2*run : .35+.53*run) + inside*.12, x, floor, scale,
@@ -19309,32 +19430,33 @@ function shopThreshold(g, v, W, H) {
     H * (weight + sway * (0.003 + kneel * 0.008));
   const y = H * (0.969 + 0.003 * kneel + crossing * 0.58 + (ambush ? 0 : 0.13 * lunge));
   const lift = v.clue === "float" ? size * (0.055 + sway * 0.008) * (1 - kneel) : 0;
+  const layers=Perspective.layers();
+  const ground=shopPlane(H,size).feet;
   if (v.alarm) {
     for (const i of [-1, 1]) {
       const ax = W * (0.5 + i * 0.308) + sway * 3;
-      shopBody(g, {
+      const scale=Math.min(size*.94,W*.87)*(1+.5*advance);
+      const floor=shopPlane(H,scale).feet;
+      layers.add(floor,()=>shopBody(g, {
         role: (role + i + 6) % 6,
         pose: 6,
         reach: c ? .83 + i*c.beat*.16 : 0.84 + i * sway * 0.15,
         ghost: true,
-        scale: Math.min(H * 0.99, W * 0.87)*(1+.5*advance),
-        x: ax,
-        floor: H * 0.956,
-        age,
-      });
+        scale, x:ax, floor, age,
+      }));
     }
   }
   if (v.double && exposure < 2.65 && !ambush) {
     const dx = side * W * (0.145 + smooth((exposure - 1.4) / 1.25) * 0.7);
-    shopBody(g, {
+    const floor=shopPlane(H,size*.81).feet;
+    layers.add(floor,()=>shopBody(g, {
       role: (role + 1) % 6,
       pose: 0,
       step: exposure > 1.4 ? 1 + (Math.floor(age * 6) % 2) : 0,
       scale: size * 0.81,
       x: x + dx,
-      floor: y - H * 0.033,
-      age,
-    });
+      floor, age,
+    }));
   }
   if (v.clue === "shadow" && pose < 3) {
     for (const d of [-1, 1]) {
@@ -19362,7 +19484,7 @@ function shopThreshold(g, v, W, H) {
     );
     g.restore();
   }
-  shopBody(g, {
+  layers.add(ground,()=>shopBody(g, {
     role,
     pose,
     reach,
@@ -19374,19 +19496,21 @@ function shopThreshold(g, v, W, H) {
     lift,
     clue: v.clue,
     age,
-  });
+  }));
   if (ambush) {
-    shopBody(g, {
+    const scale=H*(.87+lunge*1.65);
+    const floor=shopPlane(H,scale).feet+.08*H*lunge;
+    layers.add(floor,()=>shopBody(g, {
       role: shopAttacker(v),
       pose: 6 * smooth(rush * 2.3),
       reach: lunge,
       ghost: true,
-      scale: H * (0.87 + lunge * 1.65),
+      scale,
       x: W * (0.5 + side * 0.145 * (1 - lunge)),
-      floor: H * (0.94 + 0.18 * lunge),
-      age,
-    });
+      floor, age,
+    }));
   }
+  layers.draw();
   if (pose < 3) {
     g.save();
     g.globalAlpha = 1 - smooth(pose / 3);
@@ -19606,8 +19730,9 @@ function renderShop(v, seconds) {
 function shopPursuit(g,v,W,H,elapsed) {
   const u=.76*smooth((elapsed-.94)/1.24)+.24*smooth((elapsed-2.18)/1.23);
   if (!u) return;
+  const plane=shopPlane(H,H*(.18+.59*u));
   shopBody(g,{role:v.slider,ghost:true,pose:6,age:v.age,reach:.68+.11*(1-u)*Math.sin(elapsed*14),
-    x:W*(.5+v.side*(.11+.17*u)), floor:H*(.57+.29*u),scale:H*(.18+.59*u)});
+    x:W*(.5+v.side*(.11+.17*u)), floor:plane.feet,scale:plane.height});
 }
 function shopScramble(g,v,W,H) {
   const age=v.age-v.phaseAt;
@@ -20889,8 +21014,8 @@ function drawExhibit(a,clock) {
   const p=Dolls.stagePose(a,layout.aspect);
   sprite(danceImage(a,clock),p.x,p.feet,p.height,.93);
 }
-function drawCarrier(g,a,time,left,light) {
-  const {x,feet,h}=carrierPose(a,time,left);
+function drawCarrier(g,a,time,left,light,position=carrierPose(a,time,left)) {
+  const {x,feet,h}=position;
   const frame=a.stage ? carrierImage(a.role,Dolls.column(a,Dolls.escortClock(a,time)),a.lane)
     : deliveryImage(a,time);
   sprite(frame,x,feet,h,a.stage ? .78+.2*clamp(time/a.at) : light,g);
@@ -20971,14 +21096,18 @@ function dollScare(a,age) {
 
 // Attack poses are complete figures. The prone body and the loose
 // objects share the same vanishing point and accelerate independently.
+function attackPlane(a,time) {
+  const c=counterPose(stop.wedge);
+  const u=a.track?.sample(time).u ?? clamp((time-a.run)/(a.at-a.run));
+  return standingProjection(Dolls.releaseDepth*(1-u)*(1-counterDepth(c,.48)));
+}
 function brokenAttack(a,time) {
   const age=time-a.drop, run=time-a.run;
   const row=a.attack==="head"?1:["spring","inverted"].includes(a.attack)?2:0;
   const c=counterPose(stop.wedge);
   const phase=a.track?.sample(time);
   const u=phase?.u ?? clamp(run/(a.at-a.run));
-  const depth=Dolls.releaseDepth*(1-u)*(1-counterDepth(c,.48));
-  const {height,feet}=standingProjection(depth);
+  const {height,feet}=attackPlane(a,time);
   const side=Math.sign(a.lane);
   const x=480+side*44*(1-u)+height*(c?.dx??0);
   const ground=Math.min(542,feet)+(c?.dy??0)*height;
@@ -21187,15 +21316,18 @@ function warehouseLanding(floor,shadow) {
   } else if(leaving && departure.type==="display") {
     displayAttack(level.load,t);
   } else {
+    const layers=Perspective.layers();
     for(let i=level.actors.length-1;i>=0;i--){
       const a=level.actors[i];
       if(a.helper || clock<a.start || (clock>=a.at && !blocked(a))) continue;
-      if(a.attack && clock>=a.drop && a.drop<=shut) brokenAttack(a,clock);
+      if(a.attack && clock>=a.drop && a.drop<=shut) layers.add(attackPlane(a,clock).feet,()=>brokenAttack(a,clock));
       else {
         const depth=deliveryDepth(a,clock);
-        drawCarrier(ctx,a,clock,depth,.56+.46*clamp(1.72/depth));
+        const position=carrierPose(a,clock,depth);
+        layers.add(position.feet,()=>drawCarrier(ctx,a,clock,depth,.56+.46*clamp(1.72/depth),position));
       }
     }
+    layers.draw();
   }
   if(inFront) drawExhibit(exhibit,clock);
   ctx.restore();
@@ -24661,11 +24793,19 @@ function strugglePair(g,c,m) {
   sprite(rect,m.x,m.y,height*(m.scale ?? 1),.83-dip,g);
 }
 
-function drawStruggleScene(c, seconds) {
+function queueStruggle(layers,c,seconds) {
+  const lens=c.id===7?Perspective.rail:Perspective.lift;
+  const contact=Perspective.atHeight(c.id===7?176:200,lens);
+  const progress=smooth((seconds-c.hit+1.9)/1.78);
+  const plane=Perspective.approach(progress,contact.height/2.36,
+    {...lens,height:contact.height});
+  layers.add(plane.feet,()=>drawStruggleScene(c,seconds,lens,contact));
+}
+function drawStruggleScene(c,seconds,lens,contact) {
   if (seconds<c.human.start) return;
   const g=ctx, rail=c.id===7;
   const {side,human,spirit}=c;
-  const floor=rail ? 414 : 435, scale=rail ? .88 : 1;
+  const floor=contact.feet, scale=contact.height/200;
   const late=Number.isFinite(shut) && blocked(human);
   const lost=late ? smooth((seconds-shut-.08)/.9) : 0;
   if(lost===1) return;
@@ -24694,12 +24834,13 @@ function drawStruggleScene(c, seconds) {
       // Footfalls advance with distance. The pursuer is already moving
       // while the passenger is escaping, even on a stop with a long gap.
       const p=m.rush, phase=p*18, bob=Math.sin(phase*Math.PI/2);
-      const size=rail ? 195+205*p*p : 195/(1-.69*p);
+      const plane=Perspective.approach(p,195*scale,lens);
+      const size=plane.height/scale;
       const arc=c.soft ? 0 : Math.sin(Math.PI*p);
       const swing=c.id===9 ? -53*arc : rail ? 37*arc : 0;
       const lurch=c.id===10 ? 19*arc : c.id===5 ? -20*arc : 0;
       const x=72*(1-p)+swing+7*bob;
-      const y=-12+(rail ? 74*p*p : (size-195)*.72)+lurch-(c.soft ? 0 : 7*Math.abs(bob));
+      const y=(plane.feet-floor)/scale+lurch-(c.soft ? 0 : 5*Math.abs(bob));
       g.save();
       g.translate(x,y);
       g.rotate((c.soft ? 0 : .044*bob)-.11*(1-p)+(c.id===3 ? .16*arc*bob : 0));
@@ -24710,15 +24851,18 @@ function drawStruggleScene(c, seconds) {
       const early=time<start;
       const u=early?smooth((time+1.9)/1.78):m.dash;
       const phase=early ? u*8 : u*13;
-      const size=early?200/(2.36-1.36*u):rail?200+181*u*u:200/(1-u*.638);
-      const y=early?(size-200)*(rail ? .38 : .76):rail?66*u*u:(size-200)*.76;
+      const plane=early ? Perspective.atHeight(contact.height/(2.36-1.36*u),lens)
+        : Perspective.approach(u,contact.height,lens);
+      const size=plane.height/scale;
+      const y=(plane.feet-floor)/scale;
       const x=early?-20-18*(1-u):rail?-20*(1-u):-size*.10;
       if (early && time>-.54) {
         const lunge=smooth((time+.54)/.42);
         g.save();
         g.globalAlpha*=lunge;
-        sprite(struggleFrame(spirit,4*lunge,true,true),123-54*lunge,-53+37*lunge,
-          121+58*lunge,.52+.22*lunge);
+        const stalk=Perspective.atHeight((121+58*lunge)*scale,lens);
+        sprite(struggleFrame(spirit,4*lunge,true,true),123-54*lunge,
+          (stalk.feet-floor)/scale,stalk.height/scale,.52+.22*lunge);
         g.restore();
       }
       const rect=struggleFrame(human,phase,false,!early);
@@ -25618,12 +25762,13 @@ function projectLane(actor) {
   const lane = (actor.lane ?? 0) * Math.min(1, layout.aspect * 1.42);
   return lane === actor.lane ? actor : { ...actor, lane };
 }
-function person(actor, time = t * npcRate) {
-  ctx.save();
-  drawPerson(projectLane(actor), actor, time);
-  ctx.restore();
-}
-function drawPerson(a, actor, time) {
+function person(actor, time = t * npcRate, layers=null) {
+  let a=projectLane(actor);
+  function paint(feet,draw) {
+    const isolated=()=>{ ctx.save(); draw(); ctx.restore(); };
+    if (layers) layers.add(feet,isolated);
+    else isolated();
+  }
   if (chapter < 6 && impact?.actor === actor && time >= a.at) return;
   const stopAt =
     departure?.type === "watch" && departure.actor === actor
@@ -25636,7 +25781,7 @@ function drawPerson(a, actor, time) {
   const left = outside ? Math.max(a.at - time, 0.04) : a.at - time;
   if (left < 0) return;
   let clock = outside ? Math.min(time, a.at - 0.04) : time;
-  if (a.leap) return drawLeaper(ctx,a.leap,clock/a.pace);
+  if (a.leap) return paint(leapFloor(a.leap,clock/a.pace),()=>drawLeaper(ctx,a.leap,clock/a.pace));
   if (a.act && a.act.launch == null && outageAge < 0.58)
     clock = Math.min(clock, a.act.start - 0.001);
   if (a.trail) {
@@ -25647,9 +25792,8 @@ function drawPerson(a, actor, time) {
     if (!a.mask) return;
   }
   if (a.seat && ((!a.mask && a.kind !== "H") || clock < a.seat.launch)) {
-    actorSpace();
-    drawSeated(a, clock);
-    return;
+    const seat=seatedProjection(a,clock);
+    return paint(seat.feet,()=>{actorSpace();drawSeated(a,clock,seat);});
   }
   const pose = entrancePose(a, clock);
   const motion = Gait.walk(a, clock);
@@ -25660,6 +25804,11 @@ function drawPerson(a, actor, time) {
     motion.phase = a.form === "doll" ? 0 : 1;
     motion.still = true;
   }
+  const approach=motion.left ?? (motion.distance!=null ? motion.distance/Gait.speed : left);
+  const projected=Perspective.landing(approach,pose);
+  paint(projected.feet,()=>drawPerson(a,time,clock,pose,motion,left,outside,sealedAt,projected));
+}
+function drawPerson(a,time,clock,pose,motion,left,outside,sealedAt,projected) {
   if (pose && !pose.ceiling) {
     if (!pose.visible && !pose.lean) return;
     ctx.save();
@@ -25678,11 +25827,7 @@ function drawPerson(a, actor, time) {
     else if (a.kind === "H") drawResident(a, motion, left, pose);
     else if (a.form === "doll") drawVisitor(a, clock, motion, peek * 92, pose);
     else {
-      // Preserve the acceleration of a charge while fitting the same
-      // projection as the people who walk out of this room.
-      const initial = Gait.walk(a, a.entry.emerge).distance;
-      const fraction = clamp(1 - motion.distance / initial);
-      const { height, feet } = standingProjection(left, { ...pose, fraction });
+      const {height,feet}=projected;
       const distance = 538 / height;
       ctx.translate(0, feet - 281 - 0.76 * height);
       renderGhost(
@@ -25713,7 +25858,7 @@ function drawPerson(a, actor, time) {
     const lane = pose?.lane ?? (a.lane || (a.skin % 2 ? -0.035 : 0.035));
     const peek =
       outside && !a.lane ? smooth((time - sealedAt) / 0.28) * 0.2 : 0;
-    const distance = 0.975 + m.distance;
+    const distance = 538 / projected.height;
     const light = ghostLight(distance, left);
     renderGhost(ctx, m, lane * 0.245 + Math.sign(lane) * peek, distance, light);
     return;
@@ -25783,7 +25928,7 @@ function lobby() {
   passengers.forEach((actor, i) => {
     const elapsed = lobbyTime(t) - 0.54 * i;
     if (actor.helper || elapsed < 0 || elapsed > 3.4) return;
-    const depth = 700 / (1 + elapsed * 1.72);
+    const {height:depth,feet}=Perspective.project(elapsed*1.72,{...Perspective.lift,height:700});
     const h =
       depth * (actor.role == null ? 1 : chapters[chapter].height[actor.role]);
     const x =
@@ -25795,7 +25940,7 @@ function lobby() {
       actor.role != null
         ? castFrame(actor, elapsed * 5.3, false, true)
         : human(actor.skin, elapsed * 5.3, true);
-    sprite(rect, x, 280 + depth * 0.76, h, 0.72);
+    sprite(rect, x, feet, h, 0.72);
     ctx.globalAlpha = 1;
   });
 }
@@ -25867,29 +26012,33 @@ function landing(floor) {
       breachLight(level.breach,time);
     if (!leaving && haunting?.echo === index) distantFollower(ctx, haunting, t);
     if (visitor) room(ctx, image, visitor.entry, entrancePose(visitor, time));
-    if (level.bait && time >= level.bait.cross) drawBait(level.bait, time);
+    const layers=Perspective.layers();
+    if (level.bait) {
+      const slow=Gait.slowWorker(level.bait,time);
+      layers.add(standingProjection(slow.left).feet,()=>drawBait(level.bait,time));
+    }
     const drag =
       level === stop && departure?.type === "drag" && time >= departure.start;
     for (let k = level.actors.length - 1; k >= 0; k--) {
       const a = level.actors[k];
       if (a.rescuing) {
-        if (a===level.rescue.spirit) drawRescue(level.rescue,seconds);
+        if (a===level.rescue.spirit) queueRescue(layers,level.rescue,seconds);
         continue;
       }
       if (a.paired) {
-        if (a.kind==="H") drawStruggleScene(level.clash,seconds);
+        if (a.kind==="H") queueStruggle(layers,level.clash,seconds);
         continue;
       }
       if (drag && (a === departure.actor || a === departure.victim)) continue;
-      if (a.watchAt != null || time < a.at || blocked(a)) person(a, time);
+      if (a.watchAt != null || time < a.at || blocked(a)) person(a,time,layers);
     }
+    layers.draw();
     if (drag) {
       ctx.save();
       if (!departure.ankle) actorSpace();
       drawAbduction(ctx, departure, time - departure.start);
       ctx.restore();
     }
-    if (level.bait && time < level.bait.cross) drawBait(level.bait, time);
     const blink = level.actors.find((a) => a.act?.kind === "blink")?.act;
     if (blink && !reduced) {
       const f = (time - blink.start) / (blink.launch - blink.start);

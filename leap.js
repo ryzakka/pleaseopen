@@ -303,7 +303,14 @@ function leapAudio(j, before, now) {
   Leap.sounds(j,before,now,name=>fx.leap(name,j.side,j.path),left=>fx.step(left,j.side*.5));
 }
 
-function drawLeaper(g,j,time,width,height) {
+function leapPlane(left,hall) {
+  if (chapter===6) return Perspective.pavement(Perspective.project(.86*left,Perspective.bus),hall);
+  return Perspective.project(.86*left,chapter===7 ? Perspective.rail : Perspective.lift);
+}
+function leapFloor(j,time,hall) {
+  return leapPlane(Leap.pose(j,time).left,hall).feet;
+}
+function drawLeaper(g,j,time,width,height,hall) {
   // The latched door takes the last two steps. Keep the same body
   // approaching the pane, then let its close-up replace it exactly once.
   const hit = chapter!==shopId && impact?.leap===j ? impact : null;
@@ -320,7 +327,8 @@ function drawLeaper(g,j,time,width,height) {
     m.air=.45*thrust;
     m.lane=thrust*hit.x0/510;
   }
-  const z = .975 + Gait.speed*m.left;
+  const base=Perspective.landing(m.left);
+  const z = 538/base.height;
   const light = (.45+.63*clamp(2/z))*smooth((time-j.start)/.25);
   g.save();
   if (chapter === shopId) {
@@ -335,15 +343,17 @@ function drawLeaper(g,j,time,width,height) {
     g.scale(k,k);
     g.translate(-480,-281-234*perspective);
   } else if (!isLift(chapter)) {
-    g.translate(480,452);
-    g.scale(.68,.68);
-    g.translate(-480,-515);
+    const frame=leapPlane(m.left,hall);
+    const k=frame.height/base.height;
+    g.translate(480,frame.feet);
+    g.scale(k,k);
+    g.translate(-480,-base.feet);
   } else actorSpace();
   if (!m.ghost) {
     const frame = leapUniform(j.identity.role,m.walk);
-    const {height:h,feet} = standingProjection(m.left,null);
+    const {height:h,feet}=base;
     const stride = Math.sin(m.walk*Math.PI/2);
-    sprite(frame,480+h*(m.lane+.012*stride),feet,h*(1-.013*stride*stride),light,g);
+    sprite(frame,480+h*(m.lane+.012*stride),feet,h,light,g,null,.013*h*stride*stride);
   } else {
     drawLeapSprite(g,j,m,time,z,light);
   }

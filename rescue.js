@@ -1,6 +1,8 @@
 // A last-second escape is scheduled before Album.cast. The door, boarding,
 // impact and ending systems all see the same people and arrival times.
 const Rescue = (() => {
+  const lens=typeof module==="undefined" ? Perspective : require("./entrances.js").Perspective;
+  const pursuits=["close","flank","snatch"];
   // Internal scene ID -> probability per eligible stop, then real seconds
   // remaining to PRESS close after the last person clears the threshold.
   const rules = {
@@ -23,7 +25,7 @@ const Rescue = (() => {
     return /^(H{1,2}G?|G)$/.test(s.actors.map(a=>a.kind==="H"?"H":"G").join(""));
   }
 
-  function stage(s,id,rate,seal,kind,soft,random) {
+  function stage(s,id,rate,seal,kind,soft,random,pursuit) {
     const [,lo,hi]=rules[id], side=random()<.5 ? -1 : 1;
     const worker=work(id), pair=kind==="help", mimic=kind==="mimic";
     const count=s.actors.filter(a=>a.kind==="H").length;
@@ -39,7 +41,9 @@ const Rescue = (() => {
       at:safe*rate,paired:true,rescuing:true,reveal:Infinity});
     const human=mimic ? null : person(worker ? 0 : undefined,worker?0:1,side*(pair ? .48:.21));
     const friend=pair ? person(({1:3,2:2,3:1,4:2,5:2,9:1,10:1})[id],0,-side*.48) : null;
-    const role=mimic || kind==="ankle" ? (worker ? 0 : 1) : pick(id===10 ? [0,1,2] : [0,1,2,3],random);
+    const role=mimic || kind==="ankle" ? (worker ? 0 : 1) :
+      pursuit==="snatch" && worker ? (id===5 ? 1 : 0) :
+      pick(id===10 ? [0,1,2] : [0,1,2,3],random);
     const spirit={kind:mimic?"M":"G",cast:id,role,skin:role,form:"resident",
       at:danger*rate,lane:-side*.54,paired:true,rescuing:true,
       reveal:(mimic?warning:hit-1.35)*rate,rushAt:(mimic?warning:safe-.35)*rate};
@@ -48,7 +52,7 @@ const Rescue = (() => {
     s.actors.splice(keep,s.actors.length-keep,...[friend,human,spirit].filter(Boolean));
     delete s.breach;
     delete s.dimAt;
-    s.rescue={id,side,kind,human,friend,spirit,worker,hit,safe,danger,warning,soft};
+    s.rescue={id,side,kind,pursuit,human,friend,spirit,worker,hit,safe,danger,warning,soft};
   }
 
   function plan(levels,id,baseRate,seal,soft,haunting,random=Math.random,previous) {
@@ -75,48 +79,65 @@ const Rescue = (() => {
       pool.push({i,humans,help,order:random()+(help?1:0)-(s.actors.some(a=>a.entry) ? .27:0)});
     }
     pool.sort((a,b)=>b.order-a.order);
-    const selected=[];
+    const selected=[], available=pursuits.slice();
     for (const {i,humans,help} of pool) {
       if (selected.length===limit) break;
       if (selected.some(n=>Math.abs(n-i)<5)) continue;
       const s=levels[i];
       let kinds=humans ? Object.keys(durations).filter(k=>k!=="help") : ["mimic"];
       if (help && !used.has("help")) kinds=["help"];
-      const choices=kinds.filter(k=>!used.has(k) && k!==previous);
+      const choices=kinds.filter(k=>!used.has(k) && k!==previous &&
+        (k!=="ankle" || available.includes("snatch")));
       if (!choices.length) continue;
       const kind=pick(choices,random);
-      stage(s,id,s.rate??baseRate,seal,kind,soft,random);
+      // The ankle strip already contains the attacker. A lone mimic
+      // has no one to pursue. Only roll for a real, independent chase.
+      const pursuit=kind==="ankle" ? "snatch" : kind==="mimic" ? null : pick(available,random);
+      if (available.includes(pursuit)) available.splice(available.indexOf(pursuit),1);
+      stage(s,id,s.rate??baseRate,seal,kind,soft,random,pursuit);
       selected.push(i);
       used.add(kind);
     }
   }
 
-  // Depth, gait and sound share a clock. The attacker breaks into a run
-  // during the fall and closes the last gap as the survivor crosses the sill.
+  // Position in world space, independent of the drawing currently used
+  // (standing, down on the tiles, or supporting the second passenger).
   function pose(c,time) {
-    const a=time-c.hit, end=c.safe??c.warning;
-    const u=unit(a/(end-c.hit)), advance=unit(1+a/2.94);
+    const a=time-c.hit, end=c.safe??c.warning, duration=end-c.hit;
+    const u=unit(a/duration), advance=unit(1+a/2.94);
     const sprint=unit((time-end)/(c.danger-end));
-    const lunge=ease((a+.13)/Math.min(1.26,(end-c.hit)*.68));
-    const charge=unit((u+.11)/.84);
-    const near=1.19-.55*lunge-.34*u;
-    const depth=5.6*(1-advance)+near*(1-sprint);
-    const size=552/(1+depth);
-    // Count heel strikes independently of projection, including while
-    // the attacker is almost hidden by the pair in the doorway.
-    const stride=2.94*advance*2.56+Math.max(0,a)*3.38+1.25*lunge+.92*sprint;
-    const push=ease((a-.5)/.2)-.57*ease((a-.75)/.19)+.8*ease((a-1.02)/.22);
-    const drag=c.kind==="ankle" ? push*(1-ease((a-1.36)/.57)) : 0;
     const low=["back","ankle","crawl","mimic"].includes(c.kind);
     const start=({freeze:.99,help:1.55,rise:.91,ankle:1.5})[c.kind]??.29;
-    const run=unit((a-start)/(end-c.hit-start));
+    const run=unit((a-start)/(duration-start));
     const path=run*run*(2-run);
-    // One camera scale for all poses. Draw the struggle as a pull along
-    // the floor. No repeated change in focal length with each tug.
-    const height=(low?280:294)/(1+(1-advance)*2.88-.45*path);
-    const feet=281+.76*height;
-    const base=low?Math.min(507,feet):feet;
-    return {a,advance,path,sprint,charge,lunge,stride,depth,size,drag,height,base};
+    const near=low ? 280 : 294;
+    const distance=(lens.lift.height/near-1)*(1-path)+(1-advance)*5.35;
+    const {height,feet}=lens.project(distance);
+    // The ground used for sorting is the feet under a standing figure.
+    // Keep the palms in view as the prone figure passes below the lens.
+    const base=low ? Math.min(507,feet) : feet;
+    const style=c.pursuit??"close";
+    const pass=style==="flank", grab=style==="snatch";
+    const peak=pass ? .62 : grab ? .55 : .59;
+    const windup=grab ? .235 : 0;
+    const lunge=ease((u-windup)/(peak-windup));
+    const charge=ease(u/peak);
+    const reach=grab ? ease((u-.34)/.21)*(1-ease((u-.59)/.23)) : 0;
+    // A flank crosses the passenger's plane for a fraction of a step.
+    // The survivor then accelerates past it. Both keep moving forward.
+    const gap=(1-lunge)*3.18+(pass ? -.14 : grab ? .08 : .26);
+    const atPeak=unit((peak*duration-start)/(duration-start));
+    const meet=lens.approach(atPeak*atPeak*(2-atPeak),near);
+    const release=unit((height-meet.height)/(lens.lift.height-meet.height));
+    const contact=lens.behind(Math.min(height,meet.height),gap);
+    const chase=contact+(408-contact)*release;
+    const depth=(lens.lift.height/chase-1)*(1-sprint);
+    const pursuer=lens.project(depth);
+    const stride=2.94*advance*2.56+Math.max(0,a)*3.38+.76*charge+.92*sprint;
+    const push=ease((a-.5)/.2)-.57*ease((a-.75)/.19)+.8*ease((a-1.02)/.22);
+    const drag=c.kind==="ankle" ? push*(1-ease((a-1.36)/.57)) : 0;
+    return {a,u,advance,path,sprint,charge,lunge,reach,stride,depth,drag,height,base,
+      ground:feet, size:pursuer.height, ghostGround:pursuer.feet};
   }
 
   // Use the existing late slider visits at the supermarket. No extra
@@ -242,44 +263,42 @@ function paintRescueBody(g,c,m,x,y,light,inside=0) {
 }
 
 function rescuePursuer(c,m) {
-  const {a,size,stride,charge,lunge,sprint}=m;
+  const {a,size,stride,charge,lunge,sprint,reach}=m;
   const ankle=c.kind==="ankle";
   if (ankle && a>=.4 && a<1.51) return;
-  const ghost=c.spirit;
-  let frame=castFrame(ghost,c.id===10?stride*4:stride*2,true);
+  const ghost=c.spirit, pass=c.pursuit==="flank", snatch=c.pursuit==="snatch";
+  // Select a real reaching stride during the swipe. Keep the broken
+  // neck tilted the same way instead of flipping the head each step.
+  const phase=reach>.56 ? 1 : stride*2;
+  let frame=castFrame(ghost,c.id===10?phase*2:phase,true);
   if (!c.worker && a>-.46) {
-    const running=chaseFrame(ghost.cast,ghost.role,stride*2);
+    const running=chaseFrame(ghost.cast,ghost.role,phase);
     frame=[art[running.sheet],...running.rect];
   }
-  // Maintain the direction of the broken neck across alternating strides.
-  frame[5]=false;
-  // Cut in behind the fallen passenger, then slip around the shoulder
-  // just as the helper takes their weight. Keep the face in the aperture.
-  const flank=Math.min(103,layout.aspect*153);
-  const cross=c.friend ? smooth((a+.96)/.78)*(1-smooth((a-.82)/.78)) : 0;
-  const lane=c.friend ? -1+1.38*cross : -.91+.42*lunge;
-  const dash=smooth((a-.03)/.34)*(1-smooth((a-.37)/.52));
-  const join=ankle ? smooth((a+.04)/.44)*(1-smooth((a-1.51)/.51)) : 0;
+  frame[5]=snatch;
   const beat=Math.sin(stride*Math.PI);
-  const offset=c.soft?0:beat*.017*size;
-  const x=(flank*lane+offset)*(1-sprint);
-  // The grip strip contains both bodies. Match its scale and side at
-  // contact and hold the ghost low while the survivor kicks free.
+  const arc=smooth((m.u-.28)/.25)*(1-smooth((m.u-.78)/.22));
+  const shoulder=c.friend ? .43 : .29;
+  const flank=Math.min(size*shoulder,layout.aspect*210);
+  const meet=c.friend ? smooth((a+.9)/.75)*(1-smooth((m.u-.54)/.31)) : 0;
+  const lane=pass ? .75+.26*arc : snatch ? .89-.36*reach : .83-.76*meet-.07*lunge;
+  const offset=c.soft ? 0 : beat*.012*size;
+  const x=(-flank*lane+offset)*(1-sprint);
+  const join=ankle ? smooth((a+.04)/.44)*(1-smooth((a-1.51)/.51)) : 0;
+  // Both characters are painted together during the ankle grip.
   if (join>.68) frame=c.worker ? [art.shiftFall,...Recovery.crop("shiftFall",0,12),true] :
     [art.grip3,576,130,132,182,true];
   else if (join>.24) frame=c.worker ? [art.shiftFall,...Recovery.crop("shiftFall",0,14),true] :
     [art.grip3,936,453,139,226,true];
   const crouch=c.worker ? 149 : 108;
-  const feet=281+.76*size-22*lunge;
+  const feet=m.ghostGround;
   const lift=c.soft?0:size*.018*beat*beat*(1-join);
-  // Follow the crown down to the victim's ankle, then back up when
-  // the grip breaks. The three drawings keep their own head sizes.
   const crown=(feet-size)*(1-join)+(m.base-21*m.drag-13-crouch)*join;
   const drawn=join>.68 ? crouch*(1+.29*(1-join)) :
     join>.24 ? size*(.88-.43*join) : size*(1-.18*join);
   ctx.save();
   ctx.translate(x*(1-join)-join*84,crown+drawn);
-  ctx.rotate(c.soft?0:.03*beat+.095*dash+.045*sprint);
+  ctx.rotate(c.soft ? .04*reach : .026*beat+.05*sprint+.22*reach-.04*arc);
   sprite(frame,0,0,drawn,.67+.32*charge,ctx,null,lift);
   ctx.restore();
 }
@@ -301,45 +320,45 @@ function falseCrawl(c,m,time) {
   }
 }
 
-function drawRescue(c,seconds) {
+function queueRescue(layers,c,seconds) {
   const failed=c.human && blocked(c.human);
-  // Early closure leaves the entire pair outside. Never play their
-  // boarding or a second unrelated capture behind the panes.
   const time=failed ? Math.min(seconds,shut+.24,c.safe-.001) : Math.min(seconds,c.danger);
   if (time<c.hit-2.94) return;
-  const m=Rescue.pose(c,time);
-  ctx.save();
-  actorSpace();
-  ctx.translate(480,0);
-  ctx.scale(c.side,1);
-  ctx.globalAlpha=smooth(m.advance*5)*(failed ? 1-smooth((seconds-shut-.27)/.77) : 1);
+  const m=Rescue.pose(c,time), h=m.height;
   const light=.5+.43*m.advance;
-  if (!c.human) falseCrawl(c,m,time);
-  else {
-    if (time<c.danger || !impact) rescuePursuer(c,m);
-    if (time<c.safe) {
-      const h=m.height;
-      const x=c.friend ? (m.a<.235 ? .2*h : 0) :
-        h*(.074-.042*m.drag);
-      if (c.friend && m.a<.235) {
-        // A profile drawing bridges the turn; never squash the helper
-        // horizontally. They brake as the other runner catches up.
-        const turn=smooth((m.a+.39)/.52);
-        const size=h*(1+.16*(1-smooth((m.a+.52)/.52)));
-        const helper=!c.worker && turn>.17 && turn<.77
-          ? [art.turn0,...roomSteps[1][0][turn<.41?1:0]]
-          : castFrame(c.worker?{cast:mineId,role:1}:{cast:1,role:0},
-              26*m.advance,false,turn>.48);
-        ctx.save();
-        ctx.translate(-h*(.307-.064*turn),281+.76*size);
-        ctx.rotate(c.soft?0:.055*Math.sin(turn*Math.PI));
-        sprite(helper,0,0,size,light);
-        ctx.restore();
-      }
-      paintRescueBody(ctx,c,m,x,m.base-21*m.drag,light);
-    }
+  const add=(ground,paint)=>layers.add(ground,()=>{
+    ctx.save();
+    actorSpace();
+    ctx.translate(480,0);
+    ctx.scale(c.side,1);
+    ctx.globalAlpha*=smooth(m.advance*5)*(failed ? 1-smooth((seconds-shut-.27)/.77) : 1);
+    paint();
+    ctx.restore();
+  });
+  if (!c.human) return add(m.ground,()=>falseCrawl(c,m,time));
+  if (time<c.danger || !impact) add(m.ghostGround,()=>rescuePursuer(c,m));
+  if (time>=c.safe) return;
+  const turning=c.friend && m.a<.235;
+  if (turning) {
+    const turn=smooth((m.a+.39)/.52);
+    const size=h*(1+.16*(1-smooth((m.a+.52)/.52)));
+    const feet=Perspective.atHeight(size).feet;
+    add(feet,()=>{
+      const helper=!c.worker && turn>.17 && turn<.77
+        ? [art.turn0,...roomSteps[1][0][turn<.41?1:0]]
+        : castFrame(c.worker?{cast:mineId,role:1}:{cast:1,role:0},
+            26*m.advance,false,turn>.48);
+      ctx.translate(-h*(.307-.064*turn),feet);
+      ctx.rotate(c.soft?0:.055*Math.sin(turn*Math.PI));
+      sprite(helper,0,0,size,light);
+    });
   }
-  ctx.restore();
+  // A shoulder dodge clears the passing lane, then settles back on
+  // the boarding anchor. Occlusion itself comes only from floor depth.
+  const evade=c.pursuit==="flank" ? smooth((m.u-.36)/.2)*(1-smooth((m.u-.75)/.25)) : m.reach;
+  const x=c.friend ? (turning ? .2*h : 0) : h*(.074-.042*m.drag);
+  const dodge=Math.min(h*.085,layout.aspect*44)*evade*(c.soft ? .46 : 1);
+  add(m.ground,()=>paintRescueBody(ctx,c,m,x+dodge,m.base-21*m.drag,light));
 }
 
 // Continue the same low pose across the sill, below the player's line
@@ -382,14 +401,17 @@ function rescueAudio(c,prev,now) {
     if (cross(1.04)) fx.scuff(side);
     if (cross(1.36)) fx.drop();
   }
-  if (c.human && cross(.15) && c.kind!=="ankle") fx.scuff(-side);
+  if (c.human && c.kind!=="ankle") {
+    const peak=c.pursuit==="flank" ? .54 : c.pursuit==="snatch" ? .43 : .28;
+    if (cross((c.safe-c.hit)*peak)) fx.scuff(-side);
+  }
   if (!c.human && cross(1.13)) fx.snap();
   if (cross((c.safe??c.warning)-c.hit-.35)) fx.rush();
   if (a<-2.94) return;
   const m=Rescue.pose(c,now), last=Rescue.pose(c,prev);
   if (c.human && Math.floor(last.stride)!==Math.floor(m.stride) &&
       !(c.kind==="ankle" && a>.25 && a<1.7))
-    fx.step(m.depth,-side,a>-.46);
+    fx.step(m.depth,c.pursuit==="close" && c.friend ? -side*(1-m.lunge) : -side,a>-.46);
   if (a>=0 && (c.kind==="crawl" || c.kind==="ankle" || c.kind==="back" || !c.human)) {
     if (a>.4 && !(c.kind==="ankle" && a<1.51) && Math.floor(a*3.2)!==Math.floor((prev-c.hit)*3.2))
       fx.step(1-m.path,side,false,true);

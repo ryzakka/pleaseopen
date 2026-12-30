@@ -177,6 +177,11 @@ berlari, merangkak, bergeser mundur sambil mengawasi pengejar, atau
 menendang lepas setelah dua kali diseret. Mulai Bab 06, sesekali hantu
 sendirian juga meniru orang jatuh.
 
+Pengejar bisa merapat di belakang bahu, menyalip sebentar dari samping,
+atau membungkuk untuk menyambar korban yang mengelak. Gim mengundi
+gerakannya saat menyusun perjalanan. Urutan gambar mengikuti posisi di
+lantai sehingga merunduk atau melompat tidak mengubah siapa yang di depan.
+
 Jika seseorang berbalik dan memapah temannya, tunggu angka penumpang
 bertambah dua sebelum menutup pintu. Keduanya melewati ambang bersamaan.
 Menutup terlalu awal bisa meninggalkan keduanya. Hantu sudah menerjang

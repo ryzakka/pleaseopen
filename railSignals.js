@@ -138,18 +138,18 @@ function updateSignal(a, prev) {
 
 // The changing stride stays attached to the feet on the platform. In the
 // last metre the hand and head fill the gap before the cut to the portrait.
-function drawSignalSpirit(a, m, x, feet, p, age) {
+function drawSignalSpirit(a, m, x, feet, p, age, height) {
   const s = a.signal, id = s.id;
   const u = clamp((age - a.reveal) / (a.at - a.reveal));
   const c = counterPose(s);
   if (c) {
     x += 265*c.dx;
-    feet = Math.max(385+87*p+163*c.dy, 223+274*p);
+    feet = Math.max(feet+163*c.dy, 223+274*p);
     ctx.save();
     ctx.globalAlpha *= c.alpha;
   }
   const pose = c?.active ? c.step%2 : Math.floor(m.phase / 2) % 2;
-  const h = (127 + 274 * p) * (1 - .035 * Math.sin(m.phase * Math.PI / 2) ** 2);
+  const h=height*chapters[7].height[a.role];
   const frame = [art.aoneRush, 384 * id + 2, 512 * pose + 2, 380, 508];
   if (!s.reduced && id === 3) {
     // A fox doubles back twice, leaving a fading image on the opposite side.
