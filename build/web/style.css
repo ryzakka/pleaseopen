@@ -933,9 +933,6 @@ form button {
 @media (max-width:360px) {
   #language {font-size:12px;padding-right:22px}
 }
-@media (max-width:480px) {
-  .menuControls {flex-direction:column-reverse;align-items:flex-end}
-}
 @media (max-height:540px) and (orientation:landscape) {
   #settingsPanel {inset-block-start:2dvh;max-height:96dvh;padding-block:7px 12px}
   #settingsPanel .setting {height:43px}
@@ -1962,34 +1959,69 @@ form button {
 #cab[data-chapter="12"]:not(.portrait) #hint {width:39%!important}
 #cab[data-chapter="12"].portrait #hint {bottom:max(21%,92px)}
 
-/* Community radio. The feed never captures taps on the game. */
-#radio {
-  position:fixed; right:max(4vw,env(safe-area-inset-right)); bottom:max(14dvh,86px);
-  width:50px; height:50px; z-index:6; color:#ebdfc4; background:#100e0cde;
-  border:1px solid #a28a6b99; box-shadow:0 3px 12px #0009;
-}
-#radio:hover {background:#36251e;border-color:#b6785e}
-#radio svg {height:25px;width:25px}
+/* The icon is a menu control at home and a small touch target in the HUD. */
+#radio {position:relative;flex:none;overflow:visible}
 #radio small {
-  position:absolute; top:-7px; right:-7px; padding:3px 5px; background:#a33123;
-  color:#fff4d8; font:11px Mono,monospace; letter-spacing:0;
+  position:absolute;top:-5px;right:-5px;min-width:15px;height:15px;padding:0 3px;
+  background:#aa3026;box-shadow:0 0 0 1px #321613,0 1px 4px black;border-radius:10px;
+  color:#fff4d8;font:600 10px/15px system-ui,sans-serif;letter-spacing:0;
 }
-header #radio {position:relative;inset:auto;width:40px;height:40px;min-height:0;flex:none;margin:0 12px 0 auto}
-header #radio svg {width:21px;height:21px}
-#radio.playing {right:1vw;bottom:55%;width:41px;height:41px}
+header > #radio {width:36px;height:36px;margin:0 10px 0 auto}
+header > #radio svg {width:19px;height:19px}
+#chatCorner {
+  position:fixed;z-index:6;top:max(1.6dvh,8px,env(safe-area-inset-top));
+  right:max(1.5vw,10px,env(safe-area-inset-right));display:flex;
+  align-items:flex-start;gap:4px;pointer-events:none;
+}
+#chatCorner #radio {
+  width:36px;height:36px;min-height:0;background:transparent;border:0;
+  pointer-events:auto;color:#f1e4ca;filter:drop-shadow(0 1px 3px #000);
+}
+#chatCorner #radio svg {width:17px;height:17px;stroke-width:1.8}
+#chatCorner #radio small {top:0;right:-1px}
+#chatCorner #radio:hover {color:#ffaf93}
+.archive header:has(#chatCorner) {position:relative;z-index:2}
+.archive #chatCorner,.menuControls #chatCorner {position:absolute;right:0;top:calc(100% + 4px)}
+.menuControls:has(#testFlag:not([hidden])) #chatCorner {top:calc(100% + 46px)}
+#air,#chat:not(.wide) #transmissions {
+  font:clamp(11px,1.25dvh,13px)/1.4 system-ui,sans-serif;
+  color:#fff9eb;text-shadow:0 1px 2px black,0 0 4px black,1px 1px 5px black;
+  letter-spacing:normal;text-transform:none;
+}
 #air {
-  position:fixed;z-index:5;right:4vw;bottom:max(14dvh + 62px,148px);
-  pointer-events:none;max-width:min(36vw,390px);font:14px/1.5 Mono,var(--cjk),monospace;
-  color:#f5e8cc;text-shadow:0 1px 3px #000;
+  width:clamp(170px,23vw,285px);max-width:43vw;
+  display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-top:8px;
 }
-#air div {
-  padding:6px 10px;margin-top:4px;border-left:2px solid #b34937;
-  background:linear-gradient(90deg,#0a080897,transparent);animation:transmit 6.5s both;
-  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
-}
-#air bdi {color:var(--voice,#ffad88);margin-right:9px}
-#air.playing {top:18%;bottom:auto;right:2%}
+#air:empty {display:none}
+#air > div {display:flex;align-items:baseline;gap:6px;max-width:100%}
+#air bdi {color:var(--voice);font-weight:650;max-width:42%;flex:none}
+#air :is(bdi,span) {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#air:not(.pinned) > div {animation:transmit 6.5s both}
 @keyframes transmit {0%{opacity:0} 5%,78%{opacity:1} 100%{opacity:0}}
+@media (max-aspect-ratio:11/10) {
+  #air {max-width:65vw;width:230px}
+}
+/* Leave room for the chapter inscription and the in-game clock. */
+.archive:has(#chatCorner) .panorama .inscription {top:max(23%,calc(100px + 4dvh))}
+@media (max-height:420px) {
+  #air > div:nth-last-child(n+3) {display:none}
+  .archive:has(#chatCorner) .panorama .inscription {top:88px}
+}
+@media (max-height:700px), (max-width:600px) {
+  body > #chatCorner {top:max(5px,env(safe-area-inset-top))}
+  body > #chatCorner #air {width:min(225px,calc(100vw - 202px));padding-top:6px}
+  body > #chatCorner #air > div:nth-last-child(n+3) {display:none}
+}
+@media (max-width:600px) and (orientation:portrait) {
+  .archive:has(#chatCorner) .panorama .inscription {top:108px;font-size:18px}
+}
+@media (max-width:480px) {
+  .menuControls {flex-direction:row;gap:5px;align-items:center}
+  .menuControls :is(button,.quickLanguage) {height:38px;width:38px}
+  .menuControls .quickLanguage {min-width:56px;padding-inline:5px;gap:4px;font-size:12px}
+  .menuControls .quickLanguage svg {width:16px}
+  .brand {max-width:calc(85vw - 144px);letter-spacing:.1em;gap:5px;padding:0}
+}
 #chat {
   position:fixed; inset:auto max(2vw,env(safe-area-inset-right)) max(3dvh,env(safe-area-inset-bottom)) auto;
   padding:0; margin:0; width:min(410px,96vw);height:auto;
@@ -2066,13 +2098,8 @@ header #radio svg {width:21px;height:21px}
   .wide #chatArt {display:none}
   #chat h2,#chat.wide h2 {font-size:17px;letter-spacing:.04em}
   #chat button {width:34px}
-  #air {max-width:66vw;font-size:12px}
-  header #radio {margin-right:6px;width:36px;height:36px}
-  .archive h2:has(~ #radio) {letter-spacing:.04em;gap:5px}
 }
 @media (max-height:540px) {
-  #radio {bottom:22dvh}
-  #air {bottom:40dvh}
   #chat header {padding:3px 0}
   #chat {height:96dvh;bottom:2dvh}
   #chat h2,#chat.wide h2 {font-size:16px}
@@ -2081,76 +2108,50 @@ header #radio svg {width:21px;height:21px}
   #radioOptions {position:absolute;inset:50px 0 0;background:#15110f;padding:5px 18px;max-height:none;z-index:1}
   .wide #chatArt {padding:3vw}
 }
-@media (max-aspect-ratio:6/5) {
-  #air {bottom:auto;top:18dvh}
-}
 #chat[open] {max-height:var(--visible-height,100dvh);bottom:var(--keyboard-bottom,3dvh)}
 #chat.wide[open] {top:auto;bottom:var(--keyboard-bottom,0)}
 
-/* Live overlay. Only the controls and individual lines tint the scene. */
-body:has(#chat[open]) #menu .developer {visibility:hidden}
-@media (max-width:820px), (max-aspect-ratio:6/5) {
-  body:has(#chat[open]) #menu :is(.intro,.foot) {visibility:hidden}
-}
-/* Soften text behind the feed when it is opened from another dialog. */
-body:has(#chat[open]:not(.wide)) :is(#story,#result,#vault,#settingsPanel)[open] {
-  filter:brightness(.42) blur(3px);
-}
+/* The small composer is only shown on request. Keep history in the same corner. */
 #chat:not(.wide) {
-  --space:min(56dvh,420px,var(--visible-height,100dvh) - 12px);
-  right:max(3vw,env(safe-area-inset-right));width:min(410px,94vw);
-  bottom:var(--keyboard-bottom,max(3dvh,env(safe-area-inset-bottom)));
-  text-shadow:0 1px 3px black,0 0 6px #000;
+  --top:min(var(--chat-top,10px),max(4px,var(--visible-height,100dvh) - 195px));
+  --space:calc(var(--visible-height,100dvh) - var(--top) - 8px);
+  inset:var(--top) min(var(--chat-right,12px),6vw) auto auto;
+  width:min(290px,88vw);height:auto;text-shadow:0 1px 3px black;
 }
 #chat:not(.wide) #frequency {height:auto;max-height:var(--space)}
 #chat:not(.wide) #receiver {padding:0;max-height:var(--space)}
-#chat:not(.wide) header {
-  flex:none;border:0;padding:1px 4px 1px 12px;background:linear-gradient(90deg,#05040399,#0d0908b5);
-}
-#chat:not(.wide) h2 {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-#chat:not(.wide) #signal {margin:0;font-size:12px;color:#f1e5d3}
-#chat:not(.wide) #room {text-transform:uppercase;letter-spacing:.08em}
-#chat:not(.wide) button {color:#f7ead8}
+#chat:not(.wide) header {flex:none;border:0;padding:0;gap:0}
+#chat:not(.wide) header>div {display:none}
+#chat:not(.wide) header button {width:32px;height:30px;color:#ffefde;filter:drop-shadow(0 1px 3px black)}
+#chat:not(.wide) header svg {width:15px;height:15px}
+#chat:not(.wide) #tune {margin-left:auto}
 #chat:not(.wide) #transmissions {
-  flex:0 1 auto;padding-block:8px;opacity:var(--live-opacity);
-  font:15px/1.45 system-ui,sans-serif;
-  background:linear-gradient(90deg,#07060554,transparent);
+  flex:0 1 auto;max-height:6.4em;opacity:var(--live-opacity);scrollbar-width:none;
+  text-align:right;overscroll-behavior:contain;
 }
-#chat:not(.wide) #transmissions:empty {min-height:62px}
-#chat:not(.wide) #transmissions:empty:before {color:#e2d7c8;font-size:14px}
-#chat:not(.wide) article {
-  width:fit-content;max-width:100%;border:0;padding:4px 11px;
-  background:linear-gradient(90deg,#09060588,#09060544);margin-top:3px;
-}
-#chat:not(.wide) article bdi {font-weight:650;color:var(--voice);margin-right:8px}
+#chat:not(.wide) #transmissions:empty {display:none}
+#chat:not(.wide) article {padding:0 3px 3px;border:none}
+#chat:not(.wide) article bdi {font-weight:650;color:var(--voice);margin-right:6px}
 #chat:not(.wide) article div {display:inline;unicode-bidi:isolate;font:inherit;color:#fff9ec}
 #chat:not(.wide) article :is(time,small) {display:none}
-#chat:not(.wide) #broadcast {flex:none;padding:0;border:0;gap:4px}
-#chat:not(.wide) #broadcast>div {
-  background:#090705a8;border:1px solid #d0ba9585;padding-left:10px;
-  backdrop-filter:blur(4px);
-}
-#chat:not(.wide) #message {color:#fff9ef}
+#chat:not(.wide) #broadcast {flex:none;padding:4px 0 0;border:0;gap:2px}
+#chat:not(.wide) #broadcast>div {background:#090705ad;border:1px solid #d0ba9575;padding-left:6px}
+#chat:not(.wide) #message {font-size:13px;color:#fff9ef}
 #chat:not(.wide) #message::placeholder {color:#d5caba}
 #chat:not(.wide) #message:focus {outline:none}
 #chat:not(.wide) #broadcast>div:focus-within {border-color:#d8ae84}
-#chat:not(.wide) #send {background:#892b1ed9}
-#chat:not(.wide) #radioNotice {color:#e6dacc;padding:1px 5px;background:#08060666;width:fit-content}
+#chat:not(.wide) #send {background:#892b1ed9;width:35px;height:32px;font-size:13px}
+#chat:not(.wide) #radioNotice {color:#f3ccb8;background:#08060699;padding-inline:4px}
+#chat:not(.wide) #radioNotice:not(.error) {display:none}
 #chat:not(.wide) #radioOptions {
-  position:static;max-height:calc(var(--space) - 122px);padding:6px 14px;
-  border:none;background:#110e0bea;
+  position:static;max-height:calc(var(--space) - 32px);padding:6px 14px;
+  border:none;background:#110e0bf2;
 }
-#chat:not(.wide):has(#tune[aria-expanded=true]) #transmissions {display:none}
+#chat:not(.wide):has(#tune[aria-expanded=true]) :is(#transmissions,#broadcast) {display:none}
 #radioOptions #chatName {border-bottom:1px solid #80654d77;padding-bottom:4px}
 #radioOptions #alias {width:auto;height:32px}
-@media (max-height:540px) {
-  #chat:not(.wide) {--space:min(94dvh,var(--visible-height,100dvh) - 12px);width:min(48vw,410px)}
-  #chat:not(.wide) #radioOptions {max-height:calc(var(--space) - 46px)}
-  #chat:not(.wide):has(#tune[aria-expanded=true]) #broadcast {display:none}
-}
-@media (max-width:540px) {
-  #chat:not(.wide) {width:94vw;--space:min(48dvh,var(--visible-height,100dvh) - 10px)}
-  #chat:not(.wide) #transmissions {font-size:14px}
+@media (pointer:coarse) {
+  #chat:not(.wide) #message {font-size:16px}
 }
 
 /* Release notification on the title screen. */

@@ -7,14 +7,18 @@ dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
 ## Komunitas
 
-Ketuk ikon obrolan mengambang untuk membaca dan mengetik pesan publik
-di atas layar gim. Ikon penggeser membuka pengaturan nama dan tampilan.
+Ikon obrolan di beranda berada di antara bahasa dan pengaturan. Pesan baru
+muncul sebentar dan lencana merah menghitung pesan yang belum dibaca.
+Di pemilihan bab, obrolan muncul tepat di bawah tombol kembali. Saat bermain,
+dua atau tiga pesan terakhir tampil sebagai teks kecil di kanan atas tanpa
+menangkap sentuhan. Chat saat bermain aktif secara bawaan. Pilihan yang
+sebelumnya disimpan pemain tetap berlaku.
+
+Ketuk ikon untuk mengetik dan menghapus tanda belum dibaca. Permainan dijeda
+selama kolom ketik terbuka. Ikon penggeser membuka pengaturan nama dan tampilan.
 Ikon perbesar membuka Komunitas layar penuh tanpa menghapus draf pesan.
-Jika ikon mengambang dimatikan, buka ikon obrolan di bagian atas Pengaturan
-untuk mengaktifkannya kembali. Esc menutup obrolan. Tiga pesan terbaru muncul
-sebentar di atas menu, pemilihan bab dan hasil permainan. Ikon tersedia
-juga di Arsip dan Pengaturan. Chat saat bermain perlu diaktifkan lewat
-ikon penggeser di panel chat. Membuka panel menjeda bab.
+Jika ikon dimatikan, buka ikon obrolan di bagian atas Pengaturan untuk
+mengaktifkannya kembali. Esc menutup obrolan.
 
 Nama, kunci tamu acak dan preferensi disimpan di peramban. Menghapus data
 situs mengganti identitas tamu. Nama bebas dipilih, jadi perhatikan kode

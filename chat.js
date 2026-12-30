@@ -24,7 +24,9 @@
     guest = Array.from(crypto.getRandomValues(new Uint8Array(32)), n=>n.toString(16).padStart(2,"0")).join("");
     save("guest", guest);
   }
-  let copy, unread = 0, paused = false, currentState, allowLive, count = 0;
+  const corner = $("chatCorner"), menuTools = document.querySelector(".menuControls");
+  const rows = new Map();
+  let copy, unread = 0, paused = false, currentState, allowLive, pinned, count = 0;
   let connected = false, accessible = null, syncing = false, again = false;
   const options = ["floatChat","playChat","liveChat","badgeChat","opacityChat"];
   function label(button, text) {
@@ -44,6 +46,7 @@
     label($("tune"),copy[14]);
     label($("closeChat"),copy[17]);
     notice.textContent = copy[9];
+    notice.classList.remove("error");
     options.forEach((id,i) => $(id).nextElementSibling.textContent = copy[18+i]);
     status();
   }
@@ -57,27 +60,32 @@
     const indicator = radio.querySelector("small");
     indicator.hidden = !unread || !$("badgeChat").checked;
     indicator.textContent = unread > 99 ? "99+" : unread;
+    label(radio,indicator.hidden ? copy[0] : copy[0]+" ("+indicator.textContent+")");
   }
 
-  // Modal game screens are in the browser's top layer. Move the same control
-  // into their headers so it stays focusable and returns to the correct screen.
+  // Keep the passive feed inside the active top-layer dialog. It never
+  // blocks the game controls, and only opening the composer pauses play.
   const dialogs = [...document.querySelectorAll("dialog:not(#chat)")];
   function place() {
     const modal = dialogs.filter(d=>d.open).at(-1);
     const page = modal?.id || state;
     const playing = ["visit","travel","platform"].includes(page) && $("playChat").checked;
-    const header = ["story","result","settingsPanel","vault"].includes(page) && modal.querySelector("header");
-    const enabled = !!header || page==="menu" || playing;
-    // Keep one way back into the controls if the floating icon was switched off.
-    radio.hidden = !enabled || (page!=="settingsPanel" && !$("floatChat").checked) || chat.open;
-    radio.classList.toggle("playing",playing);
+    const archive = ["story","result"].includes(page);
+    const header = ["settingsPanel","vault"].includes(page) && modal.querySelector("header");
+    const enabled = !!header || page==="menu" || archive || playing;
+    radio.hidden = !enabled || (page!=="settingsPanel" && !$("floatChat").checked);
+    radio.style.visibility = chat.open ? "hidden" : "";
+    const host = archive ? modal.querySelector("header") : page==="menu" ? menuTools : document.body;
+    if (corner.parentElement!==host) host.append(corner);
     if (header) header.insertBefore(radio,header.lastElementChild);
-    else if (radio.parentElement !== document.body) document.body.append(radio);
-    if (page==="story" || page==="result") modal.append(air);
-    else if (air.parentElement !== document.body) document.body.append(air);
-    allowLive = !chat.open && $("liveChat").checked && (playing || ["menu","story","result"].includes(page));
-    if (!allowLive) air.replaceChildren();
-    air.classList.toggle("playing",playing);
+    else if (page==="menu") menuTools.insertBefore(radio,$("settingsButton"));
+    else if (radio.parentElement!==corner) corner.append(radio);
+    allowLive = !chat.open && $("liveChat").checked && (playing || archive || page==="menu");
+    pinned = playing || archive;
+    if (!allowLive || (!pinned && air.classList.contains("pinned"))) air.replaceChildren();
+    air.classList.toggle("pinned",pinned);
+    corner.hidden = !enabled || !!header || chat.open;
+    renderCorner();
     air.style.opacity = $("opacityChat").value/100;
     chat.style.setProperty("--live-opacity",air.style.opacity);
     badge();
@@ -92,7 +100,7 @@
   options.forEach(id=>{
     const field = $(id), range = field.type==="range";
     if (range) field.value = read(id,90);
-    else field.checked = read(id,String(id!=="playChat")) === "true";
+    else field.checked = read(id,"true") === "true";
     field.oninput = ()=>{
       save(id,range ? field.value : field.checked);
       place();
@@ -127,10 +135,15 @@
     unread = 0;
     tune(false);
     if (art.cover) $("chatArt").style.setProperty("--art", "url("+art.cover.src+")");
+    // Align the input with the same corner as the text, below the back button.
+    const anchor = corner.getBoundingClientRect();
+    chat.style.setProperty("--chat-top",Math.max(8,anchor.top)+"px");
+    chat.style.setProperty("--chat-right",Math.max(10,innerWidth-anchor.right)+"px");
     chat.showModal();
     resize(false);
     fitKeyboard();
     place();
+    message.focus({preventScroll:true});
     refresh();
   }
   $("tune").onclick = () => tune($("radioOptions").hidden);
@@ -148,7 +161,17 @@
     if (chat.open || radio.contains(e.target)) e.stopPropagation();
   },true);
 
-  const rows = new Map();
+  function lineFor(row) {
+    const line = document.createElement("div");
+    line.style.setProperty("--voice",row.style.getPropertyValue("--voice"));
+    line.append(row.firstChild.cloneNode(true),part("span",row.lastChild.textContent));
+    return line;
+  }
+  function renderCorner() {
+    if (!allowLive || !pinned) return;
+    const latest = [...rows.keys()].sort((a,b)=>b-a).slice(0,3).reverse();
+    air.replaceChildren(...latest.map(id=>lineFor(rows.get(id))));
+  }
   function paint() {
     const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
     const ordered = [...rows.keys()].sort((a,b)=>a-b);
@@ -160,6 +183,7 @@
       previous = row;
     }
     if (follow) log.scrollTop = log.scrollHeight;
+    renderCorner();
   }
   function part(type,value) {
     const node = document.createElement(type);
@@ -179,10 +203,8 @@
     if (!live || chat.open) return;
     unread++;
     badge();
-    if (allowLive) {
-      const line = document.createElement("div");
-      line.style.setProperty("--voice",row.style.getPropertyValue("--voice"));
-      line.append(name.cloneNode(true), "  "+m.body);
+    if (allowLive && !pinned) {
+      const line = lineFor(row);
       if (air.children.length>=3) air.firstChild.remove();
       air.append(line);
       setTimeout(()=>line.remove(),6500);
@@ -236,6 +258,7 @@
     if (!name || !text) {
       if (!name && !chat.classList.contains("wide")) tune(true);
       (name ? message : alias).focus();
+      notice.classList.add("error");
       notice.textContent = copy[13];
       return;
     }
@@ -250,10 +273,12 @@
       log.scrollTop = log.scrollHeight;
       message.value = "";
       save("name",name);
+      notice.classList.remove("error");
       notice.textContent = copy[9];
       accessible = true;
       status();
     } catch (err) {
+      notice.classList.add("error");
       notice.textContent = copy[err.message==="slow_down"?11:err.message==="invalid_message"?13:12];
     } finally {
       message.readOnly = false;
@@ -276,6 +301,7 @@
       paint();
     }).on("postgres_changes",{event:"DELETE",schema:"public",table:"community_messages"},({old})=>{
       forget(old.id);
+      renderCorner();
     }).on("presence",{event:"sync"},()=>{
       count = Object.keys(room.presenceState()).length;
       status();
