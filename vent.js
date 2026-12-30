@@ -1,6 +1,7 @@
 // Tsukishiro. A room ends only when the grille shuts or a spirit gets through.
 // Use the same clock for the feet, the grip, the last safe tap and the drawing.
 const Vent = (() => {
+  const odd=typeof module!=="undefined"?require("./ventOdd.js"):VentOdd;
   const rooms = 23;
   const goal = 18;
   const unit = x => Math.min(1,Math.max(0,x));
@@ -104,9 +105,11 @@ const Vent = (() => {
     });
   }
   function enter(room) {
-    return {room,age:0,phase:"sealed",since:0,held:0,source:null,taps:0,safe:false,failed:false,shut:Infinity,
+    const v={room,age:0,phase:"sealed",since:0,held:0,source:null,taps:0,safe:false,failed:false,shut:Infinity,
       snatch:Infinity,liftAt:Infinity,slipped:false,jerk:-Infinity,beat:-Infinity,
       attack:room.kind==="lone" ? room.reach : Infinity};
+    if(room.incident && !["ward","wrist"].includes(room.incident.type))odd.begin(v);
+    return v;
   }
   function change(v,phase) {v.phase=phase;v.since=v.age;}
   // The pursuit starts during the rescue. The longer a grip takes, the
@@ -134,6 +137,7 @@ const Vent = (() => {
     v.attack=v.liftAt+climb.clear-lead;
   }
   function pressure(v) {
+    if(v.odd)return odd.danger(v.odd);
     if(!v.room.spirit)return 0;
     const jump=unit((v.age-v.attack)/v.room.margin);
     return Math.max(pursuit(v)*.82,jump);
@@ -142,13 +146,20 @@ const Vent = (() => {
     return v.phase==="closing" && v.shut>v.attack+v.room.margin-.38;
   }
   function active(v) {
+    if(v.odd)return odd.ready(v.odd);
     return v.phase==="sealed" || v.phase==="watch" && v.age>=.65 ||
       v.phase==="assist" && v.source==null;
   }
   // One switch runs the grille. Closing early always abandons the visitor.
-  function press(v,emit=()=>{}) {
+  function press(v,emit=()=>{},source="click") {
+    if(v.odd)return odd.down(v,"gate",source,emit);
     if (!active(v)) return false;
     if (v.phase==="sealed") {
+      if(!v.cleared && v.room.incident?.type==="ward"){
+        odd.begin(v);
+        emit("open");
+        return true;
+      }
       change(v,"watch");
     } else {
       v.shut=v.age;
@@ -169,6 +180,7 @@ const Vent = (() => {
   // Each contact belongs to one room and one input. A held press never
   // supplies a tap when the grip slips and the instruction changes.
   function tug(v,source,emit=()=>{}) {
+    if(v.odd)return odd.down(v,"hand",source,emit);
     if(v.phase!=="assist" || v.source!=null)return false;
     v.source=source;
     emit("tug");
@@ -184,6 +196,20 @@ const Vent = (() => {
     if(v.source===source)v.source=null;
   }
   function tick(v,dt,emit=()=>{}) {
+    if(v.odd){
+      const result=odd.tick(v,dt,emit);
+      if(result==="lost")return result;
+      if(result==="clear"){
+        v.cleared=true;
+        v.source=null;
+        if(v.odd.type==="wrist"){
+          v.held=v.room.hold;
+          lift(v);
+        }
+        v.odd=null;
+      }
+      return;
+    }
     if(v.phase==="sealed")return;
     const r=v.room, before=v.age;
     v.age+=dt;
@@ -197,6 +223,7 @@ const Vent = (() => {
       return;
     }
     if (v.phase==="travel") {
+      if(r.echo && (crossed(v.since+.29)||crossed(v.since+.52)))emit("scuttle");
       if (crossed(v.since+.71)) emit("crawl");
       if (elapsed>=1.52) return "next";
       return;
@@ -215,6 +242,10 @@ const Vent = (() => {
       if(holding(v)) {
         const remaining=Math.min(dt,Math.max(0,v.since+r.window-before));
         v.held=Math.max(0,Math.min(r.hold,v.held+(v.source==null?-.55:1)*remaining));
+        if(r.incident?.type==="wrist" && v.held>=.32){
+          odd.begin(v);
+          return;
+        }
         if(!holding(v)){
           if(!r.need) {
             lift(v);
@@ -279,6 +310,30 @@ function ventSound(name) {
 function ventControls(v=ventVisit,practice=false) {
   const w=words.vent, r=v.room, hand=el("railOpen");
   const help=v.phase==="assist", sealed=v.phase==="sealed";
+  const o=v.odd;
+  cab.classList.toggle("ventOdd",!!o);
+  if(o){
+    const s=VentOdd.step(o), live=VentOdd.ready(o);
+    const grip=live && s.key==="hand", gate=live && s.key==="gate";
+    cab.classList.toggle("gripping",grip);
+    cab.classList.toggle("pulling",grip && v.source!=null);
+    cab.classList.toggle("ventDanger",gate);
+    hand.disabled=closeButton.disabled=!live;
+    if(closeButton.getAttribute("aria-label")!==w.close){
+      closeButton.setAttribute("aria-label",w.close);
+      ventKey(el("key"),"close");
+    }
+    const label=words.ventOdd;
+    const act=gate?label.gate:label[o.type];
+    const cue=s.hold ? words.cadence.hold :
+      v.source!=null && !o.done && o.steps[o.index-1]?.hold ? words.cadence.release :
+      words.cadence.tap+(s.n>1?" × "+(s.n-o.done):"");
+    const hint=o.end?"":s.key==="still" && o.age>o.intro-.83 ? label.still :
+      !live?"":cue===words.cadence.release?cue:act+" · "+cue;
+    if(el("hint").textContent!==hint)el("hint").textContent=hint;
+    cab.style.setProperty("--grip",VentOdd.progress(o));
+    return;
+  }
   closeButton.disabled=!Vent.active(v);
   hand.disabled=!help;
   cab.classList.toggle("gripping",help);
@@ -305,7 +360,7 @@ function enterVentRoom() {
   ventControls();
 }
 function startVent() {
-  stops=Vent.route(Math.random,reduced);
+  stops=VentOdd.plan(Vent.route(Math.random,reduced));
   Album.cast(ventId,stops);
   index=missed=t=0;
   passengers=[];
@@ -345,7 +400,7 @@ function finishVent(lost) {
   fx.stopEffects();
   state="result";
   const w=words.vent;
-  killer=stop.spirit;
+  killer=lost && ventVisit.odd?{kind:"G",role:ventVisit.odd.role,incident:ventVisit.odd.type}:stop.spirit;
   prepareResult(lost,lost?ventLabel():w.exit);
   el("outcome").textContent=lost?w.lost:missed?w.exit:words.saved;
   el("summary").textContent=words.score(passengers.length,missed);

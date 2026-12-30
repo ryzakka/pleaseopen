@@ -7549,3 +7549,145 @@ test("Only a last-instant seal catches fingers, with no attack after the latch",
     }
   }
 });
+
+const VentOdd=require("./ventOdd.js");
+const anomalies=["chase","still","grille","ward","wrist","fall"];
+test("Tsukishiro spaces 3–5 distinct interruptions without replacing survivors",()=>{
+  const counts=new Set(), seen=new Set();
+  for(let i=0;i<250;i++){
+    const rooms=VentOdd.plan(Vent.route());
+    const marked=rooms.filter(r=>r.incident);
+    counts.add(marked.length);
+    assert.equal(new Set(marked.map(r=>r.incident.type)).size,marked.length);
+    let last=3;
+    for(const room of marked){
+      assert.ok(room.floor>=last+2);
+      last=room.floor;
+      seen.add(room.incident.type);
+      if(room.incident.type==="wrist")assert.ok(room.actor&&!room.spirit&&room.hold);
+    }
+    assert.equal(rooms.filter(r=>r.actor).length,18);
+    assert.ok(rooms.every((r,j)=>!r.echo||(!r.incident&&!rooms[j+1].incident)));
+  }
+  assert.deepEqual(counts,new Set([3,4,5]));
+  assert.deepEqual(seen,new Set(anomalies));
+});
+
+function interruptForTest(type,soft=false){
+  const r=Vent.route(Math.random,soft).findLast(r=>r.kind==="clear");
+  r.hold=.9;r.need=0;
+  r.incident={type,variant:.53,role:1};
+  const v=Vent.enter(r);
+  if(type==="ward")Vent.press(v);
+  if(type==="wrist"){
+    Vent.press(v);
+    Vent.tick(v,r.reach+1);
+    Vent.tug(v,1);
+    Vent.tick(v,.33);
+    Vent.release(v,1);
+  }
+  assert.equal(v.odd.type,type);
+  return v;
+}
+function respondForTest(v){
+  const o=v.odd,s=VentOdd.step(o);
+  if(!VentOdd.ready(o)||s.key==="still")return;
+  if(s.hold && v.source!=null)return;
+  if(o.age-o.since<.34+.19*o.done)return;
+  if(s.key==="hand")Vent.tug(v,1);
+  else Vent.press(v,undefined,1);
+  if(s.n)Vent.release(v,1);
+}
+test("Six vent encounters pause the ward and resume the same visit exactly once",()=>{
+  for(const type of anomalies)for(const hz of [15,60])for(const soft of [true,false]){
+    const v=interruptForTest(type,soft), clock=v.age, sounds=[];
+    const tick=()=>Vent.tick(v,1/hz,k=>sounds.push(k));
+    for(let i=0;v.odd && i<hz*18;i++){
+      const stage=v.odd.index;
+      respondForTest(v);
+      tick();
+      if(v.odd && v.odd.index!==stage)Vent.release(v,1);
+      assert.equal(v.age,clock);
+    }
+    assert.ok(v.cleared && !v.odd);
+    assert.equal(v.source,null);
+    if(type==="wrist"){
+      assert.equal(v.phase,"pull");
+      while(!v.safe)tick();
+      assert.equal(sounds.filter(k=>k==="saved").length,1);
+    }else{
+      assert.equal(v.phase,"sealed");
+      assert.ok(Vent.press(v));
+      assert.equal(v.phase,"watch");
+      assert.ok(!v.odd);
+    }
+    if(type==="grille")assert.ok(sounds.includes("falling"));
+    if(type==="ward")assert.ok(sounds.includes("chorus"));
+    if(type==="chase")assert.ok(sounds.includes("scuttle"));
+  }
+});
+test("Either button breaks silence, a held grille is not repeated taps and every timeout loses",()=>{
+  for(const type of anomalies){
+    const v=interruptForTest(type);
+    assert.equal(Vent.tug(v,5),false);
+    assert.equal(Vent.press(v),false);
+    Vent.tick(v,v.odd.intro+.02);
+    if(type==="still"){
+      const alternate=interruptForTest("still");
+      Vent.tick(alternate,alternate.odd.intro+.01);
+      Vent.press(alternate);
+      assert.equal(alternate.odd.end,"lost");
+      Vent.tug(v,2);
+    }else if(type==="grille"){
+      assert.ok(Vent.press(v,undefined,7));
+      Vent.tick(v,1.11);
+      assert.equal(v.odd.index,1);
+      assert.equal(Vent.press(v,undefined,7),false);
+      Vent.release(v,8);
+      assert.equal(v.source,7);
+      assert.equal(v.odd.done,0);
+    }else if(type==="chase"){
+      Vent.press(v);
+      assert.ok(v.odd.penalty>0);
+      assert.equal(v.odd.done,0);
+    }
+    let result;
+    for(let i=0;i<240&&!result;i++)result=Vent.tick(v,.05);
+    assert.equal(result,"lost",type);
+    assert.equal(v.safe,false);
+  }
+});
+test("Fast hands escape the ankle grab, hesitation allows one yank",()=>{
+  for(const soft of [true,false]){
+    const v=interruptForTest("chase",soft), cues=[];
+    Vent.tick(v,v.odd.intro+.01);
+    const quick={...v,odd:{...v.odd}};
+    while(!quick.odd.index){
+      Vent.tug(quick,1);Vent.release(quick,1);
+      Vent.tick(quick,.12,s=>cues.push(s));
+    }
+    assert.ok(!cues.includes("yank"));
+    while(VentOdd.urgency(v.odd)<.8)Vent.tick(v,.04,s=>cues.push(s));
+    assert.equal(cues.filter(s=>s==="yank").length,1);
+  }
+});
+test("All 18 rescues remain possible with unexpected rooms, false trails and slow frames",()=>{
+  for(let n=0;n<16;n++){
+    const rooms=VentOdd.plan(Vent.route(Math.random,!!(n%2)));
+    let count=0;
+    for(const r of rooms){
+      const v=Vent.enter(r);
+      let result;
+      for(let i=0;i<500&&!result;i++){
+        if(v.odd)respondForTest(v);
+        else if(v.phase==="sealed" || (v.phase==="watch" && (v.safe||v.age>=v.attack)))Vent.press(v);
+        else if(v.phase==="assist")pullForTest(v);
+        const stage=v.odd?.index;
+        result=Vent.tick(v,.075,key=>{if(key==="saved")count++;});
+        if(v.odd && v.odd.index!==stage)Vent.release(v,1);
+      }
+      assert.equal(result,"next",r.incident?.type||r.kind);
+    }
+    assert.equal(count,18);
+  }
+});

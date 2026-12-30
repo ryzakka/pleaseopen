@@ -769,6 +769,41 @@ const fx = (() => {
         this.distress({beat:.075+.125*danger});
         return;
       }
+      // Sounds on this side of the sheet metal bypass the ward filter.
+      if(event==="scuttle" || event==="ear"){
+        const near=ac.createStereoPanner();
+        const breath=event==="ear";
+        near.pan.value=side*(breath?.95:.78);
+        near.pan.linearRampToValueAtTime(side*(breath?.32:-.13),ac.currentTime+(breath?.82:.22));
+        near.connect(master);
+        if(breath){
+          play(1320,290,.85,.19,0,true,near,.17);
+          play(244,118,.73,.056,.04,false,near,.21);
+        } else {
+          knock(0,.08+.12*danger,near);
+          play(1200,217,.19,.11+.12*danger,.016,true,near,.04);
+          knock(.092,.075,near);
+        }
+        return;
+      }
+      if(event==="split"){
+        creak(0,.55,.62,.16);
+        for(let i=0;i<4;i++)play(850-i*90,123,.08,.16,.052*i,true);
+        knock(.13,.17);
+        return;
+      }
+      if(event==="chorus"){
+        sample("shriek",.14,master,{rate:.67,limit:.86});
+        sample("shout",.125,master,{rate:.83,limit:.94,delay:.12});
+        play(162,51,.87,.2);
+        return;
+      }
+      if(event==="falling"){
+        knock(.06,.27);
+        play(118,32,.55,.26,.035);
+        play(780,120,.38,.108,.08,true);
+        return;
+      }
       const out=inHall(side*.39,.51);
       if(event==="ready"){
         knock(0,.074);

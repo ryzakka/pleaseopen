@@ -257,9 +257,9 @@ function bindDoorActions() {
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
       if (e.button !== 0 || busPause.open) return;
-      if (chapter===ventId && state==="visit" && open) {
+      if (chapter===ventId && state==="visit" && (open || ventVisit.odd)) {
         e.preventDefault();
-        if(!e.isPrimary || !Vent.tug(ventVisit,e.pointerId,ventSound))return;
+        if(!e.isPrimary || !(open?Vent.tug(ventVisit,e.pointerId,ventSound):Vent.press(ventVisit,ventSound,e.pointerId)))return;
         button.setPointerCapture(e.pointerId);
         contacts.set(e.pointerId,{vent:ventVisit});
         ventControls();
@@ -287,6 +287,14 @@ function bindDoorActions() {
         if (!e.detail) drillAction(open,false,"click");
         return;
       }
+      if (!open && chapter===ventId && state==="visit" && ventVisit.odd) {
+        if(!e.detail && !e.pointerType && !busPause.open){
+          Vent.press(ventVisit,ventSound);
+          Vent.release(ventVisit,"click");
+          ventControls();
+        }
+        return;
+      }
       if (!open) closeLift();
       else if(chapter===ventId) {
         if(!e.detail && !e.pointerType && state==="visit" && !busPause.open){
@@ -304,6 +312,16 @@ function bindDoorActions() {
   }
   document.addEventListener("keydown", e => {
     if (busPause.open) return;
+    if (chapter===ventId && state==="visit" && !el("trainer").open && ventVisit.odd &&
+        (e.code==="Space" || (e.code==="Enter" && e.target===closeButton))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat && !contacts.has(e.code) && Vent.press(ventVisit,ventSound,e.code)) {
+        contacts.set(e.code,{vent:ventVisit});
+        ventControls();
+      }
+      return;
+    }
     if (chapter===ventId && state==="visit" && !el("trainer").open &&
         (e.code==="ArrowUp" || (e.code==="Enter" && e.target===el("railOpen")))) {
       e.preventDefault();

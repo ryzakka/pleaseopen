@@ -262,6 +262,24 @@ Jika nyaris terlambat, jari hantu tersangkut sebentar di sela kisi.
 Jika terlambat, cakar mencengkeram bibir atas dan hantu naik ke plafon
 sebelum menerkam. Gerakan ini mengikuti waktu di `Vent.climb`.
 
+Mulai ruang kelima, ada 3–5 kejadian janggal yang diacak tanpa pengulangan.
+Selalu ada jeda setidaknya satu ruangan. Kamera menoleh otomatis dan
+terkadang suara merangkak hanya mengecoh. Jam penyelamatan berhenti
+selama gangguan sehingga tidak ada dua ancaman dengan tenggat bersamaan.
+
+| Kejadian | Respons |
+| --- | --- |
+| Kejaran di belakang | Ketuk tangan berulang kali, lalu tutup sekat dengan tombol kisi. |
+| Jangan bergerak | Setelah peringatan, jangan sentuh kedua tombol sampai sosok lewat. |
+| Kisi didorong dari bawah | Tahan tombol kisi, lepas, lalu ketuk sesuai angka. |
+| Bangsal yang salah | Tutup kisi lalu ketuk tangan untuk mendorong sosok di plafon. |
+| Tangan ketiga | Tahan tombol tangan lalu lepas dan ketuk untuk menyelamatkan korban. |
+| Plafon ambruk | Ketuk tombol tangan untuk meraih balok, lalu tahan untuk naik. |
+
+Saat ada gangguan, menekan tombol yang salah mengurangi waktu 0,25 detik.
+Menyentuh salah satu tombol saat harus diam langsung membuat pemain
+tertangkap. Mode pengurangan gerak memperlonggar waktu respons.
+
 Rekor lama dan akses ke Pabrik Industri yang sudah terbuka dipertahankan.
 Bab baru memiliki slot sendiri dan harus diselesaikan untuk epilog 13 bab.
 

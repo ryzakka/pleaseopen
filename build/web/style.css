@@ -2395,3 +2395,12 @@ header > #radio svg {width:19px;height:19px}
   box-shadow:0 0 0 2px #f58947,0 0 19px #ed350b;
 }
 #cab[data-chapter="12"].ventDanger #hint {color:#ffdbc3;background:#430d08df}
+/* Both vent switches stay touchable during a warning. Light only the
+   requested one, and leave both dark while the player must stay still. */
+#cab[data-chapter="12"].ventOdd:not(.gripping) #openKey,
+#cab[data-chapter="12"].ventOdd:not(.ventDanger) #key {filter:brightness(.42)}
+#cab[data-chapter="12"].ventOdd.ventDanger #hint::after {
+  content:"";position:absolute;bottom:0;left:0;width:100%;height:3px;background:#f49e58;
+  transform-origin:left;transform:scaleX(var(--grip));
+}
+#cab[data-chapter="12"].ventOdd:not(.gripping):not(.ventDanger) #hint {background:#200808ed;color:#ffcfac}

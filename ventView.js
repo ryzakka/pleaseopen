@@ -20,8 +20,17 @@ function ventFigure(g,rect,x,y,h,angle=0,alpha=1) {
   g.drawImage(...rect,-w/2,-h/2,w,h);
   g.restore();
 }
+function ventOddSprite(i) {
+  const s=art.ventCrawler.width/3;
+  return [art.ventCrawler,(i%3)*s+3,Math.floor(i/3)*s+2,s-6,s-5];
+}
 function ventPhoto(g,killer) {
   const {width:w,height:h}=g.canvas;
+  if(["chase","still","ward"].includes(killer?.incident)){
+    ventStill(g,2,art.ventWard,w,h);
+    ventFigure(g,ventOddSprite(5),w*.5,h*.52,h*1.12);
+    return;
+  }
   ventStill(g,killer?1:0,art.ventRooms,w,h);
   g.fillStyle="#07070877";
   g.fillRect(0,0,w,h);
@@ -124,8 +133,8 @@ const ductView=(()=>{
     }
     g.restore();
   }
-  function hands(g,x,y,size,grip,held) {
-    for(const sign of [-1,1]){
+  function hands(g,x,y,size,grip,held,rightOnly=false) {
+    for(const sign of rightOnly?[1]:[-1,1]){
       const s=286+size*.24, hand=ventSprite(true,3,(sign>0?2:0)+Number(held));
       const wrist=y+size*.065+(1-grip)*295;
       g.save();
@@ -279,8 +288,214 @@ const ductView=(()=>{
     ventFigure(g,rect,0,0,size,wall*(chasing?1:r.side)*.84+sway*.037,waiting?smooth(age/.16):smooth((age-start)/.36));
     g.restore();
   }
+  // The crawling body, inverted portraits and contact poses share a
+  // three-by-three atlas. Keep the face anchored to the upper joist.
+  function darken(g,w,h,amount) {
+    g.save();g.globalAlpha*=Vent.unit(amount);
+    g.fillStyle="#030205";g.fillRect(0,0,w,h);g.restore();
+  }
+  function passage(g,w,h,time,turn) {
+    const back=turn>=.5;
+    const pan=reduced?0:Math.sin(turn*Math.PI*2);
+    const z=reduced?1:1.09+Math.abs(pan)*.36+.04*Math.sin(time*5);
+    g.save();
+    g.translate(w*(.5-.16*pan),h*.5+(reduced?0:Math.sin(time*10)*h*.022));
+    g.scale(z,z);g.translate(-w/2,-h/2);
+    ventStill(g,back?2:1,back?art.ventWard:art.ventFilm,w,h);
+    g.restore();
+    darken(g,w,h,Math.sin(turn*Math.PI)**2+(back?.25:.06));
+  }
+  function limb(tile){
+    const s=art.ventGrip.width/2;
+    return [art.ventGrip,(tile%2)*s+3,(tile>>1)*s+3,s-6,s-9];
+  }
+  function stalk(g,o,w,h) {
+    const t=o.age, at=t-o.since, p=VentOdd.urgency(o);
+    const clear=o.end==="clear"?t-o.ended:0;
+    const caught=o.end==="lost"?smooth((t-o.ended)/.34):0;
+    const quiet=o.type==="still", ward=o.type==="ward";
+    const turn=ward?1:smooth((t-.84)/.54)*(o.front?1-smooth((t-1.79)/.51):1);
+    const span=Math.min(w,h);
+    const stride=reduced?0:Math.exp(((o.last??-10)-t)*10);
+    g.save();
+    g.translate(0,-h*stride*.023);
+    passage(g,w,h,t,turn);
+    g.restore();
+    if(o.front?t<2.04:turn<.5)return;
+    const side=o.variant<.5?-1:1;
+    if(quiet){
+      const pass=smooth((t-1.13)/1.95);
+      const away=smooth((p-.8)/.2)*.23+smooth(clear/.75);
+      const look=smooth((p-.46)/.14)*(1-smooth((p-.77)/.11));
+      const face=look>.5?4:3;
+      const size=span*(.77+.48*pass+.18*look+.5*caught);
+      g.save();
+      g.translate(w*.5+side*span*(.79-.68*pass+.69*away),0);
+      g.scale(-side,1);
+      ventFigure(g,ventOddSprite(caught>.25?5:face),0,size*.48+(reduced?0:Math.sin(t*4)*7),size);
+      g.restore();
+      darken(g,w,h,.23-.15*look);
+      return;
+    }
+    const approach=o.front?.49+.34*p:.09+.19*smooth((t-1.3)/.72)+.55*p;
+    const run=ward?.73+.26*p-.45*smooth(clear/.42):o.index?.83+.17*p:approach;
+    const phase=t*8+Math.max(0,at)**2*.62;
+    const gait=Math.floor(phase)%4;
+    const size=span*(.1+run**1.6*.94+.45*caught);
+    const wobble=reduced?0:Math.sin(phase*Math.PI/2);
+    const x=w*.5+side*span*(.14*Math.sin(t*2)*(1-run)+wobble*.017);
+    const y=h*.57+size*.11+Math.abs(wobble)*size*.024;
+    shadow(g,x,y+size*.39,size*.62,size*.12,.98);
+    const pose=[0,1,2,1][gait];
+    ventFigure(g,ventOddSprite(pose),x,y+(pose===1?size*.028:0),size,wobble*.025,Math.min(1,run+.42));
+    if(ward){
+      const push=smooth((t-(o.last??-1))/.22);
+      hands(g,w/2,h*.68+push*55,span*.74,smooth(at/.28)*(1-smooth(clear/.4)),false);
+    } else if(!o.front){
+      const grab=Vent.unit(1-(t-o.ankle)/.56);
+      const reach=span*(.69+.11*grab+.045*stride);
+      const feet=h*(h>w?.753:.805)-reach*.11*grab;
+      const legs=limb(grab>0?1:0);
+      const y=feet+reach*.10;
+      ventFigure(g,legs,w*.5,y,reach,0,.95);
+      if(y+reach*.5<h)g.drawImage(legs[0],legs[1],legs[2]+legs[4]-22,legs[3],21,
+        (w-reach)*.5,y+reach*.5-1,reach,h-y-reach*.5+16);
+      if(grab>0){
+        // The sleeve leaves the silhouette on the right toward the wall.
+        shadow(g,w*.5+reach*.5,feet+.07*reach,reach*.15,reach*.22,.97);
+      }
+    }
+    if(clear && !ward){
+      g.save();g.scale(w/540,h/540);
+      grille(g,smooth(clear/.45));g.restore();
+    }
+  }
+  function collapse(g,o,w,h) {
+    const t=o.age, clear=o.end==="clear"?smooth((t-o.ended)/.72):0;
+    const p=VentOdd.urgency(o), effort=VentOdd.progress(o);
+    const rise=(o.index?.5+.5*effort:effort*.48)+clear;
+    const size=Math.min(w,h);
+    const plunge=smooth((t-.68)/.6);
+    if(plunge<1)passage(g,w,h,t,0);
+    if(!plunge)return;
+    g.save();
+    g.globalAlpha=plunge;
+    const zoom=1+.15*plunge+.13*p-.12*rise;
+    g.translate(w/2,h/2);
+    g.scale(zoom,zoom);
+    g.translate(-w/2,-h/2);
+    ventStill(g,3,art.ventWard,w,h);
+    g.restore();
+    g.save();
+    const ledge=h*(.29-.17*plunge+.24*rise-.06*p);
+    g.translate(w*.5,ledge);
+    // Continue the broken lip beyond the player's knuckles on wide screens.
+    const beam=Math.min(w*1.035,h*1.04);
+    const grip=limb(p>.63 && effort<.71?3:2);
+    const end=beam*.86;
+    g.drawImage(art.ventFrame,425,19,510,40,-w*.55,0,w*1.1,beam*.12);
+    g.drawImage(...grip,-beam/2,-beam*.14,beam,beam);
+    if(ledge+end<h)g.drawImage(grip[0],grip[1],grip[2]+grip[4]-52,grip[3],52,
+      -beam/2,end-1,beam,h-ledge-end+15);
+    g.restore();
+    const reach=smooth((t-1.27)/.75)*(1-clear);
+    for(const side of [-1,1]){
+      const high=reach*(.32+p*.23+.05*Math.sin(t*5+side));
+      ventFigure(g,ambush(side+1,2),w/2+side*size*.31,h*(1.17-high*.65),
+        size*.69,Math.PI+side*.29);
+    }
+    if(!reduced)for(let i=0;i<55;i++){
+      g.fillStyle=i%3?"#bea9898c":"#3b2c21";
+      g.fillRect((i*79)%w,((i*53)%h)+h*(t-.98)**2*.46-80,i%5+1,i%8+1);
+    }
+  }
+  function ward(g,v,w,h) {
+    const o=v.odd,t=o.age,clear=o.end==="clear"?t-o.ended:0;
+    const p=VentOdd.urgency(o), effort=VentOdd.progress(o);
+    const size=Math.min(w*.89,h*.845);
+    g.save();
+    g.translate((w-size)*.5,(h-size)*.5);
+    g.scale(size/540,size/540);
+    const edge=Math.max(266,(w-size)*270/size+25);
+    g.drawImage(art.ventFrame,0,0,380,936,-edge,-900,540+edge*2,2400);
+    g.drawImage(art.ventFrame,0,0,430,941,-edge,-48,edge,636);
+    g.drawImage(art.ventFrame,1241,0,431,941,540,-48,edge,636);
+    g.drawImage(art.ventFrame,430,0,811,941,0,-48,540,636);
+    g.save();g.beginPath();g.rect(0,0,540,540);g.clip();
+    const crowd=o.type==="ward", wrist=o.type==="wrist";
+    if(crowd && t<2.76)ventStill(g,Number(t>1.51),art.ventWard,540,540);
+    else if(crowd)ventStill(g,0,art.ventRooms,540,540);
+    else ventStill(g,v.room.hall,art.ventRooms,540,540);
+    let drop=0, closed=0;
+    if(crowd){
+      const blink=Math.max(1-Math.abs(t-1.51)*5,1-Math.abs(t-2.85)*2.75);
+      darken(g,540,540,.13+Math.max(0,blink)*(reduced?.6:1.9));
+      closed=1-smooth(t/Vent.slide)+(o.index?smooth((t-o.since)/.36):0);
+    } else if(wrist){
+      const closer=.77+.23*smooth(t/.51)+p*.18-effort*.11;
+      ventFigure(g,ambush(o.role,0),415,209,260*closer,.06);
+      ventFigure(g,ventSprite(false,v.room.actor.role,4),242,290,337*closer);
+      darken(g,540,540,.16);
+    } else {
+      drop=smooth(clear/.48);
+      const lift=smooth((t-.46)/.83)*(1-drop);
+      const pry=.15+.13*p-.108*effort+(reduced?0:.011*Math.sin(t*34));
+      closed=1-pry*lift;
+      ventFigure(g,ventSprite(true,o.role,3),270,404+290*drop,420,0,lift);
+    }
+    throat(g);grille(g,closed);
+    if(!crowd && !wrist){
+      const grip=smooth((t-.77)/.37)*(1-drop);
+      ventFigure(g,ventOddSprite(8),270,closed*540-43+120*drop,235,0,grip);
+      for(let i=0;i<3;i++){
+        const fall=Vent.unit((t-1.15-i*.61)/.55);
+        if(fall>0)g.drawImage(art.ventCrawler,854,922,17,17,35+i*219,65+500*fall*fall,14,14);
+      }
+    }
+    g.restore();
+    if(wrist){
+      const pull=1-smooth(clear/.45), jerk=reduced?0:Math.sin(22*t)*6;
+      hands(g,245,325,307,1,true,true);
+      const arm=ventOddSprite(6);
+      const x=132+jerk+60*p-28*effort, y=490-90*smooth(t/.42)+65*effort+260*(1-pull);
+      g.drawImage(arm[0],arm[1]+arm[3]*.09,arm[2]+arm[4]-52,arm[3]*.39,51,x-164,y+194,156,770);
+      ventFigure(g,arm,x,y,400,0,pull);
+    }
+    g.restore();
+  }
+  function incident(g,v,w,h){
+    const o=v.odd,t=o.age,at=t-o.since;
+    const won=o.end==="clear", fail=o.end==="lost";
+    const after=t-o.ended, pulse=Math.exp((o.beat-t)*11);
+    const jolt=reduced?0:Math.exp((o.hit-t)*6)+pulse*.21+
+      (o.type==="fall"?Math.exp(-Math.abs(t-.93)*6):0);
+    g.save();
+    g.fillStyle="#070507";g.fillRect(0,0,w,h);
+    g.translate(Math.sin(t*77)*jolt*15,Math.cos(t*63)*jolt*17);
+    if(o.type==="fall")collapse(g,o,w,h);
+    else if(o.type==="chase" || o.type==="still" || (o.type==="ward" && o.index && at>.35))
+      stalk(g,o,w,h);
+    else ward(g,v,w,h);
+    g.restore();
+    if(o.type==="ward" && o.index)darken(g,w,h,1-Math.abs(at-.35)*4);
+    if(o.type!=="wrist")darken(g,w,h,1-t*4);
+    if(fail){
+      const attack=smooth((after-.18)/.24);
+      darken(g,w,h,attack);
+      const portrait=["chase","still","ward"].includes(o.type)?ventOddSprite(5):ventSprite(true,o.role,3);
+      ventFigure(g,portrait,w/2,h/2,Math.min(w*1.22,h*1.4)*(.68+.32*attack),0,attack);
+      darken(g,w,h,smooth((after-1.13)/.67));
+    } else if(won)darken(g,w,h,smooth((after-.58)/.48));
+    else if(VentOdd.ready(o)){
+      const len=Math.min(w*.64,h*.43);
+      const y=h*(h>w?.727:.905);
+      g.fillStyle="#100905cb";g.fillRect((w-len)/2-2,y-2,len+4,9);
+      g.fillStyle="#ecb678";g.fillRect((w-len)/2,y,len*(1-VentOdd.urgency(o)),4);
+    }
+  }
   function draw(v) {
     const g=busFrame.getContext("2d"), w=busFrame.width, h=busFrame.height;
+    if(v.odd)return incident(g,v,w,h);
     const age=v.age, elapsed=age-v.since;
     const breach=v.phase==="caught";
     const lean=reduced?.52:v.phase==="pull" ? smooth(elapsed/.76)*(1-smooth((elapsed-1.48)/.62))
@@ -297,6 +512,12 @@ const ductView=(()=>{
     const tremor=reduced?0:impact*10+jolt*7+knock*6+jerk*13+beat*4+(v.phase==="assist"?1.7:.45);
     g.save();
     g.fillStyle="#0a0807";g.fillRect(0,0,w,h);
+    if(v.phase==="travel" && v.room.echo){
+      passage(g,w,h,elapsed,smooth((elapsed-.3)/.35)*(1-smooth((elapsed-.97)/.4)));
+      darken(g,w,h,1-smooth(elapsed*5)*smooth((1.52-elapsed)*5));
+      g.restore();
+      return;
+    }
     if(v.phase==="travel"){
       const f=Vent.unit(elapsed/1.52), z=reduced?1:1.04+f*.47;
       g.translate(w/2,h/2);
