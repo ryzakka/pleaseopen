@@ -52,7 +52,7 @@ function shrineKey(){
   g.restore();
 }
 // Fixed zodiac dial, gold sweep from rooster (west) via rat (north) to hare (east).
-function shrineClock(g,x,y,r,night){
+function shrineClock(g,x,y,r,night,curse){
   g.save();g.translate(x,y);g.scale(r/100,r/100);
   g.beginPath();g.arc(0,0,99,0,2*Math.PI);g.fillStyle="#100902";g.shadowColor="black";
   g.shadowBlur=9;g.fill();g.shadowBlur=0;g.clip();
@@ -64,17 +64,20 @@ function shrineClock(g,x,y,r,night){
     g.fillStyle=i===6?"#ffe69e":i<=6?"#eed8ad":"#9b8164";
     g.fillText(c,66*Math.cos(a),66*Math.sin(a)+1);
   }
-  const angle=Math.PI*(1+night);
-  g.strokeStyle="#ef8f47";g.lineWidth=4;
-  g.beginPath();g.arc(0,0,82,Math.PI,angle);g.stroke();
+  if(curse){
+    g.fillStyle="rgba(135,10,0,"+curse*.42+")";
+    g.fillRect(-100,-100,200,200);
+  }
+  const angle=Math.PI*(1+night);g.strokeStyle=curse?"#e34420":"#ef8f47";g.lineWidth=4;
+  g.beginPath();g.arc(0,0,82,Math.PI,angle,night<0);g.stroke();
   g.rotate(angle);g.fillStyle="#ffcf77";g.shadowColor="#0a0400";g.shadowBlur=4;
   g.fill(new Path2D("M-18 -2 L43 -3 L53 0 L43 3 L-18 2 Z"));
   g.beginPath();g.arc(0,0,6,0,2*Math.PI);g.fill();
   g.restore();
 }
-function shrineFigure(g,a,age,width,h){
+function shrineFigure(g,a,age,width,h,approach){
   if(age<a.start)return;
-  const p=Shrine.progress(a,age);
+  const p=approach ?? Shrine.progress(a,age);
   const ghost=a.kind==="G";
   const reveal=ghost && (!a.disguise || age>=a.reveal);
   const role=ghost && !reveal?[0,1,6,3][a.role]:a.role;
@@ -103,6 +106,55 @@ function shrineFigure(g,a,age,width,h){
   g.drawImage(...rect,x-w/2,y-size,w,size);
   g.restore();
 }
+// Keep the dial and the cue readable even when all the lanterns go out.
+function cursedLight(v){
+  const o=v.odd,t=v.age;
+  const fade=smooth((t-.45)/.5)*(1-smooth((t-v.seal-.34)/.63));
+  const eclipse=smooth((t-.86)/.18)*(1-smooth((t-o.start+.21)/.2));
+  const back=reduced?.44:1.6+Shrine.unit((t-o.start)/6);
+  const rewind=smooth((t-.45)/1.21)*back*(1-smooth((t-v.seal-.28)/.72));
+  const dark=o.kind==="procession"?eclipse:o.kind==="toll" && !reduced?
+    .65*smooth((o.progress*4%1-.35)/.38)*(1-smooth((t-v.seal)/.35)):0;
+  return {fade,dark,rewind};
+}
+function shrineHaunting(g,v,w,h,light){
+  const a=v.level.actors[0],o=v.odd,t=v.age;
+  const p=o.progress+(1-o.progress)*smooth((t-v.seal)/.32);
+  const u=smooth((t-.62)/1.3);
+  const active=1-smooth((t-v.seal)/.4);
+  g.save();
+  g.fillStyle="rgba(7,4,13,"+.45*light.fade+")";g.fillRect(0,0,w,h);
+  g.globalAlpha=active;
+  if(o.kind==="procession" || o.kind==="mirrors"){
+    const crowd=o.kind==="procession";
+    // Separate silhouettes follow the wet path. Each uses its own gait.
+    for(const i of crowd?[-3,3,-2,2,-1,1]:[-1,1]){
+      const row=Math.abs(i);
+      const side=Math.sign(i);
+      const f=crowd?.24+.46*p-.045*row:.35+.38*p;
+      const offset=crowd?row*(.125+.032*p):.1+.33*(1-u)+.16*p;
+      g.save();
+      g.globalAlpha*=crowd?.92:.84*(1-smooth((p-.3)/.36));
+      g.translate(w*side*offset,0);
+      shrineFigure(g,{...a,role:crowd?(a.role+i+4)%4:a.role,lane:0,start:crowd?o.start-.12:.6},t,w,h,f);
+      g.restore();
+    }
+  }
+  if(o.kind==="siege" && t<o.start){
+    for(const side of [-1,1]){
+      const burst=1-Math.abs(t-(side<0?.81:1.42))/.35;
+      if(burst<=0)continue;
+      g.save();g.globalAlpha*=burst;
+      g.translate(side*w*.27,0);
+      shrineFigure(g,{...a,start:0,lane:0},t,w,h,.82);
+      g.restore();
+    }
+  }
+  const approach={procession:.35,mirrors:.42,toll:.3,siege:.55}[o.kind];
+  const lane=a.lane*(1-p)*(o.kind==="mirrors"?Math.cos(p*7)*2.8:.65);
+  shrineFigure(g,{...a,lane,start:o.start-.24},t,w,h,approach+(1-approach)*p);
+  g.restore();
+}
 function renderShrine(v){
   const g=busFrame.getContext("2d"),w=busFrame.width,h=busFrame.height;
   const age=v.age;
@@ -114,6 +166,7 @@ function renderShrine(v){
   const left=(w-width)/2,top=Math.round(h*(tall?.154:.139)),bottom=tall?Math.round(h*.805):h;
   const high=bottom-top,wall=art.shrineHall;
   const hit=reduced || !isFinite(v.impact)?0:Math.sin((age-v.impact)*71)*Math.exp(-12*(age-v.impact));
+  const light=v.odd && cursedLight(v);
   const aperture=smooth(Shrine.open(v));
   const gap=width*.477*aperture;
   g.save();g.fillStyle="#0d0907";g.fillRect(0,0,w,h);
@@ -126,6 +179,9 @@ function renderShrine(v){
   if(tall){
     g.drawImage(wall,308,700,920,316,0,bottom,w,h-bottom);
     g.fillStyle="#100a06a0";g.fillRect(0,bottom,w,h-bottom);
+  }
+  if(light){
+    g.fillStyle="rgba(2,1,6,"+((.8+.2*light.dark)*light.fade)+")";g.fillRect(0,0,w,h);
   }
   g.save();g.translate(left,top);g.beginPath();g.rect(0,0,width,high);g.clip();
   shrineStill(g,art.shrineYard,1,width,high);
@@ -144,7 +200,8 @@ function renderShrine(v){
     g.stroke();
   }
   const entering=[];
-  for(let i=v.level.actors.length-1;i>=0;i--){
+  if(v.odd)shrineHaunting(g,v,width,high,light);
+  else for(let i=v.level.actors.length-1;i>=0;i--){
     const a=v.level.actors[i];
     if(a.kind==="H" && v.entered.includes(a))entering.push(a);
     else if(isFinite(v.seal) && age>v.seal+Shrine.slide)continue;
@@ -153,11 +210,34 @@ function renderShrine(v){
   g.shadowColor="#000";g.shadowBlur=14;
   g.drawImage(wall,302,143,467,881,-gap,0,width/2+.6,high);
   g.drawImage(wall,769,143,466,881,width/2+gap,0,width/2+.6,high);
+  if(light){
+    // The last rush hits the paper from outside. Only the translucent
+    // upper panes catch the silhouette, never the wooden kickboard.
+    const since=age-v.seal;
+    if(since>.21 && since<1.22){
+      const ghost=v.level.actors[0];
+      const rect=shrineSprite(ghost.role,true,2);
+      const size=high*1.13,span=size*rect[3]/rect[4];
+      g.save();
+      g.beginPath();g.rect(0,0,width,high*.606);g.clip();
+      g.globalAlpha=.8*smooth((since-.21)/.13)*(1-smooth((since-.5)/.72));
+      g.filter="brightness(0) blur(4px)";
+      g.drawImage(...rect,(width-span)/2,high*(.025+.2*smooth((since-.45)/.76)),span,size);
+      g.restore();
+    }
+    const shock=1-smooth((age-v.odd.fault)/.34);
+    if(shock){
+      g.fillStyle="rgba(127,19,4,"+shock*.4+")";g.fillRect(0,0,width,high);
+    }
+    if(light.dark){
+      g.fillStyle="rgba(1,1,4,"+light.dark+")";g.fillRect(0,0,width,high);
+    }
+  }
   g.restore();
   // Having crossed the sill, a guest passes in front of the panels.
   g.save();g.translate(left,top);
   for(const a of entering)shrineFigure(g,a,age,width,high);
   g.restore();g.restore();
   const radius=tall?Math.min(w*.137,h*.083):Math.min(left*.416,h*.126);
-  shrineClock(g,tall?w*.5:w-left/2,tall?h*.902:h*.44,radius,night);
+  shrineClock(g,tall?w*.5:w-left/2,tall?h*.902:h*.44,radius,night-(light?.rewind??0),light?.fade);
 }

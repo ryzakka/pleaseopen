@@ -178,6 +178,17 @@ orang di luar dan tidak mempercepat fajar. Satu roh yang lolos mengakhiri
 permainan. Pilih **Latihan** di panduan kuil untuk mencoba menyelamatkan
 seseorang yang dibuntuti roh.
 
+**Jam Janggal** terjadi dua atau tiga kali semalam. Jarum berputar mundur,
+lalu muncul salah satu dari empat gangguan. Lentera padam diiringi derap
+rombongan, sosok kembar muncul dari sisi gerbang, roh berpindah mengikuti
+dentang, atau pintu dihantam dari luar. Ikuti petunjuk pada tombol **閉**.
+Ketuk sesuai jumlah yang diminta dan berhenti saat merah. Salah ketuk
+membuat roh menerjang lebih dekat. Berhasil menutup pintu mempertahankan
+waktu fajar dan jumlah orang yang bisa diselamatkan.
+
+Pilih **Pola acak** di latihan kuil untuk mencoba Jam Janggal. Jika gagal,
+latihan mengulang kejadian dan pola yang sama tanpa mengubah progres bab.
+
 ## Hentian dan akhir bab
 
 Jumlah penumpang tetap di sembilan bab lift. Gim mengacak lantai tujuan dan

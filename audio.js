@@ -877,7 +877,37 @@ const fx = (() => {
     },
     shrine(cue,u,side) {
       if(!ac || muted)return;
-      if(cue==="step"){
+      if(cue==="rewind"){
+        const out=inHall(.4,.24);
+        creak(0,1.25,.6,.085,out);
+        for(let i=0;i<13;i++){
+          const d=.045*i+.004*i*i;
+          play(1800-i*86,311,.081,.073,d,true,out,.002);
+          play(530-i*24,92,.087,.05,d,false,out,.002);
+        }
+      }else if(cue==="crowd"){
+        // Overlapping sandals and heavier geta, crossing the listener in the dark.
+        for(const dir of [-1,1]){
+          const out=inHall(dir*random(.16,.94),.36);
+          const d=random(0,.067);
+          play(random(104,189),52,.2,.048+.065*u,d,false,out,.006);
+          play(random(700,2200),244,.21,.04+.045*u,d,true,out,.006);
+          play(420,175,.09,.038,d+.042,true,out,.003);
+        }
+      }else if(cue==="gong"){
+        const out=inHall(0,.58);
+        for(const hz of [83,85,212,362])play(hz,hz*.986,3.25,.085,0,false,out,.013);
+        knock(0,.14,out);
+      }else if(cue==="latch"){
+        play(780,186,.13,.11,0,true,master,.003);
+        play(286,70,.11,.078);
+      }else if(cue==="brake"){
+        creak(0,.24,.82,.116);knock(.03,.105);
+      }else if(cue==="strike"){
+        play(1112,1086,.54,.062);
+        play(91,44,.56,.21);
+        knock(0,.17);
+      }else if(cue==="step"){
         const volume=.025+.125*u*u;
         const out=inHall(side*.16,.18);
         play(133,67,.16,volume,0,false,out,.007);

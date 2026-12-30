@@ -8356,6 +8356,7 @@ test("Both music-box casts cover all 80 frozen angles, head turns and frames of 
   }
 });
 
+const ShrineOdd = require("./shrineOdd.js");
 const Shrine = require("./shrine.js");
 test("Akatsuki has six watches and all 18 guests can reach shelter in either mode",()=>{
   let seed=312;
@@ -8378,7 +8379,10 @@ test("Akatsuki has six watches and all 18 guests can reach shelter in either mod
       const v=Shrine.visit(level);
       let status;
       for(let t=0;t<220&&!status;t++){
-        if(ghost && ghost.at-v.age<=.62)Shrine.close(v,noop);
+        if(v.odd){
+          const cue=ShrineOdd.cue(v);
+          if(cue && cue.action!=="stop" && t%4===0)Shrine.close(v,noop);
+        }else if(ghost && ghost.at-v.age<=.62)Shrine.close(v,noop);
         status=Shrine.tick(v,.04,noop);
       }
       assert.equal(status,"next");
@@ -8444,4 +8448,99 @@ test("An older save unlocks the shrine and its lesson only after Shirogane",()=>
     read().complete(14,18);
     assert.equal(storyEnding(read().latest).index,2);
   }finally{if(old)global.localStorage=old;else delete global.localStorage}
+});
+
+test("The crooked hour never consumes a guest, repeats a scene or follows another too soon",()=>{
+  let seed=821;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const seen=new Set(),counts=new Set();
+  for(let i=0;i<160;i++){
+    const night=Shrine.route(false,random);
+    const odd=night.filter(l=>l.odd);
+    assert.ok([2,3].includes(odd.length));
+    counts.add(odd.length);
+    assert.equal(new Set(odd.map(l=>l.odd.kind)).size,odd.length);
+    let last=0;
+    for(const l of odd){
+      seen.add(l.odd.kind);
+      assert.deepEqual(l.actors.map(a=>a.kind),["G"]);
+      assert.ok(l.watch>0 && l.floor-last>=4);
+      assert.equal(l.lightning,Infinity);
+      last=l.floor;
+    }
+  }
+  assert.equal(counts.size,2);
+  assert.deepEqual(seen,new Set(ShrineOdd.kinds));
+});
+
+test("Akatsuki rehearsals restart cleanly, wrong taps charge permanently, ignored cues cause a breach",()=>{
+  const sound=()=>{};
+  const examples=new Map();
+  let seed=412;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<30;i++)
+    for(const l of Shrine.route(false,random))if(l.odd)examples.set(l.odd.kind,l);
+  assert.equal(examples.size,4);
+  for(const level of examples.values()){
+    const v=Shrine.visit(level),cues=[];
+    const record=event=>cues.push(event);
+    Shrine.tick(v,.63,record);
+    Shrine.close(v,record);
+    assert.equal(v.odd.taps,0);
+    assert.equal(ShrineOdd.cue(v),null);
+    while(!ShrineOdd.cue(v))Shrine.tick(v,.04,record);
+    assert.ok(cues.includes("rewind"));
+    if(level.odd.kind==="procession")assert.ok(cues.filter(c=>c==="crowd").length>=10);
+    for(let i=0;i<level.odd.stages[0];i++)Shrine.close(v,record);
+    assert.equal(ShrineOdd.cue(v).action,"stop");
+    const taps=v.odd.taps;
+    Shrine.close(v,record);
+    assert.equal(v.odd.taps,taps);
+    assert.ok(v.odd.penalty>0);
+    const retry=Shrine.visit(level);
+    assert.equal(retry.odd.penalty,0);
+    assert.equal(retry.odd.taps,0);
+    let status,prior=0;
+    for(let i=0;i<180 && !status;i++){
+      status=Shrine.tick(v,.04,record);
+      assert.ok(v.odd.progress>=prior);
+      prior=v.odd.progress;
+    }
+    assert.equal(status,"lost");
+    assert.equal(cues.filter(c=>c==="caught").length,1);
+    assert.ok(v.caught.at<level.odd.end-.35);
+    assert.equal(v.caught.role,level.actors[0].role);
+    Shrine.close(v,sound);
+    assert.equal(v.seal,Infinity);
+  }
+});
+
+test("All four shrine patterns can be sealed with a reaction delay and five taps per second",()=>{
+  for(const soft of [false,true]){
+    let seed=119;
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    for(let run=0;run<50;run++)for(const level of Shrine.route(soft,random)){
+      if(!level.odd)continue;
+      const v=Shrine.visit(level),events=[];
+      const hear=e=>events.push(e);
+      let status,next=v.odd.start+.32;
+      for(let i=0;i<420 && !status;i++){
+        status=Shrine.tick(v,.02,hear);
+        const cue=ShrineOdd.cue(v);
+        if(cue?.action==="stop")next=v.age+.23;
+        else if(cue && v.age>=next){
+          Shrine.close(v,hear);
+          next=v.age+.19;
+        }
+      }
+      assert.equal(status,"next");
+      assert.equal(v.odd.penalty,0);
+      assert.equal(v.odd.taps,v.odd.total);
+      assert.equal(events.filter(e=>e==="slide").length,2);
+      assert.ok(v.impact>v.seal);
+      assert.equal(Shrine.open(v),0);
+      assert.equal(ShrineOdd.cue(v),null);
+      assert.ok(v.age>=level.duration && v.age<level.duration+.021);
+    }
+  }
 });

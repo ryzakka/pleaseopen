@@ -2410,3 +2410,5 @@ header > #radio svg {width:19px;height:19px}
 #cab[data-chapter="14"].portrait #close {right:16%!important;bottom:4.8%;width:clamp(58px,min(19vw,10dvh),90px)!important;height:clamp(58px,min(19vw,10dvh),90px)!important}
 #cab[data-chapter="14"] #hint {bottom:4%}
 #cab[data-chapter="14"] #hint:empty {display:none}
+#cab[data-chapter="14"].portrait #cadence {bottom:21%}
+#cab[data-chapter="14"][data-drill="now"] #key {filter:brightness(1.4) drop-shadow(0 0 9px #9ff7cc)!important}

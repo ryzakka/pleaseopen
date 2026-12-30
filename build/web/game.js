@@ -52,7 +52,7 @@ const languages = {
     },
     cadence: {melody: "Ketuk tiap nada", done: "Selesai", wait: "Tunggu", tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Dorong","wrist":"Bebaskan diri","fall":"Panjat","gate":"Kisi"},
-    shrine: {"enter": "Jaga kuil", "dawn": "Fajar tiba", "lost": "Roh menerobos", "view": "Pintu kuil", "aboard": "Berlindung", "close": "Tutup pintu", "wait": "Tunggu sampai mereka masuk."},
+    shrine: {"odd": "Jam Janggal", "enter": "Jaga kuil", "dawn": "Fajar tiba", "lost": "Roh menerobos", "view": "Pintu kuil", "aboard": "Berlindung", "close": "Tutup pintu", "wait": "Tunggu sampai mereka masuk."},
     shink: {"enter": "Naik kereta", "car": "Gerbong", "open": "Buka pintu", "close": "Tutup pintu", "action": "Lempar", "wait": "Biarkan mereka lewat.", "exit": "Kabin masinis", "lost": "Zombie menerobos", "aboard": "Penumpang selamat", "view": "Shinkansen", "odd": ["Jamuan tengah malam", "Gerbong terbalik", "Bagasi lepas", "Ranjang kosong"]},
     vent: {"enter":"Naik ke plafon","room":"Ruang","open":"Buka ventilasi","close":"Tutup ventilasi","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga darurat","lost":"Sesuatu ikut naik","view":"Rumah Sakit Jiwa","aboard":"Orang di atas plafon"},
     ventRecord: (rooms, n) => "Ruang 01–" + rooms + " · " + n + " orang",
@@ -66,7 +66,7 @@ const languages = {
       ["Di atas plafon","Bab 09. Tombol kisi (Spasi) membuka dan menutup ventilasi. Saat tangan menyala, tahan atau ketuk tombol tangan (↑) sesuai petunjuk. Jika muncul angka, lepas lalu ketuk sebanyak itu.","Awasi wajah dan tangan mereka. Jika hantu masuk, permainan berakhir. Saat ada gangguan, ikuti tombol yang menyala. Jika diminta diam, jangan sentuh keduanya."],
       ["Shinkansen", "Bab 10. Buka pintu dengan tombol kanan (Spasi). Gunakan tangan kiri (↑) untuk melempar koper atau tabung. Ketuk atau tahan sesuai isyarat. Gerbong 00. Ikuti isyarat lempar dan tutup saat sosok menyerang.", "Saat pintu tertahan, ikuti pola kedua tombol. Tutup setelah orang terakhir. Menutup lebih awal akan meninggalkan penumpang. Saat ada yang dicengkeram, ikuti pola lempar untuk membebaskannya."],
       ["Gudang Manekin","Di Bab 14, amati barang bawaan pegawai. Manekin patah bisa aman. Amati baik-baik. Kepalanya mungkin miring sedikit atau kelingkingnya bergerak sekejap. Putaran tersendat itu wajar. Waspadai pergelangan tangan atau kepala penari yang bergerak sendiri.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup. Jika satu atau dua penari tampil tanpa pegawai, ketuk tombol tutup sekali tiap not melewati garis."],
-      ["Kuil Jepang", "Pintu shōji terbuka sendiri. Biarkan orang masuk, lalu ketuk sekali untuk menutupnya jika ada roh. Beberapa roh menyamar sampai dekat.", "Bertahan hingga jarum mencapai 卯 saat fajar. Menutup terlalu cepat membuat orang tertinggal."],
+      ["Kuil Jepang", "Pintu shōji terbuka sendiri. Biarkan orang masuk, lalu ketuk sekali untuk menutupnya jika ada roh. Beberapa roh menyamar sampai dekat.", "Saat jarum mundur, ikuti pola di tombol 閉. Berhenti saat merah atau roh akan menyambar. Bertahan hingga 卯."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
     ok: "Mengerti",
@@ -420,7 +420,7 @@ const languages = {
     },
     cadence: {melody: "Ketik setiap nada", done: "Selesai", wait: "Tunggu", tap: "Ketik", beat: "Ikut rentak", now: "Ketik!", stop: "Jangan ketik", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Tolak","wrist":"Bebaskan diri","fall":"Panjat","gate":"Jeriji"},
-    shrine: {"enter": "Jaga kuil", "dawn": "Fajar menyingsing", "lost": "Hantu menerobos", "view": "Pintu kuil", "aboard": "Berlindung", "close": "Tutup pintu", "wait": "Tunggu hingga mereka masuk."},
+    shrine: {"odd": "Waktu Ganjil", "enter": "Jaga kuil", "dawn": "Fajar menyingsing", "lost": "Hantu menerobos", "view": "Pintu kuil", "aboard": "Berlindung", "close": "Tutup pintu", "wait": "Tunggu hingga mereka masuk."},
     shink: {"enter": "Naik tren", "car": "Koc", "open": "Buka pintu", "close": "Tutup pintu", "action": "Baling", "wait": "Biarkan mereka masuk.", "exit": "Kabin pemandu", "lost": "Zombi menerobos", "aboard": "Penumpang selamat", "view": "Shinkansen", "odd": ["Jamuan tengah malam", "Koc terbalik", "Bagasi terlepas", "Katil kosong"]},
     vent: {"enter":"Naik ke siling","room":"Bilik","open":"Buka jeriji","close":"Tutup jeriji","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga kecemasan","lost":"Ada yang ikut naik","view":"Hospital Psikiatri","aboard":"Orang di atas siling"},
     ventRecord: (rooms, n) => "Bilik 01–" + rooms + " · " + n + " orang",
@@ -434,7 +434,7 @@ const languages = {
       ["Di atas siling","Bab 09. Butang jeriji (bar ruang) membuka dan menutup lubang udara. Apabila butang tangan (↑) menyala, tekan dan tahan atau ketik mengikut arahan. Jika nombor muncul, lepaskan dan ketik sebanyak itu.","Perhatikan muka dan tangan mereka. Jika hantu masuk, permainan tamat. Ketika diganggu, ikut butang yang menyala. Jika disuruh diam, jangan sentuh kedua-duanya."],
       ["Shinkansen", "Bab 10. Buka pintu di kanan (Spasi). Guna tangan kiri (↑) untuk membaling beg atau alat pemadam api. Ketik atau tahan mengikut isyarat. Koc 00. Ikut isyarat baling dan tutup apabila susuk itu menyerang.", "Jika pintu tersekat, ikut pola kedua-dua butang. Tutup selepas orang terakhir masuk. Penumpang lain akan tertinggal jika ditutup awal. Jika penumpang dicengkam, ikut corak balingan untuk membebaskannya."],
       ["Gudang patung peraga", "Bab 14. Perhatikan patung yang dibawa pekerja. Patung yang patah mungkin selamat. Kepalanya mungkin senget sedikit atau jari kelingkingnya bergerak seketika. Putaran tapak kadangkala tersekat. Awas jika pergelangan tangan atau kepala penari bergerak sendiri.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup. Apabila seorang atau dua penari muncul tanpa pekerja, ketik butang tutup sekali bagi setiap not yang melintasi garisan."],
-      ["Kuil Jepun", "Pintu shōji terbuka sendiri. Biarkan orang masuk, kemudian ketik sekali untuk menutupnya jika ada hantu. Ada yang menyamar sehingga hampir tiba.", "Bertahan hingga jarum tiba di 卯 pada waktu subuh. Jika terlalu awal, ada yang tertinggal."],
+      ["Kuil Jepun", "Pintu shōji terbuka sendiri. Biarkan orang masuk, kemudian ketik sekali untuk menutupnya jika ada hantu. Ada yang menyamar sehingga hampir tiba.", "Apabila jarum berpatah balik, ikut rentak pada butang 閉. Berhenti ketika merah atau hantu akan menerkam. Bertahan hingga 卯."],
     ],
     motion: "Lampu mungkin berkelip. Aktifkan Kurangkan Gerakan pada peranti dan muatkan semula halaman untuk mematikan kesan ini.",
     ok: "Faham",
@@ -753,7 +753,7 @@ const languages = {
     },
     cadence: {melody: "Tap each note", done: "Complete", wait: "Wait", tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Hold", keep: "Hold…", release: "Release!"},
     ventOdd: {"chase":"Crawl","still":"Don't move","ward":"Push away","wrist":"Break free","fall":"Climb","gate":"Grille"},
-    shrine: {"enter": "Keep watch", "dawn": "Daybreak", "lost": "A spirit entered", "view": "Shrine doors", "aboard": "Sheltered", "close": "Close doors", "wait": "Wait for them to enter."},
+    shrine: {"odd": "The Crooked Hour", "enter": "Keep watch", "dawn": "Daybreak", "lost": "A spirit entered", "view": "Shrine doors", "aboard": "Sheltered", "close": "Close doors", "wait": "Wait for them to enter."},
     shink: {"enter": "Board train", "car": "Car", "open": "Open door", "close": "Close door", "action": "Throw", "wait": "Let them through.", "exit": "Driver’s cab", "lost": "The infected broke through", "aboard": "Passengers saved", "view": "Shinkansen", "odd": ["Midnight service", "Upside down", "Loose baggage", "Empty berths"]},
     vent: {"enter":"Enter crawlspace","room":"Room","open":"Open vent","close":"Close vent","pull":"PULL","wait":"Watch who looks up.","exit":"Fire escape","lost":"Something followed you up","view":"Psychiatric Hospital","aboard":"People in the crawlspace"},
     ventRecord: (rooms, n) => "Rooms 01–" + rooms + " · " + n + (n===1 ? " person" : " people"),
@@ -767,7 +767,7 @@ const languages = {
       ["Above the ceiling","Chapter 09. Use the grille switch (Space) to open and close the vent. When the hand lights up, hold or tap it (↑) as shown. If a number appears, let go and tap that many times.","Watch their faces and hands. One spirit gets in and it’s over. If interrupted, follow the lit switch. When told to keep still, touch neither switch."],
       ["Shinkansen", "Chapter 10. Open with the right switch (Space). Use the left hand (↑) to throw luggage or an extinguisher. Tap or hold as shown. Car 00. Follow the throw and door cues as the figure attacks.", "If the door jams, follow the cues on both switches. Close after the last person. Closing early leaves the others behind. Follow the throw pattern to free a grabbed passenger."],
       ["Mannequin Storage","In Chapter 14, watch what the staff carry. Broken mannequins can be safe. Watch for a slight tilt of the head or a brief twitch of the little finger. The turntable may stutter on its own. Watch for a wrist or a head moving on its own.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close. When one or two dancers appear without a worker, tap Close once per note as it crosses the line."],
-      ["Mountain Shrine", "The shōji open on their own. Let people in. Tap once to shut out spirits. Some look human until they get close.", "Survive until the hand reaches 卯 at dawn. Close too early and someone stays outside."],
+      ["Mountain Shrine", "The shōji open on their own. Let people in. Tap once to shut out spirits. Some look human until they get close.", "When the hand spins back, follow the cues on 閉. Stop on red or the spirit will lunge. Survive until 卯."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
     ok: "Got it",
@@ -1121,7 +1121,7 @@ const languages = {
     },
     cadence: {melody: "音に合わせて", done: "完了", wait: "待て", tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
     ventOdd: {"chase":"這って逃げろ","still":"動くな","ward":"押し返せ","wrist":"振りほどけ","fall":"よじ登れ","gate":"格子"},
-    shrine: {"enter": "夜番を始める", "dawn": "夜明け", "lost": "物の怪が入った", "view": "神社の障子", "aboard": "避難者", "close": "戸を閉める", "wait": "人が入るまで待て。"},
+    shrine: {"odd": "魔の刻", "enter": "夜番を始める", "dawn": "夜明け", "lost": "物の怪が入った", "view": "神社の障子", "aboard": "避難者", "close": "戸を閉める", "wait": "人が入るまで待て。"},
     shink: {"enter": "乗車する", "car": "車両", "open": "扉を開ける", "close": "扉を閉める", "action": "投げる", "wait": "乗客を通せ。", "exit": "運転室", "lost": "感染者が侵入した", "aboard": "救出した乗客", "view": "新幹線", "odd": ["深夜の食堂車", "逆さの車両", "崩れる荷物", "無人の寝台"]},
     vent: {"enter":"天井裏へ","room":"部屋","open":"通気口を開ける","close":"通気口を閉める","pull":"引け","wait":"見上げる顔を確かめろ。","exit":"非常階段","lost":"何かが登ってきた","view":"廃精神科病院","aboard":"天井裏の人数"},
     ventRecord: (rooms, n) => "部屋 01–" + rooms + " · " + n + "人",
@@ -1135,7 +1135,7 @@ const languages = {
       ["天井裏","第09章。格子ボタン（スペース）で通気口を開閉する。手のボタン（↑）が光ったら、指示に従って長押しか連打。数字が出たら一度離し、その回数だけ押せ。","顔と手をよく見ろ。霊を一体でも入れたら終わりだ。異変が起きたら光るボタンに従え。「動くな」と出たら両方から手を離せ。"],
       ["新幹線", "第10章。右のボタン（スペース）で扉を開ける。左の手（↑）で鞄や消火器を投げる。表示に従って連打か長押し。 00号車では影が襲ってきたら、合図どおりに投げて扉を閉めよう。", "扉を押さえられたら両方のボタンの合図に従う。最後の一人が通ったら閉めよう。早く閉めると乗客が取り残される。 乗客がつかまれたら、合図に合わせて投げて助けよう。"],
       ["マネキン倉庫","第14章では従業員の荷物を見ろ。壊れていても安全なことがある。首がわずかに傾いたり、小指が一瞬動いたりしないか、よく見ろ。回転台が一瞬止まるのは普通だ。手首や首だけが動いたら危険だ。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。 従業員がおらず、踊り子が一体か二体なら、音符が線を通るたびに「閉」を一度押せ。"],
-      ["山の神社", "障子はひとりでに開く。人を通し、物の怪が来たら一度押して閉めろ。間近まで人に化けているものもいる。", "針が卯を指す夜明けまで守れ。早く閉めすぎると人を取り残す。"],
+      ["山の神社", "障子はひとりでに開く。人を通し、物の怪が来たら一度押して閉めろ。間近まで人に化けているものもいる。", "針が逆に回ったら、合図に従い「閉」を押せ。赤の間に押すと物の怪が飛びかかる。卯の刻まで守れ。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
     ok: "わかった",
@@ -1489,7 +1489,7 @@ const languages = {
     },
     cadence: {melody: "跟随音符轻按", done: "完成", wait: "等待", tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
     ventOdd: {"chase":"快爬","still":"别动","ward":"推开","wrist":"挣脱","fall":"爬上去","gate":"格栅"},
-    shrine: {"enter": "开始守夜", "dawn": "天亮了", "lost": "恶灵闯入", "view": "神社纸门", "aboard": "已避难", "close": "关门", "wait": "等他们进来。"},
+    shrine: {"odd": "怪异时辰", "enter": "开始守夜", "dawn": "天亮了", "lost": "恶灵闯入", "view": "神社纸门", "aboard": "已避难", "close": "关门", "wait": "等他们进来。"},
     shink: {"enter": "上车", "car": "车厢", "open": "开门", "close": "关门", "action": "投掷", "wait": "让乘客通过。", "exit": "驾驶室", "lost": "感染者闯了进来", "aboard": "获救乘客", "view": "新干线", "odd": ["午夜餐车", "倒置车厢", "行李坠落", "空荡的卧铺"]},
     vent: {"enter":"爬进吊顶","room":"房间","open":"打开通风口","close":"关闭通风口","pull":"拉","wait":"看清抬头的人。","exit":"消防梯","lost":"有东西跟上来了","view":"废弃精神病院","aboard":"吊顶内的人数"},
     ventRecord: (rooms, n) => "房间 01–" + rooms + " · " + n + "人",
@@ -1503,7 +1503,7 @@ const languages = {
       ["天花板上","第09章。按格栅键（空格）开关通风口。手掌键（↑）亮起后，按提示长按或连点。出现数字时先松开，再按显示的次数点击。","看清脸和手。放进一个幽灵就会失败。遇到异常时，按提示操作亮起的按键。看到“别动”时，两个键都不要碰。"],
       ["新干线", "第10章。用右键（空格）开门。按左侧手掌键（↑）扔出行李或灭火器。根据提示连点或长按。 在00号车厢，黑影扑来时按提示投掷、关门。", "门被卡住时，根据提示交替使用两个按键。最后一人通过后马上关门。过早关门会落下乘客。 乘客被抓住时，按提示投掷救人。"],
       ["人体模型仓库","第14章要观察员工搬运的模型。残缺的模型也可能安全。仔细看，头可能微微一偏，小指也可能只动一下。转台偶尔卡顿是正常的。留意手腕或头部是否自己动了。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。 没有员工在场、只有一两个跳舞的人偶时，每当音符经过竖线，按一次关门键。"],
-      ["山中神社", "纸门会自动打开。让活人进来，有恶灵就点一下关门。有些恶灵走近了才显出原形。", "坚持到指针指向卯，天就亮了。过早关门会把人留在外面。"],
+      ["山中神社", "纸门会自动打开。让活人进来，有恶灵就点一下关门。有些恶灵走近了才显出原形。", "指针倒转时，按提示点击「閉」。红灯时停手，否则恶灵会猛扑过来。守到卯时。"],
     ],
     motion: "游戏中有闪烁灯光。要关闭闪烁，请在设备上开启减少动态效果，然后重新加载页面。",
     ok: "知道了",
@@ -1851,7 +1851,7 @@ const languages = {
     },
     cadence: {melody: "음마다 누르기", done: "완료", wait: "대기", tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르기", keep: "유지…", release: "놓으세요!"},
     ventOdd: {"chase":"기어가기","still":"움직이지 마","ward":"밀어내기","wrist":"뿌리치기","fall":"올라가기","gate":"덮개"},
-    shrine: {"enter": "밤 지키기", "dawn": "동이 텄다", "lost": "귀신이 들어왔다", "view": "신사 문", "aboard": "대피 인원", "close": "문 닫기", "wait": "사람이 들어올 때까지 기다리세요."},
+    shrine: {"odd": "뒤틀린 시각", "enter": "밤 지키기", "dawn": "동이 텄다", "lost": "귀신이 들어왔다", "view": "신사 문", "aboard": "대피 인원", "close": "문 닫기", "wait": "사람이 들어올 때까지 기다리세요."},
     shink: {"enter": "탑승하기", "car": "객차", "open": "문 열기", "close": "문 닫기", "action": "던지기", "wait": "승객을 통과시키세요.", "exit": "운전실", "lost": "감염자가 들어왔다", "aboard": "구조한 승객", "view": "신칸센", "odd": ["한밤의 식당칸", "뒤집힌 객차", "쏟아지는 짐", "빈 침대칸"]},
     vent: {"enter":"천장 위로","room":"방","open":"환기구 열기","close":"환기구 닫기","pull":"당겨","wait":"올려다보는 얼굴을 살피세요.","exit":"비상계단","lost":"무언가 따라왔다","view":"폐정신병원","aboard":"천장 위 인원"},
     ventRecord: (rooms, n) => "방 01–" + rooms + " · " + n + "명",
@@ -1865,7 +1865,7 @@ const languages = {
       ["천장 위","09장. 덮개 버튼(스페이스바)으로 환기구를 열고 닫습니다. 손 버튼(↑)이 켜지면 안내에 따라 길게 누르거나 연타하세요. 숫자가 뜨면 손을 뗐다가 표시된 횟수만큼 누르세요.","얼굴과 손을 살피세요. 귀신이 하나라도 들어오면 끝입니다. 이상 현상이 일어나면 불이 켜진 버튼을 따르세요. ‘움직이지 마’가 뜨면 두 버튼에서 손을 떼세요."],
       ["신칸센", "10장. 오른쪽 버튼(스페이스)으로 문을 여세요. 왼쪽 손 버튼(↑)으로 가방이나 소화기를 던지세요. 표시에 따라 연타하거나 길게 누르세요. 00호차에서는 괴물이 덮칠 때 신호에 맞춰 던지고 문을 닫으세요.", "문이 막히면 두 버튼의 지시를 따르세요. 마지막 사람이 지나면 닫으세요. 일찍 닫으면 승객이 남습니다. 승객이 붙잡히면 신호에 맞춰 던져 구하세요."],
       ["마네킹 창고","14장에서는 직원들이 옮기는 짐을 보세요. 부서진 마네킹도 안전할 수 있어요. 고개가 살짝 기울거나 새끼손가락이 순간 움찔하는지 살피세요. 회전판이 잠깐 멈추는 건 정상입니다. 손목이나 고개가 따로 움직이는지 살피세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요. 직원 없이 무용수 한 명이나 두 명이 등장하면 음표가 선을 지날 때마다 닫기 버튼을 한 번씩 누르세요."],
-      ["산속 신사", "문은 저절로 열립니다. 사람을 들이고 귀신이 오면 한 번 눌러 닫으세요. 코앞에서 정체를 드러내는 귀신도 있습니다.", "바늘이 卯에 이르는 새벽까지 버티세요. 너무 일찍 닫으면 사람이 남겨집니다."],
+      ["산속 신사", "문은 저절로 열립니다. 사람을 들이고 귀신이 오면 한 번 눌러 닫으세요. 코앞에서 정체를 드러내는 귀신도 있습니다.", "바늘이 거꾸로 돌면 신호에 맞춰 閉를 누르세요. 빨간불에 누르면 귀신이 달려듭니다. 卯까지 버티세요."],
     ],
     motion: "불빛이 깜빡입니다. 깜빡임을 끄려면 기기에서 동작 줄이기를 켠 뒤 새로고침하세요.",
     ok: "확인",
@@ -4981,7 +4981,37 @@ const fx = (() => {
     },
     shrine(cue,u,side) {
       if(!ac || muted)return;
-      if(cue==="step"){
+      if(cue==="rewind"){
+        const out=inHall(.4,.24);
+        creak(0,1.25,.6,.085,out);
+        for(let i=0;i<13;i++){
+          const d=.045*i+.004*i*i;
+          play(1800-i*86,311,.081,.073,d,true,out,.002);
+          play(530-i*24,92,.087,.05,d,false,out,.002);
+        }
+      }else if(cue==="crowd"){
+        // Overlapping sandals and heavier geta, crossing the listener in the dark.
+        for(const dir of [-1,1]){
+          const out=inHall(dir*random(.16,.94),.36);
+          const d=random(0,.067);
+          play(random(104,189),52,.2,.048+.065*u,d,false,out,.006);
+          play(random(700,2200),244,.21,.04+.045*u,d,true,out,.006);
+          play(420,175,.09,.038,d+.042,true,out,.003);
+        }
+      }else if(cue==="gong"){
+        const out=inHall(0,.58);
+        for(const hz of [83,85,212,362])play(hz,hz*.986,3.25,.085,0,false,out,.013);
+        knock(0,.14,out);
+      }else if(cue==="latch"){
+        play(780,186,.13,.11,0,true,master,.003);
+        play(286,70,.11,.078);
+      }else if(cue==="brake"){
+        creak(0,.24,.82,.116);knock(.03,.105);
+      }else if(cue==="strike"){
+        play(1112,1086,.54,.062);
+        play(91,44,.56,.21);
+        knock(0,.17);
+      }else if(cue==="step"){
         const volume=.025+.125*u*u;
         const out=inHall(side*.16,.18);
         play(133,67,.16,volume,0,false,out,.007);
@@ -19300,9 +19330,130 @@ const VentOdd=(()=>{
 if(typeof module!=="undefined")module.exports=VentOdd;
 
 ;
+// Only replace solitary spirits. Keep the 24 quarters of the night and
+// the human visitors untouched. The clock can lie, but dawn cannot move.
+const ShrineOdd=(()=>{
+  const kinds=["procession","mirrors","toll","siege"];
+  const unit=n=>Math.max(0,Math.min(1,n));
+  function schedule(levels,soft,shuffle,random){
+    const lonely=levels.filter(l=>l.watch>0 && l.actors.length===1 && l.actors[0].kind==="G");
+    const pick=list=>list[Math.floor(random()*list.length)];
+    const first=pick(lonely.filter(l=>l.watch<=2));
+    const last=pick(lonely.filter(l=>l.watch>=4));
+    const middle=lonely.filter(l=>l.floor-first.floor>=4 && last.floor-l.floor>=4);
+    const slots=[first,last];
+    if(middle.length && random()<.58)slots.splice(1,0,pick(middle));
+    const order=shuffle(kinds.slice());
+    slots.forEach((level,i)=>{
+      const kind=order[i], late=level.watch>=4;
+      const extra=late && !soft ? 1:0;
+      const burst=3+Math.floor(random()*2);
+      // Positive counts are taps. Negative values are seconds of silence.
+      const rest=-(.39+random()*.22+(soft?.18:0));
+      const stages={
+        procession:[burst+extra,rest,3+extra],
+        mirrors:[2,rest,burst+extra,-.4,1],
+        toll:[1,-.57,1,rest,burst+extra],
+        siege:[burst+1,rest,4+extra]
+      }[kind];
+      const start=1.87+random()*.24;
+      const end=level.duration-(late?1.32:1.05);
+      level.odd={kind,stages,start,end,soft};
+      level.lightning=Infinity;
+      Object.assign(level.actors[0],{disguise:false,at:end,start,rush:true});
+    });
+  }
+  function enter(level){
+    return {...level.odd,index:0,hits:0,total:level.odd.stages.reduce((n,v)=>n+Math.max(v,0),0),
+      taps:0,penalty:0,fault:-Infinity,press:-Infinity,resume:0,progress:0};
+  }
+  function advance(v,emit){
+    const o=v.odd;
+    o.hits=0;
+    const next=o.stages[++o.index];
+    if(next==null){
+      v.seal=v.age;
+      emit("slide");
+    }else if(next<0){
+      o.resume=v.age-next;
+      emit("brake");
+    }else emit("strike");
+  }
+  function press(v,emit){
+    const o=v.odd;
+    if(v.age<o.start || isFinite(v.seal) || v.caught)return;
+    if(o.stages[o.index]<0){
+      if(v.age-o.fault<.16)return;
+      o.fault=v.impact=v.age;
+      o.penalty+=o.soft?.24:.44;
+      emit("tear");emit("hit");
+      return;
+    }
+    o.taps++;
+    o.press=v.age;
+    emit("latch");
+    if(++o.hits===o.stages[o.index])advance(v,emit);
+  }
+  function tick(v,before,emit){
+    const o=v.odd,t=v.age,passed=x=>before<x && t>=x;
+    if(passed(.01))emit("slide");
+    if(passed(.48))emit("rewind");
+    if(passed(.89))emit(o.kind==="toll"?"gong":"wind");
+    if(o.kind==="procession" && t>.96 && t<o.start+.55 &&
+      Math.floor((t-.96)*13)>Math.floor((before-.96)*13))emit("crowd",unit((t-.96)/1.36));
+    if(o.kind==="siege" && (passed(.81)||passed(1.42))){
+      v.impact=t;emit("hit");
+    }
+    if(o.kind==="mirrors" && (passed(.83)||passed(1.45)))emit("tear");
+    if(t<o.start)return null;
+    if(passed(o.start))emit("strike");
+    if(isFinite(v.seal)){
+      if(passed(v.seal+.32)){v.impact=t;emit("hit");}
+      return t>=v.level.duration?"next":null;
+    }
+    if(o.stages[o.index]<0 && t>=o.resume)advance(v,emit);
+    // Every fault consumes real distance. Ease the surge over a few frames
+    // without moving the pursuer back when the recoil fades.
+    const surge=o.penalty-(o.soft?.24:.44)*(1-unit((t-o.fault)/.13));
+    const p=unit((t-o.start+surge)/(o.end-o.start));
+    const previous=o.progress;
+    if(o.kind==="toll" && !o.soft){
+      const phase=p*4;
+      o.progress=(Math.floor(phase)+unit((phase%1-.45)/.55))/4;
+    }else o.progress=p;
+    if(o.kind==="toll" && Math.floor(o.progress*4)>Math.floor(previous*4))emit("gong");
+    if(Math.floor(o.progress*11)>Math.floor(previous*11))
+      emit("step",o.progress,v.level.actors[0].lane);
+    if(o.progress>=1){
+      v.caught={...v.level.actors[0],at:t};
+      emit("caught",v.caught);
+    }
+    return null;
+  }
+  function gap(v){
+    const o=v.odd;
+    const pump=unit((v.age-o.press)/.105);
+    const grip=(o.taps-1+pump)/o.total;
+    const kick=o.kind==="siege"?.33*Math.max(0,1-Math.abs(v.age-1.03)*3.4):0;
+    return 1-.69*grip-kick;
+  }
+  function cue(v){
+    const o=v.odd;
+    if(!o || v.age<o.start || v.caught || isFinite(v.seal))return null;
+    const n=o.stages[o.index],stop=n<0;
+    return {icon:stop?"stop":"close",action:stop?"stop":n===1?"now":"tap",
+      count:n>1?n-o.hits:null,step:o.index+1,total:o.stages.length,life:1-o.progress,
+      fill:stop?1-(o.resume-v.age)/-n:o.hits/n,segments:stop?1:n};
+  }
+  return {schedule,enter,press,tick,gap,cue,kinds};
+})();
+if(typeof module!=="undefined")module.exports=ShrineOdd;
+
+;
 // Akatsuki. Six night watches, from the hour of the rooster to the hare.
 // Each quarter has a fixed end. A hurried seal cannot advance the clock.
 const Shrine=(()=>{
+  const odd=typeof module==="undefined"?ShrineOdd:require("./shrineOdd.js");
   const sheets=["shrineHall","shrineYard","shrineDawn","shrinePeople","shrineGuests","shrineSpirits","shrineFaces","shrineClock"];
   const hours="酉戌亥子丑寅卯";
   const unit=x=>Math.max(0,Math.min(1,x));
@@ -19348,19 +19499,21 @@ const Shrine=(()=>{
           lightning:random()<.23?1.05+random()*.58:Infinity});
       }
     }
+    odd.schedule(levels,soft,shuffle,random);
     return levels;
   }
   function visit(level){
-    return {level,age:0,seal:Infinity,impact:-Infinity,caught:null,entered:[],left:[]};
+    return {level,odd:level.odd?odd.enter(level):null,age:0,seal:Infinity,impact:-Infinity,caught:null,entered:[],left:[]};
   }
   function close(v,emit){
     if(v.age<.55 || v.caught || isFinite(v.seal))return;
+    if(v.odd)return odd.press(v,emit);
     v.seal=v.age;
     emit("slide");
     for(const a of v.level.actors)if(a.kind==="H" && !v.entered.includes(a))v.left.push(a);
   }
   function open(v){
-    return unit(v.age/.68)*(1-unit((v.age-v.seal)/slide));
+    return (v.odd?odd.gap(v):1)*unit(v.age/.68)*(1-unit((v.age-v.seal)/slide));
   }
   function progress(a,t){
     const u=unit((t-a.start)/(a.at-a.start));
@@ -19372,6 +19525,7 @@ const Shrine=(()=>{
     const before=v.age;
     v.age+=dt;
     if(v.caught)return v.age>=v.caught.at+1.38?"lost":null;
+    if(v.odd)return odd.tick(v,before,emit);
     const passed=time=>before<time && v.age>=time;
     const level=v.level;
     if(passed(.01))emit("slide");
@@ -19411,6 +19565,24 @@ function shrineSound(event,value,side){
     fx.alarm(null,value.role);
   }else fx.shrine(event,value,side);
 }
+function shrineControls(v){
+  const o=v.odd;
+  closeButton.disabled=!!v.caught || isFinite(v.seal) || v.age<(o?o.start:.55);
+  closeButton.classList.toggle("pushed",isFinite(v.seal));
+  if(!o)return;
+  const cue=ShrineOdd.cue(v);
+  if(cue){
+    showCue(cue);
+    cab.dataset.drill=cue.action;
+    cab.dataset.contact=cue.action==="stop"?"stop":"close";
+    if(!reduced && v.age-o.fault<.24)cab.dataset.recoil="1";
+    else delete cab.dataset.recoil;
+    el("hint").textContent="";
+  }else{
+    resetDrill();
+    el("hint").textContent=v.age>=.47 && v.age<o.start ? words.shrine.odd : "";
+  }
+}
 function enterShrine(){
   stop=stops[index];
   vigil=Shrine.visit(stop);
@@ -19437,7 +19609,7 @@ function startShrine(){
 function sealShrine(){
   if(busPause.open || state!=="visit" || !vigil || index>=stops.length)return;
   Shrine.close(vigil,shrineSound);
-  if(isFinite(vigil.seal))closeButton.disabled=true;
+  shrineControls(vigil);
 }
 function updateShrine(dt){
   t+=dt;
@@ -19447,8 +19619,7 @@ function updateShrine(dt){
     return;
   }
   const result=Shrine.tick(vigil,dt,shrineSound);
-  closeButton.disabled=!!vigil.caught || vigil.age<.55 || isFinite(vigil.seal);
-  closeButton.classList.toggle("pushed",isFinite(vigil.seal));
+  shrineControls(vigil);
   if(vigil.age>2.55)el("hint").textContent="";
   if(result==="lost")return finishShrine(true);
   if(result!=="next")return;
@@ -19536,7 +19707,7 @@ function shrineKey(){
   g.restore();
 }
 // Fixed zodiac dial, gold sweep from rooster (west) via rat (north) to hare (east).
-function shrineClock(g,x,y,r,night){
+function shrineClock(g,x,y,r,night,curse){
   g.save();g.translate(x,y);g.scale(r/100,r/100);
   g.beginPath();g.arc(0,0,99,0,2*Math.PI);g.fillStyle="#100902";g.shadowColor="black";
   g.shadowBlur=9;g.fill();g.shadowBlur=0;g.clip();
@@ -19548,17 +19719,20 @@ function shrineClock(g,x,y,r,night){
     g.fillStyle=i===6?"#ffe69e":i<=6?"#eed8ad":"#9b8164";
     g.fillText(c,66*Math.cos(a),66*Math.sin(a)+1);
   }
-  const angle=Math.PI*(1+night);
-  g.strokeStyle="#ef8f47";g.lineWidth=4;
-  g.beginPath();g.arc(0,0,82,Math.PI,angle);g.stroke();
+  if(curse){
+    g.fillStyle="rgba(135,10,0,"+curse*.42+")";
+    g.fillRect(-100,-100,200,200);
+  }
+  const angle=Math.PI*(1+night);g.strokeStyle=curse?"#e34420":"#ef8f47";g.lineWidth=4;
+  g.beginPath();g.arc(0,0,82,Math.PI,angle,night<0);g.stroke();
   g.rotate(angle);g.fillStyle="#ffcf77";g.shadowColor="#0a0400";g.shadowBlur=4;
   g.fill(new Path2D("M-18 -2 L43 -3 L53 0 L43 3 L-18 2 Z"));
   g.beginPath();g.arc(0,0,6,0,2*Math.PI);g.fill();
   g.restore();
 }
-function shrineFigure(g,a,age,width,h){
+function shrineFigure(g,a,age,width,h,approach){
   if(age<a.start)return;
-  const p=Shrine.progress(a,age);
+  const p=approach ?? Shrine.progress(a,age);
   const ghost=a.kind==="G";
   const reveal=ghost && (!a.disguise || age>=a.reveal);
   const role=ghost && !reveal?[0,1,6,3][a.role]:a.role;
@@ -19587,6 +19761,55 @@ function shrineFigure(g,a,age,width,h){
   g.drawImage(...rect,x-w/2,y-size,w,size);
   g.restore();
 }
+// Keep the dial and the cue readable even when all the lanterns go out.
+function cursedLight(v){
+  const o=v.odd,t=v.age;
+  const fade=smooth((t-.45)/.5)*(1-smooth((t-v.seal-.34)/.63));
+  const eclipse=smooth((t-.86)/.18)*(1-smooth((t-o.start+.21)/.2));
+  const back=reduced?.44:1.6+Shrine.unit((t-o.start)/6);
+  const rewind=smooth((t-.45)/1.21)*back*(1-smooth((t-v.seal-.28)/.72));
+  const dark=o.kind==="procession"?eclipse:o.kind==="toll" && !reduced?
+    .65*smooth((o.progress*4%1-.35)/.38)*(1-smooth((t-v.seal)/.35)):0;
+  return {fade,dark,rewind};
+}
+function shrineHaunting(g,v,w,h,light){
+  const a=v.level.actors[0],o=v.odd,t=v.age;
+  const p=o.progress+(1-o.progress)*smooth((t-v.seal)/.32);
+  const u=smooth((t-.62)/1.3);
+  const active=1-smooth((t-v.seal)/.4);
+  g.save();
+  g.fillStyle="rgba(7,4,13,"+.45*light.fade+")";g.fillRect(0,0,w,h);
+  g.globalAlpha=active;
+  if(o.kind==="procession" || o.kind==="mirrors"){
+    const crowd=o.kind==="procession";
+    // Separate silhouettes follow the wet path. Each uses its own gait.
+    for(const i of crowd?[-3,3,-2,2,-1,1]:[-1,1]){
+      const row=Math.abs(i);
+      const side=Math.sign(i);
+      const f=crowd?.24+.46*p-.045*row:.35+.38*p;
+      const offset=crowd?row*(.125+.032*p):.1+.33*(1-u)+.16*p;
+      g.save();
+      g.globalAlpha*=crowd?.92:.84*(1-smooth((p-.3)/.36));
+      g.translate(w*side*offset,0);
+      shrineFigure(g,{...a,role:crowd?(a.role+i+4)%4:a.role,lane:0,start:crowd?o.start-.12:.6},t,w,h,f);
+      g.restore();
+    }
+  }
+  if(o.kind==="siege" && t<o.start){
+    for(const side of [-1,1]){
+      const burst=1-Math.abs(t-(side<0?.81:1.42))/.35;
+      if(burst<=0)continue;
+      g.save();g.globalAlpha*=burst;
+      g.translate(side*w*.27,0);
+      shrineFigure(g,{...a,start:0,lane:0},t,w,h,.82);
+      g.restore();
+    }
+  }
+  const approach={procession:.35,mirrors:.42,toll:.3,siege:.55}[o.kind];
+  const lane=a.lane*(1-p)*(o.kind==="mirrors"?Math.cos(p*7)*2.8:.65);
+  shrineFigure(g,{...a,lane,start:o.start-.24},t,w,h,approach+(1-approach)*p);
+  g.restore();
+}
 function renderShrine(v){
   const g=busFrame.getContext("2d"),w=busFrame.width,h=busFrame.height;
   const age=v.age;
@@ -19598,6 +19821,7 @@ function renderShrine(v){
   const left=(w-width)/2,top=Math.round(h*(tall?.154:.139)),bottom=tall?Math.round(h*.805):h;
   const high=bottom-top,wall=art.shrineHall;
   const hit=reduced || !isFinite(v.impact)?0:Math.sin((age-v.impact)*71)*Math.exp(-12*(age-v.impact));
+  const light=v.odd && cursedLight(v);
   const aperture=smooth(Shrine.open(v));
   const gap=width*.477*aperture;
   g.save();g.fillStyle="#0d0907";g.fillRect(0,0,w,h);
@@ -19610,6 +19834,9 @@ function renderShrine(v){
   if(tall){
     g.drawImage(wall,308,700,920,316,0,bottom,w,h-bottom);
     g.fillStyle="#100a06a0";g.fillRect(0,bottom,w,h-bottom);
+  }
+  if(light){
+    g.fillStyle="rgba(2,1,6,"+((.8+.2*light.dark)*light.fade)+")";g.fillRect(0,0,w,h);
   }
   g.save();g.translate(left,top);g.beginPath();g.rect(0,0,width,high);g.clip();
   shrineStill(g,art.shrineYard,1,width,high);
@@ -19628,7 +19855,8 @@ function renderShrine(v){
     g.stroke();
   }
   const entering=[];
-  for(let i=v.level.actors.length-1;i>=0;i--){
+  if(v.odd)shrineHaunting(g,v,width,high,light);
+  else for(let i=v.level.actors.length-1;i>=0;i--){
     const a=v.level.actors[i];
     if(a.kind==="H" && v.entered.includes(a))entering.push(a);
     else if(isFinite(v.seal) && age>v.seal+Shrine.slide)continue;
@@ -19637,13 +19865,36 @@ function renderShrine(v){
   g.shadowColor="#000";g.shadowBlur=14;
   g.drawImage(wall,302,143,467,881,-gap,0,width/2+.6,high);
   g.drawImage(wall,769,143,466,881,width/2+gap,0,width/2+.6,high);
+  if(light){
+    // The last rush hits the paper from outside. Only the translucent
+    // upper panes catch the silhouette, never the wooden kickboard.
+    const since=age-v.seal;
+    if(since>.21 && since<1.22){
+      const ghost=v.level.actors[0];
+      const rect=shrineSprite(ghost.role,true,2);
+      const size=high*1.13,span=size*rect[3]/rect[4];
+      g.save();
+      g.beginPath();g.rect(0,0,width,high*.606);g.clip();
+      g.globalAlpha=.8*smooth((since-.21)/.13)*(1-smooth((since-.5)/.72));
+      g.filter="brightness(0) blur(4px)";
+      g.drawImage(...rect,(width-span)/2,high*(.025+.2*smooth((since-.45)/.76)),span,size);
+      g.restore();
+    }
+    const shock=1-smooth((age-v.odd.fault)/.34);
+    if(shock){
+      g.fillStyle="rgba(127,19,4,"+shock*.4+")";g.fillRect(0,0,width,high);
+    }
+    if(light.dark){
+      g.fillStyle="rgba(1,1,4,"+light.dark+")";g.fillRect(0,0,width,high);
+    }
+  }
   g.restore();
   // Having crossed the sill, a guest passes in front of the panels.
   g.save();g.translate(left,top);
   for(const a of entering)shrineFigure(g,a,age,width,high);
   g.restore();g.restore();
   const radius=tall?Math.min(w*.137,h*.083):Math.min(left*.416,h*.126);
-  shrineClock(g,tall?w*.5:w-left/2,tall?h*.902:h*.44,radius,night);
+  shrineClock(g,tall?w*.5:w-left/2,tall?h*.902:h*.44,radius,night-(light?.rewind??0),light?.fade);
 }
 
 ;
@@ -28395,7 +28646,7 @@ function bindDoorActions() {
   }
   document.addEventListener("keydown", e => {
     if (busPause.open) return;
-    if(chapter===dollId && state==="visit" && stop.melody && e.code==="Enter" && e.target===closeButton){
+    if(state==="visit" && (chapter===shrineId || chapter===dollId && stop.melody) && e.code==="Enter" && e.target===closeButton){
       e.preventDefault();
       if(!e.repeat) closeLift();
       return;
@@ -28683,7 +28934,7 @@ function bindTraining() {
     resetDrill();
     p=source=null;
     const pairs=again ? [again] : Shrine.route(guided || reduced).filter(l=>
-      l.actors.length===2 && l.actors[1].kind==="G");
+      guided ? l.actors.length===2 && l.actors[1].kind==="G" : l.odd);
     rehearsal=Shrine.visit(guided ? pairs[0] : pairs[Math.floor(Math.random()*pairs.length)]);
     previous=performance.now();
     practiseSeal(previous);
@@ -28695,9 +28946,8 @@ function bindTraining() {
       if(event!=="safe" && event!=="caught")fx.shrine(event,value,side);
     });
     previous=now;
-    right.disabled=!!v.caught || v.age<.55 || isFinite(v.seal);
-    right.classList.toggle("pushed",isFinite(v.seal));
-    el("hint").textContent=v.caught?words.shrine.lost:v.left.length?words.shrine.wait:
+    shrineControls(v);
+    if(!v.odd)el("hint").textContent=v.caught?words.shrine.lost:v.left.length?words.shrine.wait:
       v.entered.length?(isFinite(v.seal)?"":words.shrine.close):guided?words.shrine.wait:"";
     renderShrine(v);
     present();

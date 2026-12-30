@@ -227,7 +227,7 @@ function bindTraining() {
     resetDrill();
     p=source=null;
     const pairs=again ? [again] : Shrine.route(guided || reduced).filter(l=>
-      l.actors.length===2 && l.actors[1].kind==="G");
+      guided ? l.actors.length===2 && l.actors[1].kind==="G" : l.odd);
     rehearsal=Shrine.visit(guided ? pairs[0] : pairs[Math.floor(Math.random()*pairs.length)]);
     previous=performance.now();
     practiseSeal(previous);
@@ -239,9 +239,8 @@ function bindTraining() {
       if(event!=="safe" && event!=="caught")fx.shrine(event,value,side);
     });
     previous=now;
-    right.disabled=!!v.caught || v.age<.55 || isFinite(v.seal);
-    right.classList.toggle("pushed",isFinite(v.seal));
-    el("hint").textContent=v.caught?words.shrine.lost:v.left.length?words.shrine.wait:
+    shrineControls(v);
+    if(!v.odd)el("hint").textContent=v.caught?words.shrine.lost:v.left.length?words.shrine.wait:
       v.entered.length?(isFinite(v.seal)?"":words.shrine.close):guided?words.shrine.wait:"";
     renderShrine(v);
     present();

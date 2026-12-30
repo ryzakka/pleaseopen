@@ -1,6 +1,7 @@
 // Akatsuki. Six night watches, from the hour of the rooster to the hare.
 // Each quarter has a fixed end. A hurried seal cannot advance the clock.
 const Shrine=(()=>{
+  const odd=typeof module==="undefined"?ShrineOdd:require("./shrineOdd.js");
   const sheets=["shrineHall","shrineYard","shrineDawn","shrinePeople","shrineGuests","shrineSpirits","shrineFaces","shrineClock"];
   const hours="酉戌亥子丑寅卯";
   const unit=x=>Math.max(0,Math.min(1,x));
@@ -46,19 +47,21 @@ const Shrine=(()=>{
           lightning:random()<.23?1.05+random()*.58:Infinity});
       }
     }
+    odd.schedule(levels,soft,shuffle,random);
     return levels;
   }
   function visit(level){
-    return {level,age:0,seal:Infinity,impact:-Infinity,caught:null,entered:[],left:[]};
+    return {level,odd:level.odd?odd.enter(level):null,age:0,seal:Infinity,impact:-Infinity,caught:null,entered:[],left:[]};
   }
   function close(v,emit){
     if(v.age<.55 || v.caught || isFinite(v.seal))return;
+    if(v.odd)return odd.press(v,emit);
     v.seal=v.age;
     emit("slide");
     for(const a of v.level.actors)if(a.kind==="H" && !v.entered.includes(a))v.left.push(a);
   }
   function open(v){
-    return unit(v.age/.68)*(1-unit((v.age-v.seal)/slide));
+    return (v.odd?odd.gap(v):1)*unit(v.age/.68)*(1-unit((v.age-v.seal)/slide));
   }
   function progress(a,t){
     const u=unit((t-a.start)/(a.at-a.start));
@@ -70,6 +73,7 @@ const Shrine=(()=>{
     const before=v.age;
     v.age+=dt;
     if(v.caught)return v.age>=v.caught.at+1.38?"lost":null;
+    if(v.odd)return odd.tick(v,before,emit);
     const passed=time=>before<time && v.age>=time;
     const level=v.level;
     if(passed(.01))emit("slide");
@@ -109,6 +113,24 @@ function shrineSound(event,value,side){
     fx.alarm(null,value.role);
   }else fx.shrine(event,value,side);
 }
+function shrineControls(v){
+  const o=v.odd;
+  closeButton.disabled=!!v.caught || isFinite(v.seal) || v.age<(o?o.start:.55);
+  closeButton.classList.toggle("pushed",isFinite(v.seal));
+  if(!o)return;
+  const cue=ShrineOdd.cue(v);
+  if(cue){
+    showCue(cue);
+    cab.dataset.drill=cue.action;
+    cab.dataset.contact=cue.action==="stop"?"stop":"close";
+    if(!reduced && v.age-o.fault<.24)cab.dataset.recoil="1";
+    else delete cab.dataset.recoil;
+    el("hint").textContent="";
+  }else{
+    resetDrill();
+    el("hint").textContent=v.age>=.47 && v.age<o.start ? words.shrine.odd : "";
+  }
+}
 function enterShrine(){
   stop=stops[index];
   vigil=Shrine.visit(stop);
@@ -135,7 +157,7 @@ function startShrine(){
 function sealShrine(){
   if(busPause.open || state!=="visit" || !vigil || index>=stops.length)return;
   Shrine.close(vigil,shrineSound);
-  if(isFinite(vigil.seal))closeButton.disabled=true;
+  shrineControls(vigil);
 }
 function updateShrine(dt){
   t+=dt;
@@ -145,8 +167,7 @@ function updateShrine(dt){
     return;
   }
   const result=Shrine.tick(vigil,dt,shrineSound);
-  closeButton.disabled=!!vigil.caught || vigil.age<.55 || isFinite(vigil.seal);
-  closeButton.classList.toggle("pushed",isFinite(vigil.seal));
+  shrineControls(vigil);
   if(vigil.age>2.55)el("hint").textContent="";
   if(result==="lost")return finishShrine(true);
   if(result!=="next")return;

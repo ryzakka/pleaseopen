@@ -305,7 +305,7 @@ function bindDoorActions() {
   }
   document.addEventListener("keydown", e => {
     if (busPause.open) return;
-    if(chapter===dollId && state==="visit" && stop.melody && e.code==="Enter" && e.target===closeButton){
+    if(state==="visit" && (chapter===shrineId || chapter===dollId && stop.melody) && e.code==="Enter" && e.target===closeButton){
       e.preventDefault();
       if(!e.repeat) closeLift();
       return;
