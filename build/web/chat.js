@@ -9,7 +9,7 @@
     ja:"タップして入力", "zh-Hans":"轻触输入", ko:"탭하여 입력"
   };
   const labels = {
-    id: "Komunitas|Global|Menghubungkan…|Luring · mencoba lagi|online|Nama|Penghuni|Tulis pesan…|Kirim|Pesan publik · Jangan bagikan data pribadi|Belum ada pesan. Mulai obrolan.|Tunggu sebentar sebelum mengirim lagi.|Gagal mengirim. Coba lagi.|Periksa nama dan isi pesan.|Pengaturan chat|Layar penuh|Panel kecil|Tutup|Ikon chat|Chat saat bermain|Pesan transparan|Lencana pesan baru|Opasitas pesan|Terhubung",
+    id: "Komunitas|Global|Menghubungkan…|Luring · mencoba lagi|pemain daring|Nama|Penghuni|Tulis pesan…|Kirim|Pesan publik · Jangan bagikan data pribadi|Belum ada pesan. Mulai obrolan.|Tunggu sebentar sebelum mengirim lagi.|Gagal mengirim. Coba lagi.|Periksa nama dan isi pesan.|Pengaturan chat|Layar penuh|Panel kecil|Tutup|Ikon chat|Chat saat bermain|Pesan transparan|Lencana pesan baru|Opasitas pesan|Terhubung",
     en: "Community|Global|Connecting…|Offline · retrying|online|Name|Resident|Write a message…|Send|Public chat · Keep personal details private|No messages yet. Start the conversation.|Wait a moment before sending again.|Could not send. Try again.|Check your name and message.|Chat settings|Full screen|Small panel|Close|Chat icon|Chat during play|Live overlay|Unread badge|Message opacity|Connected",
     "ms-MY": "Komuniti|Global|Menyambung…|Luar talian · mencuba lagi|dalam talian|Nama|Penghuni|Tulis mesej…|Hantar|Sembang awam · Jangan kongsi maklumat peribadi|Belum ada mesej. Mulakan sembang.|Tunggu sebentar sebelum menghantar lagi.|Gagal menghantar. Cuba lagi.|Semak nama dan mesej.|Tetapan sembang|Skrin penuh|Panel kecil|Tutup|Ikon sembang|Sembang semasa bermain|Mesej lut sinar|Lencana mesej baharu|Kelegapan mesej|Bersambung",
     ja: "コミュニティ|全体|接続中…|オフライン・再試行中|人が接続中|名前|住人|メッセージを入力…|送信|公開チャット・個人情報は書かないでください|まだメッセージはありません。|少し待ってから送信してください。|送信できません。もう一度お試しください。|名前と内容を確認してください。|チャット設定|全画面|小窓|閉じる|チャットアイコン|プレイ中のチャット|メッセージ表示|未読バッジ|不透明度|接続済み",
@@ -37,6 +37,50 @@
     button.title = text;
     button.setAttribute("aria-label", text);
   }
+  // Count Unicode code points like PostgreSQL char_length, including emoji.
+  function countChars(field) {
+    const limit = Number(field.dataset.limit);
+    const chars = Array.from(field.value);
+    if (chars.length > limit) {
+      // Preserve the rest of the draft when pasting in the middle.
+      const caret = Array.from(field.value.slice(0,field.selectionStart)).length;
+      const start = Math.max(0,caret - (chars.length - limit));
+      chars.splice(start,chars.length - limit);
+      field.value = chars.join("");
+      const next = chars.slice(0,start).join("").length;
+      field.setSelectionRange(next,next);
+    }
+    const counter = $(field.id+"Count");
+    counter.textContent = chars.length+"/"+limit;
+    counter.classList.toggle("atLimit",chars.length >= limit);
+  }
+  for (const field of [alias,message]) {
+    field.oninput = e => { if (!e.isComposing) countChars(field); };
+    field.oncompositionend = () => countChars(field);
+  }
+  function showName(name) {
+    alias.value = name;
+    countChars(alias);
+    $("editName").querySelector("bdi").textContent = alias.value;
+    label($("editName"),copy[5]+" · "+alias.value);
+  }
+  function commitName() {
+    countChars(alias);
+    const name = alias.value.trim();
+    if (name) save("name",name);
+    showName(name || read("name",copy[6]));
+  }
+  alias.onblur = commitName;
+  function finishName() {
+    alias.blur();
+    tune(false);
+    $("tune").focus({preventScroll:true});
+  }
+  $("editName").onclick = () => {
+    tune(true);
+    alias.focus();
+    alias.select();
+  };
   function language() {
     copy = (labels[document.documentElement.lang] || labels.en).split("|");
     $("chatTitle").textContent = copy[0];
@@ -44,7 +88,8 @@
       tapLabels[document.documentElement.lang] || tapLabels.en;
     $("room").textContent = copy[1];
     $("aliasLabel").textContent = copy[5];
-    alias.value = read("name",copy[6]);
+    showName(read("name",copy[6]));
+    countChars(message);
     message.placeholder = copy[7];
     message.setAttribute("aria-label",copy[7]);
     label(radio, copy[0]);
@@ -93,6 +138,7 @@
     corner.hidden = !enabled || !!header || chat.open;
     $("tapToChat").hidden = !allowLive || !pinned || radio.hidden;
     renderCorner();
+    $("opacityValue").value = $("opacityChat").value+"%";
     air.style.opacity = $("opacityChat").value/100;
     chat.style.setProperty("--live-opacity",air.style.opacity);
     badge();
@@ -124,7 +170,6 @@
   }
   function resize(full) {
     chat.classList.toggle("wide",full);
-    (full ? $("broadcast") : $("radioOptions")).prepend($("chatName"));
     composer(full);
     label($("resizeChat"),copy[full?16:15]);
     $("resizeChat").querySelector("use").setAttribute("href",full?"#shrink":"#expand");
@@ -133,7 +178,7 @@
   function tune(on) {
     $("radioOptions").hidden = !on;
     $("tune").setAttribute("aria-expanded",String(on));
-    if (!on) log.scrollTop = log.scrollHeight;
+    log.scrollTop = log.scrollHeight;
   }
   // Some phone keyboards only shrink the visual viewport.
   function fitKeyboard() {
@@ -177,6 +222,10 @@
   };
   // Stop capture-phase game shortcuts too, without suppressing text editing.
   window.addEventListener("keydown",e=>{
+    if (e.target===alias && e.key==="Enter" && !e.isComposing) {
+      e.preventDefault();
+      finishName();
+    }
     if (chat.open || radio.contains(e.target) || e.target===$("tapToChat")) e.stopPropagation();
   },true);
 
@@ -225,7 +274,7 @@
     if (!m?.id || rows.has(m.id)) return;
     const row = document.createElement("article");
     const name = part("bdi",m.nickname), tag = part("small","#"+m.sender);
-    const time = part("time",new Date(m.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}));
+    const time = part("time",new Date(m.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",hourCycle:"h23"}));
     const body = part("div",m.body);
     body.dir = "auto";
     row.style.setProperty("--voice",["#ffad8c","#e9cb8c","#bcd8c3","#b7cfea","#e8b7cf"][parseInt(m.sender.slice(-2),16)%5]);
@@ -285,9 +334,11 @@
   }
   $("broadcast").onsubmit = async e => {
     e.preventDefault();
+    countChars(message);
+    countChars(alias);
     const name = alias.value.trim(), text = message.value.trim();
     if (!name || !text) {
-      if (!name && !chat.classList.contains("wide")) tune(true);
+      if (!name) tune(true);
       (name ? message : alias).focus();
       notice.classList.add("error");
       notice.textContent = copy[13];
@@ -303,7 +354,7 @@
       paint();
       log.scrollTop = log.scrollHeight;
       message.value = "";
-      save("name",name);
+      countChars(message);
       notice.classList.remove("error");
       notice.textContent = copy[9];
       if (!chat.classList.contains("wide")) composer(false);

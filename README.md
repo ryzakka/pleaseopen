@@ -21,6 +21,11 @@ Komunitas layar penuh tanpa menghapus draf pesan. Chat saat bermain aktif
 secara bawaan. Jika ikon dimatikan, buka ikon obrolan di bagian atas
 Pengaturan untuk mengaktifkannya kembali. Esc menutup obrolan.
 
+Pesan dibatasi hingga 240 karakter. Penghitung di samping tombol kirim
+menunjukkan panjang pesan. Untuk mengganti nama (maksimal 18 karakter),
+pilih ikon pensil di bawah kolom pesan atau buka pengaturan obrolan.
+Tekan Enter atau ketuk di luar kolom nama untuk menyimpannya tanpa mengirim pesan.
+
 Nama, kunci tamu acak dan preferensi disimpan di peramban. Menghapus data
 situs mengganti identitas tamu. Nama bebas dipilih, jadi perhatikan kode
 pembeda di samping nama. Kode itu bukan bukti identitas akun. Jumlah online
