@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   el("makerIcon").decode(),
   ...[
-    "ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
+    "lastReach","pitReach","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
     ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
@@ -154,7 +154,7 @@ Promise.all([
   });
 
 let chapter = 0;
-let lastScare;
+let lastScare, lastRescue;
 let stops,
   index,
   stop,
@@ -251,6 +251,7 @@ function start() {
       Stride.landing(level, chapter, level.rate ?? chapters[chapter].rate, roomBounds);
     Leap.plan(stops,chapterNumber(chapter),reduced,chapters[chapter].rate,haunting);
     Struggle.plan(stops,chapter,chapters[chapter].rate,reduced,haunting);
+    Rescue.plan(stops,chapter,chapters[chapter].rate,seal,reduced,haunting,Math.random,lastRescue);
   }
   Album.cast(chapter,stops);
   fx.building(chapter);
@@ -282,6 +283,7 @@ function arrive() {
   if (stop.phantom && !stop.odd) awakenPhantom(stop);
   borrowFace(stop, passengers);
   if (stop.scare) lastScare = stop.scare;
+  if (stop.rescue) lastRescue = stop.rescue.kind;
   npcRate = stop.rate ?? chapters[chapter].rate;
   if (!isLift(chapter)) Stride.landing(stop, chapter, npcRate);
   impact = null;
@@ -389,7 +391,9 @@ function closeLift() {
     return;
   }
   // Do not replay a second abduction if the doors shut during this grip.
-  departure = stop.clash && blocked(stop.clash.human) ? {type:"leave",hold:0} : planDeparture(
+  const abandoned = stop.clash && blocked(stop.clash.human) ||
+    stop.rescue?.human && blocked(stop.rescue.human);
+  departure = abandoned ? {type:"leave",hold:0} : planDeparture(
     stop.actors,
     shut * npcRate,
     seal * npcRate,
@@ -548,6 +552,8 @@ function stepGame(dt) {
     impact.sounded = true;
     fx.impact(impact);
   }
+  if (state==="visit" && stop.rescue && prev<shut+seal)
+    rescueAudio(stop.rescue,prev,Math.min(t,shut+seal));
   if (state==="visit" && stop.clash && prev<shut+seal)
     struggleAudio(stop.clash,prev,Math.min(t,shut+seal));
   if (!isLift(chapter) && state !== "caught") return busUpdate(prev);
@@ -1105,6 +1111,10 @@ function landing(floor) {
       level === stop && departure?.type === "drag" && time >= departure.start;
     for (let k = level.actors.length - 1; k >= 0; k--) {
       const a = level.actors[k];
+      if (a.rescuing) {
+        if (a===level.rescue.spirit) drawRescue(level.rescue,seconds);
+        continue;
+      }
       if (a.paired) {
         if (a.kind==="H") drawStruggleScene(level.clash,seconds);
         continue;
@@ -1154,6 +1164,14 @@ function drawBoarding() {
   const unit = 360 / 540;
   for (let i = stop.actors.length - 1; i >= 0; i--) {
     const actor = stop.actors[i];
+    if (actor.rescuing) {
+      const c=stop.rescue;
+      if (actor===c.human && !blocked(actor) && elapsed>=c.safe && elapsed<c.safe+.55) {
+        if (!painted) g.clearRect(0,0,canvas.width,canvas.height);
+        painted=rescueBoarding(g,c,elapsed-c.safe,unit,canvas) || painted;
+      }
+      continue;
+    }
     const pose = boardingPose(actor, elapsed - actor.at / npcRate);
     if (actor.helper || !pose || blocked(actor)) continue;
     if (!painted) g.clearRect(0, 0, canvas.width, canvas.height);
@@ -1263,6 +1281,7 @@ function renderScene() {
   const blow = burst>=0 && burst<.5 ? recoil(burst,39,9) : 0;
   const warehouse = chapter===dollId ? warehouseShock(moving) : null;
   const shock = snag || wedge || warehouse ||
+    (!moving && t<shut+seal && rescueShock(stop.rescue,t)) ||
     (blow ? {x:stop.side*blow*5, y:blow*7, dim:Math.abs(blow)*.51} : null) ||
     (snare && !reduced ? snareShock(snare, t) : null);
   const dim = shock ? shock.dim :

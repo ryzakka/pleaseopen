@@ -669,7 +669,7 @@ function shopSlider(g, v, W, H) {
   const inside = v.phase === "slide" ? clamp((v.age - v.deadline) / .38) : 0;
   const lateral = (1 - run) ** 3;
   const depth = .4 * run + .6 * run * run;
-  const x = W * (.5 + v.side * (.61 * lateral - .11 * Math.sin(Math.PI * run)));
+  const x = W * (.5 + v.side * ((v.scramble ? .28 : .61) * lateral - .11 * Math.sin(Math.PI * run)));
   const floor = H * (.79 + .176 * depth + .228 * inside);
   const scale = H * (.48 + .43 * depth + inside * 1.57);
   shopBody(g, {
@@ -698,6 +698,7 @@ function shopThreshold(g, v, W, H) {
   if (v.saved) {
     if (v.leap) return drawLeaper(g,v.leap,Math.min(v.age,v.deadline),W,H);
     if (v.slideAt != null) return shopSlider(g, v, W, H);
+    if (v.scramble) return shopPursuit(g,v,W,H,3.2+v.age-v.phaseAt);
     if (v.follower == null) return;
     // During automatic closure a second body races into the narrowing gap.
     // This actor belongs to the pursuer, never to the rescued customer.
@@ -713,6 +714,8 @@ function shopThreshold(g, v, W, H) {
     });
     return;
   }
+  if (v.scramble && v.phase==="admit" && !v.breach && v.age-v.phaseAt>=.9)
+    return shopScramble(g,v,W,H);
   const { pose, ready, walk, rush, press } = shopMotion(v);
   const { role, age, side, exposure } = v;
   const sway = reduced ? 0 : Math.sin(age * 3.5);
@@ -936,8 +939,12 @@ function renderShop(v, seconds) {
     shopClock(g, w * 0.5, h * 0.17, 145, "06:00");
     return;
   }
-  const hit = v.slam && impactFrame(v.slam,age-v.slam.at,reduced);
   g.save();
+  if (!reduced && v.scramble && v.phase==="admit" && v.scramble!=="freeze") {
+    const dt=v.age-v.phaseAt-1.32;
+    if (dt>=0) g.translate(0,Math.sin(dt*41)*Math.exp(-dt*11)*h*.009);
+  }
+  const hit = v.slam && impactFrame(v.slam,age-v.slam.at,reduced);
   Distress.camera(g,distressFrame,w/2,h/2);
   if (hit) slamCamera(g,hit,w/2,h/2);
   const W = Math.round(w * (tall ? 0.924 : Math.max(0.565, Math.min(0.75, (0.99 * h) / w))));
@@ -1029,4 +1036,27 @@ function renderShop(v, seconds) {
     shopThreshold(g, v, W, H);
     g.restore();
   }
+}
+
+// A slider first appears between the shelves while the customer is down.
+// Resolve the normal rescue and shutter input only after they pass the sill.
+function shopPursuit(g,v,W,H,elapsed) {
+  const u=smooth((elapsed-1.08)/2.33);
+  if (!u) return;
+  shopBody(g,{role:v.slider,ghost:true,pose:6,age:v.age,reach:.64+.14*Math.sin(elapsed*14),
+    x:W*(.5+v.side*(.11+.17*u)), floor:H*(.57+.22*u),scale:H*(.18+.3*u)});
+}
+function shopScramble(g,v,W,H) {
+  const age=v.age-v.phaseAt;
+  shopPursuit(g,v,W,H,age);
+  const down=v.scramble==="freeze" ? 0 : smooth((age-1)/.37);
+  const crawl=v.scramble==="crawl";
+  const getUp=crawl ? 0 : smooth((age-1.65)/.65);
+  const run=smooth((age-(crawl?1.41:2.05))/(crawl?1.79:1.15));
+  const shift=run*run;
+  const weight=v.reduced ? 0 : Math.sin(16*age);
+  const pose=6*down*(1-getUp);
+  shopBody(g,{role:v.role,age:v.age,pose,reach:.66+.27*weight,step:run?[1,0,2,0][Math.floor(run*7)%4]:0,
+    x:W*(.51-v.side*(shift*1.28+.03*run)+weight*.009),floor:H*(.99+shift*.58),
+    scale:H*(1+.11*down+.16*run+.84*shift)});
 }

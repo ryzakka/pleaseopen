@@ -169,6 +169,26 @@ ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru
 | 102–202 | Akhir biasa | Normal Ending | ノーマルエンド |
 | 203 | Akhir sejati | True Ending | トゥルーエンド |
 
+## Pertolongan di ambang pintu
+
+Di lift Bab 02, 04, 06, 08, 09, 10 dan 11, seseorang yang hampir sampai
+bisa mendadak berhenti menoleh atau tersandung. Ada yang bangkit dan
+berlari, merangkak, bergeser mundur sambil mengawasi pengejar, atau
+menendang lepas setelah dua kali diseret. Mulai Bab 06, sesekali hantu
+sendirian juga meniru orang jatuh.
+
+Jika seseorang berbalik dan memapah temannya, tunggu angka penumpang
+bertambah dua sebelum menutup pintu. Keduanya melewati ambang bersamaan.
+Menutup terlalu awal bisa meninggalkan keduanya. Hantu terus mendekat
+selama mereka berusaha berdiri.
+
+Dalam satu perjalanan lift, variasi ini bisa absen atau muncul hingga dua
+kali dengan sedikitnya empat hentian lain di antaranya. Gerakannya tidak
+berulang. Bab 02 dan mode **Kurangi gerak** dibatasi satu kali. Di swalayan
+Bab 03, paling banyak satu pelanggan yang dikejar di bawah pintu gulung
+bisa tertegun, jatuh lalu bangkit, atau merangkak. Gunakan tombol turun
+segera setelah pelanggan lolos dan hantu meluncur ke celah.
+
 ## Saat penumpang disambar (Bab 07–11)
 
 Perhatikan penumpang terakhir. Ia bisa terjatuh dan diseret kakinya,
@@ -928,7 +948,7 @@ saat orang terjatuh maupun di lantai lain. Mode kurangi gerakan menonaktifkan re
 Sesekali hantu juga meniru orang yang panik. Peluangnya naik dari 12% ke 32% per perjalanan,
 maksimal sekali. Pada 35% kemunculan tersebut, penyamar ini juga jatuh.
 Wajahnya berubah saat ia mengangkat kepala, lalu ia berlari ke lift. Tekan
-**tombol tutup** segera setelah ia mulai berubah. Hanya satu orang atau hantu yang bisa jatuh tiap perjalanan.
+**tombol tutup** segera setelah ia mulai berubah. Batas satu kali ini berlaku untuk penyamar yang meniru kepanikan.
 Ada hantu yang berhenti menatap di depan lift sampai kamu menekan **tombol tutup**.
 Benturan, jejak tangan, atau cakaran bisa muncul paling banyak dua kali dalam
 satu perjalanan, dengan jeda setidaknya satu pertemuan hantu.
@@ -965,6 +985,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `game.js` mengatur status permainan dan menggambar adegan serta animasi penumpang di Canvas.
 - `haunting.js` memilih gangguan selama lift turun dan menggambar sosok di kaca serta kemunculannya kembali di lorong.
 - `impacts.js` memilih respons hantu saat pintu ditutup dan mengatur efek benturan pada lift.
+- `rescue.js` mengatur pertolongan dekat pintu. Aset `lastReach.webp` dan `pitReach.webp` berisi pose utuh penumpang dan pekerja, termasuk saat saling menopang.
 - `abduction.js` menggambar perlawanan saat kaki dicengkeram dan penumpang yang terseret di balik kaca.
 - `hunters.js` memilih pola kejar dan menggambar dua belas sosok. `gait.js` mengatur jarak dan waktu kontak untuk animasi serta suara.
 - `omens.js` memilih dan menggambar enam penampakan khusus sekolah, rumah sakit dan pabrik.

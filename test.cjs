@@ -6727,3 +6727,116 @@ test("Facial joints follow rectangular close-ups and cropped supermarket rows",(
   assert.equal(fright.portraitIndex("last",{width:1122},282.5,1123),17);
   assert.equal(fright.portraitIndex("huntFaces",{width:1448},1088,726),11);
 });
+
+const brink = require("./rescue.js");
+function escapeStop(pattern="HHG",rate=1.27) {
+  return {rate,actors:Array.from(pattern,(kind,i)=>({kind,at:4+i}))};
+}
+
+test("A helper turns back and crosses with the survivor, or both stay behind",()=>{
+  for (const id of [1,2,4,3,5,9,10]) {
+    for (const soft of [true,false]) {
+      const s=escapeStop();
+      brink.plan([{},s,{}],id,1,seal,soft,null,()=>0);
+      const {kind,friend,human,spirit,safe,danger}=s.rescue;
+      assert.equal(kind,"help");
+      assert.deepEqual(s.actors,[friend,human,spirit]);
+      assert.equal(friend.at,human.at);
+      const [,lo]=brink.rules[id];
+      assert.ok(Math.abs(danger-safe-seal-lo-(soft?.52:0))<1e-8);
+      const blocked=(a,at)=>blockedByDoor(a.at,at*s.rate,seal*s.rate);
+      for (const passenger of [friend,human]) {
+        assert.ok(blocked(passenger,safe-seal));
+        assert.ok(!blocked(passenger,safe));
+      }
+      assert.ok(blocked(spirit,danger-seal));
+      assert.ok(!blocked(spirit,danger-seal+.002));
+    }
+  }
+});
+
+test("Late escapes skip protected scenes, the opening, transit and the mannequin lift",()=>{
+  for (const id of [0,6,7,8,11]) {
+    const levels=Array.from({length:12},()=>escapeStop());
+    brink.plan(levels,id,1,seal,false,null,()=>0);
+    assert.ok(levels.every(s=>!s.rescue));
+  }
+  const levels=Array.from({length:10},()=>escapeStop());
+  Object.assign(levels[1],{odd:true});
+  levels[2].actors[0].leap={};
+  levels[3].actors[0].chair=true;
+  levels[7].snare={};
+  levels[8].clash={};
+  brink.plan(levels,10,1,seal,false,{index:4,echo:6},()=>0);
+  assert.ok(levels.every(s=>!s.rescue));
+});
+
+test("Random rescues preserve targets, space incidents and keep the ghost advancing",()=>{
+  let seed=1234;
+  const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2**32);
+  const seen=new Set();
+  for(const id of [1,2,4,3,5,9,10]){
+    for(let pass=0;pass<80;pass++){
+      const levels=Array.from({length:23},(_,i)=>escapeStop(["HH","H","HG","G","HHG"][i%5]));
+      const count=s=>s.actors.filter(a=>a.kind==="H").length;
+      const before=levels.map(count);
+      const soft=pass%3===0;
+      brink.plan(levels,id,1,seal,soft,null,random);
+      assert.deepEqual(levels.map(count),before);
+      const kinds=new Set();
+      let last=-10;
+      for(const [i,s] of levels.entries()){
+        const c=s.rescue;
+        if(!c)continue;
+        assert.ok(i-last>=5);
+        last=i;
+        assert.ok(!kinds.has(c.kind));
+        kinds.add(c.kind);
+        seen.add(c.kind);
+        assert.equal(s.actors.at(-1),c.spirit);
+        assert.ok(s.actors.slice(0,-1).every(a=>a.kind==="H" && a.at<c.spirit.at));
+        if(c.kind==="mimic")assert.ok(id>=3 && !count(s) && c.warning<c.danger-seal);
+        let depth=Infinity;
+        for(let t=c.hit-2.94;t<c.danger;t+=.04){
+          const m=brink.pose(c,t);
+          assert.ok(m.depth<=depth && m.height>0 && Number.isFinite(m.base));
+          depth=m.depth;
+        }
+        assert.ok(brink.pose(c,c.danger).depth<1e-8);
+      }
+      assert.ok(kinds.size<=(id===1||soft?1:2));
+    }
+  }
+  assert.deepEqual(seen,new Set(["rise","back","ankle","crawl","freeze","help","mimic"]));
+});
+
+test("Minazuki only extends one regular slider rescue and preserves its emergency drop",()=>{
+  const queue=[{slider:0,ghost:true},{slider:2,jumper:true},{slider:1,double:true},{},{slider:0},{slider:3}];
+  brink.shop(queue,()=>0);
+  assert.deepEqual(queue.filter(v=>v.scramble),[queue[4]]);
+  for(const scramble of ["rise","crawl","freeze"])for(const miss of [false,true]){
+    const v=waitingShop({hour:5,role:1,slider:2,scramble});
+    const sounds=[];
+    const wait=dt=>waitShop(v,dt,c=>sounds.push(c));
+    holdShopToLimit(v,wait);
+    wait(.5);
+    assert.ok(shopInput(v,true));
+    wait(2.78);
+    assert.ok(!sounds.includes("board") && !v.saved);
+    wait(.73);
+    assert.ok(v.saved && v.phase==="slide");
+    assert.equal(sounds.filter(x=>x==="board").length,1);
+    assert.equal(sounds.includes("palm"),scramble!=="freeze");
+    if(!miss)assert.ok(shopInput(v,false));
+    wait(3);
+    assert.equal(v.result,miss?"lost":"saved");
+  }
+});
+
+test("Even the longest mine route can run without a last-second escape",()=>{
+  const levels=Array.from({length:35},()=>escapeStop("HG"));
+  let rolls=0;
+  brink.plan(levels,10,1,seal,false,null,()=>++rolls<=10?.6:0);
+  assert.equal(rolls,10);
+  assert.ok(levels.every(s=>!s.rescue));
+});

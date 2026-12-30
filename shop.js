@@ -358,9 +358,16 @@ function shopTick(v, dt, cue = () => {}) {
     if (v.breach && elapsed >= 0.85) v.result = "lost";
     if (!v.breach) {
       if (crossed(v.phaseAt + 0.77)) cue("in");
-      if (crossed(v.phaseAt + 1.22)) cue("in");
-      if (crossed(v.phaseAt + 1.67)) cue("board");
-      if (elapsed >= 2.03) {
+      const delay=v.scramble ? 1.17 : 0;
+      if (v.scramble && crossed(v.phaseAt+1.04)) cue("plead");
+      if (v.scramble && v.scramble!=="freeze") {
+        if (crossed(v.phaseAt+1.32)) cue("palm");
+        if (crossed(v.phaseAt+1.67)) cue("drag");
+        if (v.scramble==="crawl" && crossed(v.phaseAt+2.11)) cue("palm");
+      }
+      if (crossed(v.phaseAt + 1.22 + delay)) cue(v.scramble==="crawl"?"drag":"in");
+      if (crossed(v.phaseAt + 1.67 + delay)) cue("board");
+      if (elapsed >= 2.03 + delay) {
         v.saved = true;
         if (v.jumper) {
           shopChange(v,"slide");
@@ -377,7 +384,7 @@ function shopTick(v, dt, cue = () => {}) {
     shopChange(v, "slide");
     v.from = v.position;
     v.slideAt = v.age;
-    v.deadline = v.age + 1.31 - v.hour * .06 + (v.reduced ? .65 : 0);
+    v.deadline = v.age + (v.scramble ? 1.5-v.hour*.08 : 1.31-v.hour*.06) + (v.reduced ? .65 : 0);
     cue("skid");
   } else if (v.phase === "seal" && v.saved && v.follower!=null && !v.pursued && v.position<=.24) {
     v.pursued = true;
@@ -432,6 +439,7 @@ function startShop() {
   cab.style.removeProperty("--outage");
   state = "visit";
   t = 0;
+  Rescue.shop(shift.queue);
   visitor = shopVisit(shift.queue[0], reduced);
   el("capacity").textContent = "";
   el("aboard").textContent = "00";
