@@ -6,7 +6,7 @@ let distressFrame = null;
 // Only unlisted stops have a lead-in. Normal passengers and the mannequin
 // inspection window must never give away the identity of the visitor.
 function impendingJam() {
-  if (reduced || chapter===ventId || chapter === shopId) return null;
+  if (reduced || chapter===shinkId || chapter===ventId || chapter === shopId) return null;
   if (state === "travel" && stop.snag)
     return Distress.warning(stop.snag.release - (t-hold));
   if (state !== "visit" || isFinite(shut)) return null;
@@ -26,7 +26,7 @@ function drillProgress(event) {
   return index / Math.max(1,stops.length-2);
 }
 function doorTarget() {
-  if (chapter===ventId) return;
+  if (chapter===shinkId || chapter===ventId) return;
   if (state === "travel" && stop.snag && t-hold >= stop.snag.release)
     return [stop.snag, "cage", t-hold];
   if (state !== "visit") return;
@@ -44,7 +44,7 @@ function doorTarget() {
 function beginDrill(event, kind, now) {
   delete event.counter;
   const signal = kind === "signal";
-  const p = challengePattern(chapterNumber(chapter), event, kind, reduced,
+  const p = challengePattern(challengeNumber(chapter), event, kind, reduced,
     Math.random, drillProgress(event), previousPattern);
   if (!signal) previousPattern=p.signature;
   const deadline = signal ? stop.pursuer.at : event.deadline;
@@ -201,6 +201,7 @@ function bindDoorActions() {
   }
   function cancel(id) {
     const c = contacts.get(id);
+    if(c?.train)Shink.release(c.train,id);
     if (c?.vent) Vent.release(c.vent,id);
     if (c?.shop) releaseShop(c.shop, true);
     if (drill?.source === id) drill.p.held = null;
@@ -210,7 +211,8 @@ function bindDoorActions() {
     const c = contacts.get(id);
     if (!c) return;
     contacts.delete(id);
-    if (c.vent) Vent.release(c.vent,id);
+    if(c.train)Shink.release(c.train,id);
+    else if (c.vent) Vent.release(c.vent,id);
     else if (c.shop) releaseShop(c.shop, false);
     else if (c.drill === drill && drill) drillAction(c.open, true, id);
   }
@@ -227,6 +229,13 @@ function bindDoorActions() {
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
       if (e.button !== 0 || busPause.open) return;
+      if(chapter===shinkId && state==="visit"){
+        e.preventDefault();
+        if(!e.isPrimary || !pressShink(open,e.pointerId))return;
+        button.setPointerCapture(e.pointerId);
+        contacts.set(e.pointerId,{train:trainVisit});
+        return;
+      }
       if (chapter===ventId && state==="visit" && (open || ventVisit.odd)) {
         e.preventDefault();
         if(!e.isPrimary || !(open?Vent.tug(ventVisit,e.pointerId,ventSound):Vent.press(ventVisit,ventSound,e.pointerId)))return;
@@ -252,6 +261,13 @@ function bindDoorActions() {
     for (const name of ["pointercancel","lostpointercapture"])
       button.addEventListener(name, e => cancel(e.pointerId));
     button.onclick = e => {
+      if(chapter===shinkId){
+        if(!e.detail && !e.pointerType && !busPause.open && state==="visit"){
+          pressShink(open,"click");
+          Shink.release(trainVisit,"click");
+        }
+        return;
+      }
       if (drill) {
         // A physical click has already been consumed on pointerdown.
         if (!e.detail) drillAction(open,false,"click");
@@ -282,6 +298,13 @@ function bindDoorActions() {
   }
   document.addEventListener("keydown", e => {
     if (busPause.open) return;
+    if(chapter===shinkId && state==="visit" && !el("trainer").open &&
+        (["Space","ArrowUp"].includes(e.code) || (e.code==="Enter" && [closeButton,el("railOpen")].includes(e.target)))) {
+      e.preventDefault();e.stopImmediatePropagation();
+      const left=e.code==="ArrowUp" || (e.code==="Enter" && e.target===el("railOpen"));
+      if(!e.repeat && !contacts.has(e.code) && pressShink(left,e.code))contacts.set(e.code,{train:trainVisit});
+      return;
+    }
     if (chapter===ventId && state==="visit" && !el("trainer").open && ventVisit.odd &&
         (e.code==="Space" || (e.code==="Enter" && e.target===closeButton))) {
       e.preventDefault();

@@ -4,7 +4,7 @@ const languages = {
   id: {
     tower: "Menara Sunyi",
     page: {locale:"id_ID",
-      description:"Biarkan yang hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 13 bab horor Jepang retro langsung di browser.",
+      description:"Biarkan yang hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 14 bab horor Jepang retro langsung di browser.",
       imageAlt:"Sosok berambut panjang mencengkeram pintu lift di bawah lampu merah."},
     language: "Bahasa",
     settings: "Pengaturan",
@@ -21,7 +21,7 @@ const languages = {
     tapMode: "Pola ketukan",
     arrowMode: "Ketukan arah",
     unavailable: "Buka gim melalui HTTPS untuk memakai kode.",
-    tagline: "Tiga belas bab. Satu malam.\nAntar yang masih hidup pulang.",
+    tagline: "Empat belas bab. Satu malam.\nAntar yang masih hidup pulang.",
     headphones: "Gunakan headphone untuk pengalaman terbaik",
     start: "Mulai bermain",
     resume: "Lanjutkan",
@@ -52,6 +52,7 @@ const languages = {
     },
     cadence: {wait: "Tunggu", tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Dorong","wrist":"Bebaskan diri","fall":"Panjat","gate":"Kisi"},
+    shink: {"enter": "Naik kereta", "car": "Gerbong", "open": "Buka pintu", "close": "Tutup pintu", "action": "Lempar", "wait": "Biarkan mereka lewat.", "exit": "Kabin masinis", "lost": "Zombie menerobos", "aboard": "Penumpang selamat", "view": "Shinkansen"},
     vent: {"enter":"Naik ke plafon","room":"Ruang","open":"Buka ventilasi","close":"Tutup ventilasi","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga darurat","lost":"Sesuatu ikut naik","view":"Rumah Sakit Jiwa","aboard":"Orang di atas plafon"},
     ventRecord: (rooms, n) => "Ruang 01–" + rooms + " · " + n + " orang",
     lessons: [
@@ -62,7 +63,8 @@ const languages = {
       ["Bus terakhir", "Di bab 05, naikkan sebanyak mungkin penumpang. Setiap kali mereka turun di terminal, bus berangkat lagi. Skor terus bertambah.", "Waspadai sosok yang meniru penumpang. Ketuk ikon jeda atau tekan P untuk berhenti sejenak."],
       ["KRL malam", "Di bab 07, tekan hijau untuk membuka pintu di setiap stasiun. Tunggu manusia naik. Tekan jingga untuk menutup sebelum hantu masuk.", "Spasi untuk pintu biasa. Saat disergap, ikuti lampu. Ketuk ← hijau atau → jingga sesuai urutan. Tanda Ⅱ berarti tunggu lampu menyala lagi."],
       ["Di atas plafon","Bab 09. Tombol kisi (Spasi) membuka dan menutup ventilasi. Saat tangan menyala, tahan atau ketuk tombol tangan (↑) sesuai petunjuk. Jika muncul angka, lepas lalu ketuk sebanyak itu.","Awasi wajah dan tangan mereka. Jika hantu masuk, permainan berakhir. Saat ada gangguan, ikuti tombol yang menyala. Jika diminta diam, jangan sentuh keduanya."],
-      ["Gudang Manekin","Di Bab 13, amati barang bawaan pegawai. Manekin patah bisa aman. Amati baik-baik. Kepalanya mungkin miring sedikit atau kelingkingnya bergerak sekejap. Putaran tersendat itu wajar. Waspadai pergelangan tangan atau kepala penari yang bergerak sendiri.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup."],
+      ["Shinkansen", "Bab 10. Buka pintu dengan tombol kanan (Spasi). Gunakan tangan kiri (↑) untuk melempar koper atau tabung. Ketuk atau tahan sesuai isyarat.", "Saat pintu tertahan, ikuti pola kedua tombol. Tutup setelah orang terakhir. Menutup lebih awal akan meninggalkan penumpang."],
+      ["Gudang Manekin","Di Bab 14, amati barang bawaan pegawai. Manekin patah bisa aman. Amati baik-baik. Kepalanya mungkin miring sedikit atau kelingkingnya bergerak sekejap. Putaran tersendat itu wajar. Waspadai pergelangan tangan atau kepala penari yang bergerak sendiri.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
     ok: "Mengerti",
@@ -210,6 +212,7 @@ const languages = {
       "“Kalian sudah melihat matahari?”",
       "“Kalian juga melihat kepalanya menoleh?”",
       "“Jangan lepas tanganku.”",
+      "“Masih ada orang di gerbong belakang!”",
     ],
     chapters: [
       {
@@ -342,6 +345,7 @@ const languages = {
         roles: ["Perawat","Pasien","Petugas","Pengunjung"],
         panel: "TSUKISHIRO",
       },
+      {"name": "Shinkansen", "site": "Stasiun Hoshimi", "intro": "Kereta terakhir tertahan di peron. Dari gerbong delapan, aku mendengar pintu dipukul dari dalam.", "warning": "Buka pintu kanan untuk penumpang. Ikuti isyarat tangan untuk melempar barang. Tutup segera setelah orang terakhir lewat.", "outside": "Di kabin masinis, kudengar mereka bernapas lega.", "waiting": "Masih ada yang menggedor kaca saat kami pergi.", "roles": ["Kondektur", "Penumpang", "Pegawai", "Mahasiswi", "Ayah"], "panel": "HOSHIMI"},
     ],
     endings: [
       {
@@ -364,7 +368,7 @@ const languages = {
   "ms-MY": {
     tower: "Menara Sunyi",
     page: {locale:"ms_MY",
-      description:"Benarkan yang masih hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 13 bab seram Jepun retro dalam pelayar anda.",
+      description:"Benarkan yang masih hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 14 bab seram Jepun retro dalam pelayar anda.",
       imageAlt:"Susuk berambut panjang mencengkam pintu lif di bawah cahaya merah."},
     language: "Bahasa",
     settings: "Tetapan",
@@ -381,7 +385,7 @@ const languages = {
     tapMode: "Corak ketikan",
     arrowMode: "Ketikan ikut arah",
     unavailable: "Buka permainan melalui HTTPS untuk menggunakan kod.",
-    tagline: "Tiga belas bab. Satu malam.\nBawa yang terselamat pulang.",
+    tagline: "Empat belas bab. Satu malam.\nBawa yang terselamat pulang.",
     headphones: "Gunakan fon kepala untuk pengalaman terbaik",
     start: "Mula bermain",
     resume: "Teruskan",
@@ -412,6 +416,7 @@ const languages = {
     },
     cadence: {wait: "Tunggu", tap: "Ketik", beat: "Ikut rentak", now: "Ketik!", stop: "Jangan ketik", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Tolak","wrist":"Bebaskan diri","fall":"Panjat","gate":"Jeriji"},
+    shink: {"enter": "Naik tren", "car": "Koc", "open": "Buka pintu", "close": "Tutup pintu", "action": "Baling", "wait": "Biarkan mereka masuk.", "exit": "Kabin pemandu", "lost": "Zombi menerobos", "aboard": "Penumpang selamat", "view": "Shinkansen"},
     vent: {"enter":"Naik ke siling","room":"Bilik","open":"Buka jeriji","close":"Tutup jeriji","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga kecemasan","lost":"Ada yang ikut naik","view":"Hospital Psikiatri","aboard":"Orang di atas siling"},
     ventRecord: (rooms, n) => "Bilik 01–" + rooms + " · " + n + " orang",
     lessons: [
@@ -422,7 +427,8 @@ const languages = {
       ["Bas terakhir", "Dalam bab 05, bawa seramai mungkin penumpang. Setiap kali mereka turun di terminal, bas bergerak semula. Markah terus bertambah.", "Awas, ada yang menyamar sebagai penumpang. Ketik ikon jeda atau tekan P untuk berhenti sebentar."],
       ["Tren malam", "Dalam bab 07, tekan butang hijau untuk membuka pintu di setiap stesen. Tunggu manusia naik. Tekan butang jingga untuk menutup pintu sebelum hantu masuk.", "Tekan bar ruang untuk pintu biasa. Apabila diserang, ikut lampu. Ketik ← hijau atau → jingga mengikut turutan. Apabila Ⅱ muncul, tunggu lampu menyala semula."],
       ["Di atas siling","Bab 09. Butang jeriji (bar ruang) membuka dan menutup lubang udara. Apabila butang tangan (↑) menyala, tekan dan tahan atau ketik mengikut arahan. Jika nombor muncul, lepaskan dan ketik sebanyak itu.","Perhatikan muka dan tangan mereka. Jika hantu masuk, permainan tamat. Ketika diganggu, ikut butang yang menyala. Jika disuruh diam, jangan sentuh kedua-duanya."],
-      ["Gudang patung peraga", "Bab 13. Perhatikan patung yang dibawa pekerja. Patung yang patah mungkin selamat. Kepalanya mungkin senget sedikit atau jari kelingkingnya bergerak seketika. Putaran tapak kadangkala tersekat. Awas jika pergelangan tangan atau kepala penari bergerak sendiri.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup."],
+      ["Shinkansen", "Bab 10. Buka pintu di kanan (Spasi). Guna tangan kiri (↑) untuk membaling beg atau alat pemadam api. Ketik atau tahan mengikut isyarat.", "Jika pintu tersekat, ikut pola kedua-dua butang. Tutup selepas orang terakhir masuk. Penumpang lain akan tertinggal jika ditutup awal."],
+      ["Gudang patung peraga", "Bab 14. Perhatikan patung yang dibawa pekerja. Patung yang patah mungkin selamat. Kepalanya mungkin senget sedikit atau jari kelingkingnya bergerak seketika. Putaran tapak kadangkala tersekat. Awas jika pergelangan tangan atau kepala penari bergerak sendiri.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup."],
     ],
     motion: "Lampu mungkin berkelip. Aktifkan Kurangkan Gerakan pada peranti dan muatkan semula halaman untuk mematikan kesan ini.",
     ok: "Faham",
@@ -570,6 +576,7 @@ const languages = {
       "“Kamu dah nampak matahari?”",
       "“Kamu pun nampak kepala patung itu berpaling?”",
       "“Jangan lepaskan tangan saya.”",
+      "“Masih ada orang di koc belakang!”",
     ],
     chapters: [
       {
@@ -679,6 +686,7 @@ const languages = {
         roles: ["Jururawat","Pesakit","Petugas","Pelawat"],
         panel: "TSUKISHIRO",
       },
+      {"name": "Shinkansen", "site": "Stesen Hoshimi", "intro": "Kereta api terakhir terkandas di platform. Dari koc lapan, aku terdengar pintu diketuk dari dalam.", "warning": "Buka pintu di kanan. Ikut isyarat tangan untuk membaling barang. Tutup sebaik sahaja penumpang terakhir masuk.", "outside": "Di kabin pemandu, mereka menarik nafas lega.", "waiting": "Masih ada yang mengetuk cermin semasa kami pergi.", "roles": ["Konduktor", "Penumpang", "Pekerja", "Pelajar", "Bapa"], "panel": "HOSHIMI"},
     ],
     endings: [
       { title: "Pengakhiran buruk", voice: "Banyak tingkap masih bercahaya.", last: "Lampu di hentian bas masih berkelip." },
@@ -689,7 +697,7 @@ const languages = {
   en: {
     tower: "The Silent Tower",
     page: {locale:"en_US",
-      description:"Let the living in. Close the doors before the ghosts follow. Play 13 chapters of retro Japanese horror in your browser.",
+      description:"Let the living in. Close the doors before the ghosts follow. Play 14 chapters of retro Japanese horror in your browser.",
       imageAlt:"A long-haired figure grips the elevator doors under a red light."},
     language: "Language",
     settings: "Settings",
@@ -706,7 +714,7 @@ const languages = {
     tapMode: "Tap patterns",
     arrowMode: "Directional taps",
     unavailable: "Open the game over HTTPS to use a code.",
-    tagline: "Thirteen chapters. One night.\nGet the living home.",
+    tagline: "Fourteen chapters. One night.\nGet the living home.",
     headphones: "Headphones recommended",
     start: "Start game",
     resume: "Continue",
@@ -737,6 +745,7 @@ const languages = {
     },
     cadence: {wait: "Wait", tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Hold", keep: "Hold…", release: "Release!"},
     ventOdd: {"chase":"Crawl","still":"Don't move","ward":"Push away","wrist":"Break free","fall":"Climb","gate":"Grille"},
+    shink: {"enter": "Board train", "car": "Car", "open": "Open door", "close": "Close door", "action": "Throw", "wait": "Let them through.", "exit": "Driver’s cab", "lost": "The infected broke through", "aboard": "Passengers saved", "view": "Shinkansen"},
     vent: {"enter":"Enter crawlspace","room":"Room","open":"Open vent","close":"Close vent","pull":"PULL","wait":"Watch who looks up.","exit":"Fire escape","lost":"Something followed you up","view":"Psychiatric Hospital","aboard":"People in the crawlspace"},
     ventRecord: (rooms, n) => "Rooms 01–" + rooms + " · " + n + (n===1 ? " person" : " people"),
     lessons: [
@@ -747,7 +756,8 @@ const languages = {
       ["Last bus", "Pick up as many people as you can in chapter 05. Everyone gets off at the terminal, then the bus sets out again. Your score carries over.", "Watch for ghosts copying other riders. Tap pause or press P to take a break."],
       ["Night train", "In chapter 07, press green to open at each station. Let people board, then press orange to close before a ghost gets in.", "Space operates normal doors. During an attack, follow the lights. Tap ← green or → orange in order. At Ⅱ, wait for the light to return."],
       ["Above the ceiling","Chapter 09. Use the grille switch (Space) to open and close the vent. When the hand lights up, hold or tap it (↑) as shown. If a number appears, let go and tap that many times.","Watch their faces and hands. One spirit gets in and it’s over. If interrupted, follow the lit switch. When told to keep still, touch neither switch."],
-      ["Mannequin Storage","In Chapter 13, watch what the staff carry. Broken mannequins can be safe. Watch for a slight tilt of the head or a brief twitch of the little finger. The turntable may stutter on its own. Watch for a wrist or a head moving on its own.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close."],
+      ["Shinkansen", "Chapter 10. Open with the right switch (Space). Use the left hand (↑) to throw luggage or an extinguisher. Tap or hold as shown.", "If the door jams, follow the cues on both switches. Close after the last person. Closing early leaves the others behind."],
+      ["Mannequin Storage","In Chapter 14, watch what the staff carry. Broken mannequins can be safe. Watch for a slight tilt of the head or a brief twitch of the little finger. The turntable may stutter on its own. Watch for a wrist or a head moving on its own.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
     ok: "Got it",
@@ -895,6 +905,7 @@ const languages = {
       "“Can you see the sun yet?”",
       "“Did you see it turn its head too?”",
       "“Don’t let go of my hand.”",
+      "“There’s still someone in the rear car!”",
     ],
     chapters: [
       {
@@ -1027,6 +1038,7 @@ const languages = {
         roles: ["Nurse","Patient","Orderly","Visitor"],
         panel: "TSUKISHIRO",
       },
+      {"name": "Shinkansen", "site": "Hoshimi Station", "intro": "The last train is stranded at the platform. From car eight I hear someone pounding on the doors from inside.", "warning": "Open the door on the right. Follow the hand signal to throw luggage. Close as soon as the last passenger crosses.", "outside": "In the cab I could hear them breathing again.", "waiting": "They were still beating on the glass when we left.", "roles": ["Conductor", "Passenger", "Office worker", "Student", "Father"], "panel": "HOSHIMI"},
     ],
     endings: [
       {
@@ -1049,7 +1061,7 @@ const languages = {
   ja: {
     tower: "静寂の塔",
     page: {locale:"ja_JP",
-      description:"生きている人を中へ。幽霊が入る前に扉を閉めろ。全13章のレトロ和風ホラーをブラウザで体験。",
+      description:"生きている人を中へ。幽霊が入る前に扉を閉めろ。全14章のレトロ和風ホラーをブラウザで体験。",
       imageAlt:"赤い照明の下、長い髪の人影がエレベーターの扉をつかんでいる。"},
     language: "言語",
     settings: "設定",
@@ -1066,7 +1078,7 @@ const languages = {
     tapMode: "タップ練習",
     arrowMode: "左右の操作",
     unavailable: "コードを使うにはHTTPSで開いてください。",
-    tagline: "十三の章。一つの夜。\n生きている人を家に届けろ。",
+    tagline: "十四の章。一つの夜。\n生きている人を家に届けろ。",
     headphones: "ヘッドホンでのプレイを推奨します",
     start: "ゲーム開始",
     resume: "続きから",
@@ -1097,6 +1109,7 @@ const languages = {
     },
     cadence: {wait: "待て", tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
     ventOdd: {"chase":"這って逃げろ","still":"動くな","ward":"押し返せ","wrist":"振りほどけ","fall":"よじ登れ","gate":"格子"},
+    shink: {"enter": "乗車する", "car": "車両", "open": "扉を開ける", "close": "扉を閉める", "action": "投げる", "wait": "乗客を通せ。", "exit": "運転室", "lost": "感染者が侵入した", "aboard": "救出した乗客", "view": "新幹線"},
     vent: {"enter":"天井裏へ","room":"部屋","open":"通気口を開ける","close":"通気口を閉める","pull":"引け","wait":"見上げる顔を確かめろ。","exit":"非常階段","lost":"何かが登ってきた","view":"廃精神科病院","aboard":"天井裏の人数"},
     ventRecord: (rooms, n) => "部屋 01–" + rooms + " · " + n + "人",
     lessons: [
@@ -1107,7 +1120,8 @@ const languages = {
       ["終バス", "第05章はできるだけ多くの人を乗せます。全員が終点で降りても、運行と乗車人数の記録は続きます。", "乗客をまねる幽霊に注意。一時停止ボタンかPキーで休憩できます。"],
       ["終電", "第07章では各駅で緑のボタンを押して扉を開けます。人が乗ったら幽霊が入る前に橙のボタンで閉めましょう。", "通常はスペースで開閉。襲われたら光るボタンを順に押す。緑は左キー、橙は右キー。Ⅱで再点灯を待つ。"],
       ["天井裏","第09章。格子ボタン（スペース）で通気口を開閉する。手のボタン（↑）が光ったら、指示に従って長押しか連打。数字が出たら一度離し、その回数だけ押せ。","顔と手をよく見ろ。霊を一体でも入れたら終わりだ。異変が起きたら光るボタンに従え。「動くな」と出たら両方から手を離せ。"],
-      ["マネキン倉庫","第13章では従業員の荷物を見ろ。壊れていても安全なことがある。首がわずかに傾いたり、小指が一瞬動いたりしないか、よく見ろ。回転台が一瞬止まるのは普通だ。手首や首だけが動いたら危険だ。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。"],
+      ["新幹線", "第10章。右のボタン（スペース）で扉を開ける。左の手（↑）で鞄や消火器を投げる。表示に従って連打か長押し。", "扉を押さえられたら両方のボタンの合図に従う。最後の一人が通ったら閉めよう。早く閉めると乗客が取り残される。"],
+      ["マネキン倉庫","第14章では従業員の荷物を見ろ。壊れていても安全なことがある。首がわずかに傾いたり、小指が一瞬動いたりしないか、よく見ろ。回転台が一瞬止まるのは普通だ。手首や首だけが動いたら危険だ。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
     ok: "わかった",
@@ -1255,6 +1269,7 @@ const languages = {
       "「もう、お日さまは見えるかい」",
       "「今、首が動いたの、見えた？」",
       "「手を離さないで」",
+      "「後ろの車両にまだ人が！」",
     ],
     chapters: [
       {
@@ -1387,6 +1402,7 @@ const languages = {
         roles: ["看護師","患者","職員","見舞客"],
         panel: "TSUKISHIRO",
       },
+      {"name": "新幹線", "site": "星見駅", "intro": "最終列車がホームに停まったままだ。八号車で、誰かが内側から扉を叩いている。", "warning": "右のボタンで扉を開け、手の合図で荷物を投げろ。最後の一人が通ったらすぐ閉めろ。", "outside": "運転室で、ようやく皆の安堵の息が聞こえた。", "waiting": "あの窓を叩く音が、まだ耳に残っている。", "roles": ["車掌", "乗客", "会社員", "学生", "父親"], "panel": "HOSHIMI"},
     ],
     endings: [
       {
@@ -1409,7 +1425,7 @@ const languages = {
   "zh-Hans": {
     tower: "寂静之塔",
     page: {locale:"zh_CN",
-      description:"让活人进来，赶在幽灵跟进来之前关上门。在浏览器中体验全 13 章复古日式恐怖游戏。",
+      description:"让活人进来，赶在幽灵跟进来之前关上门。在浏览器中体验全 14 章复古日式恐怖游戏。",
       imageAlt:"红灯下，一个长发人影紧抓着电梯门。"},
     language: "语言",
     settings: "设置",
@@ -1426,7 +1442,7 @@ const languages = {
     tapMode: "点击节奏",
     arrowMode: "方向点击",
     unavailable: "请通过 HTTPS 打开游戏以使用代码。",
-    tagline: "十三章故事，漫漫一夜。\n送活着的人回家。",
+    tagline: "十四章故事，漫漫一夜。\n送活着的人回家。",
     headphones: "建议佩戴耳机",
     start: "开始游戏",
     resume: "继续游戏",
@@ -1457,6 +1473,7 @@ const languages = {
     },
     cadence: {wait: "等待", tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
     ventOdd: {"chase":"快爬","still":"别动","ward":"推开","wrist":"挣脱","fall":"爬上去","gate":"格栅"},
+    shink: {"enter": "上车", "car": "车厢", "open": "开门", "close": "关门", "action": "投掷", "wait": "让乘客通过。", "exit": "驾驶室", "lost": "感染者闯了进来", "aboard": "获救乘客", "view": "新干线"},
     vent: {"enter":"爬进吊顶","room":"房间","open":"打开通风口","close":"关闭通风口","pull":"拉","wait":"看清抬头的人。","exit":"消防梯","lost":"有东西跟上来了","view":"废弃精神病院","aboard":"吊顶内的人数"},
     ventRecord: (rooms, n) => "房间 01–" + rooms + " · " + n + "人",
     lessons: [
@@ -1467,7 +1484,8 @@ const languages = {
       ["末班公交", "第05章中，尽量多接乘客。到终点站后，乘客全部下车，公交车会再次出发，人数继续累计。", "当心模仿其他乘客的鬼。轻触暂停按钮或按P键可暂停游戏。"],
       ["夜班电车", "第07章中，每到一站，按绿色按钮开门。等乘客上车，在鬼进来之前按橙色按钮关门。", "平时可用空格键开关车门。遇袭时按顺序点击亮起的按钮。←是绿色，→是橙色。遇到Ⅱ，等灯重新亮起。"],
       ["天花板上","第09章。按格栅键（空格）开关通风口。手掌键（↑）亮起后，按提示长按或连点。出现数字时先松开，再按显示的次数点击。","看清脸和手。放进一个幽灵就会失败。遇到异常时，按提示操作亮起的按键。看到“别动”时，两个键都不要碰。"],
-      ["人体模型仓库","第13章要观察员工搬运的模型。残缺的模型也可能安全。仔细看，头可能微微一偏，小指也可能只动一下。转台偶尔卡顿是正常的。留意手腕或头部是否自己动了。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。"],
+      ["新干线", "第10章。用右键（空格）开门。按左侧手掌键（↑）扔出行李或灭火器。根据提示连点或长按。", "门被卡住时，根据提示交替使用两个按键。最后一人通过后马上关门。过早关门会落下乘客。"],
+      ["人体模型仓库","第14章要观察员工搬运的模型。残缺的模型也可能安全。仔细看，头可能微微一偏，小指也可能只动一下。转台偶尔卡顿是正常的。留意手腕或头部是否自己动了。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。"],
     ],
     motion: "游戏中有闪烁灯光。要关闭闪烁，请在设备上开启减少动态效果，然后重新加载页面。",
     ok: "知道了",
@@ -1620,6 +1638,7 @@ const languages = {
       "“你们看到太阳了吗？”",
       "“你也看见它转头了吗？”",
       "“别松开我的手。”",
+      "“后面的车厢还有人！”",
     ],
     chapters: [
       {
@@ -1753,6 +1772,7 @@ const languages = {
         roles: ["护士","病人","护工","访客"],
         panel: "TSUKISHIRO",
       },
+      {"name": "新干线", "site": "星见站", "intro": "末班列车停在站台。我在八号车厢听见有人从里面拍门。", "warning": "按右键开门，看到手掌提示就投掷物品。最后一人通过后立即关门。", "outside": "到了驾驶室，我才听见大家松了一口气。", "waiting": "离开时，身后还传来拍打玻璃的声音。", "roles": ["列车员", "旅客", "上班族", "学生", "父亲"], "panel": "HOSHIMI"},
     ],
     endings: [
       { title: "坏结局", voice: "还有那么多扇窗亮着灯。", last: "呼叫按钮的灯还在闪。" },
@@ -1763,7 +1783,7 @@ const languages = {
   ko: {
     tower: "침묵의 탑",
     page: {locale:"ko_KR",
-      description:"살아 있는 사람들을 들여보내세요. 귀신이 따라오기 전에 문을 닫으세요. 브라우저에서 총 13장의 복고풍 일본 공포 게임을 즐겨 보세요.",
+      description:"살아 있는 사람들을 들여보내세요. 귀신이 따라오기 전에 문을 닫으세요. 브라우저에서 총 14장의 복고풍 일본 공포 게임을 즐겨 보세요.",
       imageAlt:"붉은 조명 아래 긴 머리의 형체가 엘리베이터 문을 움켜쥐고 있다."},
     language: "언어",
     settings: "설정",
@@ -1780,7 +1800,7 @@ const languages = {
     tapMode: "탭 패턴",
     arrowMode: "방향 탭",
     unavailable: "코드를 사용하려면 HTTPS로 게임을 열어 주세요.",
-    tagline: "열세 개의 이야기, 단 하룻밤.\n살아 있는 이들을 집으로 보내세요.",
+    tagline: "열네 개의 이야기, 단 하룻밤.\n살아 있는 이들을 집으로 보내세요.",
     headphones: "헤드폰 착용을 권장합니다",
     start: "게임 시작",
     resume: "이어하기",
@@ -1811,6 +1831,7 @@ const languages = {
     },
     cadence: {wait: "대기", tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르기", keep: "유지…", release: "놓으세요!"},
     ventOdd: {"chase":"기어가기","still":"움직이지 마","ward":"밀어내기","wrist":"뿌리치기","fall":"올라가기","gate":"덮개"},
+    shink: {"enter": "탑승하기", "car": "객차", "open": "문 열기", "close": "문 닫기", "action": "던지기", "wait": "승객을 통과시키세요.", "exit": "운전실", "lost": "감염자가 들어왔다", "aboard": "구조한 승객", "view": "신칸센"},
     vent: {"enter":"천장 위로","room":"방","open":"환기구 열기","close":"환기구 닫기","pull":"당겨","wait":"올려다보는 얼굴을 살피세요.","exit":"비상계단","lost":"무언가 따라왔다","view":"폐정신병원","aboard":"천장 위 인원"},
     ventRecord: (rooms, n) => "방 01–" + rooms + " · " + n + "명",
     lessons: [
@@ -1821,7 +1842,8 @@ const languages = {
       ["마지막 버스", "05장에서는 최대한 많은 승객을 태우세요. 종점에서 모두 내리면 버스는 다시 출발합니다. 탑승 인원은 계속 누적됩니다.", "다른 승객을 흉내 내는 귀신을 조심하세요. 일시 정지 버튼이나 P 키로 잠시 쉴 수 있습니다."],
       ["심야 전철", "07장에서는 역마다 초록색 버튼으로 문을 여세요. 사람들을 태운 뒤 귀신이 타기 전에 주황색 버튼으로 닫으세요.", "평소에는 스페이스바로 문을 조작합니다. 습격을 받으면 불이 켜진 순서대로 누르세요. ←는 초록색, →는 주황색입니다. Ⅱ에서는 다시 켜질 때까지 기다리세요."],
       ["천장 위","09장. 덮개 버튼(스페이스바)으로 환기구를 열고 닫습니다. 손 버튼(↑)이 켜지면 안내에 따라 길게 누르거나 연타하세요. 숫자가 뜨면 손을 뗐다가 표시된 횟수만큼 누르세요.","얼굴과 손을 살피세요. 귀신이 하나라도 들어오면 끝입니다. 이상 현상이 일어나면 불이 켜진 버튼을 따르세요. ‘움직이지 마’가 뜨면 두 버튼에서 손을 떼세요."],
-      ["마네킹 창고","13장에서는 직원들이 옮기는 짐을 보세요. 부서진 마네킹도 안전할 수 있어요. 고개가 살짝 기울거나 새끼손가락이 순간 움찔하는지 살피세요. 회전판이 잠깐 멈추는 건 정상입니다. 손목이나 고개가 따로 움직이는지 살피세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요."],
+      ["신칸센", "10장. 오른쪽 버튼(스페이스)으로 문을 여세요. 왼쪽 손 버튼(↑)으로 가방이나 소화기를 던지세요. 표시에 따라 연타하거나 길게 누르세요.", "문이 막히면 두 버튼의 지시를 따르세요. 마지막 사람이 지나면 닫으세요. 일찍 닫으면 승객이 남습니다."],
+      ["마네킹 창고","14장에서는 직원들이 옮기는 짐을 보세요. 부서진 마네킹도 안전할 수 있어요. 고개가 살짝 기울거나 새끼손가락이 순간 움찔하는지 살피세요. 회전판이 잠깐 멈추는 건 정상입니다. 손목이나 고개가 따로 움직이는지 살피세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요."],
     ],
     motion: "불빛이 깜빡입니다. 깜빡임을 끄려면 기기에서 동작 줄이기를 켠 뒤 새로고침하세요.",
     ok: "확인",
@@ -1974,6 +1996,7 @@ const languages = {
       "“이제 해가 보이나요?”",
       "“방금 고개 돌리는 거 봤어요?”",
       "“내 손을 놓지 마세요.”",
+      "“뒤 칸에 아직 사람이 있어요!”",
     ],
     chapters: [
       {
@@ -2107,6 +2130,7 @@ const languages = {
         roles: ["간호사","환자","직원","방문객"],
         panel: "TSUKISHIRO",
       },
+      {"name": "신칸센", "site": "호시미역", "intro": "막차가 승강장에 멈춰 있다. 8호차 안에서 누군가 문을 두드린다.", "warning": "오른쪽 버튼으로 문을 열고 손 표시가 뜨면 물건을 던져라. 마지막 승객이 지나가면 바로 닫아라.", "outside": "운전실에서야 안도의 한숨이 들렸다.", "waiting": "떠날 때까지도 유리창을 두드리는 소리가 들렸다.", "roles": ["차장", "승객", "회사원", "학생", "아버지"], "panel": "HOSHIMI"},
     ],
     endings: [
       { title: "배드 엔딩", voice: "아직도 불이 켜진 창문이 많다.", last: "호출 버튼은 여전히 깜빡인다." },

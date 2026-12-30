@@ -877,7 +877,7 @@ const fx = (() => {
     },
     building(chapter) {
       cut();
-      voice = chapter === 12 ? {type:"duct",buzz:779,flutter:3.5,hum:.81} : chapter === 11 ? {type:"chain",buzz:1117,flutter:4.46,hum:.89,drive:61,joint:.52,bell:733} : chapter === 10 ? {type:"cage",buzz:639,flutter:7.8,hum:.93,drive:39,joint:.77,bell:315} : chapter === 9 ? {type:"cage", buzz:832, flutter:5.7, hum:.82, drive:47, joint:.66, bell:392} : chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
+      voice = chapter===13 ? {type:"train",buzz:528,flutter:3.8,hum:1.05} : chapter === 12 ? {type:"duct",buzz:779,flutter:3.5,hum:.81} : chapter === 11 ? {type:"chain",buzz:1117,flutter:4.46,hum:.89,drive:61,joint:.52,bell:733} : chapter === 10 ? {type:"cage",buzz:639,flutter:7.8,hum:.93,drive:39,joint:.77,bell:315} : chapter === 9 ? {type:"cage", buzz:832, flutter:5.7, hum:.82, drive:47, joint:.66, bell:392} : chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
       if (!ac) return;
       // Retune the shared lamp even if the player switches chapters on mute.
       const now = ac.currentTime;
@@ -2217,6 +2217,24 @@ const fx = (() => {
     rattle() {
       play(3120, 170, 0.76, 0.32, 0, true);
       play(174, 53, 0.9, 0.21);
+    },
+    express(event) {
+      if(!ac || muted)return;
+      if(event==="open" || event==="close"){
+        play(1850,310,.43,.11,0,true);
+        play(210,96,.4,.075);
+        knock(.37,.13);
+      } else if(event==="rush"){
+        play(124,54,.69,.13);
+        sample("shout",.09,master,{rate:.74,limit:.55});
+      } else if(event==="jam" || event==="fault" || event==="hit"){
+        knock(0,.28);knock(.08,.13);
+        sample("ironC",.14,master,{rate:event==="hit"?.89:1.17,limit:.46});
+      } else if(event==="throw")play(590,2140,.17,.15,0,true);
+      else if(event==="wind")play(91,204,.49,.06);
+      else if(event==="seal"){knock(0,.18);play(725,722,.23,.055,.19);}
+      else if(event==="pound")knock(0,.165);
+      else if(event==="tap")knock(0,.09);
     },
     ductBreach(type,side) {
       cut(null,.009);

@@ -14,6 +14,7 @@ const counterMoves = [
   ["ratchet","blink"],        // coal shaft
   ["crawl","vault"],         // display stockroom
   ["climb","drop"],          // ceiling grille
+  ["sidestep","vault"],     // aisle
 ];
 
 function planCounter(id, previous, start, random = Math.random) {

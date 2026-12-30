@@ -210,6 +210,8 @@ function memoryScene() {
         g.fillRect(x, 0, side * 490, 480);
       }
     }
+  } else if (shot.exterior===13) {
+    shinkPhoto(g,3);
   } else if (shot.exterior===ventId) {
     ventStill(g,0);
   } else {

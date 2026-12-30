@@ -185,12 +185,41 @@ function bindTraining() {
     frameId=requestAnimationFrame(rehearse);
   }
 
+  function trainPractice(){
+    cancelAnimationFrame(frameId);
+    resetDrill();
+    p=source=null;
+    const car=Shink.route()[4];
+    car.actors=[car.actors[0],{kind:"G",role:5,style:guided?2:Math.floor(Math.random()*6),speed:1,lane:1},
+      car.actors.find((a,i)=>a.kind==="H" && i>0),car.actors.at(-1)];
+    car.people=2;
+    rehearsal=Shink.enter(car,true);
+    previous=performance.now();
+    practiceCar(previous);
+  }
+  function practiceCar(now){
+    if(!dialog.open || !rehearsal?.car)return;
+    const v=rehearsal;
+    Shink.tick(v,Math.min(.08,(now-previous)/1000),name=>fx.express(name));
+    previous=now;
+    shinkControls(v);
+    renderShink(v);present();
+    if(v.phase==="caught" || v.phase==="cross" && v.safe<2){
+      el("hint").textContent=words.training.retry;
+      if(v.elapsed>.68)return trainPractice();
+    }else if(v.phase==="cross"){
+      el("hint").textContent="✓";
+      return;
+    }
+    frameId=requestAnimationFrame(practiceCar);
+  }
   function begin(slow) {
     guided = slow;
     mixButton.setAttribute("aria-pressed",!guided);
+    if(chapter===shinkId)return trainPractice();
     if(chapter===ventId)return startRescue();
     rehearsal=null;
-    template = practicePattern(chapterNumber(chapter),fault,guided,reduced);
+    template = practicePattern(challengeNumber(chapter),fault,guided,reduced);
     restart();
   }
 
@@ -211,6 +240,13 @@ function bindTraining() {
   }
 
   function input(open, up, key) {
+    if(dialog.open && rehearsal?.car){
+      if(up)Shink.release(rehearsal,key);
+      else Shink.press(rehearsal,open?"throw":"door",key,name=>fx.express(name));
+      source=rehearsal.source;
+      shinkControls(rehearsal);
+      return;
+    }
     if(dialog.open && rehearsal) {
       if(up) {
         Vent.release(rehearsal,key);
@@ -240,7 +276,8 @@ function bindTraining() {
   }
 
   function cancel() {
-    if (rehearsal)Vent.release(rehearsal,source);
+    if(rehearsal?.car)Shink.release(rehearsal,source);
+    else if (rehearsal)Vent.release(rehearsal,source);
     if (p) p.held = null;
     source = null;
   }

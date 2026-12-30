@@ -72,7 +72,7 @@ Promise.all([
   lettering,
   el("makerIcon").decode(),
   ...[
-    "ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
+    "shinkansen","shinkCast","shinkSteel","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
     ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
@@ -179,20 +179,21 @@ let stops,
   lastFrame;
 function equipCabin() {
   cab.dataset.chapter = chapter;
-  cab.classList.remove("gripping","pulling");
+  cab.classList.remove("gripping","pulling","ventOdd","ventDanger");
   cab.classList.toggle("lift", isLift(chapter));
   ride = null;
   cab.style.removeProperty("--shift");
   cab.style.removeProperty("--spill");
   for (const key of ["view","count","close"]) {
     const tag = key === "count" ? "aboard" : key;
-    el(key).setAttribute("aria-label", (chapter===ventId ? words.vent : chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
+    el(key).setAttribute("aria-label", (chapter===shinkId ? words.shink : chapter===ventId ? words.vent : chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
   }
-  el("railOpen").hidden = ![7,shopId,ventId].includes(chapter);
-  el("railOpen").setAttribute("aria-label", chapter===ventId ? words.vent.pull : chapter === shopId ? words.shop.open : words.rail.open);
+  el("railOpen").hidden = ![7,shopId,ventId,shinkId].includes(chapter);
+  el("railOpen").setAttribute("aria-label", chapter===shinkId ? words.shink.action : chapter===ventId ? words.vent.pull : chapter === shopId ? words.shop.open : words.rail.open);
   if (!isLift(chapter)) {
     elevator = { model: chapter };
-    if (chapter === ventId) ventKey(el("openKey"),"pull");
+    if (chapter===shinkId) shinkKeys(true);
+    else if (chapter === ventId) ventKey(el("openKey"),"pull");
     else if (chapter === shopId) shopKeys();
     else if (chapter === 7) railKeys();
     else busButton(el("key"));
@@ -222,8 +223,9 @@ function start() {
   equipCabin();
   nextRoom=AfterHours.route(chapter);
   npcRate = chapters[chapter].rate;
-  if (chapter === shopId || chapter===ventId) {
-    if (chapter===ventId) startVent();
+  if (chapter === shopId || chapter===ventId || chapter===shinkId) {
+    if(chapter===shinkId)startShink();
+    else if (chapter===ventId) startVent();
     else startShop();
     lastFrame = performance.now();
     draw();
@@ -331,6 +333,7 @@ function arrive() {
   } else fx.door(true);
 }
 function closeLift() {
+  if (chapter===shinkId) return;
   if (chapter===ventId) return pressVent();
   if (chapter === shopId) return pressShop(false);
   if (busPause.open) return;
@@ -534,6 +537,7 @@ function boardPassenger(a) {
 }
 function stepGame(dt) {
   if (state === "memory") return advanceMemory(dt);
+  if (chapter===shinkId) return updateShink(dt);
   if (chapter===ventId) return updateVent(dt);
   if (chapter === shopId) return updateShop(dt);
   if (chapter === 7) busRun.clock += dt;
@@ -1230,6 +1234,7 @@ function drawBoarding() {
 
 function draw() {
   if (state === "memory") return memoryScene();
+  if (chapter===shinkId) { renderShink(trainVisit);present();return; }
   if (chapter===ventId) { renderVent(ventVisit); present(); return; }
   if (chapter === shopId) { renderShop(visitor, shift.seconds); present(); return; }
   if (!isLift(chapter)) {
@@ -1527,8 +1532,8 @@ el("pauseBus").onclick = () => {
   if (isLift(chapter) || !["visit", "travel", "exit", "platform"].includes(state)) return;
   el("pauseTitle").textContent = words.bus.pause;
   busPause.querySelector(".kicker").textContent = chapters[chapter].site;
-  el("busStats").textContent = chapter===ventId ? ventLabel()+" · "+words.score(passengers.length,missed) : chapter === shopId ? shopStats() : busStats();
-  el("endBus").textContent = chapter===ventId ? words.menu : chapter === shopId ? words.shop.quit : words.bus.end;
+  el("busStats").textContent = chapter===shinkId ? shinkLabel(trainVisit)+" · "+words.score(passengers.length,missed) : chapter===ventId ? ventLabel()+" · "+words.score(passengers.length,missed) : chapter === shopId ? shopStats() : busStats();
+  el("endBus").textContent = chapter===shinkId || chapter===ventId ? words.menu : chapter === shopId ? words.shop.quit : words.bus.end;
   fx.pause();
   busPause.showModal();
 };
@@ -1539,7 +1544,7 @@ busPause.onclose = () => {
 };
 el("endBus").onclick = () => {
   busPause.close();
-  if (chapter===ventId) { state="result";goHome();return; }
+  if (chapter===shinkId || chapter===ventId) { state="result";goHome();return; }
   if (chapter === shopId) finishShop("quit");
   else endBus(false);
 };

@@ -964,30 +964,30 @@ form button {
 }
 
 /* The bus is a single moving view, including its destination blind. */
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) #view {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) #view {
   inset:0!important; margin:auto;
   width:min(100%,177.78dvh)!important; height:100%!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) .tools {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) .tools {
   display:flex;top:10px!important;left:8px!important;
   width:auto!important;height:44px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) #count {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) #count {
   left:4%!important;bottom:5%;top:auto!important;width:auto!important;height:34px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) #close {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) #close {
   left:auto!important;top:auto!important;right:10%;bottom:9%;
   width:clamp(61px,13dvh,115px)!important;height:clamp(61px,13dvh,115px)!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) #hint {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) #hint {
   left:50%!important;top:auto!important;transform:translateX(-50%);
   bottom:13%;width:47%!important;height:36px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]).portrait #hint {bottom:23%;width:90%!important}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]).portrait #hint {bottom:23%;width:90%!important}
 #cab[data-chapter="6"].portrait #close {right:7%;bottom:4%}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]).portrait #count {bottom:7%}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) :is(#close,#railOpen)::before {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]).portrait #count {bottom:7%}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) :is(#close,#railOpen)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -1002,7 +1002,7 @@ form button {
     radial-gradient(circle at 90% 90%, #161412 2%, #837059 2.5%, transparent 4%),
     url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDAiIGhlaWdodD0iMTQwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii40NiIgbnVtT2N0YXZlcz0iMyIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz48L2ZpbHRlcj48cGF0aCBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMjEiIGZpbHRlcj0idXJsKCNuKSIgZD0iTTAgMGgxNDB2MTQwSDB6Ii8+PC9zdmc+Cg==), linear-gradient(115deg, #736650, #2d2721 36%, #453931 60%, #0f0e0c);
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"]) #close:disabled.pushed #key {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"]) #close:disabled.pushed #key {
   filter: brightness(.66);
   box-shadow: 0 0 4px #190901;
 }
@@ -1870,7 +1870,7 @@ form button {
 }
 #trainingHint,#trainer #cab :is(#count,#hint) {display:none}
 #trainer #cab[data-chapter="8"].portrait #cadence {top:max(24%,calc(16% + 48px));bottom:auto}
-#trainer #cab[data-chapter="12"] #trainingHint {display:none}
+#trainer #cab:is([data-chapter="12"],[data-chapter="13"]) #trainingHint {display:none}
 #trainer #trainingHint {
   display:grid;align-items:center;min-height:2.8em;margin-top:.6em;
   font-size:clamp(12px,1.68dvh,17px);font-weight:normal;line-height:1.4;
@@ -1948,32 +1948,32 @@ form button {
 
 /* Tsukishiro's single brass catch stays under the thumb in portrait. */
 #ventNumber {display:none}
-#game #cab[data-chapter="12"] #ventNumber {
+#game #cab:is([data-chapter="12"],[data-chapter="13"]) #ventNumber {
   display:block;position:absolute;top:max(18px,env(safe-area-inset-top));right:4%;
   padding:.38em .8em;color:#e6d7be;font:600 clamp(12px,1.9dvh,17px) monospace;
   letter-spacing:.08em;text-transform:uppercase;background:#100e0bcb;
   border:1px solid #99816872;box-shadow:0 2px 6px #0009;pointer-events:none
 }
-#cab[data-chapter="12"] #hint {bottom:1.6%;font-size:clamp(13px,2.25dvh,19px)}
-#cab[data-chapter="12"].portrait #hint {bottom:20%;width:96%!important}
-#cab[data-chapter="12"] {
+#cab:is([data-chapter="12"],[data-chapter="13"]) #hint {bottom:1.6%;font-size:clamp(13px,2.25dvh,19px)}
+#cab:is([data-chapter="12"],[data-chapter="13"]).portrait #hint {bottom:20%;width:96%!important}
+#cab:is([data-chapter="12"],[data-chapter="13"]) {
   --vent-key:clamp(54px,min(11vw,12dvh),102px);
   --vent-edge:max(4%,(100vw - 165dvh)/2);
 }
-#cab[data-chapter="12"].portrait {--vent-key:clamp(54px,min(18vw,13dvh),92px);--vent-edge:6%}
-#cab[data-chapter="12"] :is(#close,#railOpen) {
+#cab:is([data-chapter="12"],[data-chapter="13"]).portrait {--vent-key:clamp(54px,min(18vw,13dvh),92px);--vent-edge:6%}
+#cab:is([data-chapter="12"],[data-chapter="13"]) :is(#close,#railOpen) {
   position:absolute;top:auto!important;left:auto!important;right:var(--vent-edge)!important;bottom:6%!important;
   width:var(--vent-key)!important;height:var(--vent-key)!important;padding:0;
   border:0;background:none;border-radius:13%;display:grid;place-items:center;
 }
-#cab[data-chapter="12"] #railOpen {right:calc(var(--vent-edge) + var(--vent-key)*1.32)!important}
-#cab[data-chapter="12"] :is(#key,#openKey) {border-radius:13%}
-#cab[data-chapter="12"] button:disabled :is(#key,#openKey) {filter:brightness(.47)}
-#cab[data-chapter="12"].gripping #openKey {box-shadow:0 0 15px #8eeac4;filter:brightness(1.24)}
-#cab[data-chapter="12"].pulling #openKey {transform:scale(.91);filter:brightness(1.6)}
-#trainer #cab[data-chapter="12"] #hint:not(:empty) {display:grid}
-#cab[data-chapter="12"]:not(.portrait) #hint {width:39%!important}
-#cab[data-chapter="12"].portrait #hint {bottom:max(21%,92px)}
+#cab:is([data-chapter="12"],[data-chapter="13"]) #railOpen {right:calc(var(--vent-edge) + var(--vent-key)*1.32)!important}
+#cab:is([data-chapter="12"],[data-chapter="13"]) :is(#key,#openKey) {border-radius:13%}
+#cab:is([data-chapter="12"],[data-chapter="13"]) button:disabled :is(#key,#openKey) {filter:brightness(.47)}
+#cab:is([data-chapter="12"],[data-chapter="13"]).gripping #openKey {box-shadow:0 0 15px #8eeac4;filter:brightness(1.24)}
+#cab:is([data-chapter="12"],[data-chapter="13"]).pulling #openKey {transform:scale(.91);filter:brightness(1.6)}
+#trainer #cab:is([data-chapter="12"],[data-chapter="13"]) #hint:not(:empty) {display:grid}
+#cab:is([data-chapter="12"],[data-chapter="13"]):not(.portrait) #hint {width:39%!important}
+#cab:is([data-chapter="12"],[data-chapter="13"]).portrait #hint {bottom:max(21%,92px)}
 
 /* The icon is a menu control at home and a small touch target in the HUD. */
 #radio {position:relative;flex:none;overflow:visible}
@@ -2096,7 +2096,7 @@ header > #radio svg {width:19px;height:19px}
   #chat:not(.wide) #broadcast>div {gap:3px}
   #chat:not(.wide) #messageCount {font-size:9px}
   /* Leave the ward number visible until the player moves the chat. */
-  #game:has(#cab[data-chapter="12"]) ~ #chatCorner:not(.moved) {
+  #game:has(#cab:is([data-chapter="12"],[data-chapter="13"])) ~ #chatCorner:not(.moved) {
     top:calc(max(18px,env(safe-area-inset-top)) + 40px);
   }
   /* Stay in the side margin beyond the lift floor display. */
@@ -2385,12 +2385,12 @@ header > #radio svg {width:19px;height:19px}
   #updateSteps p {padding-bottom:5px}
   #updateSteps {margin-bottom:0}
 }
-#cab[data-chapter="12"].ventDanger #key {
+#cab:is([data-chapter="12"],[data-chapter="13"]).ventDanger #key {
   filter:brightness(1.45) drop-shadow(0 0 7px #fd5a29);
   box-shadow:0 0 0 2px #f58947,0 0 19px #ed350b;
 }
-#cab[data-chapter="12"].ventDanger #hint {color:#ffdbc3;background:#430d08df}
+#cab:is([data-chapter="12"],[data-chapter="13"]).ventDanger #hint {color:#ffdbc3;background:#430d08df}
 /* Both vent switches stay touchable during a warning. Light only the
    requested one, and leave both dark while the player must stay still. */
-#cab[data-chapter="12"].ventOdd:not(.gripping) #openKey,
-#cab[data-chapter="12"].ventOdd:not(.ventDanger) #key {filter:brightness(.42)}
+#cab:is([data-chapter="12"],[data-chapter="13"]).ventOdd:not(.gripping) #openKey,
+#cab:is([data-chapter="12"],[data-chapter="13"]).ventOdd:not(.ventDanger) #key {filter:brightness(.42)}

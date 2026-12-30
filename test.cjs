@@ -1507,7 +1507,7 @@ test("Story progress unlocks in order, remembers personal bests and keeps the tr
   progress.complete(2, 15);
   progress.complete(6, 13);
   assert.equal(progress.unlocked(), 6);
-  assert.equal(progress.best.length, 11);
+  assert.equal(progress.best.length, 12);
 });
 
 test("Each chapter has a distinct cabin and long windows inside each sliding door", () => {
@@ -1649,7 +1649,7 @@ test("All three endings use the latest completed runs, including zero survivors"
     const log = progressLog();
     assert.ok(log.available(5));
     assert.equal(log.unlocked(), 8);
-    assert.deepEqual(log.latest, [...previous,null,null,null,null,null,null]);
+    assert.deepEqual(log.latest, [...previous,null,null,null,null,null,null,null]);
     log.complete(8, 0);
     assert.equal(storyEnding(log.latest), null);
     assert.equal(storyEnding([13, 13, 13, 13]), null);
@@ -1664,6 +1664,7 @@ test("All three endings use the latest completed runs, including zero survivors"
     assert.equal(storyEnding(log.latest), null);
     log.complete(11, 25);
     log.complete(12,18);
+    log.complete(13,44);
     assert.equal(storyEnding(log.latest).title, "True Ending");
     log.complete(0, 12);
     assert.equal(storyEnding(progressLog().latest).title, "Normal Ending");
@@ -1677,7 +1678,8 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(10, 14);
     log.complete(11, 13);
     log.complete(12,9);
-    assert.equal(storyEnding(log.latest).total, 111);
+    log.complete(13,22);
+    assert.equal(storyEnding(log.latest).total, 133);
     assert.equal(storyEnding(log.latest).title, "Normal Ending");
     log.complete(2, 1);
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
@@ -2174,10 +2176,10 @@ test("Translation preserves the three endings, rescue thresholds and film frames
   for (const pack of Object.values(languages)) {
     assert.equal(storyEnding([13, 13, 13, 13], pack), null);
     for (const [counts, index] of [
-      [[13, 13, 12, 11, 0, 0, 12, 13, 14, 13, 9], 0],
-      [[13, 13, 13, 11, 0, 0, 12, 13, 14, 13, 9], 1],
-      [[13, 13, 15, 17, 20, 22, 23, 26, 28, 25, 18], 1],
-      [[13, 13, 15, 17, 20, 22, 24, 26, 28, 25, 18], 2],
+      [[13, 13, 12, 11, 0, 0, 12, 13, 14, 13, 9, 22], 0],
+      [[13, 13, 13, 11, 0, 0, 12, 13, 14, 13, 9, 22], 1],
+      [[13, 13, 15, 17, 20, 22, 23, 26, 28, 25, 18, 44], 1],
+      [[13, 13, 15, 17, 20, 22, 24, 26, 28, 25, 18, 44], 2],
     ]) {
       const ending = storyEnding(counts, pack);
       assert.equal(ending.index, index);
@@ -2975,7 +2977,7 @@ test("Each opening has a unique Japanese address matching its romanized block nu
 test("Guide lessons follow playable chapters, including both travel milestones and tester access", () => {
   const { campaign } = require("./story.js");
   const log = progressLog();
-  const unlockAt = [1, 1, 1, 3, 5, 7, 9, 13];
+  const unlockAt = [1, 1, 1, 3, 5, 7, 9, 10, 14];
   for (const [index, id] of campaign.entries()) {
     const available = unlockAt.filter(first => first <= index + 1).length;
     for (const page of unlockAt.keys()) assert.equal(log.lessonAvailable(page), page < available);
@@ -2994,7 +2996,7 @@ test("Guide lessons follow playable chapters, including both travel milestones a
 
 test("The illustrated guide has a title, instructions and a warning in each language", () => {
   for (const pack of Object.values(languages)) {
-    assert.equal(pack.lessons.length, 8);
+    assert.equal(pack.lessons.length, 9);
     assert.match(pack.lessons[5][1], /07/);
     for (const page of pack.lessons) {
       assert.equal(page.length, 3);
@@ -3256,18 +3258,19 @@ test("Train records do not change a completed story or the Kisaragi high score",
     assert.equal(busRecord().best, 8);
     assert.equal(busRecord("pleaseopen.rail.1").best, 72);
     const log = progressLog();
-    assert.deepEqual(log.latest, [...targets.slice(0,7),null,null,null,null]);
+    assert.deepEqual(log.latest, [...targets.slice(0,7),null,null,null,null,null]);
     log.complete(9, 26);
     assert.equal(storyEnding(log.latest), null);
     log.complete(10, 28);
     assert.equal(storyEnding(log.latest), null);
     log.complete(11, 25);
     log.complete(12,18);
+    log.complete(13,44);
     log.complete(7, 25);
     log.complete(7, 72);
     assert.equal(log.available(7), true);
     assert.deepEqual(log.latest, targets);
-    assert.equal(storyEnding(log.latest).total, 221);
+    assert.equal(storyEnding(log.latest).total, 265);
   } finally {
     if (old) global.localStorage = old;
     else delete global.localStorage;
@@ -3390,12 +3393,12 @@ test("Forest close-ups match the selected spirit and reduced motion adds two sec
   }
 });
 
-test("The thirteen chapters retain stable scene IDs, with bus and rail milestones in order", () => {
+test("The fourteen chapters retain stable scene IDs, with bus and rail milestones in order", () => {
   const { busRecord } = require("./bus.js");
   const { campaign, following, chapterNumber, milestones } = require("./story.js");
   assert.deepEqual(campaign.map(id=>allChapters[id].name),[
     "Apartemen Tua","Apartemen Baru","Minimarket","Pusat Perbelanjaan","Bus Terakhir",
-    "Sekolah","KRL Malam","Rumah Sakit","Rumah Sakit Jiwa","Pabrik Industri","Proyek Terbengkalai","Tambang Batu Bara","Gudang Manekin"
+    "Sekolah","KRL Malam","Rumah Sakit","Rumah Sakit Jiwa","Shinkansen","Pabrik Industri","Proyek Terbengkalai","Tambang Batu Bara","Gudang Manekin"
   ]);
   assert.deepEqual(milestones,{6:25,7:32});
   const bus=busRecord(), train=busRecord("pleaseopen.rail.1");
@@ -4224,7 +4227,9 @@ test("A nine-chapter save opens Kasumi without mixing its score with train or sh
     read().complete(11,25);
     assert.equal(storyEnding(read().latest),null);
     read().complete(12,18);
-    assert.equal(storyEnding(read().latest).total,221);
+    assert.equal(storyEnding(read().latest),null);
+    read().complete(13,44);
+    assert.equal(storyEnding(read().latest).total,265);
   } finally {if(old)global.localStorage=old;else delete global.localStorage;}
 });
 
@@ -6289,7 +6294,7 @@ test("Fault escalation and release windows follow the four campaign bands", () =
   }
 });
 
-test("Tester runs open all 13 chapters and keep player saves and survival records isolated", () => {
+test("Tester runs open all 14 chapters and keep player saves and survival records isolated", () => {
   const { busRecord } = require("./bus.js");
   const old = global.localStorage;
   const saved = new Map();
@@ -6306,12 +6311,12 @@ test("Tester runs open all 13 chapters and keep player saves and survival record
     const temp = progressLog(busRecord(null),busRecord(null),true);
     assert.equal(temp.record(0),null);
     assert.equal(temp.bus.best,0);
-    for(let n=0;n<13;n++) {
+    for(let n=0;n<14;n++) {
       assert.equal(temp.prerequisite(n),null);
       assert.ok(temp.available(n));
       assert.ok(!temp.cleared(n));
     }
-    assert.ok(!temp.available(13));
+    assert.ok(!temp.available(14));
     temp.complete(11,25);
     temp.complete(8,16);
     temp.bus.note(80);
@@ -6433,12 +6438,12 @@ test("Legacy hospital tapes distinguish nurses from doctors in both separation s
 test("The archive has a full voice, both endings and every keepsake in six languages", () => {
   assert.deepEqual(Object.keys(FilmText),Object.keys(languages));
   for (const copy of Object.values(FilmText)) {
-    for (const [section,count] of Object.entries({labels:14,chapters:65,photos:24,ties:15,separated:12,nurse:3})) {
+    for (const [section,count] of Object.entries({labels:14,chapters:70,photos:24,ties:15,separated:12,nurse:3})) {
       assert.equal(copy[section].length,count);
       assert.ok(copy[section].every(text=>typeof text==="string" && text.trim().length));
     }
     const titles=copy.chapters.filter((_,i)=>i%5===1||i%5===3);
-    assert.equal(new Set(titles).size,26);
+    assert.equal(new Set(titles).size,28);
   }
 });
 
@@ -7285,8 +7290,8 @@ test("A missed grip costs one person, but only a breach ends the chapter",()=>{
 
 test("The new slot preserves factory access and the original twelve film rows",()=>{
   const {reelOrder,campaign,scoreSlot}=require("./story.js");
-  assert.deepEqual(campaign.slice(7),[3,12,5,9,10,11]);
-  assert.deepEqual(reelOrder,[0,1,8,2,6,4,7,3,5,9,10,11,12]);
+  assert.deepEqual(campaign.slice(7),[3,12,13,5,9,10,11]);
+  assert.deepEqual(reelOrder,[0,1,8,2,6,4,7,3,5,9,10,11,12,13]);
   assert.equal(scoreSlot(12),10);
   const old=global.localStorage;
   let save=JSON.stringify({best:targets.slice(0,10),store:11,priorUnlocks:[]});
@@ -7294,7 +7299,8 @@ test("The new slot preserves factory access and the original twelve film rows",(
     global.localStorage={getItem:key=>key==="pleaseopen.chapters.2"?save:null,setItem:(_,v)=>save=v};
     const read=()=>progressLog({best:30},{best:35});
     let log=read();
-    assert.ok(campaign.every(log.available));
+    assert.ok(campaign.filter(id=>id!==13).every(log.available));
+    assert.equal(log.available(13),false);
     assert.equal(log.record(12),null);
     log.complete(11,7);
     log=read();
@@ -7801,4 +7807,109 @@ test("Portrait bus framing keeps both eyes and the mouth inside the phone crop",
   assert.equal(fright.portraitIndex("ventFear",{width:1254},943,630),11);
   assert.equal(fright.portraitIndex("ventCrawler",{width:1254},839,420),5);
   assert.equal(fright.portraitIndex("twins",{width:1254},631,941),14);
+});
+
+const Shink = require("./shink.js");
+test("Hoshimi shuffles eight cars, seats exactly 44 people and puts infected between parties",()=>{
+  let seed=45;
+  const random=()=>(seed=seed*16807%2147483647)/2147483647;
+  const orders=new Set(), styles=new Set();
+  let tandem=false;
+  for(let n=0;n<100;n++){
+    const line=Shink.route(random);
+    assert.deepEqual(line.map(s=>s.floor),[8,7,6,5,4,3,2,1]);
+    orders.add(line.map(s=>s.people).join());
+    const names=Album.cast(13,line,random);
+    assert.equal(new Set(names.map(p=>p.name)).size,Shink.goal);
+    assert.equal(names.length,allChapters[13].target);
+    for(const c of line){
+      assert.equal(c.actors.filter(a=>a.kind==="H").length,c.people);
+      assert.ok(c.people<=8 && c.people>=3);
+      const order=c.actors.map(a=>a.kind).join("");
+      assert.match(order,/^H+G+H.*G$/);
+      if(order.includes("GG"))tandem=true;
+      c.actors.filter(a=>a.kind==="G").forEach(a=>styles.add(a.style));
+    }
+  }
+  assert.equal(styles.size,6);
+  assert.ok(tandem && orders.size>20);
+});
+test("Hoshimi switches allow full and partial rescues and preserve each missing passenger",()=>{
+  for(const fps of [15,60]) for(const early of [false,true]){
+    let total=0, left=0, strikes=0;
+    const line=Shink.route();
+    Album.cast(13,line);
+    for(const c of line){
+      const v=Shink.enter(c), saved=[];
+      function sound(name,a){if(name==="saved")saved.push(a);if(name==="hit")strikes++;}
+      let result;
+      for(let i=0;i<fps*80 && !result;i++){
+        const s=Shink.current(v);
+        if(v.phase==="sealed" || early && v.safe===1 ||
+            v.phase==="fight" && v.final)Shink.press(v,"door",1,sound);
+        else if(v.phase==="fight" && !s.wait && !v.source)Shink.press(v,s.key,1,sound);
+        result=Shink.tick(v,1/fps,sound);
+      }
+      assert.equal(result,"next");
+      const lost=c.actors.slice(v.pos).filter(a=>a.kind==="H");
+      const tape=Album.collect(13,saved,lost);
+      assert.equal(tape.people.length,c.people);
+      assert.equal(tape.good,!early);
+      assert.ok(tape.people.every(p=>p.floor===c.floor));
+      total+=saved.length;left+=lost.length;
+    }
+    assert.equal(total,early?8:44);
+    assert.equal(total+left,44);
+    assert.equal(strikes>0,!early);
+  }
+});
+test("Hoshimi grabs the seal, cancels interrupted holds, penalizes a false beat and breaches once",()=>{
+  const actor={kind:"G",role:6,style:5,speed:1}, v=Shink.enter({floor:1,actors:[actor,{kind:"H"}]});
+  const sounds=[],emit=e=>sounds.push(e);
+  Shink.press(v,"door",1,emit);
+  Shink.tick(v,.5,emit);
+  Shink.press(v,"throw",5,emit);
+  Shink.tick(v,.4,emit);
+  Shink.release(v,6);
+  assert.equal(v.source,5);
+  Shink.release(v,5);
+  assert.equal(v.held,0);
+  Shink.press(v,"throw",7,emit);
+  Shink.tick(v,.9,emit);
+  assert.equal(Shink.current(v).key,"door");
+  Shink.tick(v,.03,emit);
+  assert.ok(v.force);
+  const life=v.limit;
+  Shink.press(v,"throw",8,emit);
+  assert.ok(v.limit<life);
+  for(let n=0;n<120;n++)Shink.tick(v,.05,emit);
+  assert.equal(v.phase,"caught");
+  assert.equal(sounds.filter(s=>s==="lost").length,1);
+  assert.equal(v.safe,0);
+});
+test("Hoshimi's final throw buys time but only the door can end the car",()=>{
+  const v=Shink.enter({floor:3,actors:[{kind:"G",style:0,speed:1}]});
+  Shink.press(v,"door",0);
+  Shink.tick(v,.5);
+  while(v.phase==="fight")Shink.press(v,"throw",1);
+  Shink.tick(v,.7);
+  assert.ok(v.lastChance);
+  Shink.press(v,"door",1);
+  assert.equal(v.phase,"closing");
+});
+test("Players who finished Tsukishiro before Hoshimi keep factory access and their old records",()=>{
+  const prev=global.localStorage;
+  let raw=JSON.stringify({best:targets.slice(0,11),store:14,priorUnlocks:[]});
+  global.localStorage={getItem:k=>k==="pleaseopen.chapters.2"?raw:null,setItem:(_,s)=>raw=s};
+  try{
+    const read=()=>progressLog({best:25},{best:32});
+    const old=read();
+    assert.equal(old.unlocked(),13);
+    assert.ok(old.available(5) && old.available(11));
+    assert.equal(old.record(13),null);
+    old.complete(13,38);
+    assert.equal(read().record(13),38);
+    assert.equal(read().record(5),22);
+    assert.equal(read().record(12),18);
+  }finally{if(prev)global.localStorage=prev;else delete global.localStorage;}
 });

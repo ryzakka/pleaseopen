@@ -11,6 +11,7 @@ function filmLibrary() {
 const filmWords = () => FilmText[document.documentElement.lang] || FilmText.en;
 const filmIndex = c => (reelOrder.indexOf(c))*5;
 function filmPlace(c,p) {
+  if (c===13) return words.shink.car+" "+digits(p.floor);
   if (c===ventId) return words.vent.room+" "+digits(p.floor);
   if (c===shopId) return p.place;
   if (c===6 || c===7) return digits(p.number)+" · "+p.place;
@@ -73,11 +74,13 @@ function recordChapter(c,saved,lost) {
   return tape;
 }
 function stillTile(g,img,tile) {
+  if (tile===reelOrder.indexOf(13)) return ventStill(g,img===art.reunion?3:1,art.shinkansen);
   if (tile===reelOrder.indexOf(ventId)) return ventStill(g,img===art.reunion?2:3);
   const w = img.width/3, h = img.height/4;
   g.drawImage(img,tile%3*w+3,Math.floor(tile/3)*h+3,w-6,h-6,0,0,960,480);
 }
 function keepsakeFrame(c,p) {
+  if (c===13) return shinkSprite(p.role,0);
   if (c===ventId) return ventSprite(false,p.role,2);
   if (c===7) return villageFrame(p,0,false,false);
   if (c===shopId) return [p.role<3 ? art.shopCast : art.shopStaff,...shopperFrames[p.role][0]];
@@ -98,6 +101,7 @@ function drawPortrait(g,p,x,h,light=1) {
   g.restore();
 }
 function lastLocation(g,p) {
+  if (chapter===13) return ventStill(g,p.hall,art.shinkansen);
   if (chapter===ventId) return ventStill(g,p.hall,art.ventRooms);
   if (chapter===shopId) {
     if (p.hall==null) shopPhoto(g,true);

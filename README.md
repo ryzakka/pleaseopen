@@ -122,24 +122,24 @@ Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
 
 ## Panduan dan prolog
 
-**Cara bermain** memuat delapan cuplikan bergambar. Tiga panduan dasar
-tersedia sejak awal. Panduan minimarket, bus, KRL, ventilasi, dan manekin terbuka
-bersamaan dengan bab 03, 05, 07, 09, dan 13. Tombol **Berikutnya** dan panah
+**Cara bermain** memuat sembilan cuplikan bergambar. Tiga panduan dasar
+tersedia sejak awal. Panduan minimarket, bus, KRL, ventilasi, Shinkansen, dan manekin terbuka
+bersamaan dengan bab 03, 05, 07, 09, 10, dan 14. Tombol **Berikutnya** dan panah
 melewati panduan bergembok. Di pemilihan bab, foto
 bergembok menandai lokasi yang terkunci. Saat foto dipilih dengan
 papan ketik, gunakan panah kiri dan kanan untuk berpindah.
 
-Setelah memilih **Masuk lift**, **Mulai jaga**, **Naik bus**, **Naik KRL**, atau **Naik ke plafon**, pemain melihat potret
+Setelah memilih **Masuk lift**, **Mulai jaga**, **Naik bus**, **Naik KRL**, **Naik kereta**, atau **Naik ke plafon**, pemain melihat potret
 lokasi, jam kejadian dan alamat fiktif di kota Yomi selama 6,4 detik.
 Pilih **Lewati**, tekan spasi, Enter atau Escape untuk langsung bermain.
 Waktu permainan baru berjalan setelah prolog selesai. **Coba lagi**
 langsung memulai ulang permainan. Jika pengaturan kurangi gerakan aktif,
 prolog menampilkan foto diam tanpa hujan dan pergantian gambar.
 
-## Tiga belas bab di kota Yomi
+## Empat belas bab di kota Yomi
 
 Pilih **Mulai bermain**,
-baca petunjuk bab, lalu tekan **Masuk lift**, **Mulai jaga**, **Naik bus**, **Naik KRL**, atau **Naik ke plafon**. Setiap lokasi memiliki penghuni dan penampakan khas. Lift di gedung turun dari
+baca petunjuk bab, lalu tekan **Masuk lift**, **Mulai jaga**, **Naik bus**, **Naik KRL**, **Naik kereta**, atau **Naik ke plafon**. Setiap lokasi memiliki penghuni dan penampakan khas. Lift di gedung turun dari
 lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 
 | Bab | Lokasi | Sosok yang dapat ditemui |
@@ -153,10 +153,11 @@ lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 | 07 | KRL Malam, Jalur Aone | Perempuan berkimono, petani, kepala stasiun dan warga desa |
 | 08 | Rumah Sakit, Bangsal Minato | Dokter, perawat, pasien kecelakaan dan operasi, kakek dan nenek berkursi roda |
 | 09 | Rumah Sakit Jiwa, RSJ Tsukishiro | Perawat, pasien, petugas dan pengunjung yang mengulurkan tangan ke ventilasi |
-| 10 | Pabrik Industri, Pabrik Baja Kurogane | Operator tungku, teknisi mesin, juru las dan mandor |
-| 11 | Proyek Terbengkalai, Menara Kasumi | Mandor, juru ukur, juru las dan pemasang perancah |
-| 12 | Tambang Batu Bara, Tambang Kuroiwa | Penambang, teknisi, juru ledak dan sosok dari lapisan batu bara |
-| 13 | Gudang Manekin, Toserba Shirogane | Pegawai toko yang membawa manekin, kardus berisi kepala pajangan dan troli |
+| 10 | Shinkansen, Stasiun Hoshimi | Penumpang, kondektur, dan zombie yang menggedor pintu antargerbong |
+| 11 | Pabrik Industri, Pabrik Baja Kurogane | Operator tungku, teknisi mesin, juru las dan mandor |
+| 12 | Proyek Terbengkalai, Menara Kasumi | Mandor, juru ukur, juru las dan pemasang perancah |
+| 13 | Tambang Batu Bara, Tambang Kuroiwa | Penambang, teknisi, juru ledak dan sosok dari lapisan batu bara |
+| 14 | Gudang Manekin, Toserba Shirogane | Pegawai toko yang membawa manekin, kardus berisi kepala pajangan dan troli |
 
 Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
@@ -169,7 +170,7 @@ kemajuan hanya bertahan hingga halaman dimuat ulang.
 Jumlah penumpang tetap di sembilan bab lift. Gim mengacak lantai tujuan dan
 membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
 50 atau B50 sampai sebelum lobi atau permukaan. Lantai 00 di sekolah dan rumah sakit, jika muncul, menambah satu
-hentian. Bab 04 dan 10 masing-masing punya satu hentian tambahan di Lantai Janggal.
+hentian. Bab 04 dan 11 masing-masing punya satu hentian tambahan di Lantai Janggal.
 
 | Bab | Penumpang | Hentian biasa | Maksimal serangan khusus |
 | --- | ---: | ---: | ---: |
@@ -206,7 +207,7 @@ turun selama enam ketukan. Musik berakhir pada kartu judul bab. Epilog
 utama dan kredit tetap memakai suara tersendiri.
 
 **Arsip** di beranda menyimpan film terakhir untuk tiap jenis akhir di tiap bab,
-total 26 slot. Film disimpan saat bab selesai dan dapat ditonton dalam bahasa
+total 28 slot. Film disimpan saat bab selesai dan dapat ditonton dalam bahasa
 yang sedang dipilih tanpa mengubah rekor. Rekaman tersimpan di peramban ini
 jika penyimpanan lokal tersedia. Progres lama tetap berlaku, tetapi slot baru
 terisi setelah bab dimainkan kembali. Sesi uji memiliki arsip sementara sendiri.
@@ -216,16 +217,16 @@ lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan dari menu jeda
 menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
-Epilog utama terpisah dari film tiap bab. Epilog dihitung dari hasil **terakhir yang selesai** dari sembilan lift, RSJ Tsukishiro, dan terminal pertama bus. Rekor
+Epilog utama terpisah dari film tiap bab. Epilog dihitung dari hasil **terakhir yang selesai** dari sembilan lift, RSJ Tsukishiro, Shinkansen, dan terminal pertama bus. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah mencapai terminal bus,
 ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru.
 
 | Total selamat | Indonesia | English | 日本語 |
 | --- | --- | --- | --- |
-| 0–110 | Akhir buruk | Bad Ending | バッドエンド |
-| 111–220 | Akhir biasa | Normal Ending | ノーマルエンド |
-| 221 | Akhir sejati | True Ending | トゥルーエンド |
+| 0–132 | Akhir buruk | Bad Ending | バッドエンド |
+| 133–264 | Akhir biasa | Normal Ending | ノーマルエンド |
+| 265 | Akhir sejati | True Ending | トゥルーエンド |
 
 ## Bab 09 · Di atas plafon RSJ Tsukishiro
 
@@ -281,11 +282,28 @@ Menyentuh salah satu tombol saat harus diam langsung membuat pemain
 tertangkap. Mode pengurangan gerak memperlonggar waktu respons.
 
 Rekor lama dan akses ke Pabrik Industri yang sudah terbuka dipertahankan.
-Bab baru memiliki slot sendiri dan harus diselesaikan untuk epilog 13 bab.
+## Bab 10 · Shinkansen di Stasiun Hoshimi
+
+Sesudah RSJ, bergerak dari gerbong 08 ke 01 menuju kabin masinis.
+Ada 44 orang dalam delapan gerbong. Angka di kanan atas menunjukkan
+jumlah yang lolos di gerbong ini. Angka di bawah menunjukkan total satu rangkaian.
+
+- Tekan tombol pintu di kanan (Spasi) untuk membuka. Biarkan penumpang lewat.
+- Saat zombie muncul di sela rombongan, gunakan tombol tangan di kiri (↑)
+  untuk melempar koper atau tabung pemadam. Ikuti isyarat ketuk, tahan dan jeda.
+- Jika zombie menahan pintu, ikuti urutan tombol tangan dan pintu yang menyala.
+  Salah tekan mengurangi waktu 0,22 detik. Melepas terlalu dini mengulang tahap tahan.
+- Tutup segera setelah orang terakhir lewat. Jika sudah telanjur melempar,
+  masih ada kesempatan singkat untuk menutup. Menutup lebih awal membuat
+  penumpang yang belum menyeberang tertinggal di gerbong tersebut.
+
+Latihan mengulang gerbong pendek saat pemain gagal. Mencapai kabin masinis
+membuka Pabrik Industri. Skor Shinkansen disimpan terpisah dari KRL dan bus.
+Pemain lama tetap dapat mengakses Pabrik yang sudah terbuka.
 
 ## Pertolongan di ambang pintu
 
-Di lift Bab 02, 04, 06, 08, 10, 11 dan 12, seseorang yang hampir sampai
+Di lift Bab 02, 04, 06, 08, 11, 12 dan 13, seseorang yang hampir sampai
 bisa mendadak berhenti menoleh atau tersandung. Ada yang bangkit dan
 berlari, merangkak, bergeser mundur sambil mengawasi pengejar, atau
 menendang lepas setelah dua kali diseret. Mulai Bab 06, sesekali hantu
@@ -301,7 +319,7 @@ bertambah dua sebelum menutup pintu. Keduanya melewati ambang bersamaan.
 Menutup terlalu awal bisa meninggalkan keduanya. Hantu sudah menerjang
 ketika korban masih di lantai. Dengarkan langkahnya yang makin rapat.
 Begitu kedua orang itu masuk, waktu untuk menekan tombol tutup hanya
-1,04–1,34 detik di Bab 02 dan 0,36–0,54 detik di Bab 12. Mode **Kurangi
+1,04–1,34 detik di Bab 02 dan 0,36–0,54 detik di Bab 13. Mode **Kurangi
 gerak** memberi tambahan 0,52 detik.
 
 **Pengkhianatan.** Jika ada penumpang yang tertinggal di lantai sebelumnya,
@@ -323,7 +341,7 @@ Bab 03, paling banyak satu pelanggan yang dikejar di bawah pintu gulung
 bisa tertegun, jatuh lalu bangkit, atau merangkak. Gunakan tombol turun
 segera setelah pelanggan lolos dan hantu meluncur ke celah.
 
-## Saat penumpang disambar (Bab 07, 08, 10, 11, 12)
+## Saat penumpang disambar (Bab 07, 08, 11, 12, 13)
 
 Perhatikan penumpang terakhir. Ia bisa terjatuh dan diseret kakinya,
 terangkat dari lantai, atau digigit di bahu. Ia masih bisa meronta, lepas,
@@ -443,7 +461,7 @@ papan ketik. Keempat aba-aba bisa berganti di tengah serangan.
 - **Tekan tahan** berarti tahan hingga muncul **Lepas!** lalu segera lepas.
 
 Bunyi irama menandai awal zona hijau di Bab 01–07 dan bagian tengah
-zona di Bab 08–13. Ketuk sekali saat tombol menyala. Garis merah tipis
+zona di Bab 08–14. Ketuk sekali saat tombol menyala. Garis merah tipis
 menunjukkan sisa jarak pengejar. Angka di kanan menunjukkan tahap saat ini.
 
 Pada beberapa hentian janggal, lorong meredup dan terdengar tarikan napas
@@ -463,8 +481,8 @@ jika urutan tombol dan hitungannya sama dengan gangguan sebelumnya.
 |---|---|---|---|---|
 | 01–03 | 2–3 | 2–4 | 650 ms | 2 |
 | 04–07 | 3–5 | 3–5 | 500 ms | 1 |
-| 08–10 | 4–6 | 3–7 | 380 ms | 1 |
-| 11–13 | 5–7 | 3–9 | 300 ms | 0 |
+| 08, 11 | 4–6 | 3–7 | 380 ms | 1 |
+| 12–14 | 5–7 | 3–9 | 300 ms | 0 |
 
 Setiap gangguan memiliki jatah irama terlewat sendiri. Jika masih ada
 jatah, tunggu bunyi berikutnya. Pengejar tetap mendekat tanpa menyambar.
@@ -476,7 +494,7 @@ Setelah menyambar, hantu mempertahankan jarak yang sudah ditempuh dan
 bergerak lebih cepat. Satu sambaran punya batas waktu yang bisa diambil
 agar jarak yang pendek atau pola yang panjang tidak memicu kekalahan
 seketika. Hantu menyerbu pada kesalahan keempat di Bab 01–03, ketiga di
-Bab 04–10, dan kedua di Bab 11–13. Mode pengurangan gerakan memperlebar
+Bab 04–11, dan kedua di Bab 12–14. Mode pengurangan gerakan memperlebar
 zona dan memperlambat serbuan.
 
 Tekanan naik dari 80% menuju 100% mengikuti posisi hentian atau jam
@@ -488,11 +506,11 @@ makin pendek cadangan waktu dan makin besar peluang mendapat tahap tambahan.
 Perhitungan mencakup seluruh jeda dan irama. Acuannya 300 ms untuk
 merespons, 190 ms antarketukan, dan 200 ms untuk melepas setelah aba-aba.
 Di KRL, pindah tombol mendapat tambahan 200 ms. Dengan tempo acuan dan
-tekanan penuh, target sisa waktu untuk pola umum dari Bab 01 hingga 13 adalah
+tekanan penuh, target sisa waktu untuk pola umum dari Bab 01 hingga 14 selain Shinkansen adalah
 2,50 / 2,20 / 1,90 / 1,70 / 1,50 / 1,30 / 1,15 / 0,95 / 0,80 / 0,65 /
 0,45 / 0,35 / 0,35 detik. Bab 09 memakai waktu tarik tersendiri.
 
-## Bab 13 · Gudang Manekin
+## Bab 14 · Gudang Manekin
 
 Selesaikan Tambang Kuroiwa untuk membuka Shirogane. Setiap pegawai adalah
 manusia. Amati manekin yang dibawanya, termasuk kepala di tangan pegawai,
@@ -544,7 +562,7 @@ terbalik, menyeret potongan tubuhnya, atau melempar tangan untuk mengganjal
 pintu. Ikuti pola pada tombol tutup saat macet. Serangan ekstrem tidak
 berulang dalam satu perjalanan dan dipisahkan sedikitnya enam hentian.
 
-## Bab 12 · Tambang Kuroiwa
+## Bab 13 · Tambang Kuroiwa
 
 Selesaikan Menara Kasumi untuk membuka tambang. Pintu kisi membuka sendiri
 di setiap hentian. Amati lampu helm di terowongan kayu, lorong banjir, dan
@@ -561,7 +579,7 @@ Lima gangguan rem terjadi di hentian tanpa pekerja. Ikuti 5–6 tahap pola
 pada tombol tutup. Kesalahan mempercepat pengejar dan membuatnya menyambar
 tanpa mundur. Setelah rem terakhir di B01 lepas, lift naik ke permukaan.
 
-## Bab 11 · Menara Kasumi
+## Bab 12 · Menara Kasumi
 
 Capai lobi Pabrik Industri untuk membuka proyek yang terbengkalai. Pintu
 kisi lift barang bergerak ke atas dan bawah saat tombol ditekan. Tunggu
@@ -675,7 +693,7 @@ udara menutup sepenuhnya. Bus tetap diam sampai pintu rapat.
 
 Selesaikan Sekolah setelah memperoleh rekor bus 25 penumpang. Angkut
 **32 orang dalam satu permainan KRL** untuk membuka Rumah Sakit, lalu
-capai lobi Rumah Sakit untuk membuka Pabrik Industri. Simpanan lama
+capai lobi Rumah Sakit untuk membuka RSJ Tsukishiro. Simpanan lama
 tetap memberikan akses ke lokasi yang sudah terbuka sebelum pergantian urutan.
 
 Pukul 04.12, Anda
@@ -877,7 +895,7 @@ cahaya dan gerakan, menahan angka di **--**, serta memberi waktu tambahan.
 
 ### Lantai Janggal di Menara Kasumi
 
-Di Bab 11, lift barang bisa tersangkut **dua atau tiga kali** di antara
+Di Bab 12, lift barang bisa tersangkut **dua atau tiga kali** di antara
 hentian biasa. Saat rem gagal, lift jatuh 3–5 lantai sebelum pengaman
 mencengkeram rel. Lantai yang dilalui kosong. Seluruh 26 pekerja tetap
 bisa diselamatkan. Pada kesempatan lain listrik bisa padam atau beban
@@ -1003,7 +1021,7 @@ terakhirnya. Waktu penutupan di lantai biasa tetap sama.
 
 ### Penyamar Minato dan Kurogane
 
-Di Bab 08 dan 10, beberapa sosok tampak biasa sampai penumpang terakhir
+Di Bab 08 dan 11, beberapa sosok tampak biasa sampai penumpang terakhir
 hampir masuk. Perubahan dimulai dari wajah. Dengarkan isyarat pendek
 dan perhatikan siapa yang masih di luar ketika angka penumpang bertambah.
 
@@ -1126,9 +1144,10 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `entrances.js` menyelaraskan gerakan pintu kamar, tangan, lintasan sosok dan arah suara.
 - `snare.js` mengatur serangan satpam, rantai, dan waktu ketukan pada hentian lift biasa.
 - `vent.js` dan `ventView.js` mengatur rute, penyelamatan dan pandangan dari plafon.
-- `dolls.js` mengatur rute gudang, pose pembawa, manekin, dan adegan di balik kaca pada Bab 13.
-- `mine.js` mengatur rute B50–00, pintu kisi, penambang, dan penyamar di Bab 12.
-- `snag.js` mengatur pengaman lift barang, ketukan, dan sosok pada kisi di Bab 11.
+- `shink.js` dan `shinkView.js` mengatur rombongan, serangan dan pintu Shinkansen.
+- `dolls.js` mengatur rute gudang, pose pembawa, manekin, dan adegan di balik kaca pada Bab 14.
+- `mine.js` mengatur rute B50–00, pintu kisi, penambang, dan penyamar di Bab 13.
+- `snag.js` mengatur pengaman lift barang, ketukan, dan sosok pada kisi di Bab 12.
 - `odd.js` mengatur urutan kejadian di Lantai Janggal, ketukan, gerak pintu dan waktu serangan.
 - `gait.js` mengatur kecepatan, sendi hantu, dan waktu langkah.
 - `visitors.js` menggambar penyamaran, animasi hantu baru, dan adegan kejutan.

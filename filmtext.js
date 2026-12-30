@@ -85,6 +85,11 @@ Tangan Terakhir|Tangan Terakhir|The Last Hand|最後の手|最后一只手|마�
 Tangan terakhir yang kutarik justru membantuku berdiri.|Orang terakhir yang kutarik membantu aku bangun.|The last person I pulled up helped me to my feet.|最後に引き上げた人が、今度は私を起こしてくれた。|最后被我拉上来的人，伸手扶我站了起来。|마지막으로 끌어 올린 사람이 나를 일으켜 줬다.
 Ketukan di Balik Plafon|Ketukan di Sebalik Siling|Knocks Below|足もとの音|脚下的敲击声|발밑의 노크
 Sudah di luar pun, aku masih mendengar ketukan itu.|Walaupun sudah di luar, aku masih terdengar ketukan itu.|Even outside, I could still hear the knocking.|外に出ても、まだあの音が聞こえた。|到了外面，我还听得见那阵敲击声。|밖으로 나와서도 그 소리가 들렸다.
+Dari delapan gerbong, hanya ada satu jalan ke depan.|Dari lapan koc, hanya ada satu jalan ke hadapan.|Eight cars. Only one way forward.|八両を抜ける道は一つしかなかった。|八节车厢，只有一条出路。|여덟 칸, 앞으로 가는 길은 하나였다.
+Semua Tiket Lengkap|Semua Tiket Ada|Every Ticket Accounted For|全員分の切符|一张不少|빠짐없는 승차권
+Kuhitung lagi tiket mereka. Tak ada satu pun yang tertinggal.|Aku mengira tiket sekali lagi. Semua ada.|I counted the tickets one more time. Everyone was here.|切符を数え直した。みんないる。|我又数了一遍车票。大家都在。|표를 다시 세어 봤다. 모두 여기 있다.
+Di Balik Kaca|Di Sebalik Kaca|Behind the Glass|窓の向こう|玻璃之后|유리창 너머
+Saat menutup pintu itu, aku tak sanggup menoleh lagi.|Selepas menutup pintu itu, aku tak sanggup menoleh lagi.|Once I shut that door, I couldn't look back.|あの扉を閉めたあと、振り返れなかった。|关上那扇门后，我再也不敢回头。|그 문을 닫고 나서 차마 뒤돌아볼 수 없었다.
 `;
   const photos = `
 Telur dadar hari Minggu selalu dibuat berdua.|Setiap Ahad, telur dadar dimasak berdua.|Sunday omelettes were always a job for two.|日曜の卵焼きはいつも二人で作った。|周日的煎蛋总是两个人一起做。|일요일 달걀말이는 늘 둘이 만들었다.
