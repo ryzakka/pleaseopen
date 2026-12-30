@@ -1191,15 +1191,20 @@ const fx = (() => {
     },
     // A single music-box tine. All partials share one attack so there
     // are no extra clicks or echoes to mistake for another required tap.
-    tine(pitch,delay) {
+    tine(pitch,delay,index,pair) {
       if(!ac || muted) return;
       const hz=440*2**(pitch/12);
       const ring=(ratio,duration,gain)=>play(hz*ratio,hz*ratio*.999,duration,
         gain,delay,false,master,.004,"exhibit");
-      ring(1,1.18,.129);
-      ring(1.003,.83,.048);
-      ring(2.008,.36,.041);
-      ring(3.94,.105,.021);
+      // The second dancer answers in a warmer register. An octave
+      // resonates on the same pin as the lead, never between strikes.
+      const answer=pair && index%8>=4;
+      const accent=index%4===0 || index===31;
+      ring(1,accent?1.38:1.12,accent?.134:.122);
+      ring(1.003,.83,answer?.036:.048);
+      ring(2.008,.36,answer?.027:.041);
+      ring(3.94,.105,answer?.012:.021);
+      if(answer || accent)ring(.5,1.24,answer?.056:.032);
       play(3780,1190,.042,.046,delay,true,master,.002,"exhibit");
     },
     stopTines() {

@@ -8208,10 +8208,11 @@ test("Car 00 attacks cross the booth, ceiling, cases and floor on their own path
   }
 });
 
-test("One solo music box occupies its own random floor on every Shirogane trip",()=>{
+test("One unstaffed music box occupies its own random floor on every Shirogane trip",()=>{
   let seed=314;
   const random=()=>(seed=seed*16807%2147483647)/2147483647;
-  const floors=new Set(), scores=new Set(), rhythms=new Set();
+  const floors=new Set(), scores=new Set(), rhythms=new Set(), endings=new Set();
+  let pairs=0;
   for(let run=0;run<500;run++){
     const levels=Dolls.route(seal,run%2===0,random);
     const solos=levels.filter(s=>s.melody);
@@ -8219,7 +8220,9 @@ test("One solo music box occupies its own random floor on every Shirogane trip",
     const [s]=solos;
     assert.ok(s.floor<50 && s.floor>1);
     assert.equal(s.hall,5);
-    assert.equal(s.dancer.stage,"ballet");
+    assert.equal(s.dancer.stage,s.melody.pair?"waltz":"ballet");
+    assert.equal(s.dancer.face,s.melody.pair?1:0);
+    if(s.melody.pair)pairs++;
     assert.deepEqual(s.actors,[]);
     assert.ok(!s.load && !s.wedge && !s.stageUnlock && !s.flicker);
     assert.equal(levels.filter(x=>x.stageUnlock).length,2);
@@ -8233,8 +8236,11 @@ test("One solo music box occupies its own random floor on every Shirogane trip",
     floors.add(s.floor);
     scores.add(notes.map(n=>n.pitch).join());
     rhythms.add(notes.map(n=>n.at).join());
+    endings.add(notes.slice(-8).map(n=>n.pitch).join());
+    assert.ok(notes.every(n=>n.pitch>=2 && n.pitch<=19));
   }
-  assert.ok(floors.size>25 && rhythms.size>=6 && scores.size>=3);
+  assert.ok(floors.size>25 && rhythms.size>=200 && scores.size>=350);
+  assert.ok(pairs>120 && pairs<210 && endings.size>=12);
 });
 
 test("Music-box attacks, valid taps and the automatic latch share a score at different frame rates",()=>{
@@ -8293,8 +8299,8 @@ test("Each solo accelerates through four phrases, with no overlapping tap window
 
 test("A wrong or missing pin silences the box, locks the spindle and delays contact until after the stare",()=>{
   const {turn,stare,release,impact}=Dolls.soloBeats;
-  for(const soft of [true,false])for(const byPress of [true,false]){
-    const level=Dolls.route(seal,soft).find(s=>s.melody);
+  for(const soft of [true,false])for(const byPress of [true,false])for(const roll of [.1,.8]){
+    const level=Dolls.route(seal,soft,()=>roll).find(s=>s.melody);
     const m=level.melody;
     for(const note of m.notes.slice(0,21))Dolls.judge(m,note.at,true);
     const now=byPress?m.notes[20].at+.08:m.notes[21].at+m.late+.01;
@@ -8319,5 +8325,29 @@ test("A wrong or missing pin silences the box, locks the spindle and delays cont
     assert.equal(frames.size,1);
     assert.equal(heads.size,15);
     assert.equal(rush.size,24);
+  }
+});
+
+test("A replay changes both the opening tune and its rhythm even with the same random draws",()=>{
+  for(const soft of [true,false])for(const r of [0,.28,.5,.85,.99]){
+    const get=previous=>Dolls.route(seal,soft,()=>r,previous).find(s=>s.melody).melody;
+    const a=get(),b=get(a);
+    assert.notDeepEqual(a.notes.slice(0,4).map(n=>n.pitch),b.notes.slice(0,4).map(n=>n.pitch));
+    assert.notDeepEqual(a.notes.slice(0,8).map(n=>n.at),b.notes.slice(0,8).map(n=>n.at));
+    const heard=[];
+    Dolls.playNotes(b,b.finish,(pitch,delay,i,pair)=>heard.push({pitch,i,pair}));
+    assert.deepEqual(heard,b.notes.map(({pitch},i)=>({pitch,i,pair:b.pair})));
+  }
+});
+
+test("Both music-box casts cover all 80 frozen angles, head turns and frames of the leap",()=>{
+  for(const [stage,width,cols] of [["waltz",96,32],["ballet",64,35]]){
+    for(const [suffix,w,h] of [["Turn",width*cols,56*14*80/cols],["Rush",400*6,440*4]]){
+      const sheet=stage+suffix;
+      assert.ok(Dolls.sheets.includes(sheet));
+      const data=require("node:fs").readFileSync(require.resolve("./assets/"+sheet+".webp"));
+      assert.equal(data.toString("ascii",8,16),"WEBPVP8X");
+      assert.deepEqual([data.readUIntLE(24,3)+1,data.readUIntLE(27,3)+1],[w,h]);
+    }
   }
 });

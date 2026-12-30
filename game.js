@@ -206,6 +206,7 @@ function equipCabin() {
 }
 
 let nextRoom;
+let lastMusicBox;
 function start() {
   if (!ready) return;
   fx.init();
@@ -232,7 +233,10 @@ function start() {
     requestAnimationFrame(frame);
     return;
   }
-  if (chapter === dollId) stops = Dolls.route(seal,reduced);
+  if (chapter === dollId) {
+    stops = Dolls.route(seal,reduced,Math.random,lastMusicBox);
+    lastMusicBox = stops.find(s=>s.melody).melody;
+  }
   else if (chapter === mineId) stops = mineRoute(seal, reduced);
   else if (chapter === siteId) stops = freightRoute(reduced, Math.random, previousOdd(chapter));
   else if (!isLift(chapter)) stops = startBus();

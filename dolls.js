@@ -3,7 +3,7 @@
 const Dolls = (() => {
   const releaseDepth = 2.35;
   const stageLock = 7;
-  const sheets = ["ballet","waltz","porcelain","balletTurn","balletRush","velvetHall","watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
+  const sheets = ["ballet","waltz","porcelain","balletTurn","balletRush","waltzTurn","waltzRush","velvetHall","watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
   const extremes = ["pieces","head","inverted","hand","stowaway","spring"];
   const roles = {
     pieces:[0,2], head:[3], inverted:[6,7], hand:[2,3,5],
@@ -23,7 +23,7 @@ const Dolls = (() => {
     const speed = age < 1.4 ? "normal" : age >= peak && age < peak + .88 ? "peak" : "slow";
     return { shot, speed };
   }
-  function route(seal,soft,random=Math.random) {
+  function route(seal,soft,random=Math.random,previous) {
     const pick=list=>list[Math.floor(random()*list.length)];
     function shuffle(list) {
       for(let i=list.length-1;i>0;i--){
@@ -117,13 +117,13 @@ const Dolls = (() => {
       return level;
     });
     exhibits(levels,soft,random,seal);
-    addSolo(levels,soft,pick);
+    addSolo(levels,soft,pick,previous);
     levels.push({chapter:11,rate:1,hall:4,actors:[],floor:1,terminal:true});
     return levels;
   }
-  // A solo has no delivery, victim or passenger. Use an unused floor so
+  // An unstaffed music box has no delivery, victim or passenger. Use an unused floor so
   // neither the two staffed exhibits nor the 25 rescues are displaced.
-  function addSolo(levels,soft,pick) {
+  function addSolo(levels,soft,pick,previous) {
     const gaps=[];
     for(let i=1;i<=levels.length;i++){
       const above=levels[i-1], below=levels[i];
@@ -136,42 +136,60 @@ const Dolls = (() => {
     const quiet=gaps.filter(g=>g.clear);
     const {floor,i}=pick(quiet.length?quiet:gaps);
     const side=pick([-1,1]);
-    const dancer={stage:"ballet",cast:11,face:0,role:2,kind:"M",lane:0,
+    const pair=pick([true,false,false]);
+    const dancer={stage:pair?"waltz":"ballet",cast:11,face:pair?1:0,role:2,kind:"M",lane:0,
       spin:side,solo:true,span:soft?1.34:1};
-    const melody=score(soft,pick);
+    const melody=score(soft,pick,pair,previous);
     levels.splice(i,0,{chapter:11,rate:1,hall:5,floor,side,actors:[],dancer,melody});
   }
 
-  // Original music-box phrases, in semitones above A4. Each pin on the
-  // drum is both a struck tine and one required press, including the coda.
-  function score(soft,pick) {
-    // Four eight-note phrases. Shorter spacing, not a narrower input
-    // window, makes the closing bars harder. Even the closest pins have
-    // separate windows at both speeds.
+  // Four phrases on a single clock. The opening cell comes back in a
+  // different register, then resolves to the tonic of the selected mode.
+  const calls=[
+    [3,4,7,5], [5,3,2,4], [3,6,5,4], [7,6,3,5],
+    [4,2,3,6], [6,7,4,3], [2,5,4,6], [5,6,7,4]
+  ];
+  const rhythms=[
+    // Shift the rests within each phrase and vary the length of the coda
+    // without making a short note overlap either neighbour's tap window.
+    [[2,2,3,3,2,2,3,3],[3,2,2,3,2,3,2,3],[2,3,2,2,3,3,2,3],[2,2,2,4,2,2,3,3]],
+    [[2,3,2,2,2,3,2,2],[3,2,2,2,3,2,2,2],[2,2,2,3,2,2,3,2],[2,2,3,2,2,3,2,2]],
+    [[2,2,3,2,2,2,2,2],[2,2,2,3,2,2,2,2],[2,3,2,2,2,2,2,2],[2,2,2,2,2,3,2,2]],
+    [[2,2,2,2.5,2,2,2,2],[2,2.5,2,2,2,2,2,2],[2,2,2,2,2,2.5,2,2],[2,2,2,2,2,2,2,2]]
+  ];
+  function score(soft,pick,pair,previous) {
     const tempo=soft?1.28:pick([1,1.04,1.08]);
-    const [a,b,c,d]=pick([[7,8,14,11],[2,7,11,8],[14,11,8,7]]);
+    // Semitones above A4. Keep the complete range on the brass cue strip.
+    const scale=pick([
+      [2,3,5,7,8,10,12,14,15,17],
+      [2,4,6,7,9,10,12,14,16,18],
+      [2,4,5,7,9,10,13,14,16,17],
+      [2,3,6,7,8,11,12,14,15,18]
+    ]);
+    const motif=pick(calls.filter(c=>c!==previous?.motif));
+    const [a,b,c,d]=motif;
+    const reply=pair ? [a-2,b-2,c-2,d-2] : pick([[a,b,8,7],[a,c,b,3],[a,b,c,2]]);
+    const peak=pick([[9,7,4,6],[8,6,4,2],[9,8,5,4]]);
+    const ending=pick([[8,7,5,6,4,2,4,3],[7,5,4,2,0,1,2,3],
+                       [5,8,7,4,5,2,6,3],[6,5,3,4,7,6,4,3]]);
     const phrases=[
-      [a,b,c,d, a,b,15,14],
-      [d,c,b,a, 7,11,14,19],
-      [a,b,c,19, 15,14,11,8],
-      [14,11,8,7, 8,2,8,7]
-    ];
-    const beats=[
-      pick([[2,2,3,3,2,2,2,4],[2,3,2,3,2,2,3,3]]),
-      pick([[2,2,2,3,2,2,2,3],[2,2,3,2,2,2,3,2]]),
-      pick([[2,2,2,2,2,2,2,3],[2,2,2,3,2,2,2,2]]),
-      [2,2,2,2,2,2,2,2]
+      [...motif,...reply],
+      [d,c,b,a,...pick([[2,4,5,7],[0,3,2,4],[4,3,5,6]])],
+      [...motif.map(n=>n+1),...peak],
+      ending
     ];
     const ticks=[.30,.264,.226,.20];
-    let at=2.65;
     const notes=[];
-    for(const [bar,pitches] of phrases.entries()){
-      for(const [i,pitch] of pitches.entries()){
-        notes.push({at,pitch});
-        at+=ticks[bar]*tempo*beats[bar][i];
+    let at=2.65;
+    const openingBeat=pick(rhythms[0].filter(r=>r!==previous?.openingBeat));
+    for(const [bar,degrees] of phrases.entries()){
+      const beats=bar===0?openingBeat:pick(rhythms[bar]);
+      for(const [i,degree] of degrees.entries()){
+        notes.push({at,pitch:scale[degree]});
+        at+=ticks[bar]*tempo*beats[i];
       }
     }
-    return {notes,hits:0,scheduled:0,early:soft?.20:.155,late:soft?.28:.215,
+    return {notes,motif,openingBeat,pair,hits:0,scheduled:0,early:soft?.20:.155,late:soft?.28:.215,
       status:"playing",finish:notes.at(-1).at+.54};
   }
 
@@ -213,7 +231,7 @@ const Dolls = (() => {
     // the tab is hidden or advance more slowly on a busy device.
     while(m.scheduled<m.notes.length && m.notes[m.scheduled].at<=time+.09){
       const note=m.notes[m.scheduled++];
-      play(note.pitch,Math.max(0,note.at-time));
+      play(note.pitch,Math.max(0,note.at-time),m.scheduled-1,m.pair);
     }
   }
 
@@ -713,22 +731,23 @@ function drawExhibit(a,clock) {
   const p=Dolls.stagePose(a,layout.aspect);
   sprite(danceImage(a,clock),p.x,p.feet,p.height,.93);
 }
-// Each turn cel was rendered with the original ballerina's camera,
+// Each turn cel was rendered with the original turntable camera,
 // including the arm crossing in front of her face at some angles.
 // Composite it once at native resolution so the seam and reflection agree.
 let turnLayer;
-function frozenBallet(a,at,head) {
+function frozenDance(a,at,head) {
   const body=danceImage(a,at);
   if(!head) return body;
   const tile=Dolls.danceFrame(a,at)*14+head-1;
-  if(turnLayer?.tile!==tile){
+  if(turnLayer?.tile!==tile || turnLayer.stage!==a.stage){
     const frame=turnLayer?.frame ?? document.createElement("canvas");
     frame.width=240;frame.height=264;
     const g=frame.getContext("2d");
     g.drawImage(...body,0,0,240,264);
-    g.clearRect(88,12,64,56);
-    g.drawImage(art.balletTurn,(tile%35)*64,Math.floor(tile/35)*56,64,56,88,12,64,56);
-    turnLayer={frame,tile};
+    const [sheet,cols,x,y,w]=a.stage==="waltz"?[art.waltzTurn,32,72,16,96]:[art.balletTurn,35,88,12,64];
+    g.clearRect(x,y,w,56);
+    g.drawImage(sheet,(tile%cols)*w,Math.floor(tile/cols)*56,w,56,x,y,w,56);
+    turnLayer={frame,tile,stage:a.stage};
   }
   return [turnLayer.frame,0,0,240,264];
 }
@@ -737,17 +756,17 @@ function soloImage(level,clock,scare) {
   if(!scare) return drawExhibit(a,clock);
   const {x,feet,height}=Dolls.stagePose(a,layout.aspect);
   if(scare.rush<0){
-    sprite(frozenBallet(a,level.melody.failedAt,scare.head),x,feet,height,.93);
+    sprite(frozenDance(a,level.melody.failedAt,scare.head),x,feet,height,.93);
     return;
   }
   const frame=scare.rush;
   const h=height*(1+(reduced?0:.32*smooth((frame-5)/17)));
-  const rect=[art.balletRush,frame%6*400,Math.floor(frame/6)*440,400,440];
-  // The lens follows the head as the dancer drops to her knees, then
-  // lunges off the plinth. The reach and foreshortening are in the asset.
+  const pair=a.stage==="waltz";
+  const rect=[pair?art.waltzRush:art.balletRush,frame%6*400,Math.floor(frame/6)*440,400,440];
+  // Follow the rendered leap. The pair straddles the camera axis.
   const aim=reduced?0:smooth((frame-13)/10);
-  const dx=h*(.072*aim+.095*aim**3);
-  const dy=h*(.052*aim+.104*aim**3);
+  const dx=pair?0:h*(.072*aim+.095*aim**3);
+  const dy=pair?0:h*(.052*aim+.104*aim**3);
   sprite(rect,x+dx,feet+(h-height)*.62-dy,h,1);
 }
 function drawCarrier(g,a,time,left,light,position=carrierPose(a,time,left)) {
@@ -810,8 +829,7 @@ function dollScare(a,age) {
   const rush=reduced ? 1 : smooth(age/.23);
   const reach=reduced ? 0 : smooth((age-.72)/.23);
   const snap=reduced ? 0 : recoil(age-Dolls.snapAt,42,10);
-  // The soloist is already at the lens. Skip the old side-on approach
-  // so her face never retreats when the glass gives way.
+  // The music-box dancers have already reached the camera on impact.
   const approach=a.solo?.89+.11*rush:rush;
   const size=404+516*approach+395*reach;
   const x=480+side*((1-approach)*99-54*snap+reach*42);
@@ -823,7 +841,8 @@ function dollScare(a,age) {
   ctx.fillRect(0,0,960,540);
   if(a.stage==="waltz") {
     // The partner watches over the shoulder before turning a beat later.
-    porcelain(Dolls.porcelainFrame(age-.17,reduced),480-side*(146+86*rush),277,539,-side);
+    const partner=Dolls.porcelainFrame(age-.17,reduced);
+    porcelain(a.solo?Math.max(8,partner):partner,480-side*(146+86*rush),277,539,-side);
   }
   const frame=Dolls.porcelainFrame(age,reduced);
   porcelain(a.solo?Math.max(8,frame):frame,x,y,size,side);
