@@ -2243,6 +2243,22 @@ const fx = (() => {
         }
       } else if(event==="inhale"){
         play(410,1720,.24,.092,0,true,master,.11);
+      } else if(event==="scrape"){
+        const ear=inHall(actor.lane*.44,.14);
+        switch(actor.scene){
+          case 0: // The booth springs back.
+            sample("ironC",.093,ear,{rate:1.36,limit:.29});
+            knock(0,.13,ear);break;
+          case 1: // Quick taps against the overhead panels.
+            knock(0,.098,ear);knock(.047,.051,ear);
+            play(2820,812,.098,.044,0,true,ear);break;
+          case 2: // Luggage hits the floor under the technician's boots.
+            sample("rubble",.082,ear,{rate:1.31,limit:.17});
+            play(125,38,.135,.12,0,false,ear);break;
+          case 3: // Sleeves dragging across the floor.
+            play(1120,254,.182,.079,0,true,ear,.036);
+            knock(.064,.055,ear);break;
+        }
       } else if(event==="launch"){
         const ear=inHall(actor.lane*.52,.1);
         play(2470,174,.66,.125,0,true,ear,.12);

@@ -272,10 +272,11 @@ function renderShink(v){
   if(flight<.53) {
     const u=Math.min(1,flight/.185), fall=(flight-.185)/.345;
     const size=width*(.4-.23*u);
-    const target=.5+a.lane*(v.victim ? .14 : .09)+gripPhase*(lean-.31-a.lane*.09);
+    const aim=v.odd?zeroMotion(v,reduced):null;
+    const target=aim?aim.x:.5+a.lane*(v.victim ? .14 : .09)+gripPhase*(lean-.31-a.lane*.09);
     const origin=v.victim && a.lane<0 ? .1 : .9;
     const x=origin+(target-origin)*u-recoil*.26;
-    const y=.96-.51*u-.18*Math.sin(u*Math.PI)+.68*Math.max(0,fall)**2;
+    const y=.96+((aim?(top+tall*aim.targetY)/h:.45)-.96)*u-.18*Math.sin(u*Math.PI)+.68*Math.max(0,fall)**2;
     ventFigure(g,a.heavy?[steel,796,638,295,600]:[steel,35,689,564,524],
       left+width*x,h*y,size,u*4.6+recoil*3);
   }

@@ -8108,7 +8108,7 @@ test("Car 00 interrupts the eight-car run twice with separated, distinct rooms",
   assert.equal(locations.size,5);
 });
 
-test("The 10.5 metre vault lands at two steps, with one impact and no retreat after a mistake",()=>{
+test("The 10.5 metre rush ends at two steps, with one impact and no retreat after a mistake",()=>{
   for(let scene=0;scene<4;scene++){
     const v=Shink.oddCar({scene});
     const cues=[],emit=name=>cues.push(name);
@@ -8168,4 +8168,41 @@ test("Every Car 00 pattern is playable with one finger and returns without extra
     assert.ok(!sounds.includes("fault") && !sounds.includes("lost"));
   }
   assert.equal(patterns.size,4);
+});
+
+test("Car 00 attacks cross the booth, ceiling, cases and floor on their own paths",()=>{
+  const {zeroMotion}=require("./shinkZero.js");
+  for(const soft of [true,false])for(const late of [true,false]){
+    for(let scene=0;scene<4;scene++){
+      const v=Shink.oddCar({scene,late},false,soft,()=>.65);
+      const cues=[],emit=name=>cues.push(name);
+      Shink.tick(v,v.intro,emit);
+      const route=[];
+      for(let i=0;i<60;i++){
+        const m=zeroMotion(v,soft);
+        assert.ok(m.size>0 && m.targetY>0 && m.targetY<1);
+        assert.ok(m.col>=0 && m.col<4);
+        if(soft)assert.equal(m.angle,0);
+        const a=Shink.actor(v);
+        a.lane=-1;
+        assert.ok(Math.abs(m.x+zeroMotion(v,soft).x-1)<1e-8);
+        a.lane=1;
+        route.push(m);
+        Shink.tick(v,v.flight/60,emit);
+      }
+      assert.equal(new Set(route.map(m=>m.col)).size,4);
+      assert.equal(cues.filter(c=>c==="scrape").length,scene===0?1:3);
+      assert.ok(v.landed);
+      assert.equal(v.progress,.875);
+      if(scene===0)assert.ok(route[0].x>.8 && route[40].x<.45 && route[30].y<.3);
+      if(scene===1)assert.ok(route.every(m=>m.y-m.size/2<.25));
+      if(scene===2)assert.ok(route[10].x>.64 && route[30].x<.4 && route[50].x>.64);
+      if(scene===3)assert.ok(route[0].x>.8 && route[35].y>.61 && route[59].y<.54);
+      const impact=zeroMotion(v,soft);
+      v.throwAt=v.age;
+      Shink.tick(v,.29,emit);
+      assert.equal(zeroMotion(v,soft).col,3);
+      assert.ok(impact.targetY>.2 && impact.targetY<.65);
+    }
+  }
 });

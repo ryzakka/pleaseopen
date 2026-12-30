@@ -320,17 +320,17 @@ gerbong utama. Indikator berubah menjadi **00**. Dua kejadian berbeda dipilih
 secara acak dengan setidaknya dua gerbong biasa di antaranya. Jumlah penumpang
 dan urutan gerbong utama tidak berubah.
 
-| Ruang | Tanda sebelum lompatan | Urutan tindakan |
+| Ruang | Tanda dan arah serangan | Urutan tindakan |
 | --- | --- | --- |
-| Jamuan tengah malam | Cangkir dan nampan melayang | Lempar, jeda, lempar, tahan pintu |
-| Gerbong terbalik | Tangan terulur dari kursi di plafon | Tahan pintu, lempar, ketuk pintu |
-| Bagasi lepas | Koper berjatuhan dari rak | Tahan lempar, ketuk pintu, lempar, tahan pintu |
-| Ranjang kosong | Tirai tersibak | Ketuk pintu, jeda, tahan lempar, ketuk pintu |
+| Jamuan tengah malam | Cangkir melayang, kondektur melompati sandaran kursi | Lempar, jeda, lempar, tahan pintu |
+| Gerbong terbalik | Tangan terulur, perempuan berkimono merayap di plafon | Tahan pintu, lempar, ketuk pintu |
+| Bagasi lepas | Teknisi menerobos koper yang jatuh dan menyeruduk pintu | Tahan lempar, ketuk pintu, lempar, tahan pintu |
+| Ranjang kosong | Pramugari merayap dari balik tirai dan menyambar dari bawah | Ketuk pintu, jeda, tahan lempar, ketuk pintu |
 
-Tunggu perintah pertama. Sosok melompat 14 langkah (10,5 m), mendarat dua
-langkah dari pintu, lalu merayap ke ambang. Ketukan salah memangkas waktu
+Tunggu perintah pertama. Sosok melaju 14 langkah (10,5 m), tiba dua
+langkah dari pintu, lalu mendesak ke ambang. Ketukan salah memangkas waktu
 0,22 detik. Pintu terkunci setelah pola selesai. Kaca bisa retak sesudahnya.
-Pada serangan kedua, lompatan lebih cepat dan sisa waktu lebih pendek.
+Pada kemunculan kedua, sosok bergerak lebih cepat dan waktu respons lebih singkat.
 Di latihan Shinkansen, **Pola acak** bergantian antara Gerbong 00 dan
 gerbong biasa. Kegagalan mengulang tipe ruangan yang sama.
 

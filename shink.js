@@ -143,14 +143,18 @@ const Shink = (() => {
     phase(v,"rift");
     return v;
   }
+  // Contacts follow animation phases, even in the quicker second detour.
+  const contacts=[[.13],[.14,.43,.71],[.17,.50,.83],[.14,.43,.72]];
   function oddApproach(v,emit){
     const a=actor(v), clock=v.budget-v.limit;
+    const previous=v.air;
     v.air=Math.min(1,clock/v.flight);
+    if(v.air<1 && contacts[a.scene].some(t=>previous<t && v.air>=t))emit("scrape",a);
     if(!v.landed && v.air>=1-1e-8){
       v.air=1;v.landed=true;v.shake=1;v.flash=.43;v.bumpAt=v.age;
       emit("land",a);
     }
-    // A single 10.5 m leap. Only the last 1.5 m are spent fighting the seal.
+    // A 10.5 m rush along the car-specific route. Only the last 1.5 m are spent fighting the seal.
     const crawl=Math.max(0,(clock-v.flight)/(v.budget-v.flight));
     v.progress=atSteps(stride.length-(stride.length-2)*v.air-2*crawl);
     if(v.landed && Math.floor((clock-v.flight)*1.85)>v.blows){
