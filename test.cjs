@@ -7342,3 +7342,56 @@ test("The grille never rescues anyone and a held key cannot complete rapid taps"
     assert.ok(!v.safe);
   }
 });
+
+test("Pages update prompt waits for the menu, remembers Later and preserves the URL", async () => {
+  const vm = require("node:vm");
+  const fs = require("node:fs");
+  const nodes = {};
+  const node = id => nodes[id] ??= {
+    replaceChildren() {}, querySelector: () => node("details"),
+    showModal() { this.open = true; }, close() { this.open = false; }
+  };
+  const prompt = node("updatePrompt"), saved = new Map();
+  let check, onChange, target, remote = 2, now = 0;
+  const context = {
+    URL, AbortController, setTimeout, clearTimeout,
+    setInterval(fn) { check = fn; },
+    performance: { now: () => now += 16000 },
+    window: { addEventListener() {} },
+    location: { protocol:"https:", href:"https://example.org/?lang=id#menu", replace(url) { target = url; } },
+    document: {
+      documentElement: { lang:"id", dataset:{build:"2"} },
+      getElementById: node, createElement: () => ({}),
+      querySelectorAll: () => [], querySelector: () => prompt.open || node("chat").open,
+      addEventListener() {}
+    },
+    MutationObserver: class { constructor(fn) { onChange = fn; } observe() {} },
+    sessionStorage: { getItem:k=>saved.get(k), setItem:(k,v)=>saved.set(k,v) },
+    fetch: async () => ({ok:true, json:async()=>({version:"1.13.0",build:remote})})
+  };
+  vm.runInNewContext(fs.readFileSync(require.resolve("./update.js"),"utf8"),context);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(!prompt.open);
+  remote = 1;
+  await check();
+  assert.ok(!prompt.open);
+  node("menu").hidden = true;
+  remote = 3;
+  await check();
+  assert.ok(!prompt.open);
+  node("chat").open = true;
+  node("menu").hidden = false;
+  onChange();
+  assert.ok(!prompt.open);
+  node("chat").open = false;
+  onChange();
+  assert.equal(prompt.open,true);
+  node("updateLater").onclick();
+  await check();
+  assert.equal(prompt.open,false);
+  remote = 4;
+  await check();
+  assert.equal(prompt.open,true);
+  node("updateNow").onclick();
+  assert.equal(target.href,"https://example.org/?lang=id&po_build=4#menu");
+});

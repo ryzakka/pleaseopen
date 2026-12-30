@@ -15,3 +15,11 @@ gim, termasuk karakter, efek, latar, antarmuka, dan jumpscare.
 - Periksa hasil di dalam gim setelah pemrosesan warna 15-bit dan dithering
   di `retro.js`. Bandingkan dengan aset lama di lorong terang dan gelap
   pada ukuran layar ponsel dan desktop.
+
+## Publikasi Please Open
+
+Sesuai permintaan pemilik proyek, setelah setiap perubahan selesai, jalankan
+`node --test test.cjs` dan `node bundle.cjs build/web/index.html`. Sertakan hasil
+build dalam commit bersama sumber yang diubah. Push ke `origin/main` tanpa
+force dan periksa hasil Cloudflare Pages untuk commit tersebut. Ikuti arahan
+terbaru pengguna jika diminta menunda publikasi atau memakai cabang lain.

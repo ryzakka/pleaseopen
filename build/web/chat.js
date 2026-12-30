@@ -33,7 +33,7 @@
   }
   function language() {
     copy = (labels[document.documentElement.lang] || labels.en).split("|");
-    $("community").textContent = $("chatTitle").textContent = copy[0];
+    $("chatTitle").textContent = copy[0];
     $("room").textContent = copy[1];
     $("aliasLabel").textContent = copy[5];
     alias.value = read("name",copy[6]);
@@ -68,7 +68,8 @@
     const playing = ["visit","travel","platform"].includes(page) && $("playChat").checked;
     const header = ["story","result","settingsPanel","vault"].includes(page) && modal.querySelector("header");
     const enabled = !!header || page==="menu" || playing;
-    radio.hidden = !enabled || !$("floatChat").checked || chat.open;
+    // Keep one way back into the controls if the floating icon was switched off.
+    radio.hidden = !enabled || (page!=="settingsPanel" && !$("floatChat").checked) || chat.open;
     radio.classList.toggle("playing",playing);
     if (header) header.insertBefore(radio,header.lastElementChild);
     else if (radio.parentElement !== document.body) document.body.append(radio);
@@ -78,6 +79,7 @@
     if (!allowLive) air.replaceChildren();
     air.classList.toggle("playing",playing);
     air.style.opacity = $("opacityChat").value/100;
+    chat.style.setProperty("--live-opacity",air.style.opacity);
     badge();
   }
   window.communityChat = {scene(next) {
@@ -98,6 +100,7 @@
   });
   function resize(full) {
     chat.classList.toggle("wide",full);
+    (full ? $("broadcast") : $("radioOptions")).prepend($("chatName"));
     label($("resizeChat"),copy[full?16:15]);
     $("resizeChat").querySelector("use").setAttribute("href",full?"#shrink":"#expand");
     log.scrollTop = log.scrollHeight;
@@ -105,6 +108,7 @@
   function tune(on) {
     $("radioOptions").hidden = !on;
     $("tune").setAttribute("aria-expanded",String(on));
+    if (!on) log.scrollTop = log.scrollHeight;
   }
   // Some phone keyboards only shrink the visual viewport.
   function fitKeyboard() {
@@ -116,7 +120,7 @@
   }
   window.visualViewport?.addEventListener("resize",fitKeyboard);
   window.visualViewport?.addEventListener("scroll",fitKeyboard);
-  function open(full) {
+  function openOverlay() {
     if (chat.open) return;
     paused = ["visit","travel","platform"].includes(state);
     if (paused) fx.pause();
@@ -124,15 +128,14 @@
     tune(false);
     if (art.cover) $("chatArt").style.setProperty("--art", "url("+art.cover.src+")");
     chat.showModal();
-    resize(full);
+    resize(false);
     fitKeyboard();
     place();
     refresh();
   }
   $("tune").onclick = () => tune($("radioOptions").hidden);
   $("resizeChat").onclick = () => resize(!chat.classList.contains("wide"));
-  $("community").onclick = () => open(true);
-  radio.onclick = () => open(false);
+  radio.onclick = openOverlay;
   $("closeChat").onclick = () => chat.close();
   chat.onclick = e => { if (e.target===chat) chat.close(); };
   chat.onclose = () => {
@@ -170,6 +173,7 @@
     const time = part("time",new Date(m.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}));
     const body = part("div",m.body);
     body.dir = "auto";
+    row.style.setProperty("--voice",["#ffad8c","#e9cb8c","#bcd8c3","#b7cfea","#e8b7cf"][parseInt(m.sender.slice(-2),16)%5]);
     row.append(name,tag,time,body);
     rows.set(m.id,row);
     if (!live || chat.open) return;
@@ -177,6 +181,7 @@
     badge();
     if (allowLive) {
       const line = document.createElement("div");
+      line.style.setProperty("--voice",row.style.getPropertyValue("--voice"));
       line.append(name.cloneNode(true), "  "+m.body);
       if (air.children.length>=3) air.firstChild.remove();
       air.append(line);
@@ -228,8 +233,14 @@
   $("broadcast").onsubmit = async e => {
     e.preventDefault();
     const name = alias.value.trim(), text = message.value.trim();
-    if (!name || !text) { notice.textContent = copy[13]; return; }
+    if (!name || !text) {
+      if (!name && !chat.classList.contains("wide")) tune(true);
+      (name ? message : alias).focus();
+      notice.textContent = copy[13];
+      return;
+    }
     if ($("send").disabled) return;
+    if (!chat.classList.contains("wide")) tune(false);
     $("send").disabled = true;
     message.readOnly = true;
     try {

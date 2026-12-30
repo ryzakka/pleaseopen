@@ -24344,7 +24344,7 @@ function mountFoyer() {
     lastEvent=event;
   }
   function sync() {
-    const visible=!document.hidden && !el("menu").hidden && !document.querySelector("dialog[open]");
+    const visible=!document.hidden && !el("menu").hidden && !document.querySelector("dialog[open]:not(#chat), #chat.wide[open]");
     if (visible===running) return;
     running=visible;
     fx.foyerRoom(visible);
@@ -24373,7 +24373,7 @@ function mountFoyer() {
   document.addEventListener("visibilitychange",sync);
   const observer=new MutationObserver(sync);
   for(const node of document.querySelectorAll("dialog,#menu"))
-    observer.observe(node,{attributes:true,attributeFilter:["open","hidden"]});
+    observer.observe(node,{attributes:true,attributeFilter:node.id==="chat" ? ["open","class"] : ["open","hidden"]});
   sync();
 }
 

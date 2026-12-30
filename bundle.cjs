@@ -121,7 +121,7 @@ if (pages) {
 
 // Keep the metadata page small for link crawlers, preserving script order.
 const scripts = [];
-const html = read("index.html")
+let html = read("index.html")
   .replace(/<link rel="stylesheet" href="style.css"\s*\/?>/, (tag) =>
     pages ? tag : "<style>" + css + "</style>",
   )
@@ -163,7 +163,7 @@ const html = read("index.html")
     return "";
   })
   .replace("</head>", (tag) => pages
-    ? '  <script defer src="textures.js"></script>\n    <script defer src="game.js"></script>\n    <script defer src="realtime.js"></script>\n    <script defer src="chat.js"></script>\n  </head>'
+    ? '  <script defer src="textures.js"></script>\n    <script defer src="game.js"></script>\n    <script defer src="realtime.js"></script>\n    <script defer src="chat.js"></script>\n    <script defer src="update.js"></script>\n  </head>'
     : tag)
   .replace("</body>", () => "<template>" + licenses + "</template></body>");
 if (html.includes("assets/") || scripts.some(code => code.includes("assets/")))
@@ -173,5 +173,22 @@ if (pages) {
   const game = scripts.join("\n;\n");
   if (Buffer.byteLength(game) > 25 * 1024 ** 2) throw Error("Pages game limit");
   fs.writeFileSync(pageFile("game.js"), game);
+  fs.copyFileSync(path.join(__dirname,"update.js"), pageFile("update.js"));
+
+  // Only changed files get a new cache key. Keep the revision stable on rebuilds.
+  const { createHash } = require("node:crypto");
+  const digest = data => createHash("sha256").update(data).digest("hex").slice(0,16);
+  const files = fs.readdirSync(path.dirname(output)).sort()
+    .filter(name => !["index.html","version.json"].includes(name) && fs.statSync(pageFile(name)).isFile());
+  const hashes = new Map(files.map(name => [name,digest(fs.readFileSync(pageFile(name)))]));
+  html = html.replace(/(src|href)="([\w.-]+)"/g, (tag,attr,file) =>
+    hashes.has(file) ? attr+'="'+file+'?v='+hashes.get(file)+'"' : tag);
+  const version = html.match(/class="release">v(\d+\.\d+\.\d+)</)[1];
+  const fingerprint = digest(html+JSON.stringify([...hashes]));
+  const manifest = pageFile("version.json");
+  const previous = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest,"utf8")) : {build:0};
+  const build = previous.build + Number(previous.fingerprint !== fingerprint);
+  html = html.replace('<html lang="en">','<html lang="en" data-build="'+build+'">');
+  fs.writeFileSync(manifest,JSON.stringify({version,build,fingerprint})+"\n");
 }
 fs.writeFileSync(output, html);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-build="2">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -26,15 +26,16 @@
     <meta name="twitter:description" content="Biarkan yang hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 13 bab horor Jepang retro langsung di browser." />
     <meta name="twitter:image" content="https://pleaseopen.pages.dev/please-open.jpg" />
     <meta name="twitter:image:alt" content="Sosok berambut panjang mencengkeram pintu lift di bawah lampu merah. Please Open — Menara Sunyi." />
-    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
-    <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="icon" href="icon.svg" type="image/svg+xml" sizes="any" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="textures.js"></script>
-    <script defer src="game.js"></script>
-    <script defer src="realtime.js"></script>
-    <script defer src="chat.js"></script>
+    <link rel="icon" href="favicon.ico?v=9492ec259492120f" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="favicon-32.png?v=cf3ff766e7bca93c" type="image/png" sizes="32x32" />
+    <link rel="icon" href="icon.svg?v=2dd74f0bc1ae2521" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=e932a97d6299a360" sizes="180x180" />
+    <link rel="stylesheet" href="style.css?v=c7d631e04d78cfa4" />
+    <script defer src="textures.js?v=970d34ac669594df"></script>
+    <script defer src="game.js?v=e69ab4ff8487fc06"></script>
+    <script defer src="realtime.js?v=8e9be2ec05bae802"></script>
+    <script defer src="chat.js?v=a4dc3f87fe1c3356"></script>
+    <script defer src="update.js?v=f1a374b03c5a0105"></script>
   </head>
   <body class="booting">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -93,7 +94,6 @@
         <div class="buttons">
           <button class="primary" id="start">Start game</button>
           <button id="guide" data-text="guide"></button>
-          <button id="community" aria-haspopup="dialog"></button>
           <button id="archiveButton" aria-haspopup="dialog" disabled></button>
         </div>
         <div id="loading" role="status"></div>
@@ -102,7 +102,7 @@
         <svg><use href="#phones" /></svg><span data-text="headphones"></span>
       </div>
       <button class="developer" id="developer" aria-label="Ryzakka" aria-expanded="false">
-        <span><img id="wordmark" src="ryzakka.png" alt="" draggable="false" /></span>
+        <span><img id="wordmark" src="ryzakka.png?v=c17518f6b25771d4" alt="" draggable="false" /></span>
       </button>
       <div class="menuControls">
         <label class="quickLanguage">
@@ -165,10 +165,10 @@
       </button>
       <a id="creditSite" href="https://ryzakka.blogspot.com/" target="_blank" rel="noopener noreferrer">
         <span class="creditLogo">
-          <img src="ryzakka-credit.png" alt="Ryzakka" draggable="false" />
-          <img class="creditDim" src="ryzakka-credit-dim.png" alt="" draggable="false" />
+          <img src="ryzakka-credit.png?v=0c485e2bb5028878" alt="Ryzakka" draggable="false" />
+          <img class="creditDim" src="ryzakka-credit-dim.png?v=ad93dd4110f3b858" alt="" draggable="false" />
         </span>
-        <span class="release">v1.12.0</span>
+        <span class="release">v1.13.0</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -350,7 +350,7 @@
       <div class="filmFrame">
         <div class="filmLabels"><span id="filmSafe"></span><span id="filmHaunted"></span></div>
         <video id="filmClip" muted playsinline preload="none" disablepictureinpicture
-          data-src="shirogane-guide.mp4" aria-labelledby="filmTitle" aria-describedby="filmHint"></video>
+          data-src="shirogane-guide.mp4?v=8664bc4ba751db81" aria-labelledby="filmTitle" aria-describedby="filmHint"></video>
       </div>
       <div class="filmNotes">
         <div class="filmLine"><span id="filmTitle"></span><span id="filmCount"></span></div>
@@ -399,7 +399,19 @@
       </div>
       <button id="studioSkip" data-text="skip"></button>
     </dialog>
-    <button id="radio" hidden aria-haspopup="dialog">
+    <dialog id="updatePrompt" aria-labelledby="updateTitle" aria-describedby="updateText">
+      <h2 id="updateTitle"></h2>
+      <p id="updateText"></p>
+      <details>
+        <summary id="updateHelp"></summary>
+        <ul id="updateSteps"></ul>
+      </details>
+      <footer>
+        <button id="updateLater" autofocus></button>
+        <button id="updateNow" class="primary"></button>
+      </footer>
+    </dialog>
+    <button id="radio" aria-controls="chat" hidden aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M3 5h18v13H11l-5 3v-3H3zM7 10v3m3-5v7m3-6v5m3-4v3"/>
       </svg><small hidden></small>
@@ -428,15 +440,15 @@
             <label><input type="range" min="35" max="100" id="opacityChat"><span></span></label>
           </section>
           <div id="transmissions" tabindex="0" role="log" aria-live="polite"></div>
-          <form id="broadcast" autocomplete="off">
-            <label><span id="aliasLabel"></span><input id="alias" maxlength="18" required spellcheck="false"></label>
+          <form id="broadcast" autocomplete="off" novalidate>
+            <label id="chatName"><span id="aliasLabel"></span><input form="broadcast" id="alias" maxlength="18" required spellcheck="false"></label>
             <div><input id="message" maxlength="240" required enterkeyhint="send"><button id="send"><svg viewBox="0 0 24 24"><path d="m3 4 18 8-18 8 3-8zM6 12h15"/></svg></button></div>
             <small id="radioNotice" role="status"></small>
           </form>
         </div>
       </section>
     </dialog>
-    <img id="makerIcon" src="ryzakka-icon.png" hidden alt="" />
+    <img id="makerIcon" src="ryzakka-icon.png?v=89a72d5b095b0c84" hidden alt="" />
   <template>Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

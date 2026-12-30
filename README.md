@@ -7,9 +7,11 @@ dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
 ## Komunitas
 
-Pilih **Komunitas** di menu utama untuk membuka satu ruang publik. Ikon
-gelembung suara membuka panel kecil. Tombol di samping pengaturan beralih
-antara kedua tampilan. Esc menutup obrolan. Tiga pesan terbaru muncul
+Ketuk ikon obrolan mengambang untuk membaca dan mengetik pesan publik
+di atas layar gim. Ikon penggeser membuka pengaturan nama dan tampilan.
+Ikon perbesar membuka Komunitas layar penuh tanpa menghapus draf pesan.
+Jika ikon mengambang dimatikan, buka ikon obrolan di bagian atas Pengaturan
+untuk mengaktifkannya kembali. Esc menutup obrolan. Tiga pesan terbaru muncul
 sebentar di atas menu, pemilihan bab dan hasil permainan. Ikon tersedia
 juga di Arsip dan Pengaturan. Chat saat bermain perlu diaktifkan lewat
 ikon penggeser di panel chat. Membuka panel menjeda bab.
@@ -1107,6 +1109,21 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
   serta font Anton, Noto Serif CJK JP, SC dan KR (subset) dan IBM Plex Mono beserta lisensinya.
 - `node --test test.cjs` menguji rute, batas waktu, gerak lift, langkah NPC, audio, dan tata letak kabin. Gunakan Node.js 20 atau lebih baru.
 - `node bundle.cjs` menghasilkan satu berkas HTML mandiri untuk dimainkan luring.
+
+## Pemberitahuan versi di Cloudflare Pages
+
+Saat halaman dibuka, ketika tab aktif kembali dan setiap lima menit, gim
+memeriksa `version.json` tanpa memakai cache peramban. Pemeriksaan berdekatan
+dibatasi satu kali per 15 detik. Jika ada build lebih baru, pemberitahuan
+menunggu beranda tanpa dialog lain. **Nanti** atau Esc menunda build tersebut
+untuk sesi tab ini. **Perbarui** memuat halaman dengan URL baru tanpa
+menghapus penyimpanan lokal. Buka **Masih melihat versi lama?** untuk petunjuk
+sesuai perangkat. Ekspor HTML mandiri tidak memeriksa pembaruan.
+
+Nomor versi berasal dari elemen `.release` di `index.html`. Setiap perubahan
+isi build menaikkan nomor build secara otomatis. Pertahankan `build/web/version.json`
+saat membuat build berikutnya. Berkas skrip dan CSS memakai parameter versi
+berdasarkan isi masing-masing agar peramban memuat ulang hanya yang berubah.
 
 ## Cloudflare Pages melalui GitHub
 
