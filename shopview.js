@@ -993,6 +993,7 @@ function renderShop(v, seconds) {
     const pan = reduced ? 0 : 42 * (1 - smooth((v.position - 0.25) / 0.75));
     if (v.aisle != null) shopAisle(g,v,W,H,false);
     else g.drawImage(art.shopMall, 95 + pan, pan, 1064 - 2 * pan, 615 - pan, 0, 0, W, H);
+    nightAir.draw(g,v.scenery,v.scenery?.elapsed || 0,0,0,W,H);
     const spill = g.createLinearGradient(0, H * 0.67, 0, H);
     spill.addColorStop(0, "#dbe8d000");
     spill.addColorStop(1, "#dbe8d027");

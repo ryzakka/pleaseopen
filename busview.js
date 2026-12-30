@@ -135,8 +135,10 @@ function busRoad(stop, moving, u, time) {
   if (distance - shift < 680) busStreet(next, 480 + distance - shift);
   ctx.fillStyle = "#05071438";
   ctx.fillRect(0, 0, 960, 540);
-  if (shift < 820 && !stop.odd && !stop.terminal)
+  if (shift < 820 && !stop.odd && !stop.terminal) {
+    nightAir.draw(ctx,stop.scenery,time,288-shift,70,384,395);
     busQueue(stop, -shift, moving ? shut + closing : time);
+  }
   if (moving && remaining < 820) busQueue(next, remaining, 0);
   if (moving && !reduced) {
     for (let x = 1010 - shift * 1.5; x <= 960; x += 1080) {

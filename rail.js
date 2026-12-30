@@ -329,6 +329,7 @@ function railPlatform(level, dx, age, clock) {
       ctx.fillRect(x, 98 + (grainAt(i,51) + v) % 1 * 373, snow ? 2 : 1, snow ? 2 : 9);
     }
   }
+  nightAir.draw(ctx,level.scenery,age,287,91,386,386);
   if (!level.terminal) railQueue(level, age);
   else if (state === "exit") {
     for (const [i, a] of passengers.entries()) {

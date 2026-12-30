@@ -71,7 +71,7 @@ Promise.all([
   lettering,
   el("makerIcon").decode(),
   ...[
-    "lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
+    "afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
     ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
@@ -200,6 +200,7 @@ function equipCabin() {
   resizeCabin();
 }
 
+let nextRoom;
 function start() {
   if (!ready) return;
   fx.init();
@@ -215,6 +216,7 @@ function start() {
   cab.append(tools);
   stops = null;
   equipCabin();
+  nextRoom=AfterHours.route(chapter);
   npcRate = chapters[chapter].rate;
   if (chapter === shopId) {
     startShop();
@@ -286,6 +288,7 @@ function arrive() {
   if (stop.rescue) lastRescue = stop.rescue.kind;
   npcRate = stop.rate ?? chapters[chapter].rate;
   Betrayal.decide(stop.rescue,missed,npcRate);
+  if (!stop.terminal) stop.scenery=nextRoom(stop);
   if (!isLift(chapter)) Stride.landing(stop, chapter, npcRate);
   impact = null;
   departure = null;
@@ -553,6 +556,7 @@ function stepGame(dt) {
     impact.sounded = true;
     fx.impact(impact);
   }
+  if (state==="visit" && !reduced && !isFinite(shut)) AfterHours.cues(stop.scenery,prev,t,fx.scenery);
   if (state==="visit" && stop.rescue && prev<shut+seal)
     rescueAudio(stop.rescue,prev,Math.min(t,shut+seal));
   if (state==="visit" && stop.clash && prev<shut+seal)
@@ -1077,6 +1081,7 @@ function drawHall(level, seconds, visitor) {
   ctx.fillRect(180, 0, 600, 540);
   atmosphere.draw(ctx, level, seconds, reduced);
   ctx.restore();
+  if (hall!==3) nightAir.draw(ctx,level.scenery,seconds,180,0,600,540,layout.aspect);
   return image;
 }
 function landing(floor) {

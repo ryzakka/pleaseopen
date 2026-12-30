@@ -441,6 +441,7 @@ function startShop() {
   t = 0;
   Rescue.shop(shift.queue);
   visitor = shopVisit(shift.queue[0], reduced);
+  visitor.scenery=nextRoom(visitor);
   el("capacity").textContent = "";
   el("aboard").textContent = "00";
   el("pauseBus").hidden = false;
@@ -536,6 +537,11 @@ function updateShop(dt) {
       el("aboard").textContent = digits(++shift.saved);
     } else fx.shop(name, visitor.side);
   });
+  if (visitor.scenery && visitor.exposure>0) {
+    const prev=visitor.scenery.elapsed || 0;
+    visitor.scenery.elapsed=prev+dt;
+    if (!reduced && visitor.phase==="peek") AfterHours.cues(visitor.scenery,prev,prev+dt,fx.scenery);
+  }
   if (visitor.raising) fx.shutterGap(visitor.position);
   else if (moving) fx.shutterMotor(false, visitor.position);
   if (visitor.slam && !visitor.slam.sounded && visitor.age>=visitor.slam.at) {
@@ -558,7 +564,10 @@ function updateShop(dt) {
       t = 0;
       cab.classList.add("breach");
       fx.shop("dawn");
-    } else visitor = shopVisit(shift.queue[shift.index], reduced);
+    } else {
+      visitor=shopVisit(shift.queue[shift.index],reduced);
+      visitor.scenery=nextRoom(visitor);
+    }
   }
   shopControls();
 }

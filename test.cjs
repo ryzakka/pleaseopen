@@ -7035,3 +7035,68 @@ test("The pair lands close to the player without snapping back or changing layer
     assert.equal(Betrayal.escape(Betrayal.cross).height,552);
   }
 });
+
+const AfterHours=require("./afterhours.js");
+test("All twelve settings rotate props with quiet stops, independently of the passenger",()=>{
+  assert.equal(AfterHours.sets.length,12);
+  assert.equal(new Set(AfterHours.sets.flat()).size,16);
+  for (const [id,pool] of AfterHours.sets.entries()) {
+    for (const draw of [.01,.51,.99]) {
+      const normal=AfterHours.route(id,()=>draw), danger=AfterHours.route(id,()=>draw);
+      let previous, count=0;
+      for (let i=0;i<36;i++) {
+        const room=normal({actors:[{kind:"H"}]});
+        assert.deepEqual(room,danger({ghost:true,breach:{kind:"M"},actors:[{kind:"G"}]}));
+        if(!room.item) continue;
+        assert.ok(pool.includes(room.item));
+        if (previous) {
+          assert.notEqual(previous.item,room.item);
+          assert.equal(i-previous.i,2+Math.floor(3*draw));
+        }
+        previous={i,item:room.item};
+        count++;
+      }
+      assert.ok(count>=8);
+    }
+  }
+});
+
+test("Scripted scenes retain their own lighting and close inspections keep clear",()=>{
+  const next=AfterHours.route(8,()=>.73);
+  for(const key of ["terminal","odd","forest","phantom","snare","wedge","rescue",
+    "clash","alarm","stageUnlock"]) assert.equal(next({[key]:true}),null);
+  for(const key of ["dimAt","flicker","sign","double"]) assert.equal(next({[key]:true}).item,undefined);
+  for(const item of AfterHours.sets[8]){
+    for(let frame=0;frame<=180;frame++){
+      const pose=AfterHours.pose(item,frame/60);
+      assert.ok(AfterHours.position({id:8},pose)>.55);
+    }
+  }
+  assert.equal(next({actors:[{entry:{side:1}}]}).side,-1);
+});
+
+test("Spatial cues track each prop through frame skips and mirror with the landing",()=>{
+  for(const [id,pool] of AfterHours.sets.entries()){
+    for (const item of pool) {
+      const beats=AfterHours.taps[item];
+      assert.ok(AfterHours.items[item]);
+      for(const hz of [2,24,60,144]){
+        const heard=[];
+        const room={id,item,side:-1,at:1.07};
+        for(let i=0;i<hz*4;i++)
+          AfterHours.cues(room,i/hz,(i+1)/hz,(name,index,pan)=>heard.push({name,index,pan}));
+        assert.equal(heard.length,beats.length);
+        AfterHours.cues({...room,side:1},0,4,(name,index,pan)=>{
+          assert.ok(Math.abs(pan)<=1);
+          assert.deepEqual(heard[index],{name,index,pan:-pan});
+        });
+      }
+    }
+  }
+  for(const ball of ["ball","football"]){
+    const beats=AfterHours.taps[ball];
+    for(const beat of beats) assert.equal(AfterHours.pose(ball,beat).lift,0);
+    assert.ok(AfterHours.pose(ball,(beats[0]+beats[1])/2).lift>0);
+    assert.deepEqual(AfterHours.pose(ball,2),AfterHours.pose(ball,5));
+  }
+});

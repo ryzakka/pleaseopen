@@ -858,6 +858,7 @@ function warehouseLanding(floor,shadow) {
     ctx.drawImage(art.watchers,480-width/2,0,width,540);
   else ctx.drawImage(hall,...tileRect(hall,key,tile),480-width/2,0,width,540);
   if(!current) return;
+  nightAir.draw(ctx,level.scenery,clock,180,0,600,540,layout.aspect);
   ctx.save();
   actorSpace();
   // Keep the plinth on the landing, including through the glass after

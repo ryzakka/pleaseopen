@@ -36,6 +36,20 @@ lagu berbeda. Lagu hanya mengikuti jenis panggung. Perhatikan gerakan
 manekin untuk memutuskan kapan harus menutup pintu. Saat suara diaktifkan
 kembali, lagu berlanjut sesuai posisi panggung.
 
+## Benda yang bergerak sendiri
+
+Di dua belas bab, kabut tipis dan pantulan cahaya mengikuti suasana lokasi.
+Sesekali lonceng angin berayun di apartemen, bola memantul di sekolah,
+atau kursi roda kosong menggelinding di bangsal. Suara datang dari arah
+benda. Di minimarket, gerak dimulai saat celah pintu terbuka dan tetap
+di tepi agar kaki pengunjung terlihat.
+
+Benda bisa bergerak ketika orang datang sendiri maupun saat ada hantu.
+Ada jeda setidaknya satu kunjungan dan benda terakhir tidak langsung
+terulang. Pemain tidak perlu menekan tombol tambahan. Jika perangkat
+mengurangi gerak, kabut dan benda gantung diam, sementara gerakan lain
+dan suara benda ini nonaktif.
+
 ## Pengaturan
 
 Ketuk roda gigi di sudut kanan atas beranda untuk mengatur suara, layar penuh

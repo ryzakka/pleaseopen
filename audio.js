@@ -1099,6 +1099,37 @@ const fx = (() => {
       play(release ? 1760 : 960, 380, .076, .075, 0, true, target, .002);
       play(release ? 514 : 280, 139, .097, .063, .004, false, target, .003);
     },
+    // One short physical cue per contact. Reuse the corridor so the
+    // closing doors attenuate the tail and keep cabin controls distinct.
+    scenery(item,i,pan) {
+      if (!ac || muted) return;
+      const out=inHall(pan,.46);
+      const k=.66**i;
+      if (item==="bell") {
+        for(const pitch of [1680,1691,3612])
+          play(pitch,pitch*.998,1.32,.023*k,0,false,out,.006,"hall");
+      } else if (item==="football" || item==="ball") {
+        const note=item==="football" ? 92 : 158;
+        play(note*1.86,note,.19,.107*k,0,false,out,.004,"hall");
+        play(1750,240,.12,.101*k,0,true,out,.003,"hall");
+      } else if (item==="can") {
+        play(3140,1320,.13,.09*k,0,true,out,.005,"hall");
+        play(910,823,.24,.036*k,0,false,out,.003,"hall");
+      } else if (["pram","cart","chair"].includes(item)) {
+        creak(0,i===0 ? .62 : .24,item==="chair" ? 1.6 : .86,.078*k,out);
+        play(1110,470,.22,.097*k,0,true,out,.012,"hall");
+        if(item==="cart") knock(.03,.052*k,out);
+      } else if (["leaf","paper","umbrella","dress","moth"].includes(item)) {
+        const cloth=item==="dress" || item==="umbrella";
+        play(cloth ? 810 : 3310,420,cloth ? 1.02 : .72,item==="moth" ? .024 : .096*k,0,true,out,.19,"hall");
+        if (item==="umbrella") knock(.03,.064*k,out);
+      } else {
+        const pitch=item==="hook" ? 471 : item==="bucket" ? 279 : 861;
+        play(pitch,pitch*.96,.48,.033*k,0,false,out,.004,"hall");
+        play(3460,590,.16,.096*k,0,true,out,.004,"hall");
+        if (!i) creak(0,.51,.71,.052,out);
+      }
+    },
     wing(name, side) {
       if (!ac || muted) return;
       const source = inHall(side * 0.44, 0.38);
