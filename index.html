@@ -185,7 +185,7 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.13.5</span>
+        <span class="release">v1.13.6</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -416,13 +416,39 @@
       </div>
       <button id="studioSkip" data-text="skip"></button>
     </dialog>
-    <dialog id="updatePrompt" aria-labelledby="updateTitle" aria-describedby="updateText">
-      <h2 id="updateTitle"></h2>
-      <p id="updateText"></p>
-      <details>
-        <summary id="updateHelp"></summary>
-        <ul id="updateSteps"></ul>
-      </details>
+    <dialog id="updatePrompt" aria-labelledby="updateTitle" aria-describedby="updateVersion updateText">
+      <div class="updateBody">
+        <header>
+          <div class="updateStamp"><svg aria-hidden="true"><use href="#mark"/></svg><span id="updateVersion"></span></div>
+          <h2 id="updateTitle"></h2>
+          <p id="updateText"></p>
+        </header>
+        <details id="updateGuide">
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>
+            <span id="updateHelp"></span>
+          </summary>
+          <div id="updateSteps">
+            <details name="update-device" id="updateAndroid">
+              <summary>Android <small>Chrome</small></summary>
+              <p id="androidReload"></p>
+            </details>
+            <details name="update-device" id="updateIOS">
+              <summary>iPhone / iPad <small>Safari</small></summary>
+              <p id="iosReload"></p>
+            </details>
+            <details name="update-device" id="updatePC">
+              <summary>Windows / Linux</summary>
+              <p><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd></p>
+            </details>
+            <details name="update-device" id="updateMac">
+              <summary>Mac</summary>
+              <p><span>Safari</span> <kbd>Option</kbd> + <kbd>⌘</kbd> + <kbd>R</kbd></p>
+              <p><span>Chrome / Firefox</span> <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd></p>
+            </details>
+          </div>
+        </details>
+      </div>
       <footer>
         <button id="updateLater" autofocus></button>
         <button id="updateNow" class="primary"></button>

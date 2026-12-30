@@ -6,12 +6,12 @@
   const $ = id => document.getElementById(id);
   const prompt = $("updatePrompt");
   const texts = {
-    id: ["Versi baru tersedia", "Muat ulang untuk memainkan versi terbaru.", "Perbarui", "Nanti", "Masih melihat versi lama?", "Ketuk ⋮ lalu ikon muat ulang ↻.", "Ketuk ↻ di bilah alamat.", "Jika masih sama, buka tautan gim di tab privat untuk memeriksa versi terbaru."],
-    en: ["Update available", "Reload to play the latest version.", "Update", "Later", "Still seeing the old version?", "Tap ⋮ then the reload icon ↻.", "Tap ↻ in the address bar.", "If needed, open the game link in a private tab to check the latest version."],
-    "ms-MY": ["Versi baharu tersedia", "Muat semula untuk bermain versi terkini.", "Kemas kini", "Nanti", "Masih melihat versi lama?", "Ketik ⋮ kemudian ikon muat semula ↻.", "Ketik ↻ pada bar alamat.", "Jika perlu, buka pautan permainan dalam tab peribadi untuk menyemak versi terkini."],
-    ja: ["新しいバージョンがあります", "再読み込みすると最新版で遊べます。", "更新", "後で", "古いバージョンのままですか？", "⋮ を開いて ↻ をタップ。", "アドレスバーの ↻ をタップ。", "変わらない場合はプライベートタブでゲームのリンクを開いて最新版を確認してください。"],
-    "zh-Hans": ["新版本可用", "重新加载即可体验最新版本。", "更新", "稍后", "仍然显示旧版本？", "点按 ⋮，再点按刷新图标 ↻。", "点按地址栏中的 ↻。", "若仍未更新，请在无痕标签页中打开游戏链接查看最新版本。"],
-    ko: ["새 버전이 있습니다", "새로고침하여 최신 버전을 플레이하세요.", "업데이트", "나중에", "이전 버전이 계속 보이나요?", "⋮ 메뉴에서 새로고침 ↻ 을 누르세요.", "주소창의 ↻ 을 누르세요.", "계속 문제가 있으면 비공개 탭에서 게임 링크를 열어 최신 버전을 확인하세요."]
+    id: ["Versi baru tersedia", "Muat ulang untuk memainkan versi terbaru.", "Perbarui", "Nanti", "Panduan muat ulang", "Ketuk ⋮ lalu ikon muat ulang ↻.", "Ketuk ↻ di bilah alamat.", "Masih versi lama? Cek tautan gim di tab privat."],
+    en: ["Update available", "Reload to play the latest version.", "Update", "Later", "How to refresh", "Tap ⋮ then the reload icon ↻.", "Tap ↻ in the address bar.", "Still out of date? Check the game link in a private tab."],
+    "ms-MY": ["Versi baharu tersedia", "Muat semula untuk bermain versi terkini.", "Kemas kini", "Nanti", "Panduan muat semula", "Ketik ⋮ kemudian ikon muat semula ↻.", "Ketik ↻ pada bar alamat.", "Masih versi lama? Semak pautan permainan dalam tab peribadi."],
+    ja: ["新しいバージョンがあります", "再読み込みすると最新版で遊べます。", "更新", "後で", "再読み込みの方法", "⋮ を開いて ↻ をタップ。", "アドレスバーの ↻ をタップ。", "変わらなければ、プライベートタブでゲームを開いて確認してください。"],
+    "zh-Hans": ["新版本可用", "重新加载即可体验最新版本。", "更新", "稍后", "如何刷新页面", "点按 ⋮，再点按刷新图标 ↻。", "点按地址栏中的 ↻。", "若仍未更新，请在无痕标签页中打开游戏链接查看最新版本。"],
+    ko: ["새 버전이 있습니다", "새로고침하여 최신 버전을 플레이하세요.", "업데이트", "나중에", "새로고침 방법", "⋮ 메뉴에서 새로고침 ↻ 을 누르세요.", "주소창의 ↻ 을 누르세요.", "계속 문제가 있으면 비공개 탭에서 게임 링크를 열어 최신 버전을 확인하세요."]
   };
   const key = "pleaseopen.later";
   let deferred = 0, pending, checking = false, lastCheck = -Infinity;
@@ -21,22 +21,46 @@
     page.searchParams.delete("po_build");
     history.replaceState(history.state,"",page);
   }
+  const guide = $("updateGuide");
+  const devices = Array.from($("updateSteps").children);
+  function suggestedDevice() {
+    const {userAgent, maxTouchPoints} = navigator;
+    if (/Android/i.test(userAgent)) return $("updateAndroid");
+    if (/iPhone|iPad|iPod/i.test(userAgent) || (/Macintosh/i.test(userAgent) && maxTouchPoints > 1))
+      return $("updateIOS");
+    if (/Macintosh/i.test(userAgent)) return $("updateMac");
+    if (/Windows|Linux|CrOS/i.test(userAgent)) return $("updatePC");
+  }
+  // Older browsers support details but ignore exclusive groups (name).
+  for (const device of devices) {
+    device.ontoggle = () => {
+      if (!device.open) return;
+      for (const other of devices) if (other !== device) other.open = false;
+      if (guide.open) device.scrollIntoView({block:"nearest"});
+    };
+  }
+  guide.ontoggle = () => {
+    if (!guide.open) return;
+    guide.scrollIntoView({block:"nearest"});
+    // On short screens the whole guide may not fit above the action buttons.
+    devices.find(device => device.open)?.scrollIntoView({block:"nearest"});
+  };
   function showWhenSafe() {
     if (!pending || document.hidden || $("menu").hidden || document.querySelector("dialog[open]")) return;
     const t = texts[root.lang] || texts.en;
     $("updateTitle").textContent = t[0];
-    $("updateText").textContent = "v"+pending.version+" · #"+pending.build+" — "+t[1];
+    $("updateVersion").textContent = "v"+pending.version+"  ·  #"+pending.build;
+    $("updateText").textContent = t[1];
     $("updateNow").textContent = t[2];
     $("updateLater").textContent = t[3];
     $("updateHelp").textContent = t[4];
-    const steps = ["Windows / Linux — Ctrl + Shift + R", "Mac (Chrome, Firefox) — ⌘ + Shift + R", "Safari (Mac) — ⌥ + ⌘ + R",
-      "Android (Chrome) — "+t[5], "iPhone / iPad (Safari) — "+t[6], t[7]];
-    $("updateSteps").replaceChildren(...steps.map(text => {
-      const item = document.createElement("li");
-      item.textContent = text;
-      return item;
-    }));
-    prompt.querySelector("details").open = false;
+    $("androidReload").textContent = t[5]+" "+t[7];
+    $("iosReload").textContent = t[6]+" "+t[7];
+    guide.open = false;
+    const current = suggestedDevice();
+    for (const device of devices) device.open = device === current;
+    // Use the existing bottom-left portrait from the game's 2×2 sheet.
+    if (art.scares) prompt.style.setProperty("--portrait","url("+art.scares.src+")");
     prompt.showModal();
   }
   function later() {

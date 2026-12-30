@@ -7382,16 +7382,20 @@ test("Pages update prompt waits for the menu, remembers Later and preserves the 
   const fs = require("node:fs");
   const nodes = {};
   const node = id => nodes[id] ??= {
-    replaceChildren() {}, querySelector: () => node("details"),
+    scrollIntoView() { this.scrolled = true; },
     showModal() { this.open = true; }, close() { this.open = false; }
   };
   const prompt = node("updatePrompt"), saved = new Map();
+  prompt.style = {setProperty(key,value) { this[key] = value; }};
+  const devices = node("updateSteps").children = ["updateAndroid","updateIOS","updatePC","updateMac"].map(node);
   let check, onChange, target, remote = 2, now = 0;
   const context = {
     URL, AbortController, setTimeout, clearTimeout,
     setInterval(fn) { check = fn; },
     performance: { now: () => now += 16000 },
     window: { addEventListener() {} },
+    navigator:{userAgent:"Macintosh",maxTouchPoints:5},
+    art:{scares:{src:"scares.webp"}},
     location: { protocol:"https:", href:"https://example.org/?lang=id#menu", replace(url) { target = url; } },
     document: {
       documentElement: { lang:"id", dataset:{build:"2"} },
@@ -7420,12 +7424,29 @@ test("Pages update prompt waits for the menu, remembers Later and preserves the 
   node("chat").open = false;
   onChange();
   assert.equal(prompt.open,true);
+  assert.equal(prompt.style["--portrait"],"url(scares.webp)");
+  assert.equal(node("updateVersion").textContent,"v1.13.0  ·  #3");
+  const guide = node("updateGuide");
+  assert.equal(guide.open,false);
+  assert.deepEqual(devices.filter(d=>d.open),[node("updateIOS")]);
+  guide.open = true;
+  guide.ontoggle();
+  assert.ok(node("updateIOS").scrolled);
+  for (const device of devices) {
+    device.open = true;
+    device.ontoggle();
+    assert.deepEqual(devices.filter(d=>d.open),[device]);
+    assert.ok(device.scrolled);
+  }
   node("updateLater").onclick();
   await check();
   assert.equal(prompt.open,false);
   remote = 4;
+  context.navigator.userAgent = "Linux; Android 14";
   await check();
   assert.equal(prompt.open,true);
+  assert.equal(guide.open,false);
+  assert.deepEqual(devices.filter(d=>d.open),[node("updateAndroid")]);
   node("updateNow").onclick();
   assert.equal(target.href,"https://example.org/?lang=id&po_build=4#menu");
 });
