@@ -520,8 +520,10 @@ function pressShop(up, held = false) {
 function updateShop(dt) {
   if (state === "result" || state === "menu") return;
   if (state === "caught" || state === "sunrise") {
+    if(state==="caught" && scareBeat && t<scareBeat.second && t+dt>=scareBeat.second)
+      fx.aftershock("grille",scareBeat.late);
     t += dt;
-    if (t > (state === "caught" ? 1.65 : 3.75)) finishShop(state === "caught" ? "lost" : "dawn");
+    if (t > (state === "caught" ? Fright.duration : 3.75)) finishShop(state === "caught" ? "lost" : "dawn");
     return;
   }
   shift.seconds += dt;
@@ -549,9 +551,8 @@ function updateShop(dt) {
     fx.impact(visitor.slam);
   }
   if (result === "lost") {
-    state = "caught";
+    beginBreach();
     t = 0;
-    cab.classList.add("breach");
     fx.alarm(null, visitor.leap ? null : shopAttacker(visitor) % 3);
   } else if (result) {
     if (result === "missed") {

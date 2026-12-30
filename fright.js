@@ -6,6 +6,20 @@ const Fright = (() => {
     return x*x*(3-2*x);
   }
   const pulse = (x, rise, decay) => ease(x/rise)*(1-ease((x-rise)/decay));
+  // Sample once, on defeat. Repaints and pauses never reroll the strike.
+  const duration=1.65;
+  const lead={climb:.136,chase:.096,still:.185,grille:.135,fall:.158,wrist:.119,ward:.171};
+  function plan(type,roll=Math.random()) {
+    const hit=type ? lead[type]+.032*roll : 0;
+    const late=roll>.78;
+    const second=late ? .94+(roll-.78)*.5 : .45+roll*.22;
+    return {type,hit,second,late};
+  }
+  function fade(age,plan) {
+    const close=ease((age-1.17)/.45);
+    if(!plan?.late)return close;
+    return Math.max(close,.79*pulse(age-plan.second+.226,.16,.066));
+  }
   const releases = [.135, .312];
   function looseEye(time, side) {
     const age = time - releases[side > 0 ? 1 : 0];
@@ -25,23 +39,24 @@ const Fright = (() => {
     };
   }
 
-  function motion(actor, age) {
+  function motion(actor, age, beat) {
     const side = Math.sign(actor.lane || actor.entry?.side || 1);
     const low = actor.crawl || actor.hunt?.kind === "scuttle";
     const neck = actor.form === "neck" && actor.role == null;
     const high = actor.entry?.type === "ceiling" || actor.hunt?.kind === "swing";
     const snap = neck ? .31 : low ? .37 : actor.leap ? .24 : .46;
-    const after = Math.max(0, age-snap);
+    const after = Math.max(0, age-(beat?.second ?? snap));
     const strike = pulse(after,.095,.38);
     const kick = Math.sin(after*33)*Math.exp(-after*7);
     const tilt = neck ? -.46*(1-ease((age-.09)/.105)) + .21*kick
       : side*((high ? -.18 : .082)*(1-ease(age/.19)) + .089*kick);
-    return {tilt, scale:1+strike*(actor.leap ? .26 : .15),
+    const force=actor.cast===6 ? .085 : actor.leap || beat?.late ? .24 : .15;
+    return {tilt, scale:1+strike*force,
       x: side * (10*kick + 5*Math.sin(age*15)),
       y: (low ? 1 : high ? -1 : .24)*(75*(1-ease(age/.21))-31*strike)+8*kick};
   }
-  function camera(g, actor, age, w=960, h=540) {
-    const m = motion(actor, age);
+  function camera(g, actor, age, beat, w=960, h=540) {
+    const m = motion(actor, age, beat);
     if (isGuard(actor) && layout.tall) {
       m.x=0;
       m.tilt*=.32;
@@ -137,6 +152,11 @@ const Fright = (() => {
   // Jaw hinges in 200-unit portrait coordinates: gap centre, half-width,
   // maximum travel and tilt. A blank entry leaves a mask/helmet intact.
   const jaws = {
+    ventFear:{3:[107,106,24,13,-.07],7:[124,139,14,5,-.29],11:[113,113,23,14,-.31]},
+    ventCrawler:{5:[102,67,19,12,Math.PI]},
+    twins:{14:[106,131,18,10,-.08]},
+    lastBus:Array.from({length:8},()=>[119,109,20,13,-.57]),
+    drowned:[[119,138,10,9,-.31]],
     scares: [[90,87,11,6,1.43],null,[134,140,11,5,-.28],null],
     last: [null,null,null,null,
       [122,99,16,12,-.56],[124,104,15,13,-.43],[117,92,17,13,-.56],[139,109,16,11,-.49],
@@ -159,7 +179,7 @@ const Fright = (() => {
       [89,149,20,9,.33],[107,142,20,12,-.26],[99,125,26,9],[119,131,23,11,-.5],
       [116,128,22,8,-.46],[117,147,20,13],[116,132,26,10,-.36],[125,146,22,12,-.58]]
   };
-  const grids = {last:4,shopFaces:3,shopMasks:3,huntFaces:4,omenFaces:3};
+  const grids = {lastBus:4,ventFear:4,ventCrawler:3,twins:4,drowned:1,last:4,shopFaces:3,shopMasks:3,huntFaces:4,omenFaces:3};
   // Keep a single source tile and its small moving parts, never a full
   // copy of every atlas. Rebuild on a different attacker, not every tick.
   let cached;
@@ -213,6 +233,13 @@ const Fright = (() => {
   // Each irregular cluster has its own timing. Rotate toothed rings around
   // fixed hubs. The eyes underneath the welding mask follow a moving target.
   const joints = {
+    ventFear:{3:[[79,50,7],[128,50,7]],7:[[80,88,12],[138,72,12]],11:[[65,65,9],[127,45,9]]},
+    ventCrawler:{5:[[85,118,7],[126,114,7]]},
+    twins:{14:[[85,94,4],[125,92,4]]},
+    drowned:{0:[[91,81,5],[118,63,5]]},
+    lastBus:Object.fromEntries(Array.from({length:8},(_,i)=>[i,[[93,87,4],[121,65,4]]])),
+    siteFaces:{0:[[88,84,6],[128,88,6]]},
+    mineFaces:{0:[[91,83,6],[125,85,6]],2:[[86,51,7],[140,54,7]]},
     scares: {0:[[131,48,3.3],[136,108,3.3]],
       2:[[58,109,5],[82,91,5],[106,70,3],[142,57,3]],3:[[93,58,3],[128,58,3]]},
     last: {0:[[85,83,5],[121,64,5]],1:[[81,89,5],[118,70,5]],2:[[82,76,4],[118,75,4]],
@@ -254,7 +281,8 @@ const Fright = (() => {
     if (!name) return plain();
     const index=portraitIndex(name,img,sx,sy);
     const jaw=jaws[name][index], features=joints[name]?.[index];
-    if (!jaw && !features) return plain();
+    const visor=name==="siteFaces" && index===2;
+    if (!jaw && !features && !visor) return plain();
     if (!cached || cached.img!==img || cached.sx!==sx || cached.sy!==sy || cached.sw!==sw || cached.sh!==sh) {
       const base=surface(Math.ceil(sw),Math.ceil(sh));
       base.drawImage(img,sx,sy,sw,sh,0,0,base.canvas.width,base.canvas.height);
@@ -262,12 +290,45 @@ const Fright = (() => {
     }
     const f=cached.frame;
     f.setTransform(f.canvas.width/200,0,0,f.canvas.height/200,0,0);
+    f.clearRect(0,0,200,200);
     f.drawImage(cached.base,0,0,200,200);
     const start=.075+.03*(index%3);
     const turn=ease((age-start)/.15)-.31*pulse(age-.36,.07,.19);
     const open=pulse(age-start,.132,.185)+1.24*pulse(age-.417,.084,.24)+.6*ease((age-.78)/.16);
     if (jaw && open>.01) bite(f,cached,jaw,open);
     features?.forEach((p,i)=>detail(f,cached,p,i,age,turn));
+    if (visor || (index===0 && (name==="mineFaces" || name==="siteFaces"))) {
+      // The work light dies, then the slit or the eyes surge through it.
+      const flash=pulse(age-.21,.058,.16)+pulse(age-.58,.035,.21);
+      const dark=pulse(age-.077,.075,.11)+pulse(age-.46,.07,.14);
+      f.fillStyle="rgba(5,3,2,"+dark*.74+")";
+      f.fillRect(0,0,200,200);
+      f.save();
+      f.globalCompositeOperation="screen";
+      f.globalAlpha=flash*.92;
+      // Reuse the lit pixels, fading their edges into the mask.
+      const lights=visor ? [[130,70,38,.21]] : features;
+      for(const [i,[cx,cy,r,angle=0]] of lights.entries()){
+        const glow=cached.parts[i] ||= feather(part(cached.base,cx,cy,r,angle));
+        f.save();
+        f.translate(cx,cy);
+        f.rotate(angle);
+        const size=r*(visor?1.4:1.8+flash*.68);
+        const height=visor?size*.33:size;
+        f.drawImage(glow,-size,-height,size*2,height*2);
+        f.restore();
+      }
+      f.restore();
+    }
+    if(name==="ventFear" || name==="ventCrawler") {
+      // Feather the square edge of a transparent crop as it crosses the lens.
+      const rim=f.createRadialGradient(100,100,79,100,100,101);
+      rim.addColorStop(0,"black");rim.addColorStop(1,"transparent");
+      f.globalCompositeOperation="destination-in";
+      f.fillStyle=rim;
+      f.fillRect(0,0,200,200);
+      f.globalCompositeOperation="source-over";
+    }
     g.drawImage(f.canvas,x,y,w,h);
   }
 
@@ -287,9 +348,26 @@ const Fright = (() => {
 
   // The bus atlas stores multiple expressions of the same passenger.
   // Let the transformation catch up with the eyes before the mouth.
-  function rider(g,actor,zoom,age) {
+  function riderSize(aspect,z) {
+    // A portrait phone sees only ~278 of the 960 units across the scene.
+    const wide=ease((aspect-.5)/.9);
+    return 488+wide*142+z*(69+wide*102);
+  }
+  function rider(g,actor,z,age) {
     const col=nightFaces.indexOf(actor.face), from=[3,0,1,2][col];
-    const w=zoom*.223, top=-.34*w;
+    const w=riderSize(layout.width/layout.height,z), top=-.34*w;
+    g.translate(0,Math.min(0,-202-top));
+    if(col<0) {
+      const s=art.lastBus.width/4;
+      g.save();
+      if(actor.lane<0)g.scale(-1,1);
+      g.rotate(reduced?0:.24*(1-z)-.12*pulse(age-.35,.095,.2));
+      portrait(g,age,art.lastBus,(actor.role%4)*s+2,(actor.role>>2)*s+2,s-4,s-4,
+        -w*.5,top,w,w);
+      g.restore();
+      return;
+    }
+    if(reduced)return g.drawImage(...faceTile(actor.role,col),-w/2,top,w,w);
     const reveal=ease((age-.085)/.22);
     if (reveal<1) g.drawImage(...faceTile(actor.role,from),-w/2,top,w,w);
     if (reveal===0) return;
@@ -311,9 +389,10 @@ const Fright = (() => {
       g.drawImage(...tile,-w/2,top,w,w);
       g.restore();
     }
-    if (age>.45 && age<.68) {
+    const jolt=age-(scareBeat?.second ?? .45);
+    if (jolt>0 && jolt<.23) {
       g.save();
-      g.globalAlpha=pulse(age-.45,.061,.169)*.8;
+      g.globalAlpha=pulse(jolt,.061,.169)*.94;
       g.drawImage(...faceTile(actor.role,col===2 ? 3 : 2),-w/2,top,w,w);
       g.restore();
     }
@@ -349,6 +428,6 @@ const Fright = (() => {
     }
   }
 
-  return {camera, motion, portraitIndex, looseEye, releases, guard, portrait, foreground, isGuard, rider, resident};
+  return {plan, duration, fade, camera, motion, portraitIndex, looseEye, releases, guard, portrait, foreground, isGuard, riderSize, rider, resident};
 })();
 if (typeof module!=="undefined") module.exports=Fright;

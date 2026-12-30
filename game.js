@@ -167,6 +167,7 @@ let stops,
   missed,
   missedFloors,
   killer,
+  scareBeat,
   outageAge,
   impact,
   departure,
@@ -470,14 +471,18 @@ function blocked(a) {
 function lobbyTime(time) {
   return (time - opening) * npcRate;
 }
+function beginBreach(plan) {
+  state = "caught";
+  scareBeat = reduced || chapter===dollId ? null : plan ?? Fright.plan();
+  cab.classList.add("breach");
+  closeButton.disabled = el("railOpen").disabled = true;
+  el("hint").textContent = "";
+}
 function catchPlayer(a) {
   impact = null;
   killer = a;
-  state = "caught";
-  el("cab").classList.add("breach");
+  beginBreach();
   t = 0;
-  closeButton.disabled = true;
-  el("hint").textContent = "";
   fx.alarm(a.mask ? a.role : null, a.role, a.form,
     !reduced && chapter!==dollId && Fright.isGuard(a) ? Fright.releases : null);
 }
@@ -615,7 +620,9 @@ function stepGame(dt) {
   } else if (state === "caught") {
     if (chapter===dollId && !reduced && prev<Dolls.snapAt && t>=Dolls.snapAt)
       fx.porcelain(Math.sign(killer.lane),false);
-    if (t > 1.65) finish(true);
+    if (scareBeat && prev<scareBeat.second && t>=scareBeat.second)
+      fx.aftershock("door",scareBeat.late);
+    if (t > Fright.duration) finish(true);
   } else if (state === "visit") {
     if (chapter === dollId) return updateWarehouse(prev);
     if (stop.snare) {
@@ -1246,7 +1253,7 @@ function renderScene() {
     const shake = reduced ? 0 : Math.sin(t * 120) * (2+8*Math.exp(-t*6));
     const z = reduced ? 1 : smooth(t / 0.21);
     ctx.save();
-    if (chapter !== dollId && !reduced) Fright.camera(ctx,killer,t);
+    if (chapter !== dollId && !reduced) Fright.camera(ctx,killer,t,scareBeat);
     if (killer.returned) betrayalPortrait(ctx,killer.returned,960,540,t,reduced);
     else if (chapter === dollId) dollScare(killer,t);
     else if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260,t);
@@ -1278,7 +1285,7 @@ function renderScene() {
     }
     ctx.restore();
     if (chapter !== dollId && !reduced && !killer.returned) Fright.foreground(ctx,killer,t);
-    ctx.fillStyle = "rgba(12,0,0," + smooth((t - 0.83) / 0.77) + ")";
+    ctx.fillStyle = "rgba(12,0,0," + Fright.fade(t,scareBeat) + ")";
     ctx.fillRect(0, 0, 960, 540);
     return;
   }

@@ -348,6 +348,9 @@ form button {
 }
 #cab.breach
   :is(
+    #ventNumber,
+    #hint,
+    #cadence,
     #shell,
     #close,
     #railOpen,

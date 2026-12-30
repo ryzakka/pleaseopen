@@ -6274,6 +6274,23 @@ const fx = (() => {
       play(3120, 170, 0.76, 0.32, 0, true);
       play(174, 53, 0.9, 0.21);
     },
+    ductBreach(type,side) {
+      cut(null,.009);
+      if(!ac || muted)return;
+      if(type==="still"){
+        passage.gain.setTargetAtTime(.01,ac.currentTime,.007);
+        return;
+      }
+      const cue={climb:"claws",chase:"scuttle",ward:"chorus",wrist:"yank",fall:"split",grille:"rake"};
+      this.duct(cue[type],side,0,1);
+    },
+    aftershock(type,late) {
+      if(!ac || muted)return;
+      knock(0,late?.24:.16);
+      if(type==="grille" || type==="fall")sample("ironC",.14,master,{rate:1.26,limit:.4});
+      else if(type==="ward")sample("shout",.18,master,{rate:.76,limit:.49});
+      else play(type==="wrist"?880:2180,136,.31,.16,0,true,master,.004);
+    },
     alarm(worker, spirit, form, releases) {
       cut();
       for (const time of releases || []) {
@@ -7576,11 +7593,23 @@ function drawTwins(s,time) {
 function twinScare(g,z,shake) {
   g.save();
   g.translate(480+shake,270);
-  g.filter="brightness(.62)";
-  g.drawImage(art.twins,946,940,308,314,-375,-246,495,505);
-  const size = 405+z*318;
-  g.filter="brightness(1.23)";
-  g.drawImage(art.twins,631,941,306,313,23-size*.5,-size*.46,size,size*313/306);
+  const turn=reduced?0:smooth((t-.35)/.13)*(1-smooth((t-.62)/.18));
+  const offset=layout.tall?74:171;
+  const size=(layout.tall?394:490)+z*180;
+  const girl=()=>{
+    g.save();
+    g.translate(-offset*(1-turn),-38+turn*102);
+    g.rotate(-.19*turn);
+    g.filter="brightness("+(.66+.54*turn)+")";
+    const h=size*(.81+.26*turn);
+    g.drawImage(art.twins,946,940,308,314,-h*.49,-h*.47,h*.98,h);
+    g.restore();
+  };
+  if(turn<.52)girl();
+  g.filter="brightness(1.18)";
+  Fright.portrait(g,t,art.twins,631,941,306,313,
+    offset*(.31+turn)-size*.5,-size*.46,size,size*313/306);
+  if(turn>=.52)girl();
   g.restore();
 }
 
@@ -11794,6 +11823,20 @@ const Fright = (() => {
     return x*x*(3-2*x);
   }
   const pulse = (x, rise, decay) => ease(x/rise)*(1-ease((x-rise)/decay));
+  // Sample once, on defeat. Repaints and pauses never reroll the strike.
+  const duration=1.65;
+  const lead={climb:.136,chase:.096,still:.185,grille:.135,fall:.158,wrist:.119,ward:.171};
+  function plan(type,roll=Math.random()) {
+    const hit=type ? lead[type]+.032*roll : 0;
+    const late=roll>.78;
+    const second=late ? .94+(roll-.78)*.5 : .45+roll*.22;
+    return {type,hit,second,late};
+  }
+  function fade(age,plan) {
+    const close=ease((age-1.17)/.45);
+    if(!plan?.late)return close;
+    return Math.max(close,.79*pulse(age-plan.second+.226,.16,.066));
+  }
   const releases = [.135, .312];
   function looseEye(time, side) {
     const age = time - releases[side > 0 ? 1 : 0];
@@ -11813,23 +11856,24 @@ const Fright = (() => {
     };
   }
 
-  function motion(actor, age) {
+  function motion(actor, age, beat) {
     const side = Math.sign(actor.lane || actor.entry?.side || 1);
     const low = actor.crawl || actor.hunt?.kind === "scuttle";
     const neck = actor.form === "neck" && actor.role == null;
     const high = actor.entry?.type === "ceiling" || actor.hunt?.kind === "swing";
     const snap = neck ? .31 : low ? .37 : actor.leap ? .24 : .46;
-    const after = Math.max(0, age-snap);
+    const after = Math.max(0, age-(beat?.second ?? snap));
     const strike = pulse(after,.095,.38);
     const kick = Math.sin(after*33)*Math.exp(-after*7);
     const tilt = neck ? -.46*(1-ease((age-.09)/.105)) + .21*kick
       : side*((high ? -.18 : .082)*(1-ease(age/.19)) + .089*kick);
-    return {tilt, scale:1+strike*(actor.leap ? .26 : .15),
+    const force=actor.cast===6 ? .085 : actor.leap || beat?.late ? .24 : .15;
+    return {tilt, scale:1+strike*force,
       x: side * (10*kick + 5*Math.sin(age*15)),
       y: (low ? 1 : high ? -1 : .24)*(75*(1-ease(age/.21))-31*strike)+8*kick};
   }
-  function camera(g, actor, age, w=960, h=540) {
-    const m = motion(actor, age);
+  function camera(g, actor, age, beat, w=960, h=540) {
+    const m = motion(actor, age, beat);
     if (isGuard(actor) && layout.tall) {
       m.x=0;
       m.tilt*=.32;
@@ -11925,6 +11969,11 @@ const Fright = (() => {
   // Jaw hinges in 200-unit portrait coordinates: gap centre, half-width,
   // maximum travel and tilt. A blank entry leaves a mask/helmet intact.
   const jaws = {
+    ventFear:{3:[107,106,24,13,-.07],7:[124,139,14,5,-.29],11:[113,113,23,14,-.31]},
+    ventCrawler:{5:[102,67,19,12,Math.PI]},
+    twins:{14:[106,131,18,10,-.08]},
+    lastBus:Array.from({length:8},()=>[119,109,20,13,-.57]),
+    drowned:[[119,138,10,9,-.31]],
     scares: [[90,87,11,6,1.43],null,[134,140,11,5,-.28],null],
     last: [null,null,null,null,
       [122,99,16,12,-.56],[124,104,15,13,-.43],[117,92,17,13,-.56],[139,109,16,11,-.49],
@@ -11947,7 +11996,7 @@ const Fright = (() => {
       [89,149,20,9,.33],[107,142,20,12,-.26],[99,125,26,9],[119,131,23,11,-.5],
       [116,128,22,8,-.46],[117,147,20,13],[116,132,26,10,-.36],[125,146,22,12,-.58]]
   };
-  const grids = {last:4,shopFaces:3,shopMasks:3,huntFaces:4,omenFaces:3};
+  const grids = {lastBus:4,ventFear:4,ventCrawler:3,twins:4,drowned:1,last:4,shopFaces:3,shopMasks:3,huntFaces:4,omenFaces:3};
   // Keep a single source tile and its small moving parts, never a full
   // copy of every atlas. Rebuild on a different attacker, not every tick.
   let cached;
@@ -12001,6 +12050,13 @@ const Fright = (() => {
   // Each irregular cluster has its own timing. Rotate toothed rings around
   // fixed hubs. The eyes underneath the welding mask follow a moving target.
   const joints = {
+    ventFear:{3:[[79,50,7],[128,50,7]],7:[[80,88,12],[138,72,12]],11:[[65,65,9],[127,45,9]]},
+    ventCrawler:{5:[[85,118,7],[126,114,7]]},
+    twins:{14:[[85,94,4],[125,92,4]]},
+    drowned:{0:[[91,81,5],[118,63,5]]},
+    lastBus:Object.fromEntries(Array.from({length:8},(_,i)=>[i,[[93,87,4],[121,65,4]]])),
+    siteFaces:{0:[[88,84,6],[128,88,6]]},
+    mineFaces:{0:[[91,83,6],[125,85,6]],2:[[86,51,7],[140,54,7]]},
     scares: {0:[[131,48,3.3],[136,108,3.3]],
       2:[[58,109,5],[82,91,5],[106,70,3],[142,57,3]],3:[[93,58,3],[128,58,3]]},
     last: {0:[[85,83,5],[121,64,5]],1:[[81,89,5],[118,70,5]],2:[[82,76,4],[118,75,4]],
@@ -12042,7 +12098,8 @@ const Fright = (() => {
     if (!name) return plain();
     const index=portraitIndex(name,img,sx,sy);
     const jaw=jaws[name][index], features=joints[name]?.[index];
-    if (!jaw && !features) return plain();
+    const visor=name==="siteFaces" && index===2;
+    if (!jaw && !features && !visor) return plain();
     if (!cached || cached.img!==img || cached.sx!==sx || cached.sy!==sy || cached.sw!==sw || cached.sh!==sh) {
       const base=surface(Math.ceil(sw),Math.ceil(sh));
       base.drawImage(img,sx,sy,sw,sh,0,0,base.canvas.width,base.canvas.height);
@@ -12050,12 +12107,45 @@ const Fright = (() => {
     }
     const f=cached.frame;
     f.setTransform(f.canvas.width/200,0,0,f.canvas.height/200,0,0);
+    f.clearRect(0,0,200,200);
     f.drawImage(cached.base,0,0,200,200);
     const start=.075+.03*(index%3);
     const turn=ease((age-start)/.15)-.31*pulse(age-.36,.07,.19);
     const open=pulse(age-start,.132,.185)+1.24*pulse(age-.417,.084,.24)+.6*ease((age-.78)/.16);
     if (jaw && open>.01) bite(f,cached,jaw,open);
     features?.forEach((p,i)=>detail(f,cached,p,i,age,turn));
+    if (visor || (index===0 && (name==="mineFaces" || name==="siteFaces"))) {
+      // The work light dies, then the slit or the eyes surge through it.
+      const flash=pulse(age-.21,.058,.16)+pulse(age-.58,.035,.21);
+      const dark=pulse(age-.077,.075,.11)+pulse(age-.46,.07,.14);
+      f.fillStyle="rgba(5,3,2,"+dark*.74+")";
+      f.fillRect(0,0,200,200);
+      f.save();
+      f.globalCompositeOperation="screen";
+      f.globalAlpha=flash*.92;
+      // Reuse the lit pixels, fading their edges into the mask.
+      const lights=visor ? [[130,70,38,.21]] : features;
+      for(const [i,[cx,cy,r,angle=0]] of lights.entries()){
+        const glow=cached.parts[i] ||= feather(part(cached.base,cx,cy,r,angle));
+        f.save();
+        f.translate(cx,cy);
+        f.rotate(angle);
+        const size=r*(visor?1.4:1.8+flash*.68);
+        const height=visor?size*.33:size;
+        f.drawImage(glow,-size,-height,size*2,height*2);
+        f.restore();
+      }
+      f.restore();
+    }
+    if(name==="ventFear" || name==="ventCrawler") {
+      // Feather the square edge of a transparent crop as it crosses the lens.
+      const rim=f.createRadialGradient(100,100,79,100,100,101);
+      rim.addColorStop(0,"black");rim.addColorStop(1,"transparent");
+      f.globalCompositeOperation="destination-in";
+      f.fillStyle=rim;
+      f.fillRect(0,0,200,200);
+      f.globalCompositeOperation="source-over";
+    }
     g.drawImage(f.canvas,x,y,w,h);
   }
 
@@ -12075,9 +12165,26 @@ const Fright = (() => {
 
   // The bus atlas stores multiple expressions of the same passenger.
   // Let the transformation catch up with the eyes before the mouth.
-  function rider(g,actor,zoom,age) {
+  function riderSize(aspect,z) {
+    // A portrait phone sees only ~278 of the 960 units across the scene.
+    const wide=ease((aspect-.5)/.9);
+    return 488+wide*142+z*(69+wide*102);
+  }
+  function rider(g,actor,z,age) {
     const col=nightFaces.indexOf(actor.face), from=[3,0,1,2][col];
-    const w=zoom*.223, top=-.34*w;
+    const w=riderSize(layout.width/layout.height,z), top=-.34*w;
+    g.translate(0,Math.min(0,-202-top));
+    if(col<0) {
+      const s=art.lastBus.width/4;
+      g.save();
+      if(actor.lane<0)g.scale(-1,1);
+      g.rotate(reduced?0:.24*(1-z)-.12*pulse(age-.35,.095,.2));
+      portrait(g,age,art.lastBus,(actor.role%4)*s+2,(actor.role>>2)*s+2,s-4,s-4,
+        -w*.5,top,w,w);
+      g.restore();
+      return;
+    }
+    if(reduced)return g.drawImage(...faceTile(actor.role,col),-w/2,top,w,w);
     const reveal=ease((age-.085)/.22);
     if (reveal<1) g.drawImage(...faceTile(actor.role,from),-w/2,top,w,w);
     if (reveal===0) return;
@@ -12099,9 +12206,10 @@ const Fright = (() => {
       g.drawImage(...tile,-w/2,top,w,w);
       g.restore();
     }
-    if (age>.45 && age<.68) {
+    const jolt=age-(scareBeat?.second ?? .45);
+    if (jolt>0 && jolt<.23) {
       g.save();
-      g.globalAlpha=pulse(age-.45,.061,.169)*.8;
+      g.globalAlpha=pulse(jolt,.061,.169)*.94;
       g.drawImage(...faceTile(actor.role,col===2 ? 3 : 2),-w/2,top,w,w);
       g.restore();
     }
@@ -12137,7 +12245,7 @@ const Fright = (() => {
     }
   }
 
-  return {camera, motion, portraitIndex, looseEye, releases, guard, portrait, foreground, isGuard, rider, resident};
+  return {plan, duration, fade, camera, motion, portraitIndex, looseEye, releases, guard, portrait, foreground, isGuard, riderSize, rider, resident};
 })();
 if (typeof module!=="undefined") module.exports=Fright;
 
@@ -12451,7 +12559,7 @@ function visitorScare(actor, z, shake) {
   }
   if (actor.cast === mineId) {
     const tile = actor.pit?.collapse ? 3 : actor.role;
-    const w = art.mineFaces.width/2, size=590+z*260;
+    const w = art.mineFaces.width/2, size=layout.tall?510+z*104:590+z*260;
     Fright.portrait(ctx,t,art.mineFaces,tile%2*w+2,(tile>>1)*w+2,w-4,w-4,
       480+shake-size/2,270-size*.45,size,size);
     return true;
@@ -12460,7 +12568,9 @@ function visitorScare(actor, z, shake) {
     const tile = actor.portrait ?? actor.role;
     const image = actor.form==="breach" ? art.kasumiFaces : actor.portrait==null ? art.siteFaces : art.rescueFaces;
     const side = image.width/2;
-    const size = 615 + z*206;
+    const visor=image===art.siteFaces && tile===2;
+    const size = layout.tall ? 486+z*99 : 615+z*206;
+    if(visor && !reduced)ctx.translate((1-z)*92-45,-31*(1-z));
     Fright.portrait(ctx,t,image,(tile%2)*side+4,(tile>>1)*side+4,
       side-8,side-8,480+shake-size/2,270-size*.44,size,size);
     return true;
@@ -12494,8 +12604,8 @@ function visitorScare(actor, z, shake) {
       ctx.translate(480 + shake, 202);
       ctx.filter = "brightness(1.32) contrast(1.22)";
       const zoom = actor.oddAttack && layout.tall ? 1880 + z * 630 : 2950 + z * 1670;
-      if (actor.cast === 6 && !reduced && nightFaces.includes(actor.face))
-        Fright.rider(ctx,actor,zoom,t);
+      if (actor.cast === 6)
+        Fright.rider(ctx,actor,z,t);
       else if (!reduced && (actor.cast ?? chapter)<5 && actor.form!=="runner")
         Fright.resident(ctx,actor,actor.cast ?? chapter,t,z);
       else castPortrait(ctx, actor, zoom);
@@ -18815,6 +18925,17 @@ function renderBus(stop, t, practiceClosed) {
 // A visit pauses while the player is facing away from the hatch. Only
 // the encounter clock advances. No substitute actors enter the ledger.
 const VentOdd=(()=>{
+  const fright=typeof module!=="undefined" ? require("./fright.js") : Fright;
+  function seize(target,type,emit) {
+    target.scare=fright.plan(type);
+    emit("claws");
+  }
+  function caught(target,elapsed,dt,emit) {
+    const {hit,second}=target.scare;
+    if(elapsed-dt<hit && elapsed>=hit)emit("caught");
+    if(elapsed-dt<second && elapsed>=second)emit("recoil");
+    if(elapsed>=fright.duration)return "lost";
+  }
   const clamp=x=>Math.max(0,Math.min(1,x));
   const pick=(items,rng)=>items[Math.floor(rng()*items.length)];
   function plan(rooms,rng=Math.random) {
@@ -18870,7 +18991,8 @@ const VentOdd=(()=>{
   function end(o,result,emit) {
     o.end=result;
     o.ended=o.age;
-    emit(result==="lost"?"claws":({grille:"slide",chase:"slide",still:"rustle",wrist:"tug",ward:"crawl",fall:"brace"})[o.type]);
+    if(result==="lost")return seize(o,o.type,emit);
+    emit(({grille:"slide",chase:"slide",still:"rustle",wrist:"tug",ward:"crawl",fall:"brace"})[o.type]);
   }
   function advance(o,emit) {
     if(o.index+1===o.steps.length)return end(o,"clear",emit);
@@ -18914,10 +19036,10 @@ const VentOdd=(()=>{
     const crossed=t=>prev<t && t<=o.age;
     if(o.end){
       const lost=o.end==="lost", elapsed=o.age-o.ended;
-      if(lost && crossed(o.ended+.32))emit("caught");
-      if(!lost && crossed(o.ended+.43) && ["chase","grille","ward"].includes(o.type))emit("seal");
-      if(!lost && o.type==="grille" && crossed(o.ended+.68))emit("falling");
-      if(elapsed>(lost?1.84:1.08))return o.end;
+      if(lost)return caught(o,elapsed,dt,emit);
+      if(crossed(o.ended+.43) && ["chase","grille","ward"].includes(o.type))emit("seal");
+      if(o.type==="grille" && crossed(o.ended+.68))emit("falling");
+      if(elapsed>1.08)return o.end;
       return;
     }
     for(const [at,name] of cues[o.type])if(crossed(o.front && name==="rush"?2.15:at))emit(name);
@@ -18940,7 +19062,7 @@ const VentOdd=(()=>{
       if(o.done>=s.hold)advance(o,emit);
     }
   }
-  return {plan,begin,ready,down,tick,step,progress,urgency,danger};
+  return {seize,caught,plan,begin,ready,down,tick,step,progress,urgency,danger};
 })();
 if(typeof module!=="undefined")module.exports=VentOdd;
 
@@ -18955,7 +19077,7 @@ const Vent = (() => {
   // Metres from the ward floor. The playable plane is the TOP of the lip.
   const hatch=Object.freeze({ceiling:2.40,rim:.10,width:1.10,arm:.60,eye:1.50});
   const deck=hatch.ceiling+hatch.rim;
-  const climb=Object.freeze({brace:.72,knee:1.24,clear:2.10,breach:.87,end:2.30});
+  const climb=Object.freeze({brace:.72,knee:1.24,clear:2.10});
   const ease=x=>unit(x)**2*(3-2*unit(x));
   const stature=[1.60,1.67,1.76,1.63];
   // The first occupant can already be at the grille. They recoil into the
@@ -18981,7 +19103,7 @@ const Vent = (() => {
     if(ghost) {
       // The last possible input is just before the claws reach the lip.
       feet=(deck-tall-.23)*jump**2;
-      if(caught>0) feet+=.54*ease(caught/.31)+.62*ease((caught-.30)/.40);
+      if(caught>0) feet+=.54*ease(caught/.083)+.62*ease((caught-.074)/.09);
     } else {
       const effort=progress(v);
       const lift=ease(pull/climb.brace);
@@ -19175,10 +19297,7 @@ const Vent = (() => {
       if (elapsed>=1.52) return "next";
       return;
     }
-    if (v.phase==="caught") {
-      if(crossed(v.since+climb.breach)) emit("caught");
-      return elapsed>climb.end ? "lost" : undefined;
-    }
+    if(v.phase==="caught")return odd.caught(v,elapsed,dt,emit);
     if(crossed(v.attack)) emit("rush");
     const danger=pressure(v);
     if(danger>.07 && v.age-v.beat>.63-.29*danger){
@@ -19242,7 +19361,7 @@ const Vent = (() => {
         emit("ready");
       }
     }
-    if(v.age>=v.attack+r.margin) {change(v,"caught");emit("claws");}
+    if(v.age>=v.attack+r.margin) {change(v,"caught");odd.seize(v,"climb",emit);}
   }
   return {route,enter,press,active,tug,release,holding,progress,tick,goal,rooms,pursuit,unit,height,hatch,deck,climb,slide,pressure,closeCall};
 })();
@@ -19250,6 +19369,20 @@ if(typeof module!=="undefined") module.exports=Vent;
 
 let ventVisit;
 function ventSound(name) {
+  const target=ventVisit.odd || ventVisit;
+  if(name==="claws") {
+    beginBreach(target.scare);
+    fx.ductBreach(target.scare.type,ventVisit.room.side);
+    return;
+  }
+  if(name==="caught") {
+    fx.alarm(null,ventVisit.odd?.role ?? ventVisit.room.spirit.role);
+    return;
+  }
+  if(name==="recoil") {
+    if(!reduced)fx.aftershock(target.scare.type,target.scare.late);
+    return;
+  }
   if(name==="saved") passengers.push(ventVisit.room.actor);
   if(name==="step") fx.step(Math.max(.4,ventVisit.room.reach-ventVisit.age)*2,ventVisit.room.side*.38);
   else fx.duct(name,ventVisit.room.side,passengers.length,Vent.pressure(ventVisit));
@@ -19393,9 +19526,9 @@ function ventOddSprite(i) {
 }
 function ventPhoto(g,killer) {
   const {width:w,height:h}=g.canvas;
-  if(["chase","still","ward"].includes(killer?.incident)){
+  if(["chase","still"].includes(killer?.incident)){
     ventStill(g,2,art.ventWard,w,h);
-    ventFigure(g,ventOddSprite(5),w*.5,h*.52,h*1.12);
+    ventFigure(g,ventOddSprite(5),w*.5,h*.52,h*1.12,killer.incident==="chase"?Math.PI:0);
     return;
   }
   ventStill(g,killer?1:0,art.ventRooms,w,h);
@@ -19634,13 +19767,13 @@ const ductView=(()=>{
     shadow(g,x,y+size*.37,size*.51,size*.18,.9/(1+z.feet*3));
     if(v.phase==="caught"){
       return ()=>{
-        const plant=smooth(z.caught/.27);
-        const push=smooth((z.caught-.22)/.24);
-        const launch=smooth((z.caught-.44)/.34);
+        const plant=smooth(z.caught/.05);
+        const push=smooth((z.caught-.045)/.04);
+        const launch=smooth((z.caught-.08)/.07);
         const width=size+plant*116+push*54+launch*227;
         const anchor=329+(578-width*.47-329)*plant+launch*130;
         shadow(g,x,539,width*.61,100,.92);
-        const col=z.caught<.29?1:z.caught<.50?2:3;
+        const col=z.caught<.043?1:z.caught<.088?2:3;
         ventFigure(g,climbing(true,a.role,col),x,anchor,width,sway*.03);
       };
     }
@@ -19823,10 +19956,8 @@ const ductView=(()=>{
     if(wrist){
       const pull=1-smooth(clear/.45), jerk=reduced?0:Math.sin(22*t)*6;
       hands(g,245,325,307,1,true,true);
-      const arm=ventOddSprite(6);
       const x=132+jerk+60*p-28*effort, y=490-90*smooth(t/.42)+65*effort+260*(1-pull);
-      g.drawImage(arm[0],arm[1]+arm[3]*.09,arm[2]+arm[4]-52,arm[3]*.39,51,x-164,y+194,156,770);
-      ventFigure(g,arm,x,y,400,0,pull);
+      stolenHand(g,x,y,400,0,pull);
     }
     g.restore();
   }
@@ -19846,16 +19977,116 @@ const ductView=(()=>{
     g.restore();
     if(o.type==="ward" && o.index)darken(g,w,h,1-Math.abs(at-.35)*4);
     if(o.type!=="wrist")darken(g,w,h,1-t*4);
-    if(fail){
-      const attack=smooth((after-.18)/.24);
-      darken(g,w,h,attack);
-      const portrait=["chase","still","ward"].includes(o.type)?ventOddSprite(5):ventSprite(true,o.role,3);
-      ventFigure(g,portrait,w/2,h/2,Math.min(w*1.22,h*1.4)*(.68+.32*attack),0,attack);
-      darken(g,w,h,smooth((after-1.13)/.67));
-    } else if(won)darken(g,w,h,smooth((after-.58)/.48));
+    if(fail)strike(g,v,w,h);
+    else if(won)darken(g,w,h,smooth((after-.58)/.48));
   }
-  function draw(v) {
+  function stolenHand(g,x,y,size,angle,alpha=1) {
+    const arm=ventOddSprite(6);
+    g.save();
+    g.translate(x,y);
+    g.rotate(angle);
+    g.scale(size/400,size/400);
+    g.globalAlpha*=alpha;
+    g.drawImage(arm[0],arm[1]+arm[3]*.09,arm[2]+arm[4]-52,arm[3]*.39,51,-164,194,156,930);
+    ventFigure(g,arm,0,0,400);
+    g.restore();
+  }
+  // Keep the physical lead-in on the room clock. Once contact is made the
+  // camera follows the attacker's face, with the hands nearer than the lens.
+  function strike(g,v,w,h) {
+    const o=v.odd, beat=(o||v).scare;
+    const age=o?o.age-o.ended:v.age-v.since;
+    const {type,hit,second,late}=beat;
+    const side=v.room.side, role=o?o.role:v.room.spirit.role;
+    const span=Math.min(w,h), x=w/2, y=h/2;
+    const u=smooth(age/hit), dt=age-hit, echo=age-second;
+    if(dt<0 && !reduced){
+      g.save();
+      if(type==="chase"){
+        passage(g,w,h,age,.5+.5*u);
+        ventFigure(g,ventOddSprite(u<.6?2:1),x+side*w*.55*(1-u),y+h*.14,
+          span*(.87+1.16*u),side*.22*(1-u));
+      } else if(type==="still"){
+        darken(g,w,h,.95);
+        ventFigure(g,ventOddSprite(4),x,y-h*(1-u),h*.98);
+      } else if(type==="ward"){
+        ventStill(g,Number(u>.33),art.ventWard,w,h);
+        if(u>.49)ventFigure(g,climbing(true,role,0),x,y,span*(u-.49)*2.54);
+      } else if(type==="grille"){
+        ventFigure(g,climbing(true,role,3),x,y,span*(.77+.68*u));
+        g.translate(x+side*w*.96*u*u,y-h*.6*u);
+        g.rotate(-side*.69*u);
+        const scale=span/540*(1+1.13*u);
+        g.scale(scale,scale);
+        g.translate(-270,-270);
+        grille(g,1);
+      } else if(type==="fall"){
+        g.translate(x,y);
+        g.rotate(side*.46*u);
+        ventStill(g,3,art.ventWard,w*1.7,h*1.7);
+        ventFigure(g,limb(2),0,h*(.11-.95*u),span);
+        if(u>.54)ventFigure(g,ambush(role,0),side*span*(1.1-.64*u),0,span*u,-side*.92);
+      } else if(type==="wrist"){
+        ventFigure(g,ambush(role,1),x+side*span*(1-u)*.4,y,span*(.55+u),-.16*side);
+        stolenHand(g,x,y+h*(.41-.28*u),span*(.91+.3*u),side*.23*u);
+      }
+      g.restore();
+      return;
+    }
+    const crawl=type==="still" || type==="chase";
+    const drop=type==="still", flip=type==="chase";
+    const lunge=reduced?1:smooth(dt/.094);
+    const advance=reduced?0:smooth((dt-.21)/.16);
+    const punch=reduced?0:smooth(echo/.068)*(1-.72*smooth((echo-.068)/.24));
+    const snap=reduced?0:Math.sin(Math.max(0,echo)*41)*Math.exp(-Math.max(0,echo)*8);
+    const recoil=reduced?0:Math.sin(dt*59)*Math.exp(-dt*13);
+    const direct=type==="climb" || type==="ward";
+    const fromX=type==="fall"?.76:flip?.32:type==="wrist"?-.19:0;
+    const fromY=drop?-.74:direct?.37:type==="wrist"?-.23:0;
+    const lean=type==="fall"?.58:flip?-.41:type==="grille"?.14:-.12;
+    const twist=type==="fall"?.38:drop?-.21:type==="wrist"?.16:-.08;
+    const turn=reduced?0:side*(lean*(1-lunge)+.11*recoil+twist*advance+.24*snap);
+    const base=Math.max(h*(crawl?1.28:1.12),w*.78);
+    const size=base*(.76+.24*lunge+.085*advance+(late?.21:.14)*punch);
+    // An opaque cut on contact replaces the old cross-fade. Frame the
+    // eye–mouth axis even when the phone is considerably taller than 16:9.
+    if(type==="ward" || type==="fall")ventStill(g,type==="ward"?1:3,art.ventWard,w,h);
+    else if(crawl)ventStill(g,2,art.ventWard,w,h);
+    else ventStill(g,v.room.hall,art.ventRooms,w,h);
+    darken(g,w,h,type==="ward"?.65:.82);
+    g.save();
+    g.translate(x+side*span*(fromX*(1-lunge)+.032*recoil+.052*snap),
+      y+h*(fromY*(1-lunge)-.046*punch));
+    g.rotate(turn+(flip?Math.PI:0));
+    const face=crawl?ventOddSprite(5):ventSprite(true,role,3);
+    const focus=crawl?[.51,.455]:[[.523,.414],[.555,.53],[.504,.422]][role];
+    const anim=dt+.08*advance+(late?.13*smooth(echo/.08):0);
+    Fright.portrait(g,anim,...face,-size*focus[0],-size*focus[1],size,size);
+    g.restore();
+    if(!reduced){
+      const grasp=smooth((dt-.048)/.105)*(1-smooth((dt-.19)/.19));
+      if(type==="grille" || type==="climb" || type==="ward" || type==="fall"){
+        for(const sign of [-1,1]){
+          if(type==="fall" && sign!==side)continue;
+          const reach=grasp*(type==="grille"?1:.65)+punch*.69;
+          if(reach<.01)continue;
+          const low=type==="grille" || type==="fall";
+          ventFigure(g,ambush(role,2),x+sign*span*(.63-.26*reach),
+            y+(low?1:-1)*h*(.94-.46*reach),span*1.12,
+            (low?Math.PI:0)+sign*(low?.38:-.38));
+        }
+      } else if(type==="wrist"){
+        stolenHand(g,x-side*span*.17,y+h*(.13+.94*smooth(dt/.36)-.53*punch),
+          span*.89,side*.32);
+      }
+    }
+    darken(g,w,h,Fright.fade(age,reduced?null:beat));
+  }
+  function draw(v,practice) {
     const g=busFrame.getContext("2d"), w=busFrame.width, h=busFrame.height;
+    const attack=v.odd||v;
+    if(attack.scare && !practice && (reduced || attack.age-(v.odd?attack.ended:v.since)>=attack.scare.hit))
+      return strike(g,v,w,h);
     if(v.odd)return incident(g,v,w,h);
     const age=v.age, elapsed=age-v.since;
     const breach=v.phase==="caught";
@@ -19945,20 +20176,11 @@ const ductView=(()=>{
       g.fillStyle="#efab64";g.fillRect(90,503,360*Vent.unit(1-elapsed/v.room.window),6);
     }
     g.restore();
-    if(breach && elapsed>Vent.climb.breach-.12){
-      const face=elapsed-Vent.climb.breach+.12;
-      const u=reduced?1:smooth(face/.18);
-      g.fillStyle="rgba(8,3,3,"+u+")";g.fillRect(0,0,w,h);
-      ventFigure(g,ventSprite(true,v.room.spirit.role,3),w*.5,h*.5,
-        Math.min(w*1.2,h*1.4)*(.65+.35*u),reduced?0:Math.sin(age*46)*.05,u);
-      g.globalAlpha=smooth((face-.79)/.6);
-      g.fillStyle="#030203";g.fillRect(0,0,w,h);g.globalAlpha=1;
-    }
   }
   return {draw};
 })();
-function renderVent(v) {
-  ductView.draw(v);
+function renderVent(v,practice=false) {
+  ductView.draw(v,practice);
 }
 
 ;
@@ -20484,8 +20706,10 @@ function pressShop(up, held = false) {
 function updateShop(dt) {
   if (state === "result" || state === "menu") return;
   if (state === "caught" || state === "sunrise") {
+    if(state==="caught" && scareBeat && t<scareBeat.second && t+dt>=scareBeat.second)
+      fx.aftershock("grille",scareBeat.late);
     t += dt;
-    if (t > (state === "caught" ? 1.65 : 3.75)) finishShop(state === "caught" ? "lost" : "dawn");
+    if (t > (state === "caught" ? Fright.duration : 3.75)) finishShop(state === "caught" ? "lost" : "dawn");
     return;
   }
   shift.seconds += dt;
@@ -20513,9 +20737,8 @@ function updateShop(dt) {
     fx.impact(visitor.slam);
   }
   if (result === "lost") {
-    state = "caught";
+    beginBreach();
     t = 0;
-    cab.classList.add("breach");
     fx.alarm(null, visitor.leap ? null : shopAttacker(visitor) % 3);
   } else if (result) {
     if (result === "missed") {
@@ -21501,13 +21724,17 @@ function renderShop(v, seconds) {
   g.fillStyle = "#0a0908";
   g.fillRect(0, 0, w, h);
   if (state === "caught") {
-    const size = Math.max(h * 1.19, w * 0.83) * (1 + 0.16 * smooth(t / 0.46));
+    const rush=reduced?1:smooth(t/.19);
+    const size = Math.max(h * 1.08, w * 0.76) * (1 + .19*rush);
     g.save();
-    if (!reduced) Fright.camera(g,v,t,w,h);
+    if (!reduced) {
+      Fright.camera(g,v,t,scareBeat,w,h);
+      g.translate(0,(1-rush)*h*(v.phase==="slide"?.42:.18));
+    }
     shopFace(g, shopAttacker(v), w / 2 + (reduced ? 0 : Math.sin(t * 110) * 4), h / 2 + size * 0.47, size,t);
     g.restore();
-    if (t > 0.93) {
-      g.fillStyle = "rgba(9,3,2," + smooth((t - 0.93) / 0.69) + ")";
+    if (t > .68) {
+      g.fillStyle = "rgba(9,3,2," + Fright.fade(t,scareBeat) + ")";
       g.fillRect(0, 0, w, h);
     }
     return;
@@ -26490,12 +26717,13 @@ function bindTraining() {
   // as the chapter. This visit has no access to the campaign counter.
   let rehearsal;
   function sound(name) {
+    if(name==="recoil" || name==="caught")return;
     if(name==="step")fx.step(1,0);
     else fx.duct(name,rehearsal.room.side,0,Vent.pressure(rehearsal));
   }
   function drawRescue() {
     ventControls(rehearsal,true);
-    renderVent(rehearsal);
+    renderVent(rehearsal,true);
     present();
   }
   function startRescue() {
@@ -27198,6 +27426,7 @@ let stops,
   missed,
   missedFloors,
   killer,
+  scareBeat,
   outageAge,
   impact,
   departure,
@@ -27501,14 +27730,18 @@ function blocked(a) {
 function lobbyTime(time) {
   return (time - opening) * npcRate;
 }
+function beginBreach(plan) {
+  state = "caught";
+  scareBeat = reduced || chapter===dollId ? null : plan ?? Fright.plan();
+  cab.classList.add("breach");
+  closeButton.disabled = el("railOpen").disabled = true;
+  el("hint").textContent = "";
+}
 function catchPlayer(a) {
   impact = null;
   killer = a;
-  state = "caught";
-  el("cab").classList.add("breach");
+  beginBreach();
   t = 0;
-  closeButton.disabled = true;
-  el("hint").textContent = "";
   fx.alarm(a.mask ? a.role : null, a.role, a.form,
     !reduced && chapter!==dollId && Fright.isGuard(a) ? Fright.releases : null);
 }
@@ -27646,7 +27879,9 @@ function stepGame(dt) {
   } else if (state === "caught") {
     if (chapter===dollId && !reduced && prev<Dolls.snapAt && t>=Dolls.snapAt)
       fx.porcelain(Math.sign(killer.lane),false);
-    if (t > 1.65) finish(true);
+    if (scareBeat && prev<scareBeat.second && t>=scareBeat.second)
+      fx.aftershock("door",scareBeat.late);
+    if (t > Fright.duration) finish(true);
   } else if (state === "visit") {
     if (chapter === dollId) return updateWarehouse(prev);
     if (stop.snare) {
@@ -28277,7 +28512,7 @@ function renderScene() {
     const shake = reduced ? 0 : Math.sin(t * 120) * (2+8*Math.exp(-t*6));
     const z = reduced ? 1 : smooth(t / 0.21);
     ctx.save();
-    if (chapter !== dollId && !reduced) Fright.camera(ctx,killer,t);
+    if (chapter !== dollId && !reduced) Fright.camera(ctx,killer,t,scareBeat);
     if (killer.returned) betrayalPortrait(ctx,killer.returned,960,540,t,reduced);
     else if (chapter === dollId) dollScare(killer,t);
     else if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260,t);
@@ -28309,7 +28544,7 @@ function renderScene() {
     }
     ctx.restore();
     if (chapter !== dollId && !reduced && !killer.returned) Fright.foreground(ctx,killer,t);
-    ctx.fillStyle = "rgba(12,0,0," + smooth((t - 0.83) / 0.77) + ")";
+    ctx.fillStyle = "rgba(12,0,0," + Fright.fade(t,scareBeat) + ")";
     ctx.fillRect(0, 0, 960, 540);
     return;
   }

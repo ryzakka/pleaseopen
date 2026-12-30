@@ -147,12 +147,13 @@ function bindTraining() {
   // as the chapter. This visit has no access to the campaign counter.
   let rehearsal;
   function sound(name) {
+    if(name==="recoil" || name==="caught")return;
     if(name==="step")fx.step(1,0);
     else fx.duct(name,rehearsal.room.side,0,Vent.pressure(rehearsal));
   }
   function drawRescue() {
     ventControls(rehearsal,true);
-    renderVent(rehearsal);
+    renderVent(rehearsal,true);
     present();
   }
   function startRescue() {

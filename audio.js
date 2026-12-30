@@ -2218,6 +2218,23 @@ const fx = (() => {
       play(3120, 170, 0.76, 0.32, 0, true);
       play(174, 53, 0.9, 0.21);
     },
+    ductBreach(type,side) {
+      cut(null,.009);
+      if(!ac || muted)return;
+      if(type==="still"){
+        passage.gain.setTargetAtTime(.01,ac.currentTime,.007);
+        return;
+      }
+      const cue={climb:"claws",chase:"scuttle",ward:"chorus",wrist:"yank",fall:"split",grille:"rake"};
+      this.duct(cue[type],side,0,1);
+    },
+    aftershock(type,late) {
+      if(!ac || muted)return;
+      knock(0,late?.24:.16);
+      if(type==="grille" || type==="fall")sample("ironC",.14,master,{rate:1.26,limit:.4});
+      else if(type==="ward")sample("shout",.18,master,{rate:.76,limit:.49});
+      else play(type==="wrist"?880:2180,136,.31,.16,0,true,master,.004);
+    },
     alarm(worker, spirit, form, releases) {
       cut();
       for (const time of releases || []) {

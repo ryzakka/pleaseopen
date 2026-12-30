@@ -929,13 +929,17 @@ function renderShop(v, seconds) {
   g.fillStyle = "#0a0908";
   g.fillRect(0, 0, w, h);
   if (state === "caught") {
-    const size = Math.max(h * 1.19, w * 0.83) * (1 + 0.16 * smooth(t / 0.46));
+    const rush=reduced?1:smooth(t/.19);
+    const size = Math.max(h * 1.08, w * 0.76) * (1 + .19*rush);
     g.save();
-    if (!reduced) Fright.camera(g,v,t,w,h);
+    if (!reduced) {
+      Fright.camera(g,v,t,scareBeat,w,h);
+      g.translate(0,(1-rush)*h*(v.phase==="slide"?.42:.18));
+    }
     shopFace(g, shopAttacker(v), w / 2 + (reduced ? 0 : Math.sin(t * 110) * 4), h / 2 + size * 0.47, size,t);
     g.restore();
-    if (t > 0.93) {
-      g.fillStyle = "rgba(9,3,2," + smooth((t - 0.93) / 0.69) + ")";
+    if (t > .68) {
+      g.fillStyle = "rgba(9,3,2," + Fright.fade(t,scareBeat) + ")";
       g.fillRect(0, 0, w, h);
     }
     return;

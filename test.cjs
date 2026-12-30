@@ -7358,11 +7358,13 @@ test("A ghost climbs past the grate only after the last possible seal",()=>{
     assert.equal(Vent.press(v),false);
     assert.equal(cues.at(-1),"claws");
     assert.equal(Vent.height(v,true).hands,Vent.deck);
-    for(let i=0;i<hz*.6;i++)tick();
+    while(v.age+1/hz<v.since+v.scare.hit)tick();
     assert.ok(Vent.height(v,true).head>Vent.deck);
     assert.ok(!cues.includes("caught"));
-    for(let i=0;i<hz;i++)tick();
+    tick();
     assert.equal(cues.at(-1),"caught");
+    for(let i=0;i<hz;i++)tick();
+    assert.deepEqual(cues.slice(-3),["claws","caught","recoil"]);
   }
 });
 
@@ -7751,4 +7753,52 @@ test("Ventilation prompts distinguish automatic holds, release before a burst an
   for (const {cadence} of Object.values(languages)) {
     assert.ok(cadence.wait && cadence.stop && cadence.wait!==cadence.stop);
   }
+});
+
+test("Tsukishiro losses time the portrait and second impact once per defeat",()=>{
+  for(const type of anomalies)for(const hz of [15,60,144]){
+    const v=interruptForTest(type),o=v.odd,cues=[];
+    const emit=name=>cues.push(name);
+    Vent.tick(v,o.intro+.01,emit);
+    if(type==="still")Vent.press(v,emit);
+    else Vent.tick(v,o.steps[0].limit,emit);
+    assert.equal(o.end,"lost");
+    assert.equal(o.scare.type,type);
+    assert.equal(VentOdd.ready(o),false);
+    assert.equal(cues.at(-1),"claws");
+    let result;
+    for(let i=0;i<hz*2&&!result;i++){
+      result=Vent.tick(v,1/hz,emit);
+      const elapsed=o.age-o.ended;
+      assert.equal(cues.includes("caught"),elapsed>=o.scare.hit);
+      assert.equal(cues.includes("recoil"),elapsed>=o.scare.second);
+    }
+    assert.equal(result,"lost");
+    assert.ok(o.age-o.ended>=fright.duration && o.age-o.ended<fright.duration+1/hz+.001);
+    assert.deepEqual(cues.slice(cues.indexOf("claws")),["claws","caught","recoil"]);
+  }
+});
+
+test("The late jolt lifts the brief blackout before the result fades in",()=>{
+  for(const type of ["climb",...anomalies,undefined]){
+    for(const roll of [0,.4,.79,.99]){
+      const p=fright.plan(type,roll);
+      assert.ok(p.hit>=0 && p.hit<.22);
+      assert.ok(p.second>=.45 && p.second<1.07);
+      assert.equal(fright.fade(p.second-.066,p)>.7,p.late);
+      assert.equal(fright.fade(p.second+.07,p),0);
+      assert.equal(fright.fade(fright.duration,p),1);
+    }
+  }
+});
+
+test("Portrait bus framing keeps both eyes and the mouth inside the phone crop",()=>{
+  for(const aspect of [414/805,.68,1,16/9]){
+    const width=fright.riderSize(aspect,1);
+    assert.ok(width*.19*1.1 < 270*aspect);
+    assert.ok(202+width*.36*1.1 < 540);
+  }
+  assert.equal(fright.portraitIndex("ventFear",{width:1254},943,630),11);
+  assert.equal(fright.portraitIndex("ventCrawler",{width:1254},839,420),5);
+  assert.equal(fright.portraitIndex("twins",{width:1254},631,941),14);
 });

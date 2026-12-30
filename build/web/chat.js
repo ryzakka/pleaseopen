@@ -194,7 +194,8 @@
     const modal = dialogs.filter(d=>d.open).at(-1);
     const page = modal?.id || state;
     const playing = ["visit","travel","platform"].includes(page) && $("playChat").checked;
-    const archive = ["story","result"].includes(page);
+    // The result dialog may already be closed while its close event is pending.
+    const archive = !!modal && ["story","result"].includes(page);
     if (inGame && chat.open && !playing && page!=="settingsPanel") chat.close();
     const header = page==="vault" && modal.querySelector("header");
     const enabled = !!header || page==="menu" || archive || playing;

@@ -189,10 +189,22 @@ function drawTwins(s,time) {
 function twinScare(g,z,shake) {
   g.save();
   g.translate(480+shake,270);
-  g.filter="brightness(.62)";
-  g.drawImage(art.twins,946,940,308,314,-375,-246,495,505);
-  const size = 405+z*318;
-  g.filter="brightness(1.23)";
-  g.drawImage(art.twins,631,941,306,313,23-size*.5,-size*.46,size,size*313/306);
+  const turn=reduced?0:smooth((t-.35)/.13)*(1-smooth((t-.62)/.18));
+  const offset=layout.tall?74:171;
+  const size=(layout.tall?394:490)+z*180;
+  const girl=()=>{
+    g.save();
+    g.translate(-offset*(1-turn),-38+turn*102);
+    g.rotate(-.19*turn);
+    g.filter="brightness("+(.66+.54*turn)+")";
+    const h=size*(.81+.26*turn);
+    g.drawImage(art.twins,946,940,308,314,-h*.49,-h*.47,h*.98,h);
+    g.restore();
+  };
+  if(turn<.52)girl();
+  g.filter="brightness(1.18)";
+  Fright.portrait(g,t,art.twins,631,941,306,313,
+    offset*(.31+turn)-size*.5,-size*.46,size,size*313/306);
+  if(turn>=.52)girl();
   g.restore();
 }

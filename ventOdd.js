@@ -1,6 +1,17 @@
 // A visit pauses while the player is facing away from the hatch. Only
 // the encounter clock advances. No substitute actors enter the ledger.
 const VentOdd=(()=>{
+  const fright=typeof module!=="undefined" ? require("./fright.js") : Fright;
+  function seize(target,type,emit) {
+    target.scare=fright.plan(type);
+    emit("claws");
+  }
+  function caught(target,elapsed,dt,emit) {
+    const {hit,second}=target.scare;
+    if(elapsed-dt<hit && elapsed>=hit)emit("caught");
+    if(elapsed-dt<second && elapsed>=second)emit("recoil");
+    if(elapsed>=fright.duration)return "lost";
+  }
   const clamp=x=>Math.max(0,Math.min(1,x));
   const pick=(items,rng)=>items[Math.floor(rng()*items.length)];
   function plan(rooms,rng=Math.random) {
@@ -56,7 +67,8 @@ const VentOdd=(()=>{
   function end(o,result,emit) {
     o.end=result;
     o.ended=o.age;
-    emit(result==="lost"?"claws":({grille:"slide",chase:"slide",still:"rustle",wrist:"tug",ward:"crawl",fall:"brace"})[o.type]);
+    if(result==="lost")return seize(o,o.type,emit);
+    emit(({grille:"slide",chase:"slide",still:"rustle",wrist:"tug",ward:"crawl",fall:"brace"})[o.type]);
   }
   function advance(o,emit) {
     if(o.index+1===o.steps.length)return end(o,"clear",emit);
@@ -100,10 +112,10 @@ const VentOdd=(()=>{
     const crossed=t=>prev<t && t<=o.age;
     if(o.end){
       const lost=o.end==="lost", elapsed=o.age-o.ended;
-      if(lost && crossed(o.ended+.32))emit("caught");
-      if(!lost && crossed(o.ended+.43) && ["chase","grille","ward"].includes(o.type))emit("seal");
-      if(!lost && o.type==="grille" && crossed(o.ended+.68))emit("falling");
-      if(elapsed>(lost?1.84:1.08))return o.end;
+      if(lost)return caught(o,elapsed,dt,emit);
+      if(crossed(o.ended+.43) && ["chase","grille","ward"].includes(o.type))emit("seal");
+      if(o.type==="grille" && crossed(o.ended+.68))emit("falling");
+      if(elapsed>1.08)return o.end;
       return;
     }
     for(const [at,name] of cues[o.type])if(crossed(o.front && name==="rush"?2.15:at))emit(name);
@@ -126,6 +138,6 @@ const VentOdd=(()=>{
       if(o.done>=s.hold)advance(o,emit);
     }
   }
-  return {plan,begin,ready,down,tick,step,progress,urgency,danger};
+  return {seize,caught,plan,begin,ready,down,tick,step,progress,urgency,danger};
 })();
 if(typeof module!=="undefined")module.exports=VentOdd;

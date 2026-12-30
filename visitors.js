@@ -307,7 +307,7 @@ function visitorScare(actor, z, shake) {
   }
   if (actor.cast === mineId) {
     const tile = actor.pit?.collapse ? 3 : actor.role;
-    const w = art.mineFaces.width/2, size=590+z*260;
+    const w = art.mineFaces.width/2, size=layout.tall?510+z*104:590+z*260;
     Fright.portrait(ctx,t,art.mineFaces,tile%2*w+2,(tile>>1)*w+2,w-4,w-4,
       480+shake-size/2,270-size*.45,size,size);
     return true;
@@ -316,7 +316,9 @@ function visitorScare(actor, z, shake) {
     const tile = actor.portrait ?? actor.role;
     const image = actor.form==="breach" ? art.kasumiFaces : actor.portrait==null ? art.siteFaces : art.rescueFaces;
     const side = image.width/2;
-    const size = 615 + z*206;
+    const visor=image===art.siteFaces && tile===2;
+    const size = layout.tall ? 486+z*99 : 615+z*206;
+    if(visor && !reduced)ctx.translate((1-z)*92-45,-31*(1-z));
     Fright.portrait(ctx,t,image,(tile%2)*side+4,(tile>>1)*side+4,
       side-8,side-8,480+shake-size/2,270-size*.44,size,size);
     return true;
@@ -350,8 +352,8 @@ function visitorScare(actor, z, shake) {
       ctx.translate(480 + shake, 202);
       ctx.filter = "brightness(1.32) contrast(1.22)";
       const zoom = actor.oddAttack && layout.tall ? 1880 + z * 630 : 2950 + z * 1670;
-      if (actor.cast === 6 && !reduced && nightFaces.includes(actor.face))
-        Fright.rider(ctx,actor,zoom,t);
+      if (actor.cast === 6)
+        Fright.rider(ctx,actor,z,t);
       else if (!reduced && (actor.cast ?? chapter)<5 && actor.form!=="runner")
         Fright.resident(ctx,actor,actor.cast ?? chapter,t,z);
       else castPortrait(ctx, actor, zoom);

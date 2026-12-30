@@ -8,7 +8,7 @@ const Vent = (() => {
   // Metres from the ward floor. The playable plane is the TOP of the lip.
   const hatch=Object.freeze({ceiling:2.40,rim:.10,width:1.10,arm:.60,eye:1.50});
   const deck=hatch.ceiling+hatch.rim;
-  const climb=Object.freeze({brace:.72,knee:1.24,clear:2.10,breach:.87,end:2.30});
+  const climb=Object.freeze({brace:.72,knee:1.24,clear:2.10});
   const ease=x=>unit(x)**2*(3-2*unit(x));
   const stature=[1.60,1.67,1.76,1.63];
   // The first occupant can already be at the grille. They recoil into the
@@ -34,7 +34,7 @@ const Vent = (() => {
     if(ghost) {
       // The last possible input is just before the claws reach the lip.
       feet=(deck-tall-.23)*jump**2;
-      if(caught>0) feet+=.54*ease(caught/.31)+.62*ease((caught-.30)/.40);
+      if(caught>0) feet+=.54*ease(caught/.083)+.62*ease((caught-.074)/.09);
     } else {
       const effort=progress(v);
       const lift=ease(pull/climb.brace);
@@ -228,10 +228,7 @@ const Vent = (() => {
       if (elapsed>=1.52) return "next";
       return;
     }
-    if (v.phase==="caught") {
-      if(crossed(v.since+climb.breach)) emit("caught");
-      return elapsed>climb.end ? "lost" : undefined;
-    }
+    if(v.phase==="caught")return odd.caught(v,elapsed,dt,emit);
     if(crossed(v.attack)) emit("rush");
     const danger=pressure(v);
     if(danger>.07 && v.age-v.beat>.63-.29*danger){
@@ -295,7 +292,7 @@ const Vent = (() => {
         emit("ready");
       }
     }
-    if(v.age>=v.attack+r.margin) {change(v,"caught");emit("claws");}
+    if(v.age>=v.attack+r.margin) {change(v,"caught");odd.seize(v,"climb",emit);}
   }
   return {route,enter,press,active,tug,release,holding,progress,tick,goal,rooms,pursuit,unit,height,hatch,deck,climb,slide,pressure,closeCall};
 })();
@@ -303,6 +300,20 @@ if(typeof module!=="undefined") module.exports=Vent;
 
 let ventVisit;
 function ventSound(name) {
+  const target=ventVisit.odd || ventVisit;
+  if(name==="claws") {
+    beginBreach(target.scare);
+    fx.ductBreach(target.scare.type,ventVisit.room.side);
+    return;
+  }
+  if(name==="caught") {
+    fx.alarm(null,ventVisit.odd?.role ?? ventVisit.room.spirit.role);
+    return;
+  }
+  if(name==="recoil") {
+    if(!reduced)fx.aftershock(target.scare.type,target.scare.late);
+    return;
+  }
   if(name==="saved") passengers.push(ventVisit.room.actor);
   if(name==="step") fx.step(Math.max(.4,ventVisit.room.reach-ventVisit.age)*2,ventVisit.room.side*.38);
   else fx.duct(name,ventVisit.room.side,passengers.length,Vent.pressure(ventVisit));
