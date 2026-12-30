@@ -154,11 +154,16 @@ const html = read("index.html")
           'if(key==="cover")document.querySelector(".art").style.setProperty("--cover","url("+img.src+")");',
       );
     if (!pages) return "<script>" + script + "</script>\n";
+    // Load the chat client after the game, outside the nearly full Pages bundle.
+    if (name === "realtime.js" || name === "chat.js") {
+      fs.writeFileSync(pageFile(name), script);
+      return "";
+    }
     scripts.push(script);
     return "";
   })
   .replace("</head>", (tag) => pages
-    ? '  <script defer src="textures.js"></script>\n    <script defer src="game.js"></script>\n  </head>'
+    ? '  <script defer src="textures.js"></script>\n    <script defer src="game.js"></script>\n    <script defer src="realtime.js"></script>\n    <script defer src="chat.js"></script>\n  </head>'
     : tag)
   .replace("</body>", () => "<template>" + licenses + "</template></body>");
 if (html.includes("assets/") || scripts.some(code => code.includes("assets/")))

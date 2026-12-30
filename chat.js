@@ -1,0 +1,280 @@
+// Shared guest room. Only a publishable key is shipped to the browser.
+(() => {
+  const url = "https://mdazazvabuxotrrlwcdm.supabase.co", apikey = "sb_publishable_UpyJUSpg1nSzDtcuMaq_pg_FKNJyWSw";
+  const $ = id => document.getElementById(id);
+  const chat = $("chat"), radio = $("radio"), air = $("air"), log = $("transmissions");
+  const alias = $("alias"), message = $("message"), notice = $("radioNotice");
+  const labels = {
+    id: "Komunitas|Global|Menghubungkan…|Luring · mencoba lagi|online|Nama|Penghuni|Tulis pesan…|Kirim|Pesan publik · Jangan bagikan data pribadi|Belum ada pesan. Mulai obrolan.|Tunggu sebentar sebelum mengirim lagi.|Gagal mengirim. Coba lagi.|Periksa nama dan isi pesan.|Pengaturan chat|Layar penuh|Panel kecil|Tutup|Ikon chat|Chat saat bermain|Pesan transparan|Lencana pesan baru|Opasitas pesan|Terhubung",
+    en: "Community|Global|Connecting…|Offline · retrying|online|Name|Resident|Write a message…|Send|Public chat · Keep personal details private|No messages yet. Start the conversation.|Wait a moment before sending again.|Could not send. Try again.|Check your name and message.|Chat settings|Full screen|Small panel|Close|Chat icon|Chat during play|Live overlay|Unread badge|Message opacity|Connected",
+    "ms-MY": "Komuniti|Global|Menyambung…|Luar talian · mencuba lagi|dalam talian|Nama|Penghuni|Tulis mesej…|Hantar|Sembang awam · Jangan kongsi maklumat peribadi|Belum ada mesej. Mulakan sembang.|Tunggu sebentar sebelum menghantar lagi.|Gagal menghantar. Cuba lagi.|Semak nama dan mesej.|Tetapan sembang|Skrin penuh|Panel kecil|Tutup|Ikon sembang|Sembang semasa bermain|Mesej lut sinar|Lencana mesej baharu|Kelegapan mesej|Bersambung",
+    ja: "コミュニティ|全体|接続中…|オフライン・再試行中|人が接続中|名前|住人|メッセージを入力…|送信|公開チャット・個人情報は書かないでください|まだメッセージはありません。|少し待ってから送信してください。|送信できません。もう一度お試しください。|名前と内容を確認してください。|チャット設定|全画面|小窓|閉じる|チャットアイコン|プレイ中のチャット|メッセージ表示|未読バッジ|不透明度|接続済み",
+    "zh-Hans": "社区|全球|连接中…|离线 · 重试中|人在线|昵称|住户|输入消息…|发送|公开聊天 · 请勿透露个人信息|暂无消息，开始聊天吧。|请稍后再发送。|发送失败，请重试。|请检查昵称和消息。|聊天设置|全屏|小窗口|关闭|聊天图标|游戏中聊天|透明消息|未读标记|消息不透明度|已连接",
+    ko: "커뮤니티|전체|연결 중…|오프라인 · 재시도 중|명 접속 중|이름|입주민|메시지 입력…|보내기|공개 채팅 · 개인 정보를 공유하지 마세요|첫 메시지를 보내세요.|잠시 후 다시 보내세요.|전송 실패. 다시 시도하세요.|이름과 메시지를 확인하세요.|채팅 설정|전체 화면|작은 창|닫기|채팅 아이콘|게임 중 채팅|투명 메시지|읽지 않은 메시지|메시지 불투명도|연결됨"
+  };
+  function read(key, fallback) {
+    try { return localStorage.getItem("pleaseopen.chat."+key) ?? fallback; }
+    catch { return fallback; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem("pleaseopen.chat."+key,value); } catch {}
+  }
+  let guest = read("guest","");
+  if (!/^[a-f0-9]{64}$/.test(guest)) {
+    guest = Array.from(crypto.getRandomValues(new Uint8Array(32)), n=>n.toString(16).padStart(2,"0")).join("");
+    save("guest", guest);
+  }
+  let copy, unread = 0, paused = false, currentState, allowLive, count = 0;
+  let connected = false, accessible = null, syncing = false, again = false;
+  const options = ["floatChat","playChat","liveChat","badgeChat","opacityChat"];
+  function label(button, text) {
+    button.title = text;
+    button.setAttribute("aria-label", text);
+  }
+  function language() {
+    copy = (labels[document.documentElement.lang] || labels.en).split("|");
+    $("community").textContent = $("chatTitle").textContent = copy[0];
+    $("room").textContent = copy[1];
+    $("aliasLabel").textContent = copy[5];
+    alias.value = read("name",copy[6]);
+    message.placeholder = copy[7];
+    message.setAttribute("aria-label",copy[7]);
+    label(radio, copy[0]);
+    label($("send"),copy[8]);
+    label($("tune"),copy[14]);
+    label($("closeChat"),copy[17]);
+    notice.textContent = copy[9];
+    options.forEach((id,i) => $(id).nextElementSibling.textContent = copy[18+i]);
+    status();
+  }
+  function status() {
+    $("linkState").textContent = accessible === false ? copy[3] :
+      connected && count ? count+" "+copy[4] : accessible ? copy[23] : copy[2];
+    $("signal").classList.toggle("online", accessible === true);
+    log.dataset.empty = accessible ? copy[10] : "";
+  }
+  function badge() {
+    const indicator = radio.querySelector("small");
+    indicator.hidden = !unread || !$("badgeChat").checked;
+    indicator.textContent = unread > 99 ? "99+" : unread;
+  }
+
+  // Modal game screens are in the browser's top layer. Move the same control
+  // into their headers so it stays focusable and returns to the correct screen.
+  const dialogs = [...document.querySelectorAll("dialog:not(#chat)")];
+  function place() {
+    const modal = dialogs.filter(d=>d.open).at(-1);
+    const page = modal?.id || state;
+    const playing = ["visit","travel","platform"].includes(page) && $("playChat").checked;
+    const header = ["story","result","settingsPanel","vault"].includes(page) && modal.querySelector("header");
+    const enabled = !!header || page==="menu" || playing;
+    radio.hidden = !enabled || !$("floatChat").checked || chat.open;
+    radio.classList.toggle("playing",playing);
+    if (header) header.insertBefore(radio,header.lastElementChild);
+    else if (radio.parentElement !== document.body) document.body.append(radio);
+    if (page==="story" || page==="result") modal.append(air);
+    else if (air.parentElement !== document.body) document.body.append(air);
+    allowLive = !chat.open && $("liveChat").checked && (playing || ["menu","story","result"].includes(page));
+    if (!allowLive) air.replaceChildren();
+    air.classList.toggle("playing",playing);
+    air.style.opacity = $("opacityChat").value/100;
+    badge();
+  }
+  window.communityChat = {scene(next) {
+    if (currentState !== next) { currentState = next; place(); }
+  }};
+  const observer = new MutationObserver(place);
+  dialogs.forEach(d=>observer.observe(d,{attributes:true,attributeFilter:["open"]}));
+  observer.observe($("menu"),{attributes:true,attributeFilter:["hidden"]});
+  new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  options.forEach(id=>{
+    const field = $(id), range = field.type==="range";
+    if (range) field.value = read(id,90);
+    else field.checked = read(id,String(id!=="playChat")) === "true";
+    field.oninput = ()=>{
+      save(id,range ? field.value : field.checked);
+      place();
+    };
+  });
+  function resize(full) {
+    chat.classList.toggle("wide",full);
+    label($("resizeChat"),copy[full?16:15]);
+    $("resizeChat").querySelector("use").setAttribute("href",full?"#shrink":"#expand");
+    log.scrollTop = log.scrollHeight;
+  }
+  function tune(on) {
+    $("radioOptions").hidden = !on;
+    $("tune").setAttribute("aria-expanded",String(on));
+  }
+  // Some phone keyboards only shrink the visual viewport.
+  function fitKeyboard() {
+    if (!chat.open || !window.visualViewport) return;
+    const {height,offsetTop} = window.visualViewport;
+    const bottom = Math.max(0,innerHeight-height-offsetTop);
+    chat.style.setProperty("--visible-height",height+"px");
+    chat.style.setProperty("--keyboard-bottom",bottom>60 ? bottom+"px" : "");
+  }
+  window.visualViewport?.addEventListener("resize",fitKeyboard);
+  window.visualViewport?.addEventListener("scroll",fitKeyboard);
+  function open(full) {
+    if (chat.open) return;
+    paused = ["visit","travel","platform"].includes(state);
+    if (paused) fx.pause();
+    unread = 0;
+    tune(false);
+    if (art.cover) $("chatArt").style.setProperty("--art", "url("+art.cover.src+")");
+    chat.showModal();
+    resize(full);
+    fitKeyboard();
+    place();
+    refresh();
+  }
+  $("tune").onclick = () => tune($("radioOptions").hidden);
+  $("resizeChat").onclick = () => resize(!chat.classList.contains("wide"));
+  $("community").onclick = () => open(true);
+  radio.onclick = () => open(false);
+  $("closeChat").onclick = () => chat.close();
+  chat.onclick = e => { if (e.target===chat) chat.close(); };
+  chat.onclose = () => {
+    if (paused) { lastFrame = performance.now(); if (!document.hidden) fx.init(); }
+    paused = false;
+    place();
+  };
+  // Stop capture-phase game shortcuts too, without suppressing text editing.
+  window.addEventListener("keydown",e=>{
+    if (chat.open || radio.contains(e.target)) e.stopPropagation();
+  },true);
+
+  const rows = new Map();
+  function paint() {
+    const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+    const ordered = [...rows.keys()].sort((a,b)=>a-b);
+    ordered.slice(0,-100).forEach(forget);
+    let previous = null;
+    for (const id of ordered.slice(-100).reverse()) {
+      const row = rows.get(id);
+      if (!row.isConnected || row.nextSibling!==previous) log.insertBefore(row,previous);
+      previous = row;
+    }
+    if (follow) log.scrollTop = log.scrollHeight;
+  }
+  function part(type,value) {
+    const node = document.createElement(type);
+    node.textContent = value;
+    return node;
+  }
+  function receive(m,live=false) {
+    if (!m?.id || rows.has(m.id)) return;
+    const row = document.createElement("article");
+    const name = part("bdi",m.nickname), tag = part("small","#"+m.sender);
+    const time = part("time",new Date(m.created_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}));
+    const body = part("div",m.body);
+    body.dir = "auto";
+    row.append(name,tag,time,body);
+    rows.set(m.id,row);
+    if (!live || chat.open) return;
+    unread++;
+    badge();
+    if (allowLive) {
+      const line = document.createElement("div");
+      line.append(name.cloneNode(true), "  "+m.body);
+      if (air.children.length>=3) air.firstChild.remove();
+      air.append(line);
+      setTimeout(()=>line.remove(),6500);
+    }
+  }
+  async function api(path,payload) {
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(),10000);
+    try {
+      const response = await fetch(url+"/rest/v1/"+path,{
+        headers:payload ? {apikey,"Content-Type":"application/json"} : {apikey},
+        method:payload?"POST":"GET", body:JSON.stringify(payload),
+        cache:"no-store", signal:controller.signal
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message);
+      return result;
+    } finally { clearTimeout(timeout); }
+  }
+  // Reconcile deletions after a disconnect without discarding inserts that
+  // arrived on the socket while the history request was in flight.
+  function forget(id) {
+    rows.get(id)?.remove();
+    rows.delete(id);
+  }
+  let initialized = false;
+  async function refresh() {
+    if (syncing) { again = true; return; }
+    syncing = true;
+    try {
+      const prior = new Set(rows.keys());
+      const history = await api("community_messages?select=*&order=id.desc&limit=100");
+      const latest = Math.max(0,...rows.keys());
+      for (const item of history.reverse()) {
+        prior.delete(item.id);
+        receive(item,initialized && item.id>latest);
+      }
+      prior.forEach(forget);
+      initialized = accessible = true;
+      paint();
+    } catch { accessible = false; }
+    finally {
+      syncing = false;
+      status();
+      if (again) { again=false; refresh(); }
+    }
+  }
+  $("broadcast").onsubmit = async e => {
+    e.preventDefault();
+    const name = alias.value.trim(), text = message.value.trim();
+    if (!name || !text) { notice.textContent = copy[13]; return; }
+    if ($("send").disabled) return;
+    $("send").disabled = true;
+    message.readOnly = true;
+    try {
+      const data = await api("rpc/send_community_message",{guest_key:guest,nickname:name,body:text});
+      receive(Array.isArray(data)?data[0]:data);
+      paint();
+      log.scrollTop = log.scrollHeight;
+      message.value = "";
+      save("name",name);
+      notice.textContent = copy[9];
+      accessible = true;
+      status();
+    } catch (err) {
+      notice.textContent = copy[err.message==="slow_down"?11:err.message==="invalid_message"?13:12];
+    } finally {
+      message.readOnly = false;
+      $("send").disabled = false;
+      if (chat.open) message.focus();
+    }
+  };
+  language();
+  place();
+  refresh();
+  window.addEventListener("offline",()=>{ accessible = false; status(); });
+  window.addEventListener("online",refresh);
+  document.addEventListener("visibilitychange",()=>{ if (!document.hidden) refresh(); });
+  setInterval(()=>{ if (!document.hidden && (!connected || !accessible)) refresh(); },15000);
+  if (window.ChatRealtime) {
+    const client = new ChatRealtime(url.replace("https:","wss:")+"/realtime/v1",{params:{apikey},accessToken:async()=>apikey});
+    const room = client.channel("pleaseopen-global",{config:{postgres_changes_options:{wait:true}}});
+    room.on("postgres_changes",{event:"INSERT",schema:"public",table:"community_messages"},({new:item})=>{
+      receive(item,true);
+      paint();
+    }).on("postgres_changes",{event:"DELETE",schema:"public",table:"community_messages"},({old})=>{
+      forget(old.id);
+    }).on("presence",{event:"sync"},()=>{
+      count = Object.keys(room.presenceState()).length;
+      status();
+    }).subscribe(s=>{
+      connected = s==="SUBSCRIBED";
+      if (connected) {
+        room.track({online:true});
+        refresh();
+      }
+      status();
+    });
+  }
+})();

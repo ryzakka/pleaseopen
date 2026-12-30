@@ -26533,6 +26533,7 @@ function start() {
   missedFloors = [];
   arrive();
   lastFrame = performance.now();
+  window.communityChat?.scene(state);
   draw();
   requestAnimationFrame(frame);
 }
@@ -27694,7 +27695,7 @@ function renderScene() {
 }
 function frame(now) {
   if (state === "menu" || state === "result") return;
-  if (busPause.open) {
+  if (busPause.open || el("chat").open) {
     lastFrame = now;
     requestAnimationFrame(frame);
     return;
@@ -27702,6 +27703,7 @@ function frame(now) {
   update(Math.min(0.08, Math.max(0, (now - lastFrame) / 1000)));
   lastFrame = now;
   if (state === "result" || state === "menu") return;
+  window.communityChat?.scene(state);
   draw();
   requestAnimationFrame(frame);
 }
@@ -27744,6 +27746,7 @@ el("epilogue").onclick = () => {
   el("result").close();
   playMemory(ending,chapter===6 ? busRun.first : null);
   lastFrame = performance.now();
+  window.communityChat?.scene(state);
   draw();
   requestAnimationFrame(frame);
 };
@@ -27877,7 +27880,7 @@ document.onvisibilitychange = () => {
   if (document.hidden) {
     if (el("dollFilm").open) el("filmClip").pause();
     fx.pause();
-  } else if ((state !== "menu" || el("prologue").open) && !busPause.open) fx.init();
+  } else if ((state !== "menu" || el("prologue").open) && !busPause.open && !el("chat").open) fx.init();
 };
 
 const languageKey = "pleaseopen.language";

@@ -5,6 +5,34 @@ Simpan seluruh isi folder `build/web` bersama atau buat satu berkas mandiri deng
 Untuk menjalankan kode sumber, gunakan `python3 -m http.server 4173` di folder ini
 dan buka `http://localhost:4173` agar browser bisa membaca tekstur karakter.
 
+## Komunitas
+
+Pilih **Komunitas** di menu utama untuk membuka satu ruang publik. Ikon
+gelembung suara membuka panel kecil. Tombol di samping pengaturan beralih
+antara kedua tampilan. Esc menutup obrolan. Tiga pesan terbaru muncul
+sebentar di atas menu, pemilihan bab dan hasil permainan. Ikon tersedia
+juga di Arsip dan Pengaturan. Chat saat bermain perlu diaktifkan lewat
+ikon penggeser di panel chat. Membuka panel menjeda bab.
+
+Nama, kunci tamu acak dan preferensi disimpan di peramban. Menghapus data
+situs mengganti identitas tamu. Nama bebas dipilih, jadi perhatikan kode
+pembeda di samping nama. Kode itu bukan bukti identitas akun. Jumlah online
+menunjukkan koneksi aktif, termasuk tab terpisah.
+
+Chat memerlukan internet. `chat.js` memuat 100 pesan terakhir dari Supabase
+dan memakai Realtime untuk pesan baru dan Presence. Jika WebSocket terputus,
+riwayat diperbarui tiap 15 detik selama tab aktif. Gim tetap bisa dimainkan
+luring. Klien lokal `realtime.js` berasal dari `@supabase/realtime-js@2.121.0`
+dan `@supabase/phoenix@0.4.5`. Lisensi MIT ada di awal berkas.
+
+Migrasi di `supabase/migrations` sudah diterapkan pada proyek `pleaseopen`.
+RLS mengizinkan pembacaan publik. Penulisan melalui RPC
+`send_community_message` dibatasi 240 karakter, satu kiriman per tiga detik
+per kunci tamu, dan 30 kiriman per sepuluh detik untuk seluruh ruang.
+Database menyimpan 500 pesan terbaru. Pengelola dapat menghapus pesan di
+tabel `public.community_messages` lewat dashboard Supabase. Batas tamu ini
+belum mencakup verifikasi bot atau moderasi otomatis.
+
 ## Ryzakka
 
 Logo Ryzakka muncul sendiri selama 1,7 detik, lalu memudar sebelum judul
