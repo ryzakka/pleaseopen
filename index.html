@@ -35,6 +35,7 @@
   <body class="booting">
     <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
+        <symbol id="chatIcon" viewBox="0 0 24 24"><path d="M3 5h18v13H11l-5 3v-3H3zM7 10v3m3-5v7m3-6v5m3-4v3"/></symbol>
         <symbol id="sound" viewBox="0 0 24 24">
           <path
             d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"
@@ -115,44 +116,65 @@
       </div>
     </main>
     <dialog id="settingsPanel" aria-labelledby="settingsTitle">
-      <header><h2 id="settingsTitle" data-text="settings"></h2>
+      <header>
+        <button id="backSettings" data-label="settings" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <h2 id="settingsTitle" data-text="settings"></h2>
+        <h2 id="chatSettingsTitle" hidden></h2>
         <button id="closeSettings" data-label="dismiss" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
       </header>
-      <button class="setting" id="soundSetting" role="switch">
-        <svg aria-hidden="true"><use href="#sound"/></svg><span data-text="soundLabel"></span><i></i>
-      </button>
-      <button class="setting" id="screenSetting" role="switch">
-        <svg aria-hidden="true"><use href="#expand"/></svg><span data-text="fullscreen"></span><i></i>
-      </button>
-      <label class="setting language">
-        <svg aria-hidden="true"><use href="#globe"/></svg>
-        <span data-text="language"></span>
-        <select id="language" data-label="language">
-          <option value="id" lang="id">Indonesia</option>
-          <option value="ms-MY" lang="ms-MY">Melayu (Malaysia)</option>
-          <option value="en" lang="en">English</option>
-          <option value="ja" lang="ja">日本語</option>
-          <option value="zh-Hans" lang="zh-Hans">简体中文</option>
-          <option value="ko" lang="ko">한국어</option>
-        </select>
-      </label>
+      <section id="generalSettings">
+        <button class="setting" id="soundSetting" role="switch">
+          <svg aria-hidden="true"><use href="#sound"/></svg><span data-text="soundLabel"></span><i></i>
+        </button>
+        <button class="setting" id="screenSetting" role="switch">
+          <svg aria-hidden="true"><use href="#expand"/></svg><span data-text="fullscreen"></span><i></i>
+        </button>
+        <label class="setting language">
+          <svg aria-hidden="true"><use href="#globe"/></svg>
+          <span data-text="language"></span>
+          <select id="language" data-label="language">
+            <option value="id" lang="id">Indonesia</option>
+            <option value="ms-MY" lang="ms-MY">Melayu (Malaysia)</option>
+            <option value="en" lang="en">English</option>
+            <option value="ja" lang="ja">日本語</option>
+            <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+            <option value="ko" lang="ko">한국어</option>
+          </select>
+        </label>
 
-      <button class="setting" id="gift" aria-controls="giftForm" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C-1 8 7-4 12 8c5-12 13 0 0 0"/></svg>
-        <span data-text="giftCode"></span><b aria-hidden="true">›</b>
-      </button>
-      <form id="giftForm" hidden>
-        <div id="giftEntry">
-          <input id="giftValue" data-label="giftCode" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="giftNotice" />
-          <button class="primary" data-text="applyCode"></button>
-        </div>
-        <p id="giftNotice" role="status"></p>
-        <button id="exitTest" type="button" hidden data-text="endTest"></button>
-      </form>
-      <button class="setting" id="creditsButton" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM4 8h16M9 3v5m6-5v5M8 13h8m-8 4h5"/></svg>
-        <span data-text="credits"></span><b aria-hidden="true">›</b>
-      </button>
+        <button class="setting" id="chatSetting" aria-controls="radioOptions">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#chatIcon"/></svg>
+          <span></span><b aria-hidden="true">›</b>
+        </button>
+        <button class="setting" id="gift" aria-controls="giftForm" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C-1 8 7-4 12 8c5-12 13 0 0 0"/></svg>
+          <span data-text="giftCode"></span><b aria-hidden="true">›</b>
+        </button>
+        <form id="giftForm" hidden>
+          <div id="giftEntry">
+            <input id="giftValue" data-label="giftCode" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="giftNotice" />
+            <button class="primary" data-text="applyCode"></button>
+          </div>
+          <p id="giftNotice" role="status"></p>
+          <button id="exitTest" type="button" hidden data-text="endTest"></button>
+        </form>
+        <button class="setting" id="creditsButton" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM4 8h16M9 3v5m6-5v5M8 13h8m-8 4h5"/></svg>
+          <span data-text="credits"></span><b aria-hidden="true">›</b>
+        </button>
+      </section>
+      <section id="radioOptions" hidden>
+        <label id="chatName" class="setting">
+          <span id="aliasLabel"></span>
+          <input id="alias" data-limit="18" required spellcheck="false" autocomplete="off" enterkeyhint="done" aria-describedby="aliasCount">
+          <small class="charCount" id="aliasCount"></small>
+        </label>
+        <label class="setting"><input type="checkbox" role="switch" id="floatChat"><span></span></label>
+        <label class="setting"><input type="checkbox" role="switch" id="playChat"><span></span></label>
+        <label class="setting"><input type="checkbox" role="switch" id="liveChat"><span></span></label>
+        <label class="setting"><input type="checkbox" role="switch" id="badgeChat"><span></span></label>
+        <label class="setting"><input type="range" min="35" max="100" id="opacityChat"><span></span><output for="opacityChat" id="opacityValue"></output></label>
+      </section>
     </dialog>
     <dialog id="creditsPanel" data-label="credits">
       <button id="closeCredits" data-label="dismiss" autofocus>
@@ -163,7 +185,7 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.13.3</span>
+        <span class="release">v1.13.4</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -408,7 +430,7 @@
     </dialog>
     <button id="radio" aria-controls="chat" hidden aria-haspopup="dialog">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 5h18v13H11l-5 3v-3H3zM7 10v3m3-5v7m3-6v5m3-4v3"/>
+        <use href="#chatIcon"/>
       </svg><small hidden></small>
     </button>
     <div id="chatCorner">
@@ -428,29 +450,16 @@
         <div id="receiver">
           <header>
             <div><h2 id="chatTitle"></h2><div id="signal"><span id="room"></span><span id="linkState" role="status"></span></div></div>
-            <button id="tune" aria-expanded="false" aria-controls="radioOptions"><svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
             <button id="resizeChat"><svg><use href="#expand"/></svg></button>
             <button id="closeChat" autofocus><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
           </header>
-          <section id="radioOptions" hidden>
-            <label id="chatName">
-              <span id="aliasLabel"></span>
-              <input id="alias" data-limit="18" required spellcheck="false" autocomplete="off" enterkeyhint="done" aria-describedby="aliasCount">
-              <small class="charCount" id="aliasCount"></small>
-            </label>
-            <label><input type="checkbox" id="floatChat"><span></span></label>
-            <label><input type="checkbox" id="playChat"><span></span></label>
-            <label><input type="checkbox" id="liveChat"><span></span></label>
-            <label><input type="checkbox" id="badgeChat"><span></span></label>
-            <label><input type="range" min="35" max="100" id="opacityChat"><span></span><output for="opacityChat" id="opacityValue"></output></label>
-          </section>
           <div id="transmissions" tabindex="0" role="log" aria-live="polite"></div>
           <button id="tapToWrite" class="typeHint" aria-controls="broadcast" hidden></button>
           <form id="broadcast" autocomplete="off" novalidate>
             <div><input id="message" data-limit="240" required enterkeyhint="send" aria-describedby="messageCount">
               <small class="charCount" id="messageCount"></small><button id="send"><svg viewBox="0 0 24 24"><path d="m3 4 18 8-18 8 3-8zM6 12h15"/></svg></button></div>
             <footer>
-              <button type="button" id="editName" aria-controls="radioOptions">
+              <button type="button" id="editName" aria-haspopup="dialog" aria-controls="settingsPanel">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4-12 12-5 1zM13 7l4 4"/></svg>
                 <bdi></bdi>
               </button>

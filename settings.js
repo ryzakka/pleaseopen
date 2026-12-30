@@ -30,7 +30,39 @@ function bindSettings() {
     syncSettings();
     if (show) (logbook.testing ? el("exitTest") : field).focus();
   };
+  // The pencil in Community deep-links to the same settings and returns to chat.
+  const back = el("backSettings");
+  function showChatOptions(show, shortcut = false) {
+    el("generalSettings").hidden = show;
+    el("settingsTitle").hidden = show;
+    el("radioOptions").hidden = !show;
+    el("chatSettingsTitle").hidden = !show;
+    back.hidden = !show || shortcut;
+    panel.setAttribute("aria-labelledby",show ? "chatSettingsTitle" : "settingsTitle");
+    panel.scrollTop = 0;
+  }
+  el("chatSetting").onclick = () => {
+    showChatOptions(true);
+    back.focus();
+  };
+  back.onclick = () => {
+    showChatOptions(false);
+    el("chatSetting").focus();
+  };
+  panel.oncancel = event => {
+    if (!back.hidden) {
+      event.preventDefault();
+      back.click();
+    }
+  };
+  el("editName").onclick = () => {
+    showChatOptions(true,true);
+    panel.showModal();
+    el("alias").focus();
+    el("alias").select();
+  };
   el("settingsButton").onclick = () => {
+    showChatOptions(false);
     toggleForm(false);
     panel.showModal();
   };

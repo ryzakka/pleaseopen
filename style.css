@@ -813,8 +813,13 @@ form button {
   letter-spacing:.045em;
   margin:0;
 }
-#closeSettings {border:0;width:44px;height:44px;margin-right:-8px;background:none}
-#closeSettings:hover {color:#ff9f7c}
+#backSettings,#closeSettings {border:0;flex:none;width:44px;height:44px;margin-right:-8px;background:none}
+#backSettings {margin-left:-10px;margin-right:-6px}
+#chatSettingsTitle {flex:1}
+#settingsPanel header:has(#backSettings:not([hidden])) {gap:4px}
+#settingsPanel #chatSettingsTitle {font-size:clamp(15px,4.55vw,18px);letter-spacing:.02em}
+#settingsPanel header button:hover {color:#ff9f7c}
+#settingsPanel header button:focus-visible {outline-offset:-3px}
 #settingsPanel .setting {
   position:relative;
   width:100%;
@@ -834,10 +839,20 @@ form button {
 .setting :is(i,b) {margin-left:auto}
 .setting b {font:26px/1 Mono;color:#bc9473;margin-right:7px}
 #gift[aria-expanded=true] b {transform:rotate(90deg)}
-.setting i {width:38px;height:20px;background:#161312;border:1px solid #655443;padding:3px}
-.setting i:before {content:"";display:block;background:#897865;width:12px;height:12px}
-.setting[aria-checked=true] i {background:#6a2115;border-color:#c05e40}
-.setting[aria-checked=true] i:before {margin-left:auto;background:#ffdaa2;box-shadow:0 0 7px #ff703d88}
+#radioOptions input {cursor:pointer;accent-color:#ac4132;margin:0}
+#radioOptions input[type=checkbox] {appearance:none;border-radius:0;flex:none}
+#radioOptions .setting:not(#chatName) span {order:-1;margin-right:auto}
+#radioOptions .setting {gap:9px}
+#opacityChat {width:30%;min-width:58px}
+#opacityValue {font:13px Mono,monospace;color:#efaa88;min-width:4ch;text-align:right}
+#radioOptions #chatName #alias {
+  color:#efaa88;border:1px solid #735341;background:#08070680;
+  padding:5px 9px;height:36px;cursor:text;
+}
+.setting i,.setting input[type=checkbox] {width:38px;height:20px;background:#161312;border:1px solid #655443;padding:3px}
+.setting i:before,.setting input[type=checkbox]:before {content:"";display:block;background:#897865;width:12px;height:12px}
+.setting[aria-checked=true] i,.setting input[type=checkbox]:checked {background:#6a2115;border-color:#c05e40}
+.setting[aria-checked=true] i:before,.setting input[type=checkbox]:checked:before {margin-left:auto;background:#ffdaa2;box-shadow:0 0 7px #ff703d88}
 .language::after {
   content:"";position:absolute;right:8px;width:6px;height:6px;
   transform:translateY(-2px) rotate(45deg);
@@ -1994,7 +2009,7 @@ header > #radio svg {width:19px;height:19px}
   letter-spacing:normal;text-transform:none;text-align:left;
 }
 #air {width:100%;overflow:hidden}
-#air:empty {display:none}
+#air:empty {display:none!important}
 #air.pinned {
   display:flex;flex-direction:column;gap:3px;max-height:min(31dvh,18em);
   justify-content:unsafe flex-end;
@@ -2024,9 +2039,8 @@ header > #radio svg {width:19px;height:19px}
 .archive #chatStream {max-width:32vw}
 .archive #air.pinned {max-height:min(35dvh,18em)}
 @media (max-aspect-ratio:11/10) {
-  .menuControls #chatStream,.archive #chatStream {width:52vw;max-width:230px}
+  .menuControls #chatStream {width:52vw;max-width:230px}
   .archive #air.pinned {max-height:min(16dvh,11em)}
-  body > #chatCorner #chatStream {width:min(43vw,220px);max-width:calc(100vw - 202px)}
   body > #chatCorner #air.pinned {max-height:min(23dvh,15em)}
 }
 @media (max-height:540px) {
@@ -2035,18 +2049,67 @@ header > #radio svg {width:19px;height:19px}
   #air.pinned {gap:2px;max-height:29dvh}
   .archive:has(#chatCorner) .panorama .inscription {top:88px}
 }
-/* Leave the minimarket clock and the two shutter switches clear. */
-#game:has(#cab[data-chapter="8"]:not(.portrait)) ~ #chatCorner #chatStream {
-  margin-right:max(0px,50vw - min(54dvh,30vw) - 40px);max-width:20vw;
+/* Desktop leaves room for the shutter clock on the right. */
+@media (min-width:1001px) and (min-height:541px) and (pointer:fine) {
+  #game:has(#cab[data-chapter="8"]:not(.portrait)) ~ #chatCorner #chatStream {
+    margin-right:max(0px,50vw - min(54dvh,30vw) - 40px);max-width:20vw;
+  }
 }
-#game:has(#cab[data-chapter="8"].portrait) ~ #chatCorner #chatStream {
-  padding-top:12dvh;width:min(60vw,240px);max-width:65vw;
+/* On phones put the actions under the feed so its right edge stays fixed. */
+@media (max-width:1000px), (max-height:540px), (pointer:coarse) {
+  body > #chatCorner {right:max(8px,env(safe-area-inset-right))}
+  #chatCorner:has(#air.pinned) {
+    display:grid;grid-template-columns:1fr auto;gap:0 4px;align-items:center;
+    justify-items:end;
+  }
+  #chatCorner:has(#air.pinned) #chatStream {display:contents}
+  #air.pinned {
+    grid-column:1/-1;width:min(28vw,220px);text-align:right;
+    gap:2px;font:11px/1.28 system-ui,sans-serif;
+  }
+  #chatCorner #radio {grid-column:2;width:32px;height:32px}
+  #chatCorner #tapToChat {align-self:center;font-size:11px;text-align:right}
+  #chat:not(.wide) #transmissions {text-align:right}
+  #chat:not(.wide) #tapToWrite {align-self:flex-end;font-size:11px}
+  #chat:not(.wide)[open] {
+    width:min(44vw,230px);min-width:142px;
+    right:max(8px,env(safe-area-inset-right));
+  }
+  #chat:not(.wide) #broadcast>div {gap:3px}
+  #chat:not(.wide) #messageCount {font-size:9px}
+  /* Stay in the side margin beyond the lift floor display. */
+  #game:has(#cab.lift:not(.portrait)) ~ #chatCorner {
+    --rail-space:clamp(105px,calc(50vw - 61dvh - 8px),220px);
+  }
+  #game:has(#cab.lift:not(.portrait)) ~ #chatCorner #air.pinned {width:var(--rail-space)}
+  #game:has(#cab.lift:not(.portrait)) ~ #chatCorner #tapToChat {
+    max-width:calc(var(--rail-space) - 36px);
+  }
+  /* Keep messages above the minimarket clock and actions clear of the shutter. */
+  #game:has(#cab[data-chapter="8"]:not(.portrait)) ~ #chatCorner:has(#air.pinned:not(:empty)) {
+    grid-template-rows:calc(33dvh - max(5px,env(safe-area-inset-top))) auto;
+  }
+  #game:has(#cab[data-chapter="8"]:not(.portrait)) ~ #chatCorner #air.pinned {
+    align-self:start;max-height:calc(21dvh - max(6px,env(safe-area-inset-top)));
+  }
+  #game:has(#cab[data-chapter="8"]:not(.portrait)) ~ #chatCorner :is(#tapToChat,#radio) {
+    height:min(32px,7dvh);min-height:0;
+  }
+  .archive:has(#air.pinned:not(:empty)) .panorama .inscription {
+    right:calc(var(--gutter) + min(28vw,220px) + 16px);
+  }
 }
-#game:has(#cab[data-chapter="8"].portrait) ~ #chatCorner #air.pinned {
-  max-height:max(65px,calc(15dvh - 35px));
-}
-@media (max-width:600px) and (orientation:portrait) {
-  .archive:has(#chatCorner) .panorama .inscription {top:108px;font-size:18px}
+@media (max-aspect-ratio:11/10) {
+  #air.pinned {width:min(43vw,215px)}
+  .archive:has(#air.pinned:not(:empty)) .panorama .inscription {
+    top:21%;left:var(--gutter);right:auto;font-size:18px;
+  }
+  #game:has(#cab[data-chapter="8"].portrait) ~ #chatCorner {
+    top:max(13.5dvh,env(safe-area-inset-top));
+  }
+  #game:has(#cab[data-chapter="8"].portrait) ~ #chatCorner #air.pinned {
+    max-height:max(60px,calc(15dvh - 34px));
+  }
 }
 @media (max-width:480px) {
   .menuControls {flex-direction:row;gap:5px;align-items:center}
@@ -2104,23 +2167,6 @@ header > #radio svg {width:19px;height:19px}
 #chat button {width:39px;height:40px;background:none;border:1px solid transparent;flex:none}
 #chat button:is(:hover,[aria-expanded=true]) {background:#412720;border-color:#744133}
 #chat button:focus-visible {outline-offset:-2px}
-#radioOptions {overflow:auto;padding:8px 0;border-bottom:1px solid #715241;flex:none;max-height:40%}
-#radioOptions label {display:flex;align-items:center;gap:12px;cursor:pointer;min-height:36px}
-#radioOptions input {width:18px;height:18px;accent-color:#ac4132;margin:0}
-#radioOptions input[type=range] {width:86px}
-#opacityValue {font:12px Mono,monospace;color:#efaa88}
-.wide #radioOptions {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;
-  font:14px/1.3 system-ui,sans-serif;max-height:min(48%,300px);
-}
-.wide #radioOptions label {justify-content:space-between;gap:8px}
-.wide #radioOptions label:not(#chatName) span {order:-1;margin-right:auto}
-.wide #radioOptions :is(#chatName,label:last-child) {grid-column:1/-1}
-.wide #radioOptions input[type=range] {width:min(32%,160px)}
-.wide #radioOptions input[type=checkbox] {flex:none}
-.wide #radioOptions #chatName {margin-bottom:4px}
-.wide #chatName #alias {border:1px solid #604535;background:#08070670;padding:4px 9px}
-
 #transmissions {
   flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
   scrollbar-color:#684c3e transparent;user-select:text;overflow-wrap:anywhere;
@@ -2143,7 +2189,6 @@ header > #radio svg {width:19px;height:19px}
 .wide #transmissions time {position:absolute;top:9px;right:5px}
 .wide #transmissions article div {display:inline}
 @container (max-width:420px) {
-  .wide #radioOptions {grid-template-columns:minmax(0,1fr)}
   .wide #transmissions article {font-size:14px;padding:5px 0}
   .wide #transmissions bdi {display:inline-block;max-width:calc(100% - 143px);vertical-align:middle}
   .wide #transmissions time {top:8px}
@@ -2158,8 +2203,8 @@ header > #radio svg {width:19px;height:19px}
 }
 #editName svg {width:14px;flex:none}
 #editName bdi {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#chat .charCount {font:11px Mono,monospace;color:#bfad98;white-space:nowrap}
-#chat .charCount.atLimit,#radioNotice.error {color:#ff9d85}
+:is(#chat,#radioOptions) .charCount {font:11px Mono,monospace;color:#bfad98;white-space:nowrap}
+:is(#chat,#radioOptions) .charCount.atLimit,#radioNotice.error {color:#ff9d85}
 #chat:not(.wide) :is(#editName,#messageCount:not(.atLimit)) {display:none}
 #chat:not(.wide) #broadcast footer:not(:has(.error)) {display:none}
 #broadcast input,#chatName #alias {
@@ -2167,7 +2212,6 @@ header > #radio svg {width:19px;height:19px}
   border:none;font:16px system-ui,sans-serif;padding:4px;
 }
 #broadcast input:focus,#chatName #alias:focus {outline:1px solid #ab7d62}
-#chatName #alias {color:#efaa88}
 #broadcast>div {border:1px solid #655042;background:#09080891;padding-left:6px}
 #chat #send {background:#902f22;color:#ffebcf;width:48px;height:44px}
 #chat #send:hover {background:#b34130}
@@ -2184,7 +2228,6 @@ header > #radio svg {width:19px;height:19px}
   #chat h2,#chat.wide h2 {font-size:16px}
   .wide #receiver,#receiver {padding-block:3px}
   #broadcast {gap:3px;padding-top:3px}
-  .wide #radioOptions {position:absolute;inset:50px 0 0;align-content:start;background:#15110f;padding:5px 18px;max-height:none;z-index:1}
   .wide #chatArt {padding:3vw}
 }
 #chat[open] {max-height:var(--visible-height,100dvh);bottom:var(--keyboard-bottom,3dvh)}
@@ -2203,7 +2246,7 @@ header > #radio svg {width:19px;height:19px}
 #chat:not(.wide) header>div {display:none}
 #chat:not(.wide) header button {width:32px;height:30px;color:#ffefde;filter:drop-shadow(0 1px 3px black)}
 #chat:not(.wide) header svg {width:15px;height:15px}
-#chat:not(.wide) #tune {margin-left:auto}
+#chat:not(.wide) #resizeChat {margin-left:auto}
 #chat:not(.wide) #transmissions {
   flex:0 1 auto;max-height:min(43dvh,21em);opacity:var(--live-opacity);scrollbar-width:none;
   overscroll-behavior:contain;
@@ -2222,15 +2265,6 @@ header > #radio svg {width:19px;height:19px}
 #chat:not(.wide) #send {background:#ae39207a;width:35px;height:32px;font-size:13px}
 #chat:not(.wide) #radioNotice {color:#f3ccb8;background:#08060699;padding-inline:4px}
 #chat:not(.wide) #radioNotice:not(.error) {display:none}
-#chat:not(.wide) #radioOptions {
-  position:static;max-height:calc(var(--space) - 32px);padding:6px 14px;
-  border:none;background:#110e0bf2;
-}
-#chat:not(.wide):has(#tune[aria-expanded=true]) :is(#transmissions,#broadcast,#tapToWrite) {display:none}
-#radioOptions #chatName {border-bottom:1px solid #80654d77;padding-bottom:4px}
-#radioOptions #alias {width:auto;height:32px}
-#chat:not(.wide) #radioOptions label:last-child {gap:7px;font-size:12px}
-#chat:not(.wide) #opacityChat {width:62px;flex:none}
 @media (pointer:coarse) {
   #chat:not(.wide) #message {font-size:16px}
 }

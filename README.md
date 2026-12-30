@@ -16,10 +16,13 @@ atas sesuai ruang layar. Pilih *Ketuk untuk mengetik* untuk menampilkan kolom
 pesan dan tombol kirim. Setelah pesan terkirim, keduanya disembunyikan lagi.
 Ketuk ikon kecil untuk membaca riwayat. Permainan dijeda selama panel terbuka.
 
-Ikon penggeser membuka pengaturan nama dan tampilan. Ikon perbesar membuka
-Komunitas layar penuh tanpa menghapus draf pesan. Chat saat bermain aktif
-secara bawaan. Jika ikon dimatikan, buka ikon obrolan di bagian atas
-Pengaturan untuk mengaktifkannya kembali. Esc menutup obrolan.
+Di ponsel, teks dan tombol chat mengikuti tepi kanan layar. Ikon perbesar
+membuka Komunitas layar penuh tanpa menghapus draf pesan. Esc menutup obrolan.
+
+Buka **Pengaturan → Pengaturan chat** di beranda untuk mengubah nama,
+ikon chat, chat saat bermain, pesan transparan, lencana pesan baru, dan
+opasitas. Chat saat bermain aktif secara bawaan. Jika ikon chat dimatikan,
+aktifkan kembali lewat menu yang sama.
 
 Pesan dibatasi hingga 240 karakter. Penghitung di samping tombol kirim
 menunjukkan panjang pesan. Untuk mengganti nama (maksimal 18 karakter),

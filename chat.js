@@ -71,16 +71,6 @@
     showName(name || read("name",copy[6]));
   }
   alias.onblur = commitName;
-  function finishName() {
-    alias.blur();
-    tune(false);
-    $("tune").focus({preventScroll:true});
-  }
-  $("editName").onclick = () => {
-    tune(true);
-    alias.focus();
-    alias.select();
-  };
   function language() {
     copy = (labels[document.documentElement.lang] || labels.en).split("|");
     $("chatTitle").textContent = copy[0];
@@ -94,7 +84,7 @@
     message.setAttribute("aria-label",copy[7]);
     label(radio, copy[0]);
     label($("send"),copy[8]);
-    label($("tune"),copy[14]);
+    $("chatSettingsTitle").textContent = $("chatSetting").querySelector("span").textContent = copy[14];
     label($("closeChat"),copy[17]);
     notice.textContent = copy[9];
     notice.classList.remove("error");
@@ -122,9 +112,9 @@
     const page = modal?.id || state;
     const playing = ["visit","travel","platform"].includes(page) && $("playChat").checked;
     const archive = ["story","result"].includes(page);
-    const header = ["settingsPanel","vault"].includes(page) && modal.querySelector("header");
+    const header = page==="vault" && modal.querySelector("header");
     const enabled = !!header || page==="menu" || archive || playing;
-    radio.hidden = !enabled || (page!=="settingsPanel" && !$("floatChat").checked);
+    radio.hidden = !enabled || !$("floatChat").checked;
     radio.style.visibility = chat.open ? "hidden" : "";
     const host = archive ? modal.querySelector("header") : page==="menu" ? menuTools : document.body;
     if (corner.parentElement!==host) host.append(corner);
@@ -175,11 +165,6 @@
     $("resizeChat").querySelector("use").setAttribute("href",full?"#shrink":"#expand");
     log.scrollTop = log.scrollHeight;
   }
-  function tune(on) {
-    $("radioOptions").hidden = !on;
-    $("tune").setAttribute("aria-expanded",String(on));
-    log.scrollTop = log.scrollHeight;
-  }
   // Some phone keyboards only shrink the visual viewport.
   function fitKeyboard() {
     if (!chat.open || !window.visualViewport) return;
@@ -195,7 +180,6 @@
     paused = ["visit","travel","platform"].includes(state);
     if (paused) fx.pause();
     unread = 0;
-    tune(false);
     if (art.cover) $("chatArt").style.setProperty("--art", "url("+art.cover.src+")");
     // Align the input with the same corner as the text, below the back button.
     const anchor = corner.getBoundingClientRect();
@@ -208,7 +192,6 @@
     if (typing) startTyping();
     refresh();
   }
-  $("tune").onclick = () => tune($("radioOptions").hidden);
   $("resizeChat").onclick = () => resize(!chat.classList.contains("wide"));
   radio.onclick = () => openChat(radio.parentElement === menuTools);
   $("tapToChat").onclick = () => openChat(false,true);
@@ -224,7 +207,9 @@
   window.addEventListener("keydown",e=>{
     if (e.target===alias && e.key==="Enter" && !e.isComposing) {
       e.preventDefault();
-      finishName();
+      alias.blur();
+      if (chat.open) $("settingsPanel").close();
+      else $("backSettings").focus({preventScroll:true});
     }
     if (chat.open || radio.contains(e.target) || e.target===$("tapToChat")) e.stopPropagation();
   },true);
@@ -252,6 +237,8 @@
     for (const line of lines.slice(0,cutoff)) line.hidden=true;
   }
   window.addEventListener("resize",fitFeed);
+  // The cabin can switch to portrait after the window resize event.
+  new ResizeObserver(fitFeed).observe($("cab"));
   function paint() {
     const follow = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
     const ordered = [...rows.keys()].sort((a,b)=>a-b);
@@ -338,14 +325,13 @@
     countChars(alias);
     const name = alias.value.trim(), text = message.value.trim();
     if (!name || !text) {
-      if (!name) tune(true);
-      (name ? message : alias).focus();
+      if (!name) $("editName").click();
+      else message.focus();
       notice.classList.add("error");
       notice.textContent = copy[13];
       return;
     }
     if ($("send").disabled) return;
-    if (!chat.classList.contains("wide")) tune(false);
     $("send").disabled = true;
     message.readOnly = true;
     try {
