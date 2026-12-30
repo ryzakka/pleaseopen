@@ -8087,3 +8087,85 @@ test("Abandonment, mistimed taps and a failed rescue retain the correct identiti
   assert.equal(v.safe,0);
   assert.deepEqual(events.filter(([e])=>e==="lost"),[["lost",v.car.actors[1]]]);
 });
+
+test("Car 00 interrupts the eight-car run twice with separated, distinct rooms",()=>{
+  let seed=631;
+  const random=()=>(seed=seed*16807%2147483647)/2147483647;
+  const scenes=new Set(), locations=new Set();
+  for(let i=0;i<180;i++){
+    const cars=Shink.route(random);
+    const stops=cars.filter(c=>c.detour);
+    assert.equal(stops.length,2);
+    const [first,last]=stops;
+    assert.ok(first.floor<8 && last.floor>1 && first.floor-last.floor>=3);
+    assert.notEqual(first.detour.scene,last.detour.scene);
+    assert.ok(!first.detour.late && last.detour.late);
+    assert.equal(cars.reduce((n,c)=>n+c.people,0),44);
+    scenes.add(stops.map(c=>c.detour.scene).join());
+    locations.add(stops.map(c=>c.floor).join());
+  }
+  assert.equal(scenes.size,12);
+  assert.equal(locations.size,5);
+});
+
+test("The 10.5 metre vault lands at two steps, with one impact and no retreat after a mistake",()=>{
+  for(let scene=0;scene<4;scene++){
+    const v=Shink.oddCar({scene});
+    const cues=[],emit=name=>cues.push(name);
+    assert.equal(Shink.press(v,"door",1),false);
+    Shink.tick(v,v.intro,emit);
+    assert.deepEqual(cues,["derail","open","omen","inhale","launch"]);
+    assert.equal(v.progress,0);
+    Shink.tick(v,v.flight,emit);
+    assert.equal(v.progress*Stride.metres*Stride.length,10.5);
+    assert.equal((1-v.progress)*Stride.length,2);
+    assert.equal(v.landed,true);
+    const limit=v.limit;
+    const key=Shink.current(v).key;
+    assert.equal(Shink.press(v,key==="throw"?"door":"throw",5,emit),false);
+    assert.equal(v.limit,limit-.22);
+    assert.equal(v.phase,"fight");
+    for(let i=0;i<100 && v.phase==="fight";i++){
+      const before=v.progress;
+      Shink.tick(v,.06,emit);
+      assert.ok(v.progress>=before);
+    }
+    assert.equal(v.phase,"caught");
+    assert.equal(Shink.tick(v,1.7,emit),"lost");
+    for(const id of ["land","fault","lost"])assert.equal(cues.filter(n=>n===id).length,1);
+    assert.equal(Shink.actor(v).role,Shink.civilians+2+scene);
+  }
+});
+
+test("Every Car 00 pattern is playable with one finger and returns without extra passengers",()=>{
+  const patterns=new Set();
+  for(let scene=0;scene<4;scene++)for(const fps of [15,60])for(const late of [true,false]){
+    const create=(practice,soft)=>Shink.oddCar({scene,late},practice,soft,()=>.98);
+    const v=create(false,false);
+    assert.ok(create(true,false).budget>v.budget && create(false,true).flight>v.flight);
+    assert.ok(v.steps.some(s=>s.key==="throw") && v.steps.at(-1).key==="door");
+    patterns.add(v.steps.map(s=>s.wait?"wait":s.key+(s.hold?"-hold":"-tap")).join());
+    const sounds=[],emit=e=>sounds.push(e);
+    let step=-1,wait=0,result;
+    for(let frame=0;frame<fps*15 && !result;frame++){
+      if(v.phase==="fight"){
+        const s=Shink.current(v);
+        if(v.stage!==step){step=v.stage;wait=.28;}
+        wait-=1/fps;
+        if(!s.wait && v.source==null && wait<=0){
+          Shink.press(v,s.key,1,emit);
+          wait=.17;
+        }
+      }
+      result=Shink.tick(v,1/fps,emit);
+    }
+    assert.equal(result,"next");
+    assert.equal(v.open,0);
+    assert.equal(v.safe,0);
+    assert.deepEqual(Shink.leftBehind(v),[]);
+    assert.equal(sounds.filter(s=>s==="slam").length,1);
+    assert.equal(sounds.filter(s=>s==="throw").length,sounds.filter(s=>s==="hit").length);
+    assert.ok(!sounds.includes("fault") && !sounds.includes("lost"));
+  }
+  assert.equal(patterns.size,4);
+});

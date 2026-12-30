@@ -122,14 +122,17 @@ function renderShink(v){
   g.translate(w/2+bump*6,h/2+4*shake*Math.sin(v.age*94));
   const zoom=1+.023*shake+(cross && !reduced?.17*smooth(age/.8):0);
   g.scale(zoom,zoom);g.translate(-w/2,-h/2);
-  const danger=fighting || z==="overrun" || strike || slam || a.panic && v.progress>.44;
+  const danger=v.odd || fighting || z==="overrun" || strike || slam || a.panic && v.progress>.44;
   const alert=danger?(reduced?.32:.54+.31*Math.sin(v.age*9)):0;
   shinkWall(g,w,h,left,alert);
   g.fillStyle=danger?"#13050347":"#07111a5c";g.fillRect(0,0,w,h);
   g.shadowColor="#000";g.shadowBlur=19;
   g.fillStyle="#080707";g.fillRect(left-10,top-9,width+20,tall+21);g.shadowBlur=0;
   g.save();g.beginPath();g.roundRect(left,top,width,tall,8);g.clip();
-  g.save();g.translate(left,top);ventStill(g,v.car.hall,art.shinkansen,width,tall);g.restore();
+  g.save();g.translate(left,top);
+  if(v.odd)zeroAisle(g,v,width,tall);
+  else ventStill(g,v.car.hall,art.shinkansen,width,tall);
+  g.restore();
   const progress=v.progress;
   const exit=a.kind==="H" && progress>.79 && z==="walk";
   let fingers;
@@ -231,8 +234,8 @@ function renderShink(v){
       person(next,Math.min(progress,target*Math.max(follow,recoil)),false);
     }
   }
-  if(slam)person(a,progress+(1-progress)*smooth(age/.16),true);
-  else if(!exit && !cross)person(a,progress,true);
+  if(!v.odd && slam)person(a,progress+(1-progress)*smooth(age/.16),true);
+  else if(!v.odd && !exit && !cross)person(a,progress,true);
   if(v.victim && !cross){
     person(v.victim,Shink.caughtAt,false);
     fingers?.();fingers=null;
@@ -252,6 +255,11 @@ function renderShink(v){
     g.fillStyle="#050b13a1";g.fillRect(slide,top,width,tall);g.restore();
     g.beginPath();g.roundRect(...glass);g.lineWidth=9;g.strokeStyle="#101114";g.stroke();
     g.lineWidth=2;g.strokeStyle="#767870";g.stroke();g.fillStyle="#58716d36";g.fill();
+    if(v.odd && cross && age>=.16){
+      g.save();g.beginPath();g.roundRect(...glass);g.clip();
+      zeroProp(g,8,slide+width*.51,top+tall*.35,width*.77,0,.9);
+      g.restore();
+    }
     g.fillStyle="#07090c";g.fillRect(slide+width-7,top,7,tall);
     g.fillStyle="#baa571";g.fillRect(slide+width-9,top,2,tall);
     fingers?.();
@@ -260,8 +268,9 @@ function renderShink(v){
   }
   g.restore();
   if(exit)person(a,progress,true);
-  if(strike && age<.53) {
-    const u=Math.min(1,age/.185), fall=(age-.185)/.345;
+  const flight=v.odd?v.age-v.throwAt:strike?age:Infinity;
+  if(flight<.53) {
+    const u=Math.min(1,flight/.185), fall=(flight-.185)/.345;
     const size=width*(.4-.23*u);
     const target=.5+a.lane*(v.victim ? .14 : .09)+gripPhase*(lean-.31-a.lane*.09);
     const origin=v.victim && a.lane<0 ? .1 : .9;
@@ -279,7 +288,9 @@ function renderShink(v){
   g.restore();
   if(cross){
     g.save();g.globalAlpha=smooth((age-(slam?.47:.22))/.51);
-    if(v.car.floor===1)shinkPhoto(g,3);
+    if(v.odd){
+      g.fillStyle="#030205";g.fillRect(0,0,w,h);
+    }else if(v.car.floor===1)shinkPhoto(g,3);
     else {
       const move=reduced?0:smooth((age-.22)/1.23);
       g.translate(w*.5,h*.5);g.scale(1+move*.72,1+move*.72);g.translate(-w*.5,-h*.5);
@@ -292,6 +303,7 @@ function renderShink(v){
 
 let trainVisit;
 function shinkLabel(v){
+  if(v.odd)return words.shink.car+" 00";
   return words.shink.car+" "+digits(v.car.floor)+" · "+v.safe+"/"+v.car.people;
 }
 function shinkControls(v){
@@ -320,7 +332,7 @@ function shinkControls(v){
       fill:active.n?v.hit/active.n:v.held/(active.wait||active.hold),
       life:v.limit/v.budget,segments:active.n||1});
   }else el("cadence").hidden=true;
-  const hint=sealed?w.open:last || z==="strike" && v.final?w.close:z==="walk"?w.wait:
+  const hint=z==="rift"?w.odd[v.car.hall]:sealed?w.open:last || z==="strike" && v.final?w.close:z==="walk"?w.wait:
     z==="cross" && v.car.floor===1?w.exit:"";
   if(el("hint").textContent!==hint)el("hint").textContent=hint;
 }
@@ -365,9 +377,16 @@ function updateShink(dt){
   const result=Shink.tick(v,dt,shinkSound);
   if(result==="lost")return finishShink(true);
   if(result==="next"){
-    const people=Shink.leftBehind(v);
-    missed+=people.length;
-    if(people.length)missedFloors.push({floor:stop.floor,people});
+    if(!v.odd){
+      const people=Shink.leftBehind(v);
+      missed+=people.length;
+      if(people.length)missedFloors.push({floor:stop.floor,people});
+      if(stop.detour){
+        trainVisit=Shink.oddCar(stop.detour,false,reduced);
+        shinkControls(trainVisit);
+        return;
+      }
+    }
     if(++index===stops.length)return finishShink(false);
     enterShink();
     return;

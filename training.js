@@ -185,7 +185,8 @@ function bindTraining() {
     frameId=requestAnimationFrame(rehearse);
   }
 
-  function trainPractice(){
+  let nextOdd=true;
+  function trainPractice(retry=null){
     cancelAnimationFrame(frameId);
     resetDrill();
     p=source=null;
@@ -195,7 +196,12 @@ function bindTraining() {
     car.actors=[{...car.actors[0],panic:attacker.chase,lane:-attacker.lane},{...attacker,attack,style:guided?2:attacker.style,speed:1},
       {...car.actors.find((a,i)=>a.kind==="H" && i>0),panic:false},{...car.actors.at(-1),chase:false}];
     car.people=2;
-    rehearsal=Shink.enter(car,true);
+    // Alternate Car 00 and regular ambushes in random practice. Keep the
+    // current type on automatic retries, including the same anomaly.
+    const odd=!guided && (retry ? retry.odd : nextOdd);
+    if(!guided && !retry)nextOdd=!nextOdd;
+    const scene=retry?.car.hall??Math.floor(Math.random()*4);
+    rehearsal=odd?Shink.oddCar({scene},true,reduced):Shink.enter(car,true);
     previous=performance.now();
     practiceCar(previous);
   }
@@ -206,9 +212,9 @@ function bindTraining() {
     previous=now;
     shinkControls(v);
     renderShink(v);present();
-    if(v.phase==="caught" || v.phase==="cross" && v.safe<2){
+    if(v.phase==="caught" || v.phase==="cross" && v.safe<v.car.people){
       el("hint").textContent=words.training.retry;
-      if(v.elapsed>.68)return trainPractice();
+      if(v.elapsed>.68)return trainPractice(v);
     }else if(v.phase==="cross"){
       el("hint").textContent="✓";
       return;

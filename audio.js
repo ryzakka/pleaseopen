@@ -2220,7 +2220,34 @@ const fx = (() => {
     },
     express(event,actor) {
       if(!ac || muted)return;
-      if(event==="open" || event==="close"){
+      if(event==="derail"){
+        play(167,37,.95,.16);
+        play(2340,410,.71,.06,.025,true);
+        sample("ironB",.13,master,{rate:.63,limit:.85});
+      } else if(event==="omen"){
+        const ear=inHall(actor.lane*.73,.26);
+        switch(actor.scene){
+          case 0:
+            sample("bottle",.1,ear,{rate:1.14,limit:.72});
+            play(2420,1490,.28,.036,.36);break;
+          case 1:
+            sample("behind",.125,ear,{rate:.81,limit:1.22});
+            for(let i=0;i<4;i++)knock(.14+i*.18,.077,ear);
+            break;
+          case 2:
+            sample("rubble",.14,ear,{rate:1.25,limit:.93});
+            knock(.5,.2);knock(.74,.14);break;
+          case 3:
+            play(940,3270,.67,.094,0,true,ear,.15);
+            sample("ghost",.08,ear,{rate:.82,limit:1.4});break;
+        }
+      } else if(event==="inhale"){
+        play(410,1720,.24,.092,0,true,master,.11);
+      } else if(event==="launch"){
+        const ear=inHall(actor.lane*.52,.1);
+        play(2470,174,.66,.125,0,true,ear,.12);
+        sample(actor.scene%2?"shriek":"shout",.135,ear,{rate:[.68,.79,.85,1.06][actor.scene],limit:.76});
+      } else if(event==="open" || event==="close"){
         play(1850,310,.43,.11,0,true);
         play(210,96,.4,.075);
         knock(.37,.13);
@@ -2241,6 +2268,7 @@ const fx = (() => {
       } else if(event==="gasp"){
         this.gasp(actor.lane);
       } else if(event==="slam"){
+        if(actor?.scene!=null)sample("shards",.11,master,{rate:.95,limit:.74});
         knock(0,.24);
         play(105,33,.47,.2);
         sample("ironC",.16,master,{rate:.75,limit:.57});

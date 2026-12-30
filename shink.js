@@ -49,6 +49,10 @@ const Shink = (() => {
       [counts[i],counts[j]]=[counts[j],counts[i]];
     }
     const surprises=encounters(random);
+    // Two detours, with at least two regular cars between appearances.
+    const first=1+Math.floor(random()*2), second=first+3+Math.floor(random()*(4-first));
+    const scene=Math.floor(random()*4);
+    const other=(scene+1+Math.floor(random()*3))%4;
     const traveler=casting(civilians,random), attacker=casting(infected,random);
     return counts.map((n,i)=>{
       const actors=[], floor=cars-i;
@@ -90,7 +94,8 @@ const Shink = (() => {
           if(attack==="snatch")a.rescue=Math.floor(random()*3);
         }
       }
-      return {floor,actors,hall:i%2,people:n,aftershock:random()<.42};
+      const detour=i===first?{scene,late:false}:i===second?{scene:other,late:true}:null;
+      return {floor,actors,hall:i%2,people:n,detour,aftershock:random()<.42};
     });
   }
   function pattern(style,random) {
@@ -113,6 +118,45 @@ const Shink = (() => {
   const actor=v=>v.car.actors[v.pos];
   const current=v=>v.steps[v.stage];
   function phase(v,name) {v.phase=name;v.elapsed=0;v.source=null;v.held=0;}
+  // Car 00 borrows the two live switches and the regular cue display, but
+  // has no passenger slots. Finishing it always returns to the pending car.
+  function oddCar({scene,late=false},practice=false,soft=false,random=Math.random){
+    const a={kind:"G",scene,role:civilians+[2,3,4,5][scene],lane:random()<.5?-1:1,
+      heavy:scene===2 || scene===0, chase:true};
+    const v=enter({floor:0,hall:scene,people:0,actors:[a]},practice);
+    const tap=(key,n)=>({key,n}),hold=(key,d)=>({key,hold:d});
+    const repeat=2+Math.floor(random()*2), pause={wait:.34+.12*random()};
+    const pull=hold("throw",.53+.18*random()), lock=hold("door",.55+.19*random());
+    const volley=tap("throw",repeat), bolt=tap("door",repeat+Number(late));
+    v.steps=[
+      [volley,pause,tap("throw",2),lock],
+      [lock,volley,bolt],
+      [pull,bolt,tap("throw",2),hold("door",.47)],
+      [tap("door",2),pause,pull,bolt]
+    ][scene];
+    const work=v.steps.reduce((t,s)=>t+(s.wait || s.hold || s.n*.21),0);
+    v.budget=work+.22*v.steps.length+(late?.88:1.24)+(practice?.85:0)+(soft?.66:0);
+    v.limit=v.budget;
+    v.odd=true;v.air=0;v.landed=false;v.throwAt=-10;v.bumpAt=-10;
+    v.intro=[2.38,2.72,2.16,2.87][scene]+random()*.32;
+    v.flight=soft ? 1.08 : late ? .72 : .84;
+    phase(v,"rift");
+    return v;
+  }
+  function oddApproach(v,emit){
+    const a=actor(v), clock=v.budget-v.limit;
+    v.air=Math.min(1,clock/v.flight);
+    if(!v.landed && v.air>=1-1e-8){
+      v.air=1;v.landed=true;v.shake=1;v.flash=.43;v.bumpAt=v.age;
+      emit("land",a);
+    }
+    // A single 10.5 m leap. Only the last 1.5 m are spent fighting the seal.
+    const crawl=Math.max(0,(clock-v.flight)/(v.budget-v.flight));
+    v.progress=atSteps(stride.length-(stride.length-2)*v.air-2*crawl);
+    if(v.landed && Math.floor((clock-v.flight)*1.85)>v.blows){
+      v.blows++;v.bumpAt=v.age;v.shake=.6;emit("pound",a);
+    }
+  }
   function arrive(v,random,emit) {
     const a=actor(v), depth=(cars-v.car.floor)/7;
     v.progress=firstPosition(a,v.pos);
@@ -173,8 +217,16 @@ const Shink = (() => {
     emit("fault");
   }
   function advance(v,emit) {
+    if(v.odd && current(v).key==="throw"){
+      v.throwAt=v.age;emit("throw",actor(v));
+    }
     v.hit=0;v.held=0;v.source=null;
     if(++v.stage<v.steps.length)return;
+    if(v.odd){
+      v.closeFrom=v.open;
+      phase(v,"locking");emit("close",actor(v));
+      return;
+    }
     v.contact=contact(v);
     v.pressure=pressure(v);
     phase(v,"strike");
@@ -206,7 +258,7 @@ const Shink = (() => {
     // A clean close is possible until the infected reaches the door.
     // A jammed door must be freed, even on the final pursuit.
     const s=current(v);
-    if(key==="door" && !v.force && s.key!=="door" && !s.wait && !v.stage){
+    if(!v.odd && key==="door" && !v.force && s.key!=="door" && !s.wait && !v.stage){
       phase(v,"closing");emit("close");return true;
     }
     if((v.lastChance || v.final && !v.force && !v.stage) && key==="door"){phase(v,"closing");emit("close");return true;}
@@ -225,7 +277,29 @@ const Shink = (() => {
     v.shake=Math.max(0,v.shake-dt*3.9);
     v.flash=Math.max(0,v.flash-dt*6);
     const a=actor(v);
+    if(v.odd && v.age-dt<v.throwAt+.185 && v.age>=v.throwAt+.185){
+      v.shake=.7;v.flash=.42;v.bumpAt=v.age;emit("hit",a);
+    }
     switch(v.phase){
+      case "rift":{
+        const cue=(time,name)=>{if(v.elapsed-dt<time && v.elapsed>=time)emit(name,a);};
+        cue(.04,"derail");cue(.42,"open");cue(.95,"omen");cue(v.intro-.29,"inhale");
+        v.open=Math.min(1,Math.max(0,(v.elapsed-.42)/.72));
+        if(v.elapsed>=v.intro){
+          phase(v,"fight");v.blows=0;emit("launch",a);
+        }
+        break;
+      }
+      case "locking":
+        if(!v.landed){
+          v.limit-=dt;
+          oddApproach(v,emit);
+        }
+        v.open=v.closeFrom*Math.max(0,1-v.elapsed/.34);
+        if(v.open===0){
+          v.slam=true;phase(v,"cross");emit("seal",a);
+        }
+        break;
       case "opening":
         v.open=Math.min(1,v.elapsed/.48);
         if(v.open===1)arrive(v,random,emit);
@@ -259,9 +333,15 @@ const Shink = (() => {
         }
         const s=current(v);
         const t=1-v.limit/v.budget;
-        pursue(v,a,t,emit);
+        if(v.odd){
+          oddApproach(v,emit);
+          // The leaf moves with completed actions, including partial holds.
+          const fraction=s.n?v.hit/s.n:s.hold?v.held/s.hold:0;
+          const target=1-.5*(v.stage+fraction)/v.steps.length;
+          v.open+=Math.min(1,dt*12)*(target-v.open);
+        }else pursue(v,a,t,emit);
         const ready=a.attack==="leap"?v.landed:a.attack!=="seat" || v.rise===1;
-        if(ready && !v.victim && !v.force && !v.lastChance && (t>.56 || s.key==="door" && (!v.final || v.elapsed>.64))){
+        if(!v.odd && ready && !v.victim && !v.force && !v.lastChance && (t>.56 || s.key==="door" && (!v.final || v.elapsed>.64))){
           v.force=true;v.grab=v.elapsed;v.shake=1;emit("jam",a);
         }
         if(v.force && Math.floor(v.elapsed*3)>Math.floor((v.elapsed-dt)*3)){
@@ -317,6 +397,6 @@ const Shink = (() => {
   function leftBehind(v){
     return v.car.actors.slice(v.pos-(v.victim?1:0)).filter(a=>a.kind==="H");
   }
-  return {cars,goal,civilians,infected,firstPosition,caughtAt,leftBehind,contact,pressure,route,enter,actor,current,pattern,press,release,tick};
+  return {cars,goal,oddCar,civilians,infected,firstPosition,caughtAt,leftBehind,contact,pressure,route,enter,actor,current,pattern,press,release,tick};
 })();
 if(typeof module!=="undefined")module.exports=Shink;

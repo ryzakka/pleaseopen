@@ -313,6 +313,27 @@ Lintasan penuh memakai 16 langkah × 75 cm. Waktu tanggap mengikuti pola tombol.
   ia melewati pintu. Menutup pintu sebelum itu meninggalkannya. Jika waktu
   habis, zombie menerobos.
 
+### Gerbong 00
+
+Dua kali per perjalanan, sebuah gerbong tak bernomor muncul di sela delapan
+gerbong utama. Indikator berubah menjadi **00**. Dua kejadian berbeda dipilih
+secara acak dengan setidaknya dua gerbong biasa di antaranya. Jumlah penumpang
+dan urutan gerbong utama tidak berubah.
+
+| Ruang | Tanda sebelum lompatan | Urutan tindakan |
+| --- | --- | --- |
+| Jamuan tengah malam | Cangkir dan nampan melayang | Lempar, jeda, lempar, tahan pintu |
+| Gerbong terbalik | Tangan terulur dari kursi di plafon | Tahan pintu, lempar, ketuk pintu |
+| Bagasi lepas | Koper berjatuhan dari rak | Tahan lempar, ketuk pintu, lempar, tahan pintu |
+| Ranjang kosong | Tirai tersibak | Ketuk pintu, jeda, tahan lempar, ketuk pintu |
+
+Tunggu perintah pertama. Sosok melompat 14 langkah (10,5 m), mendarat dua
+langkah dari pintu, lalu merayap ke ambang. Ketukan salah memangkas waktu
+0,22 detik. Pintu terkunci setelah pola selesai. Kaca bisa retak sesudahnya.
+Pada serangan kedua, lompatan lebih cepat dan sisa waktu lebih pendek.
+Di latihan Shinkansen, **Pola acak** bergantian antara Gerbong 00 dan
+gerbong biasa. Kegagalan mengulang tipe ruangan yang sama.
+
 Latihan mengulang gerbong pendek saat pemain gagal. Mencapai kabin masinis
 membuka Pabrik Industri. Skor Shinkansen disimpan terpisah dari KRL dan bus.
 Pemain lama tetap dapat mengakses Pabrik yang sudah terbuka.
