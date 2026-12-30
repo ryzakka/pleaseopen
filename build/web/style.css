@@ -2001,8 +2001,7 @@ header > #radio svg {width:19px;height:19px}
 #chatCorner #radio svg {width:17px;height:17px;stroke-width:1.8}
 #chatCorner #radio small {top:0;right:-1px}
 #chatCorner #radio:hover {color:#ffaf93}
-.archive header:has(#chatCorner) {position:relative;z-index:2}
-.archive #chatCorner,.menuControls #chatCorner {position:absolute;right:0;top:calc(100% + 4px)}
+.menuControls #chatCorner {position:absolute;right:0;top:calc(100% + 4px)}
 .menuControls:has(#testFlag:not([hidden])) #chatCorner {top:calc(100% + 46px)}
 /* Compact stream, with a shared left edge for names and wrapped text. */
 #chatStream {
@@ -2041,80 +2040,69 @@ header > #radio svg {width:19px;height:19px}
 #chatCorner .typeHint:is(:hover,:focus-visible),#chat .typeHint:is(:hover,:focus-visible) {
   color:#fff2dd;text-decoration:underline;text-underline-offset:3px;
 }
-.archive:has(#chatCorner) .panorama .inscription {top:max(23%,calc(100px + 4dvh))}
-.archive #chatStream {max-width:32vw}
-.archive #air.pinned {max-height:min(35dvh,18em)}
-@media (max-aspect-ratio:11/10) {
-  .menuControls #chatStream {width:52vw;max-width:230px}
-  .archive #air.pinned {max-height:min(16dvh,11em)}
-  body > #chatCorner #air.pinned {max-height:min(23dvh,15em)}
+/* The chapter layout never measures the floating layer. Leave the title
+   at its original gutter and the vertical inscription to the right. */
+.archive > #chatCorner {
+  top:calc(max(3.6dvh,env(safe-area-inset-top)) + 50px);
+  right:calc(var(--gutter) + clamp(48px,5vw,100px));
 }
-@media (max-height:540px) {
-  body > #chatCorner {top:max(5px,env(safe-area-inset-top))}
-  body > #chatCorner #chatStream {padding-top:4px;width:24vw}
-  #air.pinned {gap:2px;max-height:29dvh}
-  .archive:has(#chatCorner) .panorama .inscription {top:88px}
+#chatCorner:has(#air.pinned) {
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;
+  align-items:center;gap:2px;width:clamp(210px,19vw,260px);
 }
-/* Leave the top-left game controls clear. On chapter cards reserve a column
-   for the feed so that long names and the caption never share a line. */
+#chatCorner:has(#air.pinned) #chatStream {display:contents}
+#air.pinned {grid-column:1/-1}
+#chatCorner #tapToChat {align-self:center;text-align:left;justify-self:start}
+#chatCorner :is(#moveFeed,#foldFeed) {
+  width:30px;height:32px;pointer-events:auto;background:none;border:0;
+  color:#f0e0c9;filter:drop-shadow(0 1px 3px #000);
+}
+#chatCorner :is(#moveFeed,#foldFeed) svg {width:16px;height:16px}
+#chatCorner :is(#moveFeed,#foldFeed):hover {color:#ffaf93}
+#chatCorner:has(#air.pinned):has(#chatStream[hidden]) {
+  width:max-content;display:flex;
+}
+#chatCorner .chatGrip,#chat .chatGrip {touch-action:none;cursor:grab;user-select:none}
+#chatCorner .chatGrip:active,#chat .chatGrip:active {cursor:grabbing;transform:none}
+#chat.wide .chatGrip {display:none}
+#chat {z-index:7}
+#chat:not(.wide)[open] #moveChat {margin-right:auto}
 @media (min-width:600px) and (min-height:541px) {
   body > #chatCorner {
     left:max(14px,env(safe-area-inset-left));right:auto;top:max(68px,10dvh,env(safe-area-inset-top));
   }
-  .archive #chatCorner {left:calc(14px - var(--gutter));right:auto}
-  #chatCorner:has(#air.pinned) {display:grid;grid-template-columns:1fr auto;align-items:center}
-  #chatCorner:has(#air.pinned) #chatStream {display:contents}
-  #air.pinned {grid-column:1/-1;width:clamp(176px,19vw,260px)}
-  #chatCorner #radio {grid-column:2}
-  #chatCorner #tapToChat {align-self:center;text-align:left}
-  #chat:not(.wide)[open] {left:max(14px,env(safe-area-inset-left));right:auto}
-  #chat:not(.wide)[open] #resizeChat {margin-left:0}
-}
-@media (min-width:600px) and (min-height:541px) and (aspect-ratio > 11/10) {
-  body {--feed-width:clamp(176px,17vw,248px)}
-  .archive:has(#chatCorner) {--gutter:2vw}
-  .archive #chatCorner {left:0}
-  .archive:has(#chatCorner:not(.withFeed) #radio:not([hidden])) header {margin-bottom:40px}
-  .archive #air.pinned {width:var(--feed-width)}
-  body:has(.archive #chatCorner) #chat:not(.wide)[open] {
-    width:var(--feed-width);left:max(2vw,env(safe-area-inset-left));
-  }
-  .archive:has(#chatCorner.withFeed) .caption {
-    margin-left:calc(var(--feed-width) + 2.5vw);
-  }
+  #chat:not(.wide,.fromArchive)[open] {left:max(14px,env(safe-area-inset-left));right:auto}
+  #chat.fromArchive:not(.wide)[open] {right:min(var(--chat-right),calc(100vw - 268px))}
 }
 @media (max-aspect-ratio:11/10) {
-  .archive header:has(#chatCorner.withFeed) {margin-bottom:calc(min(16dvh,143px) + 46px)}
+  .menuControls #chatStream {width:52vw;max-width:230px}
+  .archive #air.pinned {max-height:min(16dvh,11em)}
+  body > #chatCorner #air.pinned {max-height:min(23dvh,15em)}
+  .archive > #chatCorner {top:calc(max(1.7dvh,env(safe-area-inset-top)) + 48px)}
 }
-/* On phones put the actions under the feed so its right edge stays fixed. */
+@media (max-height:540px) {
+  body > #chatCorner {top:max(5px,env(safe-area-inset-top))}
+  .archive > #chatCorner {top:max(48px,env(safe-area-inset-top))}
+  #air.pinned {gap:2px;max-height:29dvh}
+}
 @media (max-width:599px), (max-height:540px) {
   body > #chatCorner {right:max(8px,env(safe-area-inset-right))}
-  #chatCorner:has(#air.pinned) {
-    display:grid;grid-template-columns:1fr auto;gap:0 4px;align-items:center;
-    justify-items:end;
-  }
-  #chatCorner:has(#air.pinned) #chatStream {display:contents}
-  #air.pinned {
-    grid-column:1/-1;width:min(28vw,220px);text-align:right;
-    gap:2px;font:11px/1.28 system-ui,sans-serif;
-  }
-  #chatCorner #radio {grid-column:2;width:32px;height:32px}
-  #chatCorner #tapToChat {align-self:center;font-size:11px;text-align:right}
+  .archive > #chatCorner {right:max(var(--gutter),env(safe-area-inset-right))}
+  #chatCorner:has(#air.pinned) {width:clamp(152px,28vw,220px);gap:0}
+  #air.pinned {text-align:right;gap:2px;font:11px/1.28 system-ui,sans-serif}
+  #chatCorner :is(#radio,#moveFeed,#foldFeed) {width:27px;height:32px}
+  #chatCorner #tapToChat {font-size:11px;text-align:right;justify-self:end}
   #chat:not(.wide) #transmissions {text-align:right}
   #chat:not(.wide) #tapToWrite {align-self:flex-end;font-size:11px}
   #chat:not(.wide)[open] {
-    width:min(44vw,230px);min-width:142px;
+    width:min(45vw,230px);min-width:152px;
     right:max(8px,env(safe-area-inset-right));
   }
   #chat:not(.wide) #broadcast>div {gap:3px}
   #chat:not(.wide) #messageCount {font-size:9px}
   /* Stay in the side margin beyond the lift floor display. */
-  #game:has(#cab.lift:not(.portrait)) ~ #chatCorner {
-    --rail-space:clamp(105px,calc(50vw - 61dvh - 8px),220px);
-  }
-  #game:has(#cab.lift:not(.portrait)) ~ #chatCorner #air.pinned {width:var(--rail-space)}
-  #game:has(#cab.lift:not(.portrait)) ~ #chatCorner #tapToChat {
-    max-width:calc(var(--rail-space) - 36px);
+  #game:has(#cab.lift:not(.portrait)) ~ #chatCorner:has(#air.pinned):not(:has(#chatStream[hidden])) {
+    width:clamp(152px,calc(50vw - 61dvh - 8px),220px);
   }
   /* Keep messages above the minimarket clock and actions clear of the shutter. */
   #game:has(#cab[data-chapter="8"]:not(.portrait)) ~ #chatCorner:has(#air.pinned:not(:empty)) {
@@ -2123,19 +2111,22 @@ header > #radio svg {width:19px;height:19px}
   #game:has(#cab[data-chapter="8"]:not(.portrait)) ~ #chatCorner #air.pinned {
     align-self:start;max-height:calc(21dvh - max(6px,env(safe-area-inset-top)));
   }
-  #game:has(#cab[data-chapter="8"]:not(.portrait)) ~ #chatCorner :is(#tapToChat,#radio) {
+  #game:has(#cab[data-chapter="8"]:not(.portrait)) ~ #chatCorner :is(#tapToChat,#radio,#moveFeed,#foldFeed) {
     height:min(32px,7dvh);min-height:0;
   }
-  .archive:has(#chatCorner.withFeed) .panorama .inscription {display:none}
+  .archive:has(#air.pinned:not(:empty)) .panorama .inscription {display:none}
 }
 @media (max-aspect-ratio:11/10) and (max-width:599px) {
-  #air.pinned {width:min(43vw,215px)}
-  #game:has(#cab[data-chapter="8"].portrait) ~ #chatCorner {
+  #chatCorner:has(#air.pinned) {width:clamp(152px,45vw,215px)}
+  #game:has(#cab[data-chapter="8"].portrait) ~ #chatCorner:not(.moved) {
     top:max(13.5dvh,env(safe-area-inset-top));
   }
   #game:has(#cab[data-chapter="8"].portrait) ~ #chatCorner #air.pinned {
     max-height:max(60px,calc(15dvh - 34px));
   }
+}
+@media (max-width:360px) and (max-height:610px) and (orientation:portrait) {
+  .archive #air.pinned {max-height:10dvh}
 }
 @media (max-width:480px) {
   .menuControls {flex-direction:row;gap:5px;align-items:center}
@@ -2293,6 +2284,22 @@ header > #radio svg {width:19px;height:19px}
 #chat:not(.wide) #radioNotice:not(.error) {display:none}
 @media (pointer:coarse) {
   #chat:not(.wide) #message {font-size:16px}
+}
+
+/* Match the available drag range to the visual viewport. Percentage
+   translation accounts for changes in the panel's own width and height. */
+#chatCorner,#chat {
+  --safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  --l:max(8px,var(--safe-left));--r:max(8px,var(--safe-right));
+  --t:max(8px,var(--safe-top));--b:max(8px,var(--safe-bottom));
+}
+#chatCorner.moved:has(#air.pinned),#chat.moved:not(.wide)[open] {
+  --space:calc(var(--visible-height,100dvh) - var(--t) - var(--b));
+  position:fixed;right:auto;bottom:auto;
+  left:calc(var(--view-left,0px) + var(--l) + (var(--visible-width,100vw) - var(--l) - var(--r)) * var(--x));
+  top:calc(var(--view-top,0px) + var(--t) + var(--space) * var(--y));
+  translate:calc(-100% * var(--x)) calc(-100% * var(--y));
 }
 
 /* Release notification on the title screen. */

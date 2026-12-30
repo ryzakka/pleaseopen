@@ -1430,7 +1430,7 @@ function renderScene() {
 }
 function frame(now) {
   if (state === "menu" || state === "result") return;
-  if (busPause.open || el("chat").open) {
+  if (busPause.open) {
     lastFrame = now;
     requestAnimationFrame(frame);
     return;
@@ -1615,7 +1615,7 @@ document.onvisibilitychange = () => {
   if (document.hidden) {
     if (el("dollFilm").open) el("filmClip").pause();
     fx.pause();
-  } else if ((state !== "menu" || el("prologue").open) && !busPause.open && !el("chat").open) fx.init();
+  } else if ((state !== "menu" || el("prologue").open) && !busPause.open) fx.init();
 };
 
 const languageKey = "pleaseopen.language";

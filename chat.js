@@ -8,6 +8,14 @@
     id:"Ketuk untuk mengetik", en:"Tap to type", "ms-MY":"Ketik untuk menaip",
     ja:"タップして入力", "zh-Hans":"轻触输入", ko:"탭하여 입력"
   };
+  const controls = {
+    id:["Seret untuk memindahkan chat. Ketuk untuk mengatur ulang posisi.","Ciutkan chat","Tampilkan chat"],
+    "ms-MY":["Seret untuk mengalihkan sembang. Ketik untuk menetapkan semula kedudukan.","Kecilkan sembang","Paparkan sembang"],
+    en:["Drag to move chat. Tap to reset its position.","Collapse chat","Expand chat"],
+    ja:["ドラッグで移動、タップで元の位置に戻す","チャットを折りたたむ","チャットを広げる"],
+    "zh-Hans":["拖动以移动聊天窗口，轻点可重置位置","收起聊天","展开聊天"],
+    ko:["드래그하여 위치 이동, 탭하여 위치 초기화","채팅 접기","채팅 펼치기"]
+  };
   const labels = {
     id: "Komunitas|Global|Menghubungkan…|Luring · mencoba lagi|# daring|Nama|Penghuni|Tulis pesan…|Kirim|Pesan publik · Jangan bagikan data pribadi|Belum ada pesan. Mulai obrolan.|Tunggu sebentar sebelum mengirim lagi.|Gagal mengirim. Coba lagi.|Periksa nama dan isi pesan.|Pengaturan chat|Layar penuh|Panel kecil|Tutup|Ikon chat|Chat saat bermain|Pesan transparan|Lencana pesan baru|Opasitas pesan|Terhubung",
     en: "Community|Global|Connecting…|Offline · retrying|# online|Name|Resident|Write a message…|Send|Public chat · Keep personal details private|No messages yet. Start the conversation.|Wait a moment before sending again.|Could not send. Try again.|Check your name and message.|Chat settings|Full screen|Small panel|Close|Chat icon|Chat during play|Live overlay|Unread badge|Message opacity|Connected",
@@ -30,7 +38,9 @@
   }
   const corner = $("chatCorner"), menuTools = document.querySelector(".menuControls");
   const rows = new Map();
-  let copy, unread = 0, paused = false, currentState, allowLive, pinned, count = 0;
+  const moveFeed = $("moveFeed"), foldFeed = $("foldFeed"), moveChat = $("moveChat");
+  let copy, controlText, unread = 0, currentState, allowLive, pinned, count = 0;
+  let folded = read("folded","false")==="true", inGame = false;
   let connected = false, accessible = null, syncing = false, again = false;
   const options = ["floatChat","playChat","liveChat","badgeChat","opacityChat"];
   function label(button, text) {
@@ -79,6 +89,10 @@
   }
   function language() {
     copy = (labels[document.documentElement.lang] || labels.en).split("|");
+    controlText = controls[document.documentElement.lang] || controls.en;
+    label(moveFeed,controlText[0]);
+    label(moveChat,controlText[0]);
+    label(foldFeed,controlText[1]);
     $("chatTitle").textContent = copy[0];
     $("tapToChat").textContent = $("tapToWrite").textContent =
       tapLabels[document.documentElement.lang] || tapLabels.en;
@@ -106,31 +120,106 @@
     const indicator = radio.querySelector("small");
     indicator.hidden = !unread || !$("badgeChat").checked;
     indicator.textContent = unread > 99 ? "99+" : unread;
-    label(radio,indicator.hidden ? copy[0] : copy[0]+" ("+indicator.textContent+")");
+    const title = pinned && folded && allowLive ? controlText[2] : copy[0];
+    label(radio,indicator.hidden ? title : title+" ("+indicator.textContent+")");
   }
 
-  // Keep the passive feed inside the active top-layer dialog. It never
-  // blocks the game controls, and only opening the composer pauses play.
+  // Store fractions of the available travel, so rotations, shorter feeds and
+  // the on-screen keyboard keep both the grip and the composer reachable.
+  function setPosition(x,y) {
+    for (const panel of [corner,chat]) {
+      panel.classList.toggle("moved",x!=null);
+      panel.style.setProperty("--x",x ?? 0);
+      panel.style.setProperty("--y",y ?? 0);
+    }
+  }
+  const saved = read("position","").split(",").map(Number);
+  if (saved.length===2 && saved.every(n=>n>=0 && n<=1)) setPosition(...saved);
+  function movePanel(panel,left,top) {
+    const view = window.visualViewport;
+    const bounds = getComputedStyle(panel);
+    const edge = side=>Math.max(8,parseFloat(bounds.getPropertyValue("--safe-"+side)) || 0);
+    const width = (view?.width ?? innerWidth) - panel.offsetWidth - edge("left") - edge("right");
+    const height = (view?.height ?? innerHeight) - panel.offsetHeight - edge("top") - edge("bottom");
+    const ratio = (offset,range)=>Math.min(1,Math.max(0,offset/Math.max(1,range)));
+    const x = ratio(left - (view?.offsetLeft || 0) - edge("left"),width);
+    const y = ratio(top - (view?.offsetTop || 0) - edge("top"),height);
+    setPosition(x,y);
+  }
+  function rememberPosition(panel) {
+    save("position",panel.style.getPropertyValue("--x")+","+panel.style.getPropertyValue("--y"));
+  }
+  function bindGrip(grip,panel) {
+    let drag, moved;
+    grip.onpointerdown = e => {
+      if (!e.isPrimary || e.button!==0) return;
+      const box = panel.getBoundingClientRect();
+      drag = {id:e.pointerId,x:e.clientX,y:e.clientY,left:box.left,top:box.top};
+      moved = false;
+      grip.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    };
+    grip.onpointermove = e => {
+      if (drag?.id!==e.pointerId) return;
+      const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+      if (!moved && Math.hypot(dx,dy)<5) return;
+      moved = true;
+      movePanel(panel,drag.left+dx,drag.top+dy);
+    };
+    grip.onlostpointercapture = e => {
+      if (drag?.id!==e.pointerId) return;
+      if (moved) rememberPosition(panel);
+      drag = null;
+    };
+    grip.onclick = e => {
+      if (e.detail && moved) return;
+      setPosition(null,null);
+      save("position","");
+    };
+  }
+  bindGrip(moveFeed,corner);
+  bindGrip(moveChat,chat);
+  function fold(next,keyboard) {
+    folded = next;
+    save("folded",folded);
+    place();
+    if (keyboard) (folded ? radio : foldFeed).focus({preventScroll:true});
+    else if (corner.contains(document.activeElement)) document.activeElement.blur();
+  }
+  foldFeed.onclick = e => fold(true,!e.detail);
+
+  // Use a fixed layer inside the current dialog, outside its content layout.
   const dialogs = [...document.querySelectorAll("dialog:not(#chat)")];
   function place() {
     const modal = dialogs.filter(d=>d.open).at(-1);
     const page = modal?.id || state;
     const playing = ["visit","travel","platform"].includes(page) && $("playChat").checked;
     const archive = ["story","result"].includes(page);
+    if (inGame && chat.open && !playing && page!=="settingsPanel") chat.close();
     const header = page==="vault" && modal.querySelector("header");
     const enabled = !!header || page==="menu" || archive || playing;
     radio.hidden = !enabled || !$("floatChat").checked;
     radio.style.visibility = chat.open ? "hidden" : "";
-    const host = archive ? modal.querySelector("header") : page==="menu" ? menuTools : document.body;
+    const host = archive ? modal : page==="menu" ? menuTools : document.body;
     if (corner.parentElement!==host) host.append(corner);
     if (header) header.insertBefore(radio,header.lastElementChild);
     else if (page==="menu") menuTools.insertBefore(radio,$("settingsButton"));
     else if (radio.parentElement!==corner) corner.append(radio);
-    // Keep the chapter layout stable when the composer hides the feed.
-    corner.classList.toggle("withFeed",archive && $("liveChat").checked);
     allowLive = !chat.open && $("liveChat").checked && (playing || archive || page==="menu");
     pinned = playing || archive;
-    if (!allowLive || (!pinned && air.classList.contains("pinned"))) air.replaceChildren();
+    const collapsed = pinned && allowLive && folded && !radio.hidden;
+    corner.classList.toggle("folded",collapsed);
+    moveFeed.hidden = !pinned || radio.hidden;
+    foldFeed.hidden = !pinned || !allowLive || collapsed || radio.hidden;
+    $("chatStream").hidden = collapsed || !allowLive;
+    if (collapsed) {
+      radio.setAttribute("aria-controls","chatStream");
+      radio.removeAttribute("aria-haspopup");
+    } else {
+      radio.setAttribute("aria-controls","chat");
+      radio.setAttribute("aria-haspopup","dialog");
+    }
+    if (!allowLive || collapsed || (!pinned && air.classList.contains("pinned"))) air.replaceChildren();
     air.classList.toggle("pinned",pinned);
     corner.hidden = !enabled || !!header || chat.open;
     $("tapToChat").hidden = !allowLive || !pinned || radio.hidden;
@@ -174,25 +263,34 @@
   }
   // Some phone keyboards only shrink the visual viewport.
   function fitKeyboard() {
-    if (!chat.open || !window.visualViewport) return;
-    const {height,offsetTop} = window.visualViewport;
+    if (!window.visualViewport) return;
+    const {height,width,offsetTop,offsetLeft} = window.visualViewport;
+    for (const panel of [corner,chat]) {
+      panel.style.setProperty("--view-top",offsetTop+"px");
+      panel.style.setProperty("--view-left",offsetLeft+"px");
+      panel.style.setProperty("--visible-height",height+"px");
+      panel.style.setProperty("--visible-width",width+"px");
+    }
     const bottom = Math.max(0,innerHeight-height-offsetTop);
-    chat.style.setProperty("--visible-height",height+"px");
     chat.style.setProperty("--keyboard-bottom",bottom>60 ? bottom+"px" : "");
   }
   window.visualViewport?.addEventListener("resize",fitKeyboard);
   window.visualViewport?.addEventListener("scroll",fitKeyboard);
   function openChat(full, typing = false) {
     if (chat.open) return;
-    paused = ["visit","travel","platform"].includes(state);
-    if (paused) fx.pause();
+    inGame = ["visit","travel","platform"].includes(state);
     unread = 0;
     if (art.cover) $("chatArt").style.setProperty("--art", "url("+art.cover.src+")");
-    // Align the input with the same corner as the text, below the back button.
+    // Measure the default anchor as well, so resetting a moved composer works.
+    corner.classList.remove("moved");
     const anchor = corner.getBoundingClientRect();
+    corner.classList.toggle("moved",chat.classList.contains("moved"));
     chat.style.setProperty("--chat-top",Math.max(8,anchor.top)+"px");
-    chat.style.setProperty("--chat-right",Math.max(10,innerWidth-anchor.right)+"px");
-    chat.showModal();
+    chat.style.setProperty("--chat-right",Math.max(8,innerWidth-anchor.right)+"px");
+    chat.classList.toggle("fromArchive",!!corner.closest(".archive"));
+    // A non-modal composer leaves the live scene and its controls interactive.
+    if (inGame) chat.show();
+    else chat.showModal();
     resize(full);
     fitKeyboard();
     place();
@@ -200,16 +298,18 @@
     refresh();
   }
   $("resizeChat").onclick = () => resize(!chat.classList.contains("wide"));
-  radio.onclick = () => openChat(radio.parentElement === menuTools);
+  radio.onclick = e => corner.classList.contains("folded") ? fold(false,!e.detail) : openChat(radio.parentElement === menuTools);
   $("tapToChat").onclick = () => openChat(false,true);
   $("tapToWrite").onclick = startTyping;
   $("closeChat").onclick = () => chat.close();
   chat.onclick = e => { if (e.target===chat) chat.close(); };
   chat.onclose = () => {
-    if (paused) { lastFrame = performance.now(); if (!document.hidden) fx.init(); }
-    paused = false;
+    inGame = false;
     place();
   };
+  window.addEventListener("pointerdown",e=>{
+    if (inGame && chat.open && !chat.contains(e.target) && !$("settingsPanel").open) chat.close();
+  },true);
   // Stop capture-phase game shortcuts too, without suppressing text editing.
   window.addEventListener("keydown",e=>{
     if (e.target===alias && e.key==="Enter" && !e.isComposing) {
@@ -218,7 +318,22 @@
       if (chat.open) $("settingsPanel").close();
       else $("backSettings").focus({preventScroll:true});
     }
-    if (chat.open || radio.contains(e.target) || e.target===$("tapToChat")) e.stopPropagation();
+    if (chat.open && inGame && e.key==="Escape" && !e.isComposing && !$("settingsPanel").open) {
+      e.preventDefault();
+      chat.close();
+    }
+    if (chat.contains(e.target) || radio.contains(e.target) || corner.contains(e.target) ||
+        (chat.open && (chat.classList.contains("wide") || $("settingsPanel").open))) e.stopPropagation();
+    if (e.target===moveFeed || e.target===moveChat) {
+      const step = e.shiftKey ? 48 : 12;
+      const delta = {ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      const panel = e.target===moveFeed ? corner : chat;
+      const box = panel.getBoundingClientRect();
+      movePanel(panel,box.left+delta[0],box.top+delta[1]);
+      rememberPosition(panel);
+    }
   },true);
 
   function lineFor(row) {
@@ -228,7 +343,7 @@
     return line;
   }
   function renderCorner() {
-    if (!allowLive || !pinned) return;
+    if (!allowLive || !pinned || $("chatStream").hidden) return;
     const latest = [...rows.keys()].sort((a,b)=>b-a).slice(0,10).reverse();
     air.replaceChildren(...latest.map(id=>lineFor(rows.get(id))));
     fitFeed();
