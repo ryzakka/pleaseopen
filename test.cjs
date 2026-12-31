@@ -9629,16 +9629,25 @@ test("Shinjō visits 25 different office floors, rescues 30 employees and leaves
       const a=s.breach;
       if(!a)continue;
       if(s.wedge) {
-        assert.equal(s.actors.length,1);
-        assert.ok(s.wedge.launch<.94 && s.wedge.release>.94);
-        assert.equal(a.at,s.wedge.deadline);
+        const [passenger,carrier]=s.actors;
+        const {launch,toss,impact,release,deadline}=s.wedge;
+        assert.equal(passenger.kind,"H");
+        assert.equal(carrier,a);
+        assert.equal(carrier.cargo,s.wedge.kind);
+        assert.ok(launch>.94 && launch<passenger.at && passenger.at<toss);
+        assert.ok(toss<impact && impact<release && release<deadline);
+        assert.equal(a.at,deadline);
+        for(const time of [0,launch,toss,impact,release]){
+          assert.equal(Office.pose(a,time).attack,false);
+          assert.equal(Office.pose(a,time).distorted,false);
+        }
       } else {
         const last=s.actors.findLast(v=>v.kind==="H");
         assert.ok(a.at-(last?.at??0)>.56+.7);
         const lead=a.at-a.tell-(soft?.56:0);
         assert.ok(lead>=1.16-1e-9 && lead<1.76);
         assert.ok(a.tellEnd-a.tell>=.4 && a.tellEnd<a.reveal);
-        assert.deepEqual(Office.pose(a,a.tell-.01),Office.pose({kind:"H",at:a.at},a.tell-.01));
+        assert.deepEqual(Office.pose(a,a.tell-.01),Office.pose({kind:"H",track:a.track},a.tell-.01));
         assert.ok(Office.pose(a,a.tell+.1).distorted);
         assert.ok(!Office.pose(a,a.tellEnd).distorted);
         assert.ok(s.actors.every(v=>v===a || v.lane!==a.lane || v.at<a.tell));
@@ -9650,7 +9659,7 @@ test("Shinjō visits 25 different office floors, rescues 30 employees and leaves
   }
 });
 
-test("Shinjō cable drills build to eight stages with alternating actions and a tighter beat",()=>{
+test("Shinjō luggage drills build to eight stages with alternating actions and a tighter beat",()=>{
   const {challengeNumber}=require("./story.js");
   const Office=require("./office.js");
   const n=challengeNumber(18);
@@ -9677,5 +9686,37 @@ test("The chapter seals and guide inscriptions cover every chapter and lesson",(
   for(const pack of Object.values(require("./languages.js"))){
     assert.equal(lessonInscriptions.length,pack.lessons.length);
     assert.equal(pack.chapters[18].roles.length,12);
+  }
+});
+
+test("Shinjō walks share the 12 m grid and a throw never resets distance or foot contacts",()=>{
+  const Office=require("./office.js"),stride=require("./stride.js");
+  for(const soft of [false,true])for(const r of [()=>0,()=>.999,Math.random]){
+    const route=Office.route(soft,r);
+    const props=route.flatMap(s=>s.wedge?[s.wedge.kind]:[]);
+    assert.deepEqual(props.sort(),["briefcase","briefcase","trolley","trolley"]);
+    for(const role of [4,6]){
+      const cast=route.flatMap(s=>s.actors).filter(a=>a.kind==="H" && a.role===role);
+      assert.ok(cast.some(a=>a.cargo) && cast.some(a=>!a.cargo));
+    }
+    for(const s of route)for(const a of s.actors){
+      const at=time=>Office.pose(a,time);
+      assert.equal(at(0).distance*2*stride.metres,12);
+      if(a.approachPath){
+        const {launch,release,deadline}=s.wedge;
+        const handoff=at(launch);
+        const track=stride.challenge(s.wedge,"wedge",release,deadline,12,1,{depth:handoff.distance});
+        Office.pursuit(a,track);
+        assert.deepEqual(at(release),handoff);
+        assert.equal(a.approachPath.steps+track.steps,stride.length);
+        assert.ok(a.reveal>release && a.reveal<a.at && at(a.reveal).distance<2);
+        assert.ok(at(a.reveal).attack && !at(a.reveal-.01).attack);
+      }
+      for(let i=1;i<=90;i++) {
+        const prev=at(a.at*(i-1)/90),now=at(a.at*i/90);
+        assert.ok(now.distance<=prev.distance+1e-8 && now.phase>=prev.phase-1e-8);
+      }
+      assert.equal(at(a.at).distance,0);
+    }
   }
 });

@@ -79,9 +79,9 @@ function openContact(kind, i, count) {
 
 function patternTypes(bab, kind, random, min, max, heat) {
   const pick = (list) => list[Math.floor(random() * list.length)];
-  // Rotate all three actions in each block of a tower outage, including
-  // the transition to the next block. The four outages use 6/7/7/8 stages.
-  if (bab === 19 && kind === "cable") {
+  // Rotate all three actions in each block of a tower jam, including
+  // the transition to the next block. The four jams use 6/7/7/8 stages.
+  if (bab === 19 && kind === "office") {
     const length = heat < .3 ? min : heat < .8 ? min+1 : max;
     const stages = [];
     let pool = [];

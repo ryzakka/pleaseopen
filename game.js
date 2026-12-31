@@ -243,7 +243,7 @@ function start() {
     requestAnimationFrame(frame);
     return;
   }
-  if (chapter===officeId) stops=Office.route(reduced);
+  if (chapter===officeId) stops=Office.route(reduced,Math.random,seal);
   else if (chapter === dollId) {
     stops = Dolls.route(seal,reduced,Math.random,lastMusicBox);
     lastMusicBox = stops.find(s=>s.melody).melody;
@@ -1261,7 +1261,7 @@ function drawBoarding() {
     }
     g.translate(-anchor, -281);
     if (turn) drawCabinStep(g, a, pose, turn, anchor);
-    else if (chapter===officeId) sprite(officeFrame(actor.role,clock*5.4),anchor,701,552*chapters[chapter].height[actor.role],pose.light,g);
+    else if (chapter===officeId) officeBoarding(g,actor,clock,anchor,pose.light);
     else if (chapter === dollId) drawLoadInside(g,actor,clock,pose,anchor);
     else if (a.role != null) drawLocal(a, clock, motion, null, 0, 0, g, pose.light);
     else drawResident(a, motion, 0, null, g, pose.light);
@@ -1354,6 +1354,7 @@ function renderScene() {
     threat.reveal < (shut+seal)*npcRate ? t-threat.reveal/npcRate : -1;
   const blow = burst>=0 && burst<.5 ? recoil(burst,39,9) : 0;
   const warehouse = chapter===dollId ? warehouseShock(moving) : null;
+  if (wedge && chapter===officeId) officeGrip(wedge,stop.wedge,t);
   const shock = snag || wedge || warehouse ||
     (!moving && t<shut+seal && rescueShock(stop.rescue,t)) ||
     (blow ? {x:stop.side*blow*5, y:blow*7, dim:Math.abs(blow)*.51} : null) ||
@@ -1440,6 +1441,7 @@ function renderScene() {
   elevator.doors(ctx, jam ? t : progress, shutting || !!jam, reduced, hit, drop, apparition, snag || jam, play);
   if (hit?.type==="slam") buckle(ctx,hit,480,0);
   if (wedge && chapter === dollId) drawPlasticHand(wedge);
+  else if (wedge && chapter===officeId) officeProjectile(wedge,stop,t);
   else if (wedge && chapter !== mineId) drawWedge(ctx,wedge,stop.side,layout.aspect);
   if (snag) drawGrip(ctx,stop.snag,snag,layout.aspect,true);
   if (snare?.kind === "hook") drawChain(snare, t);

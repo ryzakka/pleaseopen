@@ -510,7 +510,7 @@ function drawFold(g,frame,size,light,age,wave) {
 // floor's NPC speed. Share the cage pawl's buffered input and seal deadline.
 function updateWedge(s,prev,now) {
   if (!s.kind && prev<s.launch) fx.throwCrutch();
-  if (prev<s.release && now>=s.release) fx.chain(true);
+  if (prev<s.release && now>=s.release && s.fault!=="office") fx.chain(true);
   for (const [i,step] of s.strokes.entries())
     if (prev<=step.start && now>step.start) fx.hoistTooth(i%5);
   if (s.kind==="cable") {

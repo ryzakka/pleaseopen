@@ -224,19 +224,22 @@ Di latihan penginapan, mode campuran bergantian antara pengejaran dan kamar jang
 
 Pukul 02.46, semua telepon di lantai 50 Menara Shinjō berdering.
 Antar **30 pegawai** ke lobi di lantai 01. Lift membuka pintu sendiri.
-Ada 25 perhentian sebelum lobi. Perhatikan kaca di sisi yang sama dengan
-orang yang mendekat. Dua belas pegawai berbeda muncul dalam setiap
-perjalanan. Penyamar meniru langkah mereka. Mulutnya menganga sesaat
-di kaca sebelum wajahnya kembali normal. Setelah lantai 50, urutan
-pegawai dan penyamar diacak.
+Ada 25 perhentian sebelum lobi. Setiap pegawai dan penyamar menempuh
+lintasan 12 meter yang sama (16 langkah acuan). Kecepatan dan panjang
+langkah berbeda. Dua belas jenis pegawai muncul setiap malam. Perhatikan
+kaca kecil di sisi kiri. Mulut penyamar menganga sesaat di pantulan samar.
 
 Tunggu orang terakhir masuk dan angka bertambah, lalu segera tutup.
-Bila hanya penyamar yang datang, tutup begitu tombol aktif. Pada lantai
-bawah penyamaran bisa bertahan sampai pintu sudah terlambat ditutup.
-Empat kali dalam satu perjalanan, kabel tersangkut di pintu. Ikuti pola
-ketuk, tahan, dan irama pada tombol tutup. Panjang pola meningkat dari
-enam tahap menjadi tujuh, tujuh, lalu delapan tahap. Tidak ada pegawai yang perlu
-dijemput selama gangguan kabel.
+Bila hanya penyamar yang datang, tutup begitu yakin. Pada lantai bawah
+penyamaran bisa bertahan sampai pintu sudah terlambat ditutup.
+
+Empat kali dalam satu perjalanan, penyamar mengikuti seorang pegawai.
+Dua kali ia melempar koper dan dua kali ia mendorong troli arsip ke rel
+pintu. Pegawai biasa juga bisa membawa keduanya. Menutup terlalu awal
+meninggalkan pegawai di luar. Setelah pintu menjepit benda, ikuti pola
+ketuk, tahan, dan irama pada tombol tutup. Keempat pola terdiri dari
+6, 7, 7 dan 8 tahap. Penyamar melanjutkan sisa lintasannya dan baru
+menampakkan wajah aslinya saat sudah dekat.
 
 Di luar jalur masuk, ada enam kejadian setiap malam. Pegawai di depan
 komputer menoleh serempak, mesin fotokopi mencetak wajah, telepon
@@ -1326,7 +1329,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `freight.js` mengatur rute Menara Kasumi, pintu kisi, cuaca, dan penanda hantu pekerja.
 - `shop.js` mengatur waktu, pengunjung, risiko mengintip dan mekanisme pintu gulung. `shopview.js` menampilkan toko, celah pintu, sosok dan adegan fajar.
 - `forest.js` mengatur Stasiun Janggal dengan tiga peron di `lostPlatform.webp`, pose tubuh di `lostSpirits.webp` dan ekspresi di `lostFaces.webp`.
-- `office.js` mengatur rute Menara Shinjō dan waktu penyamaran. `officeView.js` menggambar ruangan, kaca, pegawai, dan penampakan dengan `shinjoRooms.webp`, `shinjoStaff.webp`, `shinjoRear.webp`, `shinjoShift.webp`, `shinjoBack.webp`, dan `shinjoFear.webp`.
+- `office.js` mengatur rute Menara Shinjō dan waktu penyamaran. `officeView.js` menggambar ruangan, kaca, pegawai, dan penampakan dengan `shinjoRooms.webp`, `shinjoStaff.webp`, `shinjoRear.webp`, `shinjoShift.webp`, `shinjoBack.webp`, `shinjoCargo.webp`, dan `shinjoFear.webp`.
 - `metro.js` mengatur perjalanan Yomikawa, kereta seberang, dan perpindahan penumpang. Asetnya ada di `metroCars.webp`, `metroStops.webp`, `metroCast.webp`, dan `metroFaces.webp`.
 - `metroView.js` menggambar panorama, hujan, pencahayaan kabin, dan empat penampakan Yomikawa dengan `metroCity.webp`, `metroLandmarks.webp`, `metroLost.webp`, dan `metroGlass.webp`.
 - `rail.js` mengatur rute, sinyal, pintu geser, pemandangan dan penumpang KRL. Asetnya ada di `carriage.webp`, `villagers.webp`, `platforms.webp`, `railGhosts.webp` dan `railLine.webp`.

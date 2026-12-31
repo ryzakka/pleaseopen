@@ -2,6 +2,7 @@
 // accounting desk, before and after the heads turn.
 function officeFrame(role,phase,ghost=false,rear=false) {
   const step=Math.floor(phase/2)%2;
+  if(ghost && role===4)return [art.shinjoCargo,632+step*313,840,304,411];
   if(role>=6) {
     // Each new apparition has two poses of its own, split across the
     // bottom strips of the front and rear sheets.
@@ -22,14 +23,15 @@ function officeLesson(g) {
   const {width:w,height:h}=g.canvas;
   officePhoto(g,0);
   g.save();
-  g.fillStyle="#06141e99";
-  g.fillRect(w*.57,0,w*.43,h);
-  g.fillStyle="#87a8a9";
-  g.fillRect(.57*w,0,3,h);
-  for(const ghost of [false,true]) {
-    const [img,x,y,sw,sh]=officeFrame(6,0,ghost);
-    g.drawImage(img,x,y,sw,sh,(ghost?.77:.33)*w-.30*h,h*.06,h*.6,h*1.21);
-  }
+  const [img,x,y,sw,sh]=officeFrame(6,0);
+  g.drawImage(img,x,y,sw,sh,w*.54,h*.045,h*.54,h*1.09);
+  const [mask,mx,my,mw,mh]=officeFrame(6,0,true);
+  const pane=[w*.45,h*.16,h*.18,h*.27];
+  g.fillStyle="#091114";g.fillRect(...pane);
+  g.beginPath();g.rect(...pane);g.clip();
+  g.globalAlpha=.76;
+  g.drawImage(mask,mx,my,mw,mh,w*.45-h*.08,h*.175,h*.34,h*.68);
+  g.strokeStyle="#8d8467";g.lineWidth=8;g.strokeRect(...pane);
   g.restore();
 }
 function officeWindows(level,age) {
@@ -158,44 +160,146 @@ function officeIncident(level,time) {
   ctx.restore();
 }
 
-// Keep the near side mirror in the same lane as its owner. The image
-// grows with the body but the pane clips it at the brass frame.
-function officeMirror(level,side,time) {
-  const x=480+side*229;
-  const h=353;
+// One tarnished inspection mirror. Project both lanes into the same pane,
+// keeping the near shoulders below the reflected face of the next visitor.
+function officeMirror(level,time) {
+  const w=104,h=132;
   ctx.save();
-  ctx.beginPath();
-  ctx.translate(x,0);
-  ctx.scale(.82,1);
-  ctx.rect(-74,87,148,h);
-  ctx.clip();
-  ctx.globalAlpha=.24;
-  ctx.fillStyle="#021519";ctx.fillRect(-74,87,148,h);
+  ctx.translate(261,154);
+  ctx.fillStyle="#05080ae6";ctx.fillRect(-w/2-6,-h/2-4,w+12,h+13);
+  ctx.strokeStyle="#635a47";ctx.lineWidth=3;
+  ctx.strokeRect(-w/2-2,-h/2-2,w+4,h+4);
+  ctx.beginPath();ctx.rect(-w/2,-h/2,w,h);ctx.clip();
   ctx.scale(-1,1);
-  ctx.drawImage(art.shinjoRooms,level.hall%3*418+96,Math.floor(level.hall/3)*418+57,174,302,-74,87,148,h);
-  ctx.globalAlpha=1;
-  ctx.fillStyle="#04131a49";ctx.fillRect(-74,87,148,h);
-  const a=level.actors.find(actor=>Math.sign(actor.lane)===side && actor.at>time);
-  if(a) {
-    const m=Office.pose(a,time);
-    const height=standingProjection(m.distance).height;
-    const size=height*chapters[officeId].height[a.role]*.90;
-    const [img,sx,sy,sw,sh]=officeFrame(a.role,m.phase,m.distorted);
+  ctx.globalAlpha=.39;
+  ctx.drawImage(art.shinjoRooms,level.hall%3*418+72,Math.floor(level.hall/3)*418+84,265,204,-w/2,-h/2,w,h);
+  const visible=level.actors.filter(a=>a.at>time);
+  const lanes=new Set();
+  for(const actor of visible) {
+    const lane=Math.sign(actor.lane);
+    if(lanes.has(lane))continue;
+    lanes.add(lane);
+    const m=Office.pose(actor,time);
+    const size=Math.min(207,standingProjection(m.distance).height*.81);
+    const offset=visible.length===1 ? 0 : lane*25;
+    const feet=size*.755+(lanes.size-1)*11;
     ctx.save();
-    // Correct the narrow projection inside the pane, just as actorSpace
-    // does for the owner. Crop the shoulders on tall screens.
-    ctx.scale(1/(.82*layout.aspect),1);
-    ctx.globalAlpha=m.distorted?.92:.75;
-    ctx.filter=m.distorted?"brightness(1.16)":"brightness(.92)";
-    ctx.drawImage(img,sx,sy,sw,sh,-size*.248,238+height*.58-size,size*.496,size);
+    ctx.translate(offset,feet);
+    ctx.scale(1/layout.aspect,1);
+    ctx.globalAlpha=m.distorted?.78:.6;
+    const w=actor===level.breach ? level.wedge : null;
+    if(actor.cargo && (!w || time<w.toss+.34)) {
+      const load=officeLoad(actor,{m,x:0,feet:0,h:size},w,time);
+      const [img,...rect]=officeCarrier(load.cart,load.frame);
+      const width=size*rect[2]/rect[3];
+      ctx.drawImage(img,...rect,-width/2,-size,width,size);
+      if(!w || time<w.toss)officeItem(ctx,load.cart,load.x,load.base,load.size,.84);
+    } else {
+      const [img,x,y,sw,sh]=officeFrame(actor.role,m.phase,m.distorted);
+      const width=size*sw/sh;
+      ctx.drawImage(img,x,y,sw,sh,-width/2,-size,width,size);
+    }
     ctx.restore();
   }
-  ctx.fillStyle="#9ae9f813";ctx.fillRect(-74,87,148,h);
-  ctx.strokeStyle="#a8d8dd33";ctx.lineWidth=7;
-  ctx.beginPath();ctx.moveTo(-60,439);ctx.lineTo(24,88);ctx.stroke();
+  ctx.globalAlpha=1;
+  const patina=ctx.createLinearGradient(-42,-67,43,65);
+  patina.addColorStop(0,"#050f18a8");patina.addColorStop(.4,"#77989619");
+  patina.addColorStop(1,"#0910158c");ctx.fillStyle=patina;
+  ctx.fillRect(-w/2,-h/2,w,h);
+  ctx.strokeStyle="#b3dedb27";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(-53,55);ctx.lineTo(-14,-66);ctx.stroke();
   ctx.restore();
-  ctx.strokeStyle="#141612";ctx.lineWidth=7;ctx.strokeRect(x-61,87,122,h);
-  ctx.strokeStyle="#b7af907b";ctx.lineWidth=1.5;ctx.strokeRect(x-59,89,118,h-4);
+}
+
+function officeCarrier(cart,frame) {
+  return [art.shinjoCargo,Math.round(frame*313.5)+4,cart?424:6,304,409];
+}
+function officeItem(g,cart,x,base,height,light,angle=0,yaw=1) {
+  const rect=cart ? [339,900,258,322] : [37,942,243,214];
+  const width=height*rect[2]/rect[3];
+  g.save();
+  g.translate(x,base-height/2);
+  g.rotate(angle);
+  g.scale(yaw,1);
+  g.filter="brightness("+light+")";
+  g.drawImage(art.shinjoCargo,...rect,-width/2,-height/2,width,height);
+  g.restore();
+}
+function officeBody(a,time) {
+  const m=Office.pose(a,time);
+  const {height,feet}=standingProjection(m.distance);
+  const stride=reduced ? 0 : Math.sin(m.phase*Math.PI*.5);
+  const x=480+projectLane(a).lane*(height*.235+15*(1-height/552))+stride*height*.014;
+  return {m,x,feet,h:height*chapters[officeId].height[a.role]*(1-.013*Math.abs(stride))};
+}
+
+// Both genuine employees and impostors can bring these items. The same
+// grip supplies the launch position, in the actor's uncompressed space.
+function officeLoad(a,body,w,time) {
+  const {m,x,feet,h}=body;
+  const cart=a.cargo==="trolley";
+  const wind=w ? smooth((time-w.launch)/(w.toss-w.launch)) : 0;
+  const reach=smooth((wind-.70)/.3);
+  const frame=wind>.84 ? 3 : wind>.12 ? 2 : Math.floor(m.phase/2)%2;
+  const grip=cart ? 0 : [-.128,-.14,-.22,-.15][frame];
+  const size=h*(cart ? .58 : .227);
+  const base=cart ? feet+h*(.018+.026*reach) : feet+h*([-.4,-.42,-.46,-.53][frame])+size;
+  return {cart,frame,x:x+grip*h,base,size};
+}
+function paintOfficeActor(g,a,body,w,time,light) {
+  const {m,x,feet,h}=body;
+  if(a.cargo && (!w || time<w.toss+.34)) {
+    const load=officeLoad(a,body,w,time);
+    sprite(officeCarrier(load.cart,load.frame),x,feet,h,light,g);
+    if(!w || time<w.toss)officeItem(g,load.cart,load.x,load.base,load.size,light);
+  } else sprite(officeFrame(a.role,m.phase,m.attack),x,feet,h,light,g);
+}
+function officeBoarding(g,a,clock,anchor,light) {
+  const body=officeBody(a,a.at);
+  body.x=anchor;
+  body.m.phase+=(clock-a.at)*5.4;
+  paintOfficeActor(g,a,body,null,clock,light);
+}
+
+// The door edges are 283 canvas units from center at full opening.
+// Keep them against the luggage, then drop it clear on the last stroke.
+function officeGrip(f,w,time) {
+  f.cart=w.kind==="trolley";
+  f.travel=clamp((time-w.toss)/(w.impact-w.toss));
+  f.height=f.cart ? 192 : 109;
+  f.yaw=1-.32*f.crush+.015*f.kick;
+  const width=f.height*(f.cart ? 258/322 : 243/214)*f.yaw;
+  const gap=Math.min(.78,width/(566*layout.aspect));
+  const close=smooth((time-w.impact+.29)/.29);
+  f.aperture=(1-close+gap*close)*(1-f.snap);
+  const hit=reduced || time<w.impact ? 0 : recoil(time-w.impact,39,9);
+  f.y=hit*6-1.6*f.kick;
+  f.x=hit*3;
+  f.dim=Math.abs(hit)*.55+f.kick*.1;
+}
+
+function officeProjectile(f,level,time) {
+  const w=level.wedge,a=level.breach;
+  if(time<w.toss || f.snap>=1)return;
+  const start=officeLoad(a,officeBody(a,w.toss),w,w.toss);
+  const p=f.travel;
+  // Constant floor velocity projects faster near the sill. The case
+  // follows a ballistic arc while the trolley keeps its wheels grounded.
+  const u=p/(1+(1-p)*(f.height/start.size-1));
+  const x=480+(start.x-480)*(1-u);
+  const size=start.size+(f.height-start.size)*u;
+  const y=start.base+(486-start.base)*u;
+  const age=Math.max(0,time-w.impact);
+  const bounce=reduced ? 0 : Math.abs(Math.sin(19*age))*Math.exp(-age*8)*13;
+  const lift=f.cart ? 0 : (reduced?42:122)*4*p*(1-p)+bounce;
+  const turn=reduced ? 0 : Math.sign(a.lane)*(f.cart ? .023*Math.sin(7*p) : .51*Math.sin(2*Math.PI*p));
+  ctx.save();
+  actorSpace();
+  ctx.fillStyle="rgba(0,0,0,"+(.56*u)+")";
+  ctx.beginPath();ctx.ellipse(x,y,size*(f.cart?.49:.7),size*.058,0,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1-f.snap;
+  officeItem(ctx,f.cart,x,y-lift+f.snap*size-.8*f.kick,size,.94,turn,f.yaw);
+  ctx.restore();
 }
 function officeLanding(floor) {
   const level=floor===stop.floor ? stop : stops[index+1];
@@ -212,19 +316,14 @@ function officeLanding(floor) {
   shade.addColorStop(0,"#09101a20");shade.addColorStop(1,"#0305088a");
   ctx.fillStyle=shade;ctx.fillRect(180,0,600,540);
   officeIncident(level,age);
-  for(const side of [-1,1])officeMirror(level,side,age);
+  officeMirror(level,age);
   ctx.save();
   actorSpace();
   for(const a of level.actors.slice().reverse()) {
     if(age>=a.at && a.kind==="H")continue;
     const now=Math.min(age,a.at);
-    const m=Office.pose(a,now);
-    const {height,feet}=standingProjection(m.distance);
-    const k=chapters[officeId].height[a.role];
-    const stride=reduced ? 0 : Math.sin(m.phase*Math.PI*.5);
-    const lane=projectLane(a).lane;
-    const x=480+lane*(height*.235+15*(1-height/552))+stride*height*.014;
-    sprite(officeFrame(a.role,m.phase,m.attack),x,feet,height*k*(1-.013*Math.abs(stride)),m.attack?1.05:.94);
+    const body=officeBody(a,now);
+    paintOfficeActor(ctx,a,body,a===level.breach ? level.wedge : null,now,body.m.attack?1.05:.94);
   }
   ctx.restore();
   ctx.restore();

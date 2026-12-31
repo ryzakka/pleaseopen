@@ -1929,7 +1929,26 @@ const fx = (() => {
     office(kind,side) {
       if (!ac || muted) return;
       const out=inHall(side*.54,.35);
-      if(kind==="phones") {
+      if(kind==="briefcase") {
+        // Sleeve, handle and a low rush across the open doorway.
+        knock(0,.06,out);
+        play(380,1920,.48,.13,.04,true,out,.21);
+        play(420,146,.68,.09,.06,true,out,.09);
+      } else if(kind==="trolley") {
+        for(let i=0;i<8;i++) {
+          const d=i*.127;
+          knock(d,.045+.01*i,out);
+          play(1230+i*157,407,.085,.036,d,true,out);
+        }
+        play(133,68,1.04,.11,0,true,out,.25);
+      } else if(kind==="briefcaseHit") {
+        knock(0,.31,out);knock(.16,.12,out);
+        play(122,33,.32,.25,0,false,out);
+        play(2280,873,.11,.07,.03,true,out);
+      } else if(kind==="trolleyHit") {
+        this.steelSlam(0,1);
+        for(const d of [.07,.15,.29])knock(d,.11,out);
+      } else if(kind==="phones") {
         for(const delay of [0,.19,.48,.67]) {
           const ear=inHall((delay<.4?side:-side)*.8,.41);
           for(const hz of [782,1198,1590]) play(hz,hz-28,.16,.051,delay,false,ear,.004);

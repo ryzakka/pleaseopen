@@ -1784,6 +1784,8 @@ form button {
 #cadence:not([hidden]) + #hint {visibility:hidden}
 #cab.portrait #cadence {bottom:max(19.2%,94px);width:min(296px,91vw)}
 #cab[data-chapter="8"] #cadence {bottom:auto;top:22%}
+/* Leave the obstruction and the hands clearing it in view. */
+#cab[data-chapter="18"] #cadence {bottom:auto;top:max(8%,48px)}
 #cab:not(.portrait):is([data-chapter="6"],[data-chapter="7"],[data-chapter="17"]) #cadence {bottom:3%}
 .cueRow {
   display:flex;align-items:center;height:34px;gap:4cqw;margin-bottom:6px;

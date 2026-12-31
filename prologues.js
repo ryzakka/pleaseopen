@@ -116,7 +116,7 @@ const Prologues = (() => {
         "Mesin absensi masih mencetak kartu milik orang yang sudah meninggal.",
         "Seorang pegawai meninggal setelah tiga malam lembur. Pukul 02.46, semua telepon di lantai 50 berdering.",
         "Aku mengangkat gagang telepon. Suaraku sendiri berbisik, “Jangan biarkan aku masuk.”",
-        "Antar {n} pegawai ke lobi. Awasi kedua kaca. Pantulan penyamar menjerit sesaat. Tutup setelah pegawai terakhir masuk.",
+        "Antar {n} pegawai ke lobi. Awasi kaca kecil di kiri. Pantulan penyamar menjerit sesaat. Tutup setelah pegawai terakhir masuk.",
       ],
     },
     "ms-MY": {

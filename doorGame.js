@@ -58,7 +58,8 @@ function beginDrill(event, kind, now) {
     signal ? deadline-now : p.budget,railProfile(chapter),anchor);
   if (enemy) {
     // Actor poses use NPC clock units. The door uses event seconds.
-    enemy.track = {start:now*npcRate, end:enemy.at, attack:true, sample:clock=>path.sample(clock/npcRate)};
+    if (chapter===officeId) Office.pursuit(enemy,path);
+    else enemy.track = {start:now*npcRate, end:enemy.at, attack:true, sample:clock=>path.sample(clock/npcRate)};
   }
   if (kind === "odd") {
     const marks = event.trail;

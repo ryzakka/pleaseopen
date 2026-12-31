@@ -432,7 +432,7 @@ function bindTraining() {
     el("hint").textContent="";
     right.classList.remove("pushed");
     practisePursuit=true;
-    fault = kind || (chapter===officeId ? "cable" : isRail(chapter) ? "relay" : chapter === shopId ? "shutter" : "odd");
+    fault = kind || (chapter===officeId ? "office" : isRail(chapter) ? "relay" : chapter === shopId ? "shutter" : "odd");
     el("trainingNumber").textContent = digits(chapterNumber(chapter));
     level = {
       chapter, floor:50, number:1, road:0,
