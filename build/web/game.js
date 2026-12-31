@@ -31324,7 +31324,11 @@ function officeBody(a,time) {
   const m=Office.pose(a,time);
   const {height,feet}=standingProjection(m.distance);
   const stride=reduced ? 0 : Math.sin(m.phase*Math.PI*.5);
-  const x=480+projectLane(a).lane*(height*.235+15*(1-height/552))+stride*height*.014;
+  // Once the load is loose, follow it into the shrinking gap. Blend by
+  // distance so a missed beat also advances the lateral part of the step.
+  const lane=projectLane(a).lane;
+  const alignment=a.approachPath ? smooth((2*m.distance-2.5)/(a.remaining-2.5)) : 1;
+  const x=480+lane*alignment*(height*.235+15*(1-height/552))+stride*height*.014;
   return {m,x,feet,h:height*chapters[officeId].height[a.role]*(1-.013*Math.abs(stride))};
 }
 
