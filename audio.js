@@ -881,7 +881,15 @@ const fx = (() => {
         play(83,47,1.88,.14);play(514,175,1.8,.105,0,true);
         for(let i=0;i<5;i++)knock(i*.31,.054);
       }else if(cue==="wind"){
-        play(540,187,4.85,.19,0,true,inHall(random(-.76,.76),.56),.78);
+        const gust=role??.5;
+        const air=inHall(-.64+.98*gust,.56);
+        play(425+gust*230,187,4.85,.115+.123*gust,0,true,air,.78);
+        if(gust>.74)play(830,657,2.6,.022,.15,false,air,.68);
+      }else if(cue==="cable"){
+        const span=inHall(-.61,.64);
+        creak(0,.78,.53,.075,span);
+        play(366,233,1.1,.032,.16,false,span,.13);
+        knock(.17,.082,span);
       }else if(cue==="brake")creak(0,.64,.69,.17);
       else if(cue==="knock" || cue==="pound"){
         for(const d of [0,.166,.51])knock(d,cue==="pound"?.22:.108);
@@ -889,7 +897,17 @@ const fx = (() => {
         const hz=cue==="bell"?824:1176;
         play(hz,hz*.998,cue==="bell"?.67:.09,.093);
         knock(0,.08);
-      }else if(cue==="step")play(210,54,.19,.13,0,true);
+      }else if(cue==="crack"){
+        play(5100,730,.19,.13,0,true);
+        for(const d of [.018,.06,.12])play(3400,2120,.12,.036,d,true);
+      }else if(cue==="step" || cue==="drag"){
+        const boots=typeof role==="object";
+        const out=inHall(boots?role.lane*.85:random(-.28,.28),boots?.19:.56);
+        const drag=cue==="drag";
+        play(drag?928:375,65,drag?.39:.2,boots?.148:.19,0,true,out);
+        play(138,44,.163,boots?.086:.12,0,false,out);
+        play(2180,641,drag?.32:.13,.054,.024,true,out);
+      }
       else if(cue==="key")knock(0,.093);
       else if(cue==="open" || cue==="close"){
         play(1460,320,cue==="open"?.68:.43,.138,0,true);

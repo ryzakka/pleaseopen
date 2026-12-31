@@ -86,7 +86,7 @@ const Rope = (()=>{
   }
   function visit(level){
     return {level,mode:"arrive",age:0,time:0,open:0,x:-1,angle:0,spin:0,sag:0,bounce:0,
-      contact:null,entered:[],impact:-10,walk:0,danger:0,threat:level.actors.find(a=>a.kind==="G")};
+      contact:null,entered:[],impact:-10,shed:-10,surge:-10,travel:0,walk:0,danger:0,threat:level.actors.find(a=>a.kind==="G")};
   }
   function mode(v,name){v.mode=name;v.time=0;v.contact=null;}
   function active(v){
@@ -132,11 +132,26 @@ const Rope = (()=>{
     v.bounce-=15;v.spin-=a.lane*.13;
     emit("safe",a);
   }
+  // Shared phase for boot contact, body weight transfer and painted poses.
+  function gait(a){
+    return a.injured?5:a.move==="panic"?4:3;
+  }
+  function footfall(v,a,i,emit){
+    const side=(i%2?1:-1);
+    v.spin+=side*.042;
+    v.bounce+=i?6:11;
+    emit(a.injured?"drag":"step",a);
+  }
+  function weather(t){
+    // The integral of this gust drives the drift of the flakes in both layers.
+    return .54+.32*Math.cos(t*.83)+.14*Math.cos(t*2.91);
+  }
   // Damped pendulum about the hanger, plus independent cable compliance.
   // Integrate in bounded steps so an impact doesn't depend on the refresh rate.
   function swing(v,dt,acc){
     const l=v.level, load=l.actors.length-v.entered.length;
-    const gravity=32-1.3*load, wind=Math.sin(v.age*3.1+l.wind)*(.07+.16*l.heat);
+    const gravity=32-1.3*load, wind=Math.sin(v.age*3.1+l.wind)*(.07+.16*l.heat)
+      +.43*(weather(v.timeline??v.age)-.54)*(1+l.heat);
     for(let left=dt;left>0;left-=1/120){
       const h=Math.min(left,1/120);
       v.spin+=(acc+wind-gravity*Math.sin(v.angle)-2.14*v.spin)*h;
@@ -146,7 +161,7 @@ const Rope = (()=>{
     }
   }
   function tick(v,dt,emit=()=>{}){
-    const l=v.level,g=v.threat,before=v.time;
+    const l=v.level,g=v.threat,before=v.time,lastX=v.x;
     v.age+=dt;v.time+=dt;
     const t=v.time,passed=x=>before<x && t>=x;
     let force=0;
@@ -154,15 +169,16 @@ const Rope = (()=>{
       const u=limit(t/l.approach);
       v.x=-((1-u)**2);
       force=-.55/(l.approach**2);
-      if(passed(.05))emit("motor");
-      if(passed(l.approach-.45))emit("brake");
+      if(passed(.05) && l.odd!=="tracks")emit("motor");
+      if(passed(l.approach-.45) && l.odd!=="tracks")emit("brake");
       if(u>=1){
-        v.spin-=.24;v.bounce=20;emit("bell");
+        v.spin-=.24;v.bounce=20;v.shed=v.age;
+        emit(l.odd==="tracks"?"drag":"bell");
         mode(v,l.odd?"omen":"inspect");
       }
     }else if(v.mode==="omen"){
-      if(passed(.25))emit(l.odd==="tracks"?"open":"knock");
-      if(passed(.82))emit("slam");
+      if(passed(.25)){v.knock=v.age;emit(l.odd==="tracks"?"step":"knock");}
+      if(passed(.82)){v.impact=v.age;emit(l.odd==="tracks"?"step":"slam");}
       if(l.odd==="return"){
         v.x=.27*Math.sin(Math.PI*limit(t/1.7))**2;
         force=1.6*Math.cos(t*3.7);
@@ -179,6 +195,7 @@ const Rope = (()=>{
       if(t>=.78){v.offset=v.x;mode(v,"depart");}
     }else if(v.mode==="brake"){
       v.x*=Math.exp(-dt*9);
+      force=-1.1*Math.exp(-8*t);
       if(t>.42){v.x=0;mode(v,"inspect");}
     }else if(v.mode==="open"){
       v.open=limit(t/.69);v.walk=t;
@@ -187,7 +204,10 @@ const Rope = (()=>{
         if(l.rescue && a===l.actors.at(-2) && t>=a.start+.26){
           fight(v,"rescue",emit);return;
         }
-        if(passed(a.start) || passed(a.start+.42))emit("step");
+        const steps=gait(a);
+        for(let i=0;i<steps;i++){
+          if(passed(a.start+(a.at-a.start)*(i+.52)/steps))footfall(v,a,i,emit);
+        }
         if(passed(a.at))admit(v,a,emit);
       }
       if(g){
@@ -201,6 +221,7 @@ const Rope = (()=>{
         v.remaining-=rhythm.advancePattern(p,dt);
         if(rhythm.crossedBeat(p,old))emit("beat");
         if(p.mistakes!==(v.faults||0)){
+          v.surge=v.age;
           v.faults=p.mistakes;v.impact=v.age;v.remaining-=.32;emit("slam");
         }
         v.danger=limit(1-v.remaining/(p.budget+.7));
@@ -213,13 +234,18 @@ const Rope = (()=>{
     }else if(v.mode==="escape"){
       const a=l.actors.at(-2);
       v.walk=a.start+.26+t;
+      if(passed(.18) || passed(.47))emit("step",a);
       if(passed(.62))admit(v,a,emit);
       v.danger=limit((t-.63)/(l.soft?1.22:.88));
       if(passed(.76))emit("rush");
       if(v.danger===1)catchPlayer(v,emit);
     }else if(v.mode==="shut"){
       v.open=Math.max(0,v.seal-t/.46);
-      if(passed(.35)){v.impact=v.age;emit(g?"pound":"slam");}
+      // The mechanical stop coincides with the last visible gap, even on a partial close.
+      if(v.seal>0 && passed(v.seal*.46)){
+        v.impact=v.age;emit(g && v.danger>.32?"pound":"slam");
+        if(g && v.danger>.72)emit("crack");
+      }
       if(t>=.62){mode(v,"depart");emit("motor");}
     }else if(v.mode==="depart"){
       const u=limit(t/l.departure);
@@ -232,10 +258,12 @@ const Rope = (()=>{
     if(v.mode==="fight" && v.event==="tracks" && Math.floor(v.danger*13)>(v.prints||0)){
       v.prints=Math.floor(v.danger*13);emit("step");
     }
-    if(v.impact===v.age){v.spin+=.32;v.bounce=31;}
+    if(v.impact===v.age){v.spin+=.32;v.bounce=31;v.shed=v.age;}
+    v.travel+=v.x-lastX;
+    if(v.mode==="arrive" && l.odd!=="tracks" && passed(l.approach*.62) && l.wind>3.9)emit("cable");
     swing(v,dt,force);
   }
-  return {sheets,anomalies,route,visit,active,press,release,tick,holdTime,limit};
+  return {sheets,anomalies,gait,weather,route,visit,active,press,release,tick,holdTime,limit};
 })();
 if(typeof module!=="undefined")module.exports=Rope;
 
@@ -247,7 +275,7 @@ function ropeSound(event,actor){
   }else if(event==="caught"){
     killer=actor;state="caught";cab.classList.add("breach");
     fx.stopEffects();fx.rope(event,actor.role);
-  }else fx.rope(event);
+  }else fx.rope(event,actor);
 }
 function ropeControls(v){
   const mode=v.mode,w=words.rope;
@@ -293,7 +321,8 @@ function updateRope(dt){
     if(carrier.time>3)return finishRope(false);
     return;
   }
-  if(Math.floor(t/3.2)!==Math.floor((t-dt)/3.2) && state==="visit")fx.rope("wind");
+  if(state==="visit" && Math.floor(t/3.2)!==Math.floor((t-dt)/3.2))
+    fx.rope("wind",Rope.weather(t+.78));
   carrier.timeline=t;
   const result=Rope.tick(carrier,dt,ropeSound);
   if(result==="lost")return finishRope(true);
@@ -302,7 +331,9 @@ function updateRope(dt){
     if(people.length)missedFloors.push({people});
     missed+=people.length;
     if(++index<stops.length){
+      const travel=carrier.travel;
       stop=stops[index];carrier=Rope.visit(stop);
+      carrier.travel=travel;carrier.timeline=t;
     }else{
       carrier.mode="dawn";carrier.time=0;fx.rope("bell");
     }

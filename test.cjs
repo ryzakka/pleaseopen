@@ -9050,3 +9050,50 @@ test("A missed Kurotake pattern or an unsealed cabin causes a breach, a wrong in
     assert.equal(result,"lost");assert.equal(hits,1);
   }
 });
+test("Kurotake boots, cable and door stop follow the same travel at different refresh rates",()=>{
+  for(const dt of [1/25,1/60]){
+    for(const mood of ["quiet","panic","hurt"]){
+      const l=Rope.route()[0],a=l.actors[0];
+      a.move=mood;a.injured=mood==="hurt";
+      const v=Rope.visit(l),sounds=[];
+      const emit=(key,who)=>sounds.push([key,who,v.open,v.age]);
+      const advance=()=>Rope.tick(v,dt,emit);
+      while(v.mode==="arrive")advance();
+      assert.ok(Math.abs(v.travel-1)<.00001);
+      assert.equal(v.shed,v.age);
+      ropeTap(v,emit);
+      while(!v.entered.length)advance();
+      const steps=sounds.filter(([key,who])=>who===a && key===(a.injured?"drag":"step"));
+      assert.equal(steps.length,Rope.gait(a));
+      assert.ok(steps.every(s=>s[2]===1));
+      ropeTap(v,emit);
+      while(v.mode==="shut")advance();
+      const impacts=sounds.filter(s=>s[0]==="slam");
+      assert.equal(impacts.length,1);
+      assert.equal(impacts[0][2],0);
+      assert.equal(impacts[0][3],v.shed);
+    }
+  }
+});
+test("The empty platform gives away the approaching footsteps without a motor or brake",()=>{
+  const l={...Rope.route()[1],odd:"tracks"},v=Rope.visit(l);
+  const heard=[];
+  for(let i=0;i<200 && v.mode!=="fight";i++)Rope.tick(v,.04,key=>heard.push(key));
+  assert.deepEqual(heard,["drag","step","step","slam"]);
+});
+test("A close shave preserves the last lunge and cracks the pane once, after the gap closes",()=>{
+  for(const threshold of [.24,.8]){
+    const v=Rope.visit(Rope.route()[1]),hits=[];
+    const emit=k=>{if(k==="crack")hits.push([v.open,v.danger])};
+    while(v.mode==="arrive")Rope.tick(v,.02,emit);
+    ropeTap(v,emit);
+    while(v.danger<threshold)Rope.tick(v,.02,emit);
+    const distance=v.danger;
+    ropeTap(v,emit);
+    for(let i=0;i<30;i++){
+      Rope.tick(v,.02,emit);
+      assert.equal(v.danger,distance);
+    }
+    assert.deepEqual(hits,threshold>.72?[[0,distance]]:[]);
+  }
+});
