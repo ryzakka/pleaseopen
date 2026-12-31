@@ -95,6 +95,11 @@ Delapan belas pasang sandal|Lapan belas pasang selipar|Eighteen pairs of sandals
 Aku membuka pintu. Kali ini kami melangkah keluar bersama.|Aku membuka pintu. Kali ini kami keluar bersama-sama.|I slid the doors open. This time we stepped outside together.|戸を開けた。今度は皆で外へ出た。|我拉开门。这次我们一起走了出去。|문을 열었다. 이번에는 모두 함께 밖으로 나갔다.
 Di balik pintu kertas|Di sebalik pintu kertas|Beyond the paper doors|障子の向こう|纸门之外|종이문 너머
 Lonceng terakhir sudah lama reda. Aku masih mendengar ketukan.|Loceng terakhir sudah lama senyap. Aku masih terdengar ketukan.|The last bell faded long ago. I can still hear the knocking.|最後の鐘はとうに消えた。まだ戸を叩く音がする。|钟声早已消散。我还听得见敲门声。|마지막 종소리가 사라진 지 오래다. 아직도 문 두드리는 소리가 들린다.
+Kutempelkan telingaku ke kaca. Mesin sudah berhenti.|Kutekapkan telinga pada kaca. Enjin sudah berhenti.|I put my ear to the glass. The motor had gone quiet.|窓に耳を当てた。もうモーターの音はしない。|我把耳朵贴在玻璃上。马达已经停了。|유리에 귀를 댔다. 모터 소리가 멎었다.
+Teh untuk Semua|Teh untuk Semua|Enough Tea for Everyone|みんなのお茶|每个人的热茶|모두의 찻잔
+Kuhitung cangkir yang mengepul. Tak ada yang kurang.|Kukira cawan yang berwap. Cukup untuk semua.|I counted the steaming cups. One for each of us.|湯気の立つ紙コップを数えた。全員分ある。|我数了数冒着热气的杯子。一个也不少。|김이 나는 종이컵을 세었다. 한 사람에 하나씩.
+Ketukan Terakhir|Ketukan Terakhir|The Last Knock|最後のノック|最后的敲击|마지막 노크
+Baru saat itulah aku mendengar ketukan dari kabin yang kulepas.|Barulah kudengar ketukan dari kabin yang kulepaskan.|Only then did I hear the knock from the car I had sent away.|送り出したゴンドラの窓を叩く音が、今になって聞こえた。|这时我才听见，那节被我送走的车厢里有人敲窗。|그제야 내가 떠나보낸 곤돌라에서 창문 두드리는 소리가 들렸다.
 `;
   const photos = `
 Telur dadar hari Minggu selalu dibuat berdua.|Setiap Ahad, telur dadar dimasak berdua.|Sunday omelettes were always a job for two.|日曜の卵焼きはいつも二人で作った。|周日的煎蛋总是两个人一起做。|일요일 달걀말이는 늘 둘이 만들었다.

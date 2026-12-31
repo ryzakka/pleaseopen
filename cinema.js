@@ -18,6 +18,7 @@ const districts = [
   ["暁山","Akatsuki-yama","1-1-7"],
 ];
 function streetAddress(n) {
+  if(n===15)return ["長野県黒岳山麓駅2丁目1番6号","2-1-6 Kurotake Sanroku, Nagano"];
   const [area, roman, block] = districts[n];
   const [a, b, c] = block.split("-");
   return [
@@ -29,6 +30,7 @@ if (typeof module !== "undefined") module.exports = { streetAddress };
 
 // The same 3:2 negatives are used in the selector, strip and opening shot.
 function streetPhoto(g, n) {
+  if(n===ropeId)return ropePhoto(g);
   if(n===shrineId)return shrineStill(g,art.shrineYard);
   if(n===shinkId)return shinkPhoto(g,2);
   if (n===ventId) return printTile(g,art.ventFilm,0);
@@ -48,6 +50,7 @@ function printTile(g, sheet, n) {
     0, 0, g.canvas.width, g.canvas.height);
 }
 function hallPhoto(g, n) {
+  if(n===ropeId)return ropePhoto(g,"close");
   if(n===shrineId)return shrineStill(g,art.shrineHall);
   if(n===shinkId)return shinkPhoto(g,0);
   if (n===ventId) return printTile(g,art.ventFilm,1);
@@ -60,6 +63,7 @@ function hallPhoto(g, n) {
 }
 function lessonPhoto(g, page) {
   const { width: w, height: h } = g.canvas;
+  if (page===10)return ropePhoto(g,"close");
   if (page===9)return shrineLesson(g);
   if (page===6) return ventPhoto(g);
   if (page===7)return shinkPhoto(g,1);
@@ -107,10 +111,10 @@ function setPrint(canvas, n, tutorial) {
     inscription.lang = "ja";
     frame.append(inscription);
   }
-  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子"][n]
+  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子","索道"][n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = [..."一二三四五六七八九十","十一","十二","十三","十四","十五"][tutorial?n:chapterNumber(n)-1];
+  seal.textContent = [..."一二三四五六七八九十","十一","十二","十三","十四","十五","十六"][tutorial?n:chapterNumber(n)-1];
   if (seal.textContent.length > 1) seal.style.height = "2.5em";
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
@@ -180,8 +184,7 @@ function filmstrip(tutorial, current) {
 }
 
 // Keep the selected frame visible without scrolling the whole dialog.
-function revealChapter() {
-  const strip = el("chapters");
+function revealChapter(strip = el("chapters")) {
   const selected = strip.querySelector('[aria-pressed="true"]');
   if (!selected || strip.scrollWidth <= strip.clientWidth) return;
   const frame = selected.getBoundingClientRect(), view = strip.getBoundingClientRect();
@@ -216,10 +219,10 @@ function chapterCard(n) {
   el("warning").textContent = locked ? chapterRequirement(previous, n) : c.warning;
   el("enter").disabled = locked || !ready;
   el("chapterGuide").hidden = locked || !ready;
-  el("enter").textContent = !ready ? words.loading : n===shrineId ? words.shrine.enter : n===shinkId ? words.shink.enter : n===ventId ? words.vent.enter : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
+  el("enter").textContent = !ready ? words.loading : n===ropeId ? words.rope.enter : n===shrineId ? words.shrine.enter : n===shinkId ? words.shink.enter : n===ventId ? words.vent.enter : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))
-    : logbook.record(n) == null ? n===shrineId ? words.shrine.goal : n===shinkId ? words.capacity(c.target)+"  /  08 → 01" : n===ventId ? words.ventRecord(Vent.rooms,c.target) : words.capacity(c.target) + (n===mineId ? "  /  B50\u00a0↑\u00a000" : "  /  50 → 01")
+    : logbook.record(n) == null ? n===ropeId ? words.rope.goal : n===shrineId ? words.shrine.goal : n===shinkId ? words.capacity(c.target)+"  /  08 → 01" : n===ventId ? words.ventRecord(Vent.rooms,c.target) : words.capacity(c.target) + (n===mineId ? "  /  B50\u00a0↑\u00a000" : "  /  50 → 01")
     : words.record(logbook.latest[scoreSlot(n)], logbook.record(n), c.target);
   setPrint(el("photo"), n, false);
   filmstrip(false, n);
@@ -257,6 +260,7 @@ function guidePage(n) {
   setPrint(el("example"), n, true);
   filmstrip(true, n);
   if (!el("help").open) el("help").showModal();
+  revealChapter(el("lessons"));
 }
 
 function drawRain(g, age) {
@@ -300,7 +304,8 @@ function showOpening() {
     const age = (now - origin) / 1000;
     if (age >= 6.4) return finishOpening();
     if (!reduced && age < 4.8 && age - last > 1/30) {
-      drawRain(g, age);
+      if(chapter===ropeId){g.clearRect(0,0,756,504);ropeSnow(g,756,504,age,.48,true);}
+      else drawRain(g, age);
       last = age;
     }
     openingFrame = requestAnimationFrame(project);
@@ -470,7 +475,7 @@ function lastPassenger(g, actor) {
 // epilogue must never replace the ghost, the score or the surviving cast.
 function prepareResult(lost, landing) {
   const c = chapters[chapter];
-  const bus = !isLift(chapter) && chapter!==ventId && chapter!==shinkId && chapter!==shrineId;
+  const bus = !isLift(chapter) && chapter!==ventId && chapter!==shinkId && chapter!==shrineId && chapter!==ropeId;
   const status = lost ? "lost" : bus ? "stopped" : !missed ? "saved"
     : passengers.length ? "arrived" : "empty";
   el("result").dataset.end = status;
@@ -482,7 +487,7 @@ function prepareResult(lost, landing) {
   const seal = document.createElement("b");
   seal.textContent = "終";
   const inscription = {
-    lost: chapter===shrineId ? "逢魔時" : chapter===shinkId ? "感染者" : chapter===ventId ? "天井裏の影" : "最後の乗客", stopped: "運行終了", saved: "全員生還",
+    lost: chapter===ropeId ? "雪の亡霊" : chapter===shrineId ? "逢魔時" : chapter===shinkId ? "感染者" : chapter===ventId ? "天井裏の影" : "最後の乗客", stopped: "運行終了", saved: "全員生還",
     arrived: "残された人々", empty: "静寂",
   };
   el("scrollTitle").replaceChildren(inscription[status], seal);
@@ -490,7 +495,10 @@ function prepareResult(lost, landing) {
   photo.width = 900;
   photo.height = 600;
   const g = photo.getContext("2d");
-  if (chapter===shrineId) {
+  if (chapter===ropeId) {
+    if(lost)ropeFace(g,killer.role,0);
+    else ropePhoto(g,missed?"empty":"dawn");
+  } else if (chapter===shrineId) {
     if(lost)shrineFace(g,killer.role,.25);
     else shrineOutcome(g,!missed);
   } else if (chapter===shinkId) {

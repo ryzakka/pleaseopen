@@ -384,7 +384,7 @@ function finishShrine(lost){
   el("clue").hidden=false;
   el("clue").textContent=lost && vigil.fight ? (vigil.fight.rescue?w.rescue:w.mimic) :
     lost && vigil.odd ? w.advice : c[lost?"warning":missed?"waiting":"outside"];
-  el("next").hidden=true;
+  el("next").hidden=lost;
   el("retry").textContent=lost?words.retry:words.replay;
   el("retry").classList.toggle("primary",lost);
   el("epilogue").hidden=true;
@@ -393,5 +393,5 @@ function finishShrine(lost){
   const ending=storyEnding(logbook.latest,words);
   el("summary").textContent+=" "+words.total(logbook.latest.reduce((n,v)=>n+v,0),!!ending,rescueTotal);
   menuLabel();
-  playMemory(ending,recordChapter(shrineId,passengers,missedFloors.flatMap(s=>s.people)));
+  playMemory(null,recordChapter(shrineId,passengers,missedFloors.flatMap(s=>s.people)));
 }

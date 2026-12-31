@@ -6,7 +6,7 @@ let distressFrame = null;
 // Only unlisted stops have a lead-in. Normal passengers and the mannequin
 // inspection window must never give away the identity of the visitor.
 function impendingJam() {
-  if (reduced || chapter===shrineId || chapter===shinkId || chapter===ventId || chapter === shopId) return null;
+  if (reduced || chapter===ropeId || chapter===shrineId || chapter===shinkId || chapter===ventId || chapter === shopId) return null;
   if (state === "travel" && stop.snag)
     return Distress.warning(stop.snag.release - (t-hold));
   if (state !== "visit" || isFinite(shut)) return null;
@@ -26,7 +26,7 @@ function drillProgress(event) {
   return index / Math.max(1,stops.length-2);
 }
 function doorTarget() {
-  if (chapter===shrineId || chapter===shinkId || chapter===ventId) return;
+  if (chapter===ropeId || chapter===shrineId || chapter===shinkId || chapter===ventId) return;
   if (state === "travel" && stop.snag && t-hold >= stop.snag.release)
     return [stop.snag, "cage", t-hold];
   if (state !== "visit") return;
@@ -208,6 +208,7 @@ function bindDoorActions() {
   }
   function cancel(id) {
     const c = contacts.get(id);
+    if(c?.rope)Rope.release(c.rope,id,ropeSound,true);
     if(c?.shrine)Shrine.release(c.shrine,id,true);
     if(c?.train)Shink.release(c.train,id);
     if (c?.vent) Vent.release(c.vent,id);
@@ -219,7 +220,8 @@ function bindDoorActions() {
     const c = contacts.get(id);
     if (!c) return;
     contacts.delete(id);
-    if(c.shrine)Shrine.release(c.shrine,id);
+    if(c.rope)Rope.release(c.rope,id,ropeSound);
+    else if(c.shrine)Shrine.release(c.shrine,id);
     else if(c.train)Shink.release(c.train,id);
     else if (c.vent) Vent.release(c.vent,id);
     else if (c.shop) releaseShop(c.shop, false);
@@ -238,6 +240,14 @@ function bindDoorActions() {
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
       if (e.button !== 0) return;
+      if(chapter===ropeId && state==="visit" && !el("trainer").open){
+        e.preventDefault();
+        if(e.isPrimary && !open && Rope.press(carrier,e.pointerId,ropeSound)){
+          contacts.set(e.pointerId,{rope:carrier});
+          button.setPointerCapture(e.pointerId);
+        }
+        return;
+      }
       if(chapter===shrineId && state==="visit" && !el("trainer").open){
         e.preventDefault();
         if(movePanel(open,e.pointerId))button.setPointerCapture(e.pointerId);
@@ -280,6 +290,11 @@ function bindDoorActions() {
     for (const name of ["pointercancel","lostpointercapture"])
       button.addEventListener(name, e => cancel(e.pointerId));
     button.onclick = e => {
+      if(chapter===ropeId){
+        if(state==="visit" && !e.detail && !e.pointerType && Rope.press(carrier,"click",ropeSound))
+          Rope.release(carrier,"click",ropeSound);
+        return;
+      }
       if(chapter===shrineId){
         if(state==="visit" && !e.detail && !e.pointerType && movePanel(open,"click"))finish("click");
         return;
@@ -321,6 +336,12 @@ function bindDoorActions() {
     };
   }
   document.addEventListener("keydown", e => {
+    if(chapter===ropeId && state==="visit" && !el("trainer").open &&
+        (e.code==="Space" || e.code==="Enter" && e.target===closeButton)){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(!e.repeat && Rope.press(carrier,e.code,ropeSound))contacts.set(e.code,{rope:carrier});
+      return;
+    }
     if(state==="visit" && chapter===dollId && stop.melody && e.code==="Enter" && e.target===closeButton){
       e.preventDefault();
       if(!e.repeat) closeLift();

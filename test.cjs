@@ -1516,7 +1516,7 @@ test("Story progress unlocks in order, remembers personal bests and keeps the tr
   progress.complete(2, 15);
   progress.complete(6, 13);
   assert.equal(progress.unlocked(), 6);
-  assert.equal(progress.best.length, 13);
+  assert.equal(progress.best.length, 14);
 });
 
 test("Each chapter has a distinct cabin and long windows inside each sliding door", () => {
@@ -1658,7 +1658,7 @@ test("All three endings use the latest completed runs, including zero survivors"
     const log = progressLog();
     assert.ok(log.available(5));
     assert.equal(log.unlocked(), 8);
-    assert.deepEqual(log.latest, [...previous,null,null,null,null,null,null,null,null]);
+    assert.deepEqual(log.latest, [...previous,null,null,null,null,null,null,null,null,null]);
     log.complete(8, 0);
     assert.equal(storyEnding(log.latest), null);
     assert.equal(storyEnding([13, 13, 13, 13]), null);
@@ -1675,6 +1675,7 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(12,18);
     log.complete(13,44);
     log.complete(14,18);
+    log.complete(15,30);
     assert.equal(storyEnding(log.latest).title, "True Ending");
     log.complete(0, 12);
     assert.equal(storyEnding(progressLog().latest).title, "Normal Ending");
@@ -1690,7 +1691,8 @@ test("All three endings use the latest completed runs, including zero survivors"
     log.complete(12,9);
     log.complete(13,22);
     log.complete(14,9);
-    assert.equal(storyEnding(log.latest).total, 142);
+    log.complete(15,15);
+    assert.equal(storyEnding(log.latest).total, 157);
     assert.equal(storyEnding(log.latest).title, "Normal Ending");
     log.complete(2, 1);
     assert.equal(storyEnding(progressLog().latest).title, "Bad Ending");
@@ -2187,14 +2189,14 @@ test("Translation preserves the three endings, rescue thresholds and film frames
   for (const pack of Object.values(languages)) {
     assert.equal(storyEnding([13, 13, 13, 13], pack), null);
     for (const [counts, index] of [
-      [[13, 13, 12, 11, 0, 0, 12, 13, 14, 13, 9, 22, 9], 0],
-      [[13, 13, 13, 11, 0, 0, 12, 13, 14, 13, 9, 22, 9], 1],
-      [[13, 13, 15, 17, 20, 22, 23, 26, 28, 25, 18, 44, 18], 1],
-      [[13, 13, 15, 17, 20, 22, 24, 26, 28, 25, 18, 44, 18], 2],
+      [[13, 13, 12, 11, 0, 0, 12, 13, 14, 13, 9, 22, 9, 15], 0],
+      [[13, 13, 13, 11, 0, 0, 12, 13, 14, 13, 9, 22, 9, 15], 1],
+      [[13, 13, 15, 17, 20, 22, 23, 26, 28, 25, 18, 44, 18, 30], 1],
+      [[13, 13, 15, 17, 20, 22, 24, 26, 28, 25, 18, 44, 18, 30], 2],
     ]) {
       const ending = storyEnding(counts, pack);
       assert.equal(ending.index, index);
-      assert.equal(ending.time, ["23.46", "05.13", "05.14"][index]);
+      assert.equal(ending.time, ["23.46", "06.01", "06.02"][index]);
       assert.equal(ending.title, pack.endings[index].title);
       assert.equal(ending.voice, pack.endings[index].voice);
       assert.equal(ending.last, pack.endings[index].last);
@@ -2988,7 +2990,7 @@ test("Each opening has a unique Japanese address matching its romanized block nu
 test("Guide lessons follow playable chapters, including both travel milestones and tester access", () => {
   const { campaign } = require("./story.js");
   const log = progressLog();
-  const unlockAt = [1, 1, 1, 3, 5, 7, 9, 10, 14, 15];
+  const unlockAt = [1, 1, 1, 3, 5, 7, 9, 10, 14, 15, 16];
   for (const [index, id] of campaign.entries()) {
     const available = unlockAt.filter(first => first <= index + 1).length;
     for (const page of unlockAt.keys()) assert.equal(log.lessonAvailable(page), page < available);
@@ -3007,7 +3009,7 @@ test("Guide lessons follow playable chapters, including both travel milestones a
 
 test("The illustrated guide has a title, instructions and a warning in each language", () => {
   for (const pack of Object.values(languages)) {
-    assert.equal(pack.lessons.length, 10);
+    assert.equal(pack.lessons.length, 11);
     assert.match(pack.lessons[5][1], /07/);
     for (const page of pack.lessons) {
       assert.equal(page.length, 3);
@@ -3269,7 +3271,7 @@ test("Train records do not change a completed story or the Kisaragi high score",
     assert.equal(busRecord().best, 8);
     assert.equal(busRecord("pleaseopen.rail.1").best, 72);
     const log = progressLog();
-    assert.deepEqual(log.latest, [...targets.slice(0,7),null,null,null,null,null,null]);
+    assert.deepEqual(log.latest, [...targets.slice(0,7),null,null,null,null,null,null,null]);
     log.complete(9, 26);
     assert.equal(storyEnding(log.latest), null);
     log.complete(10, 28);
@@ -3278,11 +3280,12 @@ test("Train records do not change a completed story or the Kisaragi high score",
     log.complete(12,18);
     log.complete(13,44);
     log.complete(14,18);
+    log.complete(15,30);
     log.complete(7, 25);
     log.complete(7, 72);
     assert.equal(log.available(7), true);
     assert.deepEqual(log.latest, targets);
-    assert.equal(storyEnding(log.latest).total, 283);
+    assert.equal(storyEnding(log.latest).total, 313);
   } finally {
     if (old) global.localStorage = old;
     else delete global.localStorage;
@@ -3405,12 +3408,12 @@ test("Forest close-ups match the selected spirit and reduced motion adds two sec
   }
 });
 
-test("The fifteen chapters retain stable scene IDs, with bus and rail milestones in order", () => {
+test("The sixteen chapters retain stable scene IDs, with bus and rail milestones in order", () => {
   const { busRecord } = require("./bus.js");
   const { campaign, following, chapterNumber, milestones } = require("./story.js");
   assert.deepEqual(campaign.map(id=>allChapters[id].name),[
     "Apartemen Tua","Apartemen Baru","Minimarket","Pusat Perbelanjaan","Bus Terakhir",
-    "Sekolah","KRL Malam","Rumah Sakit","Rumah Sakit Jiwa","Shinkansen","Pabrik Industri","Proyek Terbengkalai","Tambang Batu Bara","Gudang Manekin","Kuil Jepang"
+    "Sekolah","KRL Malam","Rumah Sakit","Rumah Sakit Jiwa","Shinkansen","Pabrik Industri","Proyek Terbengkalai","Tambang Batu Bara","Gudang Manekin","Kuil Jepang","Kereta Gantung"
   ]);
   assert.deepEqual(milestones,{6:25,7:32});
   const bus=busRecord(), train=busRecord("pleaseopen.rail.1");
@@ -4242,7 +4245,9 @@ test("A nine-chapter save opens Kasumi without mixing its score with train or sh
     assert.equal(storyEnding(read().latest),null);
     read().complete(13,44);
     read().complete(14,18);
-    assert.equal(storyEnding(read().latest).total,283);
+    assert.ok(read().available(15) && read().lessonAvailable(10));
+    read().complete(15,30);
+    assert.equal(storyEnding(read().latest).total,313);
   } finally {if(old)global.localStorage=old;else delete global.localStorage;}
 });
 
@@ -6312,7 +6317,7 @@ test("Fault escalation and release windows follow the four campaign bands", () =
   }
 });
 
-test("Tester runs open all 15 chapters and keep player saves and survival records isolated", () => {
+test("Tester runs open all 16 chapters and keep player saves and survival records isolated", () => {
   const { busRecord } = require("./bus.js");
   const old = global.localStorage;
   const saved = new Map();
@@ -6329,12 +6334,12 @@ test("Tester runs open all 15 chapters and keep player saves and survival record
     const temp = progressLog(busRecord(null),busRecord(null),true);
     assert.equal(temp.record(0),null);
     assert.equal(temp.bus.best,0);
-    for(let n=0;n<15;n++) {
+    for(let n=0;n<16;n++) {
       assert.equal(temp.prerequisite(n),null);
       assert.ok(temp.available(n));
       assert.ok(!temp.cleared(n));
     }
-    assert.ok(!temp.available(15));
+    assert.ok(!temp.available(16));
     temp.complete(11,25);
     temp.complete(8,16);
     temp.bus.note(80);
@@ -6432,7 +6437,7 @@ test("Chapter cards and transport summaries use localized counts and actions", (
 
 test("Legacy hospital tapes distinguish nurses from doctors in both separation scenes", () => {
   const context = {
-    Album, FilmText, reelOrder:require("./story.js").reelOrder, ventId:12, shopId:8, mineId:10, dollId:11,
+    Album, FilmText, reelOrder:require("./story.js").reelOrder, ropeId:15, ventId:12, shopId:8, mineId:10, dollId:11,
     document:{documentElement:{}}, digits:n=>String(n).padStart(2,"0"), isLift:c=>c===3
   };
   require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("./recordings.js"),"utf8"),context);
@@ -6456,12 +6461,12 @@ test("Legacy hospital tapes distinguish nurses from doctors in both separation s
 test("The archive has a full voice, both endings and every keepsake in six languages", () => {
   assert.deepEqual(Object.keys(FilmText),Object.keys(languages));
   for (const copy of Object.values(FilmText)) {
-    for (const [section,count] of Object.entries({labels:14,chapters:75,photos:24,ties:15,separated:12,nurse:3})) {
+    for (const [section,count] of Object.entries({labels:14,chapters:80,photos:24,ties:15,separated:12,nurse:3})) {
       assert.equal(copy[section].length,count);
       assert.ok(copy[section].every(text=>typeof text==="string" && text.trim().length));
     }
     const titles=copy.chapters.filter((_,i)=>i%5===1||i%5===3);
-    assert.equal(new Set(titles).size,30);
+    assert.equal(new Set(titles).size,32);
   }
 });
 
@@ -7308,8 +7313,8 @@ test("A missed grip costs one person, but only a breach ends the chapter",()=>{
 
 test("The new slot preserves factory access and the original twelve film rows",()=>{
   const {reelOrder,campaign,scoreSlot}=require("./story.js");
-  assert.deepEqual(campaign.slice(7),[3,12,13,5,9,10,11,14]);
-  assert.deepEqual(reelOrder,[0,1,8,2,6,4,7,3,5,9,10,11,12,13,14]);
+  assert.deepEqual(campaign.slice(7),[3,12,13,5,9,10,11,14,15]);
+  assert.deepEqual(reelOrder,[0,1,8,2,6,4,7,3,5,9,10,11,12,13,14,15]);
   assert.equal(scoreSlot(12),10);
   const old=global.localStorage;
   let save=JSON.stringify({best:targets.slice(0,10),store:11,priorUnlocks:[]});
@@ -7317,7 +7322,7 @@ test("The new slot preserves factory access and the original twelve film rows",(
     global.localStorage={getItem:key=>key==="pleaseopen.chapters.2"?save:null,setItem:(_,v)=>save=v};
     const read=()=>progressLog({best:30},{best:35});
     let log=read();
-    assert.ok(campaign.filter(id=>id!==13).every(log.available));
+    assert.ok(campaign.filter(id=>id!==13 && id!==15).every(log.available));
     assert.equal(log.available(13),false);
     assert.equal(log.record(12),null);
     log.complete(11,7);
@@ -8512,6 +8517,8 @@ test("An older save unlocks the shrine and its lesson only after Shirogane",()=>
     assert.ok(read().lessonAvailable(9));
     assert.equal(storyEnding(read().latest),null);
     read().complete(14,18);
+    assert.ok(read().available(15) && read().lessonAvailable(10));
+    read().complete(15,30);
     assert.equal(storyEnding(read().latest).index,2);
   }finally{if(old)global.localStorage=old;else delete global.localStorage}
 });
@@ -8936,4 +8943,110 @@ test("Shirogane changes the gesture on repeat deliveries and keeps a clear view 
   assert.equal(choices.size,11);
   for(const options of choices.values())assert.ok(options.size>=3);
   assert.equal(peaks.size,3);
+});
+
+const Rope = require("./rope.js");
+function ropeTap(v, emit=()=>{}){
+  Rope.press(v,1,emit);
+  Rope.release(v,1,emit);
+}
+test("Kurotake randomly distributes 30 identities and never repeats an anomalous car in one night",()=>{
+  const sizes=new Set(), kinds=new Set(),roles=new Set();
+  let seed=487;
+  const roll=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let run=0;run<180;run++){
+    const levels=Rope.route(false,roll);
+    sizes.add(levels.length);
+    const roster=Album.cast(15,levels,roll);
+    assert.equal(new Set(roster.map(a=>a.name)).size,30);
+    assert.equal(roster.length,targets.at(-1));
+    for(const a of roster)roles.add(a.role);
+    const odd=levels.filter(l=>l.odd);
+    assert.ok([3,4].includes(odd.length));
+    assert.equal(new Set(odd.map(l=>l.odd)).size,odd.length);
+    assert.equal(levels.filter(l=>l.rescue).length,1);
+    for(const [i,l] of odd.entries()){
+      kinds.add(l.odd);
+      if(i)assert.ok(l.floor-odd[i-1].floor>=3);
+      assert.deepEqual(l.actors.map(a=>a.kind),["G"]);
+      assert.ok(l.pattern.stages.every(s=>!s.open && ["tap","hold","beat"].includes(s.type)));
+    }
+    for(let hour=0;hour<5;hour++){
+      const people=levels.filter(l=>l.hour===hour).flatMap(l=>l.actors.filter(a=>a.kind==="H"));
+      assert.equal(people.length,6);
+    }
+  }
+  assert.equal(roles.size,8);
+  assert.deepEqual(kinds,new Set(Rope.anomalies));
+  assert.ok(sizes.size>=4);
+});
+test("A cancelled contact stays shut. Direct dispatch is reversible and never opens on release",()=>{
+  const v=Rope.visit(Rope.route()[0]);
+  const advance=steps=>{for(let i=0;i<steps;i++)Rope.tick(v,.02)};
+  const emit=()=>{};
+  advance(153);
+  assert.equal(v.mode,"inspect");
+  assert.ok(Math.abs(v.angle)>.001);
+  Rope.press(v,1,emit);advance(20);Rope.release(v,1,emit,true);
+  advance(90);assert.equal(v.mode,"inspect");
+  Rope.press(v,2,emit);advance(40);Rope.release(v,2,emit);
+  assert.equal(v.mode,"recall");
+  ropeTap(v);advance(30);
+  assert.equal(v.mode,"inspect");assert.equal(v.open,0);
+  ropeTap(v);advance(270);
+  assert.equal(v.entered.length,1);assert.equal(v.mode,"open");
+  ropeTap(v);advance(50);assert.equal(v.mode,"depart");
+});
+test("All Kurotake rescues are reachable at 25 and 60 fps including the struggle, departure attack and timed cues",()=>{
+  let seed=31;
+  const roll=()=>(seed=seed*16807%2147483647)/2147483647;
+  const events=new Set();
+  for(const dt of [.04,1/60])for(const soft of [false,true])for(let run=0;run<10;run++){
+    let saved=0;
+    for(const l of Rope.route(soft,roll)){
+      const humans=l.actors.filter(a=>a.kind==="H");
+      const v=Rope.visit(l),emit=name=>{if(name==="safe")saved++};
+      let result,when=0;
+      for(let i=0;i<2000 && !result;i++){
+        if(v.mode==="inspect" && v.contact===null){
+          if(humans.length)ropeTap(v,emit);
+          else Rope.press(v,1,emit);
+        }else if(v.mode==="fight" && !v.p.done){
+          events.add(v.event);
+          const p=v.p,s=p.stages[p.index];
+          if(p.held!=null){
+            if(p.time>=p.held+s.duration+.05)Rope.release(v,1,emit);
+          }else if(p.time>=p.start+.13 && p.time>=when && (s.type!=="beat" || p.time>=p.beat)){
+            if(s.type==="hold")Rope.press(v,1,emit);
+            else ropeTap(v,emit);
+            when=p.time+.15;
+          }
+        }else if(["open","escape"].includes(v.mode) && v.entered.length===humans.length)ropeTap(v,emit);
+        result=Rope.tick(v,dt,emit);
+        assert.ok(Number.isFinite(v.angle) && Math.abs(v.angle)<.25);
+      }
+      assert.equal(result,"next",v.event);
+      assert.deepEqual(v.entered,humans);
+    }
+    assert.equal(saved,30);
+  }
+  assert.deepEqual(events,new Set([...Rope.anomalies,"rescue","break"]));
+});
+test("A missed Kurotake pattern or an unsealed cabin causes a breach, a wrong input spends real distance",()=>{
+  const cars=Rope.route(),odd=cars.find(l=>l.odd);
+  for(const l of [odd,cars[1]]){
+    const v=Rope.visit(l);let result,hits=0;
+    const emit=name=>{if(name==="caught")hits++};
+    for(let i=0;i<900 && !result;i++){
+      if(v.mode==="inspect")ropeTap(v,emit);
+      if(v.mode==="fight" && !v.faults){
+        const before=v.remaining;
+        ropeTap(v,emit);
+        Rope.tick(v,.04,emit);
+        if(v.faults)assert.ok(v.remaining<before-.3);
+      }
+      result=Rope.tick(v,.04,emit);
+    }
+    assert.equal(result,"lost");assert.equal(hits,1);
+  }
 });

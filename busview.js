@@ -10,7 +10,7 @@ function fitBus() {
   const ratio = cab.clientWidth / cab.clientHeight;
   // Give the shrine its actual aspect ratio. Extra space belongs to
   // the side walls, never to the width of the figures or dial.
-  const shrine = chapter === shrineId;
+  const shrine = chapter === shrineId || chapter === ropeId;
   const w = shrine ? Math.round(Math.max(360,Math.min(1620,ratio*540))) :
     Math.round(Math.max(414, Math.min(960, ratio * 540)));
   const h = shrine ? Math.round(w / ratio) : Math.round(Math.max(540, Math.min(805, w / ratio)));

@@ -23,7 +23,8 @@ function resizeCabin() {
   front.style.height = cabinHeight * layout.scale + "px";
 }
 new ResizeObserver(resizeCabin).observe(cab);
-new ResizeObserver(revealChapter).observe(el("chapters"));
+for (const id of ["chapters","lessons"])
+  new ResizeObserver(() => revealChapter(el(id))).observe(el(id));
 const closeButton = el("close");
 const art = {};
 const clamp = (n) => Math.min(1, Math.max(0, n));
@@ -74,7 +75,7 @@ Promise.all([
   el("makerIcon").decode(),
   ...[
     "shinkansen","shinkCast","shinkSteel","shinkGuests","shinkDead","shinkFaces","shinkCab","shinkRiders","shinkVisitors","shinkAmbush","shinkZero","shinkAttack","shinkClash","shinkObjects","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
-    ...Shrine.sheets, ...Dolls.sheets,
+    ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
     "mine", "miners", "mineFaces",
@@ -185,7 +186,7 @@ function equipCabin() {
   ride = null;
   cab.style.removeProperty("--shift");
   cab.style.removeProperty("--spill");
-  const labels = chapter===shrineId ? words.shrine : chapter===shinkId ? words.shink :
+  const labels = chapter===ropeId ? words.rope : chapter===shrineId ? words.shrine : chapter===shinkId ? words.shink :
     chapter===ventId ? words.vent : chapter===shopId ? words.shop :
     chapter===7 ? words.rail : chapter===6 ? words.bus : words;
   for (const key of ["view","close"]) el(key).setAttribute("aria-label", labels[key]);
@@ -194,7 +195,8 @@ function equipCabin() {
   el("railOpen").setAttribute("aria-label", chapter===shrineId ? words.shrine.open : chapter===shinkId ? words.shink.action : chapter===ventId ? words.vent.pull : chapter === shopId ? words.shop.open : words.rail.open);
   if (!isLift(chapter)) {
     elevator = { model: chapter };
-    if (chapter===shrineId) shrineKey();
+    if (chapter===ropeId) ropeKey(false);
+    else if (chapter===shrineId) shrineKey();
     else if (chapter===shinkId) shinkKeys(true);
     else if (chapter === ventId) ventKey(el("openKey"),"pull");
     else if (chapter === shopId) shopKeys();
@@ -229,8 +231,9 @@ function start() {
   if (chapter !== shopId && !milestones[chapter]) showCount(0);
   nextRoom=AfterHours.route(chapter);
   npcRate = chapters[chapter].rate;
-  if ([shopId,ventId,shinkId,shrineId].includes(chapter)) {
-    if(chapter===shrineId)startShrine();
+  if ([shopId,ventId,shinkId,shrineId,ropeId].includes(chapter)) {
+    if(chapter===ropeId)startRope();
+    else if(chapter===shrineId)startShrine();
     else if(chapter===shinkId)startShink();
     else if (chapter===ventId) startVent();
     else startShop();
@@ -340,6 +343,7 @@ function arrive() {
   } else fx.door(true);
 }
 function closeLift() {
+  if (chapter===ropeId) return;
   if (chapter===shrineId) return sealShrine();
   if (chapter===shinkId) return;
   if (chapter===ventId) return pressVent();
@@ -551,6 +555,7 @@ function showCount(total, target = chapters[chapter].target, detail = "") {
 }
 function stepGame(dt) {
   if (state === "memory") return advanceMemory(dt);
+  if (chapter===ropeId) return updateRope(dt);
   if (chapter===shrineId) return updateShrine(dt);
   if (chapter===shinkId) return updateShink(dt);
   if (chapter===ventId) return updateVent(dt);
@@ -1249,6 +1254,7 @@ function drawBoarding() {
 
 function draw() {
   if (state === "memory") return memoryScene();
+  if (chapter===ropeId) { renderRope(carrier);present();return; }
   if (chapter===shrineId) { renderShrine(vigil);present();return; }
   if (chapter===shinkId) { renderShink(trainVisit);present();return; }
   if (chapter===ventId) { renderVent(ventVisit); present(); return; }

@@ -4,7 +4,7 @@ const languages = {
   id: {
     tower: "Menara Sunyi",
     page: {locale:"id_ID",
-      description:"Biarkan yang hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 15 bab horor Jepang retro langsung di browser.",
+      description:"Biarkan yang hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 16 bab horor Jepang retro langsung di browser.",
       imageAlt:"Sosok berambut panjang mencengkeram pintu lift di bawah lampu merah."},
     language: "Bahasa",
     settings: "Pengaturan",
@@ -21,7 +21,7 @@ const languages = {
     tapMode: "Pola ketukan",
     arrowMode: "Ketukan arah",
     unavailable: "Buka gim melalui HTTPS untuk memakai kode.",
-    tagline: "Lima belas bab. Satu malam.\nAntar yang masih hidup pulang.",
+    tagline: "Enam belas bab. Satu malam.\nAntar yang masih hidup pulang.",
     headphones: "Gunakan headphone untuk pengalaman terbaik",
     start: "Mulai bermain",
     resume: "Lanjutkan",
@@ -52,6 +52,7 @@ const languages = {
     },
     cadence: {melody: "Ketuk tiap nada", done: "Selesai", wait: "Tunggu", tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Dorong","wrist":"Bebaskan diri","fall":"Panjat","gate":"Kisi"},
+    rope: {"enter": "Jaga peron", "goal": "30 orang · hingga fajar", "unit": "Gondola", "open": "Buka pintu atau tahan untuk berangkat", "close": "Tutup pintu", "recall": "Ketuk untuk membatalkan", "inspect": "Ketuk buka · Tahan berangkat", "dawn": "Fajar di Kurotake", "odd": "Gondola janggal", "lost": "Ia mencapai peron", "advice": "Amati gerak kepala dan napas. Tutup segera setelah manusia terakhir turun.", "aboard": "Orang yang turun", "view": "Stasiun Kurotake"},
     shrine: {
       "odd": "Jam Janggal",
       "enter": "Jaga kuil",
@@ -93,6 +94,7 @@ const languages = {
       ["Shinkansen", "Bab 10. Buka pintu dengan tombol kanan (Spasi). Gunakan tangan kiri (↑) untuk melempar koper atau tabung. Ketuk atau tahan sesuai isyarat. Gerbong 00. Ikuti isyarat lempar dan tutup saat sosok menyerang.", "Saat pintu tertahan, ikuti pola kedua tombol. Tutup setelah orang terakhir. Menutup lebih awal akan meninggalkan penumpang. Saat ada yang dicengkeram, ikuti pola lempar untuk membebaskannya."],
       ["Gudang Manekin","Bab 14. Manekin patah bisa aman. Kain berayun dan putaran tersendat itu wajar. Perhatikan kepala, pergelangan, atau jari yang bergerak sendiri. Di troli, amati ketiga kepala. Saat pasangan menari, lihat juga genggaman mereka.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup. Jika satu atau dua penari tampil tanpa pegawai, ketuk tombol tutup sekali tiap not melewati garis."],
       ["Kuil Jepang", "Ketuk 開 atau 閉 untuk menggeser sedikit. Tahan untuk terus menggeser, lepas untuk berhenti. Intip dari celah, lalu buka lebar untuk manusia. Segera tutup rapat sebelum roh masuk.", "Ikuti pola 閉 untuk melawan roh atau 開 untuk membebaskan korban. Berhenti saat merah. Begitu korban lepas, tahan 閉."],
+      ["Kereta Gantung", "Amati bayangan dan napas di kaca. Ketuk tombol atau Spasi untuk membuka. Tunggu manusia turun lalu ketuk lagi sebelum hantu keluar.", "Tahan saat tertutup untuk melewatkan gondola. Ketuk cepat untuk memanggilnya kembali. Saat ada gangguan, ikuti pola pada tombol yang sama."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
     ok: "Mengerti",
@@ -241,6 +243,7 @@ const languages = {
       "“Jangan lepas tanganku.”",
       "“Masih ada orang di gerbong belakang!”",
       "Aku masih di bawah gerbang.",
+      "Air di kaca membeku. Kau masih bisa melihatku?",
     ],
     chapters: [
       {
@@ -375,6 +378,7 @@ const languages = {
       },
       {"name": "Shinkansen", "site": "Stasiun Hoshimi", "intro": "Kereta terakhir tertahan di peron. Dari gerbong delapan, aku mendengar pintu dipukul dari dalam.", "warning": "Buka pintu kanan untuk penumpang. Ikuti isyarat tangan untuk melempar barang. Tutup segera setelah orang terakhir lewat.", "outside": "Di kabin masinis, kudengar mereka bernapas lega.", "waiting": "Masih ada yang menggedor kaca saat kami pergi.", "roles": ["Kondektur", "Penumpang", "Pegawai", "Mahasiswi", "Ayah", "Kakek", "Pramugari", "Pendaki", "Wanita berkimono", "Ibu hamil", "Pria paruh baya", "Wanita paruh baya", "Remaja", "Wanita bertas", "Pria bermantel", "Turis berkerudung", "Siswi"], "panel": "HOSHIMI"},
       {"name": "Kuil Jepang", "site": "Kuil Akatsuki", "intro": "Aku berjaga di balik pintu kertas. Dari gerbang merah, orang-orang yang tersesat mengikuti cahaya lentera.", "warning": "Tahan 開 agar orang bisa masuk. Segera tahan 閉 sampai rapat. Waspadai bayangan di balik kertas.", "outside": "Di bawah cahaya pagi, kami menghitung sandal di tangga.", "waiting": "Masih ada jejak kaki yang berhenti di luar pintu.", "roles": ["Samurai", "Miko", "Peziarah", "Wanita berkimono", "Rōnin", "Pedagang", "Pendeta Shinto", "Pembawa lentera"], "panel": "AKATSUKI"},
+      {"name": "Kereta Gantung", "site": "Stasiun Kurotake", "intro": "Badai menutup jalan turun. Aku berjaga di peron, menghitung bayangan di balik kaca yang berembun.", "warning": "Ketuk untuk membuka dan menutup. Tahan saat tertutup untuk memberangkatkan gondola. Awasi jejak napas.", "outside": "Saat fajar, mereka berbagi teh di peron.", "waiting": "Ada bekas telapak tangan di balik kaca terakhir.", "roles": ["Wisatawan", "Pendaki", "Ibu", "Kakek", "Petugas penyelamat", "Pemain ski", "Pendaki terluka", "Nenek"], "panel": "KUROTAKE"},
     ],
     endings: [
       {
@@ -397,7 +401,7 @@ const languages = {
   "ms-MY": {
     tower: "Menara Sunyi",
     page: {locale:"ms_MY",
-      description:"Benarkan yang masih hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 15 bab seram Jepun retro dalam pelayar anda.",
+      description:"Benarkan yang masih hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 16 bab seram Jepun retro dalam pelayar anda.",
       imageAlt:"Susuk berambut panjang mencengkam pintu lif di bawah cahaya merah."},
     language: "Bahasa",
     settings: "Tetapan",
@@ -414,7 +418,7 @@ const languages = {
     tapMode: "Corak ketikan",
     arrowMode: "Ketikan ikut arah",
     unavailable: "Buka permainan melalui HTTPS untuk menggunakan kod.",
-    tagline: "Lima belas bab. Satu malam.\nBawa yang terselamat pulang.",
+    tagline: "Enam belas bab. Satu malam.\nBawa yang terselamat pulang.",
     headphones: "Gunakan fon kepala untuk pengalaman terbaik",
     start: "Mula bermain",
     resume: "Teruskan",
@@ -445,6 +449,7 @@ const languages = {
     },
     cadence: {melody: "Ketik setiap nada", done: "Selesai", wait: "Tunggu", tap: "Ketik", beat: "Ikut rentak", now: "Ketik!", stop: "Jangan ketik", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Tolak","wrist":"Bebaskan diri","fall":"Panjat","gate":"Jeriji"},
+    rope: {"enter": "Jaga platform", "goal": "30 orang · hingga subuh", "unit": "Kabin", "open": "Buka pintu atau tekan lama untuk berlepas", "close": "Tutup pintu", "recall": "Ketik untuk batalkan", "inspect": "Ketik buka · Tahan untuk berlepas", "dawn": "Subuh di Kurotake", "odd": "Kabin ganjil", "lost": "Ia sampai di platform", "advice": "Perhatikan gerakan kepala dan wap nafas. Tutup sebaik sahaja penumpang terakhir turun.", "aboard": "Penumpang yang turun", "view": "Stesen Kurotake"},
     shrine: {
       "odd": "Waktu Ganjil",
       "enter": "Jaga kuil",
@@ -486,6 +491,7 @@ const languages = {
       ["Shinkansen", "Bab 10. Buka pintu di kanan (Spasi). Guna tangan kiri (↑) untuk membaling beg atau alat pemadam api. Ketik atau tahan mengikut isyarat. Koc 00. Ikut isyarat baling dan tutup apabila susuk itu menyerang.", "Jika pintu tersekat, ikut pola kedua-dua butang. Tutup selepas orang terakhir masuk. Penumpang lain akan tertinggal jika ditutup awal. Jika penumpang dicengkam, ikut corak balingan untuk membebaskannya."],
       ["Gudang patung peraga", "Bab 14. Patung yang patah mungkin selamat. Kain berayun dan putaran tapak yang tersekat itu biasa. Perhatikan kepala, pergelangan tangan atau jari yang bergerak sendiri. Perhatikan ketiga-tiga kepala di atas troli dan genggaman pasangan penari.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup. Apabila seorang atau dua penari muncul tanpa pekerja, ketik butang tutup sekali bagi setiap not yang melintasi garisan."],
       ["Kuil Jepun", "Ketik 開 atau 閉 untuk menggeser pintu sedikit. Tekan dan tahan untuk terus menggeser, lepaskan untuk berhenti. Intai melalui celah. Buka luas untuk manusia dan tutup rapat sebelum hantu masuk.", "Ikut corak 閉 untuk melawan hantu atau 開 untuk membebaskan mangsa. Berhenti apabila merah. Sebaik sahaja mangsa terlepas, tahan 閉."],
+      ["Kereta Kabel", "Perhatikan bayang dan wap nafas pada kaca. Ketik butang atau tekan bar ruang untuk membuka pintu. Tunggu penumpang turun dan tutup sebelum hantu keluar.", "Tekan lama ketika pintu tertutup untuk melepaskan kabin. Ketik segera untuk memanggilnya semula. Ikut rentak pada butang yang sama jika diganggu."],
     ],
     motion: "Lampu mungkin berkelip. Aktifkan Kurangkan Gerakan pada peranti dan muatkan semula halaman untuk mematikan kesan ini.",
     ok: "Faham",
@@ -634,6 +640,7 @@ const languages = {
       "“Jangan lepaskan tangan saya.”",
       "“Masih ada orang di koc belakang!”",
       "Aku masih di bawah gerbang.",
+      "Kaca dah membeku. Nampak aku lagi tak?",
     ],
     chapters: [
       {
@@ -745,6 +752,7 @@ const languages = {
       },
       {"name": "Shinkansen", "site": "Stesen Hoshimi", "intro": "Kereta api terakhir terkandas di platform. Dari koc lapan, aku terdengar pintu diketuk dari dalam.", "warning": "Buka pintu di kanan. Ikut isyarat tangan untuk membaling barang. Tutup sebaik sahaja penumpang terakhir masuk.", "outside": "Di kabin pemandu, mereka menarik nafas lega.", "waiting": "Masih ada yang mengetuk cermin semasa kami pergi.", "roles": ["Konduktor", "Penumpang", "Pekerja", "Pelajar", "Bapa", "Datuk", "Pramugari", "Pendaki", "Wanita berkimono", "Ibu mengandung", "Lelaki pertengahan umur", "Wanita pertengahan umur", "Remaja", "Wanita membawa beg", "Lelaki berkot", "Pelancong bertudung", "Pelajar perempuan"], "panel": "HOSHIMI"},
       {"name": "Kuil Jepun", "site": "Kuil Akatsuki", "intro": "Aku berjaga di sebalik pintu kertas. Dari gerbang merah, mereka yang sesat mengikut cahaya tanglung.", "warning": "Tekan lama 開 untuk membenarkan orang masuk. Segera tahan 閉 hingga rapat. Perhatikan bayang di balik kertas.", "outside": "Dalam cahaya pagi kami mengira pasang selipar di tangga.", "waiting": "Masih ada jejak kaki yang terhenti di luar pintu.", "roles": ["Samurai", "Miko", "Musafir", "Wanita berkimono", "Rōnin", "Peniaga", "Pendeta Shinto", "Pembawa tanglung"], "panel": "AKATSUKI"},
+      {"name": "Kereta Kabel", "site": "Stesen Kurotake", "intro": "Ribut salji menutup laluan turun. Dari platform, aku mengira bayang di sebalik kaca yang berkabus.", "warning": "Ketik untuk buka dan tutup. Tekan lama ketika tertutup untuk melepaskan kabin. Perhatikan wap nafas.", "outside": "Ketika fajar menyingsing, mereka berkongsi teh di platform.", "waiting": "Ada kesan tapak tangan pada tingkap kabin terakhir.", "roles": ["Pelancong", "Pendaki", "Ibu", "Datuk", "Anggota penyelamat", "Pemain ski", "Pendaki cedera", "Nenek"], "panel": "KUROTAKE"},
     ],
     endings: [
       { title: "Pengakhiran buruk", voice: "Banyak tingkap masih bercahaya.", last: "Lampu di hentian bas masih berkelip." },
@@ -755,7 +763,7 @@ const languages = {
   en: {
     tower: "The Silent Tower",
     page: {locale:"en_US",
-      description:"Let the living in. Close the doors before the ghosts follow. Play 15 chapters of retro Japanese horror in your browser.",
+      description:"Let the living in. Close the doors before the ghosts follow. Play 16 chapters of retro Japanese horror in your browser.",
       imageAlt:"A long-haired figure grips the elevator doors under a red light."},
     language: "Language",
     settings: "Settings",
@@ -772,7 +780,7 @@ const languages = {
     tapMode: "Tap patterns",
     arrowMode: "Directional taps",
     unavailable: "Open the game over HTTPS to use a code.",
-    tagline: "Fifteen chapters. One night.\nGet the living home.",
+    tagline: "Sixteen chapters. One night.\nGet the living home.",
     headphones: "Headphones recommended",
     start: "Start game",
     resume: "Continue",
@@ -803,6 +811,7 @@ const languages = {
     },
     cadence: {melody: "Tap each note", done: "Complete", wait: "Wait", tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Hold", keep: "Hold…", release: "Release!"},
     ventOdd: {"chase":"Crawl","still":"Don't move","ward":"Push away","wrist":"Break free","fall":"Climb","gate":"Grille"},
+    rope: {"enter": "Take watch", "goal": "30 people · until dawn", "unit": "Car", "open": "Open or hold to dispatch", "close": "Close doors", "recall": "Tap to recall", "inspect": "Tap to open · Hold to dispatch", "dawn": "Dawn at Kurotake", "odd": "Unscheduled car", "lost": "It reached the platform", "advice": "Watch heads and breath. Shut the doors as soon as the last person is clear.", "aboard": "People off safely", "view": "Kurotake Station"},
     shrine: {
       "odd": "The Crooked Hour",
       "enter": "Keep watch",
@@ -844,6 +853,7 @@ const languages = {
       ["Shinkansen", "Chapter 10. Open with the right switch (Space). Use the left hand (↑) to throw luggage or an extinguisher. Tap or hold as shown. Car 00. Follow the throw and door cues as the figure attacks.", "If the door jams, follow the cues on both switches. Close after the last person. Closing early leaves the others behind. Follow the throw pattern to free a grabbed passenger."],
       ["Mannequin Storage","Chapter 14. Broken mannequins can be safe. Fabric sways and the turntable may stall. Watch for a head, wrist or finger moving on its own. Check all three heads on the cart and the dancers’ clasped hands.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close. When one or two dancers appear without a worker, tap Close once per note as it crosses the line."],
       ["Mountain Shrine", "Tap 開 or 閉 to slide the doors a little. Hold to keep sliding and release to stop. Peek through the gap. Open wide for people, then shut tight before a spirit slips in.", "Follow the pattern on 閉 to fight the spirit or 開 to free a captive. Stop on red. Hold 閉 as soon as they break free."],
+      ["Mountain Ropeway", "Look for breath and shadows on the glass. Tap the switch or Space to open. Let people step off, then tap again before the ghost gets out.", "Hold while shut to send the car on. Tap quickly to call it back. In an emergency, follow the pattern on the same switch."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
     ok: "Got it",
@@ -992,6 +1002,7 @@ const languages = {
       "“Don’t let go of my hand.”",
       "“There’s still someone in the rear car!”",
       "I’m still at the gate.",
+      "The glass has frozen over. Can you still see me?",
     ],
     chapters: [
       {
@@ -1126,6 +1137,7 @@ const languages = {
       },
       {"name": "Shinkansen", "site": "Hoshimi Station", "intro": "The last train is stranded at the platform. From car eight I hear someone pounding on the doors from inside.", "warning": "Open the door on the right. Follow the hand signal to throw luggage. Close as soon as the last passenger crosses.", "outside": "In the cab I could hear them breathing again.", "waiting": "They were still beating on the glass when we left.", "roles": ["Conductor", "Passenger", "Office worker", "Student", "Father", "Elderly man", "Train attendant", "Hiker", "Woman in a kimono", "Expectant mother", "Middle-aged man", "Middle-aged woman", "Teenager", "Woman with a handbag", "Man in a trench coat", "Tourist in a hijab", "Schoolgirl"], "panel": "HOSHIMI"},
       {"name": "Mountain Shrine", "site": "Akatsuki Shrine", "intro": "I kept watch behind the paper doors. Beyond the red gate, lost travelers followed our lanterns.", "warning": "Hold 開 to let people in. Hold 閉 to shut the doors tight. Watch the shadows behind the paper.", "outside": "In the morning light we counted sandals on the steps.", "waiting": "Some footprints stopped just outside the door.", "roles": ["Samurai", "Shrine maiden", "Pilgrim", "Woman in kimono", "Rōnin", "Merchant", "Shinto priest", "Lantern bearer"], "panel": "AKATSUKI"},
+      {"name": "Mountain Ropeway", "site": "Kurotake Station", "intro": "Snow cut off the mountain road. From the platform I counted shadows behind the fogged glass.", "warning": "Tap to open or close. Hold with the doors shut to send the car on. Watch for clouds of breath.", "outside": "At dawn they shared a flask of tea on the platform.", "waiting": "A palm print remained inside the last window.", "roles": ["Tourist", "Hiker", "Mother", "Grandfather", "Rescuer", "Skier", "Injured hiker", "Grandmother"], "panel": "KUROTAKE"},
     ],
     endings: [
       {
@@ -1148,7 +1160,7 @@ const languages = {
   ja: {
     tower: "静寂の塔",
     page: {locale:"ja_JP",
-      description:"生きている人を中へ。幽霊が入る前に扉を閉めろ。全15章のレトロ和風ホラーをブラウザで体験。",
+      description:"生きている人を中へ。幽霊が入る前に扉を閉めろ。全16章のレトロ和風ホラーをブラウザで体験。",
       imageAlt:"赤い照明の下、長い髪の人影がエレベーターの扉をつかんでいる。"},
     language: "言語",
     settings: "設定",
@@ -1165,7 +1177,7 @@ const languages = {
     tapMode: "タップ練習",
     arrowMode: "左右の操作",
     unavailable: "コードを使うにはHTTPSで開いてください。",
-    tagline: "十五の章。一つの夜。\n生きている人を家に届けろ。",
+    tagline: "十六の章。一つの夜。\n生きている人を家に届けろ。",
     headphones: "ヘッドホンでのプレイを推奨します",
     start: "ゲーム開始",
     resume: "続きから",
@@ -1196,6 +1208,7 @@ const languages = {
     },
     cadence: {melody: "音に合わせて", done: "完了", wait: "待て", tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
     ventOdd: {"chase":"這って逃げろ","still":"動くな","ward":"押し返せ","wrist":"振りほどけ","fall":"よじ登れ","gate":"格子"},
+    rope: {"enter": "ホームに立つ", "goal": "30人・夜明けまで", "unit": "搬器", "open": "開く・長押しで発車", "close": "扉を閉める", "recall": "タップで呼び戻す", "inspect": "タップで開く・長押しで発車", "dawn": "黒岳の夜明け", "odd": "臨時便", "lost": "ホームに来た", "advice": "首の動きと白い息を見ろ。最後の人が降りたらすぐ閉めろ。", "aboard": "救出した人数", "view": "黒岳山麓駅"},
     shrine: {
       "odd": "魔の刻",
       "enter": "夜番を始める",
@@ -1237,6 +1250,7 @@ const languages = {
       ["新幹線", "第10章。右のボタン（スペース）で扉を開ける。左の手（↑）で鞄や消火器を投げる。表示に従って連打か長押し。 00号車では影が襲ってきたら、合図どおりに投げて扉を閉めよう。", "扉を押さえられたら両方のボタンの合図に従う。最後の一人が通ったら閉めよう。早く閉めると乗客が取り残される。 乗客がつかまれたら、合図に合わせて投げて助けよう。"],
       ["マネキン倉庫","第14章。壊れたマネキンでも安全なことがある。服が揺れたり回転台が一瞬止まったりするのは正常だ。首や手首、指がひとりでに動いたら危険だ。台車の三つの頭や、踊る二人のつないだ手にも注意。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。 従業員がおらず、踊り子が一体か二体なら、音符が線を通るたびに「閉」を一度押せ。"],
       ["山の神社", "「開」「閉」を押すと障子が少し動く。長押しで動き続け、離すと止まる。隙間からのぞき、人なら大きく開けろ。物の怪が入る前に閉め切れ。", "戸を守る時は「閉」、人を助ける時は「開」で合図に従え。赤で止まれ。逃れたらすぐ「閉」を長押しせよ。"],
+      ["山のロープウェイ", "曇りガラスに映る影と息を見る。ボタンかスペースキーで開け、人が降りたら霊が出る前にもう一度押して閉める。", "閉じたまま長押しで発車。すぐに押せば呼び戻せる。異変が起きたら同じボタンで合図に従う。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
     ok: "わかった",
@@ -1385,6 +1399,7 @@ const languages = {
       "「手を離さないで」",
       "「後ろの車両にまだ人が！」",
       "まだ鳥居の下にいるよ。",
+      "窓が凍った。まだ私が見える？",
     ],
     chapters: [
       {
@@ -1519,6 +1534,7 @@ const languages = {
       },
       {"name": "新幹線", "site": "星見駅", "intro": "最終列車がホームに停まったままだ。八号車で、誰かが内側から扉を叩いている。", "warning": "右のボタンで扉を開け、手の合図で荷物を投げろ。最後の一人が通ったらすぐ閉めろ。", "outside": "運転室で、ようやく皆の安堵の息が聞こえた。", "waiting": "あの窓を叩く音が、まだ耳に残っている。", "roles": ["車掌", "乗客", "会社員", "学生", "父親", "老紳士", "客室乗務員", "登山客", "着物の女性", "妊婦", "中年の男性", "中年の女性", "少年", "鞄を持つ女性", "コートの男性", "ヒジャブ姿の観光客", "女子学生"], "panel": "HOSHIMI"},
       {"name": "山の神社", "site": "暁神社", "intro": "障子の内で夜番をしていた。赤い鳥居の向こうから、迷い人が灯りを頼りにやって来る。", "warning": "「開」を長押しして人を招き入れ、「閉」を長押しして閉め切れ。障子に映る影に注意。", "outside": "朝日に照らされた石段で、草履を数えた。", "waiting": "戸の外で途切れた足跡がある。", "roles": ["侍", "巫女", "巡礼者", "着物の女性", "浪人", "商人", "神職", "提灯を持つ女性"], "panel": "AKATSUKI"},
+      {"name": "山のロープウェイ", "site": "黒岳山麓駅", "intro": "雪で山道が閉ざされた。私はホームに立ち、曇った窓の向こうの影を数えた。", "warning": "タップで開閉。閉じたまま長押しで発車。白い息を見逃すな。", "outside": "夜明けのホームで皆がお茶を分け合った。", "waiting": "最後の窓に手の跡が残った。", "roles": ["観光客", "登山者", "母親", "祖父", "救助隊員", "スキー客", "負傷した登山者", "祖母"], "panel": "KUROTAKE"},
     ],
     endings: [
       {
@@ -1541,7 +1557,7 @@ const languages = {
   "zh-Hans": {
     tower: "寂静之塔",
     page: {locale:"zh_CN",
-      description:"让活人进来，赶在幽灵跟进来之前关上门。在浏览器中体验全 15 章复古日式恐怖游戏。",
+      description:"让活人进来，赶在幽灵跟进来之前关上门。在浏览器中体验全 16 章复古日式恐怖游戏。",
       imageAlt:"红灯下，一个长发人影紧抓着电梯门。"},
     language: "语言",
     settings: "设置",
@@ -1558,7 +1574,7 @@ const languages = {
     tapMode: "点击节奏",
     arrowMode: "方向点击",
     unavailable: "请通过 HTTPS 打开游戏以使用代码。",
-    tagline: "十五章故事，漫漫一夜。\n送活着的人回家。",
+    tagline: "十六章故事，漫漫一夜。\n送活着的人回家。",
     headphones: "建议佩戴耳机",
     start: "开始游戏",
     resume: "继续游戏",
@@ -1589,6 +1605,7 @@ const languages = {
     },
     cadence: {melody: "跟随音符轻按", done: "完成", wait: "等待", tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
     ventOdd: {"chase":"快爬","still":"别动","ward":"推开","wrist":"挣脱","fall":"爬上去","gate":"格栅"},
+    rope: {"enter": "守候月台", "goal": "30 人 · 坚守到黎明", "unit": "车厢", "open": "开门或长按发车", "close": "关门", "recall": "轻触召回", "inspect": "轻触开门 · 长按发车", "dawn": "黑岳的黎明", "odd": "异常缆车", "lost": "它上了月台", "advice": "观察头部动作和呼出的白气。最后一人下车后立刻关门。", "aboard": "获救人数", "view": "黑岳山麓站"},
     shrine: {
       "odd": "怪异时辰",
       "enter": "开始守夜",
@@ -1630,6 +1647,7 @@ const languages = {
       ["新干线", "第10章。用右键（空格）开门。按左侧手掌键（↑）扔出行李或灭火器。根据提示连点或长按。 在00号车厢，黑影扑来时按提示投掷、关门。", "门被卡住时，根据提示交替使用两个按键。最后一人通过后马上关门。过早关门会落下乘客。 乘客被抓住时，按提示投掷救人。"],
       ["人体模型仓库","第14章。残缺的模型也可能安全。衣摆晃动、转台偶尔卡顿都很正常。小心自己动起来的头、手腕或手指。推车上的三个头都要看，舞伴相握的手也别漏掉。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。 没有员工在场、只有一两个跳舞的人偶时，每当音符经过竖线，按一次关门键。"],
       ["山中神社", "轻点「開」或「閉」稍微移动纸门，长按可持续推拉，松手即停。先从门缝观察，确认是人再敞开门。赶在恶灵闯入前关紧门。", "按提示用「閉」抵住恶灵，用「開」救人。变红时停手。人一挣脱，立即长按「閉」。"],
+      ["山间缆车", "观察玻璃上的人影和白气。轻触按钮或按空格开门。等人下车后，在鬼出来前再次轻触关门。", "门关着时长按可直接发车，迅速轻触可召回。发生异常时，用同一按钮按提示操作。"],
     ],
     motion: "游戏中有闪烁灯光。要关闭闪烁，请在设备上开启减少动态效果，然后重新加载页面。",
     ok: "知道了",
@@ -1783,6 +1801,7 @@ const languages = {
       "“别松开我的手。”",
       "“后面的车厢还有人！”",
       "我还在鸟居下。",
+      "窗户结冰了。你还看得见我吗？",
     ],
     chapters: [
       {
@@ -1918,6 +1937,7 @@ const languages = {
       },
       {"name": "新干线", "site": "星见站", "intro": "末班列车停在站台。我在八号车厢听见有人从里面拍门。", "warning": "按右键开门，看到手掌提示就投掷物品。最后一人通过后立即关门。", "outside": "到了驾驶室，我才听见大家松了一口气。", "waiting": "离开时，身后还传来拍打玻璃的声音。", "roles": ["列车员", "旅客", "上班族", "学生", "父亲", "老人", "乘务员", "登山客", "和服女子", "孕妇", "中年男子", "中年女子", "少年", "提包女子", "风衣男子", "戴头巾的游客", "女学生"], "panel": "HOSHIMI"},
       {"name": "山中神社", "site": "晓神社", "intro": "我守在纸门后。迷路的人循着灯火从红色鸟居外走来。", "warning": "长按「開」让人进来，随即长按「閉」关紧门。留意纸门上的影子。", "outside": "晨光中，我们数着石阶上的草鞋。", "waiting": "有些脚印停在了门外。", "roles": ["武士", "巫女", "香客", "和服女子", "浪人", "商贩", "神官", "提灯人"], "panel": "AKATSUKI"},
+      {"name": "山间缆车", "site": "黑岳山麓站", "intro": "大雪封了山路。我站在月台上，数着雾蒙蒙的玻璃后面的人影。", "warning": "轻触开关门。关门时长按可直接发车。留意呼出的白气。", "outside": "天亮了，大家在月台上分喝一壶热茶。", "waiting": "最后一扇窗上还留着手印。", "roles": ["游客", "登山者", "母亲", "爷爷", "救援队员", "滑雪者", "受伤的登山者", "奶奶"], "panel": "KUROTAKE"},
     ],
     endings: [
       { title: "坏结局", voice: "还有那么多扇窗亮着灯。", last: "呼叫按钮的灯还在闪。" },
@@ -1928,7 +1948,7 @@ const languages = {
   ko: {
     tower: "침묵의 탑",
     page: {locale:"ko_KR",
-      description:"살아 있는 사람들을 들여보내세요. 귀신이 따라오기 전에 문을 닫으세요. 브라우저에서 총 15장의 복고풍 일본 공포 게임을 즐겨 보세요.",
+      description:"살아 있는 사람들을 들여보내세요. 귀신이 따라오기 전에 문을 닫으세요. 브라우저에서 총 16장의 복고풍 일본 공포 게임을 즐겨 보세요.",
       imageAlt:"붉은 조명 아래 긴 머리의 형체가 엘리베이터 문을 움켜쥐고 있다."},
     language: "언어",
     settings: "설정",
@@ -1945,7 +1965,7 @@ const languages = {
     tapMode: "탭 패턴",
     arrowMode: "방향 탭",
     unavailable: "코드를 사용하려면 HTTPS로 게임을 열어 주세요.",
-    tagline: "열다섯 개의 이야기, 단 하룻밤.\n살아 있는 이들을 집으로 보내세요.",
+    tagline: "열여섯 개의 이야기, 단 하룻밤.\n살아 있는 이들을 집으로 보내세요.",
     headphones: "헤드폰 착용을 권장합니다",
     start: "게임 시작",
     resume: "이어하기",
@@ -1976,6 +1996,7 @@ const languages = {
     },
     cadence: {melody: "음마다 누르기", done: "완료", wait: "대기", tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르기", keep: "유지…", release: "놓으세요!"},
     ventOdd: {"chase":"기어가기","still":"움직이지 마","ward":"밀어내기","wrist":"뿌리치기","fall":"올라가기","gate":"덮개"},
+    rope: {"enter": "승강장 지키기", "goal": "30명 · 동틀 때까지", "unit": "곤돌라", "open": "열기 또는 길게 눌러 출발", "close": "문 닫기", "recall": "눌러서 취소", "inspect": "눌러서 열기 · 길게 눌러 출발", "dawn": "구로타케의 새벽", "odd": "수상한 곤돌라", "lost": "승강장에 올라왔다", "advice": "고개와 입김을 살피세요. 마지막 사람이 내리면 바로 닫으세요.", "aboard": "구조 인원", "view": "구로타케역"},
     shrine: {
       "odd": "뒤틀린 시각",
       "enter": "밤 지키기",
@@ -2017,6 +2038,7 @@ const languages = {
       ["신칸센", "10장. 오른쪽 버튼(스페이스)으로 문을 여세요. 왼쪽 손 버튼(↑)으로 가방이나 소화기를 던지세요. 표시에 따라 연타하거나 길게 누르세요. 00호차에서는 괴물이 덮칠 때 신호에 맞춰 던지고 문을 닫으세요.", "문이 막히면 두 버튼의 지시를 따르세요. 마지막 사람이 지나면 닫으세요. 일찍 닫으면 승객이 남습니다. 승객이 붙잡히면 신호에 맞춰 던져 구하세요."],
       ["마네킹 창고","14장. 부서진 마네킹도 안전할 수 있어요. 옷자락이 흔들리거나 회전판이 잠깐 멈추는 건 정상입니다. 고개나 손목, 손가락이 저절로 움직이는지 살피세요. 수레 위의 머리 세 개와 두 무용수가 맞잡은 손도 눈여겨보세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요. 직원 없이 무용수 한 명이나 두 명이 등장하면 음표가 선을 지날 때마다 닫기 버튼을 한 번씩 누르세요."],
       ["산속 신사", "開 또는 閉를 짧게 누르면 문이 조금씩 움직입니다. 길게 누르다가 손을 떼면 멈춥니다. 틈으로 살핀 뒤 사람이면 활짝 여세요. 귀신이 들어오기 전에 꼭 닫으세요.", "귀신을 막을 때는 閉, 사람을 구할 때는 開를 안내에 따라 누르세요. 빨간불에는 멈추세요. 풀려나는 즉시 閉를 길게 누르세요."],
+      ["산악 케이블카", "유리에 비친 그림자와 입김을 살피세요. 버튼이나 스페이스바로 문을 열고 사람이 내리면 귀신이 나오기 전에 다시 눌러 닫으세요.", "닫힌 채 길게 누르면 출발하고 바로 누르면 돌아옵니다. 이상이 생기면 같은 버튼으로 지시에 따르세요."],
     ],
     motion: "불빛이 깜빡입니다. 깜빡임을 끄려면 기기에서 동작 줄이기를 켠 뒤 새로고침하세요.",
     ok: "확인",
@@ -2170,6 +2192,7 @@ const languages = {
       "“내 손을 놓지 마세요.”",
       "“뒤 칸에 아직 사람이 있어요!”",
       "아직 도리이 아래에 있어요.",
+      "유리창이 얼었어. 아직 내가 보여?",
     ],
     chapters: [
       {
@@ -2305,6 +2328,7 @@ const languages = {
       },
       {"name": "신칸센", "site": "호시미역", "intro": "막차가 승강장에 멈춰 있다. 8호차 안에서 누군가 문을 두드린다.", "warning": "오른쪽 버튼으로 문을 열고 손 표시가 뜨면 물건을 던져라. 마지막 승객이 지나가면 바로 닫아라.", "outside": "운전실에서야 안도의 한숨이 들렸다.", "waiting": "떠날 때까지도 유리창을 두드리는 소리가 들렸다.", "roles": ["차장", "승객", "회사원", "학생", "아버지", "노신사", "승무원", "등산객", "기모노를 입은 여성", "임산부", "중년 남성", "중년 여성", "소년", "가방을 든 여성", "코트를 입은 남성", "히잡을 쓴 관광객", "여학생"], "panel": "HOSHIMI"},
       {"name": "산속 신사", "site": "아카쓰키 신사", "intro": "종이문 뒤에서 밤을 지켰다. 길 잃은 사람들이 등불을 따라 붉은 도리이 너머로 다가왔다.", "warning": "開를 길게 눌러 사람을 들인 뒤 곧바로 閉를 길게 눌러 문을 꼭 닫으세요. 창호지에 비친 그림자를 살피세요.", "outside": "아침 햇살 속에서 돌계단에 놓인 신발을 세었다.", "waiting": "문밖에서 끊긴 발자국이 있다.", "roles": ["사무라이", "무녀", "순례자", "기모노를 입은 여성", "낭인", "상인", "신관", "등불을 든 여성"], "panel": "AKATSUKI"},
+      {"name": "산악 케이블카", "site": "구로타케역", "intro": "폭설에 산길이 끊겼다. 나는 승강장에서 김이 서린 유리 너머의 그림자를 세었다.", "warning": "눌러서 문을 여닫으세요. 닫힌 채 길게 누르면 출발합니다. 입김을 살피세요.", "outside": "동이 트자 승강장에서 다들 따뜻한 차를 나눠 마셨다.", "waiting": "마지막 창문에 손자국이 남아 있었다.", "roles": ["관광객", "등산객", "어머니", "할아버지", "구조대원", "스키 여행객", "다친 등산객", "할머니"], "panel": "KUROTAKE"},
     ],
     endings: [
       { title: "배드 엔딩", voice: "아직도 불이 켜진 창문이 많다.", last: "호출 버튼은 여전히 깜빡인다." },

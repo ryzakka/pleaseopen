@@ -252,9 +252,33 @@ function bindTraining() {
     }
     frameId=requestAnimationFrame(practiseSeal);
   }
+  function ropePractice(level){
+    cancelAnimationFrame(frameId);
+    resetDrill();p=source=null;
+    const sample=level || Rope.route(guided || reduced).find(l=>guided?
+      l.actors.length===2 && l.actors[1].kind==="G" && !l.rescue:l.odd);
+    rehearsal=Rope.visit(sample);
+    previous=performance.now();
+    function run(now){
+      if(!dialog.open || chapter!==ropeId)return;
+      const result=Rope.tick(rehearsal,Math.min(.08,Math.max(0,now-previous)/1000),ropeFeedback);
+      previous=now;
+      ropeControls(rehearsal);renderRope(rehearsal);present();
+      if(result){
+        if(result==="lost" || rehearsal.entered.length!==sample.actors.filter(a=>a.kind==="H").length)
+          return ropePractice(sample);
+        el("hint").textContent="✓";
+        return;
+      }
+      frameId=requestAnimationFrame(run);
+    }
+    run(previous);
+  }
+  function ropeFeedback(event,a){if(event!=="safe")fx.rope(event,a?.role)}
   function begin(slow) {
     guided = slow;
     mixButton.setAttribute("aria-pressed",!guided);
+    if(chapter===ropeId)return ropePractice();
     if(chapter===shrineId)return shrinePractice();
     if(chapter===shinkId)return trainPractice();
     if(chapter===ventId)return startRescue();
@@ -280,6 +304,11 @@ function bindTraining() {
   }
 
   function input(open, up, key) {
+    if(dialog.open && chapter===ropeId){
+      if(up){Rope.release(rehearsal,key,ropeFeedback);source=null;}
+      else if(Rope.press(rehearsal,key,ropeFeedback))source=key;
+      return;
+    }
     if(dialog.open && chapter===shrineId){
       if(up){
         Shrine.release(rehearsal,key);
@@ -324,6 +353,8 @@ function bindTraining() {
   }
 
   function cancel() {
+    if(dialog.open && chapter===ropeId && rehearsal && source!==null)
+      Rope.release(rehearsal,source,ropeFeedback,true);
     if(rehearsal?.level){
       rehearsal.motion=null;
       if(rehearsal.fight)rehearsal.fight.held=null;
