@@ -110,6 +110,11 @@ Jam Sentral|Jam Sentral|The Station Clock|中央駅の時計|中央站的钟|중
 Jam besar di atas pintu Sentral akhirnya berdetak lagi.|Jam besar di pintu Sentral mula berdetik semula.|The great clock above the gates at Central started ticking again.|中央駅の大時計が再び時を刻み始めた。|中央站的大钟终于又走了。|중앙역의 큰 시계가 다시 움직이기 시작했다.
 Panggilan Terakhir|Panggilan Terakhir|Last Call|無人のホーム|空站台|마지막 방송
 Dari pengeras suara, terdengar nama mereka yang tertinggal.|Pembesar suara menyebut nama mereka yang tertinggal.|The loudspeakers called the names of those left behind.|構内放送が、置き去りにした人の名を読み上げた。|广播里念出了被落下的人的名字。|안내 방송에서 두고 온 사람들의 이름이 들렸다.
+Jam dinding berhenti di 02.46.|Jam dinding terhenti pada 02.46.|The clock stopped at 02:46.|時計は二時四十六分で止まった。|挂钟停在两点四十六分。|시계가 2시 46분에 멈췄다.
+Pulang Bersama|Pulang Bersama|Clocking Out|退勤|下班|퇴근
+Untuk pertama kalinya, tak ada yang lembur di Shinjō.|Malam ini tiada siapa bekerja lebih masa di Shinjō.|For once, nobody worked late at Shinjō.|新城ビルで初めて、誰も残業しなかった。|新城大厦第一次无人加班。|신조 타워에서 처음으로 아무도 야근하지 않았다.
+Kartu Tanpa Nama|Kad Tanpa Nama|The Blank Time Card|名前のないカード|无名卡|이름 없는 카드
+Di lobi, mesin absensi terus mencetak kartu baru.|Di lobi mesin masih mencetak kad baharu.|The clock in the lobby kept punching new cards.|ロビーで打刻の音が鳴り続けた。|大堂的打卡机不断打出新卡。|로비에서 계속 출근 카드가 찍혔다.
 `;
   const photos = `
 Telur dadar hari Minggu selalu dibuat berdua.|Setiap Ahad, telur dadar dimasak berdua.|Sunday omelettes were always a job for two.|日曜の卵焼きはいつも二人で作った。|周日的煎蛋总是两个人一起做。|일요일 달걀말이는 늘 둘이 만들었다.

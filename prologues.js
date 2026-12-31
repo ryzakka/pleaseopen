@@ -112,6 +112,12 @@ const Prologues = (() => {
         "Kuangkat tangan. Dia diam saja. Begitu pintu terbuka, dia berlari ke arahku.",
         "Antar {n} orang ke Stasiun Sentral. Hijau untuk membuka, jingga untuk menutup. Tunggu penumpang pindahan naik. Tutup sebelum hantu masuk.",
       ],
+      18: [
+        "Mesin absensi masih mencetak kartu milik orang yang sudah meninggal.",
+        "Seorang pegawai meninggal setelah tiga malam lembur. Pukul 02.46, semua telepon di lantai 50 berdering.",
+        "Aku mengangkat gagang telepon. Suaraku sendiri berbisik, “Jangan biarkan aku masuk.”",
+        "Antar {n} pegawai ke lobi. Awasi kaca samping. Pantulan yang menjerit menandai penyamar. Tutup setelah pegawai terakhir masuk.",
+      ],
     },
     "ms-MY": {
       labels: ["Laporan kejadian", "Catatan peribadi", "Misi", "Ketik untuk mula", "Ketik untuk tonton panduan"],
@@ -222,6 +228,12 @@ const Prologues = (() => {
         "Hujan melumpuhkan laluan bandar. Penumpang yang terkandas akan bertukar tren di platform tengah.",
         "Aku mengangkat tangan. Dia tidak bergerak. Sebaik pintu terbuka, dia berlari ke arahku.",
         "Bawa {n} orang ke Stesen Sentral. Hijau untuk buka, jingga untuk tutup. Tunggu penumpang bertukar tren. Tutup sebelum hantu masuk.",
+      ],
+      18: [
+        "Mesin perakam waktu masih mencetak kad orang mati.",
+        "Seorang pekerja meninggal selepas tiga malam bekerja lebih masa. Pada 02.46 semua telefon di tingkat 50 berdering.",
+        "Suara aku sendiri berbisik di telefon, “Jangan benarkan aku masuk.”",
+        "Bawa {n} pekerja ke lobi. Pantulan yang menjerit di kaca sisi ialah penyamar. Tutup selepas pekerja terakhir masuk.",
       ],
     },
     "en": {
@@ -334,6 +346,12 @@ const Prologues = (() => {
         "I waved. My double stayed still. The moment the doors slid open, it ran straight at me.",
         "Take {n} people to Central Station. Green opens, orange closes. Wait for transfers to board. Shut the doors before a ghost slips in.",
       ],
+      18: [
+        "The time clock still punches cards for the dead.",
+        "An employee died after three nights of overtime. At 02:46 every phone on the fiftieth floor rang.",
+        "I picked up. My own voice whispered, “Don’t let me in.”",
+        "Take {n} employees to the lobby. A screaming reflection in the side glass exposes an impostor. Close after the last employee enters.",
+      ],
     },
     "ja": {
       labels: ["事故報告", "手記", "任務", "タップして開始", "タップして解説映像を見る"],
@@ -444,6 +462,12 @@ const Prologues = (() => {
         "大雨で市内各線が運休。取り残された乗客は向かいの電車から当列車に乗り換える。",
         "手を振っても、向こうの私は動かない。扉が開いた途端、こちらへ走り出した。",
         "{n}人を中央駅まで届けろ。緑で開き、橙で閉める。乗り換え客を乗せ、幽霊が入る前に閉めろ。",
+      ],
+      18: [
+        "死んだ社員のタイムカードに、まだ打刻されている。",
+        "三晩連続の残業で社員が亡くなった。午前二時四十六分、五十階の電話が一斉に鳴った。",
+        "受話器から自分の声がした。「私を乗せないで」",
+        "社員{n}人をロビーへ。横のガラスの中で叫ぶ者は偽物だ。最後の社員が乗ったら閉めろ。",
       ],
     },
     "zh-Hans": {
@@ -556,6 +580,12 @@ const Prologues = (() => {
         "我挥了挥手。对面的我一动不动。车门一开，他便朝我冲来。",
         "送{n}人到中央站。绿色开门，橙色关门。等换乘乘客上车，赶在鬼魂进来前关门。",
       ],
+      18: [
+        "打卡机还在为死者打卡。",
+        "一名职员连续加班三夜后去世。凌晨两点四十六分，五十楼的电话同时响起。",
+        "听筒里传来我自己的声音。“别让我进去。”",
+        "送{n}人到大堂。侧面玻璃里尖叫的倒影会暴露伪装者。等最后一名职员进入后关门。",
+      ],
     },
     "ko": {
       labels: ["사건 보고서", "개인 수첩", "임무", "탭하여 시작", "탭하여 안내 영상 보기"],
@@ -666,6 +696,12 @@ const Prologues = (() => {
         "폭우로 시내 노선이 멈췄다. 발이 묶인 승객들이 맞은편 열차에서 내려 우리 열차로 갈아탄다.",
         "손을 흔들었다. 저쪽의 나는 가만히 있었다. 문이 열리자마자 내게 달려들었다.",
         "승객 {n}명을 중앙역까지 데려가세요. 초록색으로 열고 주황색으로 닫으세요. 환승객을 태우고 귀신이 타기 전에 닫으세요.",
+      ],
+      18: [
+        "죽은 직원의 출근 카드에 아직도 시간이 찍힌다.",
+        "사흘 밤 연속 야근한 직원이 숨졌다. 새벽 2시 46분에 50층 전화가 일제히 울렸다.",
+        "수화기 너머 내 목소리가 속삭였다. “나를 태우지 마.”",
+        "직원 {n}명을 로비로 데려가라. 옆 유리에 비친 모습이 비명을 지르면 가짜다. 마지막 직원이 타면 닫아라.",
       ],
     },
   };

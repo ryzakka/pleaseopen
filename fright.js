@@ -152,6 +152,7 @@ const Fright = (() => {
   // Jaw hinges in 200-unit portrait coordinates: gap centre, half-width,
   // maximum travel and tilt. A blank entry leaves a mask/helmet intact.
   const jaws = {
+    shinjoFear:[[104,114,23,13],[106,132,39,10,-.12],[85,126,35,9,.38],[95,147,26,12]],
     innHaunts:[[102,128,24,10],[99,134,22,13],[123,113,22,9,-.31],[101,133,33,10]],
     shrineFaces:[[109,120,22,8],[109,108,21,14],null,null],
     shrineReveal:[[109,123,31,12],[109,104,24,9],null,[111,125,15,6,-.28]],

@@ -52,7 +52,7 @@ function beginDrill(event, kind, now) {
   d.stress = Distress.plan(railProfile(chapter), event.side || stop?.side);
   const enemy = kind === "wedge" ? stop.actors.at(-1) : kind === "snare" && event.kind === "line" ? stop.mutant : null;
   const anchor = signal ? chaseMotion(stop.pursuer,now) :
-    enemy ? {depth:enemy.stock ? Dolls.releaseDepth : Gait.walk(enemy, now*npcRate).left} :
+    enemy ? {depth:chapter===officeId ? Office.pose(enemy,now).distance : enemy.stock ? Dolls.releaseDepth : Gait.walk(enemy, now*npcRate).left} :
     event.kind === "cart" ? {progress:twinMotion(event,now).stride/boySteps} : null;
   const path = event.path = Stride.challenge(event,kind,now,deadline,
     signal ? deadline-now : p.budget,railProfile(chapter),anchor);

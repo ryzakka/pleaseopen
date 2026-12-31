@@ -23,6 +23,7 @@ const doorLevels = [
   [5, 7,  .35,  .52, .30, .30],
   [5, 7,  .33,  .52, .30, .30],
   [5, 7,  .33,  .52, .30, .30],
+  [5, 7,  .33,  .52, .30, .30],
 ];
 
 function doorPace(bab, progress = 1, reduced = false) {
@@ -99,6 +100,8 @@ function patternTypes(bab, kind, random, min, max, heat) {
     "tap",
     "beat",
     "tap",
+    "hold",
+    "beat",
   ];
   const lesson = bab === 1 && kind === "cart";
   const focus = lesson ? "tap" : random() < 0.65 ? emphasis[bab] : pick(["beat", "tap", "hold"]);

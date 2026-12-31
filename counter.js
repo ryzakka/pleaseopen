@@ -21,7 +21,7 @@ const counterMoves = [
 ];
 
 function planCounter(id, previous, start, random = Math.random) {
-  const moves = counterMoves[id===17 ? 7 : id];
+  const moves = counterMoves[id===17 ? 7 : id===18 ? 1 : id];
   const move = previous ? moves[Number(previous.move === moves[0])] : moves[Math.floor(random()*2)];
   const side = previous ? -previous.side : random() < .5 ? -1 : 1;
   return {id, move, side, start, previousHits: previous ? previous.previousHits+1 : 0};

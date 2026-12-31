@@ -75,7 +75,7 @@ Promise.all([
   el("makerIcon").decode(),
   ...[
     "shinkansen","shinkCast","shinkSteel","shinkGuests","shinkDead","shinkFaces","shinkCab","shinkRiders","shinkVisitors","shinkAmbush","shinkZero","shinkAttack","shinkClash","shinkObjects","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
-    "inn", "innHaunts", ...Metro.sheets, ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
+    "inn", "innHaunts", ...Office.sheets, ...Metro.sheets, ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
     "mine", "miners", "mineFaces",
@@ -230,7 +230,7 @@ function start() {
   equipCabin();
   el("hint").textContent = "";
   if (chapter !== shopId && !milestones[chapter]) showCount(0);
-  nextRoom=AfterHours.route(railProfile(chapter));
+  nextRoom=chapter===officeId ? ()=>null : AfterHours.route(railProfile(chapter));
   npcRate = chapters[chapter].rate;
   if ([shopId,ventId,shinkId,shrineId,ropeId,innId].includes(chapter)) {
     if(singleSwitch(chapter))startRope();
@@ -243,7 +243,8 @@ function start() {
     requestAnimationFrame(frame);
     return;
   }
-  if (chapter === dollId) {
+  if (chapter===officeId) stops=Office.route(reduced);
+  else if (chapter === dollId) {
     stops = Dolls.route(seal,reduced,Math.random,lastMusicBox);
     lastMusicBox = stops.find(s=>s.melody).melody;
   }
@@ -271,7 +272,7 @@ function start() {
   planSnares(stops, chapter, reduced, haunting);
   planOmens(stops, chapter, seal, reduced, haunting);
   planHunts(stops, chapter, seal, reduced, haunting);
-  if (isLift(chapter) && chapter !== dollId) {
+  if (isLift(chapter) && chapter !== dollId && chapter !== officeId) {
     for (const level of stops)
       Stride.landing(level, chapter, level.rate ?? chapters[chapter].rate, roomBounds);
     Leap.plan(stops,reelOrder.indexOf(chapter)+1,reduced,chapters[chapter].rate,haunting);
@@ -421,7 +422,7 @@ function closeLift() {
   // Do not replay a second abduction if the doors shut during this grip.
   const abandoned = stop.rescue?.betrayal || stop.clash && blocked(stop.clash.human) ||
     stop.rescue?.human && blocked(stop.rescue.human);
-  departure = abandoned ? {type:"leave",hold:0} : planDeparture(
+  departure = abandoned || chapter===officeId ? {type:"leave",hold:0} : planDeparture(
     stop.actors,
     shut * npcRate,
     seal * npcRate,
@@ -658,6 +659,7 @@ function stepGame(dt) {
       fx.aftershock("door",scareBeat.late);
     if (t > Fright.duration) finish(true);
   } else if (state === "visit") {
+    if (chapter===officeId) return updateOffice(prev);
     if (chapter === dollId) return updateWarehouse(prev);
     if (stop.snare) {
       if (!stop.snare.abandoned) return updateSnare(stop.snare, prev, t);
@@ -1236,11 +1238,11 @@ function drawBoarding() {
     if (!painted) g.clearRect(0, 0, canvas.width, canvas.height);
     painted = true;
     const clock = elapsed * npcRate;
-    const motion = chapter === dollId ? null : Gait.walk(actor, clock);
+    const motion = chapter === dollId || chapter===officeId ? null : Gait.walk(actor, clock);
     const a = projectLane(actor);
     const anchor = chapter === dollId ? carrierPose(actor, actor.at, 0).x
       : 480 + a.lane * 552 * 0.235;
-    const turn = cabinStep(a, pose, chapter);
+    const turn = chapter===officeId ? null : cabinStep(a, pose, chapter);
     g.save();
     g.globalAlpha = pose.opacity;
     g.translate((canvas.width * layout.center) / layout.w, 281 * unit);
@@ -1253,6 +1255,7 @@ function drawBoarding() {
     }
     g.translate(-anchor, -281);
     if (turn) drawCabinStep(g, a, pose, turn, anchor);
+    else if (chapter===officeId) sprite(officeFrame(actor.role,clock*5.4),anchor,701,552*chapters[chapter].height[actor.role],pose.light,g);
     else if (chapter === dollId) drawLoadInside(g,actor,clock,pose,anchor);
     else if (a.role != null) drawLocal(a, clock, motion, null, 0, 0, g, pose.light);
     else drawResident(a, motion, 0, null, g, pose.light);
@@ -1292,6 +1295,7 @@ function renderScene() {
     ctx.save();
     if (chapter !== dollId && !reduced) Fright.camera(ctx,killer,t,scareBeat);
     if (killer.returned) betrayalPortrait(ctx,killer.returned,960,540,t,reduced);
+    else if (chapter===officeId) officeScare(killer,z,shake);
     else if (chapter === dollId) dollScare(killer,t);
     else if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260,t);
     else if (killer.forest) forestScare(killer,t,shake);
@@ -1404,7 +1408,7 @@ function renderScene() {
   ctx.beginPath();
   ctx.rect(elevator.jamb, 0, elevator.width, 540);
   ctx.clip();
-  const drawLanding = chapter===dollId ?
+  const drawLanding = chapter===officeId ? officeLanding : chapter===dollId ?
     floor=>warehouseLanding(floor,warehouse?.hall ?? 0) : landing;
   const position = moving ? positionAt(t) : stop.floor;
   if (moving) {

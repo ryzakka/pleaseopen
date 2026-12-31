@@ -270,7 +270,7 @@ const runFrames = [
   [[152,4,224,439],[545,4,224,439],[1012,4,212,439],[1414,4,214,439],[151,446,224,441],[547,446,229,441],[1003,446,226,441],[1412,446,221,441]],
 ];
 function escapeFrame(actor, phase) {
-  if ([siteId,mineId,dollId].includes(actor.cast ?? chapter)) return castFrame(actor, phase);
+  if ([siteId,mineId,dollId,officeId].includes(actor.cast ?? chapter)) return castFrame(actor, phase);
   if (actor.cast === 6) return riderFrame(actor, phase, false, false, true);
   if (actor.chair || actor.role == null)
     return passengerFrame(actor, phase, false);
@@ -280,14 +280,15 @@ function escapeFrame(actor, phase) {
 }
 
 function refugeScene(g, tile, shot, move, age = t) {
-  const [door, sill] = thresholds[tile];
+  const [door, sill] = chapter===officeId ? [480,295] : thresholds[tile];
   const time = reduced ? 0 : age;
   g.save();
   const zoom = 1 + (shot.lobby ? move : 1 - move) * 0.07;
   g.translate(480, 265);
   g.scale(zoom, zoom);
   g.translate(-480, -265);
-  if (tile >= 10) g.drawImage(art.shirogane,...tileRect(art.shirogane,"shirogane",tile-10),0,0,960,480);
+  if (chapter===officeId) officePhoto(g,8,960,480);
+  else if (tile >= 10) g.drawImage(art.shirogane,...tileRect(art.shirogane,"shirogane",tile-10),0,0,960,480);
   else if (tile === 9) g.drawImage(art.mine,...tileRect(art.mine,"mine",3),0,0,960,480);
   else if (tile === 8) g.drawImage(art.tower, 0, 0, 960, 480);
   else if (tile === 7) {

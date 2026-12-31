@@ -122,9 +122,9 @@ Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
 
 ## Panduan dan prolog
 
-**Cara bermain** memuat sebelas cuplikan bergambar. Tiga panduan dasar
-tersedia sejak awal. Panduan minimarket, bus, KRL, ventilasi, Shinkansen, manekin, kuil, kereta gantung, KRL Sentral, dan penginapan terbuka
-bersamaan dengan bab 03, 05, 07, 09, 10, 14, 15, 16, 17, dan 18. Tombol **Berikutnya** dan panah
+**Cara bermain** memuat empat belas cuplikan bergambar. Tiga panduan dasar
+tersedia sejak awal. Panduan minimarket, bus, KRL, ventilasi, Shinkansen, manekin, kuil, kereta gantung, KRL Sentral, penginapan, dan gedung perkantoran terbuka
+bersamaan dengan bab 03, 05, 07, 09, 10, 14, 15, 16, 17, 18, dan 19. Tombol **Berikutnya** dan panah
 melewati panduan bergembok. Di pemilihan bab, foto
 bergembok menandai lokasi yang terkunci. Saat foto dipilih dengan
 papan ketik, gunakan panah kiri dan kanan untuk berpindah.
@@ -141,7 +141,7 @@ langsung memulai ulang permainan. Memilih ulang bab melalui menu memutar
 prolog lagi. Pengaturan kurangi gerakan mempertahankan semua informasi
 dengan gambar diam dan teks yang langsung terbaca.
 
-## Enam belas bab
+## Sembilan belas bab
 
 Pilih **Mulai bermain**,
 baca petunjuk bab, lalu tekan **Masuk lift**, **Mulai jaga**, **Naik bus**, **Naik KRL**, **Naik kereta**, **Naik ke plafon**, **Jaga kuil**, atau **Jaga peron**. Setiap lokasi memiliki penghuni dan penampakan khas. Lift di gedung turun dari
@@ -167,6 +167,7 @@ lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 | 16 | Kereta Gantung, Stasiun Kurotake | Pendaki, wisatawan, pemain ski, keluarga, petugas penyelamat, wanita beku dan petugas yang sudah meninggal |
 | 17 | KRL Sentral, Jalur Yomikawa | Pegawai kantor, pria berkacamata, kasir, dan kondektur |
 | 18 | Penginapan Tua, Kiri no Yado | Tamu yang terdampar, penjaga penginapan dan sosok di balik shoji |
+| 19 | Gedung Perkantoran, Menara Shinjō | Pegawai kantor, sekretaris, direktur, petugas kebersihan, teknisi, dan satpam |
 
 Semua bab sebelumnya harus dicentang untuk memainkan sebuah bab atau latihannya.
 Mencapai lobi tetap dihitung selesai meski ada orang yang tertinggal.
@@ -218,6 +219,27 @@ ketuk sekali untuk masuk ke kamar terdekat. Tahan pintu dengan mengikuti jumlah
 ketukan dan berhenti saat indikator merah. Kesalahan memberi hantu kesempatan
 membuka celah lebih lebar. Setelah lolos, patroli berlanjut di kamar tujuan.
 Di latihan penginapan, mode campuran bergantian antara pengejaran dan kamar janggal.
+
+## Bab 19 · Gedung Perkantoran
+
+Pukul 02.46, semua telepon di lantai 50 Menara Shinjō berdering.
+Antar **30 pegawai** ke lobi di lantai 01. Lift membuka pintu sendiri.
+Ada 25 perhentian sebelum lobi. Perhatikan kaca di sisi yang sama dengan
+orang yang mendekat. Pantulan orang biasa mengikuti langkahnya. Jika di
+kaca mulutnya menganga dan kepalanya miring, ada penyamar di jalur itu.
+
+Tunggu orang terakhir masuk dan angka bertambah, lalu segera tutup.
+Bila hanya penyamar yang datang, tutup begitu tombol aktif. Pada lantai
+bawah penyamaran bisa bertahan sampai pintu sudah terlambat ditutup.
+Tiga kali dalam satu perjalanan, kabel tersangkut di pintu. Ikuti pola
+ketuk, tahan, dan irama pada tombol tutup. Tidak ada pegawai yang perlu
+dijemput selama gangguan kabel.
+
+Di luar jalur masuk, ada enam kejadian setiap malam. Pegawai di depan
+komputer menoleh serempak, mesin fotokopi mencetak wajah, telepon
+berdering bersahutan, sosok berlari di plafon, wajah memenuhi jendela
+seberang, dan serombongan orang berjalan mundur. Periksa kaca untuk
+membedakan mereka dari orang yang benar-benar mendekat ke lift.
 
 ## Bab 16 · Kereta Gantung Kurotake
 
@@ -286,7 +308,7 @@ latihan mengulang kejadian dan pola yang sama tanpa mengubah progres bab.
 
 ## Hentian dan akhir bab
 
-Jumlah penumpang tetap di sembilan bab lift. Gim mengacak lantai tujuan dan
+Jumlah penumpang tetap di sepuluh bab lift. Gim mengacak lantai tujuan dan
 membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
 50 atau B50 sampai sebelum lobi atau permukaan. Lantai 00 di sekolah dan rumah sakit, jika muncul, menambah satu
 hentian. Bab 04 dan 11 masing-masing punya satu hentian tambahan di Lantai Janggal.
@@ -302,6 +324,7 @@ hentian. Bab 04 dan 11 masing-masing punya satu hentian tambahan di Lantai Jangg
 | Proyek terbengkalai | 26 | 30–32 | Penyamar dengan empat jenis penampakan |
 | Tambang batu bara | 28 | 33–35 termasuk gangguan | Lima gangguan rem, yang terakhir di B01 |
 | Gudang manekin | 25 | 26–30 | Maksimal tiga serangan ekstrem |
+| Gedung perkantoran | 30 | 25 | Tiga gangguan kabel dan enam kejadian di kantor |
 | Bus terakhir | 24 di putaran pertama, lalu bebas | 28–31, lalu 19–26 per putaran | Satu Halte Janggal per putaran dan tipuan acak |
 | KRL Sentral | 35 | 16 stasiun, 4 Stasiun Janggal dan Sentral | Kereta seberang, perpindahan penumpang, dan gangguan pintu |
 | KRL malam | Bebas | 8 desa, 2–3 Stasiun Janggal dan 1 stasiun akhir | Gangguan pintu, kelistrikan, dan penampakan di kaca |
@@ -327,7 +350,7 @@ turun selama enam ketukan. Musik berakhir pada kartu judul bab. Epilog
 utama dan kredit tetap memakai suara tersendiri.
 
 **Arsip** di beranda menyimpan film terakhir untuk tiap jenis akhir di tiap bab,
-total 28 slot. Film disimpan saat bab selesai dan dapat ditonton dalam bahasa
+total 38 slot. Film disimpan saat bab selesai dan dapat ditonton dalam bahasa
 yang sedang dipilih tanpa mengubah rekor. Rekaman tersimpan di peramban ini
 jika penyimpanan lokal tersedia. Progres lama tetap berlaku, tetapi slot baru
 terisi setelah bab dimainkan kembali. Sesi uji memiliki arsip sementara sendiri.
@@ -337,16 +360,16 @@ lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan di terminal
 menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
-Epilog utama terpisah dari film tiap bab. Epilog dihitung dari hasil **terakhir yang selesai** dari sembilan lift, RSJ Tsukishiro, Shinkansen, Kuil Akatsuki, Kurotake, KRL Sentral, Kiri no Yado, dan terminal pertama bus. Rekor
+Epilog utama terpisah dari film tiap bab. Epilog dihitung dari hasil **terakhir yang selesai** dari sepuluh lift, RSJ Tsukishiro, Shinkansen, Kuil Akatsuki, Kurotake, KRL Sentral, Kiri no Yado, dan terminal pertama bus. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah mencapai terminal bus,
 ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru.
 
 | Total selamat | Indonesia | English | 日本語 |
 | --- | --- | --- | --- |
-| 0–183 | Akhir buruk | Bad Ending | バッドエンド |
-| 184–367 | Akhir biasa | Normal Ending | ノーマルエンド |
-| 368 | Akhir sejati | True Ending | トゥルーエンド |
+| 0–198 | Akhir buruk | Bad Ending | バッドエンド |
+| 199–397 | Akhir biasa | Normal Ending | ノーマルエンド |
+| 398 | Akhir sejati | True Ending | トゥルーエンド |
 
 ## Bab 09 · Di atas plafon RSJ Tsukishiro
 
@@ -1297,6 +1320,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `freight.js` mengatur rute Menara Kasumi, pintu kisi, cuaca, dan penanda hantu pekerja.
 - `shop.js` mengatur waktu, pengunjung, risiko mengintip dan mekanisme pintu gulung. `shopview.js` menampilkan toko, celah pintu, sosok dan adegan fajar.
 - `forest.js` mengatur Stasiun Janggal dengan tiga peron di `lostPlatform.webp`, pose tubuh di `lostSpirits.webp` dan ekspresi di `lostFaces.webp`.
+- `office.js` mengatur rute Menara Shinjō dan waktu penyamaran. `officeView.js` menggambar ruangan, kaca, pegawai, dan penampakan dengan `shinjoRooms.webp`, `shinjoStaff.webp`, `shinjoRear.webp`, dan `shinjoFear.webp`.
 - `metro.js` mengatur perjalanan Yomikawa, kereta seberang, dan perpindahan penumpang. Asetnya ada di `metroCars.webp`, `metroStops.webp`, `metroCast.webp`, dan `metroFaces.webp`.
 - `metroView.js` menggambar panorama, hujan, pencahayaan kabin, dan empat penampakan Yomikawa dengan `metroCity.webp`, `metroLandmarks.webp`, `metroLost.webp`, dan `metroGlass.webp`.
 - `rail.js` mengatur rute, sinyal, pintu geser, pemandangan dan penumpang KRL. Asetnya ada di `carriage.webp`, `villagers.webp`, `platforms.webp`, `railGhosts.webp` dan `railLine.webp`.

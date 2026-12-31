@@ -18,6 +18,7 @@ const districts = [
   ["暁山","Akatsuki-yama","1-1-7"],
 ];
 function streetAddress(n) {
+  if(n===18)return ["夜見市新城西5丁目2番9号","5-2-9 Shinjo-nishi, Yomi-shi"];
   if(n===16)return ["長野県黒岳温泉3丁目1番7号","3-1-7 Kurotake Onsen, Nagano"];
   if(n===17)return ["黄泉川市中央区北町1丁目4番7号","1-4-7 Kitamachi, Chuo-ku, Yomikawa"];
   if(n===15)return ["長野県黒岳山麓駅2丁目1番6号","2-1-6 Kurotake Sanroku, Nagano"];
@@ -32,6 +33,7 @@ if (typeof module !== "undefined") module.exports = { streetAddress };
 
 // The same 3:2 negatives are used in the selector, strip and opening shot.
 function streetPhoto(g, n) {
+  if(n===officeId)return officePhoto(g,1);
   if(n===17)return metroPhoto(g,9);
   if(n===innId)return innPhoto(g,0);
   if(n===ropeId)return ropePhoto(g);
@@ -54,6 +56,7 @@ function printTile(g, sheet, n) {
     0, 0, g.canvas.width, g.canvas.height);
 }
 function hallPhoto(g, n) {
+  if(n===officeId)return officePhoto(g,0);
   if(n===17)return metroPhoto(g,13);
   if(n===innId)return innPhoto(g,2);
   if(n===ropeId)return ropePhoto(g,"close");
@@ -68,6 +71,7 @@ function hallPhoto(g, n) {
   g.drawImage(image, x, y + (h - height) * 0.44, w, height, 0, 0, g.canvas.width, g.canvas.height);
 }
 function lessonPhoto(g, page) {
+  if(page===13)return officeLesson(g);
   if(page===11)return metroPhoto(g,12);
   const { width: w, height: h } = g.canvas;
   if (page===12)return innPhoto(g,1);
@@ -100,6 +104,7 @@ function lessonPhoto(g, page) {
 // Detail inserts keep the viewpoint of the witness. The original twelve
 // locations each have a painted cutaway on the absence contact sheet.
 function witnessPhoto(g,n){
+  if(n===officeId)return officePhoto(g,5);
   if(n===17)return metroPhoto(g,7);
   const {width:w,height:h}=g.canvas;
   if(n===ventId)return ventStill(g,3,art.ventFilm,w,h);
@@ -514,6 +519,10 @@ function lastPortrait(actor, location, faces) {
   if (cast===9 && actor.portrait!=null)
     return ["rescueFaces",actor.portrait%2,actor.portrait>>1,2,2];
   if (cast === 9) return ["siteFaces", actor.role % 2, actor.role >> 1, 2, 2];
+  if (cast===18) {
+    const tile=[0,1,2,1,0,3][actor.role];
+    return ["shinjoFear",tile%2,tile>>1,2,2];
+  }
   if (cast === 17) return ["metroFaces",actor.role%2,actor.role>>1,2,2];
   if (cast === 7) return ["railGhosts", actor.role % 2, actor.role >> 1, 2, 2];
   if (cast === 6) {
@@ -624,6 +633,7 @@ function prepareResult(lost, landing) {
     else printTile(g,art.ventFilm,missed?3:2);
   } else if (chapter === shopId) shopResultPhoto(g, lost);
   else if (lost) lastPassenger(g, killer);
+  else if (chapter===officeId) officePhoto(g,missed?0:8);
   else if (chapter===17) metroPhoto(g,missed ? 7 : 17);
   else if (bus) streetPhoto(g, chapter);
   else {

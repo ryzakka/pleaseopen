@@ -77,6 +77,7 @@ function recordChapter(c,saved,lost) {
   return tape;
 }
 function stillTile(g,img,tile) {
+  if (tile===reelOrder.indexOf(officeId))return officePhoto(g,img===art.reunion?8:0,960,480);
   if (tile===reelOrder.indexOf(innId))return innPhoto(g,img===art.reunion?2:1);
   if (tile===reelOrder.indexOf(17))return metroPhoto(g,img===art.reunion?17:7,960,480);
   if (tile===reelOrder.indexOf(ropeId))return ropePhoto(g,img===art.reunion?"dawn":"empty");

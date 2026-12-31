@@ -51,7 +51,7 @@ function rideProfile(model, from, to, load = 0) {
   const ramp = rideRamp(duration);
   const coast = duration - ramp;
   const mass = Math.min(1, Math.max(0, load));
-  const pitch = (model === 11 ? 11.4 : model === 10 ? 8.2 : model === 9 ? 9.7 : [13, 18, 15, 14, 16, 10.5][model]) / (1 + mass * 0.13);
+  const pitch = (model===18 ? 15.4 : model === 11 ? 11.4 : model === 10 ? 8.2 : model === 9 ? 9.7 : [13, 18, 15, 14, 16, 10.5][model]) / (1 + mass * 0.13);
   const seams = Array.from({ length: floors }, (_, i) => {
     const d = (i + 0.5) / floors;
     const near = Math.min(d, 1 - d) * coast;
@@ -226,8 +226,10 @@ function makeElevator(metal, atlas, cover, id) {
   const freight = id === siteId;
   const mine = id === mineId;
   const warehouse = id === dollId;
-  const model = warehouse ? 2 : freight || mine ? 5 : id;
-  const { glass, lamp, wash, sway } = warehouse
+  const office = id===officeId;
+  const model = office ? 1 : warehouse ? 2 : freight || mine ? 5 : id;
+  const { glass, lamp, wash, sway } = office
+    ? {glass:{...doorGlass,width:194,height:390,shape:"bevel"},lamp:"#d1f5ef",wash:"#356b6d",sway:1.09} : warehouse
     ? {glass:{...doorGlass,width:223,height:416,top:29,shape:"bevel"},lamp:"#d3ffd6",wash:"#5b7150",sway:1.17} : mine
     ? {glass:null, lamp:"#bbf4ed", wash:"#13433b", sway:1.6} : freight
     ? {glass:null, lamp:"#ffd192", wash:"#92351e", sway:1.48}
