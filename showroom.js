@@ -88,8 +88,39 @@ const Showroom=(()=>{
     g.drawImage(img,x,y,w,h,0,0,w,h);
     g.restore();
   }
+  // Coordinates on the original six front-view photographs. The cuff
+  // stays still while the fingers turn out from the fabric behind them.
+  const wrists=[[130,228],[372,235],[598,238],[832,240],[1061,239],[1304,237]];
+  function flexHand(g,style,sx,sy,amount){
+    const [x,y]=wrists[style];
+    const edge=new Path2D("M-5 "+(y-225)+"H6L8 19L7 43L4 44L1 37L2 41L8 49L6 54L-6 44L-9 30Z");
+    g.save();
+    g.translate(28+x-sx,224-sy);
+    // Continue the neighbouring fold behind the exposed fingertips.
+    // Its outside edge runs down to the hem at a different slope per dress.
+    const outside=[-6,-4,0,-2,-4,-3][style];
+    const h=280-y;
+    g.save();
+    g.clearRect(-10,y-224,20,h);
+    g.translate(0,y-224);
+    g.transform(1,0,outside/h,1,0,0);
+    g.drawImage(art.showroom,x+11,y,15,h,0,0,10-outside,h);
+    g.restore();
+    g.translate(0,y-224);g.rotate(.31*amount);g.translate(0,224-y);
+    g.clip(edge);
+    g.drawImage(art.showroom,x-10,224,20,56,-10,0,20,56);
+    g.restore();
+  }
+  function neckPose(g,a,amount,tilt){
+    if(a.gesture==="nod"){
+      g.scale(1,1-.102*amount);
+      g.rotate(.035*amount);
+    }else if(a.gesture!=="cuff"){
+      g.rotate(tilt*amount*(a.gesture==="reverse"?-1:1));
+    }
+  }
   let pleats;
-  function form(g,a,time,view,x,y,height,angle,soft){
+  function form(g,a,time,view,x,y,height,amount,soft){
     const pic=pattern(a.outfit,view);
     const [img,sx,sy,w,h]=pic;
     const [start,end,amplitude]=fabrics[a.outfit];
@@ -98,14 +129,13 @@ const Showroom=(()=>{
     g.save();
     g.translate(x,y);
     g.scale(scale,scale);
-    // Pin to the seam below the chin. The head is the only rigid part
-    // allowed to move during the original haunted cue.
+    // Anchor head movements just below the chin, independently of the cloth.
     const neck=Math.round(h*.148);
     if(a.outfit===0){
       // Back the rotating collar with the lace or hair at the nape.
       g.drawImage(img,sx,sy+neck-8,w,10,-w/2,neck-8,w,10);
     }
-    g.save();g.translate(0,neck);g.rotate(angle);
+    g.save();g.translate(0,neck);neckPose(g,a,amount,a.trolley ? .098 : .116);
     g.drawImage(img,sx,sy,w,neck+2,-w/2,-neck,w,neck+2);
     g.restore();
 
@@ -128,6 +158,7 @@ const Showroom=(()=>{
       const span=w*(1+flare);
       pleats.drawImage(img,sx,sy+i,w,dh,136+dx-span/2,i,span,dh);
     }
+    if(amount && a.gesture==="cuff" && !view)flexHand(pleats,a.outfit,sx,sy,amount);
     g.drawImage(pleats.canvas,0,neck,272,h-neck,-136,neck,272,h-neck);
     // The scarf tail has a separate, lighter swing above the wool coat.
     if(a.outfit===2 && !view){
@@ -143,8 +174,7 @@ const Showroom=(()=>{
     retain(g,rect,carted?cart[view]:porters[view]);
     const x=carted?[107,141,191][view]:[92,110,121][view];
     const height=carted?h-[41,36,38][view]:h-12;
-    const angle=amount*(carted ? .098 : .116);
-    form(g,a,time,view,x,carted?6:3,height,angle,soft);
+    form(g,a,time,view,x,carted?6:3,height,amount,soft);
     if(carted){
       // Keep the old translucent dust cover, but only its specular folds.
       g.save();g.globalCompositeOperation="screen";
@@ -175,7 +205,7 @@ const Showroom=(()=>{
     const scale=(view?128:146)/w;
     g.scale(scale,scale);
     g.drawImage(img,sx,sy+83,w,9,-108,83,w,9);
-    g.save();g.translate(0,90);g.rotate(-.11*amount);
+    g.save();g.translate(0,90);neckPose(g,a,amount,-.11);
     g.drawImage(img,sx,sy,w,93,-108,-90,w,93);
     g.restore();
     g.beginPath();g.roundRect(-46,89,92,132,10);g.clip();

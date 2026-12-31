@@ -6083,27 +6083,31 @@ test("Two Shirogane exhibits use separated single calls without displacing the g
 
 test("The spindle stays in phase through the single wrist or head movement in both directions",()=>{
   for(const spin of [-1,1]) for(const stage of ["ballet","waltz"]) {
-    const a={kind:"M",stage,spin,cue:4,span:.92,at:7,lane:.57};
-    const safe={...a,kind:"H"}, poses=new Set();
-    for(let i=-100;i<100;i++){
-      const time=a.cue+(i+.5)*a.span/13;
-      const calm=Dolls.danceFrame(safe,time), haunted=Dolls.danceFrame(a,time);
-      assert.ok(calm>=0 && calm<80);
-      if(i<0 || i>=13) assert.equal(haunted,calm);
-      else {
-        poses.add(haunted);
-        assert.ok(haunted>=80 && haunted<93);
-        assert.equal((haunted-86+80)%80,calm);
+    const takes=stage==="ballet"?["reach","bow","crown"]:["partner","glance","part"];
+    for(const [take,gesture] of takes.entries()){
+      const a={kind:"M",gesture,stage,spin,cue:4,span:.92,at:7,lane:.57};
+      const safe={...a,kind:"H"}, poses=new Set();
+      for(let i=-100;i<100;i++){
+        const time=a.cue+(i+.5)*a.span/13;
+        const calm=Dolls.danceFrame(safe,time), haunted=Dolls.danceFrame(a,time);
+        assert.ok(calm>=0 && calm<80);
+        if(i<0 || i>=13) assert.equal(haunted,calm);
+        else {
+          poses.add(haunted);
+          const base=80+take*13;
+          assert.ok(haunted>=base && haunted<base+13);
+          assert.equal((haunted-base-6+80)%80,calm);
+        }
       }
-    }
-    assert.equal(poses.size,13);
-    const pace=t=>Dolls.escortClock(a,t+.1)-Dolls.escortClock(a,t);
-    assert.ok(pace(1)>0 && pace(1)<pace(6) && pace(6)<pace(6.8));
-    for(const aspect of [.34,.43,.69]){
-      const p=Dolls.stagePose(a,aspect);
-      assert.deepEqual(p,Dolls.stagePose(safe,aspect));
-      assert.ok(Math.abs(p.x-480)+p.height*.36<aspect*280);
-      assert.ok(p.feet-p.height>0 && p.feet<540);
+      assert.equal(poses.size,13);
+      const pace=t=>Dolls.escortClock(a,t+.1)-Dolls.escortClock(a,t);
+      assert.ok(pace(1)>0 && pace(1)<pace(6) && pace(6)<pace(6.8));
+      for(const aspect of [.34,.43,.69]){
+        const p=Dolls.stagePose(a,aspect);
+        assert.deepEqual(p,Dolls.stagePose(safe,aspect));
+        assert.ok(Math.abs(p.x-480)+p.height*.36<aspect*280);
+        assert.ok(p.feet-p.height>0 && p.feet<540);
+      }
     }
   }
 });
@@ -6130,7 +6134,7 @@ test("A rare gallery blackout leaves the shaft running and reveals only the haun
       assert.ok(Dolls.danceFrame(a,off)<80);
       assert.equal(Dolls.danceFrame(a,on)>=80,a.kind==="M");
       const normal=Dolls.danceFrame({...a,kind:"H"},on);
-      assert.equal(normal,a.kind==="H"?Dolls.danceFrame(a,on):(Dolls.danceFrame(a,on)-86+80)%80);
+      assert.equal(normal,a.kind==="H"?Dolls.danceFrame(a,on):((Dolls.danceFrame(a,on)-80)%13-6+80)%80);
     }
   }
   assert.equal(variants.size,8);
@@ -8890,4 +8894,37 @@ test("Cloth follows continuous time, never the haunted cue or the sprite column"
     }
     assert.equal(values.size,120);
   }
+});
+
+test("Shirogane changes the gesture on repeat deliveries and keeps a clear view at the peak",()=>{
+  let seed=1402;
+  const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const choices=new Map(), peaks=new Set();
+  for(let i=0;i<180;i++){
+    const stops=Dolls.route(seal,i%2===0,random);
+    let last;
+    const previous=new Map();
+    for(const {load:a,actors,flicker,melody} of stops){
+      for(const worker of actors)if(worker.kind==="H")assert.equal(worker.gesture,undefined);
+      if(!a)continue;
+      assert.ok(!melody && a.gesture);
+      const key=a.stage??a.role;
+      assert.notEqual(a.gesture,last);
+      assert.notEqual(a.gesture,previous.get(key));
+      previous.set(key,a.gesture);
+      last=a.gesture;
+      if(!choices.has(key))choices.set(key,new Set());
+      choices.get(key).add(a.gesture);
+      if(a.stage)continue;
+      assert.ok(a.cue>=(flicker??0)+.65);
+      assert.ok(a.cue>=(actors.at(-2)?.at??0)+.99);
+      assert.ok(a.cue+a.span<Math.min(a.drop??Infinity,a.at-seal));
+      assert.ok(a.peak>=.33 && a.peak<=.57);
+      peaks.add(Math.floor(a.peak*10));
+      assert.ok(Dolls.twitch(a,a.cue+a.peak*a.span)>.999);
+    }
+  }
+  assert.equal(choices.size,11);
+  for(const options of choices.values())assert.ok(options.size>=3);
+  assert.equal(peaks.size,3);
 });

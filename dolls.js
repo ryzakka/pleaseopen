@@ -24,6 +24,19 @@ const Dolls = (() => {
     const speed = age < 1.4 ? "normal" : age >= peak && age < peak + .88 ? "peak" : "slow";
     return { shot, speed };
   }
+  const gesturesByLoad={
+    0:["tilt","reverse","nod"],
+    1:["tilt","reverse","nod","cuff"],
+    2:["finger","boxWrist","boxHead"],
+    3:["finger","grip","wrist"],
+    4:["tilt","reverse","nod"],
+    5:["tilt","reverse","nod"],
+    6:["tilt","reverse","pendulum"],
+    7:["tilt","reverse","nod","cuff"],
+    8:["centre","left","right"],
+    ballet:["reach","bow","crown"],
+    waltz:["partner","glance","part"],
+  };
   function route(seal,soft,random=Math.random,previous) {
     const pick=list=>list[Math.floor(random()*list.length)];
     function shuffle(list) {
@@ -91,7 +104,7 @@ const Dolls = (() => {
         const a=delivery(attack ? pick(roles[attack]) : outfit(forbidden),true);
         level.load=a;
         a.attack=attack;
-        // Only the timing varies. The worker keeps walking through the tell.
+        // The worker keeps walking through the tell.
         // Let the previous delivery pass before the one small movement.
         a.tell=pick(["early","middle","late"]);
         a.span=tellSpan(a.role,soft);
@@ -120,6 +133,27 @@ const Dolls = (() => {
     exhibits(levels,soft,random,seal);
     addSolo(levels,soft,pick,previous);
     wardrobe.dress(levels,random);
+    // Deal after casting. Never let the clue choose a floor, dress, attack
+    // or music-box score. Avoid consecutive repeats across props and within each role.
+    const gestures=new Map();
+    let last;
+    for(const {load:a,actors,flicker} of levels){
+      if(!a)continue;
+      const key=a.stage??a.role;
+      const choices=gesturesByLoad[key];
+      if(!gestures.has(key))gestures.set(key,deck(choices));
+      const draw=gestures.get(key);
+      a.gesture=draw([last]);
+      last=a.gesture;
+      if(!a.stage){
+        a.peak=.33+.24*random();
+        // Vary anticipation between steps without moving a cue across
+        // the previous porter, a power cut or the point of no return.
+        const earliest=Math.max(a.cue-.14,(actors.at(-2)?.at??0)+.99,(flicker??0)+.65);
+        const latest=Math.min(a.cue+.12,a.at-seal-.85,(a.drop??Infinity)-a.span-.06);
+        if(latest>earliest)a.cue=earliest+(latest-earliest)*random();
+      }
+    }
     levels.push({chapter:11,rate:1,hall:4,actors:[],floor:1,terminal:true});
     return levels;
   }
@@ -307,7 +341,7 @@ const Dolls = (() => {
     if(a.stalls?.some(s=>time>=s.start && time<s.start+s.duration)) return null;
     return shaftTime(a,time);
   }
-  // 80 azimuths around the spindle. Thirteen replacement cels have
+  // 80 azimuths around the spindle. Three runs of 13 replacement cels have
   // exactly the same camera and base angles (-6 to +6) as the safe ones.
   function danceFrame(a,time) {
     // Anchor the starting angle to the tell, so there is no catch-up
@@ -316,7 +350,10 @@ const Dolls = (() => {
     const elapsed=time>=a.cue ? time-a.cue : shaftTime(a,time)-shaftTime(a,a.cue);
     const step=Math.floor(elapsed*13/a.span);
     const angle=(step-6)*a.spin;
-    if(a.kind==="M" && step>=0 && step<13) return 86+angle;
+    if(a.kind==="M" && step>=0 && step<13){
+      const take=a.gesture ? gesturesByLoad[a.stage].indexOf(a.gesture) : 0;
+      return 86+angle+13*take;
+    }
     return ((angle%80)+80)%80;
   }
   // Fixed in the gallery, independent of the worker and boarding camera.
@@ -364,9 +401,10 @@ const Dolls = (() => {
   }
   function twitch(a,time) {
     if(a.kind!=="M" || time<=a.cue || time>=a.cue+a.span) return 0;
-    // Quick flex, slower release. No second giveaway at the threshold.
+    // One continuous flex and release. No second giveaway at the threshold.
     const u=(time-a.cue)/a.span;
-    const k=u<.38?u/.38:(1-u)/.62;
+    const peak=a.peak??.38;
+    const k=u<peak?u/peak:(1-u)/(1-peak);
     return k*k*(3-2*k);
   }
 
@@ -673,6 +711,17 @@ const deliveryJoints = [
   [93,43,.116,"M71 0H114V40L92 47L74 41Z"],
   [78,149,-.125,"M58 106H97V145L80 155L58 146Z"],
 ];
+// Alternate joints use the same walking photographs, including the
+// small differences in hand position between the three source columns.
+const alternateJoints={
+  boxWrist:[77,130,.24,"M54 131L76 126L81 132L77 155H51Z"],
+  boxHead:[45,122,.14,"M20 89H58L69 112L65 123H22Z"],
+  grip:[17,66,-.23,"M4 62L18 60L23 69L24 96H2Z",[[0,0],[-1,-1],[-3,0]]],
+  wrist:[137,108,.103,"M128 106H146V174H119L129 128Z"],
+  pendulum:[12,220,-.18,"M2 217H20L32 255H1Z",[[0,0],[1,0],[-1,-1]]],
+  left:[32,151,.112,"M11 107H51V144L34 155L13 147Z"],
+  right:[120,150,-.112,"M101 107H138V144L120 155L101 147Z"],
+};
 let detailLayer;
 function deliveryImage(a,time) {
   const col=Dolls.column(a,time);
@@ -688,7 +737,7 @@ function deliveryImage(a,time) {
   }
   const g=detailLayer;
   const [img,sx,sy,w,h,flip]=frame;
-  const [x,y,angle,outline,offsets]=deliveryJoints[a.role];
+  const [x,y,angle,outline,offsets]=alternateJoints[a.gesture]??deliveryJoints[a.role];
   const [dx,dy]=offsets?.[col]??[0,0];
   g.clearRect(0,0,g.canvas.width,g.canvas.height);
   g.drawImage(img,sx,sy,w,h,0,0,w,h);
@@ -697,7 +746,11 @@ function deliveryImage(a,time) {
   g.clip(new Path2D(outline));
   g.clearRect(-dx,-dy,w,h);
   g.translate(x,y);
-  g.rotate(angle*amount);
+  if(a.gesture==="nod"){
+    // Let the chin sink into the hands, keeping the neck pivot fixed.
+    g.scale(1,1-.077*amount);
+    g.rotate(.036*amount);
+  }else g.rotate(angle*amount*(a.gesture==="reverse" ? -1 : 1));
   g.drawImage(img,sx,sy,w,h,-x-dx,-y-dy,w,h);
   g.restore();
   return [g.canvas,0,0,w,h,flip];

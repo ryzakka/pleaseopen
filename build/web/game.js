@@ -91,7 +91,7 @@ const languages = {
       ["KRL malam", "Di bab 07, tekan hijau untuk membuka pintu di setiap stasiun. Tunggu manusia naik. Tekan jingga untuk menutup sebelum hantu masuk.", "Spasi untuk pintu biasa. Saat disergap, ikuti lampu. Ketuk ← hijau atau → jingga sesuai urutan. Tanda Ⅱ berarti tunggu lampu menyala lagi."],
       ["Di atas plafon","Bab 09. Tombol kisi (Spasi) membuka dan menutup ventilasi. Saat tangan menyala, tahan atau ketuk tombol tangan (↑) sesuai petunjuk. Jika muncul angka, lepas lalu ketuk sebanyak itu.","Awasi wajah dan tangan mereka. Jika hantu masuk, permainan berakhir. Saat ada gangguan, ikuti tombol yang menyala. Jika diminta diam, jangan sentuh keduanya."],
       ["Shinkansen", "Bab 10. Buka pintu dengan tombol kanan (Spasi). Gunakan tangan kiri (↑) untuk melempar koper atau tabung. Ketuk atau tahan sesuai isyarat. Gerbong 00. Ikuti isyarat lempar dan tutup saat sosok menyerang.", "Saat pintu tertahan, ikuti pola kedua tombol. Tutup setelah orang terakhir. Menutup lebih awal akan meninggalkan penumpang. Saat ada yang dicengkeram, ikuti pola lempar untuk membebaskannya."],
-      ["Gudang Manekin","Di Bab 14, amati barang bawaan pegawai. Manekin patah bisa aman. Amati baik-baik. Kepalanya mungkin miring sedikit atau kelingkingnya bergerak sekejap. Kain berayun dan putaran tersendat itu wajar. Waspadai pergelangan tangan atau kepala penari yang bergerak sendiri.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup. Jika satu atau dua penari tampil tanpa pegawai, ketuk tombol tutup sekali tiap not melewati garis."],
+      ["Gudang Manekin","Bab 14. Manekin patah bisa aman. Kain berayun dan putaran tersendat itu wajar. Perhatikan kepala, pergelangan, atau jari yang bergerak sendiri. Di troli, amati ketiga kepala. Saat pasangan menari, lihat juga genggaman mereka.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup. Jika satu atau dua penari tampil tanpa pegawai, ketuk tombol tutup sekali tiap not melewati garis."],
       ["Kuil Jepang", "Ketuk 開 atau 閉 untuk menggeser sedikit. Tahan untuk terus menggeser, lepas untuk berhenti. Intip dari celah, lalu buka lebar untuk manusia. Segera tutup rapat sebelum roh masuk.", "Ikuti pola 閉 untuk melawan roh atau 開 untuk membebaskan korban. Berhenti saat merah. Begitu korban lepas, tahan 閉."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
@@ -109,13 +109,13 @@ const languages = {
       pause: "Jeda", play: "Putar", seek: "Posisi video",
       hints: [
         "Kelingking di tepi kardus membuka sedikit, lalu kembali.",
-        "Kepala miring ke kiri sesaat dalam pelukan pegawai.",
+        "Di pelukan pegawai, kepala bertopi merah menunduk sekejap.",
         "Di atas troli, kepala manekin miring sedikit ke kanan.",
         "Ujung jari yang menggantung menekuk ke arah pegawai.",
         "Garis di dahi miring ke kiri meski kedua tangan tetap diam.",
         "Kepala di samping topi satpam miring sedikit ke kiri.",
         "Kepala yang menggantung berayun sedikit ke kanan.",
-        "Di antara dua pegawai, kepala miring sesaat ke kanan.",
+        "Di antara dua pegawai, tangan manekin sedikit menjauh dari rok.",
         "Hanya kepala di tengah yang miring. Dua lainnya tetap diam.",
         "Ujung tangan balerina turun sejenak saat dudukan terus berputar.",
         "Penari bergaun merah menoleh dari pasangannya, lalu kembali.",
@@ -486,7 +486,7 @@ const languages = {
       ["Tren malam", "Dalam bab 07, tekan butang hijau untuk membuka pintu di setiap stesen. Tunggu manusia naik. Tekan butang jingga untuk menutup pintu sebelum hantu masuk.", "Tekan bar ruang untuk pintu biasa. Apabila diserang, ikut lampu. Ketik ← hijau atau → jingga mengikut turutan. Apabila Ⅱ muncul, tunggu lampu menyala semula."],
       ["Di atas siling","Bab 09. Butang jeriji (bar ruang) membuka dan menutup lubang udara. Apabila butang tangan (↑) menyala, tekan dan tahan atau ketik mengikut arahan. Jika nombor muncul, lepaskan dan ketik sebanyak itu.","Perhatikan muka dan tangan mereka. Jika hantu masuk, permainan tamat. Ketika diganggu, ikut butang yang menyala. Jika disuruh diam, jangan sentuh kedua-duanya."],
       ["Shinkansen", "Bab 10. Buka pintu di kanan (Spasi). Guna tangan kiri (↑) untuk membaling beg atau alat pemadam api. Ketik atau tahan mengikut isyarat. Koc 00. Ikut isyarat baling dan tutup apabila susuk itu menyerang.", "Jika pintu tersekat, ikut pola kedua-dua butang. Tutup selepas orang terakhir masuk. Penumpang lain akan tertinggal jika ditutup awal. Jika penumpang dicengkam, ikut corak balingan untuk membebaskannya."],
-      ["Gudang patung peraga", "Bab 14. Perhatikan patung yang dibawa pekerja. Patung yang patah mungkin selamat. Kepalanya mungkin senget sedikit atau jari kelingkingnya bergerak seketika. Kain boleh berayun dan putaran tapak kadangkala tersekat. Awas jika pergelangan tangan atau kepala penari bergerak sendiri.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup. Apabila seorang atau dua penari muncul tanpa pekerja, ketik butang tutup sekali bagi setiap not yang melintasi garisan."],
+      ["Gudang patung peraga", "Bab 14. Patung yang patah mungkin selamat. Kain berayun dan putaran tapak yang tersekat itu biasa. Perhatikan kepala, pergelangan tangan atau jari yang bergerak sendiri. Perhatikan ketiga-tiga kepala di atas troli dan genggaman pasangan penari.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup. Apabila seorang atau dua penari muncul tanpa pekerja, ketik butang tutup sekali bagi setiap not yang melintasi garisan."],
       ["Kuil Jepun", "Ketik 開 atau 閉 untuk menggeser pintu sedikit. Tekan dan tahan untuk terus menggeser, lepaskan untuk berhenti. Intai melalui celah. Buka luas untuk manusia dan tutup rapat sebelum hantu masuk.", "Ikut corak 閉 untuk melawan hantu atau 開 untuk membebaskan mangsa. Berhenti apabila merah. Sebaik sahaja mangsa terlepas, tahan 閉."],
     ],
     motion: "Lampu mungkin berkelip. Aktifkan Kurangkan Gerakan pada peranti dan muatkan semula halaman untuk mematikan kesan ini.",
@@ -504,13 +504,13 @@ const languages = {
       pause: "Jeda", play: "Mainkan", seek: "Kedudukan video",
       hints: [
         "Jari kelingking di tepi kotak terbuka sedikit, kemudian kembali seperti asal.",
-        "Dalam dakapan pekerja, kepala patung senget ke kiri seketika.",
+        "Dalam dakapan pekerja, kepala bertopi merah tunduk seketika.",
         "Di atas troli, kepala patung senget sedikit ke kanan.",
         "Hujung jari yang terjuntai melentik ke arah pekerja.",
         "Garisan di dahi senget ke kiri walaupun kedua-dua tangan tidak bergerak.",
         "Kepala di sebelah topi pengawal senget sedikit ke kiri.",
         "Kepala yang tergantung berayun sedikit ke kanan.",
-        "Di antara dua pekerja, kepala senget ke kanan seketika.",
+        "Di antara dua pekerja, tangan patung menjauh sedikit daripada skirt.",
         "Hanya kepala di tengah yang senget. Dua lagi tidak bergerak.",
         "Tangan penari balet terkulai seketika ketika tapak terus berputar.",
         "Penari bergaun merah berpaling sebentar daripada pasangannya.",
@@ -846,7 +846,7 @@ const languages = {
       ["Night train", "In chapter 07, press green to open at each station. Let people board, then press orange to close before a ghost gets in.", "Space operates normal doors. During an attack, follow the lights. Tap ← green or → orange in order. At Ⅱ, wait for the light to return."],
       ["Above the ceiling","Chapter 09. Use the grille switch (Space) to open and close the vent. When the hand lights up, hold or tap it (↑) as shown. If a number appears, let go and tap that many times.","Watch their faces and hands. One spirit gets in and it’s over. If interrupted, follow the lit switch. When told to keep still, touch neither switch."],
       ["Shinkansen", "Chapter 10. Open with the right switch (Space). Use the left hand (↑) to throw luggage or an extinguisher. Tap or hold as shown. Car 00. Follow the throw and door cues as the figure attacks.", "If the door jams, follow the cues on both switches. Close after the last person. Closing early leaves the others behind. Follow the throw pattern to free a grabbed passenger."],
-      ["Mannequin Storage","In Chapter 14, watch what the staff carry. Broken mannequins can be safe. Watch for a slight tilt of the head or a brief twitch of the little finger. Fabric sways and the turntable may stall briefly. Watch for a wrist or a head moving on its own.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close. When one or two dancers appear without a worker, tap Close once per note as it crosses the line."],
+      ["Mannequin Storage","Chapter 14. Broken mannequins can be safe. Fabric sways and the turntable may stall. Watch for a head, wrist or finger moving on its own. Check all three heads on the cart and the dancers’ clasped hands.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close. When one or two dancers appear without a worker, tap Close once per note as it crosses the line."],
       ["Mountain Shrine", "Tap 開 or 閉 to slide the doors a little. Hold to keep sliding and release to stop. Peek through the gap. Open wide for people, then shut tight before a spirit slips in.", "Follow the pattern on 閉 to fight the spirit or 開 to free a captive. Stop on red. Hold 閉 as soon as they break free."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
@@ -864,13 +864,13 @@ const languages = {
       pause: "Pause", play: "Play", seek: "Video position",
       hints: [
         "The little finger on the box briefly spreads out.",
-        "The head tilts left in the worker’s arms.",
+        "The head in the red beret dips briefly in the worker’s arms.",
         "On the trolley, the head tilts slightly to the right.",
         "The dangling fingers curl toward the worker.",
         "The seam on the forehead tilts left while the hands stay still.",
         "The head beside the guard’s cap tilts slightly left.",
         "The hanging head swings slightly right.",
-        "Between the two workers, the head tips to the right.",
+        "Between the two workers, one hand lifts slightly away from the skirt.",
         "Only the middle head tilts. The other two stay still.",
         "The ballerina’s wrist briefly dips as the base keeps turning.",
         "The dancer in red turns away from her partner for a moment.",
@@ -1241,7 +1241,7 @@ const languages = {
       ["終電", "第07章では各駅で緑のボタンを押して扉を開けます。人が乗ったら幽霊が入る前に橙のボタンで閉めましょう。", "通常はスペースで開閉。襲われたら光るボタンを順に押す。緑は左キー、橙は右キー。Ⅱで再点灯を待つ。"],
       ["天井裏","第09章。格子ボタン（スペース）で通気口を開閉する。手のボタン（↑）が光ったら、指示に従って長押しか連打。数字が出たら一度離し、その回数だけ押せ。","顔と手をよく見ろ。霊を一体でも入れたら終わりだ。異変が起きたら光るボタンに従え。「動くな」と出たら両方から手を離せ。"],
       ["新幹線", "第10章。右のボタン（スペース）で扉を開ける。左の手（↑）で鞄や消火器を投げる。表示に従って連打か長押し。 00号車では影が襲ってきたら、合図どおりに投げて扉を閉めよう。", "扉を押さえられたら両方のボタンの合図に従う。最後の一人が通ったら閉めよう。早く閉めると乗客が取り残される。 乗客がつかまれたら、合図に合わせて投げて助けよう。"],
-      ["マネキン倉庫","第14章では従業員の荷物を見ろ。壊れていても安全なことがある。首がわずかに傾いたり、小指が一瞬動いたりしないか、よく見ろ。服の揺れや回転台の一時停止は正常だ。手首や首だけが動いたら危険だ。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。 従業員がおらず、踊り子が一体か二体なら、音符が線を通るたびに「閉」を一度押せ。"],
+      ["マネキン倉庫","第14章。壊れたマネキンでも安全なことがある。服が揺れたり回転台が一瞬止まったりするのは正常だ。首や手首、指がひとりでに動いたら危険だ。台車の三つの頭や、踊る二人のつないだ手にも注意。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。 従業員がおらず、踊り子が一体か二体なら、音符が線を通るたびに「閉」を一度押せ。"],
       ["山の神社", "「開」「閉」を押すと障子が少し動く。長押しで動き続け、離すと止まる。隙間からのぞき、人なら大きく開けろ。物の怪が入る前に閉め切れ。", "戸を守る時は「閉」、人を助ける時は「開」で合図に従え。赤で止まれ。逃れたらすぐ「閉」を長押しせよ。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
@@ -1259,13 +1259,13 @@ const languages = {
       pause: "一時停止", play: "再生", seek: "再生位置",
       hints: [
         "箱の縁にかかった小指が少し開き、元に戻る。",
-        "店員の腕の中で頭が一瞬左に傾く。",
+        "店員の腕の中で、赤いベレー帽の頭が一瞬うつむく。",
         "台車の上のマネキンの頭が少し右に傾く。",
         "垂れ下がった指先が店員の方に曲がる。",
         "両手は動かず、額の継ぎ目だけが左に傾く。",
         "警備員の帽子の横で頭が少し左に傾く。",
         "逆さの頭がわずかに右に揺れる。",
-        "二人の店員の間で頭が一瞬右に傾く。",
+        "店員二人の間で、マネキンの手が少しだけスカートから離れる。",
         "中央の頭だけが傾く。両隣は動かない。",
         "台座が回る間、バレリーナの手首が一瞬だけ下がる。",
         "赤いドレスの踊り手が一瞬だけ相手から顔をそらす。",
@@ -1636,7 +1636,7 @@ const languages = {
       ["夜班电车", "第07章中，每到一站，按绿色按钮开门。等乘客上车，在鬼进来之前按橙色按钮关门。", "平时可用空格键开关车门。遇袭时按顺序点击亮起的按钮。←是绿色，→是橙色。遇到Ⅱ，等灯重新亮起。"],
       ["天花板上","第09章。按格栅键（空格）开关通风口。手掌键（↑）亮起后，按提示长按或连点。出现数字时先松开，再按显示的次数点击。","看清脸和手。放进一个幽灵就会失败。遇到异常时，按提示操作亮起的按键。看到“别动”时，两个键都不要碰。"],
       ["新干线", "第10章。用右键（空格）开门。按左侧手掌键（↑）扔出行李或灭火器。根据提示连点或长按。 在00号车厢，黑影扑来时按提示投掷、关门。", "门被卡住时，根据提示交替使用两个按键。最后一人通过后马上关门。过早关门会落下乘客。 乘客被抓住时，按提示投掷救人。"],
-      ["人体模型仓库","第14章要观察员工搬运的模型。残缺的模型也可能安全。仔细看，头可能微微一偏，小指也可能只动一下。衣摆晃动和转台偶尔卡顿都很正常。留意手腕或头部是否自己动了。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。 没有员工在场、只有一两个跳舞的人偶时，每当音符经过竖线，按一次关门键。"],
+      ["人体模型仓库","第14章。残缺的模型也可能安全。衣摆晃动、转台偶尔卡顿都很正常。小心自己动起来的头、手腕或手指。推车上的三个头都要看，舞伴相握的手也别漏掉。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。 没有员工在场、只有一两个跳舞的人偶时，每当音符经过竖线，按一次关门键。"],
       ["山中神社", "轻点「開」或「閉」稍微移动纸门，长按可持续推拉，松手即停。先从门缝观察，确认是人再敞开门。赶在恶灵闯入前关紧门。", "按提示用「閉」抵住恶灵，用「開」救人。变红时停手。人一挣脱，立即长按「閉」。"],
     ],
     motion: "游戏中有闪烁灯光。要关闭闪烁，请在设备上开启减少动态效果，然后重新加载页面。",
@@ -1654,13 +1654,13 @@ const languages = {
       pause: "暂停", play: "播放", seek: "播放进度",
       hints: [
         "纸箱边缘的小指微微张开，又缩了回去。",
-        "店员怀里的头短暂地向左倾斜。",
+        "店员怀里戴红色贝雷帽的模型轻轻低了一下头。",
         "推车上的模型头部微微向右倾斜。",
         "垂下的指尖朝店员的方向弯曲。",
         "双手没动，额头上的接缝却向左倾斜。",
         "保安帽旁边的头微微向左倾斜。",
         "倒挂的头微微向右摆动。",
-        "两名店员之间的头短暂地向右倾斜。",
+        "两名店员之间，模型的一只手稍稍离开了裙摆。",
         "只有中间的头歪了，两侧的头都没动。",
         "底座匀速旋转，芭蕾舞者的手腕却短暂垂下。",
         "红裙舞者短暂地把脸从舞伴那边转开。",
@@ -2025,7 +2025,7 @@ const languages = {
       ["심야 전철", "07장에서는 역마다 초록색 버튼으로 문을 여세요. 사람들을 태운 뒤 귀신이 타기 전에 주황색 버튼으로 닫으세요.", "평소에는 스페이스바로 문을 조작합니다. 습격을 받으면 불이 켜진 순서대로 누르세요. ←는 초록색, →는 주황색입니다. Ⅱ에서는 다시 켜질 때까지 기다리세요."],
       ["천장 위","09장. 덮개 버튼(스페이스바)으로 환기구를 열고 닫습니다. 손 버튼(↑)이 켜지면 안내에 따라 길게 누르거나 연타하세요. 숫자가 뜨면 손을 뗐다가 표시된 횟수만큼 누르세요.","얼굴과 손을 살피세요. 귀신이 하나라도 들어오면 끝입니다. 이상 현상이 일어나면 불이 켜진 버튼을 따르세요. ‘움직이지 마’가 뜨면 두 버튼에서 손을 떼세요."],
       ["신칸센", "10장. 오른쪽 버튼(스페이스)으로 문을 여세요. 왼쪽 손 버튼(↑)으로 가방이나 소화기를 던지세요. 표시에 따라 연타하거나 길게 누르세요. 00호차에서는 괴물이 덮칠 때 신호에 맞춰 던지고 문을 닫으세요.", "문이 막히면 두 버튼의 지시를 따르세요. 마지막 사람이 지나면 닫으세요. 일찍 닫으면 승객이 남습니다. 승객이 붙잡히면 신호에 맞춰 던져 구하세요."],
-      ["마네킹 창고","14장에서는 직원들이 옮기는 짐을 보세요. 부서진 마네킹도 안전할 수 있어요. 고개가 살짝 기울거나 새끼손가락이 순간 움찔하는지 살피세요. 옷자락이 흔들리거나 회전판이 잠깐 멈추는 건 정상입니다. 손목이나 고개가 따로 움직이는지 살피세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요. 직원 없이 무용수 한 명이나 두 명이 등장하면 음표가 선을 지날 때마다 닫기 버튼을 한 번씩 누르세요."],
+      ["마네킹 창고","14장. 부서진 마네킹도 안전할 수 있어요. 옷자락이 흔들리거나 회전판이 잠깐 멈추는 건 정상입니다. 고개나 손목, 손가락이 저절로 움직이는지 살피세요. 수레 위의 머리 세 개와 두 무용수가 맞잡은 손도 눈여겨보세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요. 직원 없이 무용수 한 명이나 두 명이 등장하면 음표가 선을 지날 때마다 닫기 버튼을 한 번씩 누르세요."],
       ["산속 신사", "開 또는 閉를 짧게 누르면 문이 조금씩 움직입니다. 길게 누르다가 손을 떼면 멈춥니다. 틈으로 살핀 뒤 사람이면 활짝 여세요. 귀신이 들어오기 전에 꼭 닫으세요.", "귀신을 막을 때는 閉, 사람을 구할 때는 開를 안내에 따라 누르세요. 빨간불에는 멈추세요. 풀려나는 즉시 閉를 길게 누르세요."],
     ],
     motion: "불빛이 깜빡입니다. 깜빡임을 끄려면 기기에서 동작 줄이기를 켠 뒤 새로고침하세요.",
@@ -2043,13 +2043,13 @@ const languages = {
       pause: "일시 정지", play: "재생", seek: "재생 위치",
       hints: [
         "상자에 걸친 새끼손가락이 살짝 벌어졌다 돌아옵니다.",
-        "직원 품에서 머리가 잠깐 왼쪽으로 기웁니다.",
+        "직원 품에서 빨간 베레모를 쓴 마네킹이 잠깐 고개를 숙입니다.",
         "수레 위 마네킹의 머리가 살짝 오른쪽으로 기웁니다.",
         "늘어진 손끝이 직원 쪽으로 구부러집니다.",
         "두 손은 그대로인데 이마의 이음새가 왼쪽으로 기웁니다.",
         "경비원 모자 옆의 머리가 살짝 왼쪽으로 기웁니다.",
         "거꾸로 매달린 머리가 오른쪽으로 살짝 흔들립니다.",
-        "두 직원 사이에서 머리가 잠깐 오른쪽으로 기웁니다.",
+        "두 직원 사이에서 마네킹의 한 손이 치마에서 살짝 떨어집니다.",
         "가운데 머리만 기울고 양쪽 머리는 그대로입니다.",
         "받침대가 계속 도는 동안 발레리나의 손목이 잠깐 처집니다.",
         "빨간 드레스를 입은 무용수가 잠시 파트너에게서 고개를 돌립니다.",
@@ -25416,8 +25416,39 @@ const Showroom=(()=>{
     g.drawImage(img,x,y,w,h,0,0,w,h);
     g.restore();
   }
+  // Coordinates on the original six front-view photographs. The cuff
+  // stays still while the fingers turn out from the fabric behind them.
+  const wrists=[[130,228],[372,235],[598,238],[832,240],[1061,239],[1304,237]];
+  function flexHand(g,style,sx,sy,amount){
+    const [x,y]=wrists[style];
+    const edge=new Path2D("M-5 "+(y-225)+"H6L8 19L7 43L4 44L1 37L2 41L8 49L6 54L-6 44L-9 30Z");
+    g.save();
+    g.translate(28+x-sx,224-sy);
+    // Continue the neighbouring fold behind the exposed fingertips.
+    // Its outside edge runs down to the hem at a different slope per dress.
+    const outside=[-6,-4,0,-2,-4,-3][style];
+    const h=280-y;
+    g.save();
+    g.clearRect(-10,y-224,20,h);
+    g.translate(0,y-224);
+    g.transform(1,0,outside/h,1,0,0);
+    g.drawImage(art.showroom,x+11,y,15,h,0,0,10-outside,h);
+    g.restore();
+    g.translate(0,y-224);g.rotate(.31*amount);g.translate(0,224-y);
+    g.clip(edge);
+    g.drawImage(art.showroom,x-10,224,20,56,-10,0,20,56);
+    g.restore();
+  }
+  function neckPose(g,a,amount,tilt){
+    if(a.gesture==="nod"){
+      g.scale(1,1-.102*amount);
+      g.rotate(.035*amount);
+    }else if(a.gesture!=="cuff"){
+      g.rotate(tilt*amount*(a.gesture==="reverse"?-1:1));
+    }
+  }
   let pleats;
-  function form(g,a,time,view,x,y,height,angle,soft){
+  function form(g,a,time,view,x,y,height,amount,soft){
     const pic=pattern(a.outfit,view);
     const [img,sx,sy,w,h]=pic;
     const [start,end,amplitude]=fabrics[a.outfit];
@@ -25426,14 +25457,13 @@ const Showroom=(()=>{
     g.save();
     g.translate(x,y);
     g.scale(scale,scale);
-    // Pin to the seam below the chin. The head is the only rigid part
-    // allowed to move during the original haunted cue.
+    // Anchor head movements just below the chin, independently of the cloth.
     const neck=Math.round(h*.148);
     if(a.outfit===0){
       // Back the rotating collar with the lace or hair at the nape.
       g.drawImage(img,sx,sy+neck-8,w,10,-w/2,neck-8,w,10);
     }
-    g.save();g.translate(0,neck);g.rotate(angle);
+    g.save();g.translate(0,neck);neckPose(g,a,amount,a.trolley ? .098 : .116);
     g.drawImage(img,sx,sy,w,neck+2,-w/2,-neck,w,neck+2);
     g.restore();
 
@@ -25456,6 +25486,7 @@ const Showroom=(()=>{
       const span=w*(1+flare);
       pleats.drawImage(img,sx,sy+i,w,dh,136+dx-span/2,i,span,dh);
     }
+    if(amount && a.gesture==="cuff" && !view)flexHand(pleats,a.outfit,sx,sy,amount);
     g.drawImage(pleats.canvas,0,neck,272,h-neck,-136,neck,272,h-neck);
     // The scarf tail has a separate, lighter swing above the wool coat.
     if(a.outfit===2 && !view){
@@ -25471,8 +25502,7 @@ const Showroom=(()=>{
     retain(g,rect,carted?cart[view]:porters[view]);
     const x=carted?[107,141,191][view]:[92,110,121][view];
     const height=carted?h-[41,36,38][view]:h-12;
-    const angle=amount*(carted ? .098 : .116);
-    form(g,a,time,view,x,carted?6:3,height,angle,soft);
+    form(g,a,time,view,x,carted?6:3,height,amount,soft);
     if(carted){
       // Keep the old translucent dust cover, but only its specular folds.
       g.save();g.globalCompositeOperation="screen";
@@ -25503,7 +25533,7 @@ const Showroom=(()=>{
     const scale=(view?128:146)/w;
     g.scale(scale,scale);
     g.drawImage(img,sx,sy+83,w,9,-108,83,w,9);
-    g.save();g.translate(0,90);g.rotate(-.11*amount);
+    g.save();g.translate(0,90);neckPose(g,a,amount,-.11);
     g.drawImage(img,sx,sy,w,93,-108,-90,w,93);
     g.restore();
     g.beginPath();g.roundRect(-46,89,92,132,10);g.clip();
@@ -25635,6 +25665,19 @@ const Dolls = (() => {
     const speed = age < 1.4 ? "normal" : age >= peak && age < peak + .88 ? "peak" : "slow";
     return { shot, speed };
   }
+  const gesturesByLoad={
+    0:["tilt","reverse","nod"],
+    1:["tilt","reverse","nod","cuff"],
+    2:["finger","boxWrist","boxHead"],
+    3:["finger","grip","wrist"],
+    4:["tilt","reverse","nod"],
+    5:["tilt","reverse","nod"],
+    6:["tilt","reverse","pendulum"],
+    7:["tilt","reverse","nod","cuff"],
+    8:["centre","left","right"],
+    ballet:["reach","bow","crown"],
+    waltz:["partner","glance","part"],
+  };
   function route(seal,soft,random=Math.random,previous) {
     const pick=list=>list[Math.floor(random()*list.length)];
     function shuffle(list) {
@@ -25702,7 +25745,7 @@ const Dolls = (() => {
         const a=delivery(attack ? pick(roles[attack]) : outfit(forbidden),true);
         level.load=a;
         a.attack=attack;
-        // Only the timing varies. The worker keeps walking through the tell.
+        // The worker keeps walking through the tell.
         // Let the previous delivery pass before the one small movement.
         a.tell=pick(["early","middle","late"]);
         a.span=tellSpan(a.role,soft);
@@ -25731,6 +25774,27 @@ const Dolls = (() => {
     exhibits(levels,soft,random,seal);
     addSolo(levels,soft,pick,previous);
     wardrobe.dress(levels,random);
+    // Deal after casting. Never let the clue choose a floor, dress, attack
+    // or music-box score. Avoid consecutive repeats across props and within each role.
+    const gestures=new Map();
+    let last;
+    for(const {load:a,actors,flicker} of levels){
+      if(!a)continue;
+      const key=a.stage??a.role;
+      const choices=gesturesByLoad[key];
+      if(!gestures.has(key))gestures.set(key,deck(choices));
+      const draw=gestures.get(key);
+      a.gesture=draw([last]);
+      last=a.gesture;
+      if(!a.stage){
+        a.peak=.33+.24*random();
+        // Vary anticipation between steps without moving a cue across
+        // the previous porter, a power cut or the point of no return.
+        const earliest=Math.max(a.cue-.14,(actors.at(-2)?.at??0)+.99,(flicker??0)+.65);
+        const latest=Math.min(a.cue+.12,a.at-seal-.85,(a.drop??Infinity)-a.span-.06);
+        if(latest>earliest)a.cue=earliest+(latest-earliest)*random();
+      }
+    }
     levels.push({chapter:11,rate:1,hall:4,actors:[],floor:1,terminal:true});
     return levels;
   }
@@ -25918,7 +25982,7 @@ const Dolls = (() => {
     if(a.stalls?.some(s=>time>=s.start && time<s.start+s.duration)) return null;
     return shaftTime(a,time);
   }
-  // 80 azimuths around the spindle. Thirteen replacement cels have
+  // 80 azimuths around the spindle. Three runs of 13 replacement cels have
   // exactly the same camera and base angles (-6 to +6) as the safe ones.
   function danceFrame(a,time) {
     // Anchor the starting angle to the tell, so there is no catch-up
@@ -25927,7 +25991,10 @@ const Dolls = (() => {
     const elapsed=time>=a.cue ? time-a.cue : shaftTime(a,time)-shaftTime(a,a.cue);
     const step=Math.floor(elapsed*13/a.span);
     const angle=(step-6)*a.spin;
-    if(a.kind==="M" && step>=0 && step<13) return 86+angle;
+    if(a.kind==="M" && step>=0 && step<13){
+      const take=a.gesture ? gesturesByLoad[a.stage].indexOf(a.gesture) : 0;
+      return 86+angle+13*take;
+    }
     return ((angle%80)+80)%80;
   }
   // Fixed in the gallery, independent of the worker and boarding camera.
@@ -25975,9 +26042,10 @@ const Dolls = (() => {
   }
   function twitch(a,time) {
     if(a.kind!=="M" || time<=a.cue || time>=a.cue+a.span) return 0;
-    // Quick flex, slower release. No second giveaway at the threshold.
+    // One continuous flex and release. No second giveaway at the threshold.
     const u=(time-a.cue)/a.span;
-    const k=u<.38?u/.38:(1-u)/.62;
+    const peak=a.peak??.38;
+    const k=u<peak?u/peak:(1-u)/(1-peak);
     return k*k*(3-2*k);
   }
 
@@ -26284,6 +26352,17 @@ const deliveryJoints = [
   [93,43,.116,"M71 0H114V40L92 47L74 41Z"],
   [78,149,-.125,"M58 106H97V145L80 155L58 146Z"],
 ];
+// Alternate joints use the same walking photographs, including the
+// small differences in hand position between the three source columns.
+const alternateJoints={
+  boxWrist:[77,130,.24,"M54 131L76 126L81 132L77 155H51Z"],
+  boxHead:[45,122,.14,"M20 89H58L69 112L65 123H22Z"],
+  grip:[17,66,-.23,"M4 62L18 60L23 69L24 96H2Z",[[0,0],[-1,-1],[-3,0]]],
+  wrist:[137,108,.103,"M128 106H146V174H119L129 128Z"],
+  pendulum:[12,220,-.18,"M2 217H20L32 255H1Z",[[0,0],[1,0],[-1,-1]]],
+  left:[32,151,.112,"M11 107H51V144L34 155L13 147Z"],
+  right:[120,150,-.112,"M101 107H138V144L120 155L101 147Z"],
+};
 let detailLayer;
 function deliveryImage(a,time) {
   const col=Dolls.column(a,time);
@@ -26299,7 +26378,7 @@ function deliveryImage(a,time) {
   }
   const g=detailLayer;
   const [img,sx,sy,w,h,flip]=frame;
-  const [x,y,angle,outline,offsets]=deliveryJoints[a.role];
+  const [x,y,angle,outline,offsets]=alternateJoints[a.gesture]??deliveryJoints[a.role];
   const [dx,dy]=offsets?.[col]??[0,0];
   g.clearRect(0,0,g.canvas.width,g.canvas.height);
   g.drawImage(img,sx,sy,w,h,0,0,w,h);
@@ -26308,7 +26387,11 @@ function deliveryImage(a,time) {
   g.clip(new Path2D(outline));
   g.clearRect(-dx,-dy,w,h);
   g.translate(x,y);
-  g.rotate(angle*amount);
+  if(a.gesture==="nod"){
+    // Let the chin sink into the hands, keeping the neck pivot fixed.
+    g.scale(1,1-.077*amount);
+    g.rotate(.036*amount);
+  }else g.rotate(angle*amount*(a.gesture==="reverse" ? -1 : 1));
   g.drawImage(img,sx,sy,w,h,-x-dx,-y-dy,w,h);
   g.restore();
   return [g.canvas,0,0,w,h,flip];

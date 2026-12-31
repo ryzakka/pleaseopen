@@ -599,16 +599,19 @@ aman. Busana etalase dipilih terpisah dari jenis manekin. Gaun pengantin,
 kimono, mantel bersyal, seragam pelaut, setelan bermantel dan gaun malam
 bisa muncul di troli atau dibawa berdua. Dua model pajangan anak memakai
 baret atau topi sekolah. Kain dapat berayun pada manekin aman maupun
-berhantu. Perhatikan gerakan kepala atau jari yang terpisah dari
-langkah pegawai. Kepala bisa miring sedikit atau kelingking berkedut hanya
-sekali. Segera tutup pintu begitu melihatnya.
+berhantu. Perhatikan gerakan yang tidak mengikuti langkah pegawai.
+Kepala bisa menunduk, pergelangan menjauh dari rok, atau jari di bahu
+pegawai menekuk. Pada troli berisi tiga kepala, amati semuanya.
+Setiap bawaan berhantu memberi satu petunjuk singkat. Jenis, waktu,
+dan iramanya diacak. Segera tutup pintu begitu melihatnya.
 
 Dua hentian acak menampilkan panggung putar, satu dengan balerina dan satu
 dengan pasangan berdansa. Panggung tetap di tempatnya saat pegawai masuk
 lift. Tombol tutup baru menyala dengan bunyi klik kecil tujuh detik setelah
-pintu mulai terbuka. Amati penari selama jeda ini. Jika pergelangan tangan
-balerina turun atau penari bergaun merah menoleh dari pasangannya,
-tutup begitu tombol menyala.
+pintu mulai terbuka. Amati penari selama jeda ini. Balerina bisa menunduk,
+menekuk tangan di atas kepala, atau menurunkan pergelangan yang terentang.
+Pada pasangan dansa, salah satu penari bisa menoleh atau genggaman mereka
+merenggang sejenak. Jika pose berubah, tutup begitu tombol menyala.
 Jika penari tetap berpose, biarkan pegawai masuk. Setiap panggung bisa
 aman atau berhantu. Ada sedikitnya empat hentian lain di antara keduanya.
 
