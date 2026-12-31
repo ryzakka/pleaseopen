@@ -38,6 +38,8 @@ function practiceScene(level, seconds, closed, motion) {
     if (chapter === dollId) {
       const width = Math.min(1080,600/Math.pow(layout.aspect,.68));
       ctx.drawImage(art.watchers,480-width/2,0,width,540);
+    } else if (chapter === officeId) {
+      ctx.drawImage(art.shinjoRooms,...tileRect(art.shinjoRooms,"shinjoRooms",3),180,0,600,540);
     } else {
       drawHall(level,seconds);
     }
@@ -430,13 +432,13 @@ function bindTraining() {
     el("hint").textContent="";
     right.classList.remove("pushed");
     practisePursuit=true;
-    fault = kind || (isRail(chapter) ? "relay" : chapter === shopId ? "shutter" : "odd");
+    fault = kind || (chapter===officeId ? "cable" : isRail(chapter) ? "relay" : chapter === shopId ? "shutter" : "odd");
     el("trainingNumber").textContent = digits(chapterNumber(chapter));
     level = {
       chapter, floor:50, number:1, road:0,
       crawl:chapter === shopId || chapter === dollId,
       actors:[{
-        cast:chapter, role:[0,0,1,1,0,1,3,0][chapter] ?? 0, kind:"G",
+        cast:chapter, role:chapter===officeId ? 6 : [0,0,1,1,0,1,3,0][chapter] ?? 0, kind:"G",
         start:0, at:Infinity, reveal:0, runAt:Infinity, heat:0,
         offset:0, lane:0, flank:0, approach:"alley",
       }],

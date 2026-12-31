@@ -1246,6 +1246,12 @@ function drawBoarding() {
     g.save();
     g.globalAlpha = pose.opacity;
     g.translate((canvas.width * layout.center) / layout.w, 281 * unit);
+    // Shinjō staff step aside inside the cabin, clear of the side glass.
+    if (chapter === officeId) {
+      pose.zoom = 1 + .32 * pose.u;
+      pose.offset = pose.side * 470 * smooth(pose.u);
+      g.globalAlpha *= 1 - smooth((pose.u-.38)/.41);
+    }
     g.scale(unit * pose.zoom, unit * pose.zoom);
     g.translate(anchor - 480 + pose.offset, 0);
     // Profile artwork already contains the turn and foreshortening.
@@ -1293,9 +1299,9 @@ function renderScene() {
     const shake = reduced ? 0 : Math.sin(t * 120) * (2+8*Math.exp(-t*6));
     const z = reduced ? 1 : smooth(t / 0.21);
     ctx.save();
-    if (chapter !== dollId && !reduced) Fright.camera(ctx,killer,t,scareBeat);
+    if (chapter !== dollId && chapter !== officeId && !reduced) Fright.camera(ctx,killer,t,scareBeat);
     if (killer.returned) betrayalPortrait(ctx,killer.returned,960,540,t,reduced);
-    else if (chapter===officeId) officeScare(killer,z,shake);
+    else if (chapter===officeId) officeScare(killer,shake);
     else if (chapter === dollId) dollScare(killer,t);
     else if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260,t);
     else if (killer.forest) forestScare(killer,t,shake);

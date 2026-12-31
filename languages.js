@@ -98,7 +98,7 @@ const languages = {
       ["Kereta Gantung", "Amati bayangan dan napas di kaca. Ketuk tombol atau Spasi untuk membuka. Tunggu manusia turun lalu ketuk lagi sebelum hantu keluar.", "Tahan saat tertutup untuk melewatkan gondola. Ketuk cepat untuk memanggilnya kembali. Saat ada gangguan, ikuti pola pada tombol yang sama."],
       ["KRL Sentral", "Antar 35 orang ke Stasiun Sentral. Hijau untuk membuka, jingga untuk menutup. Tunggu penumpang pindahan naik. Tutup sebelum hantu masuk.", "Sebagian kereta hanya lewat. Jika kereta berhenti, amati pintunya. Saat pintumu macet, ikuti lampu dan panah. Di Sentral, tunggu semua turun lalu tutup pintu."],
       ["Penginapan Tua", "Amati bayangan di balik kertas pintu. Ketuk atau tekan Spasi untuk membuka. Biarkan penghuni keluar, lalu segera tutup dengan tombol yang sama.", "Tahan saat pintu tertutup untuk lewat. Ketuk segera jika berubah pikiran. Jika pintu bergerak sendiri, ikuti pola pada tombol itu. Saat dikejar, ketuk sekali untuk masuk kamar. Ikuti jumlah ketukan untuk menahan pintu. Berhenti saat merah."],
-      ["Gedung Perkantoran", "Lift terbuka sendiri. Bandingkan pegawai dengan pantulan di kaca samping. Bila pantulannya menyeringai atau menjerit, cegah sosok itu masuk.", "Tunggu angka bertambah sebelum menutup. Jika hanya ada penyamar, segera tutup. Saat kabel menahan pintu, ikuti pola tombol tutup."],
+      ["Gedung Perkantoran", "Lift terbuka sendiri. Cocokkan tiap orang dengan kaca di sisinya. Mulut penyamar hanya menganga sesaat di kaca.", "Tunggu angka bertambah sebelum menutup. Jika hanya ada penyamar, segera tutup. Saat kabel menahan pintu, ikuti pola tombol tutup."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
     ok: "Mengerti",
@@ -388,7 +388,7 @@ const languages = {
       {"name": "Kereta Gantung", "site": "Stasiun Kurotake", "intro": "Badai menutup jalan turun. Aku berjaga di peron, menghitung bayangan di balik kaca yang berembun.", "warning": "Ketuk untuk membuka dan menutup. Tahan saat tertutup untuk memberangkatkan gondola. Awasi jejak napas.", "outside": "Saat fajar, mereka berbagi teh di peron.", "waiting": "Ada bekas telapak tangan di balik kaca terakhir.", "roles": ["Wisatawan", "Pendaki", "Ibu", "Kakek", "Petugas penyelamat", "Pemain ski", "Pendaki terluka", "Nenek"], "panel": "KUROTAKE"},
       {"name": "Penginapan Tua", "site": "Penginapan Kiri no Yado", "intro": "Di ujung jalur kereta gantung, hanya satu penginapan yang masih menyala.", "warning": "Amati bayangan di balik kertas pintu. Ketuk atau tekan Spasi untuk membuka. Biarkan penghuni keluar, lalu segera tutup dengan tombol yang sama.", "outside": "Di luar, dua puluh pasang sandal berderet di salju.", "waiting": "Masih ada sandal di depan kamar.", "roles": ["Wisatawan", "Pendaki", "Ibu", "Kakek", "Peziarah", "Tamu berkimono", "Pemilik penginapan", "Pembawa lentera"], "panel": "KIRI NO YADO"},
       {"name": "KRL Sentral", "site": "Jalur Yomikawa", "surface": "Stasiun Sentral", "intro": "KRL terakhir menuju Sentral. Di kaca kereta seberang, kulihat diriku sendiri.", "warning": "Sebagian kereta hanya lewat. Jika kereta berhenti, amati pintunya. Saat pintumu macet, ikuti lampu dan panah. Di Sentral, tunggu semua turun lalu tutup pintu.", "outside": "Jam besar di atas pintu Sentral akhirnya berdetak lagi.", "waiting": "Dari pengeras suara, terdengar nama mereka yang tertinggal.", "roles": ["Pegawai kantor", "Pria berkacamata", "Kasir", "Kondektur"], "panel": "YOMIKAWA"},
-      {"name": "Gedung Perkantoran", "site": "Menara Shinjō", "roles": ["Pegawai kantor", "Sekretaris", "Direktur", "Petugas kebersihan", "Teknisi", "Satpam"], "intro": "Mesin absensi masih mencetak kartu milik orang yang sudah meninggal.", "warning": "Pantulannya menjerit. Tutup sekarang!", "outside": "Di trotoar, kami mendengar hujan untuk pertama kalinya malam itu.", "waiting": "Masih ada yang mengetik di lantai atas.", "panel": "SHINJŌ"},
+      {"name": "Gedung Perkantoran", "site": "Menara Shinjō", "roles": ["Pegawai kantor", "Sekretaris", "Direktur", "Petugas kebersihan", "Teknisi", "Satpam", "Akuntan", "Staf arsip", "Manajer", "Auditor", "Kurir", "Penerjemah"], "intro": "Mesin absensi masih mencetak kartu milik orang yang sudah meninggal.", "warning": "Perhatikan kedua kaca samping.", "outside": "Di trotoar, kami mendengar hujan untuk pertama kalinya malam itu.", "waiting": "Masih ada yang mengetik di lantai atas.", "panel": "SHINJŌ"},
     ],
     endings: [
       {
@@ -505,7 +505,7 @@ const languages = {
       ["Kereta Kabel", "Perhatikan bayang dan wap nafas pada kaca. Ketik butang atau tekan bar ruang untuk membuka pintu. Tunggu penumpang turun dan tutup sebelum hantu keluar.", "Tekan lama ketika pintu tertutup untuk melepaskan kabin. Ketik segera untuk memanggilnya semula. Ikut rentak pada butang yang sama jika diganggu."],
       ["Tren Sentral", "Bawa 35 orang ke Stesen Sentral. Hijau untuk buka, jingga untuk tutup. Tunggu penumpang bertukar tren. Tutup sebelum hantu masuk.", "Ada tren yang hanya melintas. Jika tren berhenti, perhatikan pintunya. Jika pintu tersekat, ikut lampu dan anak panah. Di Sentral, tutup selepas semua turun."],
       ["Penginapan Lama", "Perhatikan bayang di sebalik pintu kertas. Ketik atau tekan bar ruang untuk membuka. Biarkan tetamu keluar, kemudian segera tutup dengan butang yang sama.", "Tahan ketika pintu tertutup untuk melangkau bilik. Ketik segera untuk berpatah balik. Jika pintu bergerak sendiri, ikut corak pada butang itu. Apabila dikejar, ketik sekali untuk masuk ke bilik. Ketik mengikut bilangan yang tertera untuk menahan pintu. Berhenti apabila merah."],
-      ["Bangunan Pejabat", "Lif terbuka sendiri. Bandingkan setiap pekerja dengan pantulan di sisi. Jangan benarkan orang yang pantulannya menjerit masuk.", "Tunggu bilangan bertambah sebelum menutup. Jika hanya ada hantu, tutup segera. Ikut corak butang apabila kabel tersekat."],
+      ["Bangunan Pejabat", "Lif terbuka sendiri. Perhatikan cermin di sisi setiap pekerja. Mulut penyamar ternganga seketika dalam cermin.", "Tunggu bilangan bertambah sebelum menutup. Jika hanya ada hantu, tutup segera. Ikut corak butang apabila kabel tersekat."],
     ],
     motion: "Lampu mungkin berkelip. Aktifkan Kurangkan Gerakan pada peranti dan muatkan semula halaman untuk mematikan kesan ini.",
     ok: "Faham",
@@ -772,7 +772,7 @@ const languages = {
       {"name": "Kereta Kabel", "site": "Stesen Kurotake", "intro": "Ribut salji menutup laluan turun. Dari platform, aku mengira bayang di sebalik kaca yang berkabus.", "warning": "Ketik untuk buka dan tutup. Tekan lama ketika tertutup untuk melepaskan kabin. Perhatikan wap nafas.", "outside": "Ketika fajar menyingsing, mereka berkongsi teh di platform.", "waiting": "Ada kesan tapak tangan pada tingkap kabin terakhir.", "roles": ["Pelancong", "Pendaki", "Ibu", "Datuk", "Anggota penyelamat", "Pemain ski", "Pendaki cedera", "Nenek"], "panel": "KUROTAKE"},
       {"name": "Penginapan Lama", "site": "Rumah Tumpangan Kiri no Yado", "intro": "Di hujung laluan kereta kabel, hanya satu rumah tumpangan yang masih berlampu.", "warning": "Perhatikan bayang di sebalik pintu kertas. Ketik atau tekan bar ruang untuk membuka. Biarkan tetamu keluar, kemudian segera tutup dengan butang yang sama.", "outside": "Di luar, dua puluh pasang selipar tersusun di atas salji.", "waiting": "Masih ada selipar di hadapan bilik.", "roles": ["Pelancong", "Pendaki", "Ibu", "Datuk", "Peziarah", "Tetamu berkimono", "Pemilik penginapan", "Pembawa tanglung"], "panel": "KIRI NO YADO"},
       {"name": "Tren Sentral", "site": "Laluan Yomikawa", "surface": "Stesen Sentral", "intro": "Tren terakhir menuju Sentral. Pada tingkap tren di seberang, aku nampak diriku sendiri.", "warning": "Ada tren yang hanya melintas. Jika tren berhenti, perhatikan pintunya. Jika pintu tersekat, ikut lampu dan anak panah. Di Sentral, tutup selepas semua turun.", "outside": "Jam besar di pintu Sentral mula berdetik semula.", "waiting": "Pembesar suara menyebut nama mereka yang tertinggal.", "roles": ["Pekerja pejabat", "Lelaki berkaca mata", "Juruwang", "Konduktor"], "panel": "YOMIKAWA"},
-      {"name": "Bangunan Pejabat", "site": "Menara Shinjō", "roles": ["Kerani", "Setiausaha", "Pengarah", "Pencuci", "Juruteknik", "Pengawal"], "intro": "Mesin perakam waktu masih mencetak kad orang mati.", "warning": "Pantulan menjerit. Tutup sekarang!", "outside": "Di luar, barulah kami mendengar hujan.", "waiting": "Masih ada orang menaip di atas.", "panel": "SHINJŌ"},
+      {"name": "Bangunan Pejabat", "site": "Menara Shinjō", "roles": ["Kerani", "Setiausaha", "Pengarah", "Pencuci", "Juruteknik", "Pengawal", "Akauntan", "Kerani arkib", "Pengurus", "Juruaudit", "Kurier", "Penterjemah"], "intro": "Mesin perakam waktu masih mencetak kad orang mati.", "warning": "Perhatikan kedua-dua cermin sisi.", "outside": "Di luar, barulah kami mendengar hujan.", "waiting": "Masih ada orang menaip di atas.", "panel": "SHINJŌ"},
     ],
     endings: [
       { title: "Pengakhiran buruk", voice: "Banyak tingkap masih bercahaya.", last: "Lampu di hentian bas masih berkelip." },
@@ -877,7 +877,7 @@ const languages = {
       ["Mountain Ropeway", "Look for breath and shadows on the glass. Tap the switch or Space to open. Let people step off, then tap again before the ghost gets out.", "Hold while shut to send the car on. Tap quickly to call it back. In an emergency, follow the pattern on the same switch."],
       ["Central Line", "Take 35 people to Central Station. Green opens, orange closes. Wait for transfers to board. Shut the doors before a ghost slips in.", "Some trains pass through. Watch the doors of those that stop. Follow the lights and arrows during jams. At Central, close up once everyone is off."],
       ["Mountain Inn", "Watch the shadows on the paper. Tap or press Space to open. Let the guests out, then shut the door with the same button.", "Hold while shut to pass. Tap quickly to turn back. If a door opens by itself, follow the pattern on that same button. When chased, tap once to duck into a room. Match the tap counts to brace the door. Stop on red."],
-      ["Office Building", "The doors open automatically. Check the reflection in the side glass. If it grins or screams, keep that person out.", "Wait for the count to rise before closing. If only a ghost approaches, close immediately. Follow the close button pattern if a cable jams the doors."],
+      ["Office Building", "The doors open automatically. Watch the mirror on each person’s side. An impostor’s mouth briefly gapes open in the glass.", "Wait for the count to rise before closing. If only a ghost approaches, close immediately. Follow the close button pattern if a cable jams the doors."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
     ok: "Got it",
@@ -1167,7 +1167,7 @@ const languages = {
       {"name": "Mountain Ropeway", "site": "Kurotake Station", "intro": "Snow cut off the mountain road. From the platform I counted shadows behind the fogged glass.", "warning": "Tap to open or close. Hold with the doors shut to send the car on. Watch for clouds of breath.", "outside": "At dawn they shared a flask of tea on the platform.", "waiting": "A palm print remained inside the last window.", "roles": ["Tourist", "Hiker", "Mother", "Grandfather", "Rescuer", "Skier", "Injured hiker", "Grandmother"], "panel": "KUROTAKE"},
       {"name": "Mountain Inn", "site": "Kiri no Yado", "intro": "Beyond the ropeway, only one inn still has its lights on.", "warning": "Watch the shadows on the paper. Tap or press Space to open. Let the guests out, then shut the door with the same button.", "outside": "Outside, twenty pairs of slippers lined the snow.", "waiting": "Slippers still waited outside a closed door.", "roles": ["Tourist", "Hiker", "Mother", "Grandfather", "Pilgrim", "Guest in kimono", "Innkeeper", "Lantern bearer"], "panel": "KIRI NO YADO"},
       {"name": "Central Line", "site": "Yomikawa Line", "surface": "Central Station", "intro": "Last train to Central. I saw myself in the window of the train opposite.", "warning": "Some trains pass through. Watch the doors of those that stop. Follow the lights and arrows during jams. At Central, close up once everyone is off.", "outside": "The great clock above the gates at Central started ticking again.", "waiting": "The loudspeakers called the names of those left behind.", "roles": ["Office worker", "Man in glasses", "Cashier", "Conductor"], "panel": "YOMIKAWA"},
-      {"name": "Office Building", "site": "Shinjō Tower", "roles": ["Clerk", "Secretary", "Director", "Cleaner", "Technician", "Security guard"], "intro": "The time clock still punches cards for the dead.", "warning": "Screaming reflection. Close now!", "outside": "Outside, we finally heard the rain.", "waiting": "Someone is still typing upstairs.", "panel": "SHINJŌ"},
+      {"name": "Office Building", "site": "Shinjō Tower", "roles": ["Clerk", "Secretary", "Director", "Cleaner", "Technician", "Security guard", "Accountant", "Archivist", "Manager", "Auditor", "Courier", "Interpreter"], "intro": "The time clock still punches cards for the dead.", "warning": "Watch both side mirrors.", "outside": "Outside, we finally heard the rain.", "waiting": "Someone is still typing upstairs.", "panel": "SHINJŌ"},
     ],
     endings: [
       {
@@ -1284,7 +1284,7 @@ const languages = {
       ["山のロープウェイ", "曇りガラスに映る影と息を見る。ボタンかスペースキーで開け、人が降りたら霊が出る前にもう一度押して閉める。", "閉じたまま長押しで発車。すぐに押せば呼び戻せる。異変が起きたら同じボタンで合図に従う。"],
       ["中央行き最終電車", "35人を中央駅まで届けろ。緑で開き、橙で閉める。乗り換え客を乗せ、幽霊が入る前に閉めろ。", "通過列車もある。停まったら向かいの扉を見ろ。故障時はランプと矢印に従え。中央駅では全員が降りてから閉めろ。"],
       ["山奥の古宿", "障子の影を観察。タップかスペースで開き、客が出たら同じボタンですぐ閉める。", "閉じたまま長押しで通過。すぐタップすれば戻れる。戸が勝手に開いたら、同じボタンで指示に従え。 追われたら一度タップして部屋へ。表示された回数だけタップして戸を押さえろ。赤の間は手を止めろ。"],
-      ["オフィスビル", "扉は自動で開く。横のガラスを見ろ。映った顔が笑ったり叫んだりしたら乗せるな。", "人数が増えたら閉める。霊だけならすぐに閉めろ。ケーブルが挟まったら閉ボタンの指示に従え。"],
+      ["オフィスビル", "扉は自動で開く。人が歩く側の鏡を見ろ。偽物は鏡の中で一瞬だけ大口を開ける。", "人数が増えたら閉める。霊だけならすぐに閉めろ。ケーブルが挟まったら閉ボタンの指示に従え。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
     ok: "わかった",
@@ -1574,7 +1574,7 @@ const languages = {
       {"name": "山のロープウェイ", "site": "黒岳山麓駅", "intro": "雪で山道が閉ざされた。私はホームに立ち、曇った窓の向こうの影を数えた。", "warning": "タップで開閉。閉じたまま長押しで発車。白い息を見逃すな。", "outside": "夜明けのホームで皆がお茶を分け合った。", "waiting": "最後の窓に手の跡が残った。", "roles": ["観光客", "登山者", "母親", "祖父", "救助隊員", "スキー客", "負傷した登山者", "祖母"], "panel": "KUROTAKE"},
       {"name": "山奥の古宿", "site": "霧の宿", "intro": "ロープウェイを降りると、一軒の宿だけに明かりが灯っていた。", "warning": "障子の影を観察。タップかスペースで開き、客が出たら同じボタンですぐ閉める。", "outside": "雪の上に二十足の履物が並んだ。", "waiting": "閉じた戸の前に履物が残っていた。", "roles": ["旅行客", "登山客", "母親", "祖父", "巡礼者", "着物の客", "女将", "提灯を持つ女性"], "panel": "KIRI NO YADO"},
       {"name": "中央行き最終電車", "site": "黄泉川線", "surface": "中央駅", "intro": "中央行きの終電。向かいの電車の窓に、私がいた。", "warning": "通過列車もある。停まったら向かいの扉を見ろ。故障時はランプと矢印に従え。中央駅では全員が降りてから閉めろ。", "outside": "中央駅の大時計が再び時を刻み始めた。", "waiting": "構内放送が、置き去りにした人の名を読み上げた。", "roles": ["会社員", "眼鏡の男", "店員", "車掌"], "panel": "YOMIKAWA"},
-      {"name": "オフィスビル", "site": "新城ビル", "roles": ["会社員", "秘書", "社長", "清掃員", "技術者", "警備員"], "intro": "死んだ社員のタイムカードに、まだ打刻されている。", "warning": "鏡の中で叫んでいる。閉めろ！", "outside": "外に出ると、やっと雨の音が聞こえた。", "waiting": "上の階でまだ誰かがキーを打っている。", "panel": "SHINJŌ"},
+      {"name": "オフィスビル", "site": "新城ビル", "roles": ["会社員", "秘書", "社長", "清掃員", "技術者", "警備員", "経理担当", "資料係", "部長", "監査役", "配達員", "通訳"], "intro": "死んだ社員のタイムカードに、まだ打刻されている。", "warning": "左右の鏡を見ろ。", "outside": "外に出ると、やっと雨の音が聞こえた。", "waiting": "上の階でまだ誰かがキーを打っている。", "panel": "SHINJŌ"},
     ],
     endings: [
       {
@@ -1691,7 +1691,7 @@ const languages = {
       ["山间缆车", "观察玻璃上的人影和白气。轻触按钮或按空格开门。等人下车后，在鬼出来前再次轻触关门。", "门关着时长按可直接发车，迅速轻触可召回。发生异常时，用同一按钮按提示操作。"],
       ["中央末班车", "送35人到中央站。绿色开门，橙色关门。等换乘乘客上车，赶在鬼魂进来前关门。", "有些列车只会经过。停车时留意对面的门。车门卡住时跟着灯光和箭头操作。到中央站等所有人下车后关门。"],
       ["山中古旅馆", "观察纸门上的影子。点击或按空格开门，等住客出来后立刻用同一按键关门。", "关门时长按跳过，立即点击可返回。若门自行打开，用同一按钮按提示操作。 被追赶时，点击一次躲进房间。按提示次数连击，抵住门。变红时停手。"],
-      ["办公楼", "门会自动打开。对照侧面的玻璃。如果倒影狞笑或尖叫，别让那人进来。", "等人数增加再关门。如果只有鬼，立刻关门。电缆卡住门时，按照关门键的提示操作。"],
+      ["办公楼", "门会自动打开。留意每个人同侧的镜子。伪装者的倒影会突然张大嘴，转瞬即逝。", "等人数增加再关门。如果只有鬼，立刻关门。电缆卡住门时，按照关门键的提示操作。"],
     ],
     motion: "游戏中有闪烁灯光。要关闭闪烁，请在设备上开启减少动态效果，然后重新加载页面。",
     ok: "知道了",
@@ -1987,7 +1987,7 @@ const languages = {
       {"name": "山间缆车", "site": "黑岳山麓站", "intro": "大雪封了山路。我站在月台上，数着雾蒙蒙的玻璃后面的人影。", "warning": "轻触开关门。关门时长按可直接发车。留意呼出的白气。", "outside": "天亮了，大家在月台上分喝一壶热茶。", "waiting": "最后一扇窗上还留着手印。", "roles": ["游客", "登山者", "母亲", "爷爷", "救援队员", "滑雪者", "受伤的登山者", "奶奶"], "panel": "KUROTAKE"},
       {"name": "山中古旅馆", "site": "雾之宿", "intro": "走下缆车，山上只有一家旅馆还亮着灯。", "warning": "观察纸门上的影子。点击或按空格开门，等住客出来后立刻用同一按键关门。", "outside": "雪地里整齐地摆着二十双拖鞋。", "waiting": "紧闭的房门前还留着拖鞋。", "roles": ["游客", "登山客", "母亲", "祖父", "香客", "和服客人", "老板娘", "提灯女子"], "panel": "KIRI NO YADO"},
       {"name": "中央末班车", "site": "黄泉川线", "surface": "中央站", "intro": "开往中央站的末班车。对面列车的车窗里，坐着我自己。", "warning": "有些列车只会经过。停车时留意对面的门。车门卡住时跟着灯光和箭头操作。到中央站等所有人下车后关门。", "outside": "中央站的大钟终于又走了。", "waiting": "广播里念出了被落下的人的名字。", "roles": ["上班族", "眼镜男", "店员", "列车员"], "panel": "YOMIKAWA"},
-      {"name": "办公楼", "site": "新城大厦", "roles": ["职员", "秘书", "董事长", "清洁工", "技术员", "保安"], "intro": "打卡机还在为死者打卡。", "warning": "倒影在尖叫。快关门！", "outside": "走到街上，我们终于听见了雨声。", "waiting": "楼上还有人在打字。", "panel": "SHINJŌ"},
+      {"name": "办公楼", "site": "新城大厦", "roles": ["职员", "秘书", "董事长", "清洁工", "技术员", "保安", "会计", "档案员", "经理", "审计员", "快递员", "翻译"], "intro": "打卡机还在为死者打卡。", "warning": "留意两侧的镜子。", "outside": "走到街上，我们终于听见了雨声。", "waiting": "楼上还有人在打字。", "panel": "SHINJŌ"},
     ],
     endings: [
       { title: "坏结局", voice: "还有那么多扇窗亮着灯。", last: "呼叫按钮的灯还在闪。" },
@@ -2092,7 +2092,7 @@ const languages = {
       ["산악 케이블카", "유리에 비친 그림자와 입김을 살피세요. 버튼이나 스페이스바로 문을 열고 사람이 내리면 귀신이 나오기 전에 다시 눌러 닫으세요.", "닫힌 채 길게 누르면 출발하고 바로 누르면 돌아옵니다. 이상이 생기면 같은 버튼으로 지시에 따르세요."],
       ["중앙행 막차", "승객 35명을 중앙역까지 데려가세요. 초록색으로 열고 주황색으로 닫으세요. 환승객을 태우고 귀신이 타기 전에 닫으세요.", "그냥 지나가는 열차도 있습니다. 멈추면 맞은편 문을 살피세요. 문이 걸리면 불빛과 화살표를 따르세요. 중앙역에서는 모두 내린 뒤 닫으세요."],
       ["산속의 낡은 여관", "창호지에 비친 그림자를 살피세요. 탭하거나 스페이스를 눌러 열고 손님이 나오면 같은 버튼으로 바로 닫으세요.", "문이 닫힌 채로 길게 누르면 지나갑니다. 바로 탭하면 돌아옵니다. 문이 저절로 열리면 같은 버튼으로 지시를 따르세요. 쫓길 때 한 번 눌러 방으로 피하세요. 표시된 횟수만큼 눌러 문을 막으세요. 빨간색일 때는 멈추세요."],
-      ["사무실 빌딩", "문은 자동으로 열린다. 옆 유리에 비친 얼굴이 웃거나 비명을 지르면 태우지 마라.", "인원이 늘어나면 닫아라. 귀신뿐이면 즉시 닫아라. 케이블이 끼면 닫힘 버튼의 지시를 따라라."],
+      ["사무실 빌딩", "문은 자동으로 열린다. 각 직원과 같은 쪽 거울을 보라. 가짜는 거울 속에서 잠깐 입을 크게 벌린다.", "인원이 늘어나면 닫아라. 귀신뿐이면 즉시 닫아라. 케이블이 끼면 닫힘 버튼의 지시를 따라라."],
     ],
     motion: "불빛이 깜빡입니다. 깜빡임을 끄려면 기기에서 동작 줄이기를 켠 뒤 새로고침하세요.",
     ok: "확인",
@@ -2388,7 +2388,7 @@ const languages = {
       {"name": "산악 케이블카", "site": "구로타케역", "intro": "폭설에 산길이 끊겼다. 나는 승강장에서 김이 서린 유리 너머의 그림자를 세었다.", "warning": "눌러서 문을 여닫으세요. 닫힌 채 길게 누르면 출발합니다. 입김을 살피세요.", "outside": "동이 트자 승강장에서 다들 따뜻한 차를 나눠 마셨다.", "waiting": "마지막 창문에 손자국이 남아 있었다.", "roles": ["관광객", "등산객", "어머니", "할아버지", "구조대원", "스키 여행객", "다친 등산객", "할머니"], "panel": "KUROTAKE"},
       {"name": "산속의 낡은 여관", "site": "기리노야도", "intro": "케이블카에서 내리니 여관 한 곳에만 불이 켜져 있었다.", "warning": "창호지에 비친 그림자를 살피세요. 탭하거나 스페이스를 눌러 열고 손님이 나오면 같은 버튼으로 바로 닫으세요.", "outside": "눈 위에 슬리퍼 스무 켤레가 늘어서 있었다.", "waiting": "닫힌 방문 앞에 슬리퍼가 남았다.", "roles": ["여행객", "등산객", "어머니", "할아버지", "순례자", "기모노 차림의 손님", "여관 주인", "등불을 든 여성"], "panel": "KIRI NO YADO"},
       {"name": "중앙행 막차", "site": "요미카와선", "surface": "중앙역", "intro": "중앙행 막차다. 맞은편 열차 창문에 내가 보였다.", "warning": "그냥 지나가는 열차도 있습니다. 멈추면 맞은편 문을 살피세요. 문이 걸리면 불빛과 화살표를 따르세요. 중앙역에서는 모두 내린 뒤 닫으세요.", "outside": "중앙역의 큰 시계가 다시 움직이기 시작했다.", "waiting": "안내 방송에서 두고 온 사람들의 이름이 들렸다.", "roles": ["회사원", "안경 쓴 남자", "점원", "차장"], "panel": "YOMIKAWA"},
-      {"name": "사무실 빌딩", "site": "신조 타워", "roles": ["회사원", "비서", "사장", "청소원", "기술자", "경비원"], "intro": "죽은 직원의 출근 카드에 아직도 시간이 찍힌다.", "warning": "거울 속 비명이다. 지금 닫아라!", "outside": "밖에 나와서야 빗소리가 들렸다.", "waiting": "위층에서 아직도 누군가 타자를 친다.", "panel": "SHINJŌ"},
+      {"name": "사무실 빌딩", "site": "신조 타워", "roles": ["회사원", "비서", "사장", "청소원", "기술자", "경비원", "회계사", "기록 담당자", "부장", "감사관", "배달원", "통역사"], "intro": "죽은 직원의 출근 카드에 아직도 시간이 찍힌다.", "warning": "양쪽 거울을 살펴라.", "outside": "밖에 나와서야 빗소리가 들렸다.", "waiting": "위층에서 아직도 누군가 타자를 친다.", "panel": "SHINJŌ"},
     ],
     endings: [
       { title: "배드 엔딩", voice: "아직도 불이 켜진 창문이 많다.", last: "호출 버튼은 여전히 깜빡인다." },

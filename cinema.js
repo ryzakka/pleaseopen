@@ -500,6 +500,9 @@ function showDollFilm() {
 
 // Match the order of visitorScare: a disguised resident's final role
 // takes priority over the approach animation, including borrowed faces.
+function officePortrait(role) {
+  return [0,1,2,1,0,3,0,1,2,1,0,1][role];
+}
 function lastPortrait(actor, location, faces) {
   if (actor.leap) return actor.leap.identity.portrait;
   if (actor.mutation) return [actor.cast === 3 ? "minatoFaces" : "kuroganeFaces", actor.role % 2, actor.role >> 1, 2, 2];
@@ -520,7 +523,7 @@ function lastPortrait(actor, location, faces) {
     return ["rescueFaces",actor.portrait%2,actor.portrait>>1,2,2];
   if (cast === 9) return ["siteFaces", actor.role % 2, actor.role >> 1, 2, 2];
   if (cast===18) {
-    const tile=[0,1,2,1,0,3][actor.role];
+    const tile=officePortrait(actor.role);
     return ["shinjoFear",tile%2,tile>>1,2,2];
   }
   if (cast === 17) return ["metroFaces",actor.role%2,actor.role>>1,2,2];

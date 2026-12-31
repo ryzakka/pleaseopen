@@ -1945,7 +1945,7 @@ const fx = (() => {
         play(106,336,.87,.095,0,false,out,.06);
         play(410,1145,.77,.09,.04,true,out);
         play(2890,400,.32,.11,.71,true,out);
-      } else if(kind==="ceiling" || kind==="reverse") {
+      } else if(kind==="archive" || kind==="reverse") {
         for(let i=0;i<5;i++) knock(i*.15,.075+i*.025,out);
         play(53,126,.85,.15,0,false,out);
       } else if(kind==="turn") {

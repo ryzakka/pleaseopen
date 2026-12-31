@@ -23,7 +23,7 @@ const doorLevels = [
   [5, 7,  .35,  .52, .30, .30],
   [5, 7,  .33,  .52, .30, .30],
   [5, 7,  .33,  .52, .30, .30],
-  [5, 7,  .33,  .52, .30, .30],
+  [6, 8,  .28,  .48, .28, .26],
 ];
 
 function doorPace(bab, progress = 1, reduced = false) {
@@ -79,6 +79,20 @@ function openContact(kind, i, count) {
 
 function patternTypes(bab, kind, random, min, max, heat) {
   const pick = (list) => list[Math.floor(random() * list.length)];
+  // Rotate all three actions in each block of a tower outage, including
+  // the transition to the next block. The four outages use 6/7/7/8 stages.
+  if (bab === 19 && kind === "cable") {
+    const length = heat < .3 ? min : heat < .8 ? min+1 : max;
+    const stages = [];
+    let pool = [];
+    while (stages.length < length) {
+      if (!pool.length) pool = ["tap", "hold", "beat"];
+      const type = pick(pool.filter(action => action !== stages.at(-1)));
+      stages.push(type);
+      pool.splice(pool.indexOf(type), 1);
+    }
+    return stages;
+  }
   let count = min;
   for (let extra = min; extra < max; extra++) if (random() < 0.22 + 0.4 * heat) count++;
   const emphasis = [

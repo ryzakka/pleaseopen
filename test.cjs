@@ -9595,6 +9595,7 @@ test("Each lost platform plays its own impacts before the door drill",()=>{
 });
 
 test("Shinjō visits 25 different office floors, rescues 30 employees and leaves evacuation lanes clear during all six incidents",()=>{
+  const {lastPortrait}=require("./cinema.js");
   const Office=require("./office.js");
   const story=require("./story.js");
   assert.equal(story.following(16),18);
@@ -9611,10 +9612,15 @@ test("Shinjō visits 25 different office floors, rescues 30 employees and leaves
     assert.ok(route.every((s,i)=>!i || route[i-1].floor>s.floor));
     const staff=route.flatMap(s=>s.actors.filter(a=>a.kind==="H"));
     assert.equal(staff.length,30);
-    for(let i=0;i<6;i++)assert.equal(staff.filter(a=>a.role===i).length,5);
+    for(let i=0;i<12;i++) {
+      assert.ok([2,3].includes(staff.filter(a=>a.role===i).length));
+      assert.ok(story.chapters[18].height[i]>0);
+      assert.ok(lastPortrait({cast:18,role:i},18).slice(1,3).every(Number.isInteger));
+    }
+    for(const stop of route)assert.equal(new Set(stop.actors.map(a=>a.role)).size,stop.actors.length);
     assert.equal(route[0].actors[0].kind,"H");
-    assert.equal(route[1].actors[0].kind,"M");
-    assert.equal(route.filter(s=>s.wedge).length,3);
+    assert.equal(route.filter(s=>s.breach && !s.wedge && s.actors.length===1).length,3);
+    assert.equal(route.filter(s=>s.wedge).length,4);
     const anomalies=route.filter(s=>s.officeEvent);
     assert.deepEqual(new Set(anomalies.map(s=>s.officeEvent)),new Set(Object.keys(Office.incidents)));
     assert.ok(anomalies.every(s=>!s.wedge && s.hall===Office.incidents[s.officeEvent]));
@@ -9629,11 +9635,36 @@ test("Shinjō visits 25 different office floors, rescues 30 employees and leaves
       } else {
         const last=s.actors.findLast(v=>v.kind==="H");
         assert.ok(a.at-(last?.at??0)>.56+.7);
-        assert.ok(a.tell<a.reveal && a.tell<a.at-1.7);
+        const lead=a.at-a.tell-(soft?.56:0);
+        assert.ok(lead>=1.16-1e-9 && lead<1.76);
+        assert.ok(a.tellEnd-a.tell>=.4 && a.tellEnd<a.reveal);
+        assert.deepEqual(Office.pose(a,a.tell-.01),Office.pose({kind:"H",at:a.at},a.tell-.01));
+        assert.ok(Office.pose(a,a.tell+.1).distorted);
+        assert.ok(!Office.pose(a,a.tellEnd).distorted);
+        assert.ok(s.actors.every(v=>v===a || v.lane!==a.lane || v.at<a.tell));
         assert.equal(Office.pose(a,a.tell).attack,false);
         assert.equal(Office.pose(a,a.reveal).attack,true);
         assert.equal(Office.pose(a,a.at).distance,0);
       }
     }
+  }
+});
+
+test("Shinjō cable drills build to eight stages with alternating actions and a tighter beat",()=>{
+  const {challengeNumber}=require("./story.js");
+  const Office=require("./office.js");
+  const n=challengeNumber(18);
+  assert.equal(n,19);
+  assert.ok(doorPace(n).tolerance<doorPace(18).tolerance);
+  assert.ok(doorPace(n).band<doorPace(18).band);
+  for(const soft of [false,true])for(const r of [()=>0,()=>.999,Math.random]){
+    const counts=[];
+    for(const [i,s] of Office.route(soft,r).entries())if(s.wedge){
+      const p=challengePattern(n,s.wedge,"wedge",soft,r,i/24);
+      counts.push(p.stages.length);
+      assert.deepEqual(new Set(p.stages.map(v=>v.type)),new Set(["beat","tap","hold"]));
+      assert.ok(p.stages.every((v,j)=>!v.open && v.type!==p.stages[j-1]?.type));
+    }
+    assert.deepEqual(counts,[6,7,7,8]);
   }
 });

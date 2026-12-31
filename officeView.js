@@ -2,9 +2,16 @@
 // accounting desk, before and after the heads turn.
 function officeFrame(role,phase,ghost=false,rear=false) {
   const step=Math.floor(phase/2)%2;
+  if(role>=6) {
+    // Each new apparition has two poses of its own, split across the
+    // bottom strips of the front and rear sheets.
+    const back=ghost ? role>=9 : rear;
+    return [back ? art.shinjoBack : art.shinjoShift,
+      (role%3*2+step)*209+3,(ghost ? 2 : role>=9 ? 1 : 0)*418+6,203,409];
+  }
   const col=ghost ? role : role%3*2+step;
   const row=ghost ? 2 : Math.floor(role/3);
-  return [rear ? art.shinjoRear : art.shinjoStaff,col*209+3,row*418+6,203,409,ghost && !!step];
+  return [rear && !ghost ? art.shinjoRear : art.shinjoStaff,col*209+3,row*418+6,203,409];
 }
 function officePhoto(g,hall,w=g.canvas.width,h=g.canvas.height) {
   const sw=410*Math.min(1,w/h),sh=410*Math.min(1,h/w);
@@ -20,8 +27,8 @@ function officeLesson(g) {
   g.fillStyle="#87a8a9";
   g.fillRect(.57*w,0,3,h);
   for(const ghost of [false,true]) {
-    const [img,x,y,sw,sh]=officeFrame(0,0,ghost);
-    g.drawImage(img,x,y,sw,sh,(ghost?.74:.35)*w-.42*h,h*.03,h*.84,h*1.7);
+    const [img,x,y,sw,sh]=officeFrame(6,0,ghost);
+    g.drawImage(img,x,y,sw,sh,(ghost?.77:.33)*w-.30*h,h*.06,h*.6,h*1.21);
   }
   g.restore();
 }
@@ -65,6 +72,13 @@ function officeIncident(level,time) {
   const after=smooth((time-1.84)/.66);
   ctx.save();
   ctx.globalAlpha=smooth((3.75-time)/.77);
+  const figure=(frame,x,feet,height,light)=>{
+    ctx.save();
+    ctx.translate(x,0);
+    ctx.scale(1/layout.aspect,1);
+    sprite(frame,0,feet,height,light);
+    ctx.restore();
+  };
   if(event==="typing") {
     for(const dir of [-1,1]) {
       ctx.save();
@@ -83,13 +97,13 @@ function officeIncident(level,time) {
       const u=smooth((time-.81-i*.34)/1.9);
       if(!u)continue;
       ctx.save();
-      ctx.translate(287+(reduced?89:119*u)+i*18,272+u*u*170);
+      ctx.translate(275+(reduced?70:89*u)+i*16,260+u*u*171);
       ctx.rotate((i-1)*.42+(reduced?0:Math.sin(u*7)*.22));
-      const r=19+u*42;
+      const r=21+u*13;
       ctx.fillStyle="#c2c1b5";
       ctx.fillRect(-r,-r,r*2,r*2.4);
-      ctx.filter="grayscale(1) contrast(1.64) brightness(1.37)";
-      ctx.drawImage(art.shinjoFear,5,5,617,617,-r*.9,-r*.9,r*1.8,r*1.8);
+      ctx.filter="grayscale(1) brightness(3.2) contrast(.83)";
+      ctx.drawImage(art.shinjoFear,5+627*(i%2),5+627*(i>>1),617,617,-r*.9,-r*.9,r*1.8,r*1.8);
       ctx.fillStyle="#191d1d";ctx.fillRect(-r*.72,r,r*1.41,2);
       ctx.font="bold 9px Mono";ctx.textAlign="center";
       ctx.fillText("操作員  02:46",0,r*1.24,r*1.7);
@@ -104,24 +118,37 @@ function officeIncident(level,time) {
       ctx.fillStyle="#ffbc78";ctx.fillRect(x-4,y,8,4);
     }
   } else if(event==="watchers" && turn) {
-    for(let i=0;i<12;i++) {
-      const x=314+i%6*56,y=148+Math.floor(i/6)*60;
-      ctx.fillStyle="#080e15";
-      ctx.fillRect(x,y,53,57);
-      ctx.drawImage(art.shinjoFear,9+i%2*627,10+(i%3===0?627:0),609,609,x+2,y+1,49,53);
+    // Keep the skyline visible through the windows. Figures appear
+    // behind the mullions, their feet obscured by the far window sill.
+    ctx.save();
+    ctx.beginPath();ctx.rect(314,141,332,128);ctx.clip();
+    for(let i=0;i<9;i++) {
+      const x=333+i*37;
+      if(!reduced && time<1.84+Math.abs(i-4)*.08)continue;
+      figure(officeFrame(i,0,true),x,306,95+grainAt(23,i)*37,.81);
     }
-    oddGlow(480,198,161,"#ed594127");
-  } else if(event==="ceiling") {
-    const u=reduced?.5:smooth((time-.64)/1.56);
-    ctx.translate(480+level.side*(78-118*u),-48+65*u);
-    ctx.rotate(Math.PI);
-    const h=116+327*u;
-    sprite(officeFrame(5,time*7,true),0,0,h,.64+.41*u);
+    ctx.fillStyle="#071d2d4f";ctx.fillRect(314,141,332,128);
+    ctx.fillStyle="#050b10";
+    for(const x of [359,480,601])ctx.fillRect(x-3,141,6,128);
+    ctx.restore();
+  } else if(event==="archive") {
+    // The fluorescent lights die one bank at a time. A line of records
+    // clerks is waiting in the dark on both sides of the aisle.
+    const dark = reduced ? .55 : progress*(1-.73*after);
+    ctx.fillStyle="rgba(0,4,9,"+dark*.78+")";
+    ctx.fillRect(180,0,600,540);
+    if(turn) {
+      for(let i=0;i<3;i++)for(const side of [-1,1]) {
+        const h=74+i*41;
+        const x=480+side*(h*.84);
+        figure(officeFrame(6+i+(side>0?3:0),0,true),x,281+.76*h,h,.43+.46*after);
+      }
+    }
   } else if(event==="reverse") {
     for(const i of [-2,-1,0,1,2]) {
       const u=reduced?.43:progress;
-      const h=(112+u*76)*(1-.09*Math.abs(i));
-      sprite(officeFrame(i+2,14-time*4,turn,!turn),480+i*(53+32*u),272+h*.7,h,turn?.79:.45);
+      const h=(101+u*38)*(1-.09*Math.abs(i));
+      figure(officeFrame(i+8,16-time*4,turn,!turn),480+i*(46+17*u),281+h*.76,h,turn?.76:.46);
     }
   }
   if(!reduced && turn && after<1) {
@@ -151,17 +178,17 @@ function officeMirror(level,side,time) {
   const a=level.actors.find(actor=>Math.sign(actor.lane)===side && actor.at>time);
   if(a) {
     const m=Office.pose(a,time);
-    const disturbed=time>=a.tell;
-    const height=Math.min(426,standingProjection(m.distance).height*1.23+49);
-    const surge=disturbed && !reduced ? smooth((time-a.tell)/.16) : 0;
-    const size=height+surge*52;
-    const [img,sx,sy,sw,sh]=officeFrame(a.role,m.phase,disturbed);
+    const height=standingProjection(m.distance).height;
+    const size=height*chapters[officeId].height[a.role]*.90;
+    const [img,sx,sy,sw,sh]=officeFrame(a.role,m.phase,m.distorted);
     ctx.save();
-    ctx.globalAlpha=disturbed?.98:.70;
-    ctx.filter=disturbed?"brightness(1.32)":"brightness(.78)";
-    ctx.drawImage(img,sx,sy,sw,sh,-size*.248,258-size*.37,size*.496,size);
+    // Correct the narrow projection inside the pane, just as actorSpace
+    // does for the owner. Crop the shoulders on tall screens.
+    ctx.scale(1/(.82*layout.aspect),1);
+    ctx.globalAlpha=m.distorted?.92:.75;
+    ctx.filter=m.distorted?"brightness(1.16)":"brightness(.92)";
+    ctx.drawImage(img,sx,sy,sw,sh,-size*.248,238+height*.58-size,size*.496,size);
     ctx.restore();
-    if(disturbed)oddGlow(0,186,109,"#9d1c162f");
   }
   ctx.fillStyle="#9ae9f813";ctx.fillRect(-74,87,148,h);
   ctx.strokeStyle="#a8d8dd33";ctx.lineWidth=7;
@@ -172,7 +199,7 @@ function officeMirror(level,side,time) {
 }
 function officeLanding(floor) {
   const level=floor===stop.floor ? stop : stops[index+1];
-  const age=state!=="travel" ? t : level===stop ? shut+closing+t : 0;
+  const age=level===stop ? Math.min(state==="travel" ? shut+closing : t,shut+seal) : 0;
   ctx.save();
   ctx.drawImage(art.shinjoRooms,...tileRect(art.shinjoRooms,"shinjoRooms",level.hall),180,0,600,540);
   officeWindows(level,age);
@@ -196,21 +223,25 @@ function officeLanding(floor) {
     const k=chapters[officeId].height[a.role];
     const stride=reduced ? 0 : Math.sin(m.phase*Math.PI*.5);
     const lane=projectLane(a).lane;
-    const x=480+lane*(height*.21+11)+stride*height*.014;
-    sprite(officeFrame(a.role,m.phase,m.attack),x,feet,height*k*(1-.013*Math.abs(stride)),m.attack?1.16:.90);
+    const x=480+lane*(height*.235+15*(1-height/552))+stride*height*.014;
+    sprite(officeFrame(a.role,m.phase,m.attack),x,feet,height*k*(1-.013*Math.abs(stride)),m.attack?1.05:.94);
   }
   ctx.restore();
   ctx.restore();
 }
 
-function officeScare(actor,zoom,shake) {
-  const i=[0,1,2,1,0,3][actor.role];
+function officeScare(actor,shake) {
+  const i=officePortrait(actor.role);
   const hit=scareBeat ? t-scareBeat.second : -1;
   if(hit>-.086 && hit<0)return;
-  const snap=smooth(hit/.07)*(1-.58*smooth((hit-.11)/.39));
-  const size=reduced?660:574+145*zoom+235*snap;
-  ctx.translate(480+shake,270+snap*39);
-  ctx.rotate(reduced?0:actor.lane*(.18*(1-zoom)-.14*snap));
+  // Hold the eyes in frame through both audio hits. The jaw moves
+  // independently, with a brief recoil on the second impact.
+  const recoil=hit<0 ? 0 : Math.sin(hit*64)*Math.exp(-hit*11);
+  ctx.translate(480+shake*.54,270+recoil*7);
   Fright.portrait(ctx,t,art.shinjoFear,4+i%2*627,4+(i>>1)*627,619,619,
-    -size/2,-size/2,size,size);
+    -278,-278,556,556);
+  const fade=ctx.createLinearGradient(-279,0,279,0);
+  for(const u of [0,1])fade.addColorStop(u,"#090203");
+  for(const u of [.18,.82])fade.addColorStop(u,"#09020300");
+  ctx.fillStyle=fade;ctx.fillRect(-280,-280,560,560);
 }

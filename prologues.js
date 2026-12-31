@@ -116,7 +116,7 @@ const Prologues = (() => {
         "Mesin absensi masih mencetak kartu milik orang yang sudah meninggal.",
         "Seorang pegawai meninggal setelah tiga malam lembur. Pukul 02.46, semua telepon di lantai 50 berdering.",
         "Aku mengangkat gagang telepon. Suaraku sendiri berbisik, “Jangan biarkan aku masuk.”",
-        "Antar {n} pegawai ke lobi. Awasi kaca samping. Pantulan yang menjerit menandai penyamar. Tutup setelah pegawai terakhir masuk.",
+        "Antar {n} pegawai ke lobi. Awasi kedua kaca. Pantulan penyamar menjerit sesaat. Tutup setelah pegawai terakhir masuk.",
       ],
     },
     "ms-MY": {
@@ -233,7 +233,7 @@ const Prologues = (() => {
         "Mesin perakam waktu masih mencetak kad orang mati.",
         "Seorang pekerja meninggal selepas tiga malam bekerja lebih masa. Pada 02.46 semua telefon di tingkat 50 berdering.",
         "Suara aku sendiri berbisik di telefon, “Jangan benarkan aku masuk.”",
-        "Bawa {n} pekerja ke lobi. Pantulan yang menjerit di kaca sisi ialah penyamar. Tutup selepas pekerja terakhir masuk.",
+        "Bawa {n} pekerja ke lobi. Pantulan penyamar menjerit seketika. Tutup selepas pekerja terakhir masuk.",
       ],
     },
     "en": {
@@ -350,7 +350,7 @@ const Prologues = (() => {
         "The time clock still punches cards for the dead.",
         "An employee died after three nights of overtime. At 02:46 every phone on the fiftieth floor rang.",
         "I picked up. My own voice whispered, “Don’t let me in.”",
-        "Take {n} employees to the lobby. A screaming reflection in the side glass exposes an impostor. Close after the last employee enters.",
+        "Take {n} employees to the lobby. A reflection screams for an instant. Keep the impostor out. Close after the last employee enters.",
       ],
     },
     "ja": {
@@ -467,7 +467,7 @@ const Prologues = (() => {
         "死んだ社員のタイムカードに、まだ打刻されている。",
         "三晩連続の残業で社員が亡くなった。午前二時四十六分、五十階の電話が一斉に鳴った。",
         "受話器から自分の声がした。「私を乗せないで」",
-        "社員{n}人をロビーへ。横のガラスの中で叫ぶ者は偽物だ。最後の社員が乗ったら閉めろ。",
+        "社員{n}人をロビーへ。鏡の中で一瞬叫ぶ者は偽物だ。最後の社員が乗ったら閉めろ。",
       ],
     },
     "zh-Hans": {
@@ -584,7 +584,7 @@ const Prologues = (() => {
         "打卡机还在为死者打卡。",
         "一名职员连续加班三夜后去世。凌晨两点四十六分，五十楼的电话同时响起。",
         "听筒里传来我自己的声音。“别让我进去。”",
-        "送{n}人到大堂。侧面玻璃里尖叫的倒影会暴露伪装者。等最后一名职员进入后关门。",
+        "送{n}人到大堂。伪装者的倒影会短暂尖叫。等最后一名职员进入后关门。",
       ],
     },
     "ko": {
@@ -701,7 +701,7 @@ const Prologues = (() => {
         "죽은 직원의 출근 카드에 아직도 시간이 찍힌다.",
         "사흘 밤 연속 야근한 직원이 숨졌다. 새벽 2시 46분에 50층 전화가 일제히 울렸다.",
         "수화기 너머 내 목소리가 속삭였다. “나를 태우지 마.”",
-        "직원 {n}명을 로비로 데려가라. 옆 유리에 비친 모습이 비명을 지르면 가짜다. 마지막 직원이 타면 닫아라.",
+        "직원 {n}명을 로비로 데려가라. 거울 속에서 잠깐 비명을 지르는 자가 가짜다. 마지막 직원이 타면 닫아라.",
       ],
     },
   };

@@ -25,7 +25,7 @@ const reelOrder = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId, mineId, dollId, ventI
 const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, ventId, shinkId, 5, siteId, mineId, dollId, shrineId, ropeId, metroId, innId, officeId];
 const chapterNumber = id => campaign.indexOf(id) + 1;
 // Preserve the original timing of chapters with scripted door challenges.
-const challengeNumber = id => id === metroId ? 7 : id === innId ? 16 : chapterNumber(id) - Number(chapterNumber(id)>10);
+const challengeNumber = id => id === officeId ? 19 : id === metroId ? 7 : id === innId ? 16 : chapterNumber(id) - Number(chapterNumber(id)>10);
 const following = id => campaign[chapterNumber(id)];
 const milestones = { 6: 25, 7: 32 };
 const previousMilestones = { 6: 20, 7: 25 };
@@ -53,7 +53,7 @@ const chapterSettings = [
   { hour:"01.00", height:[1,1,.98,.98,1,1,1,.96], rate:1, tone:"#345064" },
   { hour:"06.12", height:[1,1,.96,.94,.96,1,.92,.98], rate:1, tone:"#693c24" },
   { hour:"00.47", height:[.95,1.02,.94,1], rate:1, tone:"#32252a" },
-  { hour:"02.46", height:[1,.94,.98,.91,1.01,1.02], rate:1, tone:"#193938" },
+  { hour:"02.46", height:[1,.94,.98,.91,1.01,1.02,1.03,.92,.99,.96,.97,.95], rate:1, tone:"#193938" },
 ];
 const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
 function chapterList(pack) {
@@ -380,7 +380,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
 
 if (typeof module !== "undefined")
   module.exports = {
-    chapters, targets, scoreSlot, campaign, chapterNumber, following, milestones, reelOrder,
+    chapters, targets, scoreSlot, campaign, chapterNumber, challengeNumber, following, milestones, reelOrder,
     fitRoomDoor,
     dressRoute,
     locationTile,

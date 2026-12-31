@@ -167,7 +167,7 @@ lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 | 16 | Kereta Gantung, Stasiun Kurotake | Pendaki, wisatawan, pemain ski, keluarga, petugas penyelamat, wanita beku dan petugas yang sudah meninggal |
 | 17 | KRL Sentral, Jalur Yomikawa | Pegawai kantor, pria berkacamata, kasir, dan kondektur |
 | 18 | Penginapan Tua, Kiri no Yado | Tamu yang terdampar, penjaga penginapan dan sosok di balik shoji |
-| 19 | Gedung Perkantoran, Menara Shinjō | Pegawai kantor, sekretaris, direktur, petugas kebersihan, teknisi, dan satpam |
+| 19 | Gedung Perkantoran, Menara Shinjō | Pegawai kantor, sekretaris, direktur, petugas kebersihan, teknisi, satpam, akuntan, staf arsip, manajer, auditor, kurir, dan penerjemah |
 
 Semua bab sebelumnya harus dicentang untuk memainkan sebuah bab atau latihannya.
 Mencapai lobi tetap dihitung selesai meski ada orang yang tertinggal.
@@ -225,20 +225,24 @@ Di latihan penginapan, mode campuran bergantian antara pengejaran dan kamar jang
 Pukul 02.46, semua telepon di lantai 50 Menara Shinjō berdering.
 Antar **30 pegawai** ke lobi di lantai 01. Lift membuka pintu sendiri.
 Ada 25 perhentian sebelum lobi. Perhatikan kaca di sisi yang sama dengan
-orang yang mendekat. Pantulan orang biasa mengikuti langkahnya. Jika di
-kaca mulutnya menganga dan kepalanya miring, ada penyamar di jalur itu.
+orang yang mendekat. Dua belas pegawai berbeda muncul dalam setiap
+perjalanan. Penyamar meniru langkah mereka. Mulutnya menganga sesaat
+di kaca sebelum wajahnya kembali normal. Setelah lantai 50, urutan
+pegawai dan penyamar diacak.
 
 Tunggu orang terakhir masuk dan angka bertambah, lalu segera tutup.
 Bila hanya penyamar yang datang, tutup begitu tombol aktif. Pada lantai
 bawah penyamaran bisa bertahan sampai pintu sudah terlambat ditutup.
-Tiga kali dalam satu perjalanan, kabel tersangkut di pintu. Ikuti pola
-ketuk, tahan, dan irama pada tombol tutup. Tidak ada pegawai yang perlu
+Empat kali dalam satu perjalanan, kabel tersangkut di pintu. Ikuti pola
+ketuk, tahan, dan irama pada tombol tutup. Panjang pola meningkat dari
+enam tahap menjadi tujuh, tujuh, lalu delapan tahap. Tidak ada pegawai yang perlu
 dijemput selama gangguan kabel.
 
 Di luar jalur masuk, ada enam kejadian setiap malam. Pegawai di depan
 komputer menoleh serempak, mesin fotokopi mencetak wajah, telepon
-berdering bersahutan, sosok berlari di plafon, wajah memenuhi jendela
-seberang, dan serombongan orang berjalan mundur. Periksa kaca untuk
+berdering bersahutan, pegawai muncul di antara rak arsip saat lampu
+padam, sosok berjajar di balik jendela, dan serombongan orang berjalan mundur.
+Periksa kaca untuk
 membedakan mereka dari orang yang benar-benar mendekat ke lift.
 
 ## Bab 16 · Kereta Gantung Kurotake
@@ -662,6 +666,7 @@ jika urutan tombol dan hitungannya sama dengan gangguan sebelumnya.
 | 04–07 | 3–5 | 3–5 | 500 ms | 1 |
 | 08, 11 | 4–6 | 3–7 | 380 ms | 1 |
 | 12–14 | 5–7 | 3–9 | 300 ms | 0 |
+| 19 | 6–8 | 3–9 | 260 ms | 0 |
 
 Setiap gangguan memiliki jatah irama terlewat sendiri. Jika masih ada
 jatah, tunggu bunyi berikutnya. Pengejar tetap mendekat tanpa menyambar.
@@ -673,7 +678,7 @@ Setelah menyambar, hantu mempertahankan jarak yang sudah ditempuh dan
 bergerak lebih cepat. Satu sambaran punya batas waktu yang bisa diambil
 agar jarak yang pendek atau pola yang panjang tidak memicu kekalahan
 seketika. Hantu menyerbu pada kesalahan keempat di Bab 01–03, ketiga di
-Bab 04–11, dan kedua di Bab 12–14. Mode pengurangan gerakan memperlebar
+Bab 04–11, dan kedua di Bab 12–14 dan 19. Mode pengurangan gerakan memperlebar
 zona dan memperlambat serbuan.
 
 Tekanan naik dari 80% menuju 100% mengikuti posisi hentian atau jam
@@ -688,6 +693,7 @@ Di KRL, pindah tombol mendapat tambahan 200 ms. Dengan tempo acuan dan
 tekanan penuh, target sisa waktu untuk pola umum dari Bab 01 hingga 14 selain Shinkansen adalah
 2,50 / 2,20 / 1,90 / 1,70 / 1,50 / 1,30 / 1,15 / 0,95 / 0,80 / 0,65 /
 0,45 / 0,35 / 0,35 detik. Bab 09 memakai waktu tarik tersendiri.
+Di Bab 19, target sisa waktu pada tekanan penuh adalah 0,28 detik.
 
 ## Bab 14 · Gudang Manekin
 
@@ -1320,7 +1326,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `freight.js` mengatur rute Menara Kasumi, pintu kisi, cuaca, dan penanda hantu pekerja.
 - `shop.js` mengatur waktu, pengunjung, risiko mengintip dan mekanisme pintu gulung. `shopview.js` menampilkan toko, celah pintu, sosok dan adegan fajar.
 - `forest.js` mengatur Stasiun Janggal dengan tiga peron di `lostPlatform.webp`, pose tubuh di `lostSpirits.webp` dan ekspresi di `lostFaces.webp`.
-- `office.js` mengatur rute Menara Shinjō dan waktu penyamaran. `officeView.js` menggambar ruangan, kaca, pegawai, dan penampakan dengan `shinjoRooms.webp`, `shinjoStaff.webp`, `shinjoRear.webp`, dan `shinjoFear.webp`.
+- `office.js` mengatur rute Menara Shinjō dan waktu penyamaran. `officeView.js` menggambar ruangan, kaca, pegawai, dan penampakan dengan `shinjoRooms.webp`, `shinjoStaff.webp`, `shinjoRear.webp`, `shinjoShift.webp`, `shinjoBack.webp`, dan `shinjoFear.webp`.
 - `metro.js` mengatur perjalanan Yomikawa, kereta seberang, dan perpindahan penumpang. Asetnya ada di `metroCars.webp`, `metroStops.webp`, `metroCast.webp`, dan `metroFaces.webp`.
 - `metroView.js` menggambar panorama, hujan, pencahayaan kabin, dan empat penampakan Yomikawa dengan `metroCity.webp`, `metroLandmarks.webp`, `metroLost.webp`, dan `metroGlass.webp`.
 - `rail.js` mengatur rute, sinyal, pintu geser, pemandangan dan penumpang KRL. Asetnya ada di `carriage.webp`, `villagers.webp`, `platforms.webp`, `railGhosts.webp` dan `railLine.webp`.
