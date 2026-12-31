@@ -9668,3 +9668,14 @@ test("Shinjō cable drills build to eight stages with alternating actions and a 
     assert.deepEqual(counts,[6,7,7,8]);
   }
 });
+
+test("The chapter seals and guide inscriptions cover every chapter and lesson",()=>{
+  const {reelNumerals,lessonInscriptions}=require("./cinema.js");
+  const {campaign}=require("./story.js");
+  assert.equal(reelNumerals.length,campaign.length);
+  assert.equal(reelNumerals.at(-1),"十九");
+  for(const pack of Object.values(require("./languages.js"))){
+    assert.equal(lessonInscriptions.length,pack.lessons.length);
+    assert.equal(pack.chapters[18].roles.length,12);
+  }
+});

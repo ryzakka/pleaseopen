@@ -154,7 +154,9 @@ function printStill(screen, n, tutorial = false, interior = false) {
 function slate(id, left, right) {
   el(id).replaceChildren(left, document.createElement("i"), right);
 }
-const reelNumerals = [..."一二三四五六七八九十","十一","十二","十三","十四","十五","十六","十七","十八"];
+const reelNumerals = [..."一二三四五六七八九十","十一","十二","十三","十四","十五","十六","十七","十八","十九"];
+const lessonInscriptions = ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子","索道","乗換","霧の宿","鏡像"];
+if (typeof module !== "undefined") Object.assign(module.exports,{reelNumerals, lessonInscriptions});
 function setPrint(canvas, n, tutorial) {
   const frame = canvas.parentElement;
   let inscription = frame.querySelector(".inscription");
@@ -164,7 +166,7 @@ function setPrint(canvas, n, tutorial) {
     inscription.lang = "ja";
     frame.append(inscription);
   }
-  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子","索道","乗換","霧の宿"][n]
+  const kanji = tutorial ? lessonInscriptions[n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
   seal.textContent = reelNumerals[tutorial?n:chapterNumber(n)-1];
