@@ -16,6 +16,12 @@ const Rope = (()=>{
       return a;
     }
     const levels=[], oddBag=mix(anomalies.slice());
+    // Reach full pressure at the start of the fifth watch even when
+    // the last anomaly is followed by several ordinary carriers.
+    function pattern(heat){
+      const progress=soft?heat:Math.min(1,heat/.8);
+      return rhythm.challengePattern(15,{},"rope",soft,random,progress,previous);
+    }
     const strange=new Set([1,3,4]);
     if(random()<.48)strange.add(2);
     let number=1,roles=[],previous="",lastOdd=-5;
@@ -69,7 +75,7 @@ const Rope = (()=>{
           Object.assign(actors[0],{mask:original.actors[0].role,seated:original.actors[0].seated,move:"twist"});
         }
         if(odd||rescue){
-          level.pattern=rhythm.challengePattern(15,{},"rope",soft,random,heat,previous);
+          level.pattern=pattern(heat);
           previous=level.pattern.signature;
         }
         levels.push(level);
@@ -80,7 +86,7 @@ const Rope = (()=>{
     if(lone.length && random()<.33){
       const l=pick(lone);
       l.breakaway=true;
-      l.pattern=rhythm.challengePattern(15,{},"rope",soft,random,l.heat,previous);
+      l.pattern=pattern(l.heat);
     }
     return levels;
   }
@@ -120,7 +126,10 @@ const Rope = (()=>{
   }
   function fight(v,kind,emit){
     mode(v,"fight");v.event=kind;
-    v.p={...v.level.pattern};v.remaining=v.p.budget+.7;
+    v.p={...v.level.pattern};
+    if(v.level.soft)v.p.budget+=.7;
+    v.remaining=v.p.budget;
+    v.danger=0;
     v.impact=v.age;emit("slam");
   }
   function catchPlayer(v,emit){
@@ -224,7 +233,7 @@ const Rope = (()=>{
           v.surge=v.age;
           v.faults=p.mistakes;v.impact=v.age;v.remaining-=.32;emit("slam");
         }
-        v.danger=limit(1-v.remaining/(p.budget+.7));
+        v.danger=limit(1-v.remaining/p.budget);
         if(v.remaining<=0)catchPlayer(v,emit);
       }else if(v.event==="rescue"){
         mode(v,"escape");v.impact=v.age;emit("rush");

@@ -8588,6 +8588,23 @@ test("Akatsuki rehearsals restart cleanly, wrong taps charge permanently, ignore
   }
 });
 
+test("Akatsuki budgets every burst and silence, tightening to 400 ms at the last rewind",()=>{
+  let seed=711;
+  const random=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let run=0;run<120;run++){
+    const hours=Shrine.route(false,random).filter(l=>l.odd);
+    const margins=hours.length===2?[.6,.4]:[.6,.5,.4];
+    for(const [i,l] of hours.entries()){
+      const {start,end,stages}=l.odd;
+      const work=stages.reduce((t,n)=>t+(n<0?-n:.30+.19*(n-1)),0);
+      assert.ok(Math.abs(end-start-work-margins[i])<1e-8);
+      assert.equal(l.actors[0].at,end);
+      assert.ok(end+.64<l.duration);
+      if(i===hours.length-1)assert.equal(stages.filter(n=>n<0).length,2);
+    }
+  }
+});
+
 test("All four shrine patterns can be sealed with a reaction delay and five taps per second",()=>{
   for(const soft of [false,true]){
     let seed=119;
@@ -9031,6 +9048,41 @@ test("All Kurotake rescues are reachable at 25 and 60 fps including the struggle
     assert.equal(saved,30);
   }
   assert.deepEqual(events,new Set([...Rope.anomalies,"rescue","break"]));
+});
+test("Kurotake reference inputs finish the final anomaly with 350 ms and no hidden grace",()=>{
+  let seed=450;
+  const random=()=>(seed=seed*16807%2147483647)/2147483647;
+  const emit=()=>{};
+  for(let run=0;run<50;run++){
+    const cars=Rope.route(false,random).filter(l=>l.odd);
+    for(const [i,l] of cars.entries()){
+      const v=Rope.visit(l);
+      for(let frame=0;frame<150 && v.mode!=="fight";frame++)Rope.tick(v,.04);
+      const p=v.p;
+      assert.equal(v.remaining,l.pattern.budget);
+      if(i)assert.ok(p.margin<cars[i-1].pattern.margin);
+      const wait=dt=>{
+        while(dt>.04){Rope.tick(v,.04);dt-=.04;}
+        Rope.tick(v,dt);
+        assert.equal(v.mode,"fight");
+      };
+      for(const s of p.stages){
+        wait(s.pause);
+        for(let k=0;k<s.n;k++){
+          wait(s.type==="beat"?p.beat-p.time+.12:k?.19:.30);
+          if(s.type==="hold"){
+            Rope.press(v,1,emit);
+            wait(s.duration+.2);
+            Rope.release(v,1,emit);
+          }else ropeTap(v);
+        }
+      }
+      assert.ok(p.done && !p.mistakes);
+      assert.ok(Math.abs(v.remaining-p.margin)<1e-8);
+      assert.ok(Math.abs(v.danger-(1-v.remaining/p.budget))<1e-8);
+      if(i===cars.length-1)assert.ok(Math.abs(v.remaining-.35)<1e-8);
+    }
+  }
 });
 test("A missed Kurotake pattern or an unsealed cabin causes a breach, a wrong input spends real distance",()=>{
   const cars=Rope.route(),odd=cars.find(l=>l.odd);

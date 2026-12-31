@@ -19705,6 +19705,12 @@ if(typeof module!=="undefined")module.exports=VentOdd;
 const ShrineOdd=(()=>{
   const kinds=["procession","mirrors","toll","siege"];
   const unit=n=>Math.max(0,Math.min(1,n));
+  // Match the reference hands in cadence.js. Pay every mandatory silence
+  // in full, then allow a fresh reaction for the next burst.
+  function budget(stages,heat){
+    const work=stages.reduce((sum,n)=>sum+(n<0?-n:.30+.19*(n-1)),0);
+    return work+.60-.20*unit(heat);
+  }
   function schedule(levels,soft,shuffle,random){
     const lonely=levels.filter(l=>l.watch>0 && l.actors.length===1 && l.actors[0].kind==="G");
     const pick=list=>list[Math.floor(random()*list.length)];
@@ -19716,7 +19722,8 @@ const ShrineOdd=(()=>{
     const order=shuffle(kinds.slice());
     slots.forEach((level,i)=>{
       const kind=order[i], late=level.watch>=4;
-      const extra=late && !soft ? 1:0;
+      const heat=i/(slots.length-1);
+      const extra=heat===1 && !soft ? 1:0;
       const burst=3+Math.floor(random()*2);
       // Positive counts are taps. Negative values are seconds of silence.
       const rest=-(.39+random()*.22+(soft?.18:0));
@@ -19726,8 +19733,14 @@ const ShrineOdd=(()=>{
         toll:[1,-.57,1,rest,burst+extra],
         siege:[burst+1,rest,4+extra]
       }[kind];
+      // At the final rewind, interrupt even the two long volleys with
+      // a second false finish. Keep the same number of taps.
+      if(extra && stages.length===3){
+        const last=stages.pop(),tail=1+Math.floor(random()*2);
+        stages.push(last-tail,-(.36+random()*.16),tail);
+      }
       const start=1.87+random()*.24;
-      const end=level.duration-(late?1.32:1.05);
+      const end=soft?level.duration-(late?1.32:1.05):start+budget(stages,heat);
       level.odd={kind,stages,start,end,soft};
       level.lightning=Infinity;
       Object.assign(level.actors[0],{disguise:false,at:end,start,rush:true});
@@ -19815,7 +19828,7 @@ const ShrineOdd=(()=>{
       count:n>1?n-o.hits:null,step:o.index+1,total:o.stages.length,life:1-o.progress,
       fill:stop?1-(o.resume-v.age)/-n:o.hits/n,segments:stop?1:n};
   }
-  return {schedule,enter,press,tick,gap,cue,kinds};
+  return {schedule,budget,enter,press,tick,gap,cue,kinds};
 })();
 if(typeof module!=="undefined")module.exports=ShrineOdd;
 
@@ -20220,7 +20233,7 @@ const Shrine=(()=>{
       if(level.grip){
         const start=v.age+.32;
         v.odd=odd.enter({odd:{kind:"pry",stages:level.grip,start,
-          end:start+(level.soft?3.5:level.watch<4?2.98:2.68),soft:level.soft}});
+          end:start+(level.soft?3.5:odd.budget(level.grip,level.watch/5)),soft:level.soft}});
         emit("creep");
         return;
       }
@@ -29991,6 +30004,12 @@ const Rope = (()=>{
       return a;
     }
     const levels=[], oddBag=mix(anomalies.slice());
+    // Reach full pressure at the start of the fifth watch even when
+    // the last anomaly is followed by several ordinary carriers.
+    function pattern(heat){
+      const progress=soft?heat:Math.min(1,heat/.8);
+      return rhythm.challengePattern(15,{},"rope",soft,random,progress,previous);
+    }
     const strange=new Set([1,3,4]);
     if(random()<.48)strange.add(2);
     let number=1,roles=[],previous="",lastOdd=-5;
@@ -30044,7 +30063,7 @@ const Rope = (()=>{
           Object.assign(actors[0],{mask:original.actors[0].role,seated:original.actors[0].seated,move:"twist"});
         }
         if(odd||rescue){
-          level.pattern=rhythm.challengePattern(15,{},"rope",soft,random,heat,previous);
+          level.pattern=pattern(heat);
           previous=level.pattern.signature;
         }
         levels.push(level);
@@ -30055,7 +30074,7 @@ const Rope = (()=>{
     if(lone.length && random()<.33){
       const l=pick(lone);
       l.breakaway=true;
-      l.pattern=rhythm.challengePattern(15,{},"rope",soft,random,l.heat,previous);
+      l.pattern=pattern(l.heat);
     }
     return levels;
   }
@@ -30095,7 +30114,10 @@ const Rope = (()=>{
   }
   function fight(v,kind,emit){
     mode(v,"fight");v.event=kind;
-    v.p={...v.level.pattern};v.remaining=v.p.budget+.7;
+    v.p={...v.level.pattern};
+    if(v.level.soft)v.p.budget+=.7;
+    v.remaining=v.p.budget;
+    v.danger=0;
     v.impact=v.age;emit("slam");
   }
   function catchPlayer(v,emit){
@@ -30199,7 +30221,7 @@ const Rope = (()=>{
           v.surge=v.age;
           v.faults=p.mistakes;v.impact=v.age;v.remaining-=.32;emit("slam");
         }
-        v.danger=limit(1-v.remaining/(p.budget+.7));
+        v.danger=limit(1-v.remaining/p.budget);
         if(v.remaining<=0)catchPlayer(v,emit);
       }else if(v.event==="rescue"){
         mode(v,"escape");v.impact=v.age;emit("rush");

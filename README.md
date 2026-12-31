@@ -185,6 +185,8 @@ analog mengikuti kedatangan dan keberangkatan gondola. Selama lima jam cerita,
 - Saat gondola janggal atau penumpang disergap, ikuti ketukan, irama, jeda
   dan tahan-lepas pada tombol yang sama. Segera tutup setelah korban lepas.
 - Tiga atau empat kejadian janggal dipilih tanpa pengulangan dari enam variasi.
+  Di mode normal, cadangan waktu setelah pola acuan makin tipis hingga
+  0,35 detik pada jam terakhir. Salah ketuk memangkas waktu dan mempercepat roh.
   Mengurangi gerakan meredam ayunan, mematikan kedipan dan melonggarkan waktu.
 - Satu orang tertinggal sudah memicu memoriam. Jika gagal menghentikan hantu,
   permainan langsung berakhir dan hasil bab sebelumnya tetap tersimpan.
@@ -227,6 +229,10 @@ dentang, atau pintu dihantam dari luar. Ikuti petunjuk pada tombol **閉**.
 Ketuk sesuai jumlah yang diminta dan berhenti saat merah. Salah ketuk
 membuat roh menerjang lebih dekat. Berhasil menutup pintu mempertahankan
 waktu fajar dan jumlah orang yang bisa diselamatkan.
+
+Di mode normal, durasi mengikuti jumlah ketukan dan panjang setiap jeda.
+Cadangan waktu setelah pola acuan turun dari 0,60 detik menjadi 0,40 detik.
+Pada Jam Janggal terakhir selalu ada dua jeda merah.
 
 Pilih **Pola acak** di latihan kuil untuk mencoba Jam Janggal. Jika gagal,
 latihan mengulang kejadian dan pola yang sama tanpa mengubah progres bab.

@@ -276,7 +276,7 @@ const Shrine=(()=>{
       if(level.grip){
         const start=v.age+.32;
         v.odd=odd.enter({odd:{kind:"pry",stages:level.grip,start,
-          end:start+(level.soft?3.5:level.watch<4?2.98:2.68),soft:level.soft}});
+          end:start+(level.soft?3.5:odd.budget(level.grip,level.watch/5)),soft:level.soft}});
         emit("creep");
         return;
       }

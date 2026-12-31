@@ -3,6 +3,12 @@
 const ShrineOdd=(()=>{
   const kinds=["procession","mirrors","toll","siege"];
   const unit=n=>Math.max(0,Math.min(1,n));
+  // Match the reference hands in cadence.js. Pay every mandatory silence
+  // in full, then allow a fresh reaction for the next burst.
+  function budget(stages,heat){
+    const work=stages.reduce((sum,n)=>sum+(n<0?-n:.30+.19*(n-1)),0);
+    return work+.60-.20*unit(heat);
+  }
   function schedule(levels,soft,shuffle,random){
     const lonely=levels.filter(l=>l.watch>0 && l.actors.length===1 && l.actors[0].kind==="G");
     const pick=list=>list[Math.floor(random()*list.length)];
@@ -14,7 +20,8 @@ const ShrineOdd=(()=>{
     const order=shuffle(kinds.slice());
     slots.forEach((level,i)=>{
       const kind=order[i], late=level.watch>=4;
-      const extra=late && !soft ? 1:0;
+      const heat=i/(slots.length-1);
+      const extra=heat===1 && !soft ? 1:0;
       const burst=3+Math.floor(random()*2);
       // Positive counts are taps. Negative values are seconds of silence.
       const rest=-(.39+random()*.22+(soft?.18:0));
@@ -24,8 +31,14 @@ const ShrineOdd=(()=>{
         toll:[1,-.57,1,rest,burst+extra],
         siege:[burst+1,rest,4+extra]
       }[kind];
+      // At the final rewind, interrupt even the two long volleys with
+      // a second false finish. Keep the same number of taps.
+      if(extra && stages.length===3){
+        const last=stages.pop(),tail=1+Math.floor(random()*2);
+        stages.push(last-tail,-(.36+random()*.16),tail);
+      }
       const start=1.87+random()*.24;
-      const end=level.duration-(late?1.32:1.05);
+      const end=soft?level.duration-(late?1.32:1.05):start+budget(stages,heat);
       level.odd={kind,stages,start,end,soft};
       level.lightning=Infinity;
       Object.assign(level.actors[0],{disguise:false,at:end,start,rush:true});
@@ -113,6 +126,6 @@ const ShrineOdd=(()=>{
       count:n>1?n-o.hits:null,step:o.index+1,total:o.stages.length,life:1-o.progress,
       fill:stop?1-(o.resume-v.age)/-n:o.hits/n,segments:stop?1:n};
   }
-  return {schedule,enter,press,tick,gap,cue,kinds};
+  return {schedule,budget,enter,press,tick,gap,cue,kinds};
 })();
 if(typeof module!=="undefined")module.exports=ShrineOdd;
