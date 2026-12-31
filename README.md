@@ -187,6 +187,12 @@ Di lima stasiun, kereta di seberang hanya melintas. Di enam stasiun
 lain, tunggu pintunya terbuka dan penumpang menyeberangi peron.
 Perhatikan penghitung sebelum menutup. Hantu juga bisa pindah kereta.
 
+Di antara 16 peron kota, kereta berhenti empat kali di **Stasiun Janggal**.
+Setiap perjalanan memperlihatkan empat penampakan dalam urutan acak.
+Wajah berdesakan di kereta seberang, telapak tangan meretakkan kaca,
+rombongan berlari ke pintu, dan kondektur muncul saat lampu padam.
+Jenis gangguan pintu diacak terpisah. Tunggu petunjuk setelah benturan.
+
 Ikuti lampu dan panah seperti di Bab 07. Saat tiba di Sentral, buka
 pintu, tunggu semua penumpang turun, lalu tutup untuk mengakhiri bab.
 Rekor KRL Malam tetap terpisah.
@@ -1292,6 +1298,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `shop.js` mengatur waktu, pengunjung, risiko mengintip dan mekanisme pintu gulung. `shopview.js` menampilkan toko, celah pintu, sosok dan adegan fajar.
 - `forest.js` mengatur Stasiun Janggal dengan tiga peron di `lostPlatform.webp`, pose tubuh di `lostSpirits.webp` dan ekspresi di `lostFaces.webp`.
 - `metro.js` mengatur perjalanan Yomikawa, kereta seberang, dan perpindahan penumpang. Asetnya ada di `metroCars.webp`, `metroStops.webp`, `metroCast.webp`, dan `metroFaces.webp`.
+- `metroView.js` menggambar panorama, hujan, pencahayaan kabin, dan empat penampakan Yomikawa dengan `metroCity.webp`, `metroLandmarks.webp`, `metroLost.webp`, dan `metroGlass.webp`.
 - `rail.js` mengatur rute, sinyal, pintu geser, pemandangan dan penumpang KRL. Asetnya ada di `carriage.webp`, `villagers.webp`, `platforms.webp`, `railGhosts.webp` dan `railLine.webp`.
 - `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta aset khusus bus di `ridersA.webp`, `ridersB.webp`, `nightA.webp`, `nightB.webp`, `rising.webp`, `pursuit.webp` dan `straps.webp`.
 - `cinema.js` menampilkan panduan, pemilihan bab dan prolog dengan potret malam di `placesA.webp` dan `placesB.webp`.

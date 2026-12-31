@@ -78,7 +78,7 @@ function recordChapter(c,saved,lost) {
 }
 function stillTile(g,img,tile) {
   if (tile===reelOrder.indexOf(innId))return innPhoto(g,img===art.reunion?2:1);
-  if (tile===reelOrder.indexOf(17))return metroPhoto(g,img===art.reunion?8:7,960,480);
+  if (tile===reelOrder.indexOf(17))return metroPhoto(g,img===art.reunion?17:7,960,480);
   if (tile===reelOrder.indexOf(ropeId))return ropePhoto(g,img===art.reunion?"dawn":"empty");
   if (tile===reelOrder.indexOf(14)) return shrineOutcome(g,img===art.reunion);
   if (tile===reelOrder.indexOf(13)) return ventStill(g,img===art.reunion?3:1,art.shinkansen);

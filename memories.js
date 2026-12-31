@@ -213,7 +213,7 @@ function memoryScene() {
   } else if (shot.exterior===innId) {
     innPhoto(g,0);
   } else if (shot.exterior===17) {
-    metroPhoto(g,8,960,480);
+    metroPhoto(g,17,960,480);
   } else if (shot.exterior===ropeId) {
     ropePhoto(g,"dawn");
   } else if (shot.exterior===shrineId) {

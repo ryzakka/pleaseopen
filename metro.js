@@ -1,7 +1,7 @@
 // Yomikawa line. The service ends at Central. Anonymous halts are inserted
 // between scheduled calls, never in place of a passenger's station.
 const Metro = (() => {
-  const sheets = ["metroCast","metroFaces","metroStops","metroCars"];
+  const sheets = ["metroCast","metroFaces","metroStops","metroCars","metroCity","metroLandmarks","metroLost","metroGlass"];
   const names = ["AKEMI","KANDAI","KASUMI","NISHI","MIKAGE","SHIBA","MIYAKO","HIGASHI",
     "NAMIKI","SUMIDA","KITA","SAKAE","MIDORI","KYOBA","ASAHI","YOMIKAWA","YOMIKAWA 中央"];
   function route(soft,random=Math.random) {
@@ -24,10 +24,11 @@ const Metro = (() => {
         const hall = Math.floor(random()*3);
         const forest = event({hall,role:(i+hall)%3,omen:take(omens),fault:take(faults),side},heat,soft,random);
         Object.assign(levels.at(-1),{ride:"brake",duration:3.65});
-        levels.push({chapter:17,number:levels.length+1,forest,name:"???",side,hall,actors:[],road:7,duration:4.3});
+        levels.push({chapter:17,number:levels.length+1,forest,name:"???",side,hall,actors:[],road:2,duration:4.3});
       }
       if (!halls.length) halls.push(0,1,2,3,4,5,6,7);
-      const hall = terminal ? 8 : !i ? halls.shift() : take(halls);
+      // Preserve 0..8 for existing tapes. Landmarks occupy the second sheet.
+      const hall = terminal ? 17 : i<8 ? 9+(!i ? halls.shift() : take(halls)) : take(halls);
       const transfer=connections.has(i);
       const traffic=terminal ? null : transfer ? "transfer" : !i || alarms.has(i) ? "pass" : null;
       const chase = alarms.has(i) ? pursuits.length ? take(pursuits) : "shadow" : null;
@@ -54,7 +55,7 @@ const Metro = (() => {
       }
       const ride=!terminal && i%3===1 ? ["reflection","crossing","tunnel"][Math.floor(i/3)%3] : null;
       levels.push({chapter:17,name,terminal,number:levels.length+1,hall,traffic,depart,side,
-        actors,pursuer:chase ? actors.at(-1) : null,road:[0,3,5,6][i%4],ride,duration:4.35+random()*.64-heat*.56});
+        actors,pursuer:chase ? actors.at(-1) : null,road:i%3,ride,duration:4.35+random()*.64-heat*.56});
     }
     const signals=typeof module==="undefined" ? planRailSignals : require("./railSignals.js").planRailSignals;
     signals(levels,{},soft,random);
@@ -69,13 +70,29 @@ const Metro = (() => {
     }
     return levels;
   }
-  return {route,sheets};
+  // Audio contacts, camera recoil and glass effects share the halt clock.
+  // Finish the violent beats before the release cue, even on a short stop.
+  const beats={
+    train:[{at:.65,clip:"ironB",gain:.21,kick:3},{at:1.63,clip:"scream",gain:.22,kick:5}],
+    glass:[{at:.77,clip:"shards",gain:.29,kick:6},{at:1.75,clip:"ironC",gain:.26,kick:5}],
+    march:[{at:.95,clip:"toll",gain:.31,kick:2},{at:2.03,clip:"behind",gain:.26,kick:5}],
+    dark:[{at:1.18,clip:"ghost",gain:.24,kick:2},{at:2.19,clip:"ironE",gain:.26,kick:6}],
+  };
+  function shock(e,now) {
+    let jolt=0;
+    for(const beat of beats[e.omen]) if(now>=beat.at)
+      jolt+=beat.kick*Math.exp(-(now-beat.at)*10);
+    return jolt;
+  }
+  return {route,sheets,beats,shock};
 })();
 if (typeof module!=="undefined") module.exports=Metro;
 
 function metroPhoto(g,hall,w=g.canvas.width,h=g.canvas.height) {
-  const sw=410*Math.min(1,w/h), sh=410*Math.min(1,h/w);
-  g.drawImage(art.metroStops,hall%3*418+209-sw/2,Math.floor(hall/3)*418+209-sh/2,sw,sh,0,0,w,h);
+  const sheet=hall<9 ? art.metroStops : art.metroLandmarks;
+  const tile=hall%9, cell=sheet.width/3;
+  const sw=(cell-8)*Math.min(1,w/h), sh=(cell-8)*Math.min(1,h/w);
+  g.drawImage(sheet,(tile%3+.5)*cell-sw/2,(Math.floor(tile/3)+.5)*cell-sh/2,sw,sh,0,0,w,h);
 }
 
 function metroFrame(role,pose,step=0) {
@@ -127,15 +144,16 @@ function metroTrain(level,age) {
 function metroPlatform(level,age,clock) {
   ctx.save();
   ctx.translate(287,91);
-  metroPhoto(ctx,level.hall,386,386);
+  if(level.hall>=9) {
+    // Align the far platform edge with the feet of passengers transferring
+    // from the opposite carriage, irrespective of the painting's horizon.
+    const tile=level.hall-9, x=tile%3*418+4,y=Math.floor(tile/3)*418+4;
+    ctx.drawImage(art.metroLandmarks,x,y,410,296,0,0,386,252);
+    ctx.drawImage(art.metroLandmarks,x,y+296,410,114,0,252,386,134);
+  } else metroPhoto(ctx,level.hall,386,386);
   ctx.restore();
   if (level.traffic) metroTrain(level,age);
-  if (level.hall===2) return;
-  ctx.fillStyle="#bdd2dc40";
-  for (let i=0;i<83;i++) {
-    const y=(grainAt(i,11)+(reduced?0:clock*(1.4+i%4*.17)))%1;
-    ctx.fillRect(294+grainAt(i,72)*366-y*12,125+y*311,.9,7+i%6);
-  }
+  metroWeather(level,clock);
 }
 
 function metroScare(actor,zoom,shake) {

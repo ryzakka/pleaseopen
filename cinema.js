@@ -32,7 +32,7 @@ if (typeof module !== "undefined") module.exports = { streetAddress };
 
 // The same 3:2 negatives are used in the selector, strip and opening shot.
 function streetPhoto(g, n) {
-  if(n===17)return metroPhoto(g,0);
+  if(n===17)return metroPhoto(g,9);
   if(n===innId)return innPhoto(g,0);
   if(n===ropeId)return ropePhoto(g);
   if(n===shrineId)return shrineStill(g,art.shrineYard);
@@ -54,7 +54,7 @@ function printTile(g, sheet, n) {
     0, 0, g.canvas.width, g.canvas.height);
 }
 function hallPhoto(g, n) {
-  if(n===17)return metroPhoto(g,6);
+  if(n===17)return metroPhoto(g,13);
   if(n===innId)return innPhoto(g,2);
   if(n===ropeId)return ropePhoto(g,"close");
   if(n===shrineId)return shrineStill(g,art.shrineHall);
@@ -68,7 +68,7 @@ function hallPhoto(g, n) {
   g.drawImage(image, x, y + (h - height) * 0.44, w, height, 0, 0, g.canvas.width, g.canvas.height);
 }
 function lessonPhoto(g, page) {
-  if(page===11)return metroPhoto(g,4);
+  if(page===11)return metroPhoto(g,12);
   const { width: w, height: h } = g.canvas;
   if (page===12)return innPhoto(g,1);
   if (page===10)return ropePhoto(g,"close");
@@ -535,7 +535,7 @@ function lastPassenger(g, actor) {
   const w = g.canvas.width, h = g.canvas.height;
   // Darken the actual hall or stop around the portrait.
   if (stop.forest && chapter===metroId) {
-    metroPhoto(g,[7,5,2][stop.hall]);
+    metroLostPhoto(g,stop.forest.omen,0,0,w,h);
   } else if (stop.forest) {
     g.drawImage(art.lostPlatform, 321, 418 * stop.hall + 5, 612, 408, 0, 0, w, h);
   } else {
@@ -624,7 +624,7 @@ function prepareResult(lost, landing) {
     else printTile(g,art.ventFilm,missed?3:2);
   } else if (chapter === shopId) shopResultPhoto(g, lost);
   else if (lost) lastPassenger(g, killer);
-  else if (chapter===17) metroPhoto(g,missed ? 7 : 8);
+  else if (chapter===17) metroPhoto(g,missed ? 7 : 17);
   else if (bus) streetPhoto(g, chapter);
   else {
     // Recompose the same evacuation for a taller print, with the first

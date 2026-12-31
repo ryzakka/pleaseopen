@@ -123,6 +123,8 @@ function updateForest(e, prev, now) {
   const crossed = at => prev < at && now >= at;
   const outcome = forestStep(e, now);
   if (crossed(0.58)) fx.forestOmen(e.omen, e.side, e.hall);
+  if (chapter===metroId) for (const beat of Metro.beats[e.omen])
+    if (crossed(beat.at)) fx.metroHit(beat,e.side);
   if (crossed(e.release - 1.13)) fx.door(true, 0.62);
   if (crossed(e.release - 0.52)) fx.steelSlam(e.side, 2);
   if (crossed(e.release)) fx.jamClick(false);
@@ -244,7 +246,7 @@ function forestSpirit(e, pose, x, feet, h, light, flip = false) {
 function forestPlatform(e, dx, time, visiting) {
   ctx.save();
   ctx.translate(dx,0);
-  if (chapter===metroId) metroPlatform({hall:[7,5,2][e.hall]},time,time);
+  if (chapter===metroId) metroLostPlatform(e,time,visiting);
   else ctx.drawImage(art.lostPlatform, 3, 418*e.hall+3, 1248, 408, -130,75,1220,400);
   if (!visiting) {
     ctx.restore();
@@ -256,7 +258,8 @@ function forestPlatform(e, dx, time, visiting) {
   oddGlow(473 + mist,337,154,"#9facb52c");
   if (age < -0.64) {
     const u = smooth((time-0.52)/2.25);
-    if (e.omen === "train") {
+    if (chapter===metroId) metroOmen(e,time);
+    else if (e.omen === "train") {
       // A second carriage passes on the platform itself. Its passengers
       // stare back through a row of braced, lit windows.
       const track = reduced ? 0 : e.side * (u - 0.5) * 2260;
@@ -346,7 +349,7 @@ function forestCabin(e, now) {
   const dim = Math.max(cut * (reduced ? 0.46 : blackout ? 0.99 : 0.58),
     dark && age >= -0.65 ? 0.55 : 0, age>=0 ? pulse*0.22 : 0);
   ctx.save();
-  ctx.globalAlpha = dim * fading;
+  ctx.globalAlpha = dim * fading * (chapter===metroId && age<0 ? .59 : 1);
   ctx.fillStyle = "#010307";
   ctx.fillRect(0,0,960,540);
   ctx.globalAlpha = fading;
@@ -361,7 +364,8 @@ function forestCabin(e, now) {
     oddGlow(480,72,140, dark ? "#ba211d9c" : "#c038184f");
     if (dark) oddGlow(480,401,183,"#ae211849");
   }
-  if (e.omen === "dark" && now < 2.75) {
+  if (chapter===metroId) metroHaunt(e,now);
+  else if (e.omen === "dark" && now < 2.75) {
     const glimpse = smooth((now-1.18)/0.5) * smooth((2.75-now)/0.53);
     forestFace(ctx,e.role,2*smooth((now-1.38)/0.9),480-e.side*78,219,
       154,0.13*e.side,0.64*glimpse);

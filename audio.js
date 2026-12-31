@@ -1926,8 +1926,19 @@ const fx = (() => {
       } else if (event === "tunnel") play(85,330,1.7,0.33,0,true,master,0.25);
       else { knock(0,0.18); knock(0.32,0.08); }
     },
+    metroHit(beat,side) {
+      if (!ac || muted) return;
+      const out=ac.createStereoPanner();
+      out.pan.value=side*(beat.at<1.5 ? .57 : -.49);
+      out.connect(master);
+      sample(beat.clip,beat.gain,out,{group:"hall",rate:beat.at<1.5 ? .78 : 1.05,limit:1.39});
+      play(124,34,.67,.036*beat.kick,0,false,out,.16);
+      knock(.035,.043*beat.kick,out);
+    },
     metroTrain(mode,side) {
-      if (!ac || muted || !mode) return;
+      if (!ac || muted) return;
+      if (mode!=="depart") sample("stormB",.094,inHall(-.23*side,.19),{group:"hall",rate:.82});
+      if (!mode) return;
       const ear = ac.createStereoPanner(), now = ac.currentTime;
       ear.connect(master);
       ear.pan.setValueAtTime(mode==="depart" ? 0 : side*.85,now);

@@ -9544,3 +9544,40 @@ test("Old inn scores survive insertion of Central before the inn",()=>{
     assert.equal(storyEnding(read().latest).total,368);
   }finally{if(previous)global.localStorage=previous;else delete global.localStorage}
 });
+
+test("Yomikawa keeps its 16 platforms distinct and its old film locations stable",()=>{
+  const Metro=require("./metro.js"), {locationTile}=require("./story.js");
+  for(let i=0;i<9;i++){
+    assert.deepEqual(locationTile(17,i),["metroStops",i]);
+    assert.deepEqual(locationTile(17,9+i),["metroLandmarks",i]);
+    assert.deepEqual(locationTile(7,i),["platforms",i]);
+  }
+  for (const soft of [true,false]) for (const r of [0,.27,.5,.99]){
+    const line=Metro.route(soft,()=>r);
+    assert.ok(line.every(s=>Number.isInteger(s.road) && s.road>=0 && s.road<3));
+    const stops=line.filter(s=>!s.forest);
+    assert.equal(new Set(stops.map(s=>s.hall)).size,17);
+    assert.equal(stops[0].hall,9);
+    assert.equal(stops.at(-1).hall,17);
+  }
+});
+
+test("Each lost platform plays its own impacts before the door drill",()=>{
+  const Metro=require("./metro.js");
+  for(const soft of [true,false]) for(const n of [0,.39,.62,.99]){
+    const route=Metro.route(soft,()=>n);
+    const events=route.filter(s=>s.forest).map(s=>s.forest);
+    assert.deepEqual(new Set(events.map(e=>e.omen)),new Set(["train","glass","dark","march"]));
+    for(const e of events) {
+      const beats=Metro.beats[e.omen];
+      assert.equal(Metro.shock(e,0),0);
+      for(const {at,kick} of beats) {
+        assert.ok(at<e.release-1.13);
+        assert.ok(Metro.shock(e,at)>=kick);
+      }
+      assert.ok(Metro.shock(e,e.release)<.001);
+      assert.equal(e.taps,0);
+      assert.equal(forestStep(e,e.release),"active");
+    }
+  }
+});

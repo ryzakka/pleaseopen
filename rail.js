@@ -371,30 +371,31 @@ function railPlatform(level, dx, age, clock) {
 function railLandscape(stop, moving, u, elapsed, clock) {
   const distance = smooth(stop.ride === "brake" ? u / 0.89 : u);
   const travelX = reduced ? 0 : distance * 3072;
-  const road = stop.road;
-  const far = 480 - (travelX * 0.26 % 768);
-  // Reflected repeats avoid a jump in the distant ridgeline.
-  for (let i = -1; i <= 2; i++) {
-    const flip = (i + Math.floor(travelX * 0.26 / 768)) % 2;
-    ctx.save();
-    ctx.translate(far + i * 768, 0);
-    if (flip) ctx.scale(-1, 1);
-    if (chapter===metroId) {
-      ctx.drawImage(art.metroStops,road%3*418+39,Math.floor(road/3)*418+45,340,209,-384,42,768,512);
-    } else ctx.drawImage(art.railLine, road % 2 * 768 + 3, (road >> 1) * 512 + 3,
-      762,506,-384,42,768,512);
-    ctx.restore();
-  }
-  ctx.fillStyle = "#04090e68";
-  ctx.fillRect(0,0,960,540);
-  if (moving && !reduced) {
-    for (let i = 0; i < 4; i++) {
-      const x = i * 388 - travelX % 388;
-      ctx.fillStyle = "#080a0a";
-      ctx.fillRect(x,0,16,480);
-      ctx.fillStyle = "#594738";
-      ctx.fillRect(x+1,111,3,320);
-      ctx.fillRect(x,275,15,16);
+  if (chapter===metroId) metroSkyline(stop,moving,u,travelX);
+  else {
+    const road = stop.road;
+    const far = 480 - (travelX * 0.26 % 768);
+    // Reflected repeats avoid a jump in the distant ridgeline.
+    for (let i = -1; i <= 2; i++) {
+      const flip = (i + Math.floor(travelX * 0.26 / 768)) % 2;
+      ctx.save();
+      ctx.translate(far + i * 768, 0);
+      if (flip) ctx.scale(-1, 1);
+      ctx.drawImage(art.railLine, road % 2 * 768 + 3, (road >> 1) * 512 + 3,
+        762,506,-384,42,768,512);
+      ctx.restore();
+    }
+    ctx.fillStyle = "#04090e68";
+    ctx.fillRect(0,0,960,540);
+    if (moving && !reduced) {
+      for (let i = 0; i < 4; i++) {
+        const x = i * 388 - travelX % 388;
+        ctx.fillStyle = "#080a0a";
+        ctx.fillRect(x,0,16,480);
+        ctx.fillStyle = "#594738";
+        ctx.fillRect(x+1,111,3,320);
+        ctx.fillRect(x,275,15,16);
+      }
     }
   }
   if (!moving && stop.pursuer?.chase === "flank") {
@@ -415,8 +416,8 @@ function railLandscape(stop, moving, u, elapsed, clock) {
       ctx.globalAlpha = 1;
     }
   } else {
-    if (travelX < (stop.forest ? 1100 : 700)) railPlatform(stop, -travelX, elapsed, elapsed);
-    if (travelX > (stops[index+1].forest ? 1972 : 2372)) railPlatform(stops[index+1], 3072 - travelX, 0, 0);
+    if (travelX < (chapter===metroId || stop.forest ? 1100 : 700)) railPlatform(stop, -travelX, elapsed, elapsed);
+    if (travelX > (chapter===metroId || stops[index+1].forest ? 1972 : 2372)) railPlatform(stops[index+1], 3072 - travelX, 0, 0);
   }
   if (moving && stop.ride && stop.ride !== "brake") {
     ctx.save();
@@ -486,6 +487,7 @@ function renderRail(stop, t, practiceClosed) {
   ctx.drawImage(art.carriage,0,0,960,540);
   makerPlate(ctx, 326, 71, 39);
   if (chapter===metroId) {
+    metroPosters();
     ctx.fillStyle="#161818";
     ctx.fillRect(583,59,62,28);
     ctx.fillStyle="#bdaf8e";
@@ -513,6 +515,7 @@ function renderRail(stop, t, practiceClosed) {
   railDoors(signal?.taps ? signalClosure(signal, t) : closed, forest);
   ctx.restore();
   if (hit) buckle(ctx,hit,480,0);
+  if (chapter===metroId) metroCabin(stop,moving,u,elapsed,closed,practiceClosed==null ? busRun.clock : t);
   if (forest) forestCabin(forest, t);
   if (signal && t >= stop.pursuer.reveal && !isFinite(shut)) signalCabin(stop.pursuer, t);
   if (stop.pursuer && (!moving || railNearMiss(stop.pursuer, shut, seal)))
@@ -552,6 +555,7 @@ function renderRail(stop, t, practiceClosed) {
       jolt += 4 * Math.exp(-(t - stop.pursuer.reveal) * 11) + 3 * Math.exp(-(t - signal.last) * 15);
     if (forest?.bounce != null && t >= forest.bounce)
       jolt += 5 * Math.exp(-(t - forest.bounce)*9);
+    if (forest && chapter===metroId) jolt += Metro.shock(forest,t);
     if (forest) jolt += 6 * Math.exp(-Math.abs(t-forest.release+0.52)*12)
       + 2 * Math.exp(-(t-forest.last)*13);
   }

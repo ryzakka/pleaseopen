@@ -120,7 +120,7 @@ function locationTile(chapter, hall) {
   if (chapter === dollId) return hall === 4 ? ["shirogane",1] : ["warehouse",hall];
   if (chapter === mineId) return ["mine", hall];
   if (chapter === siteId) return ["site", hall];
-  if (chapter === metroId) return ["metroStops", hall];
+  if (chapter === metroId) return hall<9 ? ["metroStops", hall] : ["metroLandmarks", hall-9];
   if (chapter === 7) return ["platforms", hall];
   if (chapter === 6) return ["city", hall];
   if (chapter === 5) return ["factory", hall];
