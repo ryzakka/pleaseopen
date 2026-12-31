@@ -197,7 +197,7 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.27.1</span>
+        <span class="release">v1.28.0</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -356,17 +356,25 @@
         <nav class="filmstrip" id="lessons" data-label="guide"></nav>
       </div>
     </dialog>
-    <dialog id="prologue" aria-labelledby="place">
-      <div class="negative">
+    <dialog id="prologue" aria-labelledby="timecode filmSite">
+      <div class="negative" aria-hidden="true">
         <canvas id="outside"></canvas>
         <canvas id="rain"></canvas>
         <canvas id="inside"></canvas>
+        <canvas id="detailShot"></canvas>
       </div>
+      <div class="slate" id="timecode"></div>
+      <div id="seal" lang="ja" aria-hidden="true"></div>
       <div id="location">
-        <div class="slate" id="timecode"></div>
+        <div id="filmSite" class="site"></div>
         <h2 id="place"></h2>
         <div id="addressJP" lang="ja"></div>
         <div id="address"></div>
+      </div>
+      <div id="testimony" hidden>
+        <div id="sceneLabel"></div>
+        <p id="sceneLine" aria-live="polite" aria-atomic="true"></p>
+        <button id="missionStart" aria-describedby="sceneLine" hidden></button>
       </div>
       <button id="skipIntro" autofocus data-text="skip"></button>
     </dialog>
@@ -560,6 +568,7 @@
     <script src="ventView.js"></script>
     <script src="shop.js"></script>
     <script src="shopview.js"></script>
+    <script src="prologues.js"></script>
     <script src="cinema.js"></script>
     <script src="mine.js"></script>
     <script src="showroom.js"></script>

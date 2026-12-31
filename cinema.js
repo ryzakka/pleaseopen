@@ -89,12 +89,49 @@ function lessonPhoto(g, page) {
   g.drawImage(img, x, y, sw, sh, 0.57 * w - width / 2, h * 0.09, width, height);
   g.restore();
 }
+// Detail inserts keep the viewpoint of the witness. The original twelve
+// locations each have a painted cutaway on the absence contact sheet.
+function witnessPhoto(g,n){
+  const {width:w,height:h}=g.canvas;
+  if(n===ventId)return ventStill(g,3,art.ventFilm,w,h);
+  if(n===shinkId)return shinkPhoto(g,1);
+  if(n===dollId)return printTile(g,art.shirogane,2);
+  if(n===shrineId){
+    shrineStill(g,art.shrineHall);
+    g.save();
+    g.globalCompositeOperation="multiply";
+    g.filter="brightness(.15) blur(3px)";
+    g.globalAlpha=.72;
+    for(const side of [-1,1]){
+      const [img,x,y,sw,sh]=shrineSprite(side<0?0:1,false,1);
+      const size=h*.74,span=size*sw/sh;
+      g.drawImage(img,x,y,sw,sh*.54,w*(.5+side*.111)-span/2,h*(side<0?.29:.205),span,size*.54);
+    }
+    g.restore();
+    return;
+  }
+  if(n===ropeId){
+    const img=art.ropeDoors;
+    g.drawImage(img,0,img.height*.06,img.width,img.width*h/w,0,0,w,h);
+    g.save();
+    g.globalAlpha=.77;
+    g.filter="brightness(.24) blur(3px)";
+    g.drawImage(art.ropeClash,512,0,512,424,w*.12,h*.29,w*.42,h*.53);
+    g.restore();
+    return;
+  }
+  const img=art.absence,tile=reelOrder.indexOf(n);
+  const tw=img.width/3,th=img.height/4;
+  const crop=Math.min(tw-6,(th-6)*w/h);
+  g.drawImage(img,(tile%3+.5)*tw-crop/2,Math.floor(tile/3)*th+3,crop,th-6,0,0,w,h);
+}
 function printStill(screen, n, tutorial = false, interior = false) {
   const scene = document.createElement("canvas");
   scene.width = 756;
   scene.height = 504;
   const g = scene.getContext("2d");
-  if (interior) hallPhoto(g, n);
+  if (interior==="witness") witnessPhoto(g,n);
+  else if (interior) hallPhoto(g, n);
   else if (tutorial) lessonPhoto(g, n);
   else streetPhoto(g, n);
   makeDisplay(screen, scene, 1.35, true, 504)();
@@ -102,6 +139,7 @@ function printStill(screen, n, tutorial = false, interior = false) {
 function slate(id, left, right) {
   el(id).replaceChildren(left, document.createElement("i"), right);
 }
+const reelNumerals = [..."一二三四五六七八九十","十一","十二","十三","十四","十五","十六"];
 function setPrint(canvas, n, tutorial) {
   const frame = canvas.parentElement;
   let inscription = frame.querySelector(".inscription");
@@ -114,7 +152,7 @@ function setPrint(canvas, n, tutorial) {
   const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子","索道"][n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = [..."一二三四五六七八九十","十一","十二","十三","十四","十五","十六"][tutorial?n:chapterNumber(n)-1];
+  seal.textContent = reelNumerals[tutorial?n:chapterNumber(n)-1];
   if (seal.textContent.length > 1) seal.style.height = "2.5em";
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
@@ -213,10 +251,10 @@ function chapterCard(n) {
   el("story").classList.toggle("locked", locked);
   slate("chapterNo", words.chapter(digits(chapterNumber(n))), locked ? words.locked : c.hour.replace(".", ":"));
   el("chapterName").textContent = c.name;
-  el("chapterText").textContent = locked ? "" : c.intro + (milestones[n] && !logbook.available(following(n))
-    ? " " + journeyGoal(n) : "");
+  el("chapterText").textContent = locked ? "" : chapterPrologue(n).teaser;
   el("site").textContent = c.site;
-  el("warning").textContent = locked ? chapterRequirement(previous, n) : c.warning;
+  el("warning").textContent = locked ? chapterRequirement(previous,n) : milestones[n] ? journeyGoal(n) : "";
+  el("warning").hidden = !el("warning").textContent;
   el("enter").disabled = locked || !ready;
   el("chapterGuide").hidden = locked || !ready;
   el("enter").textContent = !ready ? words.loading : n===ropeId ? words.rope.enter : n===shrineId ? words.shrine.enter : n===shinkId ? words.shink.enter : n===ventId ? words.vent.enter : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
@@ -279,45 +317,105 @@ function drawRain(g, age) {
   }
 }
 
-// No game clock runs until the second cut has faded, including on a skip.
-let openingFrame;
+// The film runs only from chapter selection. Retry continues to call start()
+// directly. All cuts use one clock, including the silence before the mission.
+let prologueRun;
+function chapterPrologue(n){
+  return Prologues.read(document.documentElement.lang,n,milestones[n] ?? chapters[n].target);
+}
 function showOpening() {
-  const c = chapters[chapter];
-  const dialog = el("prologue");
+  const dialog=el("prologue"), c=chapters[chapter], text=chapterPrologue(chapter);
+  const [jp,roman]=streetAddress(chapter);
   fx.init();
-  fx.memory(0, chapter === siteId ? 8 : chapter === 5 ? 6 : chapter >= 6 ? 7 : chapter);
-  printStill(el("outside"), chapter);
-  printStill(el("inside"), chapter, false, true);
-  const rain = el("rain");
-  rain.width = 756;
-  rain.height = 504;
-  const g = rain.getContext("2d");
-  const [jp, roman] = streetAddress(chapter);
-  slate("timecode", words.chapter(digits(chapterNumber(chapter))), c.hour.replace(".", ":"));
-  el("place").textContent = c.site;
-  el("addressJP").textContent = jp;
-  el("address").textContent = roman;
+  printStill(el("outside"),chapter);
+  printStill(el("inside"),chapter,false,true);
+  printStill(el("detailShot"),chapter,false,"witness");
+  slate("timecode",words.chapter(digits(chapterNumber(chapter))),c.hour.replace(".",":"));
+  el("place").textContent=c.name;
+  el("filmSite").textContent=c.site;
+  el("addressJP").textContent=jp;
+  el("address").textContent=roman;
+  el("seal").textContent="第"+reelNumerals[chapterNumber(chapter)-1]+"章";
+  el("missionStart").textContent=chapter===dollId?text.guide:text.begin;
+  el("skipIntro").hidden=false;
+  el("missionStart").hidden=true;
   dialog.showModal();
-  const origin = performance.now();
-  let last = -1;
-  function project(now) {
-    const age = (now - origin) / 1000;
-    if (age >= 6.4) return finishOpening();
-    if (!reduced && age < 4.8 && age - last > 1/30) {
-      if(chapter===ropeId){g.clearRect(0,0,756,504);ropeSnow(g,756,504,age,.48,true);}
-      else drawRain(g, age);
-      last = age;
+  prologueRun={dialog,text,stage:-1,clock:0,previous:performance.now(),rain:el("rain").getContext("2d")};
+  openingCut(0);
+  prologueRun.frame=requestAnimationFrame(projectOpening);
+}
+function openingCut(stage){
+  const o=prologueRun,copy=o.text,mission=stage===3;
+  o.stage=stage;o.clock=0;
+  o.dialog.dataset.shot=["location","incident","account","mission"][stage];
+  o.dialog.style.setProperty("--cut-time",mission?"1s":copy.seconds[stage]+"s");
+  el("location").hidden=stage!==0;
+  el("testimony").hidden=stage===0;
+  el("sceneLabel").textContent=["",copy.report,copy.diary,copy.mission][stage];
+  const line=["",copy.incident,copy.account,copy.objective][stage];
+  el("sceneLine").textContent=line;
+  el("missionStart").hidden=!mission;
+  el("skipIntro").hidden=mission;
+  o.rain.clearRect(0,0,756,504);
+  if(mission){
+    // Reserve the entire line from the outset, including in CJK scripts.
+    // Revealing the ink never reflows text or moves the start button.
+    const node=el("sceneLine");
+    if(!reduced){
+      const glyphs=[...line];
+      const ink=document.createElement("span"),paper=document.createElement("span");
+      paper.style.visibility="hidden";
+      paper.textContent=line;
+      node.setAttribute("aria-label",line);
+      ink.setAttribute("aria-hidden","true");
+      node.replaceChildren(ink,paper);
+      o.type={ink,paper,glyphs,last:0};
     }
-    openingFrame = requestAnimationFrame(project);
+    el("missionStart").focus({preventScroll:true});
+  }else el("sceneLine").removeAttribute("aria-label");
+  fx.stopEffects();
+  if(stage===0)fx.memory(0,chapter===siteId?8:chapter===5?6:chapter>=6?7:chapter);
+  else fx.prologue(chapter,stage);
+}
+function projectOpening(now){
+  const o=prologueRun;
+  if(!o)return;
+  const dt=Math.max(0,Math.min(.1,(now-o.previous)/1000));
+  o.previous=now;
+  if(!document.hidden)o.clock+=dt;
+  if(o.clock>=o.text.seconds[o.stage])openingCut(o.stage+1);
+  if(!reduced && !o.stage){
+    if(chapter===ropeId){
+      o.rain.clearRect(0,0,756,504);
+      ropeSnow(o.rain,756,504,o.clock,.48,true);
+    }else drawRain(o.rain,o.clock);
   }
-  openingFrame = requestAnimationFrame(project);
+  if(o.type){
+    const {ink,paper,glyphs,last}=o.type;
+    const count=Math.min(glyphs.length,Math.floor(o.clock*Math.max(30,glyphs.length/2.6)));
+    if(count!==last){
+      ink.textContent=glyphs.slice(0,count).join("");
+      paper.textContent=glyphs.slice(count).join("");
+      if(last && Math.floor(last/4)!==Math.floor(count/4))fx.typeKey();
+      o.type.last=count;
+    }
+    if(count===glyphs.length)o.type=null;
+  }
+  if(o.stage!==3 || o.type)o.frame=requestAnimationFrame(projectOpening);
+}
+function advanceOpening(){
+  if(!prologueRun)return;
+  if(prologueRun.stage===3)finishOpening();
+  else openingCut(prologueRun.stage+1);
 }
 function finishOpening(event) {
-  if (!el("prologue").open) return;
-  if (event?.type === "cancel") event.preventDefault();
-  cancelAnimationFrame(openingFrame);
-  el("prologue").close();
-  if (chapter === dollId) return showDollFilm();
+  if(event?.type==="cancel")event.preventDefault();
+  if(!prologueRun)return;
+  cancelAnimationFrame(prologueRun.frame);
+  prologueRun.dialog.close();
+  prologueRun=null;
+  fx.stopEffects();
+  if(chapter===dollId)return showDollFilm();
   start();
 }
 

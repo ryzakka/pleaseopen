@@ -129,12 +129,17 @@ melewati panduan bergembok. Di pemilihan bab, foto
 bergembok menandai lokasi yang terkunci. Saat foto dipilih dengan
 papan ketik, gunakan panah kiri dan kanan untuk berpindah.
 
-Setelah memilih **Masuk lift**, **Mulai jaga**, **Naik bus**, **Naik KRL**, **Naik kereta**, **Naik ke plafon**, **Jaga kuil**, atau **Jaga peron**, pemain melihat potret
-lokasi, jam kejadian dan alamat fiktif selama 6,4 detik.
-Pilih **Lewati**, tekan spasi, Enter atau Escape untuk langsung bermain.
-Waktu permainan baru berjalan setelah prolog selesai. **Coba lagi**
-langsung memulai ulang permainan. Jika pengaturan kurangi gerakan aktif,
-prolog menampilkan foto diam tanpa hujan dan pergantian gambar.
+Setelah memilih bab, pemain melihat empat adegan. Potret lokasi memuat jam
+dan alamat fiktif, diikuti laporan insiden, catatan pribadi, dan instruksi
+misi. Ketuk gambar atau tekan panah kanan untuk maju satu adegan. Layar misi
+menunggu sampai pemain mengetuknya. **Lewati**, Spasi, Enter atau Escape
+melewati seluruh prolog. Di Gudang Manekin, video panduan tetap diputar
+sesudahnya dan dapat dilewati secara terpisah.
+
+Waktu permainan baru berjalan setelah pembuka selesai. **Coba lagi**
+langsung memulai ulang permainan. Memilih ulang bab melalui menu memutar
+prolog lagi. Pengaturan kurangi gerakan mempertahankan semua informasi
+dengan gambar diam dan teks yang langsung terbaca.
 
 ## Enam belas bab
 

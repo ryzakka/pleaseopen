@@ -5438,6 +5438,53 @@ const fx = (() => {
       if (!ac || muted) return;
       for (const delay of [.38,.78,1.18,2.94,3.34,3.74]) knock(delay,.125);
     },
+    typeKey(){
+      if(!ac || muted)return;
+      play(2060,458,.047,.032,0,true);
+      play(273,111,.055,.017,.006);
+    },
+    prologue(scene,shot){
+      if(!ac || muted)return;
+      // The dispatch ends in a cut to silence. No cue loops while reading.
+      if(shot===3){
+        knock(.24,.16);
+        play(120,38,.82,.105,.23);
+        play(2300,390,.25,.08,.34,true);
+        return;
+      }
+      const out=inHall(shot===1?-.28:.32,.42);
+      if(shot===2){
+        if([0,12,15].includes(scene)){
+          for(const delay of [.42,.85,1.29])knock(delay,.128,out);
+        }else if(scene===13){
+          for(const delay of [.32,.49,1.12,1.29])play(923,898,.15,.051,delay,false,out);
+          play(2590,413,.62,.123,1.66,true,out);
+        }else if([1,4,8,11].includes(scene)){
+          for(const delay of [.55,1.12,1.73])play(505,92,.31,.15,delay,true,out);
+        }else creak(.43,1.42,.62,.097,out);
+        play(94,37,3.65,.066,.52,false,out,.68);
+        return;
+      }
+      if([6,7,13].includes(scene)){
+        play(75,48,4.9,.113,0,false,out,.34);
+        play(1950,562,2.4,.129,.19,true,out,.31);
+        for(const delay of [1.2,1.31,2.21,2.32])knock(delay,.059,out);
+      }else if([2,4,8].includes(scene)){
+        play(2310,1450,3.3,.14,0,true,out,.22);
+        knock(.41,.074,out);
+        play(360,313,.83,.024,.62,false,out);
+      }else if([5,9,10,15].includes(scene)){
+        play(533,176,4.8,.18,0,true,out,.62);
+        creak(.6,1.4,.58,.103,out);
+        knock(2.12,.123,out);
+      }else if(scene===14){
+        play(462,453,3.68,.07,.1,false,out);
+        play(922,903,2,.025,.1,false,out);
+      }else{
+        play(816,321,4,.116,.07,true,out,.41);
+        creak(.48,1.16,scene===3?1.32:.79,.082,out);
+      }
+    },
     memory(count, tile) {
       if (!ac || muted) return;
       // The lift falls quiet, leaving only the intercom and the rain.
@@ -24666,6 +24713,621 @@ function shopScramble(g,v,W,H) {
 }
 
 ;
+// Stable scene IDs, independent of chapter order. Each row contains the
+// selector teaser, incident, personal account and playable objective.
+const Prologues = (() => {
+  const scripts = {
+    "id": {
+      labels: ["Laporan insiden", "Catatan pribadi", "Misi", "Ketuk untuk mulai", "Ketuk untuk melihat panduan"],
+      0: [
+        "Tinggal satu lift yang berfungsi di Kuroda.",
+        "Listrik padam. Tangga darurat tak bisa dilalui. Penghuni Kuroda berkumpul di depan lift terakhir.",
+        "Terdengar tiga ketukan. Aku kenal suara di balik pintu itu. Kemarin aku menghadiri pemakamannya.",
+        "Antar {n} penghuni ke lobi. Biarkan manusia masuk, lalu ketuk tutup sebelum hantu menyusul. Tutup juga saat lorong kosong.",
+      ],
+      1: [
+        "Air merembes dari bawah pintu baja.",
+        "Pipa pecah di lantai teratas Menara Asahi. Petugas meminta semua penghuni turun.",
+        "Di lantai yang kering pun, aku mendengar langkah di genangan air. Tepat di belakangku.",
+        "Selamatkan {n} penghuni. Tunggu mereka masuk, lalu tutup sebelum hantu menerobos. Jika pintu macet, ikuti pola tombol.",
+      ],
+      8: [
+        "Seseorang mengetuk pintu gulung Minazuki.",
+        "Mal dikunci pada tengah malam. Petugas keamanan baru bisa membuka gerbang pukul 06.00.",
+        "Aku mengenali sepatu satpam di balik pintu. Ujungnya menghadap ke arah yang salah.",
+        "Bertahan hingga pukul 06.00. Tahan ▲ hingga terbuka ¼, lalu lepas. Periksa kaki. Tekan ▲ lagi untuk manusia atau ▼ untuk menutup.",
+      ],
+      2: [
+        "Pengumuman terakhir bergema di toko yang gelap.",
+        "Pasaraya Mikado sudah tutup. Pengeras suara memanggil pengunjung yang tersisa ke lift.",
+        "Nama terakhir yang dipanggil adalah namaku. Aku tak pernah memberikannya kepada siapa pun di sini.",
+        "Antar {n} orang ke lobi. Awasi celah di belakang mereka. Tutup setelah manusia terakhir masuk, sebelum hantu menyusul.",
+      ],
+      6: [
+        "Bus jalur 07 berhenti di halte tanpa lampu.",
+        "Bus terakhir tiba tanpa sopir. Setiap kali penumpang turun di terminal, bus berangkat lagi.",
+        "Aku sudah melewati halte itu tiga kali. Perempuan yang menunggu di sana kini duduk di belakangku.",
+        "Angkut sebanyak mungkin penumpang. Biarkan manusia naik, lalu tutup sebelum hantu masuk. Capai {n} penumpang untuk membuka bab berikutnya.",
+      ],
+      4: [
+        "Bel pulang berbunyi di tengah malam.",
+        "Pintu kelas terkunci dari dalam. Para murid yang berhasil keluar diarahkan ke lift sekolah.",
+        "Aku menghitung sepatu di depan kelas. Ada sepasang yang terus mengikutiku.",
+        "Bawa {n} orang ke lobi. Tunggu mereka masuk dan segera tutup sebelum hantu menerjang. Ikuti pola jika pintu tertahan.",
+      ],
+      7: [
+        "Kereta terakhir melintasi desa-desa di kaki gunung.",
+        "Jalur Aone ditutup setelah kereta terakhir lewat. Satu perhentian tambahan muncul di papan rute.",
+        "Aku melihat seseorang berlari di samping gerbong. Kami sedang menyeberangi jembatan.",
+        "Tekan hijau untuk membuka dan jingga untuk menutup sebelum hantu masuk. Ikuti panah saat disergap. Angkut {n} orang untuk membuka bab berikutnya.",
+      ],
+      3: [
+        "Genset terakhir menyala di Bangsal Minato.",
+        "Daya darurat hanya tersisa di satu sayap. Perawat mengevakuasi pasien melalui lift.",
+        "Aku mendengar roda ranjang berdecit. Di ujung lorong, ranjang kosong itu berbelok sendiri.",
+        "Selamatkan {n} orang. Beri pasien waktu untuk masuk, lalu segera tutup sebelum hantu mencapai lift.",
+      ],
+      12: [
+        "Dari ruang isolasi terdengar ketukan di plafon.",
+        "Panggilan darurat diterima dari RSJ Tsukishiro. Rumah sakit itu sudah tutup selama tiga puluh tahun.",
+        "Aku membalas tiga ketukan dari bawah. Yang menjawab justru merangkak di belakangku.",
+        "Buka kisi dan tarik penyintas dengan tombol tangan. Ketuk atau tahan sesuai isyarat. Tutup kisi sebelum hantu naik, lalu cari jalan keluar.",
+      ],
+      13: [
+        "Pintu gerbong delapan digedor dari dalam.",
+        "Shinkansen Hoshimi 924 tujuan Tokyo tertahan di peron. Seorang penumpang menyerang petugas. Infeksi menyebar.",
+        "Masinis baru saja meneleponku. Sejak tadi aku berdiri di samping jasadnya.",
+        "Evakuasi {n} orang menuju kabin masinis. Buka pintu di kanan. Ikuti isyarat tombol tangan di kiri untuk melempar barang ke zombie. Tutup segera setelah orang terakhir lewat.",
+      ],
+      5: [
+        "Sirene pergantian sif kembali berbunyi di Kurogane.",
+        "Mesin pres yang disegel sejak kecelakaan itu kembali menyala. Pekerja diperintahkan turun.",
+        "Aku mengenali wajah mereka satu per satu. Lalu kulihat dua orang mengenakan tanda pengenal yang sama.",
+        "Antar {n} pekerja ke lobi. Amati wajah dan pantulan mereka. Tutup sebelum penyamar masuk. Ikuti pola untuk melepaskan kait.",
+      ],
+      9: [
+        "Lift barang terakhir menunggu di Menara Kasumi.",
+        "Perancah runtuh. Mandor memanggil seluruh pekerja melalui radio untuk turun dengan lift barang.",
+        "Aku menemukan radio mandor di lantai. Baterainya hilang. Suaranya masih terdengar.",
+        "Bawa {n} pekerja turun. Tutup kisi sebelum hantu masuk. Jika kisi tersangkut, ikuti pola sampai terlepas.",
+      ],
+      10: [
+        "Dari B50, hanya satu jalan menuju permukaan.",
+        "Kabel utama Tambang Kuroiwa putus. Satu lift darurat masih bisa mengangkut pekerja ke permukaan.",
+        "Aku mematikan lampu helmku. Dalam gelap, seseorang menghitung kami. Ia menghitungku dua kali.",
+        "Angkat {n} pekerja dari B50 ke permukaan. Waspadai lampu helm yang padam. Tutup sebelum hantu masuk dan ikuti pola saat rem macet.",
+      ],
+      11: [
+        "Pajangan terakhir Shirogane harus dibawa ke lobi.",
+        "Pegawai mengosongkan gudang sebelum toko ditutup selamanya. Inventaris mencatat 47 manekin.",
+        "Aku menghitungnya lagi. Empat puluh delapan. Kali ini semuanya menghadapku.",
+        "Semua pegawai manusia. Amati manekinnya. Tutup jika ia bergerak sendiri. Jika penari tampil tanpa pegawai, ketuk tombol tutup saat tiap not melewati garis.",
+      ],
+      14: [
+        "Lentera Akatsuki menuntun orang tersesat ke kuil.",
+        "Kabut menutup jalan setapak. Penjaga diminta membuka tempat berlindung hingga fajar.",
+        "Aku melihat dua bayangan membungkuk di balik kertas. Hanya satu yang kembali tegak.",
+        "Amati celah pintu. Tahan 開 untuk menerima manusia dan 閉 hingga rapat untuk menghalau roh. Ikuti pola saat pintu direbut. Bertahan sampai fajar.",
+      ],
+      15: [
+        "Satu per satu gondola turun menembus badai salju.",
+        "Badai menutup jalur pendakian Kurotake. Pusat kendali menghentikan semua gondola kosong.",
+        "Gondola kosong bernomor 00 berhenti di depanku. Tiga ketukan lagi. Persis seperti di Kuroda.",
+        "Selamatkan {n} orang sebelum fajar. Periksa bayangan dan embun napas. Ketuk untuk membuka, lalu tutup setelah manusia turun. Tahan saat tertutup untuk melewatkan gondola.",
+      ],
+    },
+    "ms-MY": {
+      labels: ["Laporan kejadian", "Catatan peribadi", "Misi", "Ketik untuk mula", "Ketik untuk tonton panduan"],
+      0: [
+        "Hanya satu lif masih berfungsi di Kuroda.",
+        "Bekalan elektrik terputus. Tangga kecemasan tak dapat dilalui. Penghuni berkumpul di hadapan lif terakhir.",
+        "Tiga ketukan. Aku kenal suara di sebalik pintu itu. Semalam aku menghadiri upacara pengebumiannya.",
+        "Bawa {n} penghuni ke lobi. Biarkan manusia masuk, kemudian ketik untuk menutup pintu sebelum hantu menyusul. Tutup juga jika koridor kosong.",
+      ],
+      1: [
+        "Air meresap di bawah pintu keluli.",
+        "Paip pecah di tingkat teratas Menara Asahi. Semua penghuni diarahkan turun.",
+        "Di tingkat yang kering pun aku dengar bunyi tapak kaki meredah air. Betul-betul di belakangku.",
+        "Selamatkan {n} penghuni. Tunggu mereka masuk, kemudian tutup sebelum hantu menyelinap masuk. Ikut arahan pada butang jika pintu tersekat.",
+      ],
+      8: [
+        "Ada yang mengetuk pintu gulung Minazuki.",
+        "Pusat beli-belah dikunci pada tengah malam. Pengawal hanya boleh membuka pintu utama pada pukul 06.00.",
+        "Aku kenal kasut pengawal itu. Hujung kasutnya menghala ke arah yang salah.",
+        "Bertahan hingga pukul 06.00. Tahan ▲ hingga pintu terbuka ¼, kemudian lepaskan. Periksa kaki. Tekan ▲ lagi untuk manusia atau ▼ untuk menutup.",
+      ],
+      2: [
+        "Pengumuman terakhir bergema di gedung yang gelap.",
+        "Mikado sudah ditutup. Pembesar suara mengarahkan pelanggan yang masih berada di dalam supaya ke lif.",
+        "Nama terakhir yang dipanggil ialah namaku. Aku tak pernah beritahu sesiapa di sini.",
+        "Bawa {n} orang ke lobi. Perhatikan ruang di belakang mereka. Tutup selepas manusia terakhir masuk, sebelum hantu menyusul.",
+      ],
+      6: [
+        "Bas laluan 07 tiba di hentian yang gelap.",
+        "Bas terakhir tiba tanpa pemandu. Setiap kali penumpang turun di terminal, bas itu bergerak semula.",
+        "Sudah tiga kali kami melalui hentian itu. Wanita yang menunggu di situ kini duduk di belakangku.",
+        "Bawa seramai mungkin penumpang. Biarkan manusia naik, kemudian tutup sebelum hantu masuk. Bawa {n} penumpang untuk membuka bab seterusnya.",
+      ],
+      4: [
+        "Loceng tamat sekolah berbunyi di tengah malam.",
+        "Pintu bilik darjah dikunci dari dalam. Murid yang berjaya keluar diarahkan ke lif sekolah.",
+        "Aku mengira kasut di luar bilik darjah. Sepasang kasut terus mengekoriku.",
+        "Bawa {n} orang ke lobi. Tunggu mereka masuk dan tutup segera sebelum hantu menerkam. Ikut pola jika pintu tersekat.",
+      ],
+      7: [
+        "Tren terakhir melalui kampung di kaki gunung.",
+        "Laluan Aone ditutup selepas tren terakhir berlalu. Satu hentian tambahan muncul pada paparan laluan.",
+        "Aku nampak seseorang berlari di sebelah tren. Kami sedang melintasi jambatan.",
+        "Tekan hijau untuk membuka dan jingga untuk menutup sebelum hantu naik. Ikut anak panah semasa diserang. Bawa {n} orang untuk membuka bab seterusnya.",
+      ],
+      3: [
+        "Penjana terakhir masih berfungsi di Wad Minato.",
+        "Hanya satu sayap hospital menerima bekalan elektrik kecemasan. Jururawat memindahkan pesakit dengan lif.",
+        "Aku dengar roda katil berdecit. Di hujung koridor, katil kosong itu membelok sendiri.",
+        "Selamatkan {n} orang. Beri pesakit masa untuk masuk, kemudian tutup sebelum hantu sampai ke lif.",
+      ],
+      12: [
+        "Ketukan pada siling kedengaran dari bilik pengasingan.",
+        "Panggilan kecemasan diterima dari Hospital Tsukishiro yang sudah tiga puluh tahun ditutup.",
+        "Aku membalas tiga ketukan dari bawah. Yang menjawabnya pula merangkak di belakangku.",
+        "Buka jeriji. Ketik atau tahan butang tangan mengikut arahan untuk menarik mangsa ke atas. Tutup sebelum hantu memanjat masuk. Cari jalan keluar.",
+      ],
+      13: [
+        "Pintu gerabak lapan dihentak dari dalam.",
+        "Shinkansen Hoshimi 924 ke Tokyo tertahan di platform. Seorang penumpang menyerang petugas. Jangkitan sedang merebak.",
+        "Pemandu tren baru sahaja menelefonku. Sejak tadi aku berdiri di sisi mayatnya.",
+        "Bawa {n} orang ke kabin pemandu. Buka pintu dengan butang kanan. Ikut isyarat butang tangan di kiri untuk membaling barang ke arah zombi. Tutup sebaik sahaja orang terakhir melintas.",
+      ],
+      5: [
+        "Siren pertukaran syif berbunyi lagi di Kurogane.",
+        "Mesin penekan yang dimeterai selepas kemalangan itu hidup semula. Pekerja diarahkan turun.",
+        "Aku kenal setiap wajah dalam barisan itu. Kemudian aku nampak dua orang memakai pas yang sama.",
+        "Bawa {n} pekerja ke lobi. Periksa wajah dan pantulan mereka. Tutup sebelum penyamar masuk. Ikut pola untuk melepaskan cangkuk.",
+      ],
+      9: [
+        "Lif barang terakhir menunggu di Menara Kasumi.",
+        "Perancah runtuh. Melalui radio, mandur mengarahkan semua pekerja turun dengan lif barang.",
+        "Aku jumpa radio mandur di lantai. Baterinya tiada. Suaranya masih kedengaran.",
+        "Bawa {n} pekerja turun. Tutup jeriji sebelum hantu masuk. Jika tersekat, ikut pola hingga jeriji terlepas.",
+      ],
+      10: [
+        "Hanya satu jalan ke permukaan dari B50.",
+        "Kabel utama Lombong Kuroiwa putus. Hanya lif kecemasan masih boleh membawa pekerja ke permukaan.",
+        "Aku padamkan lampu topi keledar. Dalam gelap, seseorang mengira kami. Aku dikira dua kali.",
+        "Bawa {n} pekerja dari B50 ke permukaan. Awasi lampu topi keledar yang padam. Tutup sebelum hantu masuk. Ikut pola jika brek tersekat.",
+      ],
+      11: [
+        "Patung pameran terakhir perlu dibawa ke lobi.",
+        "Kakitangan mengosongkan stor sebelum gedung ditutup buat selama-lamanya. Rekod stok menyenaraikan 47 patung.",
+        "Aku kira sekali lagi. Empat puluh lapan. Kali ini semuanya menghadapku.",
+        "Semua pekerja ialah manusia. Tutup jika patung yang dibawa bergerak sendiri. Jika penari muncul tanpa pekerja, ketik butang tutup setiap kali not melintasi garisan.",
+      ],
+      14: [
+        "Tanglung Akatsuki memandu pengembara yang sesat.",
+        "Kabus menyelubungi denai. Penjaga kuil diminta memberi perlindungan hingga subuh.",
+        "Aku nampak dua bayang tunduk di sebalik pintu kertas. Hanya satu yang tegak semula.",
+        "Intai melalui celah pintu. Tahan 開 untuk manusia dan 閉 hingga rapat untuk menghalang roh. Ikut pola jika pintu ditarik. Bertahan hingga subuh.",
+      ],
+      15: [
+        "Satu demi satu gondola turun meredah ribut salji.",
+        "Ribut menutup denai Kurotake. Pusat kawalan telah menghentikan semua gondola kosong.",
+        "Gondola kosong bernombor 00 berhenti di hadapanku. Tiga ketukan lagi. Sama seperti di Kuroda.",
+        "Selamatkan {n} orang sebelum subuh. Periksa bayang dan wap nafas pada kaca. Ketik untuk membuka dan tutup selepas manusia turun. Tahan semasa pintu tertutup untuk melepaskan gondola.",
+      ],
+    },
+    "en": {
+      labels: ["Incident report", "Personal log", "Mission", "Tap to begin", "Tap to watch the guide"],
+      0: [
+        "Only one lift still runs at Kuroda House.",
+        "A blackout has cut off the fire stairs. Residents are gathering at the last working lift.",
+        "Three knocks. I knew the voice behind the doors. I went to her funeral yesterday.",
+        "Bring {n} residents to the lobby. Let the living in, then tap to close before a ghost follows. Close even if the hall is empty.",
+      ],
+      1: [
+        "Water seeps under a steel door.",
+        "A pipe burst on the top floor of Asahi Tower. All residents have been ordered downstairs.",
+        "Even on the dry floors I heard someone splashing through water. Right behind me.",
+        "Save {n} residents. Wait for them to board, then close before a ghost slips in. Follow the button cues if the doors jam.",
+      ],
+      8: [
+        "Someone is knocking on the shutter at Minazuki.",
+        "The mall was locked at midnight. Security cannot reopen the gates until 06:00.",
+        "I knew the guard’s shoes. The toes were pointing the wrong way.",
+        "Survive until 06:00. Hold ▲ to lift the shutter a quarter of the way, then release. Check the feet. Press ▲ again for a human or ▼ to close.",
+      ],
+      2: [
+        "One last announcement echoes through the dark store.",
+        "Mikado has closed. The loudspeakers are directing the remaining shoppers to the lift.",
+        "The last name they called was mine. I never gave it to anyone here.",
+        "Take {n} people to the lobby. Watch the space behind them. Close after the last human boards, before a ghost follows.",
+      ],
+      6: [
+        "Route 07 pulls up at an unlit stop.",
+        "The last bus arrived without a driver. Each time the passengers get off at the terminal, it sets out again.",
+        "We passed that stop three times. The woman waiting there is sitting behind me now.",
+        "Pick up as many passengers as you can. Let the living board, then close before a ghost gets in. Reach {n} passengers to unlock the next chapter.",
+      ],
+      4: [
+        "The last bell rings in the dead of night.",
+        "Classrooms are locked from inside. Students who got out are being sent to the school lift.",
+        "I counted the shoes outside the classroom. One pair kept following me.",
+        "Bring {n} people to the lobby. Let them in, then close before a ghost lunges through. Follow the pattern if the doors stick.",
+      ],
+      7: [
+        "The last train winds through the mountain villages.",
+        "The Aone Line closed behind the last train. An extra stop appeared on the route display.",
+        "I saw someone running alongside the train. We were halfway across a bridge.",
+        "Press green to open and orange to close before a ghost boards. Follow the arrows during an attack. Carry {n} people to unlock the next chapter.",
+      ],
+      3: [
+        "One generator is still running in Minato Ward.",
+        "Only one wing has emergency power. Nurses are evacuating patients by lift.",
+        "I heard the wheels of a hospital bed squeak. At the end of the hall, the empty bed turned a corner.",
+        "Save {n} people. Give patients time to board, then close before a ghost reaches the lift.",
+      ],
+      12: [
+        "Someone in isolation is tapping on the ceiling.",
+        "An emergency call came from Tsukishiro Hospital. The building has been closed for thirty years.",
+        "I tapped three times in reply. Something crawled up behind me to answer.",
+        "Open the grille. Tap or hold the hand button as shown to pull survivors up. Shut the grille before a ghost climbs in. Find the exit.",
+      ],
+      13: [
+        "Someone is pounding on the door of car eight.",
+        "Tokyo-bound Hoshimi 924 is being held at the platform. A passenger attacked a crew member. The infection is spreading.",
+        "The driver just called me. I’ve been standing beside his body the whole time.",
+        "Get {n} people to the driver’s cab. Open with the right button. Follow the hand cues on the left to throw objects at zombies. Close as soon as the last person passes.",
+      ],
+      5: [
+        "The shift siren sounds again at Kurogane.",
+        "A press sealed after the accident has restarted. Workers have been ordered downstairs.",
+        "I knew every face in that line. Then I saw two men wearing the same badge.",
+        "Bring {n} workers to the lobby. Check faces and reflections. Close before an impostor boards. Follow the pattern to free a snagged hook.",
+      ],
+      9: [
+        "The last freight lift waits at Kasumi Tower.",
+        "The scaffolding collapsed. The foreman radioed all crews to come down in the freight lift.",
+        "I found his radio on the floor. The battery was missing. I could still hear him.",
+        "Bring {n} workers down. Shut the gate before a ghost gets in. If the gate catches, follow the pattern to free it.",
+      ],
+      10: [
+        "Only one way up from B50 remains.",
+        "The main cable at Kuroiwa Mine snapped. A single emergency lift can still reach the surface.",
+        "I switched off my headlamp. Someone counted us in the dark. They counted me twice.",
+        "Bring {n} miners from B50 to the surface. Watch for unlit headlamps. Close before a ghost boards. Follow the pattern if the brake jams.",
+      ],
+      11: [
+        "Shirogane’s last displays are bound for the lobby.",
+        "Staff are clearing the stockroom before the store closes for good. The inventory lists 47 mannequins.",
+        "I counted again. Forty-eight. This time they were all facing me.",
+        "All staff are human. Watch what they carry. Close if a mannequin moves on its own. If dancers appear without staff, tap close as each note crosses the line.",
+      ],
+      14: [
+        "The lanterns of Akatsuki guide lost travellers home.",
+        "Fog has covered the trail. The keeper has been asked to provide shelter until dawn.",
+        "Two shadows bowed behind the paper doors. Only one stood back up.",
+        "Look through the gap. Hold 開 to admit people and 閉 to seal the doors against spirits. Follow the cues if they pull back. Survive until dawn.",
+      ],
+      15: [
+        "One by one, the gondolas descend through the blizzard.",
+        "The storm has cut off the Kurotake trail. Control has stopped all empty gondolas.",
+        "Empty car 00 came to a stop in front of me. Three knocks again. Just like Kuroda.",
+        "Save {n} people by dawn. Check shadows and breath on the glass. Tap to open, then close after the living step out. Hold while shut to send the car on.",
+      ],
+    },
+    "ja": {
+      labels: ["事故報告", "手記", "任務", "タップして開始", "タップして解説映像を見る"],
+      0: [
+        "黒田荘で動くエレベーターは、あと一基。",
+        "停電で非常階段が通れなくなった。住人たちは最後の一基の前に集まっている。",
+        "三度のノック。扉の向こうの声には聞き覚えがあった。昨日、あの人の葬式に出たばかりだ。",
+        "住人{n}人をロビーへ。人を乗せたら、霊が入る前に閉ボタンを押せ。廊下が無人でも、扉を閉めて下へ進め。",
+      ],
+      1: [
+        "鋼の扉の下から水が染み出している。",
+        "朝日タワー最上階で水道管が破裂。全住人に下の階への避難指示が出た。",
+        "床が乾いた階でも、水を踏む音がした。私のすぐ後ろで。",
+        "住人{n}人を救え。乗り込むのを待ち、霊が入る前に扉を閉めろ。挟まったら合図に従え。",
+      ],
+      8: [
+        "みなづきのシャッターを誰かが叩いている。",
+        "午前零時、全館を施錠。警備員が正面入口を開けられるのは朝六時だ。",
+        "あれは警備員の靴だ。つま先の向きだけが、おかしかった。",
+        "朝六時まで持ちこたえろ。▲を長押しして四分の一で離し、足元を確認。人ならもう一度▲、閉めるなら▼。",
+      ],
+      2: [
+        "暗い売り場に最後の館内放送が響く。",
+        "みかど百貨店は閉店。館内放送が残った客をエレベーターへ誘導している。",
+        "最後に呼ばれたのは私の名前だった。ここでは誰にも名乗っていない。",
+        "{n}人をロビーへ。乗客の背後を見ろ。最後の一人が乗ったら、霊が続く前に扉を閉めろ。",
+      ],
+      6: [
+        "灯りの消えた停留所に、07系統のバスが来る。",
+        "運転手のいない最終バスが到着。終点で乗客が降りるたびに再び発車する。",
+        "あの停留所を三度通った。そこで待っていた女が、今は私の後ろに座っている。",
+        "一人でも多く乗せろ。人を乗せたら霊が入る前に扉を閉めろ。乗客{n}人で次章が開く。",
+      ],
+      4: [
+        "真夜中に下校のチャイムが鳴る。",
+        "教室には内側から鍵がかかっている。脱出した生徒たちはエレベーターへ向かっている。",
+        "教室の前で上履きを数えた。一足だけ、ずっと私についてきた。",
+        "{n}人をロビーへ。人が乗ったら霊が飛び込む前に閉めろ。扉を押さえられたら合図に従え。",
+      ],
+      7: [
+        "山あいの集落を最終電車が走る。",
+        "最終電車の通過後、青根線は運行を終了した。路線図に停車駅が一つ増えている。",
+        "窓の外を誰かが並んで走っていた。橋の真ん中だった。",
+        "緑で開け、霊が乗る前に橙で閉めろ。襲われたら矢印の順に押せ。乗客{n}人で次章が開く。",
+      ],
+      3: [
+        "港病棟で最後の発電機が動いている。",
+        "非常電源が生きているのは一棟だけ。看護師が患者をエレベーターで避難させている。",
+        "車輪がきしんだ。廊下の突き当たりで、空のベッドがひとりでに角を曲がった。",
+        "{n}人を救え。患者が乗り切るのを待ち、霊がエレベーターに届く前に閉めろ。",
+      ],
+      12: [
+        "隔離室から天井を叩く音がする。",
+        "月城病院から救助要請が入った。三十年前に閉鎖された病院だ。",
+        "下からのノックに三度叩き返した。返事は背後から聞こえた。何かが這ってくる。",
+        "格子を開け、合図に合わせて手のボタンをタップか長押しして引き上げろ。霊が上がる前に閉め、出口を探せ。",
+      ],
+      13: [
+        "八号車の扉が内側から激しく叩かれている。",
+        "東京行き新幹線ほしみ924号はホームで停車中。乗客が乗務員を襲い、感染が広がっている。",
+        "たった今、運転士から電話があった。私はずっと、その人の遺体のそばにいる。",
+        "{n}人を運転室へ。右のボタンで扉を開け、左の手の合図に合わせてゾンビに荷物を投げろ。最後の一人が通ったらすぐ閉めろ。",
+      ],
+      5: [
+        "黒鉄製鉄所で交代のサイレンが再び鳴る。",
+        "事故後に封鎖されたプレス機が再始動。作業員に下の階への避難指示が出た。",
+        "全員が顔なじみだった。同じ社員証をつけた二人に気づくまでは。",
+        "作業員{n}人をロビーへ。顔と床に映る姿を見比べ、偽物が入る前に閉めろ。フックは合図に従って外せ。",
+      ],
+      9: [
+        "霞タワーで最後の荷物用リフトが待っている。",
+        "足場が崩落。現場監督が全員に荷物用リフトで降りるよう無線で指示した。",
+        "足元に監督の無線機が落ちていた。電池がないのに、まだ声がする。",
+        "作業員{n}人を下ろせ。霊が入る前に格子を閉めろ。引っかかったら外れるまで合図に従え。",
+      ],
+      10: [
+        "地下五十階から地上へ通じる道は一つ。",
+        "黒岩炭鉱の主索が切れた。地上まで動くのは非常用リフト一基のみ。",
+        "ヘルメットの灯りを消した。暗闇で誰かが人数を数えた。私だけ二度数えられた。",
+        "地下五十階から{n}人を地上へ。ヘルメットの消えた灯りに注意。霊が入る前に閉め、ブレーキが固まったら合図に従え。",
+      ],
+      11: [
+        "白銀百貨店の最後の展示品をロビーへ。",
+        "閉店を控え、店員が倉庫を片づけている。台帳のマネキンは四十七体。",
+        "数え直した。四十八体。今度は全部がこちらを向いていた。",
+        "店員は全員人間だ。運ばれている人形が自ら動いたら閉めろ。店員なしで踊る人形が現れたら、音符が線を通るたびに閉ボタンを押せ。",
+      ],
+      14: [
+        "暁神社の提灯が道に迷った人々を導く。",
+        "山道が霧に包まれた。夜明けまで参拝者をかくまうよう、社守に要請があった。",
+        "障子の向こうで二つの影がお辞儀をした。頭を上げたのは一つだけだった。",
+        "隙間をのぞけ。人なら「開」を長押し。霊なら閉まりきるまで「閉」を押せ。引かれたら合図に従い、夜明けまで耐えろ。",
+      ],
+      15: [
+        "吹雪の中、ゴンドラが一台ずつ下りてくる。",
+        "吹雪で黒岳の登山道が閉鎖された。指令室は空のゴンドラをすべて停止した。",
+        "無人の00号が目の前で止まった。また三度のノック。黒田荘と同じだ。",
+        "夜明けまでに{n}人を救え。影とガラスにかかる息を確認。タップで開け、人が降りたら再びタップで閉めろ。閉じたまま長押しで見送れる。",
+      ],
+    },
+    "zh-Hans": {
+      labels: ["事件报告", "个人手记", "任务", "轻触开始", "轻触观看教学短片"],
+      0: [
+        "黑田庄只剩一部电梯还在运行。",
+        "停电后，疏散楼梯无法通行。住户们聚集在最后一部电梯前。",
+        "三声敲门声。我认得门外的声音。昨天我才参加了她的葬礼。",
+        "把{n}名住户送到大堂。等活人进来，赶在鬼魂跟进前按下关门键。走廊无人时也要关门才能下楼。",
+      ],
+      1: [
+        "水从钢门底下渗了出来。",
+        "朝日大厦顶层水管爆裂。所有住户接到下楼疏散的通知。",
+        "就连地面干燥的楼层也能听见踩水声。就在我身后。",
+        "救出{n}名住户。等他们进来，在鬼魂闯入前关门。门卡住时按提示操作。",
+      ],
+      8: [
+        "有人在敲水无月的卷帘门。",
+        "商场午夜上锁。保安要到早上六点才能打开大门。",
+        "我认得保安的鞋。可那双鞋的鞋尖朝反了。",
+        "坚持到早上六点。按住▲，升至四分之一处松手。观察双脚。是活人就再按▲，要关门就按▼。",
+      ],
+      2: [
+        "最后一遍广播回荡在漆黑的商场。",
+        "御门百货已经打烊。广播通知滞留的顾客前往电梯。",
+        "最后叫到的是我的名字。我从没告诉过这里的任何人。",
+        "把{n}人送到大堂。留意他们身后的空隙。等最后一个活人进来，赶在鬼魂跟进前关门。",
+      ],
+      6: [
+        "07路公交车停在熄了灯的车站。",
+        "末班车到站，驾驶座上却没有人。每次乘客在终点下车后，车又自行出发。",
+        "我们已经三次经过那个车站。一直在等车的女人现在坐在我身后。",
+        "尽量多接乘客。让活人上车，在鬼魂上车前关门。接到{n}人即可解锁下一章。",
+      ],
+      4: [
+        "深夜，放学铃声响了。",
+        "教室的门从里面锁上了。逃出来的学生正被引往学校的电梯。",
+        "我数了数教室门口的鞋。有一双一直跟着我。",
+        "把{n}人送到大堂。等他们进来，在鬼魂扑进来前立即关门。门被挡住时按提示操作。",
+      ],
+      7: [
+        "末班电车穿过山脚下的村庄。",
+        "末班车驶过后，青根线已停止运营。线路图上却多出了一站。",
+        "有人在车窗外跟着列车跑。当时我们正开到桥中央。",
+        "按绿色键开门，在鬼魂上车前按橙色键关门。遇袭时按箭头顺序操作。接到{n}人即可解锁下一章。",
+      ],
+      3: [
+        "港湾病区只剩最后一台发电机。",
+        "应急电源只能维持一栋楼。护士正用电梯疏散病人。",
+        "我听到病床轮子吱吱作响。走廊尽头，一张空病床自己拐了弯。",
+        "救出{n}人。等病人进来，在鬼魂到达电梯前立即关门。",
+      ],
+      12: [
+        "隔离室传来敲击天花板的声音。",
+        "月城医院发来了求救信号。那家医院三十年前就关闭了。",
+        "我敲了三下，回应下方的声音。身后却传来一阵爬行声。",
+        "打开格栅，按提示轻触或长按手形键，把幸存者拉上来。在鬼魂爬进来前关好格栅，寻找出口。",
+      ],
+      13: [
+        "有人从里面猛敲八号车厢的门。",
+        "开往东京的新干线星见924号滞留站台。一名乘客袭击了乘务员，感染正在扩散。",
+        "司机刚给我打了电话。可我一直站在他的尸体旁。",
+        "带{n}人撤到驾驶室。按右键开门，按左侧手形键的提示向丧尸投掷物品。最后一人通过后立即关门。",
+      ],
+      5: [
+        "黑铁钢厂再次响起换班警报。",
+        "事故后封存的冲压机重新启动。工人接到下楼疏散的命令。",
+        "队伍里的每张脸我都认得。接着我看见两个人戴着同一张工牌。",
+        "把{n}名工人送到大堂。观察面孔和倒影，在冒牌货进来前关门。按提示挣脱钩子。",
+      ],
+      9: [
+        "霞之塔最后一部货梯还在等人。",
+        "脚手架坍塌。工头用对讲机通知所有工人乘货梯下楼。",
+        "我在地上捡到工头的对讲机。里面没有电池，却还能听见他的声音。",
+        "带{n}名工人下楼。在鬼魂闯入前关上栅门。若被卡住，按提示操作直到脱困。",
+      ],
+      10: [
+        "从地下五十层到地面只剩一条路。",
+        "黑岩煤矿主缆断裂。只有一部应急升降机还能到达地面。",
+        "我关掉头灯。黑暗里有人在清点人数。数到我时，他数了两遍。",
+        "把{n}名矿工从地下五十层送到地面。留意熄灭的头灯。在鬼魂进来前关门。刹车卡住时按提示操作。",
+      ],
+      11: [
+        "白银百货最后一批展品要送往大堂。",
+        "商店即将永久停业，店员正在清空仓库。库存单上写着四十七个人体模特。",
+        "我又数了一遍。四十八个。这回它们全都朝着我。",
+        "店员都是活人。若搬运的模特自行活动，立即关门。若舞者单独出现，没有店员在场，每当音符越线就按一次关门键。",
+      ],
+      14: [
+        "晓神社的灯笼为迷路的人指路。",
+        "浓雾封住山路。神社接到请求，要为迷路者提供庇护直到天亮。",
+        "纸门后有两个影子弯腰鞠躬。只有一个直起了身。",
+        "从门缝观察。长按「開」让活人进来，长按「閉」关严门挡住鬼魂。门被拉住时按提示操作，坚持到天亮。",
+      ],
+      15: [
+        "缆车一辆接一辆地穿过暴风雪。",
+        "暴风雪封锁了黑岳山道。控制室已让所有空缆车停运。",
+        "空无一人的00号车停在我面前。又是三声敲门声。和黑田庄一模一样。",
+        "天亮前救出{n}人。观察人影和玻璃上的哈气。轻触开门，等活人下车后再按一次关门。门关着时长按可直接放行。",
+      ],
+    },
+    "ko": {
+      labels: ["사건 보고서", "개인 수첩", "임무", "탭하여 시작", "탭하여 안내 영상 보기"],
+      0: [
+        "구로다장에 움직이는 엘리베이터는 한 대뿐이다.",
+        "정전으로 비상계단이 막혔다. 주민들이 마지막 엘리베이터 앞에 모여 있다.",
+        "문을 세 번 두드리는 소리. 문밖의 목소리를 안다. 어제 그 사람의 장례식에 다녀왔다.",
+        "주민 {n}명을 로비로 데려가라. 사람을 태우고 귀신이 따라 들어오기 전에 닫힘 버튼을 눌러라. 복도가 비어 있어도 문을 닫아야 내려간다.",
+      ],
+      1: [
+        "철문 아래로 물이 스며든다.",
+        "아사히 타워 꼭대기 층에서 수도관이 터졌다. 전 주민에게 아래층으로 대피하라는 지시가 내려졌다.",
+        "바닥이 마른 층에서도 물을 첨벙이는 소리가 났다. 바로 내 뒤에서.",
+        "주민 {n}명을 구하라. 사람들이 탄 뒤 귀신이 들어오기 전에 문을 닫아라. 문이 걸리면 버튼 신호를 따라라.",
+      ],
+      8: [
+        "누군가 미나즈키의 셔터를 두드린다.",
+        "자정에 쇼핑몰이 봉쇄됐다. 경비원은 아침 6시가 돼야 정문을 열 수 있다.",
+        "경비원의 신발을 알아봤다. 신발 끝이 반대로 향해 있었다.",
+        "아침 6시까지 버텨라. ▲를 누르다 ¼만큼 열리면 손을 떼고 발을 살펴라. 사람이면 다시 ▲를, 닫으려면 ▼를 눌러라.",
+      ],
+      2: [
+        "어두운 매장에 마지막 안내 방송이 울린다.",
+        "미카도 백화점이 영업을 마쳤다. 안내 방송이 남은 손님들을 엘리베이터로 부르고 있다.",
+        "마지막으로 부른 이름은 내 이름이었다. 여기서 아무에게도 알려 준 적이 없다.",
+        "{n}명을 로비로 데려가라. 사람들 뒤를 살펴라. 마지막 사람이 타면 귀신이 따라 들어오기 전에 닫아라.",
+      ],
+      6: [
+        "불 꺼진 정류장에 07번 버스가 멈춘다.",
+        "운전기사 없이 막차가 도착했다. 종점에서 승객이 내릴 때마다 버스가 다시 출발한다.",
+        "그 정류장을 세 번 지났다. 거기서 기다리던 여자가 지금 내 뒤에 앉아 있다.",
+        "최대한 많은 승객을 태워라. 사람을 태우고 귀신이 오르기 전에 문을 닫아라. {n}명을 태우면 다음 장이 열린다.",
+      ],
+      4: [
+        "한밤중에 하교 종이 울린다.",
+        "교실 문이 안에서 잠겼다. 빠져나온 학생들은 학교 엘리베이터로 이동 중이다.",
+        "교실 앞에 놓인 신발을 셌다. 한 켤레가 계속 나를 따라왔다.",
+        "{n}명을 로비로 데려가라. 사람이 타면 귀신이 덮치기 전에 문을 닫아라. 문이 막히면 신호를 따라라.",
+      ],
+      7: [
+        "마지막 전철이 산기슭 마을을 지난다.",
+        "막차가 지나간 뒤 아오네선 운행이 끝났다. 노선도에 역이 하나 더 생겼다.",
+        "창밖에서 누군가 전철과 나란히 달리고 있었다. 다리 한가운데였다.",
+        "초록색으로 열고 귀신이 타기 전에 주황색으로 닫아라. 습격을 받으면 화살표 순서를 따라라. {n}명을 태우면 다음 장이 열린다.",
+      ],
+      3: [
+        "미나토 병동에 마지막 발전기가 돌아간다.",
+        "비상 전력은 한 동에만 공급된다. 간호사들이 엘리베이터로 환자를 대피시키고 있다.",
+        "침대 바퀴가 삐걱거렸다. 복도 끝에서 빈 침대가 혼자 모퉁이를 돌았다.",
+        "{n}명을 구하라. 환자가 다 탈 때까지 기다렸다가 귀신이 도착하기 전에 문을 닫아라.",
+      ],
+      12: [
+        "격리실에서 천장을 두드리는 소리가 난다.",
+        "쓰키시로 병원에서 구조 요청이 왔다. 30년 전에 문을 닫은 병원이다.",
+        "아래쪽에 답하려고 세 번 두드렸다. 등 뒤에서 무언가 기어오는 소리가 났다.",
+        "덮개를 열고 신호에 맞춰 손 버튼을 탭하거나 길게 눌러 생존자를 끌어올려라. 귀신이 올라오기 전에 덮개를 닫고 출구를 찾아라.",
+      ],
+      13: [
+        "8호차 안에서 문을 세차게 두드린다.",
+        "도쿄행 신칸센 호시미 924호가 승강장에 멈춰 있다. 승객이 승무원을 공격한 뒤 감염이 확산되고 있다.",
+        "방금 기관사에게 전화가 왔다. 나는 아까부터 그의 시신 옆에 서 있었다.",
+        "{n}명을 운전실로 대피시켜라. 오른쪽 버튼으로 문을 열고 왼쪽 손 버튼 신호에 맞춰 좀비에게 물건을 던져라. 마지막 사람이 지나면 즉시 닫아라.",
+      ],
+      5: [
+        "구로가네 제철소에 교대 사이렌이 다시 울린다.",
+        "사고 이후 봉인된 프레스가 다시 작동했다. 작업자들에게 아래층으로 대피하라는 지시가 내려졌다.",
+        "모두 아는 얼굴이었다. 그런데 두 사람이 같은 사원증을 달고 있었다.",
+        "작업자 {n}명을 로비로 데려가라. 얼굴과 바닥에 비친 모습을 확인하고 가짜가 타기 전에 닫아라. 신호에 맞춰 갈고리를 풀어라.",
+      ],
+      9: [
+        "가스미 타워의 마지막 화물용 승강기가 기다린다.",
+        "비계가 무너졌다. 현장 감독이 무전으로 전원 화물용 승강기를 타고 내려오라고 지시했다.",
+        "바닥에서 감독의 무전기를 주웠다. 배터리가 없는데도 목소리가 들렸다.",
+        "작업자 {n}명을 내려보내라. 귀신이 들어오기 전에 철문을 닫아라. 걸리면 풀릴 때까지 신호를 따라라.",
+      ],
+      10: [
+        "지하 50층에서 지상으로 가는 길은 하나뿐이다.",
+        "구로이와 탄광의 주 케이블이 끊어졌다. 비상 승강기 한 대만 지상까지 갈 수 있다.",
+        "안전모의 불을 껐다. 어둠 속에서 누군가 인원을 셌다. 나만 두 번 셌다.",
+        "광부 {n}명을 지하 50층에서 지상으로 올려라. 불 꺼진 안전모를 조심해라. 귀신이 타기 전에 닫고 브레이크가 걸리면 신호를 따라라.",
+      ],
+      11: [
+        "시로가네 백화점의 마지막 전시품을 로비로 옮긴다.",
+        "폐점을 앞두고 직원들이 창고를 비우고 있다. 장부에 적힌 마네킹은 47개다.",
+        "다시 셌다. 48개. 이번에는 전부 나를 보고 있었다.",
+        "직원은 모두 사람이다. 운반 중인 마네킹이 스스로 움직이면 문을 닫아라. 직원 없이 무용수만 나오면 음표가 선을 지날 때마다 닫힘 버튼을 눌러라.",
+      ],
+      14: [
+        "아카쓰키 신사의 등불이 길 잃은 사람들을 이끈다.",
+        "안개가 산길을 덮었다. 신사 관리인에게 날이 밝을 때까지 피난처를 제공해 달라는 요청이 왔다.",
+        "종이문 너머로 두 그림자가 허리를 숙였다. 하나만 다시 일어섰다.",
+        "문틈으로 살펴라. 사람이면 開를 길게 누르고 귀신이면 문이 닫힐 때까지 閉를 눌러라. 문을 빼앗기면 신호에 맞춰 새벽까지 버텨라.",
+      ],
+      15: [
+        "눈보라를 뚫고 곤돌라가 한 대씩 내려온다.",
+        "폭설로 구로타케 등산로가 막혔다. 관제실이 빈 곤돌라를 모두 정지시켰다.",
+        "빈 00호가 내 앞에 멈췄다. 또 세 번 두드리는 소리. 구로다장과 똑같았다.",
+        "새벽까지 {n}명을 구조하라. 그림자와 입김을 확인해라. 탭해서 열고 사람이 내리면 다시 탭해서 닫아라. 닫힌 채로 길게 누르면 그대로 보낸다.",
+      ],
+    },
+  };
+  function read(code,id,target){
+    const pack=scripts[code];
+    const [report,diary,mission,begin,guide]=pack.labels;
+    const [teaser,incident,account,goal]=pack[id];
+    const objective=goal.replace("{n}",target);
+    // Give each language reading time proportional to its written length.
+    const rate=code==="ja" || code==="zh-Hans" ? 8 : code==="ko" ? 11 : 18;
+    const reading=(text,min)=>Math.max(min,.75+[...text].length/rate);
+    return {teaser,report,diary,mission,begin,guide,incident,account,objective,
+      seconds:[3.2,reading(incident,5.2),reading(account,4.6),Infinity]};
+  }
+  return {read};
+})();
+if(typeof module!=="undefined")module.exports=Prologues;
+
+;
 // Opening credits use fictional addresses in one city. The last stop
 // is outside the steelworks. These locations never affect the route.
 const districts = [
@@ -24757,12 +25419,49 @@ function lessonPhoto(g, page) {
   g.drawImage(img, x, y, sw, sh, 0.57 * w - width / 2, h * 0.09, width, height);
   g.restore();
 }
+// Detail inserts keep the viewpoint of the witness. The original twelve
+// locations each have a painted cutaway on the absence contact sheet.
+function witnessPhoto(g,n){
+  const {width:w,height:h}=g.canvas;
+  if(n===ventId)return ventStill(g,3,art.ventFilm,w,h);
+  if(n===shinkId)return shinkPhoto(g,1);
+  if(n===dollId)return printTile(g,art.shirogane,2);
+  if(n===shrineId){
+    shrineStill(g,art.shrineHall);
+    g.save();
+    g.globalCompositeOperation="multiply";
+    g.filter="brightness(.15) blur(3px)";
+    g.globalAlpha=.72;
+    for(const side of [-1,1]){
+      const [img,x,y,sw,sh]=shrineSprite(side<0?0:1,false,1);
+      const size=h*.74,span=size*sw/sh;
+      g.drawImage(img,x,y,sw,sh*.54,w*(.5+side*.111)-span/2,h*(side<0?.29:.205),span,size*.54);
+    }
+    g.restore();
+    return;
+  }
+  if(n===ropeId){
+    const img=art.ropeDoors;
+    g.drawImage(img,0,img.height*.06,img.width,img.width*h/w,0,0,w,h);
+    g.save();
+    g.globalAlpha=.77;
+    g.filter="brightness(.24) blur(3px)";
+    g.drawImage(art.ropeClash,512,0,512,424,w*.12,h*.29,w*.42,h*.53);
+    g.restore();
+    return;
+  }
+  const img=art.absence,tile=reelOrder.indexOf(n);
+  const tw=img.width/3,th=img.height/4;
+  const crop=Math.min(tw-6,(th-6)*w/h);
+  g.drawImage(img,(tile%3+.5)*tw-crop/2,Math.floor(tile/3)*th+3,crop,th-6,0,0,w,h);
+}
 function printStill(screen, n, tutorial = false, interior = false) {
   const scene = document.createElement("canvas");
   scene.width = 756;
   scene.height = 504;
   const g = scene.getContext("2d");
-  if (interior) hallPhoto(g, n);
+  if (interior==="witness") witnessPhoto(g,n);
+  else if (interior) hallPhoto(g, n);
   else if (tutorial) lessonPhoto(g, n);
   else streetPhoto(g, n);
   makeDisplay(screen, scene, 1.35, true, 504)();
@@ -24770,6 +25469,7 @@ function printStill(screen, n, tutorial = false, interior = false) {
 function slate(id, left, right) {
   el(id).replaceChildren(left, document.createElement("i"), right);
 }
+const reelNumerals = [..."一二三四五六七八九十","十一","十二","十三","十四","十五","十六"];
 function setPrint(canvas, n, tutorial) {
   const frame = canvas.parentElement;
   let inscription = frame.querySelector(".inscription");
@@ -24782,7 +25482,7 @@ function setPrint(canvas, n, tutorial) {
   const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子","索道"][n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = [..."一二三四五六七八九十","十一","十二","十三","十四","十五","十六"][tutorial?n:chapterNumber(n)-1];
+  seal.textContent = reelNumerals[tutorial?n:chapterNumber(n)-1];
   if (seal.textContent.length > 1) seal.style.height = "2.5em";
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
@@ -24881,10 +25581,10 @@ function chapterCard(n) {
   el("story").classList.toggle("locked", locked);
   slate("chapterNo", words.chapter(digits(chapterNumber(n))), locked ? words.locked : c.hour.replace(".", ":"));
   el("chapterName").textContent = c.name;
-  el("chapterText").textContent = locked ? "" : c.intro + (milestones[n] && !logbook.available(following(n))
-    ? " " + journeyGoal(n) : "");
+  el("chapterText").textContent = locked ? "" : chapterPrologue(n).teaser;
   el("site").textContent = c.site;
-  el("warning").textContent = locked ? chapterRequirement(previous, n) : c.warning;
+  el("warning").textContent = locked ? chapterRequirement(previous,n) : milestones[n] ? journeyGoal(n) : "";
+  el("warning").hidden = !el("warning").textContent;
   el("enter").disabled = locked || !ready;
   el("chapterGuide").hidden = locked || !ready;
   el("enter").textContent = !ready ? words.loading : n===ropeId ? words.rope.enter : n===shrineId ? words.shrine.enter : n===shinkId ? words.shink.enter : n===ventId ? words.vent.enter : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
@@ -24947,45 +25647,105 @@ function drawRain(g, age) {
   }
 }
 
-// No game clock runs until the second cut has faded, including on a skip.
-let openingFrame;
+// The film runs only from chapter selection. Retry continues to call start()
+// directly. All cuts use one clock, including the silence before the mission.
+let prologueRun;
+function chapterPrologue(n){
+  return Prologues.read(document.documentElement.lang,n,milestones[n] ?? chapters[n].target);
+}
 function showOpening() {
-  const c = chapters[chapter];
-  const dialog = el("prologue");
+  const dialog=el("prologue"), c=chapters[chapter], text=chapterPrologue(chapter);
+  const [jp,roman]=streetAddress(chapter);
   fx.init();
-  fx.memory(0, chapter === siteId ? 8 : chapter === 5 ? 6 : chapter >= 6 ? 7 : chapter);
-  printStill(el("outside"), chapter);
-  printStill(el("inside"), chapter, false, true);
-  const rain = el("rain");
-  rain.width = 756;
-  rain.height = 504;
-  const g = rain.getContext("2d");
-  const [jp, roman] = streetAddress(chapter);
-  slate("timecode", words.chapter(digits(chapterNumber(chapter))), c.hour.replace(".", ":"));
-  el("place").textContent = c.site;
-  el("addressJP").textContent = jp;
-  el("address").textContent = roman;
+  printStill(el("outside"),chapter);
+  printStill(el("inside"),chapter,false,true);
+  printStill(el("detailShot"),chapter,false,"witness");
+  slate("timecode",words.chapter(digits(chapterNumber(chapter))),c.hour.replace(".",":"));
+  el("place").textContent=c.name;
+  el("filmSite").textContent=c.site;
+  el("addressJP").textContent=jp;
+  el("address").textContent=roman;
+  el("seal").textContent="第"+reelNumerals[chapterNumber(chapter)-1]+"章";
+  el("missionStart").textContent=chapter===dollId?text.guide:text.begin;
+  el("skipIntro").hidden=false;
+  el("missionStart").hidden=true;
   dialog.showModal();
-  const origin = performance.now();
-  let last = -1;
-  function project(now) {
-    const age = (now - origin) / 1000;
-    if (age >= 6.4) return finishOpening();
-    if (!reduced && age < 4.8 && age - last > 1/30) {
-      if(chapter===ropeId){g.clearRect(0,0,756,504);ropeSnow(g,756,504,age,.48,true);}
-      else drawRain(g, age);
-      last = age;
+  prologueRun={dialog,text,stage:-1,clock:0,previous:performance.now(),rain:el("rain").getContext("2d")};
+  openingCut(0);
+  prologueRun.frame=requestAnimationFrame(projectOpening);
+}
+function openingCut(stage){
+  const o=prologueRun,copy=o.text,mission=stage===3;
+  o.stage=stage;o.clock=0;
+  o.dialog.dataset.shot=["location","incident","account","mission"][stage];
+  o.dialog.style.setProperty("--cut-time",mission?"1s":copy.seconds[stage]+"s");
+  el("location").hidden=stage!==0;
+  el("testimony").hidden=stage===0;
+  el("sceneLabel").textContent=["",copy.report,copy.diary,copy.mission][stage];
+  const line=["",copy.incident,copy.account,copy.objective][stage];
+  el("sceneLine").textContent=line;
+  el("missionStart").hidden=!mission;
+  el("skipIntro").hidden=mission;
+  o.rain.clearRect(0,0,756,504);
+  if(mission){
+    // Reserve the entire line from the outset, including in CJK scripts.
+    // Revealing the ink never reflows text or moves the start button.
+    const node=el("sceneLine");
+    if(!reduced){
+      const glyphs=[...line];
+      const ink=document.createElement("span"),paper=document.createElement("span");
+      paper.style.visibility="hidden";
+      paper.textContent=line;
+      node.setAttribute("aria-label",line);
+      ink.setAttribute("aria-hidden","true");
+      node.replaceChildren(ink,paper);
+      o.type={ink,paper,glyphs,last:0};
     }
-    openingFrame = requestAnimationFrame(project);
+    el("missionStart").focus({preventScroll:true});
+  }else el("sceneLine").removeAttribute("aria-label");
+  fx.stopEffects();
+  if(stage===0)fx.memory(0,chapter===siteId?8:chapter===5?6:chapter>=6?7:chapter);
+  else fx.prologue(chapter,stage);
+}
+function projectOpening(now){
+  const o=prologueRun;
+  if(!o)return;
+  const dt=Math.max(0,Math.min(.1,(now-o.previous)/1000));
+  o.previous=now;
+  if(!document.hidden)o.clock+=dt;
+  if(o.clock>=o.text.seconds[o.stage])openingCut(o.stage+1);
+  if(!reduced && !o.stage){
+    if(chapter===ropeId){
+      o.rain.clearRect(0,0,756,504);
+      ropeSnow(o.rain,756,504,o.clock,.48,true);
+    }else drawRain(o.rain,o.clock);
   }
-  openingFrame = requestAnimationFrame(project);
+  if(o.type){
+    const {ink,paper,glyphs,last}=o.type;
+    const count=Math.min(glyphs.length,Math.floor(o.clock*Math.max(30,glyphs.length/2.6)));
+    if(count!==last){
+      ink.textContent=glyphs.slice(0,count).join("");
+      paper.textContent=glyphs.slice(count).join("");
+      if(last && Math.floor(last/4)!==Math.floor(count/4))fx.typeKey();
+      o.type.last=count;
+    }
+    if(count===glyphs.length)o.type=null;
+  }
+  if(o.stage!==3 || o.type)o.frame=requestAnimationFrame(projectOpening);
+}
+function advanceOpening(){
+  if(!prologueRun)return;
+  if(prologueRun.stage===3)finishOpening();
+  else openingCut(prologueRun.stage+1);
 }
 function finishOpening(event) {
-  if (!el("prologue").open) return;
-  if (event?.type === "cancel") event.preventDefault();
-  cancelAnimationFrame(openingFrame);
-  el("prologue").close();
-  if (chapter === dollId) return showDollFilm();
+  if(event?.type==="cancel")event.preventDefault();
+  if(!prologueRun)return;
+  cancelAnimationFrame(prologueRun.frame);
+  prologueRun.dialog.close();
+  prologueRun=null;
+  fx.stopEffects();
+  if(chapter===dollId)return showDollFilm();
   start();
 }
 
@@ -33334,7 +34094,10 @@ el("epilogue").onclick = () => {
 el("guide").onclick = () => guidePage(0);
 el("chapterGuide").onclick = () => guidePage(lessonForChapter(selected));
 el("guideBack").onclick = () => el("help").close();
-el("skipIntro").onclick = finishOpening;
+el("prologue").onclick = e => {
+  if(e.target===el("skipIntro"))finishOpening();
+  else advanceOpening();
+};
 el("prologue").oncancel = finishOpening;
 bindDoorActions();
 bindTraining();
@@ -33374,9 +34137,9 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (el("prologue").open) {
-    if (e.code === "Space" || e.code === "Enter") {
+    if (["Space","Enter","ArrowRight"].includes(e.code)) {
       e.preventDefault();
-      if (!e.repeat) finishOpening();
+      if (!e.repeat) e.code==="ArrowRight" ? advanceOpening() : finishOpening();
     }
     return;
   }

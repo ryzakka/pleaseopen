@@ -1275,53 +1275,156 @@ form button {
 .filmstrip button[aria-pressed="true"] span {background:#a12d20;color:#fff0db}
 #lessons canvas {object-position:50% 32%}
 #motionNotice {max-width:42ch}
-#prologue {background:#030304;overflow:hidden}
+/* Four cuts from the chapter's own exterior and interior negatives. */
+#prologue {
+  background:#050405;
+  overflow:hidden;
+  color:var(--white);
+  touch-action:manipulation;
+  --bar:clamp(23px,8dvh,92px);
+  --left:max(var(--gutter),env(safe-area-inset-left));
+  --right:max(var(--gutter),env(safe-area-inset-right));
+}
 .negative {
   position:absolute;
-  inset:8% 0;
+  inset:var(--bar) 0;
   overflow:hidden;
+  background:#040305;
 }
-.negative canvas {object-position:center 55%}
+.negative canvas {object-position:center 53%}
 .negative::after {
-  background:linear-gradient(23deg,#010105e6,transparent 58%),repeating-linear-gradient(transparent 0 2px,#0302032c 2px 3px),url(assets/grain.svg);
-  opacity:.86;
+  background:linear-gradient(180deg,#03020780,transparent 24%),linear-gradient(14deg,#020103fb 5%,#030204c9 24%,transparent 58%),
+    repeating-linear-gradient(transparent 0 2px,#03020338 2px 3px),url(assets/grain.svg);
+  opacity:.96;
 }
-#location {
+#inside,#detailShot {opacity:0}
+#prologue[data-shot="account"] #detailShot {opacity:1}
+#prologue[data-shot="account"] #inside {visibility:hidden}
+#prologue:not([data-shot="location"]) #inside {opacity:1}
+#prologue:not([data-shot="location"]) :is(#rain,#outside) {visibility:hidden}
+#prologue[data-shot="mission"] .negative::after {
+  background:linear-gradient(90deg,#070506f7,#090606d4 34%,#0b06068c 62%,#05040526),
+    repeating-linear-gradient(transparent 0 2px,#05050640 2px 3px),url(assets/grain.svg);
+}
+#timecode,#seal {
   position:absolute;
-  bottom:16%;
-  left:var(--gutter);
-  right:var(--gutter);
+  top:max(calc(var(--bar) + 3.5dvh),env(safe-area-inset-top));
+  text-shadow:0 1px 5px #030204;
+}
+#timecode {left:var(--left);color:#ead8b9;letter-spacing:.13em}
+#timecode::before {
+  content:"";width:.64em;height:.64em;background:#c73a27;box-shadow:0 0 8px #b32417;
+}
+#seal {
+  right:var(--right);
+  writing-mode:vertical-rl;
+  color:#fbddbc;
+  font:clamp(14px,min(1.46vw,2.65dvh),28px)/1.16 Japanese,serif;
+  padding:.48em .24em .24em;
+  letter-spacing:.23em;
+  border:1px solid #b66852;
+  outline:1px solid #6c251db3;
+  outline-offset:2px;
+  background:#6d1e16cc url(assets/grain.svg);
+}
+#location,#testimony {
+  position:absolute;
+  bottom:calc(var(--bar) + 6dvh);
+  left:var(--left);
+  right:var(--right);
   text-shadow:0 1px 7px #020101,0 2px 21px #000;
 }
+#filmSite,#sceneLabel {
+  color:#edb791;
+  font:clamp(13px,min(1.26vw,2.22dvh),24px)/1.5 Mono,var(--cjk, Japanese),monospace;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+}
 #place {
-  font-size:clamp(31px,4.5vw,94px);
+  font:clamp(30px,min(5.18vw,9.2dvh),96px)/1.06 Mincho,var(--cjk, Japanese),serif;
+  text-transform:uppercase;
   text-wrap:balance;
   color:#fff1d9;
-  margin:.25em 0;
+  margin:.18em 0 .35em;
 }
-#addressJP {
-  font:clamp(16px,1.45vw,32px) Mono,var(--cjk, Japanese);
-  letter-spacing:.17em;
+#addressJP {font:clamp(15px,1.22vw,26px) Japanese;letter-spacing:.13em}
+#address {margin-top:.55em;color:#c6baaa;font-size:clamp(12px,1vw,20px);letter-spacing:.07em}
+#sceneLabel {display:flex;align-items:center;gap:1.15em}
+#sceneLabel::before {content:"";width:2.75em;height:2px;background:#b23926}
+#sceneLine {
+  margin-top:.62em;
+  max-width:34em;
+  font:clamp(20px,min(2.05vw,3.8dvh),42px)/1.48 Mincho,var(--cjk, Japanese),serif;
+  color:#fff2db;text-wrap:pretty;
 }
-#address {margin-top:.6em; color:#d7cbb5;font-size:clamp(13px,1.04vw,22px);letter-spacing:.1em}
+#sceneLine:lang(ko) {word-break:keep-all;overflow-wrap:anywhere}
+#prologue[data-shot="account"] #sceneLine {color:#f2e1cb;max-width:30em}
+#prologue[data-shot="mission"] #testimony {
+  bottom:50%;
+  transform:translateY(50%);
+  max-width:min(56vw,48em);
+}
+#prologue[data-shot="mission"] #sceneLabel {
+  font:clamp(30px,min(3.75vw,6dvh),72px)/1.1 Mincho,var(--cjk, Japanese),serif;
+  color:#ffebd0;letter-spacing:.07em;gap:.48em;
+}
+#prologue[data-shot="mission"] #sceneLabel::before {height:.92em;width:.10em}
+#prologue[data-shot="mission"] #sceneLine {
+  margin-top:1.25em;
+  font:clamp(16px,min(1.42vw,2.6dvh),30px)/1.68 Mono,var(--cjk, Japanese),monospace;
+  text-wrap:wrap;
+}
+#missionStart,#skipIntro {
+  min-height:44px;
+  background:none;
+  border:none;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  font:clamp(13px,1.07vw,21px) Mono,var(--cjk, Japanese),monospace;
+}
 #skipIntro {
-  position:absolute;
-  right:var(--gutter);
-  bottom:max(env(safe-area-inset-bottom),1dvh);
-  height:max(44px,6dvh);
-  border:0;
-  background:#030304a8;
-  font:clamp(12px,1.12vw,22px) Mono,var(--cjk, Japanese);
+  position:absolute;right:var(--right);bottom:max(env(safe-area-inset-bottom),1dvh);
+  height:6dvh;padding:0 .35em;background:#050405bb;
 }
-#prologue[open] .negative {animation:exterior 6.4s both}
-#prologue[open] #location {animation:credit 6.4s both}
-#prologue[open] #inside {animation:cut 6.4s both}
-@keyframes exterior {0%,100%{opacity:0} 12%,65%,75%,91%{opacity:1} 71%{opacity:0}}
-@keyframes cut {0%,70%{opacity:0} 71%,100%{opacity:1}}
-@keyframes credit {0%,10%,69%,100%{opacity:0} 23%,59%{opacity:1}}
-@media (prefers-reduced-motion:reduce) {
-  #prologue[open] :is(.negative,#location,#inside) {animation:none}
-  #inside {display:none}
+#missionStart {
+  text-align:left;color:#f5c294;margin-top:2em;padding:.5em .25em;
+  text-shadow:0 1px 6px black;
+}
+#missionStart::before {content:"";display:inline-block;border:.47em solid transparent;border-left:.74em solid #dc4328;filter:drop-shadow(0 0 5px #a61b11);margin-right:.53em}
+#missionStart:focus-visible {outline:1px solid #b78764;outline-offset:4px}
+#missionStart:is(:hover,:focus-visible),#skipIntro:hover {color:#fff7df}
+@media (prefers-reduced-motion:no-preference) {
+  #prologue[data-shot="location"] #outside {animation:reelPush var(--cut-time) linear both}
+  #prologue[data-shot="incident"] #inside {animation:reelPush var(--cut-time) linear both}
+  #prologue[data-shot="account"] #detailShot {animation:reelDetail var(--cut-time) ease-out both}
+  #prologue[data-shot="mission"] .negative {animation:reelBlack .78s both}
+  #prologue[data-shot="mission"] #testimony {animation:reelBlack .67s both}
+  #prologue[data-shot="location"] #location,#prologue[data-shot="incident"] #testimony {animation:reelText var(--cut-time) both}
+  #prologue[data-shot="account"] #testimony {animation:reelVoice var(--cut-time) both}
+}
+@keyframes reelPush {from{opacity:.42} 15%{opacity:1} to{transform:scale(1.075)}}
+@keyframes reelDetail {0%{opacity:.24;transform:scale(1.02)} 14%{opacity:.91} 100%{opacity:.82;transform:scale(1.1)}}
+@keyframes reelText {0%,100%{opacity:0} 9%,94%{opacity:1}}
+@keyframes reelVoice {0%,100%{opacity:0} 10%,94%{opacity:1}}
+@keyframes reelBlack {0%,28%{opacity:0}100%{opacity:1}}
+@media(max-aspect-ratio:1/1){
+  .negative canvas {height:80%;mask-image:linear-gradient(black 59%,transparent)}
+  .negative::after {background:linear-gradient(0deg,#050405 7%,#060507a1 38%,transparent 75%),url(assets/grain.svg)}
+  #prologue[data-shot="mission"] .negative::after {background:linear-gradient(0deg,#050405 10%,#050406cc 44%,#06050655 84%),url(assets/grain.svg)}
+  #prologue[data-shot="mission"] #testimony {max-width:none;bottom:calc(var(--bar) + 2dvh);transform:none}
+  #sceneLine {font-size:clamp(17px,5vw,28px)}
+  #prologue[data-shot="mission"] #sceneLine {font-size:clamp(14px,3.9vw,21px);margin-top:.88em;line-height:1.54}
+  #missionStart {margin-top:1.2em}
+}
+@media(max-height:530px){
+  #prologue {--bar:6dvh}
+  #prologue[data-shot="mission"] #testimony {max-width:76vw;bottom:44%;transform:translateY(50%)}
+  #prologue[data-shot="mission"] #sceneLine,#sceneLine {font-size:clamp(13px,3.75dvh,18px);line-height:1.4;margin-top:.5em}
+  #missionStart {margin-top:.55em;min-height:38px}
+  #sceneLabel,#timecode,#filmSite,#address {font-size:11px}
+  #seal {font-size:12px}
+  #skipIntro {min-height:38px}
+  #place,#prologue[data-shot="mission"] #sceneLabel {font-size:clamp(20px,7dvh,31px)}
 }
 @media (min-aspect-ratio: 5/3) {
   .panorama {inset:0 0 12% 34%}
@@ -1374,11 +1477,7 @@ form button {
   #chapters button {height:clamp(46px,min(14vw,8dvh),92px)}
   .filmstrip button svg {margin-top:12px}
   .filmstrip span {padding:.12em .26em;font-size:clamp(11px,2.7vw,15px)}
-  .negative {inset:9% 0 12%}
-  .negative canvas {height:76%;mask-image:linear-gradient(black 68%,transparent)}
-  #location {bottom:14%}
-  #addressJP {font-size:clamp(13px,3.8vw,21px);letter-spacing:.09em}
-  #skipIntro {bottom:max(2dvh,env(safe-area-inset-bottom))}
+
 }
 @media (max-width:599px), (max-height:540px) {
   #chapters, #lessons {

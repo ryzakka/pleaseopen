@@ -1160,6 +1160,53 @@ const fx = (() => {
       if (!ac || muted) return;
       for (const delay of [.38,.78,1.18,2.94,3.34,3.74]) knock(delay,.125);
     },
+    typeKey(){
+      if(!ac || muted)return;
+      play(2060,458,.047,.032,0,true);
+      play(273,111,.055,.017,.006);
+    },
+    prologue(scene,shot){
+      if(!ac || muted)return;
+      // The dispatch ends in a cut to silence. No cue loops while reading.
+      if(shot===3){
+        knock(.24,.16);
+        play(120,38,.82,.105,.23);
+        play(2300,390,.25,.08,.34,true);
+        return;
+      }
+      const out=inHall(shot===1?-.28:.32,.42);
+      if(shot===2){
+        if([0,12,15].includes(scene)){
+          for(const delay of [.42,.85,1.29])knock(delay,.128,out);
+        }else if(scene===13){
+          for(const delay of [.32,.49,1.12,1.29])play(923,898,.15,.051,delay,false,out);
+          play(2590,413,.62,.123,1.66,true,out);
+        }else if([1,4,8,11].includes(scene)){
+          for(const delay of [.55,1.12,1.73])play(505,92,.31,.15,delay,true,out);
+        }else creak(.43,1.42,.62,.097,out);
+        play(94,37,3.65,.066,.52,false,out,.68);
+        return;
+      }
+      if([6,7,13].includes(scene)){
+        play(75,48,4.9,.113,0,false,out,.34);
+        play(1950,562,2.4,.129,.19,true,out,.31);
+        for(const delay of [1.2,1.31,2.21,2.32])knock(delay,.059,out);
+      }else if([2,4,8].includes(scene)){
+        play(2310,1450,3.3,.14,0,true,out,.22);
+        knock(.41,.074,out);
+        play(360,313,.83,.024,.62,false,out);
+      }else if([5,9,10,15].includes(scene)){
+        play(533,176,4.8,.18,0,true,out,.62);
+        creak(.6,1.4,.58,.103,out);
+        knock(2.12,.123,out);
+      }else if(scene===14){
+        play(462,453,3.68,.07,.1,false,out);
+        play(922,903,2,.025,.1,false,out);
+      }else{
+        play(816,321,4,.116,.07,true,out,.41);
+        creak(.48,1.16,scene===3?1.32:.79,.082,out);
+      }
+    },
     memory(count, tile) {
       if (!ac || muted) return;
       // The lift falls quiet, leaving only the intercom and the rain.

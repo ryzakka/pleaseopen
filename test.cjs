@@ -9097,3 +9097,65 @@ test("A close shave preserves the last lunge and cracks the pane once, after the
     assert.deepEqual(hits,threshold>.72?[[0,distance]]:[]);
   }
 });
+
+test("Every chapter in six languages has a teaser, two timed shots and a manual mission",()=>{
+  const {campaign,chapters,milestones}=require("./story.js");
+  const openings=require("./prologues.js");
+  for(const lang of Object.keys(languages)){
+    const unique=new Set();
+    for(const id of campaign){
+      const count=milestones[id]??chapters[id].target;
+      const p=openings.read(lang,id,count);
+      for(const field of ["teaser","incident","account","objective","report","diary","mission","begin","guide"]){
+        assert.ok(p[field].trim().length>0,lang+" "+id+" "+field);
+        assert.doesNotMatch(p[field],/undefined|null|\{n\}/);
+        if(lang==="ko")assert.match(p[field],/\p{Script=Hangul}/u);
+        if(lang==="zh-Hans")assert.match(p[field],/\p{Script=Han}/u);
+      }
+      unique.add(p.account);
+      assert.notEqual(p.teaser,p.incident);
+      assert.equal(p.seconds[3],Infinity);
+      assert.ok(p.seconds.slice(0,3).every(t=>t>=3 && t<=10));
+      if(id===13)assert.match(p.incident,/924/);
+      if([0,1,2,3,4,5,6,7,9,10,13,15].includes(id))
+        assert.ok(p.objective.includes(String(count)),lang+" "+id);
+    }
+    assert.equal(unique.size,campaign.length);
+  }
+});
+
+test("The opening waits indefinitely, skips cleanly and routes mannequins through the guide",()=>{
+  const nodes=new Map(),calls=[];
+  const ctx={
+    el(id){
+      if(!nodes.has(id))nodes.set(id,{dataset:{},style:{setProperty(){}},getContext:()=>({clearRect(){}}),
+        showModal(){this.open=true},close(){this.open=false},focus(){},removeAttribute(){}});
+      return nodes.get(id);
+    },
+    chapter:0,chapters:require("./story.js").chapters,words:languages.en,
+    Prologues:require("./prologues.js"),milestones:{},chapterNumber:require("./story.js").chapterNumber,
+    siteId:9,dollId:11,ropeId:15,document:{documentElement:{lang:"en"}},reduced:true,
+    performance:{now:()=>0},requestAnimationFrame(){return 123},cancelAnimationFrame(){},
+    digits:String,fx:{stopEffects(){},memory(){},init(){},prologue(){}},makeDisplay:()=>()=>{}
+  };
+  const vm=require("node:vm");
+  vm.runInNewContext(require("node:fs").readFileSync(require.resolve("./cinema.js"),"utf8"),ctx);
+  ctx.printStill=ctx.slate=()=>{};
+  ctx.start=()=>calls.push("play");
+  ctx.showDollFilm=()=>calls.push("guide");
+  ctx.showOpening();
+  ctx.document.hidden=true;
+  for(let i=1;i<=200;i++)ctx.projectOpening(i*100);
+  assert.equal(ctx.el("prologue").dataset.shot,"location");
+  ctx.document.hidden=false;
+  for(let i=201;i<=1000;i++)ctx.projectOpening(i*100);
+  assert.equal(ctx.el("prologue").dataset.shot,"mission");
+  assert.deepEqual(calls,[]);
+  ctx.advanceOpening();
+  ctx.finishOpening();
+  assert.deepEqual(calls,["play"]);
+  ctx.chapter=11;
+  ctx.showOpening();ctx.finishOpening();ctx.projectOpening(999999);
+  assert.deepEqual(calls,["play","guide"]);
+  assert.equal(ctx.el("prologue").open,false);
+});

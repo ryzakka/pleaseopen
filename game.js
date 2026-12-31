@@ -1517,7 +1517,10 @@ el("epilogue").onclick = () => {
 el("guide").onclick = () => guidePage(0);
 el("chapterGuide").onclick = () => guidePage(lessonForChapter(selected));
 el("guideBack").onclick = () => el("help").close();
-el("skipIntro").onclick = finishOpening;
+el("prologue").onclick = e => {
+  if(e.target===el("skipIntro"))finishOpening();
+  else advanceOpening();
+};
 el("prologue").oncancel = finishOpening;
 bindDoorActions();
 bindTraining();
@@ -1557,9 +1560,9 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (el("prologue").open) {
-    if (e.code === "Space" || e.code === "Enter") {
+    if (["Space","Enter","ArrowRight"].includes(e.code)) {
       e.preventDefault();
-      if (!e.repeat) finishOpening();
+      if (!e.repeat) e.code==="ArrowRight" ? advanceOpening() : finishOpening();
     }
     return;
   }
