@@ -18,7 +18,7 @@ let previousPattern = "";
 function drillProgress(event) {
   if (chapter === shopId) return visitor.minute / 360;
   // Public stop numbers persist when a new survival circuit replaces stops.
-  if (chapter === 6 || chapter === 7) {
+  if (chapter === 6 || isRail(chapter)) {
     const n=stop.number-1;
     return chapter===6 ? busHeat(n) : n/(n+11);
   }
@@ -49,13 +49,13 @@ function beginDrill(event, kind, now) {
   if (!signal) previousPattern=p.signature;
   const deadline = signal ? stop.pursuer.at : event.deadline;
   const d = {event, kind, p, deadline, scale: signal ? 1 : (deadline-now)/p.budget, faults: 0};
-  d.stress = Distress.plan(chapter, event.side || stop?.side);
+  d.stress = Distress.plan(railProfile(chapter), event.side || stop?.side);
   const enemy = kind === "wedge" ? stop.actors.at(-1) : kind === "snare" && event.kind === "line" ? stop.mutant : null;
   const anchor = signal ? chaseMotion(stop.pursuer,now) :
     enemy ? {depth:enemy.stock ? Dolls.releaseDepth : Gait.walk(enemy, now*npcRate).left} :
     event.kind === "cart" ? {progress:twinMotion(event,now).stride/boySteps} : null;
   const path = event.path = Stride.challenge(event,kind,now,deadline,
-    signal ? deadline-now : p.budget,chapter,anchor);
+    signal ? deadline-now : p.budget,railProfile(chapter),anchor);
   if (enemy) {
     // Actor poses use NPC clock units. The door uses event seconds.
     enemy.track = {start:now*npcRate, end:enemy.at, attack:true, sample:clock=>path.sample(clock/npcRate)};
@@ -124,7 +124,7 @@ function update(dt) {
   if (d) {
     const previous = d.p.time;
     dt = advancePattern(d.p, dt, d);
-    if (crossedBeat(d.p,previous)) fx.relayTick(chapter);
+    if (crossedBeat(d.p,previous)) fx.relayTick(railProfile(chapter));
   }
   // A lunge can span multiple sound/animation cues at low frame rates.
   while (d && dt > .08 && doorTarget()?.[0] === d.event) {
@@ -152,7 +152,7 @@ function drillAction(open, release, source) {
       // Waiting for the next prescribed pulse must never undo a relay.
       event.leak = Infinity;
     } else closeLift();
-    if (!p.done && !p.hits) fx.relayTick(chapter, true);
+    if (!p.done && !p.hits) fx.relayTick(railProfile(chapter), true);
   } else if (p.held != null) d.source = source;
   syncDrill();
 }
@@ -169,7 +169,7 @@ function paintDrill(d, now) {
     d.faults = p.mistakes;
     // Group consecutive faults into one continuous attack animation.
     if (!d.attack || p.time - d.attack.start >= .49) {
-      d.attack = planCounter(chapter, d.attack, p.time);
+      d.attack = planCounter(railProfile(chapter), d.attack, p.time);
       fx.relayFault(p.mistakes, d.attack);
       if (!reduced && el("view").animate)
         el("view").animate([{translate:"0 0"},{translate:"-4px 2px"},{translate:"3px -2px"},{translate:"0 0"}], 175);
@@ -180,7 +180,7 @@ function paintDrill(d, now) {
   else delete cab.dataset.recoil;
   // Keep both existing train contacts live, even when the wrong one is dark.
   closeButton.disabled = false;
-  if (chapter === 7 || chapter === shopId) el("railOpen").disabled = false;
+  if (isRail(chapter) || chapter === shopId) el("railOpen").disabled = false;
   if (kind === "signal") {
     paintSignal(stop.pursuer);
     cab.dataset.contact = cab.dataset.signal === "wait" ? "stop" :
@@ -189,7 +189,7 @@ function paintDrill(d, now) {
   }
   const box = el("cadence");
   box.style.setProperty("--life", 1 - near);
-  paintCue(p,chapter);
+  paintCue(p,railProfile(chapter));
 }
 
 // Pointer capture lets a finger drift off the button during a hold. A
@@ -388,10 +388,10 @@ function bindDoorActions() {
       return;
     }
     if (!drill) return;
-    const open = chapter === 7 ? "ArrowLeft" : "ArrowUp";
-    const close = chapter === 7 ? "ArrowRight" : "ArrowDown";
+    const open = isRail(chapter) ? "ArrowLeft" : "ArrowUp";
+    const close = isRail(chapter) ? "ArrowRight" : "ArrowDown";
     if (e.code !== "Space" && !(e.code === "Enter" && [closeButton,el("railOpen")].includes(e.target)) &&
-        !([7,shopId].includes(chapter) && (e.code === open || e.code === close))) return;
+        !([7,metroId,shopId].includes(chapter) && (e.code === open || e.code === close))) return;
     e.preventDefault();
     e.stopImmediatePropagation();
     if (e.repeat || contacts.has(e.code)) return;

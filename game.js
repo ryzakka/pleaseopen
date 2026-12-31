@@ -75,7 +75,7 @@ Promise.all([
   el("makerIcon").decode(),
   ...[
     "shinkansen","shinkCast","shinkSteel","shinkGuests","shinkDead","shinkFaces","shinkCab","shinkRiders","shinkVisitors","shinkAmbush","shinkZero","shinkAttack","shinkClash","shinkObjects","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
-    "inn", "innHaunts", ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
+    "inn", "innHaunts", ...Metro.sheets, ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
     "mine", "miners", "mineFaces",
@@ -188,10 +188,10 @@ function equipCabin() {
   cab.style.removeProperty("--spill");
   const labels = chapter===innId ? words.inn : chapter===ropeId ? words.rope : chapter===shrineId ? words.shrine : chapter===shinkId ? words.shink :
     chapter===ventId ? words.vent : chapter===shopId ? words.shop :
-    chapter===7 ? words.rail : chapter===6 ? words.bus : words;
+    isRail(chapter) ? words.rail : chapter===6 ? words.bus : words;
   for (const key of ["view","close"]) el(key).setAttribute("aria-label", labels[key]);
   el("count").dataset.title = labels.aboard;
-  el("railOpen").hidden = ![7,shopId,ventId,shinkId,shrineId].includes(chapter);
+  el("railOpen").hidden = ![7,metroId,shopId,ventId,shinkId,shrineId].includes(chapter);
   el("railOpen").setAttribute("aria-label", chapter===shrineId ? words.shrine.open : chapter===shinkId ? words.shink.action : chapter===ventId ? words.vent.pull : chapter === shopId ? words.shop.open : words.rail.open);
   if (!isLift(chapter)) {
     elevator = { model: chapter };
@@ -201,7 +201,7 @@ function equipCabin() {
     else if (chapter===shinkId) shinkKeys(true);
     else if (chapter === ventId) ventKey(el("openKey"),"pull");
     else if (chapter === shopId) shopKeys();
-    else if (chapter === 7) railKeys();
+    else if (isRail(chapter)) railKeys();
     else busButton(el("key"));
   } else if (elevator?.model !== chapter) {
     elevator = makeElevator(art.lift, art.interiors, art.cover, chapter);
@@ -230,7 +230,7 @@ function start() {
   equipCabin();
   el("hint").textContent = "";
   if (chapter !== shopId && !milestones[chapter]) showCount(0);
-  nextRoom=AfterHours.route(chapter);
+  nextRoom=AfterHours.route(railProfile(chapter));
   npcRate = chapters[chapter].rate;
   if ([shopId,ventId,shinkId,shrineId,ropeId,innId].includes(chapter)) {
     if(singleSwitch(chapter))startRope();
@@ -249,6 +249,11 @@ function start() {
   }
   else if (chapter === mineId) stops = mineRoute(seal, reduced);
   else if (chapter === siteId) stops = freightRoute(reduced, Math.random, previousOdd(chapter));
+  else if (chapter === metroId) {
+    busRun = {clock:0};
+    stops = Metro.route(reduced);
+    stops.at(-1).name = chapters[chapter].surface.toUpperCase();
+  }
   else if (!isLift(chapter)) stops = startBus();
   else stops = directRoute(
     dressRoute(route(chapter), chapter, shuffled),
@@ -308,7 +313,7 @@ function arrive() {
   npcRate = stop.rate ?? chapters[chapter].rate;
   Betrayal.decide(stop.rescue,missed,npcRate);
   if (!stop.terminal) stop.scenery=nextRoom(stop);
-  if (!isLift(chapter)) Stride.landing(stop, chapter, npcRate);
+  if (!isLift(chapter)) Stride.landing(stop, railProfile(chapter), npcRate);
   impact = null;
   departure = null;
   hold = 0;
@@ -337,7 +342,7 @@ function arrive() {
   closeButton.classList.remove("pushed");
   if (stop.forest) {
     forestControls(stop.forest, 0);
-  } else if (chapter === 7) {
+  } else if (isRail(chapter)) {
     state = "platform";
     el("railOpen").disabled = false;
     el("hint").textContent = words.rail.prompt;
@@ -355,7 +360,7 @@ function closeLift() {
   }
   if (activeSignal()) return pressSignal(false);
   if (state === "visit" && stop.forest) return pressForest(false);
-  if (chapter === 7 && state === "exit" && !isFinite(shut) && railTerminalReady()) {
+  if (isRail(chapter) && state === "exit" && !isFinite(shut) && railTerminalReady()) {
     el("endRun").hidden = true;
     shut = t;
     closeButton.disabled = true;
@@ -437,17 +442,20 @@ function closeLift() {
 }
 function finish(lost) {
   resetDrill();
-  if (!isLift(chapter)) return endBus(lost);
+  if (chapter === metroId) {
+    clearSignal();
+    fx.stopEffects();
+  } else if (!isLift(chapter)) return endBus(lost);
   state = "result";
   const c = chapters[chapter];
   const landing = stop.odd || (lost && killer?.snag) ? words.odd : stop.name ?? words.floor(digits(stop.floor));
   prepareResult(lost, lost ? landing : c.surface ?? words.lobby);
   el("summary").textContent = lost
-    ? words.breach(passengers.length)
+    ? (chapter===metroId ? words.rail : words).breach(passengers.length)
     : words.score(passengers.length, missed);
   const next = !lost && following(chapter) != null;
   el("next").hidden = !next;
-  el("epilogue").hidden = !next || !storyEnding(logbook.latest, words);
+  el("epilogue").hidden = true;
   el("retry").classList.toggle("primary", !next);
   el("retry").textContent = lost ? words.retry : words.replay;
   el("clue").hidden = lost;
@@ -455,6 +463,7 @@ function finish(lost) {
     logbook.complete(chapter, passengers.length);
     menuLabel();
     const ending = storyEnding(logbook.latest, words);
+    el("epilogue").hidden = !next || !ending;
     el("clue").textContent = missed ? (passengers.length ? c.waiting : c.silence ?? words.silence) : c.outside;
     const total = logbook.latest.reduce((n, v) => n + v, 0);
     el("summary").textContent += " " + words.total(total, !!ending, rescueTotal);
@@ -507,7 +516,7 @@ function leaveLanding() {
   t -= shut + closing;
   if (!isLift(chapter)) {
     travel = stop.duration;
-    if (chapter === 7) fx.railRide(travel);
+    if (isRail(chapter)) fx.railRide(travel);
     else fx.busRide(travel, stop.ride);
     return;
   }
@@ -561,7 +570,7 @@ function stepGame(dt) {
   if (chapter===shinkId) return updateShink(dt);
   if (chapter===ventId) return updateVent(dt);
   if (chapter === shopId) return updateShop(dt);
-  if (chapter === 7) busRun.clock += dt;
+  if (isRail(chapter)) busRun.clock += dt;
   if (state === "platform") return;
   const prev = t;
   const event = stop.incident;
@@ -1265,7 +1274,7 @@ function draw() {
       renderScene();
       const width = Math.min(960, 540 * busFrame.width / busFrame.height);
       busFrame.getContext("2d").drawImage(scene,480-width/2,0,width,540,0,0,busFrame.width,busFrame.height);
-    } else if (chapter === 7) renderRail(stop, t);
+    } else if (isRail(chapter)) renderRail(stop, t);
     else renderBus(stop, t);
     present();
     return;
@@ -1286,7 +1295,7 @@ function renderScene() {
     else if (chapter === dollId) dollScare(killer,t);
     else if (killer.leap) drawLeapFace(ctx,killer.leap,480+shake,270,590+z*260,t);
     else if (killer.forest) forestScare(killer,t,shake);
-    else if (chapter === 7) railScare(killer, z, shake);
+    else if (isRail(chapter)) railScare(killer, z, shake);
     else if (!visitorScare(killer, z, shake)) {
       const h = killer.crawl ? 490 + z * 540 : 1080 + z * 1220;
       // The impact cut uses the original close-up portrait.
@@ -1576,7 +1585,7 @@ document.addEventListener("keydown", (e) => {
     if (!e.repeat) pressShop(false);
     return;
   }
-  if (chapter === 7 && state === "visit" && (stop.forest || activeSignal()) &&
+  if (isRail(chapter) && state === "visit" && (stop.forest || activeSignal()) &&
       ["ArrowLeft","ArrowRight","Space"].includes(e.code)) {
     e.preventDefault();
     if (!e.repeat) {

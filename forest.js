@@ -244,7 +244,8 @@ function forestSpirit(e, pose, x, feet, h, light, flip = false) {
 function forestPlatform(e, dx, time, visiting) {
   ctx.save();
   ctx.translate(dx,0);
-  ctx.drawImage(art.lostPlatform, 3, 418*e.hall+3, 1248, 408, -130,75,1220,400);
+  if (chapter===metroId) metroPlatform({hall:[7,5,2][e.hall]},time,time);
+  else ctx.drawImage(art.lostPlatform, 3, 418*e.hall+3, 1248, 408, -130,75,1220,400);
   if (!visiting) {
     ctx.restore();
     return;

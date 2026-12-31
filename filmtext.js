@@ -105,6 +105,11 @@ Dua Puluh Pasang Sandal|Dua Puluh Pasang Selipar|Twenty Pairs of Slippers|二十
 Semua kunci sudah kembali. Untuk pertama kalinya, aku lega mendengar sepi.|Semua kunci sudah dipulangkan. Buat pertama kali, aku lega mendengar kesunyian.|Every key was back on its hook. For once the silence was a relief.|鍵はすべて返ってきた。静けさに初めてほっとした。|钥匙全挂回去了。第一次，寂静让我安心。|열쇠가 모두 제자리에 있었다. 처음으로 정적이 반가웠다.
 Kunci yang Tertinggal|Kunci yang Tertinggal|The Missing Key|戻らない鍵|未归还的钥匙|돌아오지 않은 열쇠
 Saat aku menutup gerbang, terdengar lagi tiga ketukan.|Sewaktu aku menutup pagar, kedengaran lagi tiga ketukan.|As I shut the gate, I heard those three knocks again.|門を閉めると、またあの三度の音がした。|关上大门时，那三声敲门声又响了。|대문을 닫자 다시 세 번 두드리는 소리가 났다.
+Kuperiksa gerbong sekali lagi. Di luar, hujan reda.|Aku memeriksa gerabak sekali lagi. Hujan sudah reda.|I checked the carriage once more. Outside, the rain had stopped.|もう一度車内を見回した。雨はやんでいた。|我又检查了一遍车厢。雨停了。|객실을 한 번 더 살폈다. 비가 그쳤다.
+Jam Sentral|Jam Sentral|The Station Clock|中央駅の時計|中央站的钟|중앙역의 시계
+Jam besar di atas pintu Sentral akhirnya berdetak lagi.|Jam besar di pintu Sentral mula berdetik semula.|The great clock above the gates at Central started ticking again.|中央駅の大時計が再び時を刻み始めた。|中央站的大钟终于又走了。|중앙역의 큰 시계가 다시 움직이기 시작했다.
+Panggilan Terakhir|Panggilan Terakhir|Last Call|無人のホーム|空站台|마지막 방송
+Dari pengeras suara, terdengar nama mereka yang tertinggal.|Pembesar suara menyebut nama mereka yang tertinggal.|The loudspeakers called the names of those left behind.|構内放送が、置き去りにした人の名を読み上げた。|广播里念出了被落下的人的名字。|안내 방송에서 두고 온 사람들의 이름이 들렸다.
 `;
   const photos = `
 Telur dadar hari Minggu selalu dibuat berdua.|Setiap Ahad, telur dadar dimasak berdua.|Sunday omelettes were always a job for two.|日曜の卵焼きはいつも二人で作った。|周日的煎蛋总是两个人一起做。|일요일 달걀말이는 늘 둘이 만들었다.

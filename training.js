@@ -23,7 +23,7 @@ function practicePursuer(actor, motion) {
 }
 
 function practiceScene(level, seconds, closed, motion) {
-  if (chapter === 7) renderRail(level, seconds, closed);
+  if (isRail(chapter)) renderRail(level, seconds, closed);
   else if (chapter === 6) renderBus(level, seconds, closed);
   else if (chapter === shopId) {
     renderShop({phase:"practice", position:.55*(1-closed), age:seconds, motion,
@@ -75,7 +75,7 @@ function bindTraining() {
       hint.classList.remove("miss");
       return;
     }
-    const action = paintCue(p,chapter);
+    const action = paintCue(p,railProfile(chapter));
     // Keep the correction visible until the next attempt or stage.
     const stage = p.stages[p.index];
     const help = action === "wait" ? "stop" : stage.type;
@@ -120,7 +120,7 @@ function bindTraining() {
         resultCue(false);
         hint.textContent = words.training.retry;
         hint.classList.add("miss");
-        fx.relayFault(1,{id:chapter,side:0,move:level.crawl ? "crawl" : "rush"});
+        fx.relayFault(1,{id:railProfile(chapter),side:0,move:level.crawl ? "crawl" : "rush"});
         drawPractice(now);
         frameId = requestAnimationFrame(tick);
         return;
@@ -131,7 +131,7 @@ function bindTraining() {
         fx.step(motion.left/2,0,motion.speed>=2,level.crawl);
       }
       const beat = p.stages[p.index].type === "beat";
-      if (crossedBeat(p,before)) fx.relayTick(chapter);
+      if (crossedBeat(p,before)) fx.relayTick(railProfile(chapter));
       const missed = mistakes !== p.mistakes;
       if (missed) source = null;
       render(missed ? (beat ? "beat" : "late") : null);
@@ -304,7 +304,7 @@ function bindTraining() {
 
   function restart() {
     cancelAnimationFrame(frameId);
-    chase = practiceChase(template,chapter,fault);
+    chase = practiceChase(template,railProfile(chapter),fault);
     p = chase.p;
     level.actors[0].track = chase.event.path;
     retryIn = footfall = 0;
@@ -358,7 +358,7 @@ function bindTraining() {
       // Keep a sightline to the pursuer until the last contact locks the door.
       target = p.done ? 1 : target + .75/p.total;
       // Avoid a second tick between steady pulses. Keep the stage brake.
-      if (!p.steady || stage.type !== "beat" || !p.hits) fx.relayTick(chapter,!p.hits);
+      if (!p.steady || stage.type !== "beat" || !p.hits) fx.relayTick(railProfile(chapter),!p.hits);
     } else if (p.time < p.start) error = "stop";
     else if (open !== stage.open) error = "arrow";
     else if (stage.type === "beat") error = "beat";
@@ -408,7 +408,7 @@ function bindTraining() {
   // the document. Keep the two shortcuts active for the modal's lifetime.
   document.addEventListener("keydown",e => {
     if (!dialog.open || e.target === picker) return;
-    const arrows = chapter === 7 ? ["ArrowLeft","ArrowRight"] :
+    const arrows = isRail(chapter) ? ["ArrowLeft","ArrowRight"] :
       chapter === shopId || chapter===shrineId ? ["ArrowUp","ArrowDown"] : rehearsal ? ["ArrowUp"] : [];
     if (!arrows.includes(e.code) && e.code !== "Space" &&
         !(contact(e) && e.code === "Enter")) return;
@@ -430,7 +430,7 @@ function bindTraining() {
     el("hint").textContent="";
     right.classList.remove("pushed");
     practisePursuit=true;
-    fault = kind || (chapter === 7 ? "relay" : chapter === shopId ? "shutter" : "odd");
+    fault = kind || (isRail(chapter) ? "relay" : chapter === shopId ? "shutter" : "odd");
     el("trainingNumber").textContent = digits(chapterNumber(chapter));
     level = {
       chapter, floor:50, number:1, road:0,
@@ -440,12 +440,12 @@ function bindTraining() {
         start:0, at:Infinity, reveal:0, runAt:Infinity, heat:0,
         offset:0, lane:0, flank:0, approach:"alley",
       }],
-      hall:[0,1,2,0,1,1,4,2,0,7,0,3][chapter],
+      hall:[0,1,2,0,1,1,4,2,0,7,0,3][chapter] ?? 0,
       name:chapters[chapter].panel,
     };
     equipCabin();
     if (isLift(chapter)) showFloor(level.floor);
-    left.disabled = chapter !== 7;
+    left.disabled = !isRail(chapter);
     right.disabled = false;
     begin(true);
     right.focus({preventScroll:true});
@@ -479,9 +479,9 @@ function bindTraining() {
         const locked = new Option(title+" · "+words.locked, String(id));
         locked.disabled = true;
         picker.add(locked);
-      } else if (id === 7) {
+      } else if (isRail(id)) {
         for (const kind of ["relay","pressure","power","rebound"])
-          picker.add(new Option(title+" · "+words.training[kind],kind === "relay" ? "7" : "7-"+kind));
+          picker.add(new Option(title+" · "+words.training[kind],kind === "relay" ? String(id) : id+"-"+kind));
       } else picker.add(new Option(title,String(id)));
     }
     picker.value = String(initial);

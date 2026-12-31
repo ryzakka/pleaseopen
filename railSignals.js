@@ -102,7 +102,7 @@ function signalControls(a) {
 }
 
 function activeSignal() {
-  return chapter === 7 && state === "visit" && stop.pursuer?.signal &&
+  return isRail(chapter) && state === "visit" && stop.pursuer?.signal &&
     !isFinite(shut) && t >= stop.pursuer.reveal;
 }
 

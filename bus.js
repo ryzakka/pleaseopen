@@ -355,10 +355,10 @@ function terminalUpdate(prev) {
   if (passengers.length && exit > 0 && exit <= last + 1.1 &&
       Math.floor(exit * 4) !== Math.floor(lobbyTime(prev) * 4))
     fx.step(1.8, 0);
-  if (chapter === 7 && !isFinite(shut)) {
+  if (isRail(chapter) && !isFinite(shut)) {
     if (railTerminalReady()) {
       closeButton.disabled = false;
-      el("hint").textContent = words.rail.onward(busRun.laps + 1);
+      el("hint").textContent = chapter === metroId ? words.rail.close : words.rail.onward(busRun.laps + 1);
     }
     return;
   }
@@ -367,6 +367,7 @@ function terminalUpdate(prev) {
     fx.door(false);
   }
   if (t < shut + closing) return;
+  if (chapter === metroId) return finish(false);
 
   el("endRun").hidden = true;
   if (busRun.laps===1) {
@@ -396,6 +397,11 @@ function busArrive() {
   }
   el("hint").textContent = "";
   el("floor").textContent = stop.name;
+  if (chapter === metroId) {
+    el("endRun").hidden = true;
+    if (!stop.forest) fx.arrival(stop.terminal);
+    return;
+  }
   if (stop.terminal) {
     if (!busRun.laps) {
       if (chapter===6) {
@@ -418,7 +424,7 @@ function busUpdate(prev) {
   if (stop.pursuer) updateRailChase(stop.pursuer, prev);
   if (state === "travel") {
     if (prev < travel * 0.37 && t >= travel * 0.37 && stop.ride) {
-      if (chapter === 7) fx.railSign(stop.ride);
+      if (isRail(chapter)) fx.railSign(stop.ride);
       else fx.busInside(stop.ride, stop.side);
     }
     if (t >= travel) {
@@ -427,6 +433,7 @@ function busUpdate(prev) {
     }
     return;
   }
+  if (chapter===metroId && prev < stop.depart && t >= stop.depart) fx.metroTrain("depart",stop.side);
   if (stop.forest) return updateForest(stop.forest, prev, t);
   if (stop.odd) return updateOdd(stop.odd, prev, t);
   if (activeSignal()) updateSignal(stop.pursuer, prev);
@@ -438,7 +445,7 @@ function busUpdate(prev) {
       const walk = a.chase ? chaseMotion : busWalk;
       const m = walk(a, t);
       if (prev < a.reveal && t >= a.reveal) {
-        if (chapter === 7 || a.face === "crooked") fx.unmask(a.lane);
+        if (isRail(chapter) || a.face === "crooked") fx.unmask(a.lane);
         else if (a.trick === "vanish") fx.busInside("tap", a.lane);
       }
       if (!a.chase && prev < a.runAt && t >= a.runAt) fx.gasp(a.lane);
@@ -451,9 +458,12 @@ function busUpdate(prev) {
     if (a.kind !== "H") return catchPlayer(a);
     passengers.push(a);
     fx.board(a.lane, false, t >= a.runAt);
-    busRun.score.note(++busRun.total);
-    if (busRun.total === milestones[chapter]) menuLabel();
-    showJourneyCount();
+    if (chapter === metroId) showCount(passengers.length);
+    else {
+      busRun.score.note(++busRun.total);
+      if (busRun.total === milestones[chapter]) menuLabel();
+      showJourneyCount();
+    }
   }
   if (stop.grip && prev < shut + 0.44 && t >= shut + 0.44)
     fx.busInside("knock", stop.side);

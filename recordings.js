@@ -17,7 +17,7 @@ function filmPlace(c,p) {
   if (c===13) return words.shink.car+" "+digits(p.floor);
   if (c===ventId) return words.vent.room+" "+digits(p.floor);
   if (c===shopId) return p.place;
-  if (c===6 || c===7) return digits(p.number)+" · "+p.place;
+  if (c===6 || c===7 || c===17) return digits(p.number)+" · "+p.place;
   return c===mineId ? "B"+digits(p.floor) : words.floor(digits(p.floor));
 }
 function filmScript(tape) {
@@ -78,6 +78,7 @@ function recordChapter(c,saved,lost) {
 }
 function stillTile(g,img,tile) {
   if (tile===reelOrder.indexOf(innId))return innPhoto(g,img===art.reunion?2:1);
+  if (tile===reelOrder.indexOf(17))return metroPhoto(g,img===art.reunion?8:7,960,480);
   if (tile===reelOrder.indexOf(ropeId))return ropePhoto(g,img===art.reunion?"dawn":"empty");
   if (tile===reelOrder.indexOf(14)) return shrineOutcome(g,img===art.reunion);
   if (tile===reelOrder.indexOf(13)) return ventStill(g,img===art.reunion?3:1,art.shinkansen);
@@ -91,6 +92,7 @@ function keepsakeFrame(c,p) {
   if (c===14) return shrineSprite(p.role,false,1);
   if (c===13) return shinkSprite(p.role,0);
   if (c===ventId) return ventSprite(false,p.role,2);
+  if (c===17) return metroFrame(p.role,0);
   if (c===7) return villageFrame(p,0,false,false);
   if (c===shopId) return [p.role<3 ? art.shopCast : art.shopStaff,...shopperFrames[p.role][0]];
   if (p.role==null) return human(p.skin,0,false);
@@ -111,6 +113,7 @@ function drawPortrait(g,p,x,h,light=1) {
 }
 function lastLocation(g,p) {
   if (chapter===innId)return innPhoto(g,p.hall);
+  if (chapter===17)return metroPhoto(g,p.hall??7,960,480);
   if (chapter===ropeId)return ropePhoto(g,"empty");
   if (chapter===14) return shrineStill(g,art.shrineYard);
   if (chapter===13) return ventStill(g,p.hall,art.shinkansen);

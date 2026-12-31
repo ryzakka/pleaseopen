@@ -106,6 +106,12 @@ const Prologues = (() => {
         "Dari kamar kosong terdengar tiga ketukan. Sama persis seperti di gondola tadi.",
         "Selamatkan {n} orang. Ketuk untuk buka dan tutup. Tahan untuk lewat. Saat dikejar, ketuk untuk masuk kamar, lalu ikuti pola ketukan. Jeda saat merah.",
       ],
+      17: [
+        "KRL terakhir menuju Sentral. Di kaca kereta seberang, kulihat diriku sendiri.",
+        "Hujan melumpuhkan jalur kota. Penumpang yang terdampar akan pindah ke KRL kita lewat peron tengah.",
+        "Kuangkat tangan. Dia diam saja. Begitu pintu terbuka, dia berlari ke arahku.",
+        "Antar {n} orang ke Stasiun Sentral. Hijau untuk membuka, jingga untuk menutup. Tunggu penumpang pindahan naik. Tutup sebelum hantu masuk.",
+      ],
     },
     "ms-MY": {
       labels: ["Laporan kejadian", "Catatan peribadi", "Misi", "Ketik untuk mula", "Ketik untuk tonton panduan"],
@@ -210,6 +216,12 @@ const Prologues = (() => {
         "Ribut salji menutup jalan dari Stesen Kurotake. Penjaga rumah tumpangan menyerahkan kunci untuk tiga tingkat kepadaku.",
         "Tiga ketukan kedengaran dari bilik kosong. Sama seperti di dalam kabin tadi.",
         "Selamatkan {n} tetamu. Ketik untuk buka dan tutup. Tahan untuk langkau. Jika dikejar, ketik untuk masuk ke bilik. Ikut corak ketikan. Berhenti apabila merah.",
+      ],
+      17: [
+        "Tren terakhir menuju Sentral. Pada tingkap tren di seberang, aku nampak diriku sendiri.",
+        "Hujan melumpuhkan laluan bandar. Penumpang yang terkandas akan bertukar tren di platform tengah.",
+        "Aku mengangkat tangan. Dia tidak bergerak. Sebaik pintu terbuka, dia berlari ke arahku.",
+        "Bawa {n} orang ke Stesen Sentral. Hijau untuk buka, jingga untuk tutup. Tunggu penumpang bertukar tren. Tutup sebelum hantu masuk.",
       ],
     },
     "en": {
@@ -316,6 +328,12 @@ const Prologues = (() => {
         "Three knocks came from an empty room. The same three I heard in the gondola.",
         "Rescue {n} guests. Tap to open or shut. Hold to skip. If chased, tap to take shelter, then match the tap counts. Stop on red.",
       ],
+      17: [
+        "Last train to Central. I saw myself in the window of the train opposite.",
+        "Rain has shut down the city lines. Stranded passengers will cross the island platform to board our train.",
+        "I waved. My double stayed still. The moment the doors slid open, it ran straight at me.",
+        "Take {n} people to Central Station. Green opens, orange closes. Wait for transfers to board. Shut the doors before a ghost slips in.",
+      ],
     },
     "ja": {
       labels: ["事故報告", "手記", "任務", "タップして開始", "タップして解説映像を見る"],
@@ -420,6 +438,12 @@ const Prologues = (() => {
         "吹雪で黒岳駅からの道が閉ざされた。女将から三階分の鍵を預かった。",
         "空室から三度、戸を叩く音。ゴンドラで聞いたのと同じ音だ。",
         "{n}人を救出せよ。タップで開閉、長押しで次の部屋へ。追われたらタップで逃げ込み、表示の回数だけ連打。赤の間は手を止めろ。",
+      ],
+      17: [
+        "中央行きの終電。向かいの電車の窓に、私がいた。",
+        "大雨で市内各線が運休。取り残された乗客は向かいの電車から当列車に乗り換える。",
+        "手を振っても、向こうの私は動かない。扉が開いた途端、こちらへ走り出した。",
+        "{n}人を中央駅まで届けろ。緑で開き、橙で閉める。乗り換え客を乗せ、幽霊が入る前に閉めろ。",
       ],
     },
     "zh-Hans": {
@@ -526,6 +550,12 @@ const Prologues = (() => {
         "空房里传来三声敲门声。和缆车里的一模一样。",
         "救出{n}人。点击开关门，长按跳过。被追赶时，点击躲进房间，按提示次数连击抵住门。变红时停手。",
       ],
+      17: [
+        "开往中央站的末班车。对面列车的车窗里，坐着我自己。",
+        "暴雨导致市内多条线路停运。滞留乘客将从对面列车下车，穿过站台换乘本次列车。",
+        "我挥了挥手。对面的我一动不动。车门一开，他便朝我冲来。",
+        "送{n}人到中央站。绿色开门，橙色关门。等换乘乘客上车，赶在鬼魂进来前关门。",
+      ],
     },
     "ko": {
       labels: ["사건 보고서", "개인 수첩", "임무", "탭하여 시작", "탭하여 안내 영상 보기"],
@@ -630,6 +660,12 @@ const Prologues = (() => {
         "눈보라로 구로타케역 앞길이 막혔다. 여관 주인이 세 층의 열쇠를 건넸다.",
         "빈방에서 세 번 두드리는 소리가 났다. 곤돌라에서 들었던 바로 그 소리였다.",
         "{n}명을 구하세요. 탭하면 문이 열리고 닫힙니다. 길게 눌러 건너뛰세요. 쫓기면 탭해서 방에 숨고 표시된 횟수만큼 누르세요. 빨간색일 때는 멈추세요.",
+      ],
+      17: [
+        "중앙행 막차다. 맞은편 열차 창문에 내가 보였다.",
+        "폭우로 시내 노선이 멈췄다. 발이 묶인 승객들이 맞은편 열차에서 내려 우리 열차로 갈아탄다.",
+        "손을 흔들었다. 저쪽의 나는 가만히 있었다. 문이 열리자마자 내게 달려들었다.",
+        "승객 {n}명을 중앙역까지 데려가세요. 초록색으로 열고 주황색으로 닫으세요. 환승객을 태우고 귀신이 타기 전에 닫으세요.",
       ],
     },
   };

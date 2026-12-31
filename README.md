@@ -123,8 +123,8 @@ Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
 ## Panduan dan prolog
 
 **Cara bermain** memuat sebelas cuplikan bergambar. Tiga panduan dasar
-tersedia sejak awal. Panduan minimarket, bus, KRL, ventilasi, Shinkansen, manekin, kuil, dan kereta gantung terbuka
-bersamaan dengan bab 03, 05, 07, 09, 10, 14, 15, 16, dan 17. Tombol **Berikutnya** dan panah
+tersedia sejak awal. Panduan minimarket, bus, KRL, ventilasi, Shinkansen, manekin, kuil, kereta gantung, KRL Sentral, dan penginapan terbuka
+bersamaan dengan bab 03, 05, 07, 09, 10, 14, 15, 16, 17, dan 18. Tombol **Berikutnya** dan panah
 melewati panduan bergembok. Di pemilihan bab, foto
 bergembok menandai lokasi yang terkunci. Saat foto dipilih dengan
 papan ketik, gunakan panah kiri dan kanan untuk berpindah.
@@ -165,7 +165,8 @@ lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 | 14 | Gudang Manekin, Toserba Shirogane | Pegawai toko yang membawa manekin, kardus berisi kepala pajangan dan troli |
 | 15 | Kuil Jepang, Kuil Akatsuki | Samurai, miko, rōnin, peziarah dan roh yang menyamar |
 | 16 | Kereta Gantung, Stasiun Kurotake | Pendaki, wisatawan, pemain ski, keluarga, petugas penyelamat, wanita beku dan petugas yang sudah meninggal |
-| 17 | Penginapan Tua, Kiri no Yado | Tamu yang terdampar, penjaga penginapan dan sosok di balik shoji |
+| 17 | KRL Sentral, Jalur Yomikawa | Pegawai kantor, pria berkacamata, kasir, dan kondektur |
+| 18 | Penginapan Tua, Kiri no Yado | Tamu yang terdampar, penjaga penginapan dan sosok di balik shoji |
 
 Semua bab sebelumnya harus dicentang untuk memainkan sebuah bab atau latihannya.
 Mencapai lobi tetap dihitung selesai meski ada orang yang tertinggal.
@@ -178,9 +179,21 @@ terbuka untuk memperbaiki rekor. Peramban menyimpan bab terbuka dan rekor
 penyelamatan tiap bab di penyimpanan lokal. Jika penyimpanan diblokir,
 kemajuan hanya bertahan hingga halaman dimuat ulang.
 
-## Bab 17 · Penginapan Tua Kiri no Yado
+## Bab 17 · KRL Sentral
 
-Setelah gondola terakhir, susuri tiga lantai untuk mengevakuasi 20 penghuni
+Pukul 00.47, hujan menutup jalur kota. Antar **35 orang** ke Stasiun
+Sentral Yomikawa. Tekan hijau untuk membuka dan jingga untuk menutup.
+Di lima stasiun, kereta di seberang hanya melintas. Di enam stasiun
+lain, tunggu pintunya terbuka dan penumpang menyeberangi peron.
+Perhatikan penghitung sebelum menutup. Hantu juga bisa pindah kereta.
+
+Ikuti lampu dan panah seperti di Bab 07. Saat tiba di Sentral, buka
+pintu, tunggu semua penumpang turun, lalu tutup untuk mengakhiri bab.
+Rekor KRL Malam tetap terpisah.
+
+## Bab 18 · Penginapan Tua Kiri no Yado
+
+Susuri tiga lantai untuk mengevakuasi 20 penghuni
 dari 18 kamar. Amati bayangan di kertas shoji dan dengarkan ketukan.
 Ketuk untuk membuka, tunggu orang terakhir melintasi ambang, lalu ketuk lagi
 untuk menutup. Tahan saat pintu tertutup untuk melewati kamar. Jika masih
@@ -284,6 +297,7 @@ hentian. Bab 04 dan 11 masing-masing punya satu hentian tambahan di Lantai Jangg
 | Tambang batu bara | 28 | 33–35 termasuk gangguan | Lima gangguan rem, yang terakhir di B01 |
 | Gudang manekin | 25 | 26–30 | Maksimal tiga serangan ekstrem |
 | Bus terakhir | 24 di putaran pertama, lalu bebas | 28–31, lalu 19–26 per putaran | Satu Halte Janggal per putaran dan tipuan acak |
+| KRL Sentral | 35 | 16 stasiun, 4 Stasiun Janggal dan Sentral | Kereta seberang, perpindahan penumpang, dan gangguan pintu |
 | KRL malam | Bebas | 8 desa, 2–3 Stasiun Janggal dan 1 stasiun akhir | Gangguan pintu, kelistrikan, dan penampakan di kaca |
 
 Setiap bab memiliki dua akhir. Semua orang harus selamat untuk mendapatkan
@@ -291,7 +305,7 @@ akhir baik. Jika satu orang saja tertinggal, akhir buruk memperlihatkan
 setiap orang yang tertinggal satu per satu. Potret, nama, umur, peran,
 lokasi atau waktu terakhir terlihat, dan kilas balik mengikuti perjalanan itu.
 Di Gudang Manekin, rombongan yang membawa manekin berbahaya tidak masuk hitungan.
-Di Minimarket, cerita berakhir saat fajar. Di Bus dan KRL, film diputar setelah
+Di Minimarket, cerita berakhir saat fajar. Di Bus dan KRL Malam, film diputar setelah
 putaran pertama, lalu perjalanan berlanjut seperti biasa.
 
 Bila dua peran yang cocok muncul, ada peluang 43% keduanya saling mengenal.
@@ -317,16 +331,16 @@ lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan di terminal
 menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
-Epilog utama terpisah dari film tiap bab. Epilog dihitung dari hasil **terakhir yang selesai** dari sembilan lift, RSJ Tsukishiro, Shinkansen, Kuil Akatsuki, Kurotake, Kiri no Yado, dan terminal pertama bus. Rekor
+Epilog utama terpisah dari film tiap bab. Epilog dihitung dari hasil **terakhir yang selesai** dari sembilan lift, RSJ Tsukishiro, Shinkansen, Kuil Akatsuki, Kurotake, KRL Sentral, Kiri no Yado, dan terminal pertama bus. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah mencapai terminal bus,
 ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru.
 
 | Total selamat | Indonesia | English | 日本語 |
 | --- | --- | --- | --- |
-| 0–166 | Akhir buruk | Bad Ending | バッドエンド |
-| 167–332 | Akhir biasa | Normal Ending | ノーマルエンド |
-| 333 | Akhir sejati | True Ending | トゥルーエンド |
+| 0–183 | Akhir buruk | Bad Ending | バッドエンド |
+| 184–367 | Akhir biasa | Normal Ending | ノーマルエンド |
+| 368 | Akhir sejati | True Ending | トゥルーエンド |
 
 ## Bab 09 · Di atas plafon RSJ Tsukishiro
 
@@ -806,7 +820,7 @@ untuk membuka Sekolah. Skor berlanjut melewati terminal dan rekor tersimpan
 meski hantu masuk setelah penumpang ke-25 naik. Putaran pertama hanya
 memuat 24 orang, jadi lanjutkan perjalanan setelah terminal.
 
-Di bus dan KRL, angka di kiri bawah menunjukkan jumlah yang naik dalam
+Di bus dan KRL Malam, angka di kiri bawah menunjukkan jumlah yang naik dalam
 permainan ini dan target untuk membuka bab di atasnya. Gembok terbuka
 saat bab itu bisa dimainkan. Setelah melewati target, penghitung terus
 bertambah. Centang yang diperoleh sebelum kenaikan target tetap berlaku.
@@ -815,7 +829,7 @@ Pukul 03.17, bus tanpa pengemudi meninggalkan pabrik. Di antara apartemen
 dan pertokoan yang tutup, bus berhenti di halte berkursi, halte bertiang
 dan perempatan. Di terminal, penumpang turun dan bus otomatis berangkat
 lagi dengan rute acak. Perjalanan berlanjut selama hantu belum masuk.
-Di terminal bus atau stasiun akhir KRL, pilih **Akhiri perjalanan** untuk
+Di terminal bus atau stasiun akhir KRL Malam, pilih **Akhiri perjalanan** untuk
 melihat hasil. Permainan tetap berjalan selama pilihan ini tampil.
 
 Setiap orang yang naik menambah satu poin. Skor dan tingkat kesulitan terus
@@ -1277,6 +1291,7 @@ kurangi gerakan pada perangkat untuk mematikan guncangan dan percikan.
 - `freight.js` mengatur rute Menara Kasumi, pintu kisi, cuaca, dan penanda hantu pekerja.
 - `shop.js` mengatur waktu, pengunjung, risiko mengintip dan mekanisme pintu gulung. `shopview.js` menampilkan toko, celah pintu, sosok dan adegan fajar.
 - `forest.js` mengatur Stasiun Janggal dengan tiga peron di `lostPlatform.webp`, pose tubuh di `lostSpirits.webp` dan ekspresi di `lostFaces.webp`.
+- `metro.js` mengatur perjalanan Yomikawa, kereta seberang, dan perpindahan penumpang. Asetnya ada di `metroCars.webp`, `metroStops.webp`, `metroCast.webp`, dan `metroFaces.webp`.
 - `rail.js` mengatur rute, sinyal, pintu geser, pemandangan dan penumpang KRL. Asetnya ada di `carriage.webp`, `villagers.webp`, `platforms.webp`, `railGhosts.webp` dan `railLine.webp`.
 - `bus.js` mengatur rute, antrean, serangan, dan waktu penjemputan. `busview.js` menggambar kabin, gerak jalan, pintu lipat, dan penumpang dari `coach.webp`, `road.webp`, `city.webp` serta aset khusus bus di `ridersA.webp`, `ridersB.webp`, `nightA.webp`, `nightB.webp`, `rising.webp`, `pursuit.webp` dan `straps.webp`.
 - `cinema.js` menampilkan panduan, pemilihan bab dan prolog dengan potret malam di `placesA.webp` dan `placesB.webp`.

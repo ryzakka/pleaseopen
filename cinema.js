@@ -19,6 +19,7 @@ const districts = [
 ];
 function streetAddress(n) {
   if(n===16)return ["長野県黒岳温泉3丁目1番7号","3-1-7 Kurotake Onsen, Nagano"];
+  if(n===17)return ["黄泉川市中央区北町1丁目4番7号","1-4-7 Kitamachi, Chuo-ku, Yomikawa"];
   if(n===15)return ["長野県黒岳山麓駅2丁目1番6号","2-1-6 Kurotake Sanroku, Nagano"];
   const [area, roman, block] = districts[n];
   const [a, b, c] = block.split("-");
@@ -31,6 +32,7 @@ if (typeof module !== "undefined") module.exports = { streetAddress };
 
 // The same 3:2 negatives are used in the selector, strip and opening shot.
 function streetPhoto(g, n) {
+  if(n===17)return metroPhoto(g,0);
   if(n===innId)return innPhoto(g,0);
   if(n===ropeId)return ropePhoto(g);
   if(n===shrineId)return shrineStill(g,art.shrineYard);
@@ -52,6 +54,7 @@ function printTile(g, sheet, n) {
     0, 0, g.canvas.width, g.canvas.height);
 }
 function hallPhoto(g, n) {
+  if(n===17)return metroPhoto(g,6);
   if(n===innId)return innPhoto(g,2);
   if(n===ropeId)return ropePhoto(g,"close");
   if(n===shrineId)return shrineStill(g,art.shrineHall);
@@ -65,8 +68,9 @@ function hallPhoto(g, n) {
   g.drawImage(image, x, y + (h - height) * 0.44, w, height, 0, 0, g.canvas.width, g.canvas.height);
 }
 function lessonPhoto(g, page) {
+  if(page===11)return metroPhoto(g,4);
   const { width: w, height: h } = g.canvas;
-  if (page===11)return innPhoto(g,1);
+  if (page===12)return innPhoto(g,1);
   if (page===10)return ropePhoto(g,"close");
   if (page===9)return shrineLesson(g);
   if (page===6) return ventPhoto(g);
@@ -96,6 +100,7 @@ function lessonPhoto(g, page) {
 // Detail inserts keep the viewpoint of the witness. The original twelve
 // locations each have a painted cutaway on the absence contact sheet.
 function witnessPhoto(g,n){
+  if(n===17)return metroPhoto(g,7);
   const {width:w,height:h}=g.canvas;
   if(n===ventId)return ventStill(g,3,art.ventFilm,w,h);
   if(n===shinkId)return shinkPhoto(g,1);
@@ -144,7 +149,7 @@ function printStill(screen, n, tutorial = false, interior = false) {
 function slate(id, left, right) {
   el(id).replaceChildren(left, document.createElement("i"), right);
 }
-const reelNumerals = [..."一二三四五六七八九十","十一","十二","十三","十四","十五","十六","十七"];
+const reelNumerals = [..."一二三四五六七八九十","十一","十二","十三","十四","十五","十六","十七","十八"];
 function setPrint(canvas, n, tutorial) {
   const frame = canvas.parentElement;
   let inscription = frame.querySelector(".inscription");
@@ -154,7 +159,7 @@ function setPrint(canvas, n, tutorial) {
     inscription.lang = "ja";
     frame.append(inscription);
   }
-  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子","索道","霧の宿"][n]
+  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子","索道","乗換","霧の宿"][n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
   seal.textContent = reelNumerals[tutorial?n:chapterNumber(n)-1];
@@ -263,10 +268,10 @@ function chapterCard(n) {
   el("warning").hidden = !el("warning").textContent;
   el("enter").disabled = locked || !ready;
   el("chapterGuide").hidden = locked || !ready;
-  el("enter").textContent = !ready ? words.loading : n===innId ? words.inn.enter : n===ropeId ? words.rope.enter : n===shrineId ? words.shrine.enter : n===shinkId ? words.shink.enter : n===ventId ? words.vent.enter : n === shopId ? words.shop.enter : n === 7 ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
+  el("enter").textContent = !ready ? words.loading : n===innId ? words.inn.enter : n===ropeId ? words.rope.enter : n===shrineId ? words.shrine.enter : n===shinkId ? words.shink.enter : n===ventId ? words.vent.enter : n === shopId ? words.shop.enter : isRail(n) ? words.rail.enter : n === 6 ? words.bus.enter : words.enter;
   el("record").textContent = n === shopId ? words.shop.record(logbook.record(n))
     : milestones[n] ? words.bus.record(logbook.record(n))
-    : logbook.record(n) == null ? n===innId ? words.inn.goal : n===ropeId ? words.rope.goal : n===shrineId ? words.shrine.goal : n===shinkId ? words.capacity(c.target)+"  /  08 → 01" : n===ventId ? words.ventRecord(Vent.rooms,c.target) : words.capacity(c.target) + (n===mineId ? "  /  B50\u00a0↑\u00a000" : "  /  50 → 01")
+    : logbook.record(n) == null ? n===17 ? words.capacity(c.target)+"  /  "+c.surface : n===innId ? words.inn.goal : n===ropeId ? words.rope.goal : n===shrineId ? words.shrine.goal : n===shinkId ? words.capacity(c.target)+"  /  08 → 01" : n===ventId ? words.ventRecord(Vent.rooms,c.target) : words.capacity(c.target) + (n===mineId ? "  /  B50\u00a0↑\u00a000" : "  /  50 → 01")
     : words.record(logbook.latest[scoreSlot(n)], logbook.record(n), c.target);
   setPrint(el("photo"), n, false);
   filmstrip(false, n);
@@ -509,6 +514,7 @@ function lastPortrait(actor, location, faces) {
   if (cast===9 && actor.portrait!=null)
     return ["rescueFaces",actor.portrait%2,actor.portrait>>1,2,2];
   if (cast === 9) return ["siteFaces", actor.role % 2, actor.role >> 1, 2, 2];
+  if (cast === 17) return ["metroFaces",actor.role%2,actor.role>>1,2,2];
   if (cast === 7) return ["railGhosts", actor.role % 2, actor.role >> 1, 2, 2];
   if (cast === 6) {
     const column = faces.indexOf(actor.face);
@@ -528,7 +534,9 @@ function lastPassenger(g, actor) {
   const [name, col, row, cols, rows] = lastPortrait(actor, chapter, nightFaces);
   const w = g.canvas.width, h = g.canvas.height;
   // Darken the actual hall or stop around the portrait.
-  if (stop.forest) {
+  if (stop.forest && chapter===metroId) {
+    metroPhoto(g,[7,5,2][stop.hall]);
+  } else if (stop.forest) {
     g.drawImage(art.lostPlatform, 321, 418 * stop.hall + 5, 612, 408, 0, 0, w, h);
   } else {
     const [sheet, tile] = locationTile(chapter, stop.hall);
@@ -579,7 +587,7 @@ function lastPassenger(g, actor) {
 // epilogue must never replace the ghost, the score or the surviving cast.
 function prepareResult(lost, landing) {
   const c = chapters[chapter];
-  const bus = !isLift(chapter) && chapter!==ventId && chapter!==shinkId && chapter!==shrineId && !singleSwitch(chapter);
+  const bus = chapter===6 || chapter===7;
   const status = lost ? "lost" : bus ? "stopped" : !missed ? "saved"
     : passengers.length ? "arrived" : "empty";
   el("result").dataset.end = status;
@@ -616,6 +624,7 @@ function prepareResult(lost, landing) {
     else printTile(g,art.ventFilm,missed?3:2);
   } else if (chapter === shopId) shopResultPhoto(g, lost);
   else if (lost) lastPassenger(g, killer);
+  else if (chapter===17) metroPhoto(g,missed ? 7 : 8);
   else if (bus) streetPhoto(g, chapter);
   else {
     // Recompose the same evacuation for a taller print, with the first

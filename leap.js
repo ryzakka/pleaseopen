@@ -305,7 +305,7 @@ function leapAudio(j, before, now) {
 
 function leapPlane(left,hall) {
   if (chapter===6) return Perspective.pavement(Perspective.project(.86*left,Perspective.bus),hall);
-  return Perspective.project(.86*left,chapter===7 ? Perspective.rail : Perspective.lift);
+  return Perspective.project(.86*left,isRail(chapter) ? Perspective.rail : Perspective.lift);
 }
 function leapFloor(j,time,hall) {
   return leapPlane(Leap.pose(j,time).left,hall).feet;
@@ -363,7 +363,7 @@ function drawLeaper(g,j,time,width,height,hall) {
 // Use the same walk frames as the local residents, commuters and staff.
 function leapUniform(role, phase) {
   const actor = {role,cast:chapter};
-  if (chapter===7) return villageFrame(actor,phase,false,false);
+  if (isRail(chapter)) return villageFrame(actor,phase,false,false);
   if (chapter===shopId) {
     const frame = [0,1,0,2][Math.floor(phase)%4];
     return [role<3 ? art.shopCast : art.shopStaff,...shopperFrames[role][frame]];

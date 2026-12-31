@@ -208,14 +208,15 @@ function railChaseLight(a, age) {
 function openRailDoors() {
   if (activeSignal()) return pressSignal(true);
   if (state === "visit" && stop.forest) return pressForest(true);
-  if (chapter !== 7 || state !== "platform") return;
+  if (!isRail(chapter) || state !== "platform") return;
   el("railOpen").disabled = true;
   state = stop.terminal ? "exit" : "visit";
-  if (stop.terminal) el("endRun").hidden = false;
+  if (stop.terminal && chapter===7) el("endRun").hidden = false;
   el("hint").textContent = stop.terminal ? words.rail.exit : "";
   t = 0;
   fx.door(true);
-  fx.platform(stop.hall);
+  if (chapter===metroId) fx.metroTrain(stop.traffic,stop.side);
+  else fx.platform(stop.hall);
 }
 
 function railTerminalReady() {
@@ -251,6 +252,7 @@ function railKeys(left = el("openKey"), right = el("key")) {
 
 function villageFrame(actor, step, ghost, running, rear = false) {
   const pose = rear ? 3 : ghost ? (running ? 5 : 4) : running ? 2 : Math.floor(step) % 2;
+  if (actor.cast===17) return metroFrame(actor.role,pose,step);
   const center = [180,411,636,874,1106,1345][pose];
   const y = [0,256,513,768,1024];
   return [art.villagers, center-97, y[actor.role], 194, y[actor.role+1]-y[actor.role],
@@ -258,6 +260,7 @@ function villageFrame(actor, step, ghost, running, rear = false) {
 }
 
 function railScare(actor, zoom, shake) {
+  if (actor.cast===17 && !actor.signal) return metroScare(actor,zoom,shake);
   const img = actor.signal ? art.aoneFaces : art.railGhosts;
   const role = actor.signal?.id ?? actor.role;
   const size = 560 + zoom * 286;
@@ -276,6 +279,7 @@ function railQueue(level, age) {
   const layers=Perspective.layers();
   for (let i = level.actors.length - 1; i >= 0; i--) {
     const a = level.actors[i];
+    if (a.crossing && age<a.start) continue;
     if (a.paired) {
       if (a.kind==="H") queueStruggle(layers,level.clash,age);
       continue;
@@ -290,6 +294,14 @@ function railQueue(level, age) {
     const m = a.chase ? chaseMotion(a, age) : busWalk(a, Math.min(age, a.at));
     if (m.hidden && (a.chase || !reduced)) continue;
     const projection=Perspective.transit(7,a,level.hall,m.u);
+    if (a.crossing) {
+      const walk=smooth(m.u/.5);
+      const x=metroDoor(level);
+      m.x=x+(railLane(a,m)-x)*walk;
+      projection.height+=(79-projection.height)*(1-walk);
+      projection.feet+=(343-projection.feet)*(1-walk);
+      m.light=Math.max(.58,m.light)*smooth((age-a.start)/.19);
+    }
     layers.add(projection.feet,()=>railPerson(a,m,age,level.actors[i-1],projection));
   }
   layers.draw();
@@ -297,13 +309,19 @@ function railQueue(level, age) {
 
 function railPerson(a,m,age,leader,{height,feet,p}) {
   const stride = Math.sin(m.phase * Math.PI / 2);
-  const h = height * chapters[7].height[a.role];
+  const h = height * chapters[chapter].height[a.role];
   let x = m.x ?? railLane(a, m);
   if (a.chase === "shadow" && age < a.reveal) {
     x += (railLane(leader, busWalk(leader, age)) - 480) * smooth((a.reveal - age) / .41);
   }
   if (a.signal && m.ghost) {
     return drawSignalSpirit(a,m,x,feet,p,age,height);
+  }
+  if (a.cast===17) {
+    ctx.fillStyle="#04060887";
+    ctx.beginPath();
+    ctx.ellipse(x,feet,h*.15,h*.023,0,0,Math.PI*2);
+    ctx.fill();
   }
   const rect = villageFrame(a, m.phase, m.ghost, m.running);
   const lift=h*(m.running ? .026 : .009)*stride*stride;
@@ -317,17 +335,20 @@ function railPlatform(level, dx, age, clock) {
   ctx.save();
   ctx.translate(dx, 0);
   const hall = level.hall;
-  const [sx, sy, sw, sh] = tileRect(art.platforms, "platforms", hall);
-  ctx.drawImage(art.platforms, sx, sy, sw, sh, 287, 91, 386, 386);
-  // Crossing signals alternate outside the sixth village.
-  if (hall === 5) oddGlow(reduced || clock % 1 < 0.5 ? 324 : 360, 225, 23, "#ed4527aa");
-  if (hall === 7 || hall === 2 || hall === 3) {
-    const snow = hall === 7;
-    ctx.fillStyle = snow ? "#d2e2e9aa" : "#cedeef45";
-    for (let i = 0; i < 78; i++) {
-      const v = reduced ? 0 : clock * (snow ? 0.09 : 1.28) * (0.8 + i % 4 / 7);
-      const x = 292 + grainAt(i,37) * 366 + (snow ? Math.sin(i + v * 8) * 12 : 0);
-      ctx.fillRect(x, 98 + (grainAt(i,51) + v) % 1 * 373, snow ? 2 : 1, snow ? 2 : 9);
+  if (chapter===metroId) metroPlatform(level,age,clock);
+  else {
+    const [sx, sy, sw, sh] = tileRect(art.platforms, "platforms", hall);
+    ctx.drawImage(art.platforms, sx, sy, sw, sh, 287, 91, 386, 386);
+    // Crossing signals alternate outside the sixth village.
+    if (hall === 5) oddGlow(reduced || clock % 1 < 0.5 ? 324 : 360, 225, 23, "#ed4527aa");
+    if (hall === 7 || hall === 2 || hall === 3) {
+      const snow = hall === 7;
+      ctx.fillStyle = snow ? "#d2e2e9aa" : "#cedeef45";
+      for (let i = 0; i < 78; i++) {
+        const v = reduced ? 0 : clock * (snow ? 0.09 : 1.28) * (0.8 + i % 4 / 7);
+        const x = 292 + grainAt(i,37) * 366 + (snow ? Math.sin(i + v * 8) * 12 : 0);
+        ctx.fillRect(x, 98 + (grainAt(i,51) + v) % 1 * 373, snow ? 2 : 1, snow ? 2 : 9);
+      }
     }
   }
   nightAir.draw(ctx,level.scenery,age,287,91,386,386);
@@ -338,7 +359,7 @@ function railPlatform(level, dx, age, clock) {
       if (time < 0 || time >= 3.4) continue;
       const p = time / 3.4;
       const plane=Perspective.project(p*2.54,Perspective.rail);
-      const h=plane.height*chapters[7].height[a.role];
+      const h=plane.height*chapters[chapter].height[a.role];
       ctx.globalAlpha = smooth((1-p)*4);
       sprite(villageFrame(a, time * 5.8, false, false, true),
         480 + (i % 2 ? -1 : 1) * (33 + p * 28), plane.feet, h, 0.8 - 0.42 * p);
@@ -358,7 +379,9 @@ function railLandscape(stop, moving, u, elapsed, clock) {
     ctx.save();
     ctx.translate(far + i * 768, 0);
     if (flip) ctx.scale(-1, 1);
-    ctx.drawImage(art.railLine, road % 2 * 768 + 3, (road >> 1) * 512 + 3,
+    if (chapter===metroId) {
+      ctx.drawImage(art.metroStops,road%3*418+39,Math.floor(road/3)*418+45,340,209,-384,42,768,512);
+    } else ctx.drawImage(art.railLine, road % 2 * 768 + 3, (road >> 1) * 512 + 3,
       762,506,-384,42,768,512);
     ctx.restore();
   }
@@ -406,7 +429,7 @@ function railLandscape(stop, moving, u, elapsed, clock) {
       ctx.fillRect(0,0,960,540);
       if (stop.ride === "reflection") {
         ctx.globalAlpha = show * 0.48;
-        sprite(villageFrame({role:stop.number%4},0,true,false), 532,624,485,0.96);
+        sprite(villageFrame({role:stop.number%4,cast:chapter},0,true,false), 532,624,485,0.96);
       }
     }
     ctx.restore();
@@ -441,7 +464,7 @@ function railDoors(closed, forest) {
     ctx.fillRect(0,0,5,380);
     ctx.fillStyle="#a7a497";
     ctx.fillRect(6,0,1.5,380);
-    ctx.fillStyle="#203b34";
+    ctx.fillStyle=chapter===metroId?"#512329":"#203b34";
     ctx.fillRect(8,288,152,19);
     ctx.fillStyle="#c49f5d";
     ctx.fillRect(8,310,152,3);
@@ -462,6 +485,13 @@ function renderRail(stop, t, practiceClosed) {
     isFinite(shut) ? smooth((t - shut) / closing) : 1 - smooth(t / opening));
   ctx.drawImage(art.carriage,0,0,960,540);
   makerPlate(ctx, 326, 71, 39);
+  if (chapter===metroId) {
+    ctx.fillStyle="#161818";
+    ctx.fillRect(583,59,62,28);
+    ctx.fillStyle="#bdaf8e";
+    ctx.font="bold 14px Mono";
+    ctx.fillText("中央行",592,79);
+  }
   ctx.fillStyle="#050c12" + (moving && stop.ride === "tunnel" ? "91" : "4b");
   ctx.fillRect(0,0,960,540);
   ctx.save();
@@ -541,7 +571,7 @@ function renderRail(stop, t, practiceClosed) {
     const a=stop.actors[i],age=elapsed-a.at;
     if (a.kind!=="H" || age<0 || age>1 || blocked(a)) continue;
     const phase=busWalk(a,a.at).phase+age*5.7;
-    const height=(335+371*age)*chapters[7].height[a.role];
+    const height=(335+371*age)*chapters[chapter].height[a.role];
     sprite(villageFrame(a,phase,false,a.runAt<a.at),480+a.lane*smooth(age)*750,
       472+age*194-9*Math.abs(Math.sin(age*6.28)),height,1-age*0.64,g);
   }

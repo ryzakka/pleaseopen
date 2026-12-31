@@ -1126,7 +1126,7 @@ const fx = (() => {
     },
     building(chapter) {
       cut();
-      voice = chapter===16 ? {type:"shrine",buzz:209,flutter:.77,hum:.09} : chapter===15 ? {type:"rope",buzz:312,flutter:2.8,hum:.41} : chapter===14 ? {type:"shrine",buzz:165,flutter:.45,hum:.06} : chapter===13 ? {type:"train",buzz:528,flutter:3.8,hum:1.05} : chapter === 12 ? {type:"duct",buzz:779,flutter:3.5,hum:.81} : chapter === 11 ? {type:"chain",buzz:1117,flutter:4.46,hum:.89,drive:61,joint:.52,bell:733} : chapter === 10 ? {type:"cage",buzz:639,flutter:7.8,hum:.93,drive:39,joint:.77,bell:315} : chapter === 9 ? {type:"cage", buzz:832, flutter:5.7, hum:.82, drive:47, joint:.66, bell:392} : chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : chapter === 7 ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
+      voice = chapter===16 ? {type:"shrine",buzz:209,flutter:.77,hum:.09} : chapter===15 ? {type:"rope",buzz:312,flutter:2.8,hum:.41} : chapter===14 ? {type:"shrine",buzz:165,flutter:.45,hum:.06} : chapter===13 ? {type:"train",buzz:528,flutter:3.8,hum:1.05} : chapter === 12 ? {type:"duct",buzz:779,flutter:3.5,hum:.81} : chapter === 11 ? {type:"chain",buzz:1117,flutter:4.46,hum:.89,drive:61,joint:.52,bell:733} : chapter === 10 ? {type:"cage",buzz:639,flutter:7.8,hum:.93,drive:39,joint:.77,bell:315} : chapter === 9 ? {type:"cage", buzz:832, flutter:5.7, hum:.82, drive:47, joint:.66, bell:392} : chapter === 8 ? {type:"shop",buzz:1460,flutter:2.5,hum:.96} : (chapter === 7 || chapter === 17) ? {type:"train",buzz:664,flutter:4.7,hum:1.13} : chapter === 6 ? {type:"bus",buzz:747,flutter:5.3,hum:1.24,drive:58,bell:883} : liftSounds[chapter];
       if (!ac) return;
       // Retune the shared lamp even if the player switches chapters on mute.
       const now = ac.currentTime;
@@ -1259,7 +1259,7 @@ const fx = (() => {
         play(94,37,3.65,.066,.52,false,out,.68);
         return;
       }
-      if([6,7,13].includes(scene)){
+      if([6,7,13,17].includes(scene)){
         play(75,48,4.9,.113,0,false,out,.34);
         play(1950,562,2.4,.129,.19,true,out,.31);
         for(const delay of [1.2,1.31,2.21,2.32])knock(delay,.059,out);
@@ -1925,6 +1925,19 @@ const fx = (() => {
         }
       } else if (event === "tunnel") play(85,330,1.7,0.33,0,true,master,0.25);
       else { knock(0,0.18); knock(0.32,0.08); }
+    },
+    metroTrain(mode,side) {
+      if (!ac || muted || !mode) return;
+      const ear = ac.createStereoPanner(), now = ac.currentTime;
+      ear.connect(master);
+      ear.pan.setValueAtTime(mode==="depart" ? 0 : side*.85,now);
+      ear.pan.linearRampToValueAtTime(mode==="transfer" ? 0 : -side*.85,now+1.9);
+      sample("passing",mode==="pass" ? .48 : .3,ear,{group:"hall",rate:mode==="pass" ? .93 : 1.14});
+      if(mode==="transfer") {
+        play(1850,390,1.3,.058,.36,false,ear,.3);
+        knock(1.72,.18,ear);
+        play(320,180,.46,.15,1.79,true,ear);
+      }
     },
     platform(hall) {
       if (!ac || muted) return;

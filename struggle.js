@@ -103,7 +103,7 @@ const Struggle = (() => {
 
 function struggleFrame(a, phase, ghost, running) {
   if ((a.cast===3 || a.cast===5) && running && !ghost) return escapeFrame(a,phase);
-  return a.cast===7 ? villageFrame(a,phase,ghost,running) :
+  return (a.cast===7 || a.cast===17) ? villageFrame(a,phase,ghost,running) :
     castFrame(a,a.cast===10 ? phase*2 : phase,ghost);
 }
 
