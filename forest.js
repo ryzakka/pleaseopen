@@ -112,7 +112,7 @@ function forestControls(e, now) {
 
 function pressForest(green) {
   const e = stop.forest;
-  if (busPause.open || state !== "visit" || !forestTap(e, t, green)) return;
+  if (state !== "visit" || !forestTap(e, t, green)) return;
   const next = forestCue(e);
   fx.railPulse(green, !next || next.green !== green);
   forestControls(e, t);

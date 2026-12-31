@@ -14,7 +14,7 @@ dan hilang saat obrolan dibuka.
 Di pemilihan bab dan saat bermain, hingga sepuluh pesan terbaru tampil di kanan
 atas sesuai ruang layar. Pilih *Ketuk untuk mengetik* untuk menampilkan kolom
 pesan dan tombol kirim. Setelah pesan terkirim, keduanya disembunyikan lagi.
-Ketuk ikon kecil untuk membaca riwayat. Permainan dijeda selama panel terbuka.
+Ketuk ikon kecil untuk membaca riwayat. Permainan tetap berjalan saat panel terbuka.
 
 Di ponsel, teks dan tombol chat mengikuti tepi kanan layar. Ikon perbesar
 membuka Komunitas layar penuh tanpa menghapus draf pesan. Esc menutup obrolan.
@@ -256,7 +256,7 @@ jika penyimpanan lokal tersedia. Progres lama tetap berlaku, tetapi slot baru
 terisi setelah bab dimainkan kembali. Sesi uji memiliki arsip sementara sendiri.
 
 Jika hantu masuk, layar hasil menampilkan potret sosok yang masuk beserta
-lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan dari menu jeda
+lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan di terminal
 menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
@@ -756,8 +756,8 @@ Pukul 03.17, bus tanpa pengemudi meninggalkan pabrik. Di antara apartemen
 dan pertokoan yang tutup, bus berhenti di halte berkursi, halte bertiang
 dan perempatan. Di terminal, penumpang turun dan bus otomatis berangkat
 lagi dengan rute acak. Perjalanan berlanjut selama hantu belum masuk.
-Ketuk ikon jeda atau tekan **P** untuk melihat statistik, melanjutkan
-permainan, atau mengakhiri perjalanan.
+Di terminal bus atau stasiun akhir KRL, pilih **Akhiri perjalanan** untuk
+melihat hasil. Permainan tetap berjalan selama pilihan ini tampil.
 
 Setiap orang yang naik menambah satu poin. Skor dan tingkat kesulitan terus
 bertambah melewati terminal. Rekor penumpang disimpan di peramban,
@@ -808,7 +808,7 @@ bertugas mengoperasikan pintu gerbong KRL pedesaan.
   tidak ikut dihitung. Perjalanan berakhir jika hantu berhasil masuk.
 - Di Kamisato, buka pintu untuk menurunkan penumpang. Setelah semua turun,
   tutup pintu untuk memulai putaran berikutnya.
-- **Spasi** mengoperasikan pintu sesuai tahap perjalanan. **P** membuka jeda.
+- **Spasi** mengoperasikan pintu sesuai tahap perjalanan.
 
 Setiap putaran melewati delapan desa dalam urutan acak, kemudian Kamisato.
 Jarak waktu antara penumpang dan pengejar menyusut seiring bertambahnya
@@ -899,10 +899,14 @@ pemadaman dan kedipan. Bayangan, sorot merah atau ketukan berbalas dapat muncul
 di satu lantai lain. Kedua kejadian dipisahkan sedikitnya dua pemberhentian biasa
 dan tidak muncul pada dua pemberhentian pertama atau di lobi.
 
-## Kabin lift 03
+## Tampilan permainan
 
-Di kiri atas layar ada ikon suara dan layar penuh. Ikon orang di kiri bawah
-menunjukkan jumlah penumpang yang sudah masuk dibandingkan dengan target bab.
+Semua bab menempatkan ikon suara dan layar penuh di kiri atas. Ikon orang
+di kiri bawah menunjukkan jumlah yang sudah selamat dan target bab. Pada
+minimarket, total 18 orang bisa diselamatkan. Bertahan hingga fajar tetap
+menjadi syarat menyelesaikan bab.
+
+## Kabin lift 03
 
 Nama gedung tertera di atas indikator lantai. Di layar lebar, panel kanan
 memuat nomor pemberhentian yang dipilih secara acak untuk perjalanan ini.

@@ -314,7 +314,10 @@ function ventSound(name) {
     if(!reduced)fx.aftershock(target.scare.type,target.scare.late);
     return;
   }
-  if(name==="saved") passengers.push(ventVisit.room.actor);
+  if(name==="saved") {
+    passengers.push(ventVisit.room.actor);
+    showCount(passengers.length);
+  }
   if(name==="step") fx.step(Math.max(.4,ventVisit.room.reach-ventVisit.age)*2,ventVisit.room.side*.38);
   else fx.duct(name,ventVisit.room.side,passengers.length,Vent.pressure(ventVisit));
 }
@@ -352,8 +355,6 @@ function ventControls(v=ventVisit,practice=false) {
     closeButton.setAttribute("aria-label",grille);
     ventKey(el("key"),sealed?"open":"close");
   }
-  if(!practice && el("aboard").textContent!==digits(passengers.length))
-    el("aboard").textContent=digits(passengers.length);
   if(help) {
     // Rescue practice and real rescues share one deadline across both actions.
     const hold=Vent.holding(v), index=!hold && r.hold ? 1 : 0;
@@ -381,14 +382,11 @@ function startVent() {
   shut=Infinity;
   cab.classList.remove("breach");
   closeButton.classList.remove("pushed","stageWait");
-  el("capacity").textContent="/"+Vent.goal;
-  el("pauseBus").hidden=false;
-  el("pauseBus").setAttribute("aria-label",words.bus.pause);
   fx.building(ventId);
   enterVentRoom();
 }
 function pressVent() {
-  if(state==="visit" && !busPause.open && Vent.press(ventVisit,ventSound)) ventControls();
+  if(state==="visit" && Vent.press(ventVisit,ventSound)) ventControls();
 }
 function updateVent(dt) {
   t+=dt;

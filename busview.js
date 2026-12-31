@@ -33,14 +33,7 @@ function fitBus() {
   layout = { tall: portrait, aspect: 1, width: w, height: h };
   cab.classList.toggle("portrait", portrait);
   cab.style.setProperty("--u", Math.max(0.82, cab.clientHeight / h) + "px");
-  cab.style.setProperty(
-    "--meter",
-    Math.min(1.5, Math.max(0.9, cab.clientWidth / 940)) + "px",
-  );
-  cab.style.setProperty(
-    "--hud",
-    Math.min(1.32, Math.max(1, cab.clientHeight / 750)) + "px",
-  );
+  fitHud(cab, cabinLayout(cab.clientWidth,cab.clientHeight));
   el("boarding").hidden = true;
 }
 function busButton(canvas) {

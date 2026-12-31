@@ -324,7 +324,6 @@ function shinkControls(v){
   if(!v.practice){
     const label=shinkLabel(v);
     if(el("ventNumber").textContent!==label)el("ventNumber").textContent=label;
-    if(el("aboard").textContent!==digits(passengers.length))el("aboard").textContent=digits(passengers.length);
   }
   if(live && !last){
     const action=active.wait?"stop":active.hold?v.source==null?"hold":"keep":"tap";
@@ -340,6 +339,7 @@ function shinkControls(v){
 function shinkSound(name,a){
   if(name==="saved"){
     passengers.push(a);
+    showCount(passengers.length);
     fx.board(a.lane,false,true);
   }else if(name==="lost"){
     killer=a;
@@ -366,9 +366,6 @@ function startShink(){
   state="visit";killer=null;shut=Infinity;
   cab.classList.remove("breach");
   closeButton.classList.remove("pushed","stageWait");
-  el("capacity").textContent="/"+Shink.goal;
-  el("pauseBus").hidden=false;
-  el("pauseBus").setAttribute("aria-label",words.bus.pause);
   fx.building(shinkId);
   enterShink();
 }

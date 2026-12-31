@@ -208,9 +208,10 @@ function railChaseLight(a, age) {
 function openRailDoors() {
   if (activeSignal()) return pressSignal(true);
   if (state === "visit" && stop.forest) return pressForest(true);
-  if (chapter !== 7 || state !== "platform" || busPause.open) return;
+  if (chapter !== 7 || state !== "platform") return;
   el("railOpen").disabled = true;
   state = stop.terminal ? "exit" : "visit";
+  if (stop.terminal) el("endRun").hidden = false;
   el("hint").textContent = stop.terminal ? words.rail.exit : "";
   t = 0;
   fx.door(true);

@@ -108,7 +108,7 @@ function activeSignal() {
 
 function pressSignal(green) {
   const a = stop.pursuer;
-  if (busPause.open || !tapSignal(a, t, green)) return;
+  if (!tapSignal(a, t, green)) return;
   const next = signalCue(a, t);
   fx.railPulse(green, !next?.ready || next.green !== green);
   signalControls(a);

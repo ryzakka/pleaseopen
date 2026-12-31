@@ -14,11 +14,11 @@ function cabinLayout(width, height) {
   const bottom = h - bar / 2;
   const rect = (cx, cy, bw, bh) => [cx - bw / 2, cy - bh / 2, bw, bh];
   // Floating icons use screen-sized hit targets even in short landscape.
-  const unit = Math.min(1.45, Math.max(1, scale)) / scale;
-  const edge = (tall ? 6 : 10) * unit;
+  const unit = Math.min(1.32, Math.max(1, height / 620)) / scale;
+  const edge = 8 * unit;
   // Fit the counter to the space left of the console or the doorway.
   const counterSpace = tall ? w / 2 - 72 : center - vw / 2 - 3;
-  const meter = Math.min(unit, counterSpace / 106);
+  const meter = Math.min(unit, Math.max(.82, width / 400) / scale, counterSpace / 106);
   const keySize = Math.max(64, 44 / scale);
   const displayX = tall ? w / 2 - 14 : panel;
   const displayY = tall ? bottom + 9 : 103;
@@ -37,7 +37,7 @@ function cabinLayout(width, height) {
     destinations: tall
       ? rect(w / 2 + 58, bottom, 51, 51)
       : rect(panel, 248, 98, 232),
-    count: [16 * meter, h - 44 * meter, 88 * meter, 32 * meter],
+    count: [17 * meter, h - 45 * meter, 88 * meter, 32 * meter],
     meter,
     close: tall
       ? rect(w / 2 + 120, bottom, 68, 68)
@@ -68,6 +68,23 @@ function floorPanel(stops, index, tall) {
 }
 if (typeof module !== "undefined") module.exports = { cabinLayout, floorPanel };
 
+// Use the same safe-area rectangle and the same two corner anchors for
+// every scene, even when its painting uses a different coordinate system.
+function fitHud(cab, layout) {
+  const { scale, meter, unit } = layout;
+  cab.style.setProperty("--meter", meter * scale + "px");
+  cab.style.setProperty("--hud", unit * scale + "px");
+  for (const key of ["count","tools"]) {
+    const elem = cab.querySelector(key === "tools" ? ".tools" : "#count");
+    if (!elem) continue; // Rehearsals have their own back control.
+    const [x, y, w, h] = layout[key];
+    Object.assign(elem.style, {
+      left: x * scale + "px", top: y * scale + "px",
+      width: w * scale + "px", height: h * scale + "px",
+    });
+  }
+}
+
 function fitCabin(cab, elevator) {
   const { clientWidth: width, clientHeight: height } = cab;
   if (!width || !height) return;
@@ -75,20 +92,16 @@ function fitCabin(cab, elevator) {
   const { scale, tall } = layout;
   cab.classList.toggle("portrait", tall);
   cab.style.setProperty("--u", scale + "px");
-  cab.style.setProperty("--meter", layout.meter * scale + "px");
-  cab.style.setProperty("--hud", layout.unit * scale + "px");
+  fitHud(cab,layout);
   for (const key of [
     "view",
     "cabSite",
     "readout",
     "destinations",
-    "count",
     "close",
-    "tools",
     "hint",
   ]) {
-    const elem = cab.querySelector(key === "tools" ? ".tools" : "#" + key);
-    if (key === "tools" && !elem) continue; // Training has its own back control.
+    const elem = cab.querySelector("#" + key);
     const [x, y, w, h] = layout[key];
     Object.assign(elem.style, {
       top: y * scale + "px",

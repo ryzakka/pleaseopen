@@ -87,7 +87,7 @@ const languages = {
       ["Kenali hantu", "Perhatikan mata, leher, dan senyum. Waspadai langkah tanpa sosok, perempuan dengan boneka, dan murid yang merayap.", "Hantu bisa ikut meminta tolong. Mulai bab 04, sosok yang duduk membelakangimu bisa tiba-tiba menerkam."],
       ["Tutup pintu", "Ketuk tombol dua segitiga atau tekan spasi. Pintu perlu waktu untuk merapat. Tutup juga saat lorong kosong agar lift turun.", "Saat macet, ikuti hitungan. Berhenti saat merah. Ketuk sesuai irama atau tahan dan lepas di zona terang. Salah tekan mempercepat hantu."],
       ["Minimarket", "Bab 03. Ketuk ▲ untuk membuka sedikit atau tahan agar pintu terus naik. Lepas untuk berhenti. Di ¼, tekan ▲ lagi untuk menerima atau ketuk ▼ sampai rapat untuk menolak.", "Kaki melayang, darah yang naik, atau gerakan kaki tambahan menandakan bahaya. Siapa pun bisa merunduk. Saat macet, ikuti aba-aba ▼."],
-      ["Bus terakhir", "Di bab 05, naikkan sebanyak mungkin penumpang. Setiap kali mereka turun di terminal, bus berangkat lagi. Skor terus bertambah.", "Waspadai sosok yang meniru penumpang. Ketuk ikon jeda atau tekan P untuk berhenti sejenak."],
+      ["Bus terakhir", "Di bab 05, naikkan sebanyak mungkin penumpang. Setiap kali mereka turun di terminal, bus berangkat lagi. Skor terus bertambah.", "Waspadai sosok yang meniru penumpang. Di terminal, pilih Akhiri perjalanan jika ingin berhenti."],
       ["KRL malam", "Di bab 07, tekan hijau untuk membuka pintu di setiap stasiun. Tunggu manusia naik. Tekan jingga untuk menutup sebelum hantu masuk.", "Spasi untuk pintu biasa. Saat disergap, ikuti lampu. Ketuk ← hijau atau → jingga sesuai urutan. Tanda Ⅱ berarti tunggu lampu menyala lagi."],
       ["Di atas plafon","Bab 09. Tombol kisi (Spasi) membuka dan menutup ventilasi. Saat tangan menyala, tahan atau ketuk tombol tangan (↑) sesuai petunjuk. Jika muncul angka, lepas lalu ketuk sebanyak itu.","Awasi wajah dan tangan mereka. Jika hantu masuk, permainan berakhir. Saat ada gangguan, ikuti tombol yang menyala. Jika diminta diam, jangan sentuh keduanya."],
       ["Shinkansen", "Bab 10. Buka pintu dengan tombol kanan (Spasi). Gunakan tangan kiri (↑) untuk melempar koper atau tabung. Ketuk atau tahan sesuai isyarat. Gerbong 00. Ikuti isyarat lempar dan tutup saat sosok menyerang.", "Saat pintu tertahan, ikuti pola kedua tombol. Tutup setelah orang terakhir. Menutup lebih awal akan meninggalkan penumpang. Saat ada yang dicengkeram, ikuti pola lempar untuk membebaskannya."],
@@ -173,7 +173,6 @@ const languages = {
       aboard: "Orang terlindung",
       open: "Naikkan pintu",
       close: "Turunkan pintu",
-      quit: "Akhiri giliran",
       feeds: ["Kasir 03", "Lorong pendingin", "Area bermain", "Gudang belakang"],
       skipFeed: "▲ / ▼ Lewati",
       tail: n => "Ada yang menyusul!  ▼ "+n+"×",
@@ -210,7 +209,6 @@ const languages = {
     },
     bus: {
       terminal: "Terminal",
-      pause: "Jeda",
       end: "Akhiri perjalanan",
       finished: "Akhir perjalanan",
       newBest: "Rekor baru!",
@@ -482,7 +480,7 @@ const languages = {
       ["Kenal pasti hantu", "Perhatikan mata, leher dan senyuman mereka. Awas jika terdengar tapak kaki tanpa kelibat sesiapa, atau terlihat wanita membawa anak patung dan murid yang merangkak.", "Hantu juga boleh merayu minta tolong. Mulai bab 04, orang yang duduk membelakangi anda boleh menerkam secara tiba-tiba."],
       ["Tutup pintu", "Ketik butang dua segi tiga atau tekan bar ruang. Pintu mengambil masa untuk tertutup rapat. Walaupun lorong kosong, tutup pintu supaya lif turun.", "Jika tersekat, ikut kiraan. Berhenti apabila merah. Ketik mengikut rentak atau tahan dan lepas di zon terang. Tersalah tekan, hantu semakin pantas."],
       ["Pasar mini", "Bab 03. Ketik ▲ untuk membuka sedikit atau tahan supaya pintu terus naik. Lepaskan untuk berhenti. Pada bukaan ¼, tekan ▲ lagi untuk membenarkan masuk atau ketik ▼ hingga rapat untuk menolak.", "Kaki terapung, darah mengalir ke atas atau sepasang kaki tambahan menandakan bahaya. Sesiapa pun boleh menunduk. Jika tersekat, ikut isyarat ▼."],
-      ["Bas terakhir", "Dalam bab 05, bawa seramai mungkin penumpang. Setiap kali mereka turun di terminal, bas bergerak semula. Markah terus bertambah.", "Awas, ada yang menyamar sebagai penumpang. Ketik ikon jeda atau tekan P untuk berhenti sebentar."],
+      ["Bas terakhir", "Dalam bab 05, bawa seramai mungkin penumpang. Setiap kali mereka turun di terminal, bas bergerak semula. Markah terus bertambah.", "Awas, ada yang menyamar sebagai penumpang. Pilih Tamatkan perjalanan di terminal jika mahu berhenti."],
       ["Tren malam", "Dalam bab 07, tekan butang hijau untuk membuka pintu di setiap stesen. Tunggu manusia naik. Tekan butang jingga untuk menutup pintu sebelum hantu masuk.", "Tekan bar ruang untuk pintu biasa. Apabila diserang, ikut lampu. Ketik ← hijau atau → jingga mengikut turutan. Apabila Ⅱ muncul, tunggu lampu menyala semula."],
       ["Di atas siling","Bab 09. Butang jeriji (bar ruang) membuka dan menutup lubang udara. Apabila butang tangan (↑) menyala, tekan dan tahan atau ketik mengikut arahan. Jika nombor muncul, lepaskan dan ketik sebanyak itu.","Perhatikan muka dan tangan mereka. Jika hantu masuk, permainan tamat. Ketika diganggu, ikut butang yang menyala. Jika disuruh diam, jangan sentuh kedua-duanya."],
       ["Shinkansen", "Bab 10. Buka pintu di kanan (Spasi). Guna tangan kiri (↑) untuk membaling beg atau alat pemadam api. Ketik atau tahan mengikut isyarat. Koc 00. Ikut isyarat baling dan tutup apabila susuk itu menyerang.", "Jika pintu tersekat, ikut pola kedua-dua butang. Tutup selepas orang terakhir masuk. Penumpang lain akan tertinggal jika ditutup awal. Jika penumpang dicengkam, ikut corak balingan untuk membebaskannya."],
@@ -568,7 +566,6 @@ const languages = {
       aboard: "Orang yang dilindungi",
       open: "Naikkan pintu",
       close: "Turunkan pintu",
-      quit: "Tamatkan syif",
       feeds: ["Kaunter 03", "Lorong peti sejuk", "Ruang permainan", "Stor belakang"],
       skipFeed: "▲ / ▼ Langkau",
       tail: n => "Ada yang ikut!  ▼ "+n+"×",
@@ -605,7 +602,6 @@ const languages = {
     },
     bus: {
       terminal: "Terminal",
-      pause: "Jeda",
       end: "Tamatkan perjalanan",
       finished: "Perjalanan tamat",
       newBest: "Rekod baharu!",
@@ -842,7 +838,7 @@ const languages = {
       ["Spot the ghost", "Check their eyes, necks and smiles. Watch for footprints without a body, a woman carrying a doll and a crawling student.", "Ghosts may beg for help. From chapter 04, a seated figure facing away can suddenly turn and lunge."],
       ["Close the doors", "Tap the two inward triangles or press Space. Allow time for the doors to shut. Close them even when the hall is empty to keep going.", "Match the count and stop on red. Tap on the beat, or hold and release in the bright zone. Mistakes speed up the ghost."],
       ["Minimarket", "Chapter 03. Tap ▲ to lift a little or hold to raise the shutter. Release to stop. At ¼, press ▲ again to admit or tap ▼ until sealed to refuse.", "Floating feet, rising blood or extra moving shoes mean danger. Anyone can crouch. If jammed, follow the ▼ cues."],
-      ["Last bus", "Pick up as many people as you can in chapter 05. Everyone gets off at the terminal, then the bus sets out again. Your score carries over.", "Watch for ghosts copying other riders. Tap pause or press P to take a break."],
+      ["Last bus", "Pick up as many people as you can in chapter 05. Everyone gets off at the terminal, then the bus sets out again. Your score carries over.", "Watch for ghosts copying other riders. Select End run at the terminal to finish your trip."],
       ["Night train", "In chapter 07, press green to open at each station. Let people board, then press orange to close before a ghost gets in.", "Space operates normal doors. During an attack, follow the lights. Tap ← green or → orange in order. At Ⅱ, wait for the light to return."],
       ["Above the ceiling","Chapter 09. Use the grille switch (Space) to open and close the vent. When the hand lights up, hold or tap it (↑) as shown. If a number appears, let go and tap that many times.","Watch their faces and hands. One spirit gets in and it’s over. If interrupted, follow the lit switch. When told to keep still, touch neither switch."],
       ["Shinkansen", "Chapter 10. Open with the right switch (Space). Use the left hand (↑) to throw luggage or an extinguisher. Tap or hold as shown. Car 00. Follow the throw and door cues as the figure attacks.", "If the door jams, follow the cues on both switches. Close after the last person. Closing early leaves the others behind. Follow the throw pattern to free a grabbed passenger."],
@@ -928,7 +924,6 @@ const languages = {
       aboard: "People sheltered",
       open: "Raise shutter",
       close: "Lower shutter",
-      quit: "End shift",
       feeds: ["Checkout 03", "Freezer aisle", "Game corner", "Loading bay"],
       skipFeed: "▲ / ▼ Skip",
       tail: n => "Something followed!  ▼ "+n+"×",
@@ -965,7 +960,6 @@ const languages = {
     },
     bus: {
       terminal: "Terminal",
-      pause: "Paused",
       end: "End run",
       finished: "Route ended",
       newBest: "New record!",
@@ -1237,7 +1231,7 @@ const languages = {
       ["幽霊を見抜く", "目や首、口元に注目。姿のない足跡、人形を抱えた女、床をはう生徒に気をつけてください。", "幽霊も助けを求めます。第04章からは、背を向けて座る人が振り向いて襲うこともあります。"],
       ["扉を閉める", "三角形が向かい合うボタンかスペースキーを押します。閉まるまで時間がかかります。廊下が空でも閉めて下へ進みましょう。", "表示回数だけ押す。赤で止める。拍に合わせるか、長押しして光る範囲で離す。間違うと霊が加速する。"],
       ["閉店後", "第03章。▲を押すと少し開き、長押しで上がり続ける。離すと止まる。¼で一度離し、再び▲で中に入れる。断る時は閉まるまで▼を押す。", "浮いた足、上る血、余分な靴に注意。人間も幽霊もしゃがむ。止まったら▼の合図に従う。"],
-      ["終バス", "第05章はできるだけ多くの人を乗せます。全員が終点で降りても、運行と乗車人数の記録は続きます。", "乗客をまねる幽霊に注意。一時停止ボタンかPキーで休憩できます。"],
+      ["終バス", "第05章はできるだけ多くの人を乗せます。全員が終点で降りても、運行と乗車人数の記録は続きます。", "乗客をまねる幽霊に注意。終点で「運行を終了」を選ぶとゲームを終えられます。"],
       ["終電", "第07章では各駅で緑のボタンを押して扉を開けます。人が乗ったら幽霊が入る前に橙のボタンで閉めましょう。", "通常はスペースで開閉。襲われたら光るボタンを順に押す。緑は左キー、橙は右キー。Ⅱで再点灯を待つ。"],
       ["天井裏","第09章。格子ボタン（スペース）で通気口を開閉する。手のボタン（↑）が光ったら、指示に従って長押しか連打。数字が出たら一度離し、その回数だけ押せ。","顔と手をよく見ろ。霊を一体でも入れたら終わりだ。異変が起きたら光るボタンに従え。「動くな」と出たら両方から手を離せ。"],
       ["新幹線", "第10章。右のボタン（スペース）で扉を開ける。左の手（↑）で鞄や消火器を投げる。表示に従って連打か長押し。 00号車では影が襲ってきたら、合図どおりに投げて扉を閉めよう。", "扉を押さえられたら両方のボタンの合図に従う。最後の一人が通ったら閉めよう。早く閉めると乗客が取り残される。 乗客がつかまれたら、合図に合わせて投げて助けよう。"],
@@ -1323,7 +1317,6 @@ const languages = {
       aboard: "避難者",
       open: "開ける",
       close: "閉める",
-      quit: "勤務を終える",
       feeds: ["レジ 03", "冷凍食品売場", "ゲームコーナー", "搬入口"],
       skipFeed: "▲ / ▼ スキップ",
       tail: n => "何かが追ってきた！ ▼ "+n+"回",
@@ -1360,7 +1353,6 @@ const languages = {
     },
     bus: {
       terminal: "終点",
-      pause: "一時停止",
       end: "運行を終了",
       finished: "運行終了",
       newBest: "記録更新！",
@@ -1632,7 +1624,7 @@ const languages = {
       ["辨认鬼魂", "留意眼睛、脖子和笑容。当心凭空出现的脚印、抱着玩偶的女人和爬行的学生。", "鬼也会求救。从第04章起，背对你坐着的人可能突然转身扑来。"],
       ["关上电梯门", "轻触两个三角形相对的按钮，或按空格键。关门需要时间。即使走廊里没人，也要关门才能继续下行。", "按显示次数点击，红灯时停手。跟着节拍点击，或长按并在亮区松开。按错会让鬼加速。"],
       ["便利店", "第03章。轻触▲将卷帘门升起一点，长按持续升起，松手即停。升到¼时松手，再按▲放人进来，或连按▼直到门完全关上。", "双脚悬空、血滴倒流或多出一双移动的鞋，都意味着危险。谁都可能蹲下。卡住时跟随▼提示。"],
-      ["末班公交", "第05章中，尽量多接乘客。到终点站后，乘客全部下车，公交车会再次出发，人数继续累计。", "当心模仿其他乘客的鬼。轻触暂停按钮或按P键可暂停游戏。"],
+      ["末班公交", "第05章中，尽量多接乘客。到终点站后，乘客全部下车，公交车会再次出发，人数继续累计。", "当心模仿其他乘客的鬼。到终点站后，可选择“结束行程”。"],
       ["夜班电车", "第07章中，每到一站，按绿色按钮开门。等乘客上车，在鬼进来之前按橙色按钮关门。", "平时可用空格键开关车门。遇袭时按顺序点击亮起的按钮。←是绿色，→是橙色。遇到Ⅱ，等灯重新亮起。"],
       ["天花板上","第09章。按格栅键（空格）开关通风口。手掌键（↑）亮起后，按提示长按或连点。出现数字时先松开，再按显示的次数点击。","看清脸和手。放进一个幽灵就会失败。遇到异常时，按提示操作亮起的按键。看到“别动”时，两个键都不要碰。"],
       ["新干线", "第10章。用右键（空格）开门。按左侧手掌键（↑）扔出行李或灭火器。根据提示连点或长按。 在00号车厢，黑影扑来时按提示投掷、关门。", "门被卡住时，根据提示交替使用两个按键。最后一人通过后马上关门。过早关门会落下乘客。 乘客被抓住时，按提示投掷救人。"],
@@ -1719,7 +1711,6 @@ const languages = {
       aboard: "店内避难人数",
       open: "升起卷帘门",
       close: "放下卷帘门",
-      quit: "结束值夜",
       feeds: ["03号收银台", "冷柜区", "游戏区", "卸货区"],
       skipFeed: "▲ / ▼ 跳过",
       tail: n => "有东西跟来了！▼ " + n + "次",
@@ -1760,7 +1751,6 @@ const languages = {
     },
     bus: {
       terminal: "终点站",
-      pause: "暂停",
       end: "结束行程",
       finished: "行程结束",
       newBest: "新纪录！",
@@ -2021,7 +2011,7 @@ const languages = {
       ["귀신 알아보기", "눈과 목, 입가를 살피세요. 주인 없는 발자국, 인형을 안은 여자, 기어 오는 학생을 조심하세요.", "귀신도 살려 달라고 애원합니다. 04장부터는 등을 보이고 앉아 있던 사람이 갑자기 돌아서서 달려들기도 합니다."],
       ["문 닫기", "삼각형 두 개가 마주 보는 버튼이나 스페이스바를 누르세요. 문이 닫히기까지 시간이 걸립니다. 복도가 비어 있어도 문을 닫아야 내려갑니다.", "표시된 횟수만큼 누르고 빨간불에 멈추세요. 박자에 맞추거나 길게 눌렀다가 밝은 구간에서 놓으세요. 실수하면 귀신이 빨라집니다."],
       ["편의점", "03장. ▲를 짧게 누르면 조금 열리고, 길게 누르면 계속 올라갑니다. 손을 떼면 멈춥니다. ¼에서 손을 뗀 뒤 ▲를 다시 누르면 들입니다. 거절하려면 닫힐 때까지 ▼를 누르세요.", "떠 있는 발, 거꾸로 흐르는 피, 따로 움직이는 신발은 위험 신호입니다. 사람도 몸을 숙일 수 있습니다. 걸리면 ▼ 신호를 따르세요."],
-      ["마지막 버스", "05장에서는 최대한 많은 승객을 태우세요. 종점에서 모두 내리면 버스는 다시 출발합니다. 탑승 인원은 계속 누적됩니다.", "다른 승객을 흉내 내는 귀신을 조심하세요. 일시 정지 버튼이나 P 키로 잠시 쉴 수 있습니다."],
+      ["마지막 버스", "05장에서는 최대한 많은 승객을 태우세요. 종점에서 모두 내리면 버스는 다시 출발합니다. 탑승 인원은 계속 누적됩니다.", "다른 승객을 흉내 내는 귀신을 조심하세요. 종점에서 ‘운행 종료’를 선택하면 운행을 마칩니다."],
       ["심야 전철", "07장에서는 역마다 초록색 버튼으로 문을 여세요. 사람들을 태운 뒤 귀신이 타기 전에 주황색 버튼으로 닫으세요.", "평소에는 스페이스바로 문을 조작합니다. 습격을 받으면 불이 켜진 순서대로 누르세요. ←는 초록색, →는 주황색입니다. Ⅱ에서는 다시 켜질 때까지 기다리세요."],
       ["천장 위","09장. 덮개 버튼(스페이스바)으로 환기구를 열고 닫습니다. 손 버튼(↑)이 켜지면 안내에 따라 길게 누르거나 연타하세요. 숫자가 뜨면 손을 뗐다가 표시된 횟수만큼 누르세요.","얼굴과 손을 살피세요. 귀신이 하나라도 들어오면 끝입니다. 이상 현상이 일어나면 불이 켜진 버튼을 따르세요. ‘움직이지 마’가 뜨면 두 버튼에서 손을 떼세요."],
       ["신칸센", "10장. 오른쪽 버튼(스페이스)으로 문을 여세요. 왼쪽 손 버튼(↑)으로 가방이나 소화기를 던지세요. 표시에 따라 연타하거나 길게 누르세요. 00호차에서는 괴물이 덮칠 때 신호에 맞춰 던지고 문을 닫으세요.", "문이 막히면 두 버튼의 지시를 따르세요. 마지막 사람이 지나면 닫으세요. 일찍 닫으면 승객이 남습니다. 승객이 붙잡히면 신호에 맞춰 던져 구하세요."],
@@ -2108,7 +2098,6 @@ const languages = {
       aboard: "대피 인원",
       open: "셔터 올리기",
       close: "셔터 내리기",
-      quit: "근무 종료",
       feeds: ["03번 계산대", "냉동 코너", "오락 코너", "하역장"],
       skipFeed: "▲ / ▼ 건너뛰기",
       tail: n => "뭔가 따라왔다! ▼ " + n + "회",
@@ -2149,7 +2138,6 @@ const languages = {
     },
     bus: {
       terminal: "종점",
-      pause: "일시 정지",
       end: "운행 종료",
       finished: "운행 종료",
       newBest: "최고 기록 달성!",
@@ -13272,11 +13260,11 @@ function cabinLayout(width, height) {
   const bottom = h - bar / 2;
   const rect = (cx, cy, bw, bh) => [cx - bw / 2, cy - bh / 2, bw, bh];
   // Floating icons use screen-sized hit targets even in short landscape.
-  const unit = Math.min(1.45, Math.max(1, scale)) / scale;
-  const edge = (tall ? 6 : 10) * unit;
+  const unit = Math.min(1.32, Math.max(1, height / 620)) / scale;
+  const edge = 8 * unit;
   // Fit the counter to the space left of the console or the doorway.
   const counterSpace = tall ? w / 2 - 72 : center - vw / 2 - 3;
-  const meter = Math.min(unit, counterSpace / 106);
+  const meter = Math.min(unit, Math.max(.82, width / 400) / scale, counterSpace / 106);
   const keySize = Math.max(64, 44 / scale);
   const displayX = tall ? w / 2 - 14 : panel;
   const displayY = tall ? bottom + 9 : 103;
@@ -13295,7 +13283,7 @@ function cabinLayout(width, height) {
     destinations: tall
       ? rect(w / 2 + 58, bottom, 51, 51)
       : rect(panel, 248, 98, 232),
-    count: [16 * meter, h - 44 * meter, 88 * meter, 32 * meter],
+    count: [17 * meter, h - 45 * meter, 88 * meter, 32 * meter],
     meter,
     close: tall
       ? rect(w / 2 + 120, bottom, 68, 68)
@@ -13326,6 +13314,23 @@ function floorPanel(stops, index, tall) {
 }
 if (typeof module !== "undefined") module.exports = { cabinLayout, floorPanel };
 
+// Use the same safe-area rectangle and the same two corner anchors for
+// every scene, even when its painting uses a different coordinate system.
+function fitHud(cab, layout) {
+  const { scale, meter, unit } = layout;
+  cab.style.setProperty("--meter", meter * scale + "px");
+  cab.style.setProperty("--hud", unit * scale + "px");
+  for (const key of ["count","tools"]) {
+    const elem = cab.querySelector(key === "tools" ? ".tools" : "#count");
+    if (!elem) continue; // Rehearsals have their own back control.
+    const [x, y, w, h] = layout[key];
+    Object.assign(elem.style, {
+      left: x * scale + "px", top: y * scale + "px",
+      width: w * scale + "px", height: h * scale + "px",
+    });
+  }
+}
+
 function fitCabin(cab, elevator) {
   const { clientWidth: width, clientHeight: height } = cab;
   if (!width || !height) return;
@@ -13333,20 +13338,16 @@ function fitCabin(cab, elevator) {
   const { scale, tall } = layout;
   cab.classList.toggle("portrait", tall);
   cab.style.setProperty("--u", scale + "px");
-  cab.style.setProperty("--meter", layout.meter * scale + "px");
-  cab.style.setProperty("--hud", layout.unit * scale + "px");
+  fitHud(cab,layout);
   for (const key of [
     "view",
     "cabSite",
     "readout",
     "destinations",
-    "count",
     "close",
-    "tools",
     "hint",
   ]) {
-    const elem = cab.querySelector(key === "tools" ? ".tools" : "#" + key);
-    if (key === "tools" && !elem) continue; // Training has its own back control.
+    const elem = cab.querySelector("#" + key);
     const [x, y, w, h] = layout[key];
     Object.assign(elem.style, {
       top: y * scale + "px",
@@ -17135,7 +17136,7 @@ function forestControls(e, now) {
 
 function pressForest(green) {
   const e = stop.forest;
-  if (busPause.open || state !== "visit" || !forestTap(e, t, green)) return;
+  if (state !== "visit" || !forestTap(e, t, green)) return;
   const next = forestCue(e);
   fx.railPulse(green, !next || next.green !== green);
   forestControls(e, t);
@@ -17562,7 +17563,7 @@ function activeSignal() {
 
 function pressSignal(green) {
   const a = stop.pursuer;
-  if (busPause.open || !tapSignal(a, t, green)) return;
+  if (!tapSignal(a, t, green)) return;
   const next = signalCue(a, t);
   fx.railPulse(green, !next?.ready || next.green !== green);
   signalControls(a);
@@ -17857,9 +17858,10 @@ function railChaseLight(a, age) {
 function openRailDoors() {
   if (activeSignal()) return pressSignal(true);
   if (state === "visit" && stop.forest) return pressForest(true);
-  if (chapter !== 7 || state !== "platform" || busPause.open) return;
+  if (chapter !== 7 || state !== "platform") return;
   el("railOpen").disabled = true;
   state = stop.terminal ? "exit" : "visit";
+  if (stop.terminal) el("endRun").hidden = false;
   el("hint").textContent = stop.terminal ? words.rail.exit : "";
   t = 0;
   fx.door(true);
@@ -18539,11 +18541,8 @@ function startBus() {
 function showJourneyCount() {
   const total = busRun.total, goal = milestones[chapter];
   const next = following(chapter), open = logbook.available(next);
-  const pack = chapter === 7 ? words.rail : words.bus;
   el("journey").classList.toggle("open", open);
-  el("aboard").textContent = digits(total);
-  el("capacity").textContent = total <= goal ? "/" + goal : "";
-  el("count").setAttribute("aria-label", pack.aboard + " " + total + ". " +
+  showCount(total, total <= goal ? goal : null, ". " +
     (open ? words.reached(chapters[next].name) : journeyGoal(chapter)));
 }
 
@@ -18570,6 +18569,7 @@ function terminalUpdate(prev) {
   }
   if (t < shut + closing) return;
 
+  el("endRun").hidden = true;
   if (busRun.laps===1) {
     const terminalTime=t;
     return playMemory(null,busRun.first,()=>{
@@ -18606,6 +18606,8 @@ function busArrive() {
       busRun.first=recordChapter(chapter,passengers,missedFloors.flatMap(s=>s.people));
     }
     busRun.laps++;
+    el("endRun").textContent = words.bus.end;
+    el("endRun").hidden = chapter === 7;
     el("hint").textContent = words.bus.onward(busRun.laps + 1);
   }
   if (stop.odd) fx.busStall();
@@ -18671,6 +18673,7 @@ function busStats() {
 }
 
 function endBus(lost) {
+  el("endRun").hidden = true;
   resetDrill();
   fx.stopEffects();
   state = "result";
@@ -18725,14 +18728,7 @@ function fitBus() {
   layout = { tall: portrait, aspect: 1, width: w, height: h };
   cab.classList.toggle("portrait", portrait);
   cab.style.setProperty("--u", Math.max(0.82, cab.clientHeight / h) + "px");
-  cab.style.setProperty(
-    "--meter",
-    Math.min(1.5, Math.max(0.9, cab.clientWidth / 940)) + "px",
-  );
-  cab.style.setProperty(
-    "--hud",
-    Math.min(1.32, Math.max(1, cab.clientHeight / 750)) + "px",
-  );
+  fitHud(cab, cabinLayout(cab.clientWidth,cab.clientHeight));
   el("boarding").hidden = true;
 }
 function busButton(canvas) {
@@ -20111,7 +20107,7 @@ let vigil;
 function shrineSound(event,value,side){
   if(event==="safe"){
     passengers.push(value);
-    el("aboard").textContent=digits(passengers.length);
+    showCount(passengers.length);
   }else if(event==="caught"){
     killer=value;
     state="caught";
@@ -20161,15 +20157,11 @@ function startShrine(){
   index=t=missed=0;shut=Infinity;killer=null;state="visit";
   cab.classList.remove("breach");
   closeButton.classList.remove("stageWait");
-  el("capacity").textContent="/"+chapters[shrineId].target;
-  el("aboard").textContent="00";
-  el("pauseBus").hidden=false;
-  el("pauseBus").setAttribute("aria-label",words.bus.pause);
   fx.building(shrineId);
   enterShrine();
 }
 function sealShrine(){
-  if(busPause.open || state!=="visit" || !vigil || index>=stops.length)return;
+  if(state!=="visit" || !vigil || index>=stops.length)return;
   Shrine.close(vigil,shrineSound);
   shrineControls(vigil);
   if(isFinite(vigil.seal))el("hint").textContent="";
@@ -21699,7 +21691,6 @@ function shinkControls(v){
   if(!v.practice){
     const label=shinkLabel(v);
     if(el("ventNumber").textContent!==label)el("ventNumber").textContent=label;
-    if(el("aboard").textContent!==digits(passengers.length))el("aboard").textContent=digits(passengers.length);
   }
   if(live && !last){
     const action=active.wait?"stop":active.hold?v.source==null?"hold":"keep":"tap";
@@ -21715,6 +21706,7 @@ function shinkControls(v){
 function shinkSound(name,a){
   if(name==="saved"){
     passengers.push(a);
+    showCount(passengers.length);
     fx.board(a.lane,false,true);
   }else if(name==="lost"){
     killer=a;
@@ -21741,9 +21733,6 @@ function startShink(){
   state="visit";killer=null;shut=Infinity;
   cab.classList.remove("breach");
   closeButton.classList.remove("pushed","stageWait");
-  el("capacity").textContent="/"+Shink.goal;
-  el("pauseBus").hidden=false;
-  el("pauseBus").setAttribute("aria-label",words.bus.pause);
   fx.building(shinkId);
   enterShink();
 }
@@ -22107,7 +22096,10 @@ function ventSound(name) {
     if(!reduced)fx.aftershock(target.scare.type,target.scare.late);
     return;
   }
-  if(name==="saved") passengers.push(ventVisit.room.actor);
+  if(name==="saved") {
+    passengers.push(ventVisit.room.actor);
+    showCount(passengers.length);
+  }
   if(name==="step") fx.step(Math.max(.4,ventVisit.room.reach-ventVisit.age)*2,ventVisit.room.side*.38);
   else fx.duct(name,ventVisit.room.side,passengers.length,Vent.pressure(ventVisit));
 }
@@ -22145,8 +22137,6 @@ function ventControls(v=ventVisit,practice=false) {
     closeButton.setAttribute("aria-label",grille);
     ventKey(el("key"),sealed?"open":"close");
   }
-  if(!practice && el("aboard").textContent!==digits(passengers.length))
-    el("aboard").textContent=digits(passengers.length);
   if(help) {
     // Rescue practice and real rescues share one deadline across both actions.
     const hold=Vent.holding(v), index=!hold && r.hold ? 1 : 0;
@@ -22174,14 +22164,11 @@ function startVent() {
   shut=Infinity;
   cab.classList.remove("breach");
   closeButton.classList.remove("pushed","stageWait");
-  el("capacity").textContent="/"+Vent.goal;
-  el("pauseBus").hidden=false;
-  el("pauseBus").setAttribute("aria-label",words.bus.pause);
   fx.building(ventId);
   enterVentRoom();
 }
 function pressVent() {
-  if(state==="visit" && !busPause.open && Vent.press(ventVisit,ventSound)) ventControls();
+  if(state==="visit" && Vent.press(ventVisit,ventSound)) ventControls();
 }
 function updateVent(dt) {
   t+=dt;
@@ -23343,7 +23330,9 @@ if (typeof module !== "undefined")
 let shift, visitor;
 function startShop() {
   shift = { queue: shopNight(), seconds: 0, index: 0, saved: 0, missed: 0 };
-  Album.cast(shopId,shift.queue.filter(v=>!v.ghost).map(v=>({
+  const people = shift.queue.filter(v=>!v.ghost);
+  shift.target = people.length;
+  Album.cast(shopId,people.map(v=>({
     hall:v.aisle,actors:[Object.assign(v,{kind:"H"})]
   })));
   cab.style.removeProperty("--outage");
@@ -23352,10 +23341,7 @@ function startShop() {
   Rescue.shop(shift.queue);
   visitor = shopVisit(shift.queue[0], reduced);
   visitor.scenery=nextRoom(visitor);
-  el("capacity").textContent = "";
-  el("aboard").textContent = "00";
-  el("pauseBus").hidden = false;
-  el("pauseBus").setAttribute("aria-label", words.bus.pause);
+  showCount(0, shift.target);
   cab.classList.remove("breach");
   closeButton.classList.remove("pushed");
   fx.building(shopId);
@@ -23408,7 +23394,7 @@ function releaseShop(v, cancelled) {
   shopControls();
 }
 function pressShop(up, held = false) {
-  if (state !== "visit" || busPause.open) return;
+  if (state !== "visit") return;
   const skipping = visitor.phase === "camera";
   const moving = visitor.raising;
   if (!shopInput(visitor, up, held)) return;
@@ -23446,7 +23432,7 @@ function updateShop(dt) {
     else if (name === "board") {
       shift.queue[shift.index].entered = true;
       fx.board(visitor.side, false, false);
-      el("aboard").textContent = digits(++shift.saved);
+      showCount(++shift.saved, shift.target);
     } else fx.shop(name, visitor.side);
   });
   if (visitor.scenery && visitor.exposure>0) {
@@ -29754,7 +29740,7 @@ function update(dt) {
 
 function drillAction(open, release, source) {
   const d = drill;
-  if (!d || busPause.open) return;
+  if (!d) return;
   const {p, kind, event} = d;
   if (release && d.source !== source) return;
   if (kind === "signal") {
@@ -29850,12 +29836,11 @@ function bindDoorActions() {
   }
   window.addEventListener("blur", suspend);
   document.addEventListener("visibilitychange", suspend);
-  el("pauseBus").addEventListener("click", suspend);
   for (const [button,open] of [[closeButton,false],[el("railOpen"),true]]) {
     for (const name of ["contextmenu","dragstart","selectstart"])
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
-      if (e.button !== 0 || busPause.open) return;
+      if (e.button !== 0) return;
       if(chapter===shrineId && state==="visit" && !el("trainer").open){
         e.preventDefault();
         if(movePanel(open,e.pointerId))button.setPointerCapture(e.pointerId);
@@ -29899,12 +29884,12 @@ function bindDoorActions() {
       button.addEventListener(name, e => cancel(e.pointerId));
     button.onclick = e => {
       if(chapter===shrineId){
-        if(state==="visit" && !e.detail && !e.pointerType && !busPause.open && movePanel(open,"click"))finish("click");
+        if(state==="visit" && !e.detail && !e.pointerType && movePanel(open,"click"))finish("click");
         return;
       }
       if(!open && state==="visit" && chapter===dollId && stop.melody && (e.detail || e.pointerType)) return;
       if(chapter===shinkId){
-        if(!e.detail && !e.pointerType && !busPause.open && state==="visit"){
+        if(!e.detail && !e.pointerType && state==="visit"){
           pressShink(open,"click");
           Shink.release(trainVisit,"click");
         }
@@ -29916,7 +29901,7 @@ function bindDoorActions() {
         return;
       }
       if (!open && chapter===ventId && state==="visit" && ventVisit.odd) {
-        if(!e.detail && !e.pointerType && !busPause.open){
+        if(!e.detail && !e.pointerType){
           Vent.press(ventVisit,ventSound);
           Vent.release(ventVisit,"click");
           ventControls();
@@ -29925,7 +29910,7 @@ function bindDoorActions() {
       }
       if (!open) closeLift();
       else if(chapter===ventId) {
-        if(!e.detail && !e.pointerType && state==="visit" && !busPause.open){
+        if(!e.detail && !e.pointerType && state==="visit"){
           if(Vent.tug(ventVisit,"click",ventSound))Vent.release(ventVisit,"click");
           ventControls();
         }
@@ -29939,7 +29924,6 @@ function bindDoorActions() {
     };
   }
   document.addEventListener("keydown", e => {
-    if (busPause.open) return;
     if(state==="visit" && chapter===dollId && stop.melody && e.code==="Enter" && e.target===closeButton){
       e.preventDefault();
       if(!e.repeat) closeLift();
@@ -30972,10 +30956,11 @@ function equipCabin() {
   ride = null;
   cab.style.removeProperty("--shift");
   cab.style.removeProperty("--spill");
-  for (const key of ["view","count","close"]) {
-    const tag = key === "count" ? "aboard" : key;
-    el(key).setAttribute("aria-label", (chapter===shrineId ? words.shrine : chapter===shinkId ? words.shink : chapter===ventId ? words.vent : chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
-  }
+  const labels = chapter===shrineId ? words.shrine : chapter===shinkId ? words.shink :
+    chapter===ventId ? words.vent : chapter===shopId ? words.shop :
+    chapter===7 ? words.rail : chapter===6 ? words.bus : words;
+  for (const key of ["view","close"]) el(key).setAttribute("aria-label", labels[key]);
+  el("count").dataset.title = labels.aboard;
   el("railOpen").hidden = ![7,shopId,ventId,shinkId,shrineId].includes(chapter);
   el("railOpen").setAttribute("aria-label", chapter===shrineId ? words.shrine.open : chapter===shinkId ? words.shink.action : chapter===ventId ? words.vent.pull : chapter === shopId ? words.shop.open : words.rail.open);
   if (!isLift(chapter)) {
@@ -31011,6 +30996,8 @@ function start() {
   cab.append(tools);
   stops = null;
   equipCabin();
+  el("hint").textContent = "";
+  if (chapter !== shopId && !milestones[chapter]) showCount(0);
   nextRoom=AfterHours.route(chapter);
   npcRate = chapters[chapter].rate;
   if ([shopId,ventId,shinkId,shrineId].includes(chapter)) {
@@ -31038,9 +31025,6 @@ function start() {
     Math.random,
     lastScare,
   );
-  if (isLift(chapter)) el("capacity").textContent = "/" + chapters[chapter].target;
-  el("pauseBus").hidden = isLift(chapter);
-  el("pauseBus").setAttribute("aria-label", words.bus.pause);
   if (chapter < 6) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
   planTwins(stops, chapter, reduced);
   haunting = chapter >= 6 ? null : planHaunting(stops, reduced);
@@ -31115,7 +31099,6 @@ function arrive() {
     fx.exhibit(stop.actors[0].stage);
   }
   showDestination();
-  if (isLift(chapter)) el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
   closeButton.disabled = true;
   closeButton.classList.remove("pushed");
@@ -31132,7 +31115,6 @@ function closeLift() {
   if (chapter===shinkId) return;
   if (chapter===ventId) return pressVent();
   if (chapter === shopId) return pressShop(false);
-  if (busPause.open) return;
   if (state === "travel" && stop.snag) {
     if (pumpCage(stop.snag, t-hold)) fx.jamClick(true);
     return;
@@ -31140,6 +31122,7 @@ function closeLift() {
   if (activeSignal()) return pressSignal(false);
   if (state === "visit" && stop.forest) return pressForest(false);
   if (chapter === 7 && state === "exit" && !isFinite(shut) && railTerminalReady()) {
+    el("endRun").hidden = true;
     shut = t;
     closeButton.disabled = true;
     el("hint").textContent = "";
@@ -31317,9 +31300,19 @@ function boardPassenger(a) {
   boardingAt = a.at / npcRate;
   passengers.push(a);
   fx.board(Math.sign(a.lane) || -1, a.chair, a.panic);
-  el("aboard").textContent = digits(passengers.length);
-  if (!reduced)
-    el("count").animate(
+  showCount(passengers.length);
+}
+
+// Fixed chapters count this rescue party. Survival uses the entire run,
+// even after the passengers get off at the terminal.
+function showCount(total, target = chapters[chapter].target, detail = "") {
+  const count = el("count");
+  const limit = target == null ? "" : "/" + target;
+  el("aboard").textContent = digits(total);
+  el("capacity").textContent = limit;
+  count.setAttribute("aria-label", count.dataset.title + " " + total + limit + detail);
+  if (total && !reduced)
+    count.animate(
       [
         { color: "#fff0c8", textShadow: "0 0 .42em #ff7329" },
         { textShadow: "0 0 .22em #f45119ac" },
@@ -32236,11 +32229,6 @@ function renderScene() {
 }
 function frame(now) {
   if (state === "menu" || state === "result") return;
-  if (busPause.open) {
-    lastFrame = now;
-    requestAnimationFrame(frame);
-    return;
-  }
   update(Math.min(0.08, Math.max(0, (now - lastFrame) / 1000)));
   lastFrame = now;
   if (state === "result" || state === "menu") return;
@@ -32303,6 +32291,10 @@ bindTraining();
 closeButton.onkeyup = event => {
   if (event.code === "Space") event.preventDefault();
 };
+// Ending an endless run is available at the terminal without freezing play.
+el("endRun").onclick = () => {
+  if (state === "exit" && milestones[chapter] && stop.terminal) endBus(false);
+};
 el("retry").onclick = start;
 el("home").onclick = () => el("result").close();
 el("result").onclose = () => {
@@ -32315,33 +32307,10 @@ function goHome() {
   el("result").close();
   el("menu").hidden = false;
   el("game").hidden = true;
-  el("pauseBus").hidden = true;
   tools.hidden = true;
-  tools.removeAttribute("style");
   el("game").after(tools);
   fx.pause();
 }
-const busPause = el("busPause");
-el("pauseBus").onclick = () => {
-  if (isLift(chapter) || !["visit", "travel", "exit", "platform"].includes(state)) return;
-  el("pauseTitle").textContent = words.bus.pause;
-  busPause.querySelector(".kicker").textContent = chapters[chapter].site;
-  el("busStats").textContent = chapter===shrineId ? words.score(passengers.length,missed) : chapter===shinkId ? shinkLabel(trainVisit)+" · "+words.score(passengers.length,missed) : chapter===ventId ? ventLabel()+" · "+words.score(passengers.length,missed) : chapter === shopId ? shopStats() : busStats();
-  el("endBus").textContent = chapter===shrineId || chapter===shinkId || chapter===ventId ? words.menu : chapter === shopId ? words.shop.quit : words.bus.end;
-  fx.pause();
-  busPause.showModal();
-};
-el("resumeBus").onclick = () => busPause.close();
-busPause.onclose = () => {
-  lastFrame = performance.now();
-  fx.init();
-};
-el("endBus").onclick = () => {
-  busPause.close();
-  if (chapter===shrineId || chapter===shinkId || chapter===ventId) { state="result";goHome();return; }
-  if (chapter === shopId) finishShop("quit");
-  else endBus(false);
-};
 document.addEventListener("keydown", (e) => {
   if (el("trainer").open) return;
   if (el("studio").open) {
@@ -32363,7 +32332,6 @@ document.addEventListener("keydown", (e) => {
     if (e.repeat && ["Space","Enter","Escape"].includes(e.code)) e.preventDefault();
     return;
   }
-  if (busPause.open) return;
   if (chapter === shopId && state === "visit" && ["ArrowDown","Space"].includes(e.code)) {
     e.preventDefault();
     if (!e.repeat) pressShop(false);
@@ -32378,7 +32346,6 @@ document.addEventListener("keydown", (e) => {
     }
     return;
   }
-  if (!isLift(chapter) && e.code === "KeyP" && !e.repeat) el("pauseBus").click();
   if (state === "memory") {
     if (e.code === "Escape") {
       e.preventDefault();
@@ -32429,7 +32396,7 @@ document.onvisibilitychange = () => {
   if (document.hidden) {
     if (el("dollFilm").open) el("filmClip").pause();
     fx.pause();
-  } else if ((state !== "menu" || el("prologue").open) && !busPause.open) fx.init();
+  } else if (state !== "menu" || el("prologue").open) fx.init();
 };
 
 const languageKey = "pleaseopen.language";

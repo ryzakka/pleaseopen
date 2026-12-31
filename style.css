@@ -424,6 +424,7 @@ form button {
   align-items: center;
   justify-content: flex-start;
   color: #f7efda;
+  white-space: nowrap;
   font:
     calc(19 * var(--meter))/1 Mono,
     monospace;
@@ -431,22 +432,28 @@ form button {
   filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 6px #000);
 }
 #count svg {
-  height: 1.12em;
-  width: 1em;
-  margin-right: 0.31em;
+  flex: none;
+  height: 1.1em;
+  width: .88em;
+  margin-right: .28em;
   stroke: none;
 }
-.capacity {
-  color: #cec3af;
-  font-size: 0.85em;
-  margin-left: 0.13em;
+#count .tally {
+  display: flex;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+#capacity {
+  color: #ddd0b9;
+  font-size: .84em;
+  margin-left: .14em;
 }
 #journey {display:none}
 #cab:is([data-chapter="6"],[data-chapter="7"]) #journey {
   display:flex;
   align-items:center;
   position:absolute;
-  bottom:calc(50% + 1.03em);
+  bottom:calc(100% + 1px);
   left:0;
   color:#e2b57e;
   font-size:clamp(12px, .58em, 16px);
@@ -460,6 +467,24 @@ form button {
 @media (max-width:380px), (min-aspect-ratio:1/1) and (max-width:760px) {
   #journeyChapter {display:none}
 }
+@media (max-width:520px) and (orientation:landscape) {
+  #journeyName {display:none}
+  #journeyChapter {display:inline}
+  #journeyChapter::after {content:none}
+}
+#endRun {
+  top:max(60px,20%);
+  left:50%;
+  width:max-content;
+  max-width:70%;
+  transform:translateX(-50%);
+  z-index:4;
+  padding:0 1em;
+  min-height:44px;
+  font:clamp(13px,1.8dvh,18px) Mono,var(--cjk,Japanese),monospace;
+  letter-spacing:.04em;
+}
+#cab.portrait #endRun {top:max(60px,25%)}
 #close,
 #close:hover,
 #close:active {
@@ -615,15 +640,6 @@ form button {
     height: 31px;
     top: 3vh;
   }
-}
-#busPause .buttons {
-  flex-wrap: wrap;
-  gap: 9px;
-}
-#busPause .buttons button {
-  font-size: clamp(13px, 2vw, 17px);
-  padding: 0 6px;
-  min-height: 42px;
 }
 /* The emergency circuit keeps the switch and readout usable in total darkness. */
 #cab:after {
@@ -974,13 +990,6 @@ form button {
   inset:0!important; margin:auto;
   width:min(100%,177.78dvh)!important; height:100%!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) .tools {
-  display:flex;top:10px!important;left:8px!important;
-  width:auto!important;height:44px!important;
-}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) #count {
-  left:4%!important;bottom:5%;top:auto!important;width:auto!important;height:34px!important;
-}
 #cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) #close {
   left:auto!important;top:auto!important;right:10%;bottom:9%;
   width:clamp(61px,13dvh,115px)!important;height:clamp(61px,13dvh,115px)!important;
@@ -991,7 +1000,6 @@ form button {
 }
 #cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]).portrait #hint {bottom:23%;width:90%!important}
 #cab[data-chapter="6"].portrait #close {right:7%;bottom:4%}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]).portrait #count {bottom:7%}
 #cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"]) :is(#close,#railOpen)::before {
   content: "";
   position: absolute;
@@ -1537,7 +1545,6 @@ form button {
 #cab[data-chapter="8"].portrait #hint {width:96%!important;top:29%!important;bottom:auto}
 #cab[data-chapter="8"]:not(.portrait) #hint.leap {top:12%!important}
 #cab[data-chapter="8"].portrait #hint.leap {top:16%!important}
-#cab[data-chapter="8"].portrait #count {left:3%!important;bottom:9%}
 #cab[data-chapter="8"] :is(#key,#openKey) {box-shadow:0 2px 5px #0009}
 #cab[data-chapter="8"] button:enabled #openKey {box-shadow:0 0 13px #efd48890}
 #cab[data-chapter="8"] button:disabled :is(#openKey,#key) {filter:brightness(.64)}
@@ -2433,12 +2440,10 @@ header > #radio svg {width:19px;height:19px}
 #cab[data-chapter="14"] :is(#key,#openKey) {width:100%;height:100%;border-radius:50%;box-shadow:0 4px 12px #000}
 #cab[data-chapter="14"] button:disabled :is(#key,#openKey) {filter:brightness(.52)}
 #cab[data-chapter="14"].portrait {--gate-size:clamp(53px,min(18vw,10dvh),89px);--gate-edge:15%}
-#cab[data-chapter="14"].portrait :is(#close,#railOpen) {bottom:4.8%}
+#cab[data-chapter="14"].portrait :is(#close,#railOpen) {bottom:max(4.8%,calc(47 * var(--meter)))}
 #cab[data-chapter="14"].portrait #railOpen {right:85%!important}
-#cab[data-chapter="14"].portrait #count {bottom:21%;font-size:16px}
 #cab[data-chapter="14"].portrait #hint {bottom:28%}
-#cab[data-chapter="14"].portrait[data-drill] #count {visibility:hidden}
 #cab[data-chapter="14"] #hint {bottom:4%}
 #cab[data-chapter="14"] #hint:empty {display:none}
-#cab[data-chapter="14"].portrait #cadence {bottom:21%}
+#cab[data-chapter="14"].portrait #cadence {bottom:max(21%,calc(53 * var(--meter) + var(--gate-size)))}
 #cab[data-chapter="14"][data-drill="now"] #key {filter:brightness(1.4) drop-shadow(0 0 9px #9ff7cc)!important}

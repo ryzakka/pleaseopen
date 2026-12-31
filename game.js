@@ -185,10 +185,11 @@ function equipCabin() {
   ride = null;
   cab.style.removeProperty("--shift");
   cab.style.removeProperty("--spill");
-  for (const key of ["view","count","close"]) {
-    const tag = key === "count" ? "aboard" : key;
-    el(key).setAttribute("aria-label", (chapter===shrineId ? words.shrine : chapter===shinkId ? words.shink : chapter===ventId ? words.vent : chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
-  }
+  const labels = chapter===shrineId ? words.shrine : chapter===shinkId ? words.shink :
+    chapter===ventId ? words.vent : chapter===shopId ? words.shop :
+    chapter===7 ? words.rail : chapter===6 ? words.bus : words;
+  for (const key of ["view","close"]) el(key).setAttribute("aria-label", labels[key]);
+  el("count").dataset.title = labels.aboard;
   el("railOpen").hidden = ![7,shopId,ventId,shinkId,shrineId].includes(chapter);
   el("railOpen").setAttribute("aria-label", chapter===shrineId ? words.shrine.open : chapter===shinkId ? words.shink.action : chapter===ventId ? words.vent.pull : chapter === shopId ? words.shop.open : words.rail.open);
   if (!isLift(chapter)) {
@@ -224,6 +225,8 @@ function start() {
   cab.append(tools);
   stops = null;
   equipCabin();
+  el("hint").textContent = "";
+  if (chapter !== shopId && !milestones[chapter]) showCount(0);
   nextRoom=AfterHours.route(chapter);
   npcRate = chapters[chapter].rate;
   if ([shopId,ventId,shinkId,shrineId].includes(chapter)) {
@@ -251,9 +254,6 @@ function start() {
     Math.random,
     lastScare,
   );
-  if (isLift(chapter)) el("capacity").textContent = "/" + chapters[chapter].target;
-  el("pauseBus").hidden = isLift(chapter);
-  el("pauseBus").setAttribute("aria-label", words.bus.pause);
   if (chapter < 6) insertPhantom(stops, chapter, reduced, Math.random, previousOdd(chapter));
   planTwins(stops, chapter, reduced);
   haunting = chapter >= 6 ? null : planHaunting(stops, reduced);
@@ -328,7 +328,6 @@ function arrive() {
     fx.exhibit(stop.actors[0].stage);
   }
   showDestination();
-  if (isLift(chapter)) el("aboard").textContent = digits(passengers.length);
   el("cab").classList.remove("breach");
   closeButton.disabled = true;
   closeButton.classList.remove("pushed");
@@ -345,7 +344,6 @@ function closeLift() {
   if (chapter===shinkId) return;
   if (chapter===ventId) return pressVent();
   if (chapter === shopId) return pressShop(false);
-  if (busPause.open) return;
   if (state === "travel" && stop.snag) {
     if (pumpCage(stop.snag, t-hold)) fx.jamClick(true);
     return;
@@ -353,6 +351,7 @@ function closeLift() {
   if (activeSignal()) return pressSignal(false);
   if (state === "visit" && stop.forest) return pressForest(false);
   if (chapter === 7 && state === "exit" && !isFinite(shut) && railTerminalReady()) {
+    el("endRun").hidden = true;
     shut = t;
     closeButton.disabled = true;
     el("hint").textContent = "";
@@ -530,9 +529,19 @@ function boardPassenger(a) {
   boardingAt = a.at / npcRate;
   passengers.push(a);
   fx.board(Math.sign(a.lane) || -1, a.chair, a.panic);
-  el("aboard").textContent = digits(passengers.length);
-  if (!reduced)
-    el("count").animate(
+  showCount(passengers.length);
+}
+
+// Fixed chapters count this rescue party. Survival uses the entire run,
+// even after the passengers get off at the terminal.
+function showCount(total, target = chapters[chapter].target, detail = "") {
+  const count = el("count");
+  const limit = target == null ? "" : "/" + target;
+  el("aboard").textContent = digits(total);
+  el("capacity").textContent = limit;
+  count.setAttribute("aria-label", count.dataset.title + " " + total + limit + detail);
+  if (total && !reduced)
+    count.animate(
       [
         { color: "#fff0c8", textShadow: "0 0 .42em #ff7329" },
         { textShadow: "0 0 .22em #f45119ac" },
@@ -1449,11 +1458,6 @@ function renderScene() {
 }
 function frame(now) {
   if (state === "menu" || state === "result") return;
-  if (busPause.open) {
-    lastFrame = now;
-    requestAnimationFrame(frame);
-    return;
-  }
   update(Math.min(0.08, Math.max(0, (now - lastFrame) / 1000)));
   lastFrame = now;
   if (state === "result" || state === "menu") return;
@@ -1516,6 +1520,10 @@ bindTraining();
 closeButton.onkeyup = event => {
   if (event.code === "Space") event.preventDefault();
 };
+// Ending an endless run is available at the terminal without freezing play.
+el("endRun").onclick = () => {
+  if (state === "exit" && milestones[chapter] && stop.terminal) endBus(false);
+};
 el("retry").onclick = start;
 el("home").onclick = () => el("result").close();
 el("result").onclose = () => {
@@ -1528,33 +1536,10 @@ function goHome() {
   el("result").close();
   el("menu").hidden = false;
   el("game").hidden = true;
-  el("pauseBus").hidden = true;
   tools.hidden = true;
-  tools.removeAttribute("style");
   el("game").after(tools);
   fx.pause();
 }
-const busPause = el("busPause");
-el("pauseBus").onclick = () => {
-  if (isLift(chapter) || !["visit", "travel", "exit", "platform"].includes(state)) return;
-  el("pauseTitle").textContent = words.bus.pause;
-  busPause.querySelector(".kicker").textContent = chapters[chapter].site;
-  el("busStats").textContent = chapter===shrineId ? words.score(passengers.length,missed) : chapter===shinkId ? shinkLabel(trainVisit)+" · "+words.score(passengers.length,missed) : chapter===ventId ? ventLabel()+" · "+words.score(passengers.length,missed) : chapter === shopId ? shopStats() : busStats();
-  el("endBus").textContent = chapter===shrineId || chapter===shinkId || chapter===ventId ? words.menu : chapter === shopId ? words.shop.quit : words.bus.end;
-  fx.pause();
-  busPause.showModal();
-};
-el("resumeBus").onclick = () => busPause.close();
-busPause.onclose = () => {
-  lastFrame = performance.now();
-  fx.init();
-};
-el("endBus").onclick = () => {
-  busPause.close();
-  if (chapter===shrineId || chapter===shinkId || chapter===ventId) { state="result";goHome();return; }
-  if (chapter === shopId) finishShop("quit");
-  else endBus(false);
-};
 document.addEventListener("keydown", (e) => {
   if (el("trainer").open) return;
   if (el("studio").open) {
@@ -1576,7 +1561,6 @@ document.addEventListener("keydown", (e) => {
     if (e.repeat && ["Space","Enter","Escape"].includes(e.code)) e.preventDefault();
     return;
   }
-  if (busPause.open) return;
   if (chapter === shopId && state === "visit" && ["ArrowDown","Space"].includes(e.code)) {
     e.preventDefault();
     if (!e.repeat) pressShop(false);
@@ -1591,7 +1575,6 @@ document.addEventListener("keydown", (e) => {
     }
     return;
   }
-  if (!isLift(chapter) && e.code === "KeyP" && !e.repeat) el("pauseBus").click();
   if (state === "memory") {
     if (e.code === "Escape") {
       e.preventDefault();
@@ -1642,7 +1625,7 @@ document.onvisibilitychange = () => {
   if (document.hidden) {
     if (el("dollFilm").open) el("filmClip").pause();
     fx.pause();
-  } else if ((state !== "menu" || el("prologue").open) && !busPause.open) fx.init();
+  } else if (state !== "menu" || el("prologue").open) fx.init();
 };
 
 const languageKey = "pleaseopen.language";

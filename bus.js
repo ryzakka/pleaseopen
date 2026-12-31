@@ -340,11 +340,8 @@ function startBus() {
 function showJourneyCount() {
   const total = busRun.total, goal = milestones[chapter];
   const next = following(chapter), open = logbook.available(next);
-  const pack = chapter === 7 ? words.rail : words.bus;
   el("journey").classList.toggle("open", open);
-  el("aboard").textContent = digits(total);
-  el("capacity").textContent = total <= goal ? "/" + goal : "";
-  el("count").setAttribute("aria-label", pack.aboard + " " + total + ". " +
+  showCount(total, total <= goal ? goal : null, ". " +
     (open ? words.reached(chapters[next].name) : journeyGoal(chapter)));
 }
 
@@ -371,6 +368,7 @@ function terminalUpdate(prev) {
   }
   if (t < shut + closing) return;
 
+  el("endRun").hidden = true;
   if (busRun.laps===1) {
     const terminalTime=t;
     return playMemory(null,busRun.first,()=>{
@@ -407,6 +405,8 @@ function busArrive() {
       busRun.first=recordChapter(chapter,passengers,missedFloors.flatMap(s=>s.people));
     }
     busRun.laps++;
+    el("endRun").textContent = words.bus.end;
+    el("endRun").hidden = chapter === 7;
     el("hint").textContent = words.bus.onward(busRun.laps + 1);
   }
   if (stop.odd) fx.busStall();
@@ -472,6 +472,7 @@ function busStats() {
 }
 
 function endBus(lost) {
+  el("endRun").hidden = true;
   resetDrill();
   fx.stopEffects();
   state = "result";

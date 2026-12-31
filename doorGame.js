@@ -137,7 +137,7 @@ function update(dt) {
 
 function drillAction(open, release, source) {
   const d = drill;
-  if (!d || busPause.open) return;
+  if (!d) return;
   const {p, kind, event} = d;
   if (release && d.source !== source) return;
   if (kind === "signal") {
@@ -233,12 +233,11 @@ function bindDoorActions() {
   }
   window.addEventListener("blur", suspend);
   document.addEventListener("visibilitychange", suspend);
-  el("pauseBus").addEventListener("click", suspend);
   for (const [button,open] of [[closeButton,false],[el("railOpen"),true]]) {
     for (const name of ["contextmenu","dragstart","selectstart"])
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
-      if (e.button !== 0 || busPause.open) return;
+      if (e.button !== 0) return;
       if(chapter===shrineId && state==="visit" && !el("trainer").open){
         e.preventDefault();
         if(movePanel(open,e.pointerId))button.setPointerCapture(e.pointerId);
@@ -282,12 +281,12 @@ function bindDoorActions() {
       button.addEventListener(name, e => cancel(e.pointerId));
     button.onclick = e => {
       if(chapter===shrineId){
-        if(state==="visit" && !e.detail && !e.pointerType && !busPause.open && movePanel(open,"click"))finish("click");
+        if(state==="visit" && !e.detail && !e.pointerType && movePanel(open,"click"))finish("click");
         return;
       }
       if(!open && state==="visit" && chapter===dollId && stop.melody && (e.detail || e.pointerType)) return;
       if(chapter===shinkId){
-        if(!e.detail && !e.pointerType && !busPause.open && state==="visit"){
+        if(!e.detail && !e.pointerType && state==="visit"){
           pressShink(open,"click");
           Shink.release(trainVisit,"click");
         }
@@ -299,7 +298,7 @@ function bindDoorActions() {
         return;
       }
       if (!open && chapter===ventId && state==="visit" && ventVisit.odd) {
-        if(!e.detail && !e.pointerType && !busPause.open){
+        if(!e.detail && !e.pointerType){
           Vent.press(ventVisit,ventSound);
           Vent.release(ventVisit,"click");
           ventControls();
@@ -308,7 +307,7 @@ function bindDoorActions() {
       }
       if (!open) closeLift();
       else if(chapter===ventId) {
-        if(!e.detail && !e.pointerType && state==="visit" && !busPause.open){
+        if(!e.detail && !e.pointerType && state==="visit"){
           if(Vent.tug(ventVisit,"click",ventSound))Vent.release(ventVisit,"click");
           ventControls();
         }
@@ -322,7 +321,6 @@ function bindDoorActions() {
     };
   }
   document.addEventListener("keydown", e => {
-    if (busPause.open) return;
     if(state==="visit" && chapter===dollId && stop.melody && e.code==="Enter" && e.target===closeButton){
       e.preventDefault();
       if(!e.repeat) closeLift();

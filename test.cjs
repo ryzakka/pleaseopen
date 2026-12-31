@@ -379,6 +379,15 @@ test("Charging costumes have separate planted and lifted images, with a grounded
   }
 });
 
+test("The shared gameplay toolbar only offers sound and fullscreen, with no pause shortcut", () => {
+  const read = name => require("node:fs").readFileSync(require.resolve(name), "utf8");
+  const html = read("./index.html");
+  const toolbar = html.match(/<div class="tools"[^>]*>([\s\S]*?)<\/div>/)[1];
+  assert.deepEqual([...toolbar.matchAll(/<button[^>]*\bid="([^"]+)"/g)].map(m => m[1]), ["audio", "full"]);
+  assert.doesNotMatch(html, /id="busPause"/);
+  assert.doesNotMatch(read("./game.js"), /\bKeyP\b/);
+});
+
 test("The full doorway and separate controls fit phones, tablets and desktops", () => {
   for (const [width, height] of [
     [320, 480],

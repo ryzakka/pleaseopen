@@ -295,7 +295,7 @@ let vigil;
 function shrineSound(event,value,side){
   if(event==="safe"){
     passengers.push(value);
-    el("aboard").textContent=digits(passengers.length);
+    showCount(passengers.length);
   }else if(event==="caught"){
     killer=value;
     state="caught";
@@ -345,15 +345,11 @@ function startShrine(){
   index=t=missed=0;shut=Infinity;killer=null;state="visit";
   cab.classList.remove("breach");
   closeButton.classList.remove("stageWait");
-  el("capacity").textContent="/"+chapters[shrineId].target;
-  el("aboard").textContent="00";
-  el("pauseBus").hidden=false;
-  el("pauseBus").setAttribute("aria-label",words.bus.pause);
   fx.building(shrineId);
   enterShrine();
 }
 function sealShrine(){
-  if(busPause.open || state!=="visit" || !vigil || index>=stops.length)return;
+  if(state!=="visit" || !vigil || index>=stops.length)return;
   Shrine.close(vigil,shrineSound);
   shrineControls(vigil);
   if(isFinite(vigil.seal))el("hint").textContent="";

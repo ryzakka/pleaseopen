@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-build="67" lang="id">
+<html data-build="69" lang="id">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -30,9 +30,9 @@
     <link rel="icon" href="favicon-32.png?v=cf3ff766e7bca93c" type="image/png" sizes="32x32" />
     <link rel="icon" href="icon.svg?v=2dd74f0bc1ae2521" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=e932a97d6299a360" sizes="180x180" />
-    <link rel="stylesheet" href="style.css?v=072298de970d1b09" />
+    <link rel="stylesheet" href="style.css?v=1c00fd566fff0a35" />
     <script defer src="textures.js?v=970d34ac669594df"></script>
-    <script defer src="game.js?v=37063726ec958ade"></script>
+    <script defer src="game.js?v=c102db553791d00d"></script>
     <script defer src="realtime.js?v=8e9be2ec05bae802"></script>
     <script defer src="chat.js?v=e386c36ce8bd9604"></script>
     <script defer src="update.js?v=169b1a73d2df465d"></script>
@@ -202,7 +202,7 @@
           <img src="ryzakka-credit.png?v=0c485e2bb5028878" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="ryzakka-credit-dim.png?v=ad93dd4110f3b858" alt="" draggable="false" />
         </span>
-        <span class="release">v1.25.0</span>
+        <span class="release">v1.26.0</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -250,14 +250,14 @@
         </div>
         <canvas id="destinations" role="img"></canvas>
         <span id="ventNumber"></span>
-        <span id="count" data-label="aboard" aria-label="Penumpang di dalam lift">
-          <svg viewBox="0 0 24 30" aria-hidden="true">
+        <span id="count" role="status" aria-atomic="true" data-label="aboard" aria-label="Penumpang di dalam lift">
+          <svg class="person" viewBox="0 0 24 30" aria-hidden="true">
             <circle cx="12" cy="4.4" r="3.6" fill="currentColor" />
             <path
               fill="currentColor"
-              d="M5 10 Q12 7 19 10 L21 20 H18 L16 14 V29 H13 L12 21 L11 29 H8 V14 L6 20 H3 Z"
+              d="M8 10H16Q20 10 20 14V21H17V15H16V29H12.9V21H11.1V29H8V15H7V21H4V14Q4 10 8 10Z"
             /></svg
-          ><span id="aboard">00</span><span class="capacity" id="capacity"></span>
+          ><span class="tally"><span id="aboard">00</span><span id="capacity"></span></span>
           <span id="journey" aria-hidden="true">
             <svg viewBox="0 0 20 20">
               <path class="shackle" d="M4 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -267,6 +267,7 @@
             <span id="journeyChapter"></span><span id="journeyName"></span>
           </span>
         </span>
+        <button id="endRun" type="button" hidden></button>
         <button id="railOpen" hidden disabled>
           <canvas id="openKey" width="192" height="192" aria-hidden="true"></canvas>
         </button>
@@ -296,19 +297,7 @@
       <button id="full" title="Layar penuh" aria-label="Layar penuh">
         <svg><use href="#expand" /></svg>
       </button>
-      <button id="pauseBus" hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
-      </button>
     </div>
-    <dialog id="busPause" aria-labelledby="pauseTitle">
-      <div class="kicker">KISARAGI 07</div>
-      <h2 id="pauseTitle"></h2>
-      <p id="busStats"></p>
-      <div class="buttons">
-        <button class="primary" id="resumeBus" data-text="resume" autofocus></button>
-        <button id="endBus"></button>
-      </div>
-    </dialog>
     <dialog id="story" class="archive" data-label="select">
       <div class="layout">
         <div class="panorama" aria-hidden="true">

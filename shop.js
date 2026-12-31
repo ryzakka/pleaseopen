@@ -433,7 +433,9 @@ if (typeof module !== "undefined")
 let shift, visitor;
 function startShop() {
   shift = { queue: shopNight(), seconds: 0, index: 0, saved: 0, missed: 0 };
-  Album.cast(shopId,shift.queue.filter(v=>!v.ghost).map(v=>({
+  const people = shift.queue.filter(v=>!v.ghost);
+  shift.target = people.length;
+  Album.cast(shopId,people.map(v=>({
     hall:v.aisle,actors:[Object.assign(v,{kind:"H"})]
   })));
   cab.style.removeProperty("--outage");
@@ -442,10 +444,7 @@ function startShop() {
   Rescue.shop(shift.queue);
   visitor = shopVisit(shift.queue[0], reduced);
   visitor.scenery=nextRoom(visitor);
-  el("capacity").textContent = "";
-  el("aboard").textContent = "00";
-  el("pauseBus").hidden = false;
-  el("pauseBus").setAttribute("aria-label", words.bus.pause);
+  showCount(0, shift.target);
   cab.classList.remove("breach");
   closeButton.classList.remove("pushed");
   fx.building(shopId);
@@ -498,7 +497,7 @@ function releaseShop(v, cancelled) {
   shopControls();
 }
 function pressShop(up, held = false) {
-  if (state !== "visit" || busPause.open) return;
+  if (state !== "visit") return;
   const skipping = visitor.phase === "camera";
   const moving = visitor.raising;
   if (!shopInput(visitor, up, held)) return;
@@ -536,7 +535,7 @@ function updateShop(dt) {
     else if (name === "board") {
       shift.queue[shift.index].entered = true;
       fx.board(visitor.side, false, false);
-      el("aboard").textContent = digits(++shift.saved);
+      showCount(++shift.saved, shift.target);
     } else fx.shop(name, visitor.side);
   });
   if (visitor.scenery && visitor.exposure>0) {
