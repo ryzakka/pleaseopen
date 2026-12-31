@@ -26660,8 +26660,10 @@ const Dolls = (() => {
     pieces:[0,2], head:[3], inverted:[6,7], hand:[2,3,5],
     stowaway:[1,8], spring:[5,6,7],
   };
-  // Give the small finger on the box a few more frames, without a wider flick.
-  function tellSpan(role,soft) {
+  // Keep the same joint angles. Give small hand movements more frames.
+  function tellSpan(role,soft,gesture) {
+    if(gesture==="finger" || gesture==="cuff") return soft ? .70 : .60;
+    if(["boxWrist","wrist","grip","pendulum"].includes(gesture)) return soft ? .66 : .56;
     return role === 2 ? (soft ? .56 : .46) : (soft ? .52 : .40);
   }
   // 130 frames per shot at 25 fps. The two longer turntable tells use
@@ -26670,7 +26672,8 @@ const Dolls = (() => {
     const shot = Math.min(10, Math.floor((seconds * 25 + 1e-7) / 130));
     const age = seconds - shot * 5.2;
     if(shot>=9) return {shot,speed:age<1.4?"normal":age>=3.08 && age<3.68?"peak":"slow"};
-    const peak = 1.96 + 4 * tellSpan(shot === 0 ? 2 : 0, false) * .38;
+    // The recorded guide has its own freeze frames, independent of live timing.
+    const peak = 1.96 + 4 * (shot === 0 ? .46 : .40) * .38;
     const speed = age < 1.4 ? "normal" : age >= peak && age < peak + .88 ? "peak" : "slow";
     return { shot, speed };
   }
@@ -26688,6 +26691,8 @@ const Dolls = (() => {
     waltz:["partner","glance","part"],
   };
   function route(seal,soft,random=Math.random,previous) {
+    const clearPorter=.99, reactionTime=soft ? .70 : .60;
+    const minSpacing=clearPorter+tellSpan(2,soft,"finger")+reactionTime+seal;
     const pick=list=>list[Math.floor(random()*list.length)];
     function shuffle(list) {
       for(let i=list.length-1;i>0;i--){
@@ -26739,7 +26744,7 @@ const Dolls = (() => {
       }
       // A worker fills the foreground for .98 s after crossing. Use the
       // same spacing for both loads so a delay never gives one away.
-      const spacing=()=>2.77-.25*heat+random()*.44+(soft?.18:0);
+      const spacing=()=>minSpacing+.04+.15*(1-heat)+random()*.32;
       if(pair) {
         const a=delivery(7,false);
         actors.push({...a,helper:true}); // one image, two people crossing together
@@ -26757,7 +26762,6 @@ const Dolls = (() => {
         // The worker keeps walking through the tell.
         // Let the previous delivery pass before the one small movement.
         a.tell=pick(["early","middle","late"]);
-        a.span=tellSpan(a.role,soft);
         const lead={early:2.08,middle:1.78,late:1.52}[a.tell];
         a.cue=Math.max(staff?actors.at(-2).at+.99:1.7,at-lead-(soft?.18:0));
         if(attack) {
@@ -26796,12 +26800,15 @@ const Dolls = (() => {
       a.gesture=draw([last]);
       last=a.gesture;
       if(!a.stage){
+        a.span=tellSpan(a.role,soft,a.gesture);
         a.peak=.33+.24*random();
-        // Vary anticipation between steps without moving a cue across
-        // the previous porter, a power cut or the point of no return.
-        const earliest=Math.max(a.cue-.14,(actors.at(-2)?.at??0)+.99,(flicker??0)+.65);
-        const latest=Math.min(a.cue+.12,a.at-seal-.85,(a.drop??Infinity)-a.span-.06);
-        if(latest>earliest)a.cue=earliest+(latest-earliest)*random();
+        // Slide the random window earlier if needed, keeping the entire flex
+        // after the porter and flicker, and before a fall or the last safe tap.
+        const clear=Math.max((actors.at(-2)?.at??0)+clearPorter,(flicker??0)+.65);
+        const endBy=Math.min(a.at-seal-reactionTime,(a.drop??Infinity)-.06);
+        const latest=Math.min(a.cue+.12,endBy-a.span);
+        const earliest=Math.max(clear,latest-.26);
+        a.cue=earliest+(latest-earliest)*random();
       }
     }
     levels.push({chapter:11,rate:1,hall:4,actors:[],floor:1,terminal:true});

@@ -6044,7 +6044,13 @@ test("Each Shirogane tell is a single brief movement on an otherwise identical s
       const safe={...load,kind:"H"};
       assert.equal(Dolls.twitch(safe,load.cue+.1),0);
       if(load.stage) assert.ok(load.span>=.84 && load.span<=1.14);
-      else assert.equal(load.span,load.role === 2 ? (soft ? .56 : .46) : (soft ? .52 : .40));
+      else {
+        const expected = {
+          finger:[.60,.70], cuff:[.60,.70], boxWrist:[.56,.66],
+          wrist:[.56,.66], grip:[.56,.66], pendulum:[.56,.66],
+        }[load.gesture] ?? (load.role===2 ? [.46,.56] : [.40,.52]);
+        assert.equal(load.span,expected[Number(soft)]);
+      }
       assert.equal(Dolls.twitch(load,load.cue),0);
       assert.equal(Dolls.twitch(load,load.cue+load.span),0);
       assert.ok(load.cue+load.span<(load.drop??load.at-seal));
@@ -8960,7 +8966,10 @@ test("Shirogane changes the gesture on repeat deliveries and keeps a clear view 
       if(a.stage)continue;
       assert.ok(a.cue>=(flicker??0)+.65);
       assert.ok(a.cue>=(actors.at(-2)?.at??0)+.99);
-      assert.ok(a.cue+a.span<Math.min(a.drop??Infinity,a.at-seal));
+      const end=a.cue+a.span;
+      assert.ok(end+.06<=(a.drop??Infinity)+1e-9);
+      const lastTap=end+(i%2===0 ? .70 : .60);
+      assert.ok(blockedByDoor(a.at,lastTap,seal));
       assert.ok(a.peak>=.33 && a.peak<=.57);
       peaks.add(Math.floor(a.peak*10));
       assert.ok(Dolls.twitch(a,a.cue+a.peak*a.span)>.999);

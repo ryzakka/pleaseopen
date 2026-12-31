@@ -655,7 +655,10 @@ berhantu. Perhatikan gerakan yang tidak mengikuti langkah pegawai.
 Kepala bisa menunduk, pergelangan menjauh dari rok, atau jari di bahu
 pegawai menekuk. Pada troli berisi tiga kepala, amati semuanya.
 Setiap bawaan berhantu memberi satu petunjuk singkat. Jenis, waktu,
-dan iramanya diacak. Segera tutup pintu begitu melihatnya.
+dan iramanya diacak. Gerak jari dan pergelangan berlangsung 0,56–0,60 detik.
+Setelah gerakan selesai, pemain masih punya setidaknya 0,60 detik untuk
+menekan tombol tutup pada pengantaran biasa. Jika pengurangan gerakan
+aktif, jeda ini setidaknya 0,70 detik.
 
 Dua hentian acak menampilkan panggung putar, satu dengan balerina dan satu
 dengan pasangan berdansa. Panggung tetap di tempatnya saat pegawai masuk
