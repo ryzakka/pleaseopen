@@ -15483,14 +15483,13 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   // Slots can now be completed out of numeric order. Empty slots stay null,
   // distinct from an evacuation that saved zero people.
   const best = targets.map(() => null), latest = best.slice();
-  let legacy = -1, store = null;
+  let store = null;
   if (saved && Array.isArray(saved.best)) {
     for (const [i, cap] of targets.entries()) {
       if (!valid(saved.best[i], cap)) continue;
       best[i] = saved.best[i];
       latest[i] = valid(saved.latest?.[i], best[i]) ? saved.latest[i] : best[i];
     }
-    if (valid(saved.legacy, 7)) legacy = saved.legacy;
     if (valid(saved.store, 18)) store = saved.store;
   } else {
     const scores = read(old), last = read(old + ".latest");
@@ -15500,8 +15499,6 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
         best[i] = Math.min(n, targets[i]);
         latest[i] = last?.length === scores.length && valid(last[i], best[i]) ? last[i] : best[i];
       });
-      legacy = Math.min(6, scores.length);
-      if (legacy === 6 && Math.max(bus.best, best[6]) >= previousMilestones[6]) legacy = 7;
     }
   }
   function record(id) {
@@ -15514,21 +15511,19 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   function cleared(id) {
     return milestones[id] ? priorUnlocks.includes(id) || record(id) >= milestones[id] : record(id) != null;
   }
-  // Chapter previews and play access must agree, including older saves
-  // where a school result can predate the bus passenger milestone.
-  // Players who could already enter Kurogane keep it, even with no score
-  // in the inserted chapter. Never grant this exemption to a new save.
-  const priorFactory = saved?.priorFactory === true ||
-    (Array.isArray(saved?.best) && (
-      (saved.best.length<=10 && best[3]!=null && available(3)) ||
-      (saved.best.length===11 && best[10]!=null && available(ventId))));
+  // A stored score is a completion, not permission to skip inserted chapters.
+  // Follow campaign order, never the historical IDs or the score array order.
+  function firstMissing() {
+    return campaign.findIndex(id => !cleared(id));
+  }
   function prerequisite(id) {
-    if (id===5 && priorFactory) return null;
-    if (testing || id === campaign[0] || id <= legacy) return null;
-    const previous = campaign[campaign.indexOf(id) - 1];
-    if (!available(previous) || !cleared(previous)) return previous;
-    if (id === 7 && !cleared(6)) return 6;
-    return null;
+    if (testing) return null;
+    const index = campaign.indexOf(id);
+    const gap = firstMissing();
+    if (gap < 0 || gap >= index) return null;
+    // For an interrupted save point to the first gap. Normal previews keep
+    // naming the adjacent chapter so players can see its specific goal.
+    return campaign.slice(gap + 1).some(cleared) ? campaign[gap] : campaign[index - 1];
   }
   function available(id) {
     return campaign.includes(id) && prerequisite(id) == null;
@@ -15538,7 +15533,6 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
     return id === null || available(id);
   }
   function nextLesson(page, direction = 1) {
-    // Older saves can have access to the bus before the shop.
     for (let i = page + direction; i >= 0 && i < lessonChapters.length; i += direction) {
       if (lessonAvailable(i)) return i;
     }
@@ -15546,20 +15540,20 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   }
   function save() {
     if (testing) return;
-    try { localStorage.setItem(key, JSON.stringify({ best, latest, store, legacy, priorUnlocks, priorFactory })); } catch {}
+    try { localStorage.setItem(key, JSON.stringify({ best, latest, store, priorUnlocks })); } catch {}
   }
-  // Snapshot access once, before the first new run. Even an empty list must
-  // persist so a later score of 20 or 25 cannot qualify by reloading the page.
-  if (!Array.isArray(saved?.priorUnlocks) && available(6)) {
+  // Import earned transport marks once, even if an inserted chapter now
+  // blocks the route. Do not turn an old access flag into a completion.
+  if (!testing && !Array.isArray(saved?.priorUnlocks) && (store != null || best.some(n => n != null))) {
     for (const id of [6, 7]) {
-      if (available(id) && record(id) >= previousMilestones[id]) priorUnlocks.push(id);
+      if (record(id) >= previousMilestones[id]) priorUnlocks.push(id);
     }
     save();
   }
   return {
     testing, bus, rail, best, latest, record, cleared, available, prerequisite,
     lessonAvailable, nextLesson,
-    unlocked: () => campaign.find(id => available(id) && !cleared(id)) ?? campaign.at(-1),
+    unlocked: () => campaign[firstMissing()] ?? campaign.at(-1),
     complete(id, n) {
       const i = scoreSlot(id);
       if (!available(id) || !valid(n, id === shopId ? 18 : targets[i])) return;
@@ -25697,16 +25691,17 @@ function filmstrip(tutorial, current) {
     num.textContent = digits(i + 1);
     button.append(thumb, num);
     const locked = tutorial ? !logbook.lessonAvailable(n) : !logbook.available(n);
-    const cleared = !locked && !tutorial && logbook.cleared(n);
+    const cleared = !tutorial && logbook.cleared(n);
     if (locked) {
       button.disabled = tutorial;
       button.className = "locked";
       button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
-    } else if (cleared) {
-      button.className = "cleared";
-      button.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>');
     }
-    const status = locked ? words.locked : cleared ? words.cleared : "";
+    if (cleared) {
+      button.classList.add("cleared");
+      button.insertAdjacentHTML("beforeend", '<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>');
+    }
+    const status = [locked && words.locked, cleared && words.cleared].filter(Boolean).join(", ");
     button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name) + (status ? ", " + status : ""));
     button.setAttribute("aria-pressed", String(n === current));
     button.onclick = () => {
@@ -25730,10 +25725,10 @@ function revealChapter(strip = el("chapters")) {
 function journeyGoal(n) {
   return words.journey(milestones[n], chapters[following(n)].name, n === 6);
 }
-function chapterRequirement(previous, n) {
+function chapterRequirement(previous) {
   if (milestones[previous]) {
     const best = logbook.record(previous);
-    return words.journey(milestones[previous], chapters[n].name, previous === 6)
+    return journeyGoal(previous)
       + (best ? " " + words.bus.record(best) : "");
   }
   const requirement = previous === shopId ? words.finishShop : words.finishChapter;
@@ -25750,7 +25745,7 @@ function chapterCard(n) {
   el("chapterName").textContent = c.name;
   el("chapterText").textContent = locked ? "" : chapterPrologue(n).teaser;
   el("site").textContent = c.site;
-  el("warning").textContent = locked ? chapterRequirement(previous,n) : milestones[n] ? journeyGoal(n) : "";
+  el("warning").textContent = locked ? chapterRequirement(previous) : milestones[n] ? journeyGoal(n) : "";
   el("warning").hidden = !el("warning").textContent;
   el("enter").disabled = locked || !ready;
   el("chapterGuide").hidden = locked || !ready;
@@ -33583,7 +33578,7 @@ function equipCabin() {
 let nextRoom;
 let lastMusicBox;
 function start() {
-  if (!ready) return;
+  if (!ready || !logbook.available(chapter)) return;
   fx.init();
   if (state !== "menu" && state !== "result") return;
   fx.score?.preload();

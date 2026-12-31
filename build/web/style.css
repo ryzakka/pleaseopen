@@ -1252,7 +1252,7 @@ form button {
   scrollbar-width:thin;
   scrollbar-color:#94765d #140f0e;
 }
-#chapters .cleared svg {
+#chapters .cleared .check {
   position:absolute;
   right:5%;
   bottom:6%;
@@ -1268,6 +1268,13 @@ form button {
   transform:rotate(-5deg);
   stroke-width:3.4;
   pointer-events:none;
+}
+#chapters .locked.cleared svg:not(.check) {
+  aspect-ratio:1;
+  position:absolute;
+  bottom:9%;
+  left:9%;
+  margin:0;
 }
 .filmstrip button:enabled:is(:hover,[aria-pressed="true"]) {border-color:#ce5542}
 .filmstrip button:enabled:is(:hover,[aria-pressed="true"]) canvas {filter:none}

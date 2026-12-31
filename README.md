@@ -167,7 +167,12 @@ lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 | 16 | Kereta Gantung, Stasiun Kurotake | Pendaki, wisatawan, pemain ski, keluarga, petugas penyelamat, wanita beku dan petugas yang sudah meninggal |
 | 17 | Penginapan Tua, Kiri no Yado | Tamu yang terdampar, penjaga penginapan dan sosok di balik shoji |
 
-Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
+Semua bab sebelumnya harus dicentang untuk memainkan sebuah bab atau latihannya.
+Mencapai lobi tetap dihitung selesai meski ada orang yang tertinggal.
+Jika urutan berubah, **Lanjutkan** mengarah ke bab pertama yang terlewat.
+Bab yang pernah selesai tetap memiliki centang dan rekor meski untuk sementara
+terkunci. Setelah semua syarat sebelumnya terpenuhi, bab itu bisa dimainkan
+lagi tanpa perlu ditamatkan ulang. Sesi uji tetap membuka semua bab.
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
 terbuka untuk memperbaiki rekor. Peramban menyimpan bab terbuka dan rekor
 penyelamatan tiap bab di penyimpanan lokal. Jika penyimpanan diblokir,
@@ -376,7 +381,6 @@ Saat ada gangguan, menekan tombol yang salah mengurangi waktu 0,25 detik.
 Menyentuh salah satu tombol saat harus diam langsung membuat pemain
 tertangkap. Mode pengurangan gerak memperlonggar waktu respons.
 
-Rekor lama dan akses ke Pabrik Industri yang sudah terbuka dipertahankan.
 ## Bab 10 · Shinkansen di Stasiun Hoshimi
 
 Sesudah RSJ, bergerak dari gerbong 08 ke 01 menuju kabin masinis.
@@ -431,7 +435,7 @@ gerbong biasa. Kegagalan mengulang tipe ruangan yang sama.
 
 Latihan mengulang gerbong pendek saat pemain gagal. Mencapai kabin masinis
 membuka Pabrik Industri. Skor Shinkansen disimpan terpisah dari KRL dan bus.
-Pemain lama tetap dapat mengakses Pabrik yang sudah terbuka.
+Pemain lama juga perlu menyelesaikan RSJ dan Shinkansen sebelum kembali ke Pabrik.
 
 ## Pertolongan di ambang pintu
 
@@ -805,7 +809,7 @@ memuat 24 orang, jadi lanjutkan perjalanan setelah terminal.
 Di bus dan KRL, angka di kiri bawah menunjukkan jumlah yang naik dalam
 permainan ini dan target untuk membuka bab di atasnya. Gembok terbuka
 saat bab itu bisa dimainkan. Setelah melewati target, penghitung terus
-bertambah. Akses yang sudah diperoleh sebelum kenaikan target tetap berlaku.
+bertambah. Centang yang diperoleh sebelum kenaikan target tetap berlaku.
 
 Pukul 03.17, bus tanpa pengemudi meninggalkan pabrik. Di antara apartemen
 dan pertokoan yang tutup, bus berhenti di halte berkursi, halte bertiang
@@ -851,8 +855,7 @@ udara menutup sepenuhnya. Bus tetap diam sampai pintu rapat.
 
 Selesaikan Sekolah setelah memperoleh rekor bus 25 penumpang. Angkut
 **32 orang dalam satu permainan KRL** untuk membuka Rumah Sakit, lalu
-capai lobi Rumah Sakit untuk membuka RSJ Tsukishiro. Simpanan lama
-tetap memberikan akses ke lokasi yang sudah terbuka sebelum pergantian urutan.
+capai lobi Rumah Sakit untuk membuka RSJ Tsukishiro. Rekor KRL lama tetap tersimpan saat ada bab sebelumnya yang belum dicentang.
 
 Pukul 04.12, Anda
 bertugas mengoperasikan pintu gerbong KRL pedesaan.

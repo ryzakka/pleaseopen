@@ -214,7 +214,7 @@ function equipCabin() {
 let nextRoom;
 let lastMusicBox;
 function start() {
-  if (!ready) return;
+  if (!ready || !logbook.available(chapter)) return;
   fx.init();
   if (state !== "menu" && state !== "result") return;
   fx.score?.preload();

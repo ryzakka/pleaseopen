@@ -205,16 +205,17 @@ function filmstrip(tutorial, current) {
     num.textContent = digits(i + 1);
     button.append(thumb, num);
     const locked = tutorial ? !logbook.lessonAvailable(n) : !logbook.available(n);
-    const cleared = !locked && !tutorial && logbook.cleared(n);
+    const cleared = !tutorial && logbook.cleared(n);
     if (locked) {
       button.disabled = tutorial;
       button.className = "locked";
       button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
-    } else if (cleared) {
-      button.className = "cleared";
-      button.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>');
     }
-    const status = locked ? words.locked : cleared ? words.cleared : "";
+    if (cleared) {
+      button.classList.add("cleared");
+      button.insertAdjacentHTML("beforeend", '<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>');
+    }
+    const status = [locked && words.locked, cleared && words.cleared].filter(Boolean).join(", ");
     button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name) + (status ? ", " + status : ""));
     button.setAttribute("aria-pressed", String(n === current));
     button.onclick = () => {
@@ -238,10 +239,10 @@ function revealChapter(strip = el("chapters")) {
 function journeyGoal(n) {
   return words.journey(milestones[n], chapters[following(n)].name, n === 6);
 }
-function chapterRequirement(previous, n) {
+function chapterRequirement(previous) {
   if (milestones[previous]) {
     const best = logbook.record(previous);
-    return words.journey(milestones[previous], chapters[n].name, previous === 6)
+    return journeyGoal(previous)
       + (best ? " " + words.bus.record(best) : "");
   }
   const requirement = previous === shopId ? words.finishShop : words.finishChapter;
@@ -258,7 +259,7 @@ function chapterCard(n) {
   el("chapterName").textContent = c.name;
   el("chapterText").textContent = locked ? "" : chapterPrologue(n).teaser;
   el("site").textContent = c.site;
-  el("warning").textContent = locked ? chapterRequirement(previous,n) : milestones[n] ? journeyGoal(n) : "";
+  el("warning").textContent = locked ? chapterRequirement(previous) : milestones[n] ? journeyGoal(n) : "";
   el("warning").hidden = !el("warning").textContent;
   el("enter").disabled = locked || !ready;
   el("chapterGuide").hidden = locked || !ready;

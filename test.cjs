@@ -1655,25 +1655,28 @@ test("All three endings use the latest completed runs, including zero survivors"
   try {
     const previous = [13, 13, 15, 17, 20];
     store.set("pleaseopen.chapters.1", JSON.stringify(previous));
-    const log = progressLog();
-    assert.ok(log.available(5));
+    const bus={best:0}, rail={best:0};
+    const log = progressLog(bus,rail);
+    assert.ok(!log.available(5));
     assert.equal(log.unlocked(), 8);
     assert.deepEqual(log.latest, [...previous,null,null,null,null,null,null,null,null,null,null]);
     log.complete(8, 0);
     assert.equal(storyEnding(log.latest), null);
     assert.equal(storyEnding([13, 13, 13, 13]), null);
-    rescueTargets.forEach((n,i)=>log.complete(i,n));
     assert.equal(progressLog().unlocked(), 6);
     assert.equal(storyEnding(log.latest), null);
     log.complete(6, 24);
     assert.equal(storyEnding(log.latest), null);
+    bus.best=25;
+    rail.best=32;
+    log.complete(12,18);
+    log.complete(13,44);
+    log.complete(5,22);
     log.complete(9, 26);
     assert.equal(storyEnding(log.latest), null);
     log.complete(10, 28);
     assert.equal(storyEnding(log.latest), null);
     log.complete(11, 25);
-    log.complete(12,18);
-    log.complete(13,44);
     log.complete(14,18);
     log.complete(15,30);
     log.complete(16,20);
@@ -3272,15 +3275,16 @@ test("Train records do not change a completed story or the Kisaragi high score",
     train.note(1);
     assert.equal(busRecord().best, 8);
     assert.equal(busRecord("pleaseopen.rail.1").best, 72);
-    const log = progressLog();
+    const log = progressLog(bus,train);
     assert.deepEqual(log.latest, [...targets.slice(0,7),null,null,null,null,null,null,null,null]);
+    log.complete(8, 18);
+    log.complete(12,18);
+    log.complete(13,44);
     log.complete(9, 26);
     assert.equal(storyEnding(log.latest), null);
     log.complete(10, 28);
     assert.equal(storyEnding(log.latest), null);
     log.complete(11, 25);
-    log.complete(12,18);
-    log.complete(13,44);
     log.complete(14,18);
     log.complete(15,30);
     log.complete(16,20);
@@ -3501,7 +3505,52 @@ test("Existing bus and rail unlocks survive the increase, but new scores cannot 
   }
 });
 
-test("Legacy readers keep prior access, and new saves remember sparse chapter IDs after reload", () => {
+test("Every gap blocks later chapters, even with old access flags, without erasing completed runs", () => {
+  const {campaign, scoreSlot, milestones} = require("./story.js");
+  const previous = global.localStorage;
+  const key = "pleaseopen.chapters.2";
+  const data = new Map();
+  global.localStorage = {getItem:k=>data.get(k), setItem:(k,v)=>data.set(k,v)};
+  try {
+    for (const [i,missing] of campaign.entries()) {
+      const best = targets.slice(), latest = targets.map(n=>n-1);
+      const bus = {best:missing===6 ? 24 : 40}, rail = {best:missing===7 ? 31 : 37};
+      if (!milestones[missing] && missing!==8) best[scoreSlot(missing)] = latest[scoreSlot(missing)] = null;
+      const store = missing===8 ? null : 17;
+      const raw = JSON.stringify({best,latest,store,legacy:7,priorFactory:true,priorUnlocks:[]});
+      data.set(key,raw);
+      const log = progressLog(bus,rail);
+      assert.equal(log.unlocked(),missing);
+      assert.deepEqual(campaign.filter(log.available),campaign.slice(0,i+1));
+      for (const locked of campaign.slice(i+1)) {
+        assert.equal(log.prerequisite(locked),missing);
+        assert.ok(log.cleared(locked));
+        log.complete(locked,0);
+      }
+      assert.equal(data.get(key),raw);
+      const tester=progressLog(undefined,undefined,true);
+      assert.ok(campaign.every(tester.available));
+      tester.complete(16,0);
+      assert.equal(data.get(key),raw);
+      if (missing===6) bus.best=25;
+      else if (missing===7) rail.best=32;
+      else log.complete(missing,0);
+      const restored=progressLog(bus,rail);
+      assert.ok(campaign.every(restored.available));
+      assert.ok(campaign.every(restored.cleared));
+      assert.deepEqual(restored.best,best.map(n=>n??0));
+      assert.deepEqual(restored.latest,latest.map(n=>n??0));
+      assert.equal(restored.record(8),store??0);
+      assert.equal(restored.record(6),bus.best);
+      assert.equal(restored.record(7),rail.best);
+    }
+  } finally {
+    if (previous===undefined) delete global.localStorage;
+    else global.localStorage=previous;
+  }
+});
+
+test("Legacy scores survive inserted chapters without granting access across a gap", () => {
   const old=global.localStorage;
   const data=new Map();
   global.localStorage={getItem:key=>data.get(key),setItem:(key,v)=>data.set(key,v)};
@@ -3510,20 +3559,24 @@ test("Legacy readers keep prior access, and new saves remember sparse chapter ID
       data.clear();
       data.set("pleaseopen.chapters.1",JSON.stringify(rescueTargets.slice(0,n)));
       const log=progressLog();
-      for(let id=0;id<=n;id++)assert.ok(log.available(id));
-      assert.equal(log.available(7),false);
-      assert.equal(log.prerequisite(7),n>=5?6:4);
+      const {campaign}=require("./story.js");
+      assert.deepEqual(campaign.filter(log.available),campaign.slice(0,Math.min(n+1,3)));
+      assert.deepEqual(log.best.slice(0,n),rescueTargets.slice(0,n));
+      assert.equal(log.unlocked(),[0,1,8][Math.min(n,2)]);
     }
     data.clear();
     data.set("pleaseopen.chapters.2",JSON.stringify({best:[1,null],legacy:6}));
     const sparse=progressLog();
     assert.equal(sparse.lessonAvailable(3),false);
-    assert.equal(sparse.nextLesson(2),4);
+    assert.equal(sparse.nextLesson(2),null);
     assert.equal(sparse.nextLesson(4,-1),2);
+    assert.equal(sparse.unlocked(),1);
+    assert.ok(!sparse.available(6));
     data.clear();
     data.set("pleaseopen.chapters.1",JSON.stringify([...rescueTargets,20]));
     const log=progressLog();
-    assert.ok(log.available(7));
+    assert.ok(!log.available(7));
+    assert.equal(log.prerequisite(7),8);
     assert.equal(log.unlocked(),8);
     assert.equal(log.lessonAvailable(3),true);
     log.complete(8,16);
@@ -4228,7 +4281,11 @@ test("A nine-chapter save opens Kasumi without mixing its score with train or sh
     const read=()=>progressLog({best:28},{best:33});
     const log=read();
     assert.equal(log.unlocked(),12);
-    assert.ok(log.available(9));
+    assert.ok(!log.available(9));
+    log.complete(12,18);
+    assert.ok(!log.available(9));
+    log.complete(13,44);
+    assert.ok(read().available(9));
     assert.equal(log.record(9),null);
     assert.equal(storyEnding(log.latest),null);
     log.complete(9,26);
@@ -4244,9 +4301,6 @@ test("A nine-chapter save opens Kasumi without mixing its score with train or sh
     assert.equal(storyEnding(read().latest), null);
     read().complete(11,25);
     assert.equal(storyEnding(read().latest),null);
-    read().complete(12,18);
-    assert.equal(storyEnding(read().latest),null);
-    read().complete(13,44);
     read().complete(14,18);
     assert.ok(read().available(15) && read().lessonAvailable(10));
     read().complete(15,30);
@@ -7323,7 +7377,7 @@ test("A missed grip costs one person, but only a breach ends the chapter",()=>{
   }
 });
 
-test("The new slot preserves factory access and the original twelve film rows",()=>{
+test("Missing hospital and train chapters block the factory but preserve scores and film rows",()=>{
   const {reelOrder,campaign,scoreSlot}=require("./story.js");
   assert.deepEqual(campaign.slice(7),[3,12,13,5,9,10,11,14,15,16]);
   assert.deepEqual(reelOrder,[0,1,8,2,6,4,7,3,5,9,10,11,12,13,14,15,16]);
@@ -7334,17 +7388,24 @@ test("The new slot preserves factory access and the original twelve film rows",(
     global.localStorage={getItem:key=>key==="pleaseopen.chapters.2"?save:null,setItem:(_,v)=>save=v};
     const read=()=>progressLog({best:30},{best:35});
     let log=read();
-    assert.ok(campaign.filter(id=>id!==13 && id!==15 && id!==16).every(log.available));
-    assert.equal(log.available(13),false);
+    assert.deepEqual(campaign.filter(log.available),campaign.slice(0,9));
+    assert.equal(log.prerequisite(5),12);
     assert.equal(log.record(12),null);
+    assert.ok(!log.lessonAvailable(8));
     log.complete(11,7);
-    log=read();
-    assert.ok(log.available(5));
-    assert.equal(log.latest[9],7);
-    assert.equal(log.record(11),25);
-    assert.equal(log.record(12),null);
+    assert.equal(read().latest[9],25);
     log.complete(12,18);
-    assert.equal(read().record(12),18);
+    log=read();
+    assert.equal(log.record(12),18);
+    assert.equal(log.prerequisite(5),13);
+    assert.equal(log.unlocked(),13);
+    log.complete(13,0);
+    log=read();
+    assert.ok(log.available(5) && log.lessonAvailable(8));
+    assert.equal(log.unlocked(),14);
+    log.complete(11,7);
+    assert.equal(read().latest[9],7);
+    assert.equal(read().record(11),25);
   }finally{if(old)global.localStorage=old;else delete global.localStorage}
 });
 
@@ -7932,7 +7993,7 @@ test("Hoshimi's final throw buys time but only the door can end the car",()=>{
   Shink.press(v,"door",1);
   assert.equal(v.phase,"closing");
 });
-test("Players who finished Tsukishiro before Hoshimi keep factory access and their old records",()=>{
+test("Old factory records become playable again after completing Hoshimi",()=>{
   const prev=global.localStorage;
   let raw=JSON.stringify({best:targets.slice(0,11),store:14,priorUnlocks:[]});
   global.localStorage={getItem:k=>k==="pleaseopen.chapters.2"?raw:null,setItem:(_,s)=>raw=s};
@@ -7940,10 +8001,12 @@ test("Players who finished Tsukishiro before Hoshimi keep factory access and the
     const read=()=>progressLog({best:25},{best:32});
     const old=read();
     assert.equal(old.unlocked(),13);
-    assert.ok(old.available(5) && old.available(11));
+    assert.ok(!old.available(5) && !old.available(11));
+    assert.ok(old.cleared(5) && old.cleared(11));
     assert.equal(old.record(13),null);
     old.complete(13,38);
     assert.equal(read().record(13),38);
+    assert.ok(read().available(5) && read().available(11));
     assert.equal(read().record(5),22);
     assert.equal(read().record(12),18);
   }finally{if(prev)global.localStorage=prev;else delete global.localStorage;}
