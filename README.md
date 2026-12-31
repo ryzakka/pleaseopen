@@ -172,13 +172,19 @@ Jaga pintu shōji dari tanda 酉 hingga 卯 pada jam tradisional. Setiap dentang
 lonceng menandai pergantian waktu. Selama enam bagian malam, 18 orang datang
 dalam 24 gelombang bersama roh yang terkadang menyamar.
 
-Pintu terbuka otomatis. Biarkan manusia melewati ambang, lalu ketuk **閉**
-sekali atau tekan spasi untuk menutup pintu sebelum roh masuk. Tutup pintu
-juga saat tidak ada roh. Jarum jam akan menunggu di batas giliran sampai
-pintu ditutup. Menutup lebih awal meninggalkan
-orang di luar dan tidak mempercepat fajar. Satu roh yang lolos mengakhiri
-permainan. Pilih **Latihan** di panduan kuil untuk mencoba menyelamatkan
-seseorang yang dibuntuti roh.
+Setiap gelombang dimulai dengan shōji tertutup. Ketuk **開** (panah atas)
+atau **閉** (panah bawah atau spasi) untuk menggeser sedikit. Tahan untuk
+terus menggeser, lalu lepaskan untuk berhenti. Intip dari celah dan buka
+setidaknya dua pertiga agar orang bisa lewat. Segera tutup rapat sebelum
+roh sampai. Jika pintu masih terbuka setelah semua masuk, jam menunggu
+hingga pintu ditutup.
+
+Perhatikan bayangan pada kertas. Leher samurai bisa memanjang, jari bisa
+merobek kertas, atau wajah tiba-tiba muncul di celah. Orang yang mengetuk
+bisa sedang dikejar. Jika terlambat membuka, mereka pergi atau disambar.
+Roh kadang mencongkel pintu yang sudah rapat. Ikuti pola **閉** untuk
+melepaskan cengkeramannya. Pilih **Latihan** untuk mencoba menolong orang
+yang dibuntuti sebelum berjaga.
 
 **Jam Janggal** terjadi dua atau tiga kali semalam. Jarum berputar mundur,
 lalu muncul salah satu dari empat gangguan. Lentera padam diiringi derap

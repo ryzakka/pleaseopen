@@ -227,7 +227,7 @@ function bindTraining() {
     resetDrill();
     p=source=null;
     const pairs=again ? [again] : Shrine.route(guided || reduced).filter(l=>
-      guided ? l.actors.length===2 && l.actors[1].kind==="G" : l.odd);
+      guided ? l.actors.length===2 && l.actors[1].kind==="G" && !l.grip : l.odd);
     rehearsal=Shrine.visit(guided ? pairs[0] : pairs[Math.floor(Math.random()*pairs.length)]);
     previous=performance.now();
     practiseSeal(previous);
@@ -235,13 +235,14 @@ function bindTraining() {
   function practiseSeal(now){
     if(!dialog.open || chapter!==shrineId)return;
     const v=rehearsal;
+    // The first RAF timestamp can predate the synchronous practice reset.
+    now=Math.max(now,previous);
     const result=Shrine.tick(v,Math.min(.08,(now-previous)/1000),(event,value,side)=>{
       if(event!=="safe" && event!=="caught")fx.shrine(event,value,side);
     });
     previous=now;
     shrineControls(v);
-    if(!v.odd)el("hint").textContent=v.caught?words.shrine.lost:v.left.length?words.shrine.wait:
-      v.entered.length?(isFinite(v.seal)?"":words.shrine.close):guided?words.shrine.wait:"";
+    if(v.caught)el("hint").textContent=words.shrine.lost;
     renderShrine(v);
     present();
     if(result){
@@ -280,7 +281,11 @@ function bindTraining() {
 
   function input(open, up, key) {
     if(dialog.open && chapter===shrineId){
-      if(!up && !open)Shrine.close(rehearsal,event=>fx.shrine(event));
+      if(up){
+        Shrine.release(rehearsal,key);
+        if(source===key)source=null;
+      }else if(Shrine.press(rehearsal,open,key,(event,value,side)=>fx.shrine(event,value,side)))source=key;
+      shrineControls(rehearsal);
       return;
     }
     if(dialog.open && rehearsal?.car){
@@ -319,6 +324,7 @@ function bindTraining() {
   }
 
   function cancel() {
+    if(rehearsal?.level)rehearsal.motion=null;
     if(rehearsal?.car)Shink.release(rehearsal,source);
     else if (rehearsal?.room)Vent.release(rehearsal,source);
     if (p) p.held = null;
@@ -329,7 +335,7 @@ function bindTraining() {
   const contact = e => e.target.closest("#close,#railOpen");
   dialog.onpointerdown = e => {
     const button = contact(e);
-    if (!button || e.button !== 0 || !e.isPrimary) return;
+    if (!button || e.button !== 0 || (!e.isPrimary && chapter!==shrineId)) return;
     e.preventDefault();
     button.setPointerCapture(e.pointerId);
     input(button === left,false,e.pointerId);
@@ -354,7 +360,7 @@ function bindTraining() {
   document.addEventListener("keydown",e => {
     if (!dialog.open || e.target === picker) return;
     const arrows = chapter === 7 ? ["ArrowLeft","ArrowRight"] :
-      chapter === shopId ? ["ArrowUp","ArrowDown"] : rehearsal ? ["ArrowUp"] : [];
+      chapter === shopId || chapter===shrineId ? ["ArrowUp","ArrowDown"] : rehearsal ? ["ArrowUp"] : [];
     if (!arrows.includes(e.code) && e.code !== "Space" &&
         !(contact(e) && e.code === "Enter")) return;
     e.preventDefault();

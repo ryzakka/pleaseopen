@@ -8378,11 +8378,12 @@ test("Akatsuki has six watches and all 18 guests can reach shelter in either mod
       }
       const v=Shrine.visit(level);
       let status;
-      for(let t=0;t<220&&!status;t++){
+      if(!v.odd && level.actors[0].kind==="H")Shrine.press(v,true,1,noop);
+      for(let t=0;t<300&&!status;t++){
         if(v.odd){
           const cue=ShrineOdd.cue(v);
           if(cue && cue.action!=="stop" && t%4===0)Shrine.close(v,noop);
-        }else if(ghost ? ghost.at-v.age<=.62 : Shrine.waiting(v))Shrine.close(v,noop);
+        }else if(!v.motion && (ghost ? ghost.at-v.age<=.62 : Shrine.waiting(v)))Shrine.press(v,false,2,noop);
         status=Shrine.tick(v,.04,noop);
       }
       assert.equal(status,"next");
@@ -8397,35 +8398,81 @@ test("Akatsuki has six watches and all 18 guests can reach shelter in either mod
   }
 });
 
-test("The shrine doors shut once, cannot skip time and need time to catch a pursuer",()=>{
+test("Manual shoji notches, holds, reversals and cancelled touches respect the door limits",()=>{
+  const level=Shrine.route()[0],v=Shrine.visit(level),emit=()=>{};
+  const step=dt=>Shrine.tick(v,dt,emit);
+  step(1);
+  assert.equal(Shrine.open(v),0);
+  assert.equal(Shrine.press(v,false,1,emit),false);
+  Shrine.press(v,true,2,emit);Shrine.release(v,2);step(.3);
+  assert.equal(Shrine.open(v),.29);
+  Shrine.press(v,true,3,emit);step(.34);Shrine.release(v,3);
+  const half=v.gap;
+  assert.ok(half>.66 && half<.70);
+  step(.2);assert.equal(v.gap,half);
+  Shrine.press(v,false,4,emit);step(.08);
+  Shrine.press(v,true,5,emit);Shrine.release(v,4,true);step(.55);
+  assert.equal(v.gap,1);
+  Shrine.close(v,emit);step(.3);assert.equal(v.gap,.64);
+  Shrine.press(v,false,6,emit);step(.04);Shrine.release(v,6,true);
+  const cancelled=v.gap;
+  step(.4);assert.equal(v.gap,cancelled);
+  Shrine.close(v,emit);Shrine.close(v,emit);step(.4);
+  assert.equal(v.gap,0);
+});
+
+test("Closing is manual, a slit cannot admit a guest, and the actual gap decides a breach",()=>{
   const level=Shrine.route().find(l=>l.actors.map(a=>a.kind).join("")==="HG");
-  const cues=[],emit=name=>cues.push(name);
-  const [guest,spirit]=level.actors;
-  const early=Shrine.visit(level);
-  Shrine.close(early,emit);
-  assert.equal(early.seal,Infinity);
-  Shrine.tick(early,1,emit);
-  assert.equal(Shrine.open(early),1);
-  Shrine.close(early,emit);
-  Shrine.close(early,emit);
-  assert.equal(cues.filter(x=>x==="slide").length,2);
-  assert.equal(Shrine.tick(early,level.duration-1.1,emit),null);
-  assert.deepEqual(early.left,[guest]);
-  assert.equal(Shrine.open(early),0);
-  assert.equal(Shrine.tick(early,.11,emit),"next");
-  for(const margin of [.36,.14,0]){
+  const emit=()=>{},[guest,spirit]=level.actors;
+  for(const width of [0,.29]){
     const v=Shrine.visit(level);
-    Shrine.tick(v,spirit.at-margin,emit);
+    if(width){Shrine.press(v,true,1,emit);Shrine.release(v,1);}
+    Shrine.tick(v,spirit.at-.1,emit);
+    assert.equal(v.gap,width);
+    assert.deepEqual(v.left,[guest]);
+    assert.equal(v.entered.length,0);
+    if(width)Shrine.close(v,emit);
+    Shrine.tick(v,.15,emit);
+    assert.equal(v.caught,width?spirit:null);
+  }
+  for(const margin of [.46,.2,0]){
+    const v=Shrine.visit(level);
+    Shrine.press(v,true,1,emit);
+    Shrine.tick(v,spirit.at-margin-.001,emit);
     assert.deepEqual(v.entered,[guest]);
-    Shrine.close(v,emit);
-    Shrine.tick(v,margin+.01,emit);
-    if(margin>.3){
+    Shrine.press(v,false,2,emit);
+    Shrine.tick(v,margin+.11,emit);
+    if(margin>.4){
       assert.equal(v.caught,null);
       assert.equal(v.impact,spirit.at);
+      assert.equal(Shrine.tick(v,level.duration-v.age-.01,emit),null);
+      assert.equal(Shrine.tick(v,.02,emit),"next");
     }else{
       assert.equal(v.caught,spirit);
       assert.equal(Shrine.tick(v,1.4,emit),"lost");
     }
+  }
+});
+test("Prying hands trigger a fresh closing pattern, and cannot be ignored or held through",()=>{
+  const noop=()=>{};
+  for(const soft of [true,false]){
+    const night=Shrine.route(soft);
+    for(const scene of ["pry","peek","stretch","rip"])
+      assert.ok(night.some(l=>l.scene===scene && !l.odd));
+    const level=night.find(l=>l.grip);
+    const v=Shrine.visit(level);
+    Shrine.tick(v,level.actors.at(-1).at,noop);
+    assert.equal(v.odd.kind,"pry");
+    assert.equal(Shrine.open(v),0);
+    Shrine.tick(v,.5,noop);
+    assert.ok(Shrine.open(v)>0);
+    assert.equal(Shrine.press(v,true,1,noop),false);
+    Shrine.press(v,false,2,noop);
+    Shrine.tick(v,.52,noop);
+    assert.equal(v.odd.taps,1);
+    Shrine.tick(v,3.6,noop);
+    assert.ok(v.caught);
+    assert.equal(Shrine.tick(v,1.4,noop),"lost");
   }
 });
 
@@ -8552,20 +8599,22 @@ test("Akatsuki never seals itself after one visitor, a pair or the last watch",(
     for(const level of [single,pair,{...pair,floor:24,watch:5}]){
       const v=Shrine.visit(level),sounds=[];
       const emit=name=>sounds.push(name);
+      Shrine.press(v,true,1,emit);
       for(let i=0;i<600;i++)assert.equal(Shrine.tick(v,.05,emit),null);
       assert.equal(v.entered.length,level.actors.length);
       assert.equal(sounds.filter(c=>c==="safe").length,level.actors.length);
-      assert.equal(sounds.filter(c=>c==="slide").length,1);
+      assert.equal(sounds.filter(c=>c==="track").length,1);
       assert.equal(Shrine.waiting(v),true);
       assert.equal(Shrine.open(v),1);
       assert.equal(Shrine.clock(v),level.floor/24);
-      Shrine.close(v,emit);
-      assert.equal(Shrine.waiting(v),false);
+      Shrine.press(v,false,2,emit);
+      assert.equal(Shrine.waiting(v),true);
       assert.equal(Shrine.tick(v,.2,emit),null);
       assert.ok(Shrine.open(v)>0 && Shrine.open(v)<1);
-      assert.equal(Shrine.tick(v,.5,emit),"next");
+      Shrine.tick(v,.22,emit);
+      assert.equal(Shrine.tick(v,.28,emit),"next");
       assert.equal(Shrine.open(v),0);
-      assert.equal(sounds.filter(c=>c==="slide").length,2);
+      assert.equal(sounds.filter(c=>c==="track").length,2);
     }
   }
 });
@@ -8576,6 +8625,7 @@ test("A pursued guest never prompts a safe seal and the spirit still crosses on 
   const emit=name=>events.push(name);
   const [runner,spirit]=level.actors;
   assert.ok(runner.panic && spirit.strike);
+  Shrine.press(v,true,1,emit);
   for(let i=0;i<160 && !v.caught;i++){
     Shrine.tick(v,.04,emit);
     assert.equal(Shrine.waiting(v),false);
@@ -8589,7 +8639,8 @@ test("A pursued guest never prompts a safe seal and the spirit still crosses on 
 test("Akatsuki instructions, watch labels and delayed scares cover every locale and spirit",()=>{
   for(const {shrine,lessons} of Object.values(languages)){
     assert.equal(new Set(shrine.hours).size,7);
-    assert.ok(shrine.goal && shrine.proceed);
+    assert.ok(shrine.goal && shrine.proceed && shrine.open && shrine.peek && shrine.pry);
+    assert.ok(lessons[9][1].includes("開"));
     assert.ok(lessons[9][1].includes("閉"));
     assert.equal(lessons[9][2],shrine.advice);
   }
@@ -8598,4 +8649,29 @@ test("Akatsuki instructions, watch labels and delayed scares cover every locale 
     const first=Shrine.unmask(role,"rush"),second=Shrine.unmask(role,"ambush");
     assert.ok(first>0 && first<second && second<.8);
   }
+});
+
+test("Shoji encounters only play their cues when the corresponding panel or slit is exposed",()=>{
+  const levels=Shrine.route(false,()=>.37);
+  function play(scene,mode){
+    const v=Shrine.visit(levels.find(l=>l.scene===scene));
+    const sounds=[],emit=e=>sounds.push(e);
+    if(mode!=="closed"){
+      Shrine.press(v,true,1,emit);
+      if(mode==="slit")Shrine.release(v,1);
+    }
+    for(let i=0;i<200 && !v.caught;i++)Shrine.tick(v,.03,emit);
+    return sounds;
+  }
+  assert.ok(!play("peek","closed").includes("peek"));
+  assert.ok(!play("peek","wide").includes("peek"));
+  assert.equal(play("peek","slit").filter(s=>s==="peek").length,1);
+  assert.ok(!play("rip","wide").includes("paper"));
+  assert.equal(play("rip","closed").filter(s=>s==="paper").length,1);
+  assert.ok(play("stretch","closed").includes("creep"));
+  const plea=Shrine.visit(levels.find(l=>l.plead));
+  const sounds=[];
+  for(let i=0;i<200;i++)Shrine.tick(plea,.03,event=>sounds.push(event));
+  assert.ok(sounds.includes("plead") && sounds.indexOf("snatch")>sounds.indexOf("plead"));
+  assert.deepEqual(plea.left,[plea.level.actors[0]]);
 });

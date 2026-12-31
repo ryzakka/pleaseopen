@@ -64,7 +64,7 @@ const ShrineOdd=(()=>{
   }
   function tick(v,before,emit){
     const o=v.odd,t=v.age,passed=x=>before<x && t>=x;
-    if(passed(.01))emit("slide");
+    if(passed(.48))emit("slide");
     if(passed(.48))emit("rewind");
     if(passed(.89))emit(o.kind==="toll"?"gong":"wind");
     if(o.kind==="procession" && t>.96 && t<o.start+.55 &&
@@ -77,7 +77,7 @@ const ShrineOdd=(()=>{
     if(passed(o.start))emit("strike");
     if(isFinite(v.seal)){
       if(passed(v.seal+.32)){v.impact=t;emit("hit");}
-      return t>=v.level.duration?"next":null;
+      return t>=Math.max(v.level.duration,v.seal+.64)?"next":null;
     }
     if(o.stages[o.index]<0 && t>=o.resume)advance(v,emit);
     // Every fault consumes real distance. Ease the surge over a few frames
@@ -91,9 +91,9 @@ const ShrineOdd=(()=>{
     }else o.progress=p;
     if(o.kind==="toll" && Math.floor(o.progress*4)>Math.floor(previous*4))emit("gong");
     if(Math.floor(o.progress*11)>Math.floor(previous*11))
-      emit("step",o.progress,v.level.actors[0].lane);
+      emit("step",o.progress,v.level.actors.at(-1).lane);
     if(o.progress>=1){
-      v.caught={...v.level.actors[0],at:t};
+      v.caught={...v.level.actors.at(-1),at:t};
       emit("caught",v.caught);
     }
     return null;
@@ -103,7 +103,7 @@ const ShrineOdd=(()=>{
     const pump=unit((v.age-o.press)/.105);
     const grip=(o.taps-1+pump)/o.total;
     const kick=o.kind==="siege"?.33*Math.max(0,1-Math.abs(v.age-1.03)*3.4):0;
-    return 1-.69*grip-kick;
+    return 1-.69*unit(grip)-kick;
   }
   function cue(v){
     const o=v.odd;

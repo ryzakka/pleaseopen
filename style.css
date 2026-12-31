@@ -748,7 +748,7 @@ form button {
 @font-face {
   font-family: Korean;
   src: url(assets/korean.woff) format("woff");
-  unicode-range: U+3000-303F, U+9589, U+AC00-D7A3;
+  unicode-range: U+3000-303F, U+9589, U+958B, U+AC00-D7A3;
 }
 [lang="ja"] {--cjk:Japanese}
 :is(#language,#menuLanguage) option:lang(zh) {font-family:Chinese,serif}
@@ -2419,11 +2419,25 @@ header > #radio svg {width:19px;height:19px}
 
 /* Akatsuki extends the side walls on wide screens. */
 #cab[data-chapter="14"] #view {width:100%!important}
-#cab[data-chapter="14"] #close::before {display:none}
-#cab[data-chapter="14"] #close {right:clamp(7%,calc(25% - 23.5dvh),16%)!important;transform:translateX(50%);bottom:17%}
-#cab[data-chapter="14"] #key {border-radius:50%;box-shadow:0 4px 12px #000}
-#cab[data-chapter="14"] #close:disabled #key {filter:brightness(.54)}
-#cab[data-chapter="14"].portrait #close {right:16%!important;bottom:4.8%;width:clamp(58px,min(19vw,10dvh),90px)!important;height:clamp(58px,min(19vw,10dvh),90px)!important}
+#cab[data-chapter="14"] {
+  --gate-size:clamp(52px,min(11vw,12dvh),112px);
+  --gate-edge:clamp(7.4%,calc(25% - 23.5dvh),16%);
+}
+#cab[data-chapter="14"] :is(#close,#railOpen)::before {display:none}
+#cab[data-chapter="14"] :is(#close,#railOpen) {
+  left:auto!important;top:auto!important;right:var(--gate-edge)!important;
+  width:var(--gate-size)!important;height:var(--gate-size)!important;
+  transform:translateX(50%);bottom:16%;border-radius:50%;background:none;
+}
+#cab[data-chapter="14"] #railOpen {bottom:calc(16% + 1.32 * var(--gate-size))}
+#cab[data-chapter="14"] :is(#key,#openKey) {width:100%;height:100%;border-radius:50%;box-shadow:0 4px 12px #000}
+#cab[data-chapter="14"] button:disabled :is(#key,#openKey) {filter:brightness(.52)}
+#cab[data-chapter="14"].portrait {--gate-size:clamp(53px,min(18vw,10dvh),89px);--gate-edge:15%}
+#cab[data-chapter="14"].portrait :is(#close,#railOpen) {bottom:4.8%}
+#cab[data-chapter="14"].portrait #railOpen {right:85%!important}
+#cab[data-chapter="14"].portrait #count {bottom:21%;font-size:16px}
+#cab[data-chapter="14"].portrait #hint {bottom:28%}
+#cab[data-chapter="14"].portrait[data-drill] #count {visibility:hidden}
 #cab[data-chapter="14"] #hint {bottom:4%}
 #cab[data-chapter="14"] #hint:empty {display:none}
 #cab[data-chapter="14"].portrait #cadence {bottom:21%}

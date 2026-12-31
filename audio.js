@@ -887,6 +887,32 @@ const fx = (() => {
         play(128,34,.55,.3,cut);
         if(u===0)creak(cut,.36,.72,.16);
         if(u===3)for(let i=0;i<4;i++)play(3800-i*510,380,.19,.17,cut+i*.035,true);
+      }else if(cue==="track"){
+        creak(0,.24,u?1.04:.8,.073,master);
+        play(u?364:712,u?872:167,.25,.092,0,true,master,.027);
+      }else if(cue==="knock" || cue==="plead"){
+        const out=inHall(side*.54,.19);
+        knock(0,.16,out);knock(.105,.11,out);
+        if(cue==="plead"){
+          knock(.35,.19,out);
+          sample("shout",.14,out,{rate:1.13,delay:.14,limit:.7});
+        }
+      }else if(cue==="paper"){
+        const out=inHall(side*.58,.15);
+        for(const d of [0,.18,.31,.44])play(5800,690,.155,.13,d,true,out,.004);
+        knock(.43,.185,out);
+      }else if(cue==="peek"){
+        play(187,39,.44,.23);
+        sample("shriek",.19,master,{rate:.71,limit:.56,delay:.19});
+      }else if(cue==="creep"){
+        creak(0,.63,.59,.15,master);
+        play(112,209,.59,.11,0,false,master,.1);
+      }else if(cue==="snatch" || cue==="retreat"){
+        const out=inHall(side*.64,.31);
+        if(cue==="snatch"){
+          sample("cry",.18,out,{rate:1.19,limit:.56});
+          play(1340,118,.47,.15,0,true,out,.024);
+        }else for(const d of [0,.19,.38])knock(d,.091-.15*d,out);
       }else if(cue==="rush"){
         const out=inHall(side*.48,.29);
         play([260,1570,311,2700][u],85,.53,.12,0,true,out,.043);

@@ -65,17 +65,21 @@ function shrineFace(g,role,t,scare){
   g.fillRect(0,0,w,h);
 }
 function shrineKey(){
-  const g=el("key").getContext("2d");
+  shrineSwitch(false);
+  shrineSwitch(true);
+}
+function shrineSwitch(open){
+  const g=el(open?"openKey":"key").getContext("2d");
   g.save();g.clearRect(0,0,192,192);g.translate(96,96);
   g.beginPath();g.arc(0,0,96,0,2*Math.PI);g.clip();
   g.drawImage(art.shrineClock,-96,-96,192,192);
   const lacquer=g.createRadialGradient(-24,-36,2,0,0,77);
-  lacquer.addColorStop(0,"#ad4826");lacquer.addColorStop(.85,"#60190f");lacquer.addColorStop(1,"#240903");
+  lacquer.addColorStop(0,open?"#578778":"#ad4826");lacquer.addColorStop(.85,open?"#10352e":"#60190f");lacquer.addColorStop(1,"#240903");
   g.fillStyle=lacquer;g.strokeStyle="#bf945f";g.lineWidth=3;
   g.beginPath();g.arc(0,0,73,0,2*Math.PI);g.fill();g.stroke();
   g.shadowColor="#160300";g.shadowBlur=6;g.shadowOffsetY=3;
   g.fillStyle="#ffe2a0";g.font="bold 89px Mincho, Japanese, serif";
-  g.textAlign="center";g.textBaseline="middle";g.fillText("閉",0,5);
+  g.textAlign="center";g.textBaseline="middle";g.fillText(open?"開":"閉",0,5);
   g.restore();
 }
 // Fixed zodiac dial, gold sweep from rooster (west) via rat (north) to hare (east).
@@ -236,6 +240,117 @@ function shrineHaunting(g,v,w,h,light){
   shrineFigure(g,{...a,lane,start:o.start-.24},t,w,h,approach+(1-approach)*p);
   g.restore();
 }
+// Uneven gutters in the painted cels. Anchor each rip to the moving leaf,
+// but project the figures in courtyard coordinates behind the lattice.
+function paperCel(row,col){
+  const y=[0,316,629,929,1246];
+  const x=[[0,298,600,894,1263],[0,312,626,932,1263],
+    [0,304,600,910,1263],[0,324,618,921,1263]][row];
+  return [art.shrinePaper,x[col],y[row],x[col+1]-x[col],y[row+1]-y[row]];
+}
+function paperShadows(g,v,w,h,gap){
+  if(gap>=w*.473)return;
+  const age=v.age,scene=v.level.scene;
+  g.save();
+  g.beginPath();
+  for(const side of [-1,1]){
+    const x=side<0?w*.026-gap:w*.526+gap;
+    for(let i=0;i<6;i++)for(let j=0;j<7;j++)
+      g.rect(x+i*w*.0754,h*(.031+j*.082),w*.069,h*.075);
+  }
+  g.clip();
+  g.globalCompositeOperation="multiply";
+  for(const a of v.level.actors){
+    if(age<a.start || v.entered.includes(a))continue;
+    const ghost=a.kind==="G",since=age-a.at;
+    if(ghost && v.left.length && age-v.leftTimes[0]<.59)continue;
+    const lostAt=v.leftTimes[v.left.indexOf(a)];
+    const snatched=lostAt!=null && v.level.actors.at(-1).kind==="G";
+    const fade=ghost?1-smooth((since-.17)/.66):lostAt==null?1:1-smooth((age-lostAt-.17)/.64);
+    if(!fade)continue;
+    const u=Shrine.progress(a,age),depth=.27+.73*u*u;
+    const step=u*(ghost?10:9);
+    const tilt=reduced?0:Math.sin(step*Math.PI);
+    const knock=v.level.plead && !ghost && since>-1.26;
+    const armor=ghost && scene==="stretch";
+    const neck=armor?smooth((since+2.45)/.48):0;
+    const silhouette=armor || knock || snatched;
+    const size=h*(.33+.64*depth);
+    const x=w*(.5+a.lane*(.09+.115*depth))+.014*size*tilt;
+    const y=h*(.325-.24*depth)+Math.abs(tilt)*size*.014;
+    const cast=ghost && (!a.disguise || age>=a.reveal);
+    const role=ghost && !cast?[0,1,6,3][a.role]:a.role;
+    const pic=silhouette?paperCel(3,armor?Number(neck>.42):snatched?3:2):
+      shrineSprite(role,cast,Math.floor(step*2)%4);
+    const height=size*(armor?.83:knock?.74:1);
+    const width=height*pic[3]/pic[4];
+    g.save();
+    g.globalAlpha=(.48+.44*depth)*(1-.65*smooth(gap/(w*.16)))*fade*smooth((age-a.start)/.25);
+    g.filter="brightness(.16) blur("+(1+(1-depth)*3)+"px)";
+    g.translate(x,y-.105*neck*h+(snatched?(age-lostAt)*h*.4:0));
+    if(snatched)g.rotate(-a.lane*(age-lostAt)*.82);
+    else if(knock)g.rotate(.053*Math.sin(21*since));
+    // Keep the shoulders still while the helmet climbs past the paper ribs.
+    if(armor && neck>.42){
+      const [img,sx,sy,sw,sh]=pic;
+      const base=height*.26+.12*h*neck;
+      g.drawImage(img,sx,sy,sw,sh*.2,-width/2,0,width,height*.2);
+      g.drawImage(img,sx,sy+sh*.2,sw,sh*.18,-width/2,height*.2-1,width,base-height*.2+2);
+      g.drawImage(img,sx,sy+sh*.38,sw,sh*.62,-width/2,base,width,height*.62);
+    }else g.drawImage(...pic,-width/2,0,width,height);
+    g.restore();
+  }
+  g.restore();
+}
+function shojiFace(g,v,w,h,gap){
+  const t=v.age-v.peekAt,pry=v.odd?.kind==="pry";
+  if(!pry && (t<0 || t>1.03 || !gap))return;
+  const u=pry?v.odd.progress:Shrine.unit(t/.61);
+  const frame=Math.min(3,Math.floor(u*4));
+  const size=h*(pry?.73+u*.4:.55+.1*u);
+  const side=v.level.actors.at(-1).lane;
+  const lunge=pry?1:smooth(t/.11)*(1-smooth((t-.69)/.34));
+  g.save();
+  g.globalAlpha=lunge;
+  g.fillStyle="#050406dc";g.fillRect(0,0,w,h);
+  g.translate(w/2+side*w*(.11+.14*(1-lunge)),h*(.34+.025*Math.sin(u*8)));
+  g.scale(side,1);g.rotate(-.06+.1*u);
+  g.drawImage(...paperCel(1,frame),-size*.5,-size*.5,size,size);
+  g.restore();
+}
+function shojiClaws(g,v,w,h,gap){
+  const side=v.level.actors.at(-1)?.lane;
+  const t=v.age-v.ripAt;
+  if(t>=0){
+    const f=t<.17?0:t<.32?1:t<.44?2:t<.88?3:t<1.04?2:t<1.16?1:0;
+    const s=Math.min(w*.39,h*.34)*(1+(reduced?0:.04*Math.sin(15*t)));
+    g.save();
+    g.translate(w/2+side*(gap+w*.139),h*.315);
+    g.scale(side,1);
+    g.shadowColor="#0c0505";g.shadowBlur=5;
+    g.drawImage(...paperCel(0,f),-s*.5,-s*.51,s,s);
+    g.restore();
+  }
+  if(!v.odd)return;
+  const pry=v.odd.kind==="pry",time=v.age-(pry?v.odd.start-.32:.32);
+  if(time<0 || (!pry && time>1.08))return;
+  for(const dir of [-1,1]){
+    const u=time-(dir<0?0:.11);
+    if(u<0)continue;
+    const f=u<.085?0:u<.16?1:u<.3?2:pry && v.odd.progress>.58?3:2;
+    const reach=1-smooth((v.age-v.seal)/.23);
+    const s=h*(.22+(pry?.12*v.odd.progress:0))*reach;
+    const jerk=reduced?0:.014*Math.sin(u*24);
+    g.save();
+    g.globalAlpha=pry?1:1-smooth((time-.69)/.39);
+    g.translate(w/2+dir*gap,h*((dir>0?.52:.31)+jerk));
+    g.scale(dir,1);
+    g.shadowColor="#090403";g.shadowBlur=6;
+    g.drawImage(...paperCel(2,f),-s*[.4,.29,.27,.18][f],-s*.5,s,s);
+    g.restore();
+  }
+}
+
 function renderShrine(v){
   const g=busFrame.getContext("2d"),w=busFrame.width,h=busFrame.height;
   const age=v.age;
@@ -247,8 +362,8 @@ function renderShrine(v){
   const left=(w-width)/2,top=Math.round(h*(tall?.154:.139)),bottom=tall?Math.round(h*.805):h;
   const high=bottom-top,wall=art.shrineHall;
   const hit=reduced || !isFinite(v.impact)?0:Math.sin((age-v.impact)*71)*Math.exp(-12*(age-v.impact));
-  const light=v.odd && cursedLight(v);
-  const aperture=smooth(Shrine.open(v));
+  const light=v.odd && v.odd.kind!=="pry" && cursedLight(v);
+  const aperture=Shrine.open(v);
   const gap=width*.477*aperture;
   g.save();g.fillStyle="#0d0907";g.fillRect(0,0,w,h);
   g.translate(hit*6,hit*3);
@@ -292,16 +407,33 @@ function renderShrine(v){
     }
   }
   const entering=[];
-  if(v.odd)shrineHaunting(g,v,width,high,light);
+  if(light)shrineHaunting(g,v,width,high,light);
   else for(let i=v.level.actors.length-1;i>=0;i--){
     const a=v.level.actors[i];
     if(a.kind==="H" && v.entered.includes(a))entering.push(a);
-    else if(isFinite(v.seal) && age>v.seal+Shrine.slide)continue;
-    else shrineFigure(g,a,Math.min(age,v.seal),width,high);
+    else if(!v.odd && gap>0){
+      const left=v.leftTimes[v.left.indexOf(a)];
+      if(left!=null){
+        const u=smooth((age-left)/.58);
+        g.save();g.globalAlpha=1-u;
+        g.translate(a.lane*width*u*.3,high*u*.22);
+        shrineFigure(g,a,a.at,width,high,1-u*.33);
+        g.restore();
+      }else shrineFigure(g,a,Math.min(age,a.at),width,high);
+    }
   }
+  shojiFace(g,v,width,high,gap);
   g.shadowColor="#000";g.shadowBlur=14;
   g.drawImage(wall,302,143,467,881,-gap,0,width/2+.6,high);
   g.drawImage(wall,769,143,466,881,width/2+gap,0,width/2+.6,high);
+  g.shadowBlur=0;
+  if(!light)paperShadows(g,v,width,high,gap);
+  shojiClaws(g,v,width,high,gap);
+  const shock=age-v.impact;
+  if(!reduced && shock<.32){
+    g.fillStyle=shock<.045?"#fee4b537":"rgba(10,1,0,"+(.54*(1-smooth(shock/.32)))+")";
+    g.fillRect(-w,-h,w*3,h*3);
+  }
   if(light){
     // The last rush hits the paper from outside. Only the translucent
     // upper panes catch the silhouette, never the wooden kickboard.
@@ -328,7 +460,10 @@ function renderShrine(v){
   g.restore();
   // Having crossed the sill, a guest passes in front of the panels.
   g.save();g.translate(left,top);
-  for(const a of entering)shrineFigure(g,a,age,width,high);
+  for(const a of entering){
+    const crossed=v.entryTimes[v.entered.indexOf(a)];
+    shrineFigure(g,a,a.at+age-crossed,width,high);
+  }
   g.restore();g.restore();
   const radius=tall?Math.min(w*.137,h*.083):Math.min(left*.416,h*.126);
   shrineClock(g,tall?w*.5:left-Math.min(left/2,h*.24),tall?h*.902:h*.44,radius,night-(light?.rewind??0),light?.fade);

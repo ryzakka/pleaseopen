@@ -196,12 +196,19 @@ function paintDrill(d, now) {
 // cancelled contact never fires the latch or leaks into the next encounter.
 function bindDoorActions() {
   const contacts = new Map();
+  function movePanel(open,id) {
+    if(contacts.has(id) || !Shrine.press(vigil,open,id,shrineSound))return false;
+    contacts.set(id,{shrine:vigil});
+    shrineControls(vigil);
+    return true;
+  }
   function raise(id) {
     contacts.set(id, {shop:visitor});
     pressShop(true, true);
   }
   function cancel(id) {
     const c = contacts.get(id);
+    if(c?.shrine)Shrine.release(c.shrine,id,true);
     if(c?.train)Shink.release(c.train,id);
     if (c?.vent) Vent.release(c.vent,id);
     if (c?.shop) releaseShop(c.shop, true);
@@ -212,13 +219,15 @@ function bindDoorActions() {
     const c = contacts.get(id);
     if (!c) return;
     contacts.delete(id);
-    if(c.train)Shink.release(c.train,id);
+    if(c.shrine)Shrine.release(c.shrine,id);
+    else if(c.train)Shink.release(c.train,id);
     else if (c.vent) Vent.release(c.vent,id);
     else if (c.shop) releaseShop(c.shop, false);
     else if (c.drill === drill && drill) drillAction(c.open, true, id);
   }
   function suspend() {
     for (const id of contacts.keys()) cancel(id);
+    if(chapter===shrineId && state==="visit" && vigil)vigil.motion=null;
     // A short tap can still be completing its minimum pulse.
     if (chapter === shopId && state === "visit" && visitor.raising) releaseShop(visitor, true);
   }
@@ -230,7 +239,12 @@ function bindDoorActions() {
       button.addEventListener(name, e => e.preventDefault());
     button.addEventListener("pointerdown", e => {
       if (e.button !== 0 || busPause.open) return;
-      if(!open && state==="visit" && (chapter===shrineId || chapter===dollId && stop.melody)){
+      if(chapter===shrineId && state==="visit" && !el("trainer").open){
+        e.preventDefault();
+        if(movePanel(open,e.pointerId))button.setPointerCapture(e.pointerId);
+        return;
+      }
+      if(!open && state==="visit" && chapter===dollId && stop.melody){
         e.preventDefault();
         if(e.isPrimary) closeLift();
         return;
@@ -267,7 +281,11 @@ function bindDoorActions() {
     for (const name of ["pointercancel","lostpointercapture"])
       button.addEventListener(name, e => cancel(e.pointerId));
     button.onclick = e => {
-      if(!open && state==="visit" && (chapter===shrineId || chapter===dollId && stop.melody) && (e.detail || e.pointerType)) return;
+      if(chapter===shrineId){
+        if(state==="visit" && !e.detail && !e.pointerType && !busPause.open && movePanel(open,"click"))finish("click");
+        return;
+      }
+      if(!open && state==="visit" && chapter===dollId && stop.melody && (e.detail || e.pointerType)) return;
       if(chapter===shinkId){
         if(!e.detail && !e.pointerType && !busPause.open && state==="visit"){
           pressShink(open,"click");
@@ -305,9 +323,15 @@ function bindDoorActions() {
   }
   document.addEventListener("keydown", e => {
     if (busPause.open) return;
-    if(state==="visit" && (chapter===shrineId || chapter===dollId && stop.melody) && e.code==="Enter" && e.target===closeButton){
+    if(state==="visit" && chapter===dollId && stop.melody && e.code==="Enter" && e.target===closeButton){
       e.preventDefault();
       if(!e.repeat) closeLift();
+      return;
+    }
+    if(chapter===shrineId && state==="visit" && !el("trainer").open &&
+       (["ArrowUp","ArrowDown","Space"].includes(e.code) || (e.code==="Enter" && [closeButton,el("railOpen")].includes(e.target)))){
+      e.preventDefault();e.stopImmediatePropagation();
+      if(!e.repeat)movePanel(e.code==="ArrowUp" || (e.code==="Enter" && e.target===el("railOpen")),e.code);
       return;
     }
     if(chapter===shinkId && state==="visit" && !el("trainer").open &&

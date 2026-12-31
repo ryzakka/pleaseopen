@@ -189,8 +189,8 @@ function equipCabin() {
     const tag = key === "count" ? "aboard" : key;
     el(key).setAttribute("aria-label", (chapter===shrineId ? words.shrine : chapter===shinkId ? words.shink : chapter===ventId ? words.vent : chapter === shopId ? words.shop : chapter === 7 ? words.rail : chapter === 6 ? words.bus : words)[tag]);
   }
-  el("railOpen").hidden = ![7,shopId,ventId,shinkId].includes(chapter);
-  el("railOpen").setAttribute("aria-label", chapter===shinkId ? words.shink.action : chapter===ventId ? words.vent.pull : chapter === shopId ? words.shop.open : words.rail.open);
+  el("railOpen").hidden = ![7,shopId,ventId,shinkId,shrineId].includes(chapter);
+  el("railOpen").setAttribute("aria-label", chapter===shrineId ? words.shrine.open : chapter===shinkId ? words.shink.action : chapter===ventId ? words.vent.pull : chapter === shopId ? words.shop.open : words.rail.open);
   if (!isLift(chapter)) {
     elevator = { model: chapter };
     if (chapter===shrineId) shrineKey();

@@ -1,8 +1,8 @@
 // Akatsuki. Six night watches, from the hour of the rooster to the hare.
-// Each quarter lasts at least its allotted time, then waits for a manual seal.
+// Each watch has four visits. The dial waits if the shoji is still ajar.
 const Shrine=(()=>{
   const odd=typeof module==="undefined"?ShrineOdd:require("./shrineOdd.js");
-  const sheets=["shrineHall","shrineYard","shrineDawn","shrinePeople","shrineGuests","shrineSpirits","shrineFaces","shrineClock","shrineAttack","shrineRun","shrineReveal"];
+  const sheets=["shrineHall","shrineYard","shrineDawn","shrinePeople","shrineGuests","shrineSpirits","shrineFaces","shrineClock","shrineAttack","shrineRun","shrineReveal","shrinePaper"];
   const hours="酉戌亥子丑寅卯";
   const unit=x=>Math.max(0,Math.min(1,x));
   const slide=.41;
@@ -58,20 +58,91 @@ const Shrine=(()=>{
       }
     }
     odd.schedule(levels,soft,shuffle,random);
+    // Deal encounters without replacement. The crooked hour keeps its own slots.
+    const lone=shuffle(levels.filter(l=>!l.odd && l.actors[0].kind==="G" && l.watch>0));
+    const mixed=shuffle(levels.filter(l=>l.actors[1]?.kind==="G" && l.watch>0));
+    for(const l of levels)l.soft=soft;
+    const deck=shuffle(["rip","peek","stretch"]);
+    const assign=(l,scene)=>{
+      const a=l.actors.at(-1);
+      l.scene=scene;
+      if(scene==="stretch")Object.assign(a,{role:0,disguise:true});
+      if(scene==="peek" || scene==="pry")a.role=1;
+      if(scene==="pry"){
+        const early=l.watch<4;
+        l.grip=[early?3:4,-(.42+random()*.15),3+Math.floor(random()*2)];
+      }
+    };
+    assign(lone.pop() ?? mixed.pop(),"pry");
+    for(const scene of deck)assign(lone.pop() ?? mixed.pop(),scene);
+    if(mixed.length && random()<.65)assign(mixed.pop(),"pry");
+    for(const l of levels){
+      if(l.actors[1]?.kind==="G" && (!l.scene || random()<.5))l.plead=true;
+      if(!l.odd && !l.scene && l.actors[0].kind==="G" && random()<.46)assign(l,deck[0]);
+    }
+    // Keep the full cast even when several encounters require a specific face.
+    const ghosts=levels.filter(l=>l.actors.at(-1).kind==="G");
+    for(let role=0;role<4;role++){
+      if(ghosts.some(l=>l.actors.at(-1).role===role))continue;
+      const spare=ghosts.find(l=>!l.scene &&
+        ghosts.some(other=>other!==l && other.actors.at(-1).role===l.actors.at(-1).role));
+      if(spare)spare.actors.at(-1).role=role;
+    }
     return levels;
   }
   function visit(level){
-    return {level,odd:level.odd?odd.enter(level):null,age:0,seal:Infinity,impact:-Infinity,caught:null,entered:[],left:[]};
+    return {level,odd:level.odd?odd.enter(level):null,age:0,seal:Infinity,impact:-Infinity,
+      gap:0,motion:null,entered:[],entryTimes:[],left:[],leftTimes:[],caught:null,blocked:false,peekAt:Infinity};
+  }
+  // A quick press buys a notch. Longer presses travel continuously until
+  // release. A reversal discards any remaining travel in the other direction.
+  function can(v,out){
+    if(v.caught || isFinite(v.seal) || !v.level.floor)return false;
+    if(v.odd)return !out && v.age>=v.odd.start;
+    if(v.blocked)return false;
+    return out?v.gap<1:v.gap>0;
+  }
+  function press(v,out,key,emit){
+    if(!can(v,out))return false;
+    if(v.odd){odd.press(v,emit);return true;}
+    const m=v.motion;
+    const from=m?.out===out?m.target:v.gap;
+    v.motion={out,key,target:unit(from+(out?.29:-.36)),held:true};
+    if(!m || m.out!==out)emit("track",out);
+    return true;
+  }
+  function release(v,key,cancel=false){
+    if(!v.motion || v.motion.key!==key)return;
+    if(cancel)v.motion=null;
+    else {
+      const m=v.motion;
+      m.held=false;
+      m.target=(m.out?Math.max:Math.min)(m.target,v.gap);
+    }
   }
   function close(v,emit){
-    if(v.age<.55 || v.caught || isFinite(v.seal))return;
-    if(v.odd)return odd.press(v,emit);
-    v.seal=v.age;
-    emit("slide");
-    for(const a of v.level.actors)if(a.kind==="H" && !v.entered.includes(a))v.left.push(a);
+    if(press(v,false,"tap",emit))release(v,"tap");
+  }
+  function travel(v,dt,emit){
+    const m=v.motion;
+    if(!m)return;
+    const target=m.held?Number(m.out):m.target;
+    const step=dt/(m.out?.86:slide);
+    const delta=target-v.gap;
+    if(Math.abs(delta)<=step){
+      v.gap=target;
+      v.motion=null;
+      if(!v.gap)emit("latch");
+    }else v.gap+=Math.sign(delta)*step;
   }
   function open(v){
-    return (v.odd?odd.gap(v):1)*unit(v.age/.68)*(1-unit((v.age-v.seal)/slide));
+    if(!v.level.floor)return unit(v.age/.9); // sunrise epilogue
+    if(!v.odd)return v.gap;
+    const o=v.odd;
+    const forced=o.kind==="pry";
+    const start=forced?o.start-.32:.48;
+    const u=unit((v.age-start)/(forced?.32:.62));
+    return odd.gap(v)*(forced?.36+.64*o.progress:1)*u*(1-unit((v.age-v.seal)/slide));
   }
   function progress(a,t){
     const u=unit((t-a.start)/(a.at-a.start));
@@ -88,7 +159,7 @@ const Shrine=(()=>{
   }
   function waiting(v){
     return !v.odd && !v.caught && !isFinite(v.seal) && v.entered.length>0 &&
-      v.entered.length===v.level.actors.length && v.age>=v.entered.at(-1).at+.48;
+      v.entered.length===v.level.actors.length && v.age>=v.entryTimes.at(-1)+.48;
   }
   function clock(v){
     return v.level.floor ? (v.level.floor-1+unit(v.age/v.level.duration))/24 : 1;
@@ -100,10 +171,21 @@ const Shrine=(()=>{
     if(v.odd)return odd.tick(v,before,emit);
     const passed=time=>before<time && v.age>=time;
     const level=v.level;
-    if(passed(.01))emit("slide");
+    // Resolve collisions at the actual crossing, even between animation frames.
+    const spirit=level.actors.find(a=>a.kind==="G");
+    const hit=spirit && passed(spirit.at);
+    travel(v,hit?spirit.at-before:dt,emit);
     if(passed(level.lightning))emit("wind");
+    if(level.plead && passed(level.actors[0].at-1.26))emit("plead",0,level.actors[0].lane);
+    if(level.scene==="peek" && v.gap>0 && v.gap<.51 && v.age>1.1 && v.age<spirit.at-.5 && !isFinite(v.peekAt)){
+      v.peekAt=v.age;v.impact=v.age;emit("peek");
+    }
+    if(level.scene==="rip" && passed(spirit.at-1.62) && v.gap<.82){
+      v.ripAt=v.age;v.impact=v.age;emit("paper",0,spirit.lane);
+    }
+    if(level.scene==="stretch" && passed(spirit.at-2.45))emit("creep");
     for(const a of level.actors){
-      if(!isFinite(v.seal)){
+      if(before<a.at){
         const steps=a.kind==="H"?9:10;
         const step=time=>Math.floor(progress(a,time)*steps);
         if(step(before)<step(v.age) && step(v.age)<steps)emit("step",progress(a,v.age),a.lane);
@@ -112,21 +194,33 @@ const Shrine=(()=>{
         if(a.strike && progress(a,before)<a.strike && progress(a,v.age)>=a.strike)
           emit("rush",a.role,a.lane);
       }
-      if(!passed(a.at))continue;
-      if(a.kind==="H"){
-        if(!isFinite(v.seal)){v.entered.push(a);emit("safe",a);}
-      }else if(a.at-v.seal<slide*.65){
-        v.caught=a;emit("caught",a);return;
-      }else if(a.at-v.seal<1.18){
-        v.impact=a.at;emit("hit");
+      if(a.kind!=="H" || v.age<a.at || v.entered.includes(a) || v.left.includes(a))continue;
+      const deadline=Math.min(a.at+(level.soft?.88:.58),spirit?spirit.at-(level.soft?.97:.76):Infinity);
+      if(v.gap>=.66 && (passed(a.at) || v.age<=deadline)){
+        v.entered.push(a);v.entryTimes.push(v.age);emit("safe",a);
+      }else if(v.age>=deadline){
+        v.left.push(a);v.leftTimes.push(v.age);emit(spirit?"snatch":"retreat",0,a.lane);
+      }else if(passed(a.at))emit("knock",0,a.lane);
+    }
+    if(hit){
+      if(v.gap>1e-6){
+        v.caught=spirit;emit("caught",spirit);return;
+      }
+      v.blocked=true;v.impact=spirit.at;v.gap=0;v.motion=null;emit("hit");
+      if(level.grip){
+        const start=v.age+.32;
+        v.odd=odd.enter({odd:{kind:"pry",stages:level.grip,start,
+          end:start+(level.soft?3.5:level.watch<4?2.98:2.68),soft:level.soft}});
+        emit("creep");
+        return;
       }
     }
-    // Only a player press starts the latch. Leave the doorway open
-    // indefinitely and hold the dial at the boundary of this quarter.
-    if(v.age>=level.duration && v.age>=v.seal+slide+.25)return "next";
+    if(!v.gap && !v.motion && !isFinite(v.seal) &&
+        v.entered.length+v.left.length+Number(v.blocked)===level.actors.length)v.seal=v.age;
+    if(v.age>=level.duration && v.age>=v.seal+.24)return "next";
     return null;
   }
-  return {sheets,hours,route,visit,close,tick,open,progress,unit,waiting,clock,unmask};
+  return {sheets,hours,route,visit,can,press,release,close,tick,open,progress,unit,waiting,clock,unmask};
 })();
 if(typeof module!=="undefined")module.exports=Shrine;
 
@@ -145,9 +239,17 @@ function shrineSound(event,value,side){
 }
 function shrineControls(v){
   const o=v.odd;
-  closeButton.disabled=!!v.caught || isFinite(v.seal) || v.age<(o?o.start:.55);
+  closeButton.disabled=!Shrine.can(v,false);
+  el("railOpen").disabled=!Shrine.can(v,true);
   closeButton.classList.toggle("pushed",isFinite(v.seal));
-  if(!o)return;
+  if(!o){
+    const w=words.shrine;
+    const hint=el("hint");
+    const next=v.caught || isFinite(v.seal)?"":Shrine.waiting(v) || v.age>=v.level.duration?w.proceed:
+      v.level.floor===1 || el("trainer").open ? v.entered.length?w.close:v.gap<.66?w.peek:w.wait:"";
+    if(hint.textContent!==next)hint.textContent=next;
+    return;
+  }
   const cue=ShrineOdd.cue(v);
   if(cue){
     showCue(cue);
@@ -158,17 +260,16 @@ function shrineControls(v){
     el("hint").textContent="";
   }else{
     resetDrill();
-    el("hint").textContent=v.age>=.47 && v.age<o.start ? words.shrine.odd : "";
+    el("hint").textContent=v.age>=.47 && v.age<o.start ? (o.kind==="pry"?words.shrine.pry:words.shrine.odd) : "";
   }
 }
 function enterShrine(){
+  resetDrill();
   stop=stops[index];
   vigil=Shrine.visit(stop);
   if(index%4===0)fx.shrine("bell");
   fx.shrine("rain");
-  el("hint").textContent=index===0?words.shrine.wait:"";
-  closeButton.disabled=true;
-  closeButton.classList.remove("pushed");
+  shrineControls(vigil);
 }
 function startShrine(){
   stops=Shrine.route(reduced);
@@ -199,8 +300,6 @@ function updateShrine(dt){
   }
   const result=Shrine.tick(vigil,dt,shrineSound);
   shrineControls(vigil);
-  if(!vigil.odd && vigil.age>2.55)
-    el("hint").textContent=Shrine.waiting(vigil)?words.shrine.proceed:"";
   if(result==="lost")return finishShrine(true);
   if(result!=="next")return;
   const people=vigil.left;
@@ -208,6 +307,7 @@ function updateShrine(dt){
   missed+=people.length;
   if(++index<stops.length)return enterShrine();
   vigil=Shrine.visit({actors:[],lightning:Infinity});
+  shrineControls(vigil);
   el("hint").textContent=words.shrine.dawn;
   fx.shrine("slide");fx.shrine("bell");
 }
@@ -219,7 +319,7 @@ function finishShrine(lost){
   el("outcome").textContent=lost?w.lost:missed?w.dawn:words.saved;
   el("summary").textContent=words.score(passengers.length,missed);
   el("clue").hidden=false;
-  el("clue").textContent=lost && stop.odd ? w.advice : c[lost?"warning":missed?"waiting":"outside"];
+  el("clue").textContent=lost && vigil.odd ? w.advice : c[lost?"warning":missed?"waiting":"outside"];
   el("next").hidden=true;
   el("retry").textContent=lost?words.retry:words.replay;
   el("retry").classList.toggle("primary",lost);
