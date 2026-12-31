@@ -75,15 +75,10 @@ function openContact(kind, i, count) {
       : kind === "relay" && (count - i) % 2 === 0;
 }
 
-function doorPattern(bab, kind, reduced, random = Math.random, progress = 1) {
-  const pace = doorPace(bab, progress, reduced);
-  const { min, max, heat, tier, margin, ease, tolerance, band } = pace;
+function patternTypes(bab, kind, random, min, max, heat) {
   const pick = (list) => list[Math.floor(random() * list.length)];
   let count = min;
   for (let extra = min; extra < max; extra++) if (random() < 0.22 + 0.4 * heat) count++;
-  const steady = bab <= 7 && kind !== "signal";
-  const { interval } = pace;
-  const stages = [];
   const emphasis = [
     null,
     "tap",
@@ -119,6 +114,20 @@ function doorPattern(bab, kind, reduced, random = Math.random, progress = 1) {
     const n = types.indexOf("tap");
     [types[n], types[count - 1]] = [types[count - 1], types[n]];
   }
+  return types;
+}
+
+function doorPattern(bab, kind, reduced, random = Math.random, progress = 1) {
+  const pace = doorPace(bab, progress, reduced);
+  const { min, max, heat, tier, margin, ease, tolerance, band } = pace;
+  const steady = bab <= 7 && kind !== "signal";
+  const { interval } = pace;
+  const stages = [];
+  const brace = kind === "barricade";
+  const types = brace
+    ? Array(3 + Number(random() < .32 + .46 * heat)).fill("tap")
+    : patternTypes(bab, kind, random, min, max, heat);
+  const count = types.length;
   // Calibrate against the same reference hands throughout the campaign:
   // 300 ms to read, 190 ms between taps, 200 ms after the release light.
   // Red pauses and every required beat are always paid for in full.
@@ -128,12 +137,15 @@ function doorPattern(bab, kind, reduced, random = Math.random, progress = 1) {
     const open = openContact(kind, i, count);
     const switching = i > 0 && open !== stages[i - 1].open;
     const minTaps = tier === 0 ? 2 : 3;
-    const n =
+    const maxTaps = brace ? (heat > .55 ? 7 : 6) : pace.maxTaps;
+    let n =
       type === "hold"
         ? 1
         : type === "beat"
           ? 2 + Math.floor(random() * 2)
-          : minTaps + Math.floor(random() * (pace.maxTaps - minTaps + 1));
+          : minTaps + Math.floor(random() * (maxTaps - minTaps + 1));
+    // A new burst should never ask for exactly the same count.
+    if (brace && stages[i-1]?.n === n) n = n === maxTaps ? minTaps : n+1;
     const pause = i ? (0.25 + random() * 0.36) * ease : 0;
     const duration = (0.46 + random() * 0.48) * ease;
     const tempo = pace.tempo + (steady ? 0 : (random() - 0.5) * 0.04 * ease);

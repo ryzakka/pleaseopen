@@ -890,6 +890,16 @@ const fx = (() => {
       if(["scratch","paper","knock","crowd","gasp"].includes(cue))return this.shrine(cue,.65,side,inInn);
       const out=inInn(.52*side,.32);
       switch(cue){
+        case "pursue":{
+          // A sharp latch and two low pulses identify a real pursuit.
+          sample("keyPair",.26,out,{limit:.34});
+          for(const d of [0,.24]){
+            play(137,43,.26,.24,d,false,master,.006);
+            play(1560,109,.17,.11,d,true,out);
+          }
+          sample("rise",.17,out,{rate:1.36,limit:1.1});
+          break;
+        }
         case "keys":
           for(const [i,d] of [0,.055,.15,.26].entries()){
             knock(d,.044,out);

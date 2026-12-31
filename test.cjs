@@ -9034,7 +9034,9 @@ function simulatePatrol(generator,target,expected){
       const v=Rope.visit(l),emit=name=>{if(name==="safe")saved++};
       let result,when=0;
       for(let i=0;i<2000 && !result;i++){
-        if(v.mode==="inspect" && v.contact===null){
+        if(v.mode==="chase"){
+          if(v.danger>.78)ropeTap(v,emit);
+        }else if(v.mode==="inspect" && v.contact===null){
           if(humans.length)ropeTap(v,emit);
           else Rope.press(v,1,emit);
         }else if(v.mode==="fight" && !v.p.done){
@@ -9222,6 +9224,16 @@ test("The opening waits indefinitely, skips cleanly and routes mannequins throug
   ctx.showOpening();ctx.finishOpening();ctx.projectOpening(999999);
   assert.deepEqual(calls,["play","guide"]);
   assert.equal(ctx.el("prologue").open,false);
+  ctx.chapter=16;
+  ctx.showOpening();
+  assert.equal(ctx.el("seal").textContent,"第十七章");
+  ctx.document.createElement=()=>({style:{}});
+  ctx.ready=false;
+  const frame={querySelector:()=>({replaceChildren(label,seal){
+    assert.equal(label,"霧の宿");
+    assert.equal(seal.textContent,"十二");
+  }})};
+  ctx.setPrint({parentElement:frame},11,true);
 });
 
 const Inn=require("./inn.js");
@@ -9254,7 +9266,7 @@ test("Kiri no Yado has a quiet introduction, varied rooms and one different curs
   assert.equal(orders.size,6);
 });
 test("Kiri no Yado allows all twenty guests to escape at 25 and 60 fps",()=>{
-  simulatePatrol(Inn,20,["blackout","returning","rafters"]);
+  simulatePatrol(Inn,20,["blackout","returning","rafters","barricade"]);
 });
 test("A guard can turn back, doors stay manual and ignoring a curse causes a breach",()=>{
   const rooms=Inn.route(),v=Rope.visit(rooms[0]);
@@ -9270,8 +9282,9 @@ test("A guard can turn back, doors stay manual and ignoring a curse causes a bre
   assert.equal(v.mode,"open");assert.deepEqual(v.entered,v.level.actors);
   ropeTap(v);assert.equal(run(v,60),"next");
   for(const l of rooms.filter(r=>r.odd))assert.equal(run(Rope.visit(l),1500),"lost");
-  const chase=Rope.visit(rooms.find(l=>l.actors.length>1 && l.actors.at(-1).kind==="G"));
-  run(chase,50);ropeTap(chase);
+  const mixed=rooms.find(l=>l.actors.length>1 && l.actors.at(-1).kind==="G");
+  const chase=Rope.visit({...mixed,chase:null});
+  run(chase,100);ropeTap(chase);
   let rush=0;
   while(chase.mode==="open")Rope.tick(chase,.04,event=>{if(event==="rush")rush++});
   assert.equal(rush,1);assert.equal(chase.mode,"caught");
@@ -9306,7 +9319,7 @@ test("Kiri no Yado shuffles eight pursuers and spaces corridor sightings away fr
 });
 
 test("Corridor sounds fire once at all frame rates, with the controls locked and every guest still inside",()=>{
-  for(const l of Inn.route().filter(l=>l.passage)){
+  for(const l of Inn.route().filter(l=>l.passage && !l.chase)){
     const expected=[];
     Inn.cues(l,0,l.approach,(_,a)=>expected.push(a));
     assert.ok(expected.length>=3);
@@ -9322,6 +9335,80 @@ test("Corridor sounds fire once at all frame rates, with the controls locked and
       assert.equal(v.entered.length,0);
       assert.equal(v.danger,0);
       assert.equal(v.time,0);
+    }
+  }
+});
+
+test("Real pursuits replace one or two sightings, leaving the guest list and cursed rooms separate",()=>{
+  let seed=724;
+  const roll=()=>(seed=seed*16807%2147483647)/2147483647;
+  const totals=new Set(),pursuers=new Set(),signatures=new Set();
+  for(let n=0;n<300;n++){
+    const rooms=Inn.route(n%2===0,roll),danger=rooms.filter(l=>l.chase);
+    totals.add(danger.length);
+    if(danger.length===2){
+      assert.ok(danger[1].floor-danger[0].floor>=4);
+      assert.notEqual(danger[0].chase.actor.role,danger[1].chase.actor.role);
+      assert.notEqual(danger[0].chase.pattern.signature,danger[1].chase.pattern.signature);
+    }
+    for(const l of danger){
+      const {actor,pattern,start,window}=l.chase;
+      pursuers.add(actor.role);signatures.add(pattern.signature);
+      assert.ok(l.floor>2 && l.passage && !l.odd && !l.actors.includes(actor));
+      assert.ok(start>.6 && start<l.approach && window>=(l.soft?1.69:1.23));
+      assert.ok([3,4].includes(pattern.stages.length));
+      for(const [i,s] of pattern.stages.entries()){
+        assert.ok(s.type==="tap" && !s.open && s.n>=3 && s.n<=7);
+        if(i)assert.ok(s.pause>=.25 && s.n!==pattern.stages[i-1].n);
+      }
+    }
+  }
+  assert.deepEqual(totals,new Set([1,2]));
+  assert.equal(pursuers.size,4);
+  assert.ok(signatures.size>60);
+  for(const lang of Object.values(languages)){
+    assert.ok(lang.lessons[11][2].includes(lang.inn.escape));
+    for(const key of ["hide","brace","caught","hall","escape"])assert.ok(lang.inn[key]);
+  }
+});
+
+test("Hiding is manual, a press cannot carry over, and both failures show the corridor pursuer",()=>{
+  for(const dt of [.08,.04,1/60]){
+    const l=Inn.route().find(r=>r.chase);
+    for(const hide of [false,true]){
+      const v=Rope.visit(l),calls=[];
+      const emit=(k,a)=>calls.push([k,a]);
+      const tick=()=>Rope.tick(v,dt,emit);
+      while(v.mode==="arrive")tick();
+      assert.equal(v.mode,"chase");
+      assert.equal(v.threat,l.chase.actor);
+      while(v.danger<.9)tick();
+      if(hide){
+        assert.ok(Rope.press(v,17,emit));
+        assert.equal(v.mode,"duck");
+        assert.ok(!Rope.press(v,18,emit));
+        while(v.mode==="duck")tick();
+        assert.equal(v.mode,"fight");
+        Rope.release(v,17,emit);
+        assert.equal(v.p.hits,0);
+        for(let i=0;i<v.p.stages[0].n;i++)ropeTap(v,emit);
+        tick();
+        assert.equal(v.p.index,1);
+        const before=v.remaining;
+        ropeTap(v,emit);tick();
+        assert.equal(v.p.mistakes,1);
+        assert.equal(v.p.hits,0);
+        assert.ok(v.remaining<before-.3);
+        while(v.mode==="fight")tick();
+        assert.equal(v.mode,"forced");
+      }
+      let outcome;
+      for(let i=0;i<300 && !outcome;i++)outcome=tick();
+      assert.equal(outcome,"lost");
+      assert.deepEqual(calls.filter(([k])=>k==="caught"),[["caught",l.chase.actor]]);
+      assert.equal(v.entered.length,0);
+      assert.equal(v.walk,0);
+      assert.equal(l.chase.pattern.index,0);
     }
   }
 });

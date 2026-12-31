@@ -104,7 +104,7 @@ const Prologues = (() => {
         "Di ujung jalur kereta gantung, hanya satu penginapan yang masih menyala.",
         "Badai menutup jalan dari Stasiun Kurotake. Penjaga penginapan menyerahkan kunci tiga lantai kepadaku.",
         "Dari kamar kosong terdengar tiga ketukan. Sama persis seperti di gondola tadi.",
-        "Selamatkan {n} orang. Ketuk untuk membuka pintu. Setelah penghuni keluar, ketuk lagi sebelum hantu menyusul. Tahan saat tertutup untuk melewati kamar.",
+        "Selamatkan {n} orang. Ketuk untuk buka dan tutup. Tahan untuk lewat. Saat dikejar, ketuk untuk masuk kamar, lalu ikuti pola ketukan. Jeda saat merah.",
       ],
     },
     "ms-MY": {
@@ -209,7 +209,7 @@ const Prologues = (() => {
         "Di hujung laluan kereta kabel, hanya satu rumah tumpangan yang masih berlampu.",
         "Ribut salji menutup jalan dari Stesen Kurotake. Penjaga rumah tumpangan menyerahkan kunci untuk tiga tingkat kepadaku.",
         "Tiga ketukan kedengaran dari bilik kosong. Sama seperti di dalam kabin tadi.",
-        "Selamatkan {n} tetamu. Ketik untuk membuka pintu. Selepas tetamu keluar, ketik lagi sebelum hantu menyusul. Tahan semasa pintu tertutup untuk melangkau bilik.",
+        "Selamatkan {n} tetamu. Ketik untuk buka dan tutup. Tahan untuk langkau. Jika dikejar, ketik untuk masuk ke bilik. Ikut corak ketikan. Berhenti apabila merah.",
       ],
     },
     "en": {
@@ -314,7 +314,7 @@ const Prologues = (() => {
         "Beyond the ropeway, only one inn still has its lights on.",
         "Snow cut off the road from Kurotake Station. The innkeeper handed me the keys to all three floors.",
         "Three knocks came from an empty room. The same three I heard in the gondola.",
-        "Rescue {n} guests. Tap to open. Once the guests are out, tap again before a spirit follows. Hold with the door shut to skip a room.",
+        "Rescue {n} guests. Tap to open or shut. Hold to skip. If chased, tap to take shelter, then match the tap counts. Stop on red.",
       ],
     },
     "ja": {
@@ -419,7 +419,7 @@ const Prologues = (() => {
         "ロープウェイを降りると、一軒の宿だけに明かりが灯っていた。",
         "吹雪で黒岳駅からの道が閉ざされた。女将から三階分の鍵を預かった。",
         "空室から三度、戸を叩く音。ゴンドラで聞いたのと同じ音だ。",
-        "{n}人を救出せよ。タップで開け、宿泊客が出たら霊が続く前にもう一度タップ。閉じたまま長押しで次の部屋へ。",
+        "{n}人を救出せよ。タップで開閉、長押しで次の部屋へ。追われたらタップで逃げ込み、表示の回数だけ連打。赤の間は手を止めろ。",
       ],
     },
     "zh-Hans": {
@@ -524,7 +524,7 @@ const Prologues = (() => {
         "走下缆车，山上只有一家旅馆还亮着灯。",
         "暴雪封住了黑岳站外的路。老板娘把三层楼的钥匙交给了我。",
         "空房里传来三声敲门声。和缆车里的一模一样。",
-        "救出{n}人。点击开门，等住客出来，赶在幽灵跟上前再次点击关门。关门时长按可跳过房间。",
+        "救出{n}人。点击开关门，长按跳过。被追赶时，点击躲进房间，按提示次数连击抵住门。变红时停手。",
       ],
     },
     "ko": {
@@ -629,7 +629,7 @@ const Prologues = (() => {
         "케이블카에서 내리니 여관 한 곳에만 불이 켜져 있었다.",
         "눈보라로 구로타케역 앞길이 막혔다. 여관 주인이 세 층의 열쇠를 건넸다.",
         "빈방에서 세 번 두드리는 소리가 났다. 곤돌라에서 들었던 바로 그 소리였다.",
-        "{n}명을 구하세요. 탭해서 문을 열고, 손님이 나오면 귀신이 따라오기 전에 다시 탭하세요. 닫힌 문에서 길게 누르면 다음 방으로 갑니다.",
+        "{n}명을 구하세요. 탭하면 문이 열리고 닫힙니다. 길게 눌러 건너뛰세요. 쫓기면 탭해서 방에 숨고 표시된 횟수만큼 누르세요. 빨간색일 때는 멈추세요.",
       ],
     },
   };

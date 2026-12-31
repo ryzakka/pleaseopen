@@ -97,7 +97,7 @@ const Rope = (()=>{
   }
   function mode(v,name){v.mode=name;v.time=0;v.contact=null;}
   function active(v){
-    return ["inspect","open","recall","fight","escape"].includes(v.mode);
+    return ["inspect","open","recall","fight","escape","chase"].includes(v.mode);
   }
   function switchDoor(v,emit){
     if(v.mode==="inspect"){
@@ -110,7 +110,10 @@ const Rope = (()=>{
   }
   function press(v,id,emit){
     if(!active(v)||v.contact!==null)return false;
-    if(v.mode==="fight"){
+    if(v.mode==="chase"){
+      // Commit on pointer down. Releasing this tap cannot count as a defence.
+      mode(v,"duck");emit("open");
+    }else if(v.mode==="fight"){
       v.contact=id;
       if(rhythm.patternPress(v.p,false))emit("key");
     }else if(v.mode==="inspect"){
@@ -127,7 +130,7 @@ const Rope = (()=>{
   }
   function fight(v,kind,emit){
     mode(v,"fight");v.event=kind;
-    v.p={...v.level.pattern};
+    v.p={...(kind==="barricade"?v.level.chase.pattern:v.level.pattern)};
     if(v.level.soft)v.p.budget+=.7;
     v.remaining=v.p.budget;
     v.danger=0;
@@ -179,7 +182,29 @@ const Rope = (()=>{
       if(l.passage)patrol.cues(l,before,t,emit);
       if(passed(.12)||passed(.55)||passed(.97) || (l.passage && passed(l.approach-.72)))emit("step");
       if(passed(l.approach-.45))emit("creak");
-      if(t>=l.approach)mode(v,l.odd?"omen":"inspect");
+      if(l.chase && t>=l.chase.start){
+        v.threat=l.chase.actor;
+        mode(v,"chase");emit("passage",{cue:"pursue",lane:v.threat.lane});
+      }else if(t>=l.approach)mode(v,l.odd?"omen":"inspect");
+    }else if(v.mode==="chase"){
+      v.danger=limit(t/l.chase.window);
+      if(passed(l.chase.window*.38))emit("passage",{cue:"run",lane:g.lane});
+      if(passed(l.chase.window*.78))emit("lunge",g);
+      if(v.danger>=1)catchPlayer(v,emit);
+    }else if(v.mode==="duck"){
+      if(passed(.25))emit("close");
+      if(passed(.54)){v.impact=v.age;emit("pound");}
+      if(t>=.76)fight(v,"barricade",emit);
+    }else if(v.mode==="forced"){
+      if(t>=.28)catchPlayer(v,emit);
+    }else if(v.mode==="repelled"){
+      if(passed(.45))emit("creak");
+      if(t>=1.12){
+        // The refuge is off the route. Resume at the untouched destination.
+        v.threat=l.actors.find(a=>a.kind==="G");
+        v.event=v.p=null;v.faults=v.danger=0;
+        mode(v,"inspect");
+      }
     }else if(l.inn && v.mode==="omen"){
       if(passed(.09)||passed(.64))emit(l.odd==="rafters"?"scratch":"knock");
       if(passed(1.12))emit("rush",g);
@@ -247,11 +272,25 @@ const Rope = (()=>{
         }
         const oldDanger=v.danger;
         v.danger=limit(1-v.remaining/p.budget);
-        if(l.inn && oldDanger<.62 && v.danger>=.62){
+        if(v.event==="barricade"){
+          if(v.wave!==p.index){
+            if(p.index)emit("close");
+            v.wave=p.index;
+          }
+          if(p.time>=p.start && v.blows!==p.index){
+            v.blows=p.index;v.impact=v.age;emit("pound");
+          }
+        }else if(l.inn && oldDanger<.62 && v.danger>=.62){
           if(l.odd==="rafters"){v.impact=v.age;emit("pound");}
           else emit("rush",g);
         }
-        if(v.remaining<=0)catchPlayer(v,emit);
+        if(v.remaining<=0){
+          if(v.event==="barricade"){
+            mode(v,"forced");v.impact=v.age;emit("crack");
+          }else catchPlayer(v,emit);
+        }
+      }else if(v.event==="barricade"){
+        v.impact=v.age;mode(v,"repelled");emit("slam");
       }else if(v.event==="rescue"){
         mode(v,"escape");v.impact=v.age;emit("rush");
       }else{
@@ -331,22 +370,25 @@ function ropeControls(v){
   if(closeButton.disabled===enabled)closeButton.disabled=!enabled;
   if(v.keyMode!==mode){
     v.keyMode=mode;
-    const open=mode==="inspect";
+    const open=mode==="inspect" || mode==="chase";
     key(open,mode==="recall");
-    closeButton.setAttribute("aria-label",open?w.open:mode==="recall"?w.recall:w.close);
+    closeButton.setAttribute("aria-label",mode==="chase"?w.hide:mode==="fight" && v.event==="barricade"?w.brace:open?w.open:mode==="recall"?w.recall:w.close);
     if(mode!=="fight"){resetDrill();delete cab.dataset.recoil;}
   }
   const hold=v.contact!=null && mode==="inspect";
   if(hold || (v.holding && mode==="inspect"))key(true,false,hold?(v.time-v.down)/Rope.holdTime:0);
   v.holding=hold;
-  if(mode==="fight" && !v.p.done){
+  if(mode==="chase"){
+    cab.dataset.drill="now";cab.dataset.contact="close";
+    showCue({icon:"hide",action:"hide",step:1,total:1,fill:1-v.danger,life:1-v.danger});
+  }else if(mode==="fight" && !v.p.done){
     paintCue(v.p,chapter);
     el("cadence").style.setProperty("--life",1-v.danger);
     if(!reduced && v.age-v.impact<.19)cab.dataset.recoil="1";
     else delete cab.dataset.recoil;
   }
   const early=v.level.hour===0 || el("trainer").open;
-  const hint=mode==="dawn"?w.dawn:mode==="recall"?w.recall:mode==="inspect" && early?w.inspect:
+  const hint=mode==="duck"?w.brace:mode==="dawn"?w.dawn:mode==="recall"?w.recall:mode==="inspect" && early?w.inspect:
     mode==="open" && (early || v.entered.length && !v.threat)?w.close:
     mode==="escape" && v.time>=.62?w.close:mode==="omen"?w.odd:"";
   if(el("hint").textContent!==hint)el("hint").textContent=hint;
@@ -391,13 +433,14 @@ function updateRope(dt){
 function finishRope(lost){
   resetDrill();fx.stopEffects();state="result";
   const c=chapters[chapter],w=chapter===innId?words.inn:words.rope;
-  prepareResult(lost,lost?w.unit+" "+digits(stop.number):w.dawn);
+  const hunted=lost && stop.chase && killer===stop.chase.actor;
+  prepareResult(lost,lost?(hunted?w.hall:w.unit+" "+digits(stop.number)):w.dawn);
   const hour=1+stop.heat*5;
   el("lastHour").textContent=chapter===innId?(lost?"06:"+digits(12+index):"06:30"):lost?digits(Math.floor(hour))+":"+digits(Math.floor(hour%1*60)):"06:00";
-  el("outcome").textContent=lost?w.lost:missed?w.dawn:words.saved;
+  el("outcome").textContent=lost?(hunted?w.caught:w.lost):missed?w.dawn:words.saved;
   el("summary").textContent=words.score(passengers.length,missed);
   el("clue").hidden=false;
-  el("clue").textContent=lost?w.advice:missed?c.waiting:c.outside;
+  el("clue").textContent=lost?(hunted?w.escape:w.advice):missed?c.waiting:c.outside;
   el("next").hidden=lost || following(chapter)==null;
   el("epilogue").hidden=true;
   el("retry").textContent=lost?words.retry:words.replay;

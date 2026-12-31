@@ -149,9 +149,118 @@ function innHall(g,l,u){
   if(!reduced)black(Math.max(.22*pulse(.17),pulse(.695,.069)));
   g.restore();
 }
+// Back through a side doorway, keeping the actual pursuer in view until
+// the paper screens meet. No room occupants are staged inside the refuge.
+function innPursuit(g,v){
+  const {width:w,height:h}=g.canvas,{mode:m,time:t,age,level:l}=v;
+  const {actor,start}=l.chase,dir=actor.lane;
+  const incoming=m==="arrive",duck=m==="duck",running=incoming||m==="chase";
+  const bracing=m==="fight",won=m==="repelled";
+  const step=running?age:0;
+  const enter=running?0:duck?smooth(t/.39):1;
+  const swing=duck?smooth((t-.21)/.33):running?0:1;
+  const hit=age-v.impact,shock=reduced?0:Math.exp(-hit*10)*Math.cos(hit*51);
+  const pulse=bracing && !v.p.done && v.p.time>=v.p.start;
+  const wave=pulse?v.p.stages[v.p.index]:null;
+  const force=wave?1-v.p.hits/wave.n:0;
+  const pressure=bracing?.025+.077*v.danger+.068*force:0;
+  const forced=m==="forced"?(.16+.64*smooth(t/.28)):0;
+  const width=Math.min(w*.97,h*.99),height=Math.min(h*.96,width*1.46);
+  const top=(h-height)*.42;
+  const gap=(w*.57)*(1-swing)+width*(pressure+forced)*.5;
+  const centre=w*.5+(reduced?0:dir*w*.14*Math.sin(enter*Math.PI));
+  g.save();
+  g.fillStyle="#070504";g.fillRect(0,0,w,h);
+  if(!reduced){
+    const bob=Math.sin(step*23)*(incoming?.004:.011);
+    g.translate(w*.5+shock*5,h*(.5+Math.abs(bob))+shock*4);
+    g.rotate(.014*shock+dir*(bob+.074*Math.sin(enter*Math.PI)));
+    g.translate(-w*.5,-h*.5);
+  }
+  if(enter){
+    innPhoto(g,l.hall===2?3:2);
+    g.fillStyle="#12070570";g.fillRect(0,0,w,h);
+    g.save();g.beginPath();
+    const frame=width+(w-width)*(1-enter);
+    g.rect(centre-frame*.5,top*enter,frame,h-(h-height)*enter);g.clip();
+  }
+  const p=incoming?0:running?v.danger:duck?v.danger+(1-v.danger)*smooth(t/.55):1;
+  const z=reduced?1:1.19-.13*p+.06*enter;
+  innPhoto(g,0,z);
+  const span=Math.min(h,w*1.65);
+  const crawl=actor.role===5;
+  const depth=1/(1+4.7*(1-p));
+  const size=span*(crawl?.82:1.29)*depth;
+  const floor=h*.5+.05*Math.max(w,h)+size*(crawl?.74:.45);
+  const lean=actor.role===6?.14:actor.role===7?-.1:.035;
+  const x=centre+dir*width*(1-p)*(.18+.066*Math.sin(p*11));
+  if(swing<1){
+    const phase=incoming?0:Math.max(0,age-start)*9+3*p;
+    g.save();g.globalAlpha=smooth((age-.08)/.41);
+    innFigure(g,actor,x,floor,size,phase,false,dir*lean*(1-p),p>.76);
+    g.restore();
+    if(!reduced && !incoming){
+      const dusk=.21*depth+.48*(1-smooth(t/.18))*(running?1:0);
+      g.fillStyle="rgba(17,0,2,"+dusk+")";g.fillRect(0,0,w,h);
+    }
+  }else{
+    // The eye and jaw behind the widening slit belong to the same actor.
+    const face=actor.role-4;
+    const push=forced?smooth(t/.28):0;
+    const d=width*(.59+.08*v.danger)+height*.7*push;
+    const y=top+height*(crawl?.36:.09)*(1-push)-height*.13*push+shock*6;
+    g.fillStyle="#0b0303ce";g.fillRect(0,0,w,h);
+    g.save();g.filter="brightness(.74)";
+    g.drawImage(art.innHaunts,942,[0,314,628,942][face],312,309,
+      centre-d*(.5+dir*.085*(1-push)),y,d,d);
+    const shade=g.createLinearGradient(0,y,0,y+d);
+    shade.addColorStop(0,"#090404");shade.addColorStop(.16,"#09040400");
+    shade.addColorStop(.71,"#09040400");shade.addColorStop(1,"#090404");
+    g.fillStyle=shade;g.fillRect(0,0,w,h);
+    g.restore();
+  }
+  if(enter)g.restore();
+  if(enter){
+    // Each impact displaces the leaves. The next burst pushes them apart
+    // again and every correct tap counters part of that pressure.
+    const d=art.inn.width/2;
+    const stress=bracing || forced ? v.danger : 0;
+    for(const side of [-1,1]){
+      const edge=centre+side*(gap+width*.012*shock);
+      g.save();
+      g.beginPath();g.rect(centre-width/2,top,width,height);g.clip();
+      const left=edge+(side<0?-width*.5:0);
+      g.drawImage(art.inn,d+(side<0?1:d/2),2,d/2-1,d-4,left,top,width*.5+1,height);
+      g.beginPath();g.rect(left,top,width*.5,height);g.clip();
+      g.fillStyle="rgba(35,6,0,"+(.16+stress*.31)+")";
+      g.fillRect(left,top,width*.5,height);
+      if(swing>.75){
+        g.globalAlpha=(won?1-smooth(t/.48):1)*smooth((swing-.75)/.25);
+        innFigure(g,actor,centre,top+height*1.28,height*1.11,1,true,0,true);
+        g.translate(edge,top);g.scale(side,1);
+        const grip=Math.min(3,Math.floor(stress*4)+Number(pulse));
+        const sz=width*(.23+.056*stress+.025*shock);
+        if(side===dir)g.drawImage(...paperCel(0,grip),width*.075,height*.39-sz*.5,sz,sz);
+      }
+      g.restore();
+      if(side!==dir && (bracing || forced)){
+        const sz=width*(.165+.044*stress);
+        g.save();g.translate(edge,top+height*.54);g.scale(-side,1);
+        g.drawImage(...paperCel(2,Math.min(3,1+Math.floor(stress*3))),-sz*.43,-sz*.5,sz,sz);
+        g.restore();
+      }
+    }
+  }
+  if(won){
+    g.fillStyle="rgba(5,2,1,"+smooth((t-.32)/.33)+")";g.fillRect(0,0,w,h);
+  }
+  g.restore();
+}
 function innScene(g,v){
   const {width:w,height:h}=g.canvas,l=v.level,m=v.mode,t=v.time;
   if(m==="caught")return innFace(g,v.threat.role,t,v.threat.scare);
+  if(l.chase && (["arrive","chase","duck","forced"].includes(m) ||
+    m==="fight" || (m==="repelled" && t<.65)))return innPursuit(g,v);
   const moving=m==="arrive",u=moving?t/l.approach:1;
   const turn=l.passage?.78:.58;
   const approach=moving?smooth((u-turn)/(1-turn)):m==="depart"?1-smooth(t/l.departure):m==="dawn"?0:1;
@@ -256,5 +365,9 @@ function innScene(g,v){
   g.strokeStyle="#997048";g.strokeRect(seam-tag*1.56,-tag*1.13,tag*3.12,tag);
   g.textAlign="center";g.textBaseline="middle";g.font="bold "+tag*.8+"px Mono";
   g.fillStyle="#dfc395";g.fillText(String(l.number),seam,-tag*.62);
+  if(m==="repelled"){
+    g.fillStyle="rgba(5,2,1,"+(1-smooth((t-.65)/.47))+")";
+    g.fillRect(-left,-top,w,h);
+  }
   g.restore();
 }

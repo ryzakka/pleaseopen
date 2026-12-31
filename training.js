@@ -252,11 +252,21 @@ function bindTraining() {
     }
     frameId=requestAnimationFrame(practiseSeal);
   }
+  let practisePursuit=true;
   function ropePractice(level){
     cancelAnimationFrame(frameId);
     resetDrill();p=source=null;
-    const sample=level || (chapter===innId?Inn:Rope).route(guided || reduced).find(l=>guided?
-      l.actors.length===2 && l.actors[1].kind==="G" && !l.rescue:l.odd);
+    let sample=level;
+    if(!sample){
+      const rooms=(chapter===innId?Inn:Rope).route(guided || reduced);
+      if(guided){
+        const room=rooms.find(l=>l.actors.length===2 && l.actors[1].kind==="G" && !l.rescue);
+        sample=room.chase?{...room,chase:null,passage:null,approach:1.1}:room;
+      }else if(chapter===innId){
+        sample=rooms.find(l=>practisePursuit?l.chase:l.odd);
+        practisePursuit=!practisePursuit;
+      }else sample=rooms.find(l=>l.odd);
+    }
     rehearsal=Rope.visit(sample);
     previous=performance.now();
     function run(now){
@@ -264,6 +274,11 @@ function bindTraining() {
       const result=Rope.tick(rehearsal,Math.min(.08,Math.max(0,now-previous)/1000),ropeFeedback);
       previous=now;
       ropeControls(rehearsal);renderRope(rehearsal);present();
+      if(sample.chase && rehearsal.mode==="inspect"){
+        right.disabled=true;
+        el("hint").textContent="✓";
+        return;
+      }
       if(result){
         if(result==="lost" || rehearsal.entered.length!==sample.actors.filter(a=>a.kind==="H").length)
           return ropePractice(sample);
@@ -414,6 +429,7 @@ function bindTraining() {
     chapter = Number(id);
     el("hint").textContent="";
     right.classList.remove("pushed");
+    practisePursuit=true;
     fault = kind || (chapter === 7 ? "relay" : chapter === shopId ? "shutter" : "odd");
     el("trainingNumber").textContent = digits(chapterNumber(chapter));
     level = {

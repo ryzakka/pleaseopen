@@ -52,7 +52,7 @@ const languages = {
     },
     cadence: {melody: "Ketuk tiap nada", done: "Selesai", wait: "Tunggu", tap: "Ketuk", beat: "Ikuti irama", now: "Ketuk!", stop: "Jangan ketuk", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Dorong","wrist":"Bebaskan diri","fall":"Panjat","gate":"Kisi"},
-    inn: {"enter": "Jaga lorong", "goal": "20 orang · 18 kamar", "unit": "Kamar", "open": "Buka atau tahan untuk lewat", "close": "Tutup pintu", "recall": "Ketuk untuk kembali", "inspect": "Ketuk untuk buka · Tahan untuk lewat", "dawn": "Pintu keluar", "odd": "Kamar janggal", "lost": "Ia lolos ke lorong", "aboard": "Penghuni selamat", "view": "Lorong penginapan", "advice": "Tahan saat pintu tertutup untuk lewat. Ketuk segera jika berubah pikiran. Jika pintu bergerak sendiri, ikuti pola pada tombol itu."},
+    inn: {"enter": "Jaga lorong", "goal": "20 orang · 18 kamar", "unit": "Kamar", "open": "Buka atau tahan untuk lewat", "close": "Tutup pintu", "recall": "Ketuk untuk kembali", "inspect": "Ketuk untuk buka · Tahan untuk lewat", "dawn": "Pintu keluar", "odd": "Kamar janggal", "lost": "Ia lolos ke lorong", "aboard": "Penghuni selamat", "view": "Lorong penginapan", "advice": "Tahan saat pintu tertutup untuk lewat. Ketuk segera jika berubah pikiran. Jika pintu bergerak sendiri, ikuti pola pada tombol itu.", "hide": "Masuk kamar!", "brace": "Tahan pintu!", "hall": "Lorong", "caught": "Ia menangkapmu", "escape": "Saat dikejar, ketuk sekali untuk masuk kamar. Ikuti jumlah ketukan untuk menahan pintu. Berhenti saat merah."},
     rope: {"enter": "Jaga peron", "goal": "30 orang · hingga fajar", "unit": "Gondola", "open": "Buka pintu atau tahan untuk berangkat", "close": "Tutup pintu", "recall": "Ketuk untuk membatalkan", "inspect": "Ketuk buka · Tahan berangkat", "dawn": "Fajar di Kurotake", "odd": "Gondola janggal", "lost": "Ia mencapai peron", "advice": "Amati gerak kepala dan napas. Tutup segera setelah manusia terakhir turun.", "aboard": "Orang yang turun", "view": "Stasiun Kurotake"},
     shrine: {
       "odd": "Jam Janggal",
@@ -96,7 +96,7 @@ const languages = {
       ["Gudang Manekin","Bab 14. Manekin patah bisa aman. Kain berayun dan putaran tersendat itu wajar. Perhatikan kepala, pergelangan, atau jari yang bergerak sendiri. Di troli, amati ketiga kepala. Saat pasangan menari, lihat juga genggaman mereka.","Tutup sebelum manekin hidup masuk. Pembawanya tidak dihitung tertinggal. Kalau tangan mengganjal, ikuti pola di tombol tutup. Jika satu atau dua penari tampil tanpa pegawai, ketuk tombol tutup sekali tiap not melewati garis."],
       ["Kuil Jepang", "Ketuk 開 atau 閉 untuk menggeser sedikit. Tahan untuk terus menggeser, lepas untuk berhenti. Intip dari celah, lalu buka lebar untuk manusia. Segera tutup rapat sebelum roh masuk.", "Ikuti pola 閉 untuk melawan roh atau 開 untuk membebaskan korban. Berhenti saat merah. Begitu korban lepas, tahan 閉."],
       ["Kereta Gantung", "Amati bayangan dan napas di kaca. Ketuk tombol atau Spasi untuk membuka. Tunggu manusia turun lalu ketuk lagi sebelum hantu keluar.", "Tahan saat tertutup untuk melewatkan gondola. Ketuk cepat untuk memanggilnya kembali. Saat ada gangguan, ikuti pola pada tombol yang sama."],
-      ["Penginapan Tua", "Amati bayangan di balik kertas pintu. Ketuk atau tekan Spasi untuk membuka. Biarkan penghuni keluar, lalu segera tutup dengan tombol yang sama.", "Tahan saat pintu tertutup untuk lewat. Ketuk segera jika berubah pikiran. Jika pintu bergerak sendiri, ikuti pola pada tombol itu."],
+      ["Penginapan Tua", "Amati bayangan di balik kertas pintu. Ketuk atau tekan Spasi untuk membuka. Biarkan penghuni keluar, lalu segera tutup dengan tombol yang sama.", "Tahan saat pintu tertutup untuk lewat. Ketuk segera jika berubah pikiran. Jika pintu bergerak sendiri, ikuti pola pada tombol itu. Saat dikejar, ketuk sekali untuk masuk kamar. Ikuti jumlah ketukan untuk menahan pintu. Berhenti saat merah."],
     ],
     motion: "Lampu bisa berkedip. Aktifkan Kurangi Gerakan di perangkat lalu muat ulang untuk mematikannya.",
     ok: "Mengerti",
@@ -453,7 +453,7 @@ const languages = {
     },
     cadence: {melody: "Ketik setiap nada", done: "Selesai", wait: "Tunggu", tap: "Ketik", beat: "Ikut rentak", now: "Ketik!", stop: "Jangan ketik", hold: "Tahan", keep: "Tahan…", release: "Lepas!"},
     ventOdd: {"chase":"Merangkak","still":"Jangan bergerak","ward":"Tolak","wrist":"Bebaskan diri","fall":"Panjat","gate":"Jeriji"},
-    inn: {"enter": "Jaga koridor", "goal": "20 orang · 18 bilik", "unit": "Bilik", "open": "Buka atau tahan untuk langkau", "close": "Tutup pintu", "recall": "Ketik untuk kembali", "inspect": "Ketik untuk buka · Tahan untuk langkau", "dawn": "Pintu keluar", "odd": "Bilik ganjil", "lost": "Ia terlepas ke koridor", "aboard": "Tetamu selamat", "view": "Koridor penginapan", "advice": "Tahan ketika pintu tertutup untuk melangkau bilik. Ketik segera untuk berpatah balik. Jika pintu bergerak sendiri, ikut corak pada butang itu."},
+    inn: {"enter": "Jaga koridor", "goal": "20 orang · 18 bilik", "unit": "Bilik", "open": "Buka atau tahan untuk langkau", "close": "Tutup pintu", "recall": "Ketik untuk kembali", "inspect": "Ketik untuk buka · Tahan untuk langkau", "dawn": "Pintu keluar", "odd": "Bilik ganjil", "lost": "Ia terlepas ke koridor", "aboard": "Tetamu selamat", "view": "Koridor penginapan", "advice": "Tahan ketika pintu tertutup untuk melangkau bilik. Ketik segera untuk berpatah balik. Jika pintu bergerak sendiri, ikut corak pada butang itu.", "hide": "Masuk bilik!", "brace": "Tahan pintu!", "hall": "Koridor", "caught": "Kamu ditangkap", "escape": "Apabila dikejar, ketik sekali untuk masuk ke bilik. Ketik mengikut bilangan yang tertera untuk menahan pintu. Berhenti apabila merah."},
     rope: {"enter": "Jaga platform", "goal": "30 orang · hingga subuh", "unit": "Kabin", "open": "Buka pintu atau tekan lama untuk berlepas", "close": "Tutup pintu", "recall": "Ketik untuk batalkan", "inspect": "Ketik buka · Tahan untuk berlepas", "dawn": "Subuh di Kurotake", "odd": "Kabin ganjil", "lost": "Ia sampai di platform", "advice": "Perhatikan gerakan kepala dan wap nafas. Tutup sebaik sahaja penumpang terakhir turun.", "aboard": "Penumpang yang turun", "view": "Stesen Kurotake"},
     shrine: {
       "odd": "Waktu Ganjil",
@@ -497,7 +497,7 @@ const languages = {
       ["Gudang patung peraga", "Bab 14. Patung yang patah mungkin selamat. Kain berayun dan putaran tapak yang tersekat itu biasa. Perhatikan kepala, pergelangan tangan atau jari yang bergerak sendiri. Perhatikan ketiga-tiga kepala di atas troli dan genggaman pasangan penari.", "Tutup pintu sebelum patung hidup masuk. Pembawanya tidak dikira sebagai orang yang tertinggal. Jika tangan terselit, ikut corak pada butang tutup. Apabila seorang atau dua penari muncul tanpa pekerja, ketik butang tutup sekali bagi setiap not yang melintasi garisan."],
       ["Kuil Jepun", "Ketik 開 atau 閉 untuk menggeser pintu sedikit. Tekan dan tahan untuk terus menggeser, lepaskan untuk berhenti. Intai melalui celah. Buka luas untuk manusia dan tutup rapat sebelum hantu masuk.", "Ikut corak 閉 untuk melawan hantu atau 開 untuk membebaskan mangsa. Berhenti apabila merah. Sebaik sahaja mangsa terlepas, tahan 閉."],
       ["Kereta Kabel", "Perhatikan bayang dan wap nafas pada kaca. Ketik butang atau tekan bar ruang untuk membuka pintu. Tunggu penumpang turun dan tutup sebelum hantu keluar.", "Tekan lama ketika pintu tertutup untuk melepaskan kabin. Ketik segera untuk memanggilnya semula. Ikut rentak pada butang yang sama jika diganggu."],
-      ["Penginapan Lama", "Perhatikan bayang di sebalik pintu kertas. Ketik atau tekan bar ruang untuk membuka. Biarkan tetamu keluar, kemudian segera tutup dengan butang yang sama.", "Tahan ketika pintu tertutup untuk melangkau bilik. Ketik segera untuk berpatah balik. Jika pintu bergerak sendiri, ikut corak pada butang itu."],
+      ["Penginapan Lama", "Perhatikan bayang di sebalik pintu kertas. Ketik atau tekan bar ruang untuk membuka. Biarkan tetamu keluar, kemudian segera tutup dengan butang yang sama.", "Tahan ketika pintu tertutup untuk melangkau bilik. Ketik segera untuk berpatah balik. Jika pintu bergerak sendiri, ikut corak pada butang itu. Apabila dikejar, ketik sekali untuk masuk ke bilik. Ketik mengikut bilangan yang tertera untuk menahan pintu. Berhenti apabila merah."],
     ],
     motion: "Lampu mungkin berkelip. Aktifkan Kurangkan Gerakan pada peranti dan muatkan semula halaman untuk mematikan kesan ini.",
     ok: "Faham",
@@ -819,7 +819,7 @@ const languages = {
     },
     cadence: {melody: "Tap each note", done: "Complete", wait: "Wait", tap: "Tap", beat: "Follow the beat", now: "Tap now!", stop: "Do not tap", hold: "Hold", keep: "Hold…", release: "Release!"},
     ventOdd: {"chase":"Crawl","still":"Don't move","ward":"Push away","wrist":"Break free","fall":"Climb","gate":"Grille"},
-    inn: {"enter": "Patrol the hall", "goal": "20 guests · 18 rooms", "unit": "Room", "open": "Open or hold to pass", "close": "Shut the door", "recall": "Tap to go back", "inspect": "Tap to open · Hold to pass", "dawn": "The way out", "odd": "Unlisted room", "lost": "It escaped into the hall", "aboard": "Guests rescued", "view": "Inn corridor", "advice": "Hold while shut to pass. Tap quickly to turn back. If a door opens by itself, follow the pattern on that same button."},
+    inn: {"enter": "Patrol the hall", "goal": "20 guests · 18 rooms", "unit": "Room", "open": "Open or hold to pass", "close": "Shut the door", "recall": "Tap to go back", "inspect": "Tap to open · Hold to pass", "dawn": "The way out", "odd": "Unlisted room", "lost": "It escaped into the hall", "aboard": "Guests rescued", "view": "Inn corridor", "advice": "Hold while shut to pass. Tap quickly to turn back. If a door opens by itself, follow the pattern on that same button.", "hide": "Get inside!", "brace": "Brace the door!", "hall": "Hallway", "caught": "It caught you", "escape": "When chased, tap once to duck into a room. Match the tap counts to brace the door. Stop on red."},
     rope: {"enter": "Take watch", "goal": "30 people · until dawn", "unit": "Car", "open": "Open or hold to dispatch", "close": "Close doors", "recall": "Tap to recall", "inspect": "Tap to open · Hold to dispatch", "dawn": "Dawn at Kurotake", "odd": "Unscheduled car", "lost": "It reached the platform", "advice": "Watch heads and breath. Shut the doors as soon as the last person is clear.", "aboard": "People off safely", "view": "Kurotake Station"},
     shrine: {
       "odd": "The Crooked Hour",
@@ -863,7 +863,7 @@ const languages = {
       ["Mannequin Storage","Chapter 14. Broken mannequins can be safe. Fabric sways and the turntable may stall. Watch for a head, wrist or finger moving on its own. Check all three heads on the cart and the dancers’ clasped hands.","Shut out live mannequins. Their carriers never count as missed. If a hand jams the door, follow the pattern on Close. When one or two dancers appear without a worker, tap Close once per note as it crosses the line."],
       ["Mountain Shrine", "Tap 開 or 閉 to slide the doors a little. Hold to keep sliding and release to stop. Peek through the gap. Open wide for people, then shut tight before a spirit slips in.", "Follow the pattern on 閉 to fight the spirit or 開 to free a captive. Stop on red. Hold 閉 as soon as they break free."],
       ["Mountain Ropeway", "Look for breath and shadows on the glass. Tap the switch or Space to open. Let people step off, then tap again before the ghost gets out.", "Hold while shut to send the car on. Tap quickly to call it back. In an emergency, follow the pattern on the same switch."],
-      ["Mountain Inn", "Watch the shadows on the paper. Tap or press Space to open. Let the guests out, then shut the door with the same button.", "Hold while shut to pass. Tap quickly to turn back. If a door opens by itself, follow the pattern on that same button."],
+      ["Mountain Inn", "Watch the shadows on the paper. Tap or press Space to open. Let the guests out, then shut the door with the same button.", "Hold while shut to pass. Tap quickly to turn back. If a door opens by itself, follow the pattern on that same button. When chased, tap once to duck into a room. Match the tap counts to brace the door. Stop on red."],
     ],
     motion: "Flashing lights. Enable reduced motion on your device and reload to disable flashes.",
     ok: "Got it",
@@ -1220,7 +1220,7 @@ const languages = {
     },
     cadence: {melody: "音に合わせて", done: "完了", wait: "待て", tap: "連打", beat: "リズムに合わせて", now: "今押せ！", stop: "押すな", hold: "長押し", keep: "そのまま…", release: "離せ！"},
     ventOdd: {"chase":"這って逃げろ","still":"動くな","ward":"押し返せ","wrist":"振りほどけ","fall":"よじ登れ","gate":"格子"},
-    inn: {"enter": "見回る", "goal": "18室・20人", "unit": "客室", "open": "開く・長押しで通過", "close": "戸を閉める", "recall": "タップで戻る", "inspect": "タップで開く・長押しで通過", "dawn": "非常口", "odd": "帳簿にない部屋", "lost": "廊下に出てしまった", "aboard": "救出した人数", "view": "旅館の廊下", "advice": "閉じたまま長押しで通過。すぐタップすれば戻れる。戸が勝手に開いたら、同じボタンで指示に従え。"},
+    inn: {"enter": "見回る", "goal": "18室・20人", "unit": "客室", "open": "開く・長押しで通過", "close": "戸を閉める", "recall": "タップで戻る", "inspect": "タップで開く・長押しで通過", "dawn": "非常口", "odd": "帳簿にない部屋", "lost": "廊下に出てしまった", "aboard": "救出した人数", "view": "旅館の廊下", "advice": "閉じたまま長押しで通過。すぐタップすれば戻れる。戸が勝手に開いたら、同じボタンで指示に従え。", "hide": "部屋に逃げろ！", "brace": "戸を押さえろ！", "hall": "廊下", "caught": "捕まった", "escape": "追われたら一度タップして部屋へ。表示された回数だけタップして戸を押さえろ。赤の間は手を止めろ。"},
     rope: {"enter": "ホームに立つ", "goal": "30人・夜明けまで", "unit": "搬器", "open": "開く・長押しで発車", "close": "扉を閉める", "recall": "タップで呼び戻す", "inspect": "タップで開く・長押しで発車", "dawn": "黒岳の夜明け", "odd": "臨時便", "lost": "ホームに来た", "advice": "首の動きと白い息を見ろ。最後の人が降りたらすぐ閉めろ。", "aboard": "救出した人数", "view": "黒岳山麓駅"},
     shrine: {
       "odd": "魔の刻",
@@ -1264,7 +1264,7 @@ const languages = {
       ["マネキン倉庫","第14章。壊れたマネキンでも安全なことがある。服が揺れたり回転台が一瞬止まったりするのは正常だ。首や手首、指がひとりでに動いたら危険だ。台車の三つの頭や、踊る二人のつないだ手にも注意。","動くマネキンは入れるな。運んでいた人は取り残した人数に含まれない。手が挟まったら合図に従い閉ボタンを押せ。 従業員がおらず、踊り子が一体か二体なら、音符が線を通るたびに「閉」を一度押せ。"],
       ["山の神社", "「開」「閉」を押すと障子が少し動く。長押しで動き続け、離すと止まる。隙間からのぞき、人なら大きく開けろ。物の怪が入る前に閉め切れ。", "戸を守る時は「閉」、人を助ける時は「開」で合図に従え。赤で止まれ。逃れたらすぐ「閉」を長押しせよ。"],
       ["山のロープウェイ", "曇りガラスに映る影と息を見る。ボタンかスペースキーで開け、人が降りたら霊が出る前にもう一度押して閉める。", "閉じたまま長押しで発車。すぐに押せば呼び戻せる。異変が起きたら同じボタンで合図に従う。"],
-      ["山奥の古宿", "障子の影を観察。タップかスペースで開き、客が出たら同じボタンですぐ閉める。", "閉じたまま長押しで通過。すぐタップすれば戻れる。戸が勝手に開いたら、同じボタンで指示に従え。"],
+      ["山奥の古宿", "障子の影を観察。タップかスペースで開き、客が出たら同じボタンですぐ閉める。", "閉じたまま長押しで通過。すぐタップすれば戻れる。戸が勝手に開いたら、同じボタンで指示に従え。 追われたら一度タップして部屋へ。表示された回数だけタップして戸を押さえろ。赤の間は手を止めろ。"],
     ],
     motion: "照明が点滅します。端末で視差効果を減らす設定にして再読み込みすると点滅を防げます。",
     ok: "わかった",
@@ -1621,7 +1621,7 @@ const languages = {
     },
     cadence: {melody: "跟随音符轻按", done: "完成", wait: "等待", tap: "连点", beat: "跟随节拍", now: "按！", stop: "不要按", hold: "长按", keep: "按住…", release: "松开！"},
     ventOdd: {"chase":"快爬","still":"别动","ward":"推开","wrist":"挣脱","fall":"爬上去","gate":"格栅"},
-    inn: {"enter": "巡查走廊", "goal": "18间客房 · 20人", "unit": "房间", "open": "打开，长按跳过", "close": "关门", "recall": "点击返回", "inspect": "点击开门 · 长按跳过", "dawn": "安全出口", "odd": "名册之外的房间", "lost": "它冲进了走廊", "aboard": "获救人数", "view": "旅馆走廊", "advice": "关门时长按跳过，立即点击可返回。若门自行打开，用同一按钮按提示操作。"},
+    inn: {"enter": "巡查走廊", "goal": "18间客房 · 20人", "unit": "房间", "open": "打开，长按跳过", "close": "关门", "recall": "点击返回", "inspect": "点击开门 · 长按跳过", "dawn": "安全出口", "odd": "名册之外的房间", "lost": "它冲进了走廊", "aboard": "获救人数", "view": "旅馆走廊", "advice": "关门时长按跳过，立即点击可返回。若门自行打开，用同一按钮按提示操作。", "hide": "快进房间！", "brace": "抵住门！", "hall": "走廊", "caught": "你被抓住了", "escape": "被追赶时，点击一次躲进房间。按提示次数连击，抵住门。变红时停手。"},
     rope: {"enter": "守候月台", "goal": "30 人 · 坚守到黎明", "unit": "车厢", "open": "开门或长按发车", "close": "关门", "recall": "轻触召回", "inspect": "轻触开门 · 长按发车", "dawn": "黑岳的黎明", "odd": "异常缆车", "lost": "它上了月台", "advice": "观察头部动作和呼出的白气。最后一人下车后立刻关门。", "aboard": "获救人数", "view": "黑岳山麓站"},
     shrine: {
       "odd": "怪异时辰",
@@ -1665,7 +1665,7 @@ const languages = {
       ["人体模型仓库","第14章。残缺的模型也可能安全。衣摆晃动、转台偶尔卡顿都很正常。小心自己动起来的头、手腕或手指。推车上的三个头都要看，舞伴相握的手也别漏掉。","别让活过来的模型进来。搬运它的人不计入被落下的人数。如果手卡住门，按提示操作关门键。 没有员工在场、只有一两个跳舞的人偶时，每当音符经过竖线，按一次关门键。"],
       ["山中神社", "轻点「開」或「閉」稍微移动纸门，长按可持续推拉，松手即停。先从门缝观察，确认是人再敞开门。赶在恶灵闯入前关紧门。", "按提示用「閉」抵住恶灵，用「開」救人。变红时停手。人一挣脱，立即长按「閉」。"],
       ["山间缆车", "观察玻璃上的人影和白气。轻触按钮或按空格开门。等人下车后，在鬼出来前再次轻触关门。", "门关着时长按可直接发车，迅速轻触可召回。发生异常时，用同一按钮按提示操作。"],
-      ["山中古旅馆", "观察纸门上的影子。点击或按空格开门，等住客出来后立刻用同一按键关门。", "关门时长按跳过，立即点击可返回。若门自行打开，用同一按钮按提示操作。"],
+      ["山中古旅馆", "观察纸门上的影子。点击或按空格开门，等住客出来后立刻用同一按键关门。", "关门时长按跳过，立即点击可返回。若门自行打开，用同一按钮按提示操作。 被追赶时，点击一次躲进房间。按提示次数连击，抵住门。变红时停手。"],
     ],
     motion: "游戏中有闪烁灯光。要关闭闪烁，请在设备上开启减少动态效果，然后重新加载页面。",
     ok: "知道了",
@@ -2016,7 +2016,7 @@ const languages = {
     },
     cadence: {melody: "음마다 누르기", done: "완료", wait: "대기", tap: "연타", beat: "박자 맞추기", now: "지금!", stop: "누르지 마세요", hold: "길게 누르기", keep: "유지…", release: "놓으세요!"},
     ventOdd: {"chase":"기어가기","still":"움직이지 마","ward":"밀어내기","wrist":"뿌리치기","fall":"올라가기","gate":"덮개"},
-    inn: {"enter": "복도 순찰", "goal": "객실 18개 · 20명", "unit": "객실", "open": "열기 · 길게 눌러 지나가기", "close": "문 닫기", "recall": "탭해서 돌아가기", "inspect": "탭해서 열기 · 길게 눌러 지나가기", "dawn": "비상구", "odd": "명부에 없는 방", "lost": "복도로 나왔다", "aboard": "구조한 투숙객", "view": "여관 복도", "advice": "문이 닫힌 채로 길게 누르면 지나갑니다. 바로 탭하면 돌아옵니다. 문이 저절로 열리면 같은 버튼으로 지시를 따르세요."},
+    inn: {"enter": "복도 순찰", "goal": "객실 18개 · 20명", "unit": "객실", "open": "열기 · 길게 눌러 지나가기", "close": "문 닫기", "recall": "탭해서 돌아가기", "inspect": "탭해서 열기 · 길게 눌러 지나가기", "dawn": "비상구", "odd": "명부에 없는 방", "lost": "복도로 나왔다", "aboard": "구조한 투숙객", "view": "여관 복도", "advice": "문이 닫힌 채로 길게 누르면 지나갑니다. 바로 탭하면 돌아옵니다. 문이 저절로 열리면 같은 버튼으로 지시를 따르세요.", "hide": "방으로 피하세요!", "brace": "문을 막으세요!", "hall": "복도", "caught": "붙잡혔다", "escape": "쫓길 때 한 번 눌러 방으로 피하세요. 표시된 횟수만큼 눌러 문을 막으세요. 빨간색일 때는 멈추세요."},
     rope: {"enter": "승강장 지키기", "goal": "30명 · 동틀 때까지", "unit": "곤돌라", "open": "열기 또는 길게 눌러 출발", "close": "문 닫기", "recall": "눌러서 취소", "inspect": "눌러서 열기 · 길게 눌러 출발", "dawn": "구로타케의 새벽", "odd": "수상한 곤돌라", "lost": "승강장에 올라왔다", "advice": "고개와 입김을 살피세요. 마지막 사람이 내리면 바로 닫으세요.", "aboard": "구조 인원", "view": "구로타케역"},
     shrine: {
       "odd": "뒤틀린 시각",
@@ -2060,7 +2060,7 @@ const languages = {
       ["마네킹 창고","14장. 부서진 마네킹도 안전할 수 있어요. 옷자락이 흔들리거나 회전판이 잠깐 멈추는 건 정상입니다. 고개나 손목, 손가락이 저절로 움직이는지 살피세요. 수레 위의 머리 세 개와 두 무용수가 맞잡은 손도 눈여겨보세요.","살아 움직이는 마네킹을 막으세요. 운반한 직원은 남겨진 인원에서 제외됩니다. 손이 끼면 신호에 맞춰 닫기 버튼을 누르세요. 직원 없이 무용수 한 명이나 두 명이 등장하면 음표가 선을 지날 때마다 닫기 버튼을 한 번씩 누르세요."],
       ["산속 신사", "開 또는 閉를 짧게 누르면 문이 조금씩 움직입니다. 길게 누르다가 손을 떼면 멈춥니다. 틈으로 살핀 뒤 사람이면 활짝 여세요. 귀신이 들어오기 전에 꼭 닫으세요.", "귀신을 막을 때는 閉, 사람을 구할 때는 開를 안내에 따라 누르세요. 빨간불에는 멈추세요. 풀려나는 즉시 閉를 길게 누르세요."],
       ["산악 케이블카", "유리에 비친 그림자와 입김을 살피세요. 버튼이나 스페이스바로 문을 열고 사람이 내리면 귀신이 나오기 전에 다시 눌러 닫으세요.", "닫힌 채 길게 누르면 출발하고 바로 누르면 돌아옵니다. 이상이 생기면 같은 버튼으로 지시에 따르세요."],
-      ["산속의 낡은 여관", "창호지에 비친 그림자를 살피세요. 탭하거나 스페이스를 눌러 열고 손님이 나오면 같은 버튼으로 바로 닫으세요.", "문이 닫힌 채로 길게 누르면 지나갑니다. 바로 탭하면 돌아옵니다. 문이 저절로 열리면 같은 버튼으로 지시를 따르세요."],
+      ["산속의 낡은 여관", "창호지에 비친 그림자를 살피세요. 탭하거나 스페이스를 눌러 열고 손님이 나오면 같은 버튼으로 바로 닫으세요.", "문이 닫힌 채로 길게 누르면 지나갑니다. 바로 탭하면 돌아옵니다. 문이 저절로 열리면 같은 버튼으로 지시를 따르세요. 쫓길 때 한 번 눌러 방으로 피하세요. 표시된 횟수만큼 눌러 문을 막으세요. 빨간색일 때는 멈추세요."],
     ],
     motion: "불빛이 깜빡입니다. 깜빡임을 끄려면 기기에서 동작 줄이기를 켠 뒤 새로고침하세요.",
     ok: "확인",
@@ -5192,6 +5192,16 @@ const fx = (() => {
       if(["scratch","paper","knock","crowd","gasp"].includes(cue))return this.shrine(cue,.65,side,inInn);
       const out=inInn(.52*side,.32);
       switch(cue){
+        case "pursue":{
+          // A sharp latch and two low pulses identify a real pursuit.
+          sample("keyPair",.26,out,{limit:.34});
+          for(const d of [0,.24]){
+            play(137,43,.26,.24,d,false,master,.006);
+            play(1560,109,.17,.11,d,true,out);
+          }
+          sample("rise",.17,out,{rate:1.36,limit:1.1});
+          break;
+        }
         case "keys":
           for(const [i,d] of [0,.055,.15,.26].entries()){
             knock(d,.044,out);
@@ -24935,7 +24945,7 @@ const Prologues = (() => {
         "Di ujung jalur kereta gantung, hanya satu penginapan yang masih menyala.",
         "Badai menutup jalan dari Stasiun Kurotake. Penjaga penginapan menyerahkan kunci tiga lantai kepadaku.",
         "Dari kamar kosong terdengar tiga ketukan. Sama persis seperti di gondola tadi.",
-        "Selamatkan {n} orang. Ketuk untuk membuka pintu. Setelah penghuni keluar, ketuk lagi sebelum hantu menyusul. Tahan saat tertutup untuk melewati kamar.",
+        "Selamatkan {n} orang. Ketuk untuk buka dan tutup. Tahan untuk lewat. Saat dikejar, ketuk untuk masuk kamar, lalu ikuti pola ketukan. Jeda saat merah.",
       ],
     },
     "ms-MY": {
@@ -25040,7 +25050,7 @@ const Prologues = (() => {
         "Di hujung laluan kereta kabel, hanya satu rumah tumpangan yang masih berlampu.",
         "Ribut salji menutup jalan dari Stesen Kurotake. Penjaga rumah tumpangan menyerahkan kunci untuk tiga tingkat kepadaku.",
         "Tiga ketukan kedengaran dari bilik kosong. Sama seperti di dalam kabin tadi.",
-        "Selamatkan {n} tetamu. Ketik untuk membuka pintu. Selepas tetamu keluar, ketik lagi sebelum hantu menyusul. Tahan semasa pintu tertutup untuk melangkau bilik.",
+        "Selamatkan {n} tetamu. Ketik untuk buka dan tutup. Tahan untuk langkau. Jika dikejar, ketik untuk masuk ke bilik. Ikut corak ketikan. Berhenti apabila merah.",
       ],
     },
     "en": {
@@ -25145,7 +25155,7 @@ const Prologues = (() => {
         "Beyond the ropeway, only one inn still has its lights on.",
         "Snow cut off the road from Kurotake Station. The innkeeper handed me the keys to all three floors.",
         "Three knocks came from an empty room. The same three I heard in the gondola.",
-        "Rescue {n} guests. Tap to open. Once the guests are out, tap again before a spirit follows. Hold with the door shut to skip a room.",
+        "Rescue {n} guests. Tap to open or shut. Hold to skip. If chased, tap to take shelter, then match the tap counts. Stop on red.",
       ],
     },
     "ja": {
@@ -25250,7 +25260,7 @@ const Prologues = (() => {
         "ロープウェイを降りると、一軒の宿だけに明かりが灯っていた。",
         "吹雪で黒岳駅からの道が閉ざされた。女将から三階分の鍵を預かった。",
         "空室から三度、戸を叩く音。ゴンドラで聞いたのと同じ音だ。",
-        "{n}人を救出せよ。タップで開け、宿泊客が出たら霊が続く前にもう一度タップ。閉じたまま長押しで次の部屋へ。",
+        "{n}人を救出せよ。タップで開閉、長押しで次の部屋へ。追われたらタップで逃げ込み、表示の回数だけ連打。赤の間は手を止めろ。",
       ],
     },
     "zh-Hans": {
@@ -25355,7 +25365,7 @@ const Prologues = (() => {
         "走下缆车，山上只有一家旅馆还亮着灯。",
         "暴雪封住了黑岳站外的路。老板娘把三层楼的钥匙交给了我。",
         "空房里传来三声敲门声。和缆车里的一模一样。",
-        "救出{n}人。点击开门，等住客出来，赶在幽灵跟上前再次点击关门。关门时长按可跳过房间。",
+        "救出{n}人。点击开关门，长按跳过。被追赶时，点击躲进房间，按提示次数连击抵住门。变红时停手。",
       ],
     },
     "ko": {
@@ -25460,7 +25470,7 @@ const Prologues = (() => {
         "케이블카에서 내리니 여관 한 곳에만 불이 켜져 있었다.",
         "눈보라로 구로타케역 앞길이 막혔다. 여관 주인이 세 층의 열쇠를 건넸다.",
         "빈방에서 세 번 두드리는 소리가 났다. 곤돌라에서 들었던 바로 그 소리였다.",
-        "{n}명을 구하세요. 탭해서 문을 열고, 손님이 나오면 귀신이 따라오기 전에 다시 탭하세요. 닫힌 문에서 길게 누르면 다음 방으로 갑니다.",
+        "{n}명을 구하세요. 탭하면 문이 열리고 닫힙니다. 길게 눌러 건너뛰세요. 쫓기면 탭해서 방에 숨고 표시된 횟수만큼 누르세요. 빨간색일 때는 멈추세요.",
       ],
     },
   };
@@ -25626,7 +25636,7 @@ function printStill(screen, n, tutorial = false, interior = false) {
 function slate(id, left, right) {
   el(id).replaceChildren(left, document.createElement("i"), right);
 }
-const reelNumerals = [..."一二三四五六七八九十","十一","十二","十三","十四","十五","十六"];
+const reelNumerals = [..."一二三四五六七八九十","十一","十二","十三","十四","十五","十六","十七"];
 function setPrint(canvas, n, tutorial) {
   const frame = canvas.parentElement;
   let inscription = frame.querySelector(".inscription");
@@ -25636,7 +25646,7 @@ function setPrint(canvas, n, tutorial) {
     inscription.lang = "ja";
     frame.append(inscription);
   }
-  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子","索道"][n]
+  const kanji = tutorial ? ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子","索道","霧の宿"][n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
   seal.textContent = reelNumerals[tutorial?n:chapterNumber(n)-1];
@@ -29884,15 +29894,10 @@ function openContact(kind, i, count) {
       : kind === "relay" && (count - i) % 2 === 0;
 }
 
-function doorPattern(bab, kind, reduced, random = Math.random, progress = 1) {
-  const pace = doorPace(bab, progress, reduced);
-  const { min, max, heat, tier, margin, ease, tolerance, band } = pace;
+function patternTypes(bab, kind, random, min, max, heat) {
   const pick = (list) => list[Math.floor(random() * list.length)];
   let count = min;
   for (let extra = min; extra < max; extra++) if (random() < 0.22 + 0.4 * heat) count++;
-  const steady = bab <= 7 && kind !== "signal";
-  const { interval } = pace;
-  const stages = [];
   const emphasis = [
     null,
     "tap",
@@ -29928,6 +29933,20 @@ function doorPattern(bab, kind, reduced, random = Math.random, progress = 1) {
     const n = types.indexOf("tap");
     [types[n], types[count - 1]] = [types[count - 1], types[n]];
   }
+  return types;
+}
+
+function doorPattern(bab, kind, reduced, random = Math.random, progress = 1) {
+  const pace = doorPace(bab, progress, reduced);
+  const { min, max, heat, tier, margin, ease, tolerance, band } = pace;
+  const steady = bab <= 7 && kind !== "signal";
+  const { interval } = pace;
+  const stages = [];
+  const brace = kind === "barricade";
+  const types = brace
+    ? Array(3 + Number(random() < .32 + .46 * heat)).fill("tap")
+    : patternTypes(bab, kind, random, min, max, heat);
+  const count = types.length;
   // Calibrate against the same reference hands throughout the campaign:
   // 300 ms to read, 190 ms between taps, 200 ms after the release light.
   // Red pauses and every required beat are always paid for in full.
@@ -29937,12 +29956,15 @@ function doorPattern(bab, kind, reduced, random = Math.random, progress = 1) {
     const open = openContact(kind, i, count);
     const switching = i > 0 && open !== stages[i - 1].open;
     const minTaps = tier === 0 ? 2 : 3;
-    const n =
+    const maxTaps = brace ? (heat > .55 ? 7 : 6) : pace.maxTaps;
+    let n =
       type === "hold"
         ? 1
         : type === "beat"
           ? 2 + Math.floor(random() * 2)
-          : minTaps + Math.floor(random() * (pace.maxTaps - minTaps + 1));
+          : minTaps + Math.floor(random() * (maxTaps - minTaps + 1));
+    // A new burst should never ask for exactly the same count.
+    if (brace && stages[i-1]?.n === n) n = n === maxTaps ? minTaps : n+1;
     const pause = i ? (0.25 + random() * 0.36) * ease : 0;
     const duration = (0.46 + random() * 0.48) * ease;
     const tempo = pace.tempo + (steady ? 0 : (random() - 0.5) * 0.04 * ease);
@@ -30222,6 +30244,25 @@ const Inn=(()=>{
       rooms[i].approach=3.1+random()*.45;
       if(kinds.length===Object.keys(scares).length-count)break;
     }
+    // Convert sightings into real pursuits, without adding more noisy walks.
+    // Preserve the first two approaches and leave room between two chases.
+    const roles={keys:4,crawl:5,drowned:6,porter:7,guests:7,paper:4};
+    const pool=mix(rooms.filter(l=>l.floor>2 && l.passage));
+    const first=pool[0];
+    const pursuer=l=>roles[l.passage.kind];
+    const second=random()<.36 && pool.find(l=>Math.abs(first.floor-l.floor)>=4 &&
+      pursuer(l)!==pursuer(first));
+    let last="";
+    for(const l of [first,second].filter(Boolean)){
+      const pattern=rhythm.challengePattern(17,{},"barricade",soft,random,l.heat,last);
+      last=pattern.signature;
+      l.chase={
+        start:l.approach*(.23+.08*random()),
+        window:(1.68-.45*l.heat+.12*random())*(soft?1.38:1),
+        actor:{kind:"G",role:pursuer(l),lane:l.passage.lane,scare:random()<.5?"ambush":"rush"},
+        pattern
+      };
+    }
     return rooms;
   }
   function hit(role,scare){
@@ -30383,9 +30424,118 @@ function innHall(g,l,u){
   if(!reduced)black(Math.max(.22*pulse(.17),pulse(.695,.069)));
   g.restore();
 }
+// Back through a side doorway, keeping the actual pursuer in view until
+// the paper screens meet. No room occupants are staged inside the refuge.
+function innPursuit(g,v){
+  const {width:w,height:h}=g.canvas,{mode:m,time:t,age,level:l}=v;
+  const {actor,start}=l.chase,dir=actor.lane;
+  const incoming=m==="arrive",duck=m==="duck",running=incoming||m==="chase";
+  const bracing=m==="fight",won=m==="repelled";
+  const step=running?age:0;
+  const enter=running?0:duck?smooth(t/.39):1;
+  const swing=duck?smooth((t-.21)/.33):running?0:1;
+  const hit=age-v.impact,shock=reduced?0:Math.exp(-hit*10)*Math.cos(hit*51);
+  const pulse=bracing && !v.p.done && v.p.time>=v.p.start;
+  const wave=pulse?v.p.stages[v.p.index]:null;
+  const force=wave?1-v.p.hits/wave.n:0;
+  const pressure=bracing?.025+.077*v.danger+.068*force:0;
+  const forced=m==="forced"?(.16+.64*smooth(t/.28)):0;
+  const width=Math.min(w*.97,h*.99),height=Math.min(h*.96,width*1.46);
+  const top=(h-height)*.42;
+  const gap=(w*.57)*(1-swing)+width*(pressure+forced)*.5;
+  const centre=w*.5+(reduced?0:dir*w*.14*Math.sin(enter*Math.PI));
+  g.save();
+  g.fillStyle="#070504";g.fillRect(0,0,w,h);
+  if(!reduced){
+    const bob=Math.sin(step*23)*(incoming?.004:.011);
+    g.translate(w*.5+shock*5,h*(.5+Math.abs(bob))+shock*4);
+    g.rotate(.014*shock+dir*(bob+.074*Math.sin(enter*Math.PI)));
+    g.translate(-w*.5,-h*.5);
+  }
+  if(enter){
+    innPhoto(g,l.hall===2?3:2);
+    g.fillStyle="#12070570";g.fillRect(0,0,w,h);
+    g.save();g.beginPath();
+    const frame=width+(w-width)*(1-enter);
+    g.rect(centre-frame*.5,top*enter,frame,h-(h-height)*enter);g.clip();
+  }
+  const p=incoming?0:running?v.danger:duck?v.danger+(1-v.danger)*smooth(t/.55):1;
+  const z=reduced?1:1.19-.13*p+.06*enter;
+  innPhoto(g,0,z);
+  const span=Math.min(h,w*1.65);
+  const crawl=actor.role===5;
+  const depth=1/(1+4.7*(1-p));
+  const size=span*(crawl?.82:1.29)*depth;
+  const floor=h*.5+.05*Math.max(w,h)+size*(crawl?.74:.45);
+  const lean=actor.role===6?.14:actor.role===7?-.1:.035;
+  const x=centre+dir*width*(1-p)*(.18+.066*Math.sin(p*11));
+  if(swing<1){
+    const phase=incoming?0:Math.max(0,age-start)*9+3*p;
+    g.save();g.globalAlpha=smooth((age-.08)/.41);
+    innFigure(g,actor,x,floor,size,phase,false,dir*lean*(1-p),p>.76);
+    g.restore();
+    if(!reduced && !incoming){
+      const dusk=.21*depth+.48*(1-smooth(t/.18))*(running?1:0);
+      g.fillStyle="rgba(17,0,2,"+dusk+")";g.fillRect(0,0,w,h);
+    }
+  }else{
+    // The eye and jaw behind the widening slit belong to the same actor.
+    const face=actor.role-4;
+    const push=forced?smooth(t/.28):0;
+    const d=width*(.59+.08*v.danger)+height*.7*push;
+    const y=top+height*(crawl?.36:.09)*(1-push)-height*.13*push+shock*6;
+    g.fillStyle="#0b0303ce";g.fillRect(0,0,w,h);
+    g.save();g.filter="brightness(.74)";
+    g.drawImage(art.innHaunts,942,[0,314,628,942][face],312,309,
+      centre-d*(.5+dir*.085*(1-push)),y,d,d);
+    const shade=g.createLinearGradient(0,y,0,y+d);
+    shade.addColorStop(0,"#090404");shade.addColorStop(.16,"#09040400");
+    shade.addColorStop(.71,"#09040400");shade.addColorStop(1,"#090404");
+    g.fillStyle=shade;g.fillRect(0,0,w,h);
+    g.restore();
+  }
+  if(enter)g.restore();
+  if(enter){
+    // Each impact displaces the leaves. The next burst pushes them apart
+    // again and every correct tap counters part of that pressure.
+    const d=art.inn.width/2;
+    const stress=bracing || forced ? v.danger : 0;
+    for(const side of [-1,1]){
+      const edge=centre+side*(gap+width*.012*shock);
+      g.save();
+      g.beginPath();g.rect(centre-width/2,top,width,height);g.clip();
+      const left=edge+(side<0?-width*.5:0);
+      g.drawImage(art.inn,d+(side<0?1:d/2),2,d/2-1,d-4,left,top,width*.5+1,height);
+      g.beginPath();g.rect(left,top,width*.5,height);g.clip();
+      g.fillStyle="rgba(35,6,0,"+(.16+stress*.31)+")";
+      g.fillRect(left,top,width*.5,height);
+      if(swing>.75){
+        g.globalAlpha=(won?1-smooth(t/.48):1)*smooth((swing-.75)/.25);
+        innFigure(g,actor,centre,top+height*1.28,height*1.11,1,true,0,true);
+        g.translate(edge,top);g.scale(side,1);
+        const grip=Math.min(3,Math.floor(stress*4)+Number(pulse));
+        const sz=width*(.23+.056*stress+.025*shock);
+        if(side===dir)g.drawImage(...paperCel(0,grip),width*.075,height*.39-sz*.5,sz,sz);
+      }
+      g.restore();
+      if(side!==dir && (bracing || forced)){
+        const sz=width*(.165+.044*stress);
+        g.save();g.translate(edge,top+height*.54);g.scale(-side,1);
+        g.drawImage(...paperCel(2,Math.min(3,1+Math.floor(stress*3))),-sz*.43,-sz*.5,sz,sz);
+        g.restore();
+      }
+    }
+  }
+  if(won){
+    g.fillStyle="rgba(5,2,1,"+smooth((t-.32)/.33)+")";g.fillRect(0,0,w,h);
+  }
+  g.restore();
+}
 function innScene(g,v){
   const {width:w,height:h}=g.canvas,l=v.level,m=v.mode,t=v.time;
   if(m==="caught")return innFace(g,v.threat.role,t,v.threat.scare);
+  if(l.chase && (["arrive","chase","duck","forced"].includes(m) ||
+    m==="fight" || (m==="repelled" && t<.65)))return innPursuit(g,v);
   const moving=m==="arrive",u=moving?t/l.approach:1;
   const turn=l.passage?.78:.58;
   const approach=moving?smooth((u-turn)/(1-turn)):m==="depart"?1-smooth(t/l.departure):m==="dawn"?0:1;
@@ -30490,6 +30640,10 @@ function innScene(g,v){
   g.strokeStyle="#997048";g.strokeRect(seam-tag*1.56,-tag*1.13,tag*3.12,tag);
   g.textAlign="center";g.textBaseline="middle";g.font="bold "+tag*.8+"px Mono";
   g.fillStyle="#dfc395";g.fillText(String(l.number),seam,-tag*.62);
+  if(m==="repelled"){
+    g.fillStyle="rgba(5,2,1,"+(1-smooth((t-.65)/.47))+")";
+    g.fillRect(-left,-top,w,h);
+  }
   g.restore();
 }
 
@@ -30593,7 +30747,7 @@ const Rope = (()=>{
   }
   function mode(v,name){v.mode=name;v.time=0;v.contact=null;}
   function active(v){
-    return ["inspect","open","recall","fight","escape"].includes(v.mode);
+    return ["inspect","open","recall","fight","escape","chase"].includes(v.mode);
   }
   function switchDoor(v,emit){
     if(v.mode==="inspect"){
@@ -30606,7 +30760,10 @@ const Rope = (()=>{
   }
   function press(v,id,emit){
     if(!active(v)||v.contact!==null)return false;
-    if(v.mode==="fight"){
+    if(v.mode==="chase"){
+      // Commit on pointer down. Releasing this tap cannot count as a defence.
+      mode(v,"duck");emit("open");
+    }else if(v.mode==="fight"){
       v.contact=id;
       if(rhythm.patternPress(v.p,false))emit("key");
     }else if(v.mode==="inspect"){
@@ -30623,7 +30780,7 @@ const Rope = (()=>{
   }
   function fight(v,kind,emit){
     mode(v,"fight");v.event=kind;
-    v.p={...v.level.pattern};
+    v.p={...(kind==="barricade"?v.level.chase.pattern:v.level.pattern)};
     if(v.level.soft)v.p.budget+=.7;
     v.remaining=v.p.budget;
     v.danger=0;
@@ -30675,7 +30832,29 @@ const Rope = (()=>{
       if(l.passage)patrol.cues(l,before,t,emit);
       if(passed(.12)||passed(.55)||passed(.97) || (l.passage && passed(l.approach-.72)))emit("step");
       if(passed(l.approach-.45))emit("creak");
-      if(t>=l.approach)mode(v,l.odd?"omen":"inspect");
+      if(l.chase && t>=l.chase.start){
+        v.threat=l.chase.actor;
+        mode(v,"chase");emit("passage",{cue:"pursue",lane:v.threat.lane});
+      }else if(t>=l.approach)mode(v,l.odd?"omen":"inspect");
+    }else if(v.mode==="chase"){
+      v.danger=limit(t/l.chase.window);
+      if(passed(l.chase.window*.38))emit("passage",{cue:"run",lane:g.lane});
+      if(passed(l.chase.window*.78))emit("lunge",g);
+      if(v.danger>=1)catchPlayer(v,emit);
+    }else if(v.mode==="duck"){
+      if(passed(.25))emit("close");
+      if(passed(.54)){v.impact=v.age;emit("pound");}
+      if(t>=.76)fight(v,"barricade",emit);
+    }else if(v.mode==="forced"){
+      if(t>=.28)catchPlayer(v,emit);
+    }else if(v.mode==="repelled"){
+      if(passed(.45))emit("creak");
+      if(t>=1.12){
+        // The refuge is off the route. Resume at the untouched destination.
+        v.threat=l.actors.find(a=>a.kind==="G");
+        v.event=v.p=null;v.faults=v.danger=0;
+        mode(v,"inspect");
+      }
     }else if(l.inn && v.mode==="omen"){
       if(passed(.09)||passed(.64))emit(l.odd==="rafters"?"scratch":"knock");
       if(passed(1.12))emit("rush",g);
@@ -30743,11 +30922,25 @@ const Rope = (()=>{
         }
         const oldDanger=v.danger;
         v.danger=limit(1-v.remaining/p.budget);
-        if(l.inn && oldDanger<.62 && v.danger>=.62){
+        if(v.event==="barricade"){
+          if(v.wave!==p.index){
+            if(p.index)emit("close");
+            v.wave=p.index;
+          }
+          if(p.time>=p.start && v.blows!==p.index){
+            v.blows=p.index;v.impact=v.age;emit("pound");
+          }
+        }else if(l.inn && oldDanger<.62 && v.danger>=.62){
           if(l.odd==="rafters"){v.impact=v.age;emit("pound");}
           else emit("rush",g);
         }
-        if(v.remaining<=0)catchPlayer(v,emit);
+        if(v.remaining<=0){
+          if(v.event==="barricade"){
+            mode(v,"forced");v.impact=v.age;emit("crack");
+          }else catchPlayer(v,emit);
+        }
+      }else if(v.event==="barricade"){
+        v.impact=v.age;mode(v,"repelled");emit("slam");
       }else if(v.event==="rescue"){
         mode(v,"escape");v.impact=v.age;emit("rush");
       }else{
@@ -30827,22 +31020,25 @@ function ropeControls(v){
   if(closeButton.disabled===enabled)closeButton.disabled=!enabled;
   if(v.keyMode!==mode){
     v.keyMode=mode;
-    const open=mode==="inspect";
+    const open=mode==="inspect" || mode==="chase";
     key(open,mode==="recall");
-    closeButton.setAttribute("aria-label",open?w.open:mode==="recall"?w.recall:w.close);
+    closeButton.setAttribute("aria-label",mode==="chase"?w.hide:mode==="fight" && v.event==="barricade"?w.brace:open?w.open:mode==="recall"?w.recall:w.close);
     if(mode!=="fight"){resetDrill();delete cab.dataset.recoil;}
   }
   const hold=v.contact!=null && mode==="inspect";
   if(hold || (v.holding && mode==="inspect"))key(true,false,hold?(v.time-v.down)/Rope.holdTime:0);
   v.holding=hold;
-  if(mode==="fight" && !v.p.done){
+  if(mode==="chase"){
+    cab.dataset.drill="now";cab.dataset.contact="close";
+    showCue({icon:"hide",action:"hide",step:1,total:1,fill:1-v.danger,life:1-v.danger});
+  }else if(mode==="fight" && !v.p.done){
     paintCue(v.p,chapter);
     el("cadence").style.setProperty("--life",1-v.danger);
     if(!reduced && v.age-v.impact<.19)cab.dataset.recoil="1";
     else delete cab.dataset.recoil;
   }
   const early=v.level.hour===0 || el("trainer").open;
-  const hint=mode==="dawn"?w.dawn:mode==="recall"?w.recall:mode==="inspect" && early?w.inspect:
+  const hint=mode==="duck"?w.brace:mode==="dawn"?w.dawn:mode==="recall"?w.recall:mode==="inspect" && early?w.inspect:
     mode==="open" && (early || v.entered.length && !v.threat)?w.close:
     mode==="escape" && v.time>=.62?w.close:mode==="omen"?w.odd:"";
   if(el("hint").textContent!==hint)el("hint").textContent=hint;
@@ -30887,13 +31083,14 @@ function updateRope(dt){
 function finishRope(lost){
   resetDrill();fx.stopEffects();state="result";
   const c=chapters[chapter],w=chapter===innId?words.inn:words.rope;
-  prepareResult(lost,lost?w.unit+" "+digits(stop.number):w.dawn);
+  const hunted=lost && stop.chase && killer===stop.chase.actor;
+  prepareResult(lost,lost?(hunted?w.hall:w.unit+" "+digits(stop.number)):w.dawn);
   const hour=1+stop.heat*5;
   el("lastHour").textContent=chapter===innId?(lost?"06:"+digits(12+index):"06:30"):lost?digits(Math.floor(hour))+":"+digits(Math.floor(hour%1*60)):"06:00";
-  el("outcome").textContent=lost?w.lost:missed?w.dawn:words.saved;
+  el("outcome").textContent=lost?(hunted?w.caught:w.lost):missed?w.dawn:words.saved;
   el("summary").textContent=words.score(passengers.length,missed);
   el("clue").hidden=false;
-  el("clue").textContent=lost?w.advice:missed?c.waiting:c.outside;
+  el("clue").textContent=lost?(hunted?w.escape:w.advice):missed?c.waiting:c.outside;
   el("next").hidden=lost || following(chapter)==null;
   el("epilogue").hidden=true;
   el("retry").textContent=lost?words.retry:words.replay;
@@ -31798,11 +31995,11 @@ if (typeof module !== "undefined") module.exports = Distress;
 function showCue({icon, action, count, step, total, fill, life, segments, band, order}) {
   const box = el("cadence"), title = el("cadenceCue"), symbol = el("cueSymbol");
   const sequence = el("cueOrder");
-  const label = action === "ready" ? words.rail.ready : words.cadence[action];
+  const label = action === "ready" ? words.rail.ready : action === "hide" ? words.inn.hide : words.cadence[action];
   const message = label + (count == null ? "" : " ×" + count);
   const tone = action === "stop" || action === "wait" ? "red" :
     action === "ready" ? "white" :
-    ["release","now"].includes(action) || ["left","hand"].includes(icon) ? "mint" : "amber";
+    ["release","now","hide"].includes(action) || ["left","hand"].includes(icon) ? "mint" : "amber";
   if (box.dataset.tone !== tone) box.dataset.tone = tone;
   if (title.textContent !== message) {
     title.textContent = message;
@@ -32590,11 +32787,21 @@ function bindTraining() {
     }
     frameId=requestAnimationFrame(practiseSeal);
   }
+  let practisePursuit=true;
   function ropePractice(level){
     cancelAnimationFrame(frameId);
     resetDrill();p=source=null;
-    const sample=level || (chapter===innId?Inn:Rope).route(guided || reduced).find(l=>guided?
-      l.actors.length===2 && l.actors[1].kind==="G" && !l.rescue:l.odd);
+    let sample=level;
+    if(!sample){
+      const rooms=(chapter===innId?Inn:Rope).route(guided || reduced);
+      if(guided){
+        const room=rooms.find(l=>l.actors.length===2 && l.actors[1].kind==="G" && !l.rescue);
+        sample=room.chase?{...room,chase:null,passage:null,approach:1.1}:room;
+      }else if(chapter===innId){
+        sample=rooms.find(l=>practisePursuit?l.chase:l.odd);
+        practisePursuit=!practisePursuit;
+      }else sample=rooms.find(l=>l.odd);
+    }
     rehearsal=Rope.visit(sample);
     previous=performance.now();
     function run(now){
@@ -32602,6 +32809,11 @@ function bindTraining() {
       const result=Rope.tick(rehearsal,Math.min(.08,Math.max(0,now-previous)/1000),ropeFeedback);
       previous=now;
       ropeControls(rehearsal);renderRope(rehearsal);present();
+      if(sample.chase && rehearsal.mode==="inspect"){
+        right.disabled=true;
+        el("hint").textContent="✓";
+        return;
+      }
       if(result){
         if(result==="lost" || rehearsal.entered.length!==sample.actors.filter(a=>a.kind==="H").length)
           return ropePractice(sample);
@@ -32752,6 +32964,7 @@ function bindTraining() {
     chapter = Number(id);
     el("hint").textContent="";
     right.classList.remove("pushed");
+    practisePursuit=true;
     fault = kind || (chapter === 7 ? "relay" : chapter === shopId ? "shutter" : "odd");
     el("trainingNumber").textContent = digits(chapterNumber(chapter));
     level = {

@@ -189,7 +189,11 @@ Ada delapan sosok yang dapat menerobos pintu. Perhatikan gemerincing kunci
 penjaga, seretan tamu yang merangkak, tetesan dari yukata basah dan tawa
 pelayan bertopi merah. Di lorong, empat atau lima penampakan dipilih dari
 enam adegan, masing-masing dengan jeda setidaknya satu perjalanan tenang.
-Penampakan di lorong tidak memerlukan ketukan. Tombol baru aktif di depan kamar.
+Satu atau dua penampakan berubah menjadi pengejaran. Begitu tombol hijau menyala,
+ketuk sekali untuk masuk ke kamar terdekat. Tahan pintu dengan mengikuti jumlah
+ketukan dan berhenti saat indikator merah. Kesalahan memberi hantu kesempatan
+membuka celah lebih lebar. Setelah lolos, patroli berlanjut di kamar tujuan.
+Di latihan penginapan, mode campuran bergantian antara pengejaran dan kamar janggal.
 
 ## Bab 16 · Kereta Gantung Kurotake
 

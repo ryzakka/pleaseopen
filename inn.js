@@ -85,6 +85,25 @@ const Inn=(()=>{
       rooms[i].approach=3.1+random()*.45;
       if(kinds.length===Object.keys(scares).length-count)break;
     }
+    // Convert sightings into real pursuits, without adding more noisy walks.
+    // Preserve the first two approaches and leave room between two chases.
+    const roles={keys:4,crawl:5,drowned:6,porter:7,guests:7,paper:4};
+    const pool=mix(rooms.filter(l=>l.floor>2 && l.passage));
+    const first=pool[0];
+    const pursuer=l=>roles[l.passage.kind];
+    const second=random()<.36 && pool.find(l=>Math.abs(first.floor-l.floor)>=4 &&
+      pursuer(l)!==pursuer(first));
+    let last="";
+    for(const l of [first,second].filter(Boolean)){
+      const pattern=rhythm.challengePattern(17,{},"barricade",soft,random,l.heat,last);
+      last=pattern.signature;
+      l.chase={
+        start:l.approach*(.23+.08*random()),
+        window:(1.68-.45*l.heat+.12*random())*(soft?1.38:1),
+        actor:{kind:"G",role:pursuer(l),lane:l.passage.lane,scare:random()<.5?"ambush":"rush"},
+        pattern
+      };
+    }
     return rooms;
   }
   function hit(role,scare){

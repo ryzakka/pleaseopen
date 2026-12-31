@@ -3,11 +3,11 @@
 function showCue({icon, action, count, step, total, fill, life, segments, band, order}) {
   const box = el("cadence"), title = el("cadenceCue"), symbol = el("cueSymbol");
   const sequence = el("cueOrder");
-  const label = action === "ready" ? words.rail.ready : words.cadence[action];
+  const label = action === "ready" ? words.rail.ready : action === "hide" ? words.inn.hide : words.cadence[action];
   const message = label + (count == null ? "" : " ×" + count);
   const tone = action === "stop" || action === "wait" ? "red" :
     action === "ready" ? "white" :
-    ["release","now"].includes(action) || ["left","hand"].includes(icon) ? "mint" : "amber";
+    ["release","now","hide"].includes(action) || ["left","hand"].includes(icon) ? "mint" : "amber";
   if (box.dataset.tone !== tone) box.dataset.tone = tone;
   if (title.textContent !== message) {
     title.textContent = message;
