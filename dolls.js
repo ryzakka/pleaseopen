@@ -3,7 +3,8 @@
 const Dolls = (() => {
   const releaseDepth = 2.35;
   const stageLock = 7;
-  const sheets = ["ballet","waltz","porcelain","balletTurn","balletRush","waltzTurn","waltzRush","velvetHall","watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
+  const wardrobe=typeof module==="undefined"?Showroom:require("./showroom.js");
+  const sheets = [...wardrobe.sheets,"ballet","waltz","porcelain","balletTurn","balletRush","waltzTurn","waltzRush","velvetHall","watchers","warehouse","shirogane","carryA","carryB","carryC","carryTurn","carryGrip","after","broken","seized"];
   const extremes = ["pieces","head","inverted","hand","stowaway","spring"];
   const roles = {
     pieces:[0,2], head:[3], inverted:[6,7], hand:[2,3,5],
@@ -118,6 +119,7 @@ const Dolls = (() => {
     });
     exhibits(levels,soft,random,seal);
     addSolo(levels,soft,pick,previous);
+    wardrobe.dress(levels,random);
     levels.push({chapter:11,rate:1,hall:4,actors:[],floor:1,terminal:true});
     return levels;
   }
@@ -618,7 +620,7 @@ function turnLoad(role,stage,side) {
   return [art.carryTurn,...turnLoads[role][stage],side<0];
 }
 function gripLoad(a,stage) {
-  return [art.carryGrip,...gripLoads[a.role][stage],a.lane<0];
+  return Showroom.struggle(a,[art.carryGrip,...gripLoads[a.role][stage],a.lane<0],stage+1);
 }
 
 // A few source rows lead with the same boot twice. Register the opposite
@@ -653,7 +655,7 @@ function carrierImage(role,column,side=1) {
   return [...returnSteps.get(role),side<0];
 }
 function seizedImage(a) {
-  return [art.seized,...seizedRects[Math.floor(a.role/3)][a.role%3],a.lane<0];
+  return Showroom.struggle(a,[art.seized,...seizedRects[Math.floor(a.role/3)][a.role%3],a.lane<0],0);
 }
 
 // Pivot and clipping contour in the local pixels of each walking frame.
@@ -676,6 +678,7 @@ function deliveryImage(a,time) {
   const col=Dolls.column(a,time);
   const frame=carrierImage(a.role,col,a.lane);
   const amount=Dolls.twitch(a,time);
+  if(a.outfit!=null)return Showroom.frame(a,time,frame,col,amount,reduced);
   if(!amount) return frame;
   if(!detailLayer) {
     const layer=document.createElement("canvas");
@@ -700,9 +703,14 @@ function deliveryImage(a,time) {
   return [g.canvas,0,0,w,h,flip];
 }
 
+function dressedTurn(a,time,stage,side){
+  const rect=turnLoad(a.role,stage,side);
+  return Showroom.frame(a,time,rect,stage+3,0,reduced);
+}
 function carrierFrame(a,phase,back) {
   if(back) return [art.after,...afterRects[Math.floor(a.role/5)][a.role%5],Math.floor(phase/2)%2===1];
-  return carrierImage(a.role,[0,1,2,1][Math.floor(phase)%4]);
+  const col=[0,1,2,1][Math.floor(phase)%4];
+  return Showroom.frame(a,(a.start??0)+phase/5.1,carrierImage(a.role,col),col,0,reduced);
 }
 
 function carrierPose(a,time,left) {
@@ -717,7 +725,8 @@ function carrierPose(a,time,left) {
   const requested=a.stage
     ? 480+Math.sign(lane)*Math.min(126,layout.aspect*200)+height*m.sway
     : 480+height*(lane*(.235+.23*clamp(left))+m.sway);
-  const x=Dolls.corridorX(requested,h*w/frameH,layout.aspect);
+  const span=w+(a.role===1 && a.outfit!=null?40:0);
+  const x=Dolls.corridorX(requested,h*span/frameH,layout.aspect);
   return {x,feet,h};
 }
 
@@ -783,7 +792,7 @@ function drawLoadInside(g,a,clock,pose,anchor) {
   const {feet,h}=carrierPose(a,clock,0);
   const turn=smooth((pose.u-.09)/.36);
   const push=a.trolley ? .085 : a.role===7 ? .025 : .01;
-  const frame=stage<0 ? deliveryImage(a,clock) : turnLoad(a.role,stage,pose.side);
+  const frame=stage<0 ? deliveryImage(a,clock) : dressedTurn(a,clock,stage,pose.side);
   sprite(frame,anchor+pose.side*h*push*turn,feet,h,pose.light*(1-.14*turn),g);
 }
 
@@ -801,8 +810,8 @@ function warehouseExit(seconds) {
     const m=Dolls.loadMotion(a,a.start+age,reduced);
     const h=depth*chapters[dollId].height[a.role]*(1-m.dip);
     const x=480+depth*m.sway+side*(depth*.2+turn*410*layout.aspect);
-    const frame=u<.42 ? carrierImage(a.role,Dolls.column(a,a.start+age),side) :
-      turnLoad(a.role,u<.62 ? 0 : 1,side);
+    const frame=u<.42 ? deliveryImage({...a,lane:side},a.start+age) :
+      dressedTurn(a,a.start+age,u<.62 ? 0 : 1,side);
     ctx.save();
     ctx.globalAlpha*=smooth(age/.2)*(1-smooth((u-.82)/.18));
     sprite(frame,x,feet,h,.68+.21*turn);
@@ -967,7 +976,7 @@ function displayAttack(a,age) {
         333+(reduced?0:145*(1-rise)),318*scale,-side);
       ctx.restore();
     }
-    return show(carrierImage(a.role,Dolls.column(a,Dolls.escortClock(a,time)),a.lane));
+    return show(deliveryImage(a,Dolls.escortClock(a,time)));
   }
   if(scene==="glass") {
     // The hand in the crate reaches the attendant's mouth before their

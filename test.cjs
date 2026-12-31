@@ -8843,3 +8843,51 @@ test("A cancelled hold and an impatient tap on red cannot advance the rescue",()
   while(!v.caught && v.age<end+1)Shrine.tick(v,.04,emit);
   assert.ok(v.caught && !v.entered.length);
 });
+
+test("Shirogane costumes rotate independently of the danger and stay with both porters",()=>{
+  const types={H:new Set(),M:new Set()};
+  let seed=3421;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<120;i++){
+    const loads=Dolls.route(seal,false,random).flatMap(l=>l.actors);
+    const full=[];
+    for(const [j,a] of loads.entries()){
+      if(a.helper){
+        assert.equal(a.outfit,loads[j-1].outfit);
+      }else if(a.role===0){
+        assert.ok([6,7].includes(a.outfit));
+      }else if(a.role===1 || a.role===7){
+        assert.ok(Number.isInteger(a.outfit) && a.outfit>=0 && a.outfit<6);
+        assert.notEqual(a.outfit,full.at(-1));
+        full.push(a.outfit);
+      }else assert.equal(a.outfit,undefined);
+      if(a.outfit!=null)types[a.kind].add(a.outfit);
+    }
+    for(let j=0;j<full.length;j+=6){
+      const batch=full.slice(j,j+6);
+      assert.equal(new Set(batch).size,batch.length);
+    }
+  }
+  for(const styles of Object.values(types))assert.equal(styles.size,8);
+});
+
+test("Cloth follows continuous time, never the haunted cue or the sprite column",()=>{
+  const display=require("./showroom.js");
+  for(let outfit=0;outfit<6;outfit++)for(const trolley of [false,true]){
+    const a={outfit,kind:"H",start:1,trolley};
+    const ghost={...a,kind:"M",cue:2.1,span:.4};
+    const values=new Set();
+    for(let i=0;i<120;i++){
+      const t=1+i/60;
+      const m=display.motion(a,t,false);
+      assert.deepEqual(display.motion(ghost,t,false),m);
+      assert.deepEqual(display.motion(ghost,t,true),{swing:0,fold:0,trim:0});
+      values.add(m.swing);
+      const next=display.motion(a,t+.001,false);
+      for(const part of ["swing","fold","trim"]){
+        assert.ok(Math.abs(m[part])<1.2 && Math.abs(m[part]-next[part])<.012);
+      }
+    }
+    assert.equal(values.size,120);
+  }
+});

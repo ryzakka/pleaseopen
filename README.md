@@ -595,7 +595,11 @@ tekanan penuh, target sisa waktu untuk pola umum dari Bab 01 hingga 14 selain Sh
 Selesaikan Tambang Kuroiwa untuk membuka Shirogane. Setiap pegawai adalah
 manusia. Amati manekin yang dibawanya, termasuk kepala di tangan pegawai,
 barang di troli, dan jari yang mencuat dari kardus. Pajangan patah bisa
-aman. Wajah manekin tetap polos. Perhatikan gerakan yang terpisah dari
+aman. Busana etalase dipilih terpisah dari jenis manekin. Gaun pengantin,
+kimono, mantel bersyal, seragam pelaut, setelan bermantel dan gaun malam
+bisa muncul di troli atau dibawa berdua. Dua model pajangan anak memakai
+baret atau topi sekolah. Kain dapat berayun pada manekin aman maupun
+berhantu. Perhatikan gerakan kepala atau jari yang terpisah dari
 langkah pegawai. Kepala bisa miring sedikit atau kelingking berkedut hanya
 sekali. Segera tutup pintu begitu melihatnya.
 
@@ -605,7 +609,7 @@ lift. Tombol tutup baru menyala dengan bunyi klik kecil tujuh detik setelah
 pintu mulai terbuka. Amati penari selama jeda ini. Jika pergelangan tangan
 balerina turun atau penari bergaun merah menoleh dari pasangannya,
 tutup begitu tombol menyala.
-Jika hanya dudukan yang berputar, biarkan pegawai masuk. Setiap panggung bisa
+Jika penari tetap berpose, biarkan pegawai masuk. Setiap panggung bisa
 aman atau berhantu. Ada sedikitnya empat hentian lain di antara keduanya.
 
 Satu lantai acak tambahan berisi **Manekin Melodi** tanpa pegawai.

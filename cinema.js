@@ -65,7 +65,7 @@ function lessonPhoto(g, page) {
   if (page===7)return shinkPhoto(g,1);
   if (page === 8) {
     hallPhoto(g,dollId);
-    sprite(carrierImage(0,1),w*.34,h*1.56,h*1.53,1,g);
+    sprite(deliveryImage({role:1,outfit:0,trolley:true,kind:"H",lane:1,start:0},.2),w*.34,h*1.56,h*1.53,1,g);
     sprite(carrierImage(2,1),w*.67,h*1.56,h*1.53,1,g);
     return;
   }
