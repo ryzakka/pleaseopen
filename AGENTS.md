@@ -16,6 +16,13 @@ gim, termasuk karakter, efek, latar, antarmuka, dan jumpscare.
   di `retro.js`. Bandingkan dengan aset lama di lorong terang dan gelap
   pada ukuran layar ponsel dan desktop.
 
+## Pratinjau Please Open
+
+Setiap selesai menambah atau mengubah fitur, sertakan pratinjau dalam
+jawaban kepada pemilik proyek. Untuk gameplay, rekam video dari gim
+yang berjalan. Untuk perubahan lainnya, sertakan foto atau tangkapan
+layar hasilnya. Jika keduanya berubah, sertakan kedua jenis pratinjau.
+
 ## Publikasi Please Open
 
 Sesuai permintaan pemilik proyek, setelah setiap perubahan selesai, jalankan
