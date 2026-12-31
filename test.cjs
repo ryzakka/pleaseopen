@@ -8382,7 +8382,7 @@ test("Akatsuki has six watches and all 18 guests can reach shelter in either mod
         if(v.odd){
           const cue=ShrineOdd.cue(v);
           if(cue && cue.action!=="stop" && t%4===0)Shrine.close(v,noop);
-        }else if(ghost && ghost.at-v.age<=.62)Shrine.close(v,noop);
+        }else if(ghost ? ghost.at-v.age<=.62 : Shrine.waiting(v))Shrine.close(v,noop);
         status=Shrine.tick(v,.04,noop);
       }
       assert.equal(status,"next");
@@ -8542,5 +8542,60 @@ test("All four shrine patterns can be sealed with a reaction delay and five taps
       assert.equal(ShrineOdd.cue(v),null);
       assert.ok(v.age>=level.duration && v.age<level.duration+.021);
     }
+  }
+});
+
+test("Akatsuki never seals itself after one visitor, a pair or the last watch",()=>{
+  for(const soft of [false,true]){
+    const night=Shrine.route(soft,()=>.15);
+    const single=night[0],pair=night.find(l=>l.actors.length===2 && l.actors.every(a=>a.kind==="H"));
+    for(const level of [single,pair,{...pair,floor:24,watch:5}]){
+      const v=Shrine.visit(level),sounds=[];
+      const emit=name=>sounds.push(name);
+      for(let i=0;i<600;i++)assert.equal(Shrine.tick(v,.05,emit),null);
+      assert.equal(v.entered.length,level.actors.length);
+      assert.equal(sounds.filter(c=>c==="safe").length,level.actors.length);
+      assert.equal(sounds.filter(c=>c==="slide").length,1);
+      assert.equal(Shrine.waiting(v),true);
+      assert.equal(Shrine.open(v),1);
+      assert.equal(Shrine.clock(v),level.floor/24);
+      Shrine.close(v,emit);
+      assert.equal(Shrine.waiting(v),false);
+      assert.equal(Shrine.tick(v,.2,emit),null);
+      assert.ok(Shrine.open(v)>0 && Shrine.open(v)<1);
+      assert.equal(Shrine.tick(v,.5,emit),"next");
+      assert.equal(Shrine.open(v),0);
+      assert.equal(sounds.filter(c=>c==="slide").length,2);
+    }
+  }
+});
+
+test("A pursued guest never prompts a safe seal and the spirit still crosses on time",()=>{
+  const level=Shrine.route(false,()=>.1).find(l=>l.actors.map(a=>a.kind).join("")==="HG");
+  const v=Shrine.visit(level),events=[];
+  const emit=name=>events.push(name);
+  const [runner,spirit]=level.actors;
+  assert.ok(runner.panic && spirit.strike);
+  for(let i=0;i<160 && !v.caught;i++){
+    Shrine.tick(v,.04,emit);
+    assert.equal(Shrine.waiting(v),false);
+  }
+  assert.equal(v.caught,spirit);
+  assert.deepEqual(v.entered,[runner]);
+  assert.ok(v.age>=spirit.at && v.age<spirit.at+.041);
+  for(const event of ["gasp","safe","rush","caught"])assert.equal(events.filter(e=>e===event).length,1);
+});
+
+test("Akatsuki instructions, watch labels and delayed scares cover every locale and spirit",()=>{
+  for(const {shrine,lessons} of Object.values(languages)){
+    assert.equal(new Set(shrine.hours).size,7);
+    assert.ok(shrine.goal && shrine.proceed);
+    assert.ok(lessons[9][1].includes("閉"));
+    assert.equal(lessons[9][2],shrine.advice);
+  }
+  assert.equal(new Set(Object.values(languages).map(w=>w.shrine.proceed)).size,6);
+  for(const role of [0,1,2,3]){
+    const first=Shrine.unmask(role,"rush"),second=Shrine.unmask(role,"ambush");
+    assert.ok(first>0 && first<second && second<.8);
   }
 });

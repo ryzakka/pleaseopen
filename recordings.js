@@ -11,7 +11,7 @@ function filmLibrary() {
 const filmWords = () => FilmText[document.documentElement.lang] || FilmText.en;
 const filmIndex = c => (reelOrder.indexOf(c))*5;
 function filmPlace(c,p) {
-  if (c===14) return Shrine.hours[Math.floor((p.floor-1)/4)]+"ノ刻";
+  if (c===14) return words.shrine.hours[Math.floor((p.floor-1)/4)];
   if (c===13) return words.shink.car+" "+digits(p.floor);
   if (c===ventId) return words.vent.room+" "+digits(p.floor);
   if (c===shopId) return p.place;

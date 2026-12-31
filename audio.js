@@ -877,7 +877,24 @@ const fx = (() => {
     },
     shrine(cue,u,side) {
       if(!ac || muted)return;
-      if(cue==="rewind"){
+      if(cue==="breach"){
+        const cut=Shrine.unmask(u,side);
+        sample("impact",.31,master,{rate:[.79,1.1,.68,1.28][u],limit:.36});
+        play(176,34,.55,.37,0,false,master,.003);
+        const voice=["shout","shriek","cry","scream"][u];
+        sample(voice,.41,master,{rate:[.71,1.09,.64,1.18][u],delay:cut,limit:1.34-cut});
+        play([505,1700,380,2750][u],91,.75,.29,cut,true,master,.003);
+        play(128,34,.55,.3,cut);
+        if(u===0)creak(cut,.36,.72,.16);
+        if(u===3)for(let i=0;i<4;i++)play(3800-i*510,380,.19,.17,cut+i*.035,true);
+      }else if(cue==="rush"){
+        const out=inHall(side*.48,.29);
+        play([260,1570,311,2700][u],85,.53,.12,0,true,out,.043);
+        if(u===0)creak(0,.35,.83,.084,out);
+        if(u===1)for(const delay of [0,.12,.26])knock(delay,.11,out);
+      }else if(cue==="gasp"){
+        this.gasp(side);
+      }else if(cue==="rewind"){
         const out=inHall(.4,.24);
         creak(0,1.25,.6,.085,out);
         for(let i=0;i<13;i++){

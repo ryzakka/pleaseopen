@@ -173,7 +173,9 @@ lonceng menandai pergantian waktu. Selama enam bagian malam, 18 orang datang
 dalam 24 gelombang bersama roh yang terkadang menyamar.
 
 Pintu terbuka otomatis. Biarkan manusia melewati ambang, lalu ketuk **閉**
-sekali atau tekan spasi sebelum roh masuk. Menutup lebih awal meninggalkan
+sekali atau tekan spasi untuk menutup pintu sebelum roh masuk. Tutup pintu
+juga saat tidak ada roh. Jarum jam akan menunggu di batas giliran sampai
+pintu ditutup. Menutup lebih awal meninggalkan
 orang di luar dan tidak mempercepat fajar. Satu roh yang lolos mengakhiri
 permainan. Pilih **Latihan** di panduan kuil untuk mencoba menyelamatkan
 seseorang yang dibuntuti roh.

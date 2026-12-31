@@ -42,11 +42,11 @@ const chapterSettings = [
   { hour: "05.09", height: [1,.96,1,1.02,.95,1,.99,.98,.96], rate: 1, tone: "#344235" },
   { hour: "01.58", height:[1,1,1,1], rate:1, tone:"#33463e" },
   { hour:"02.19", height:[1,.96,1,.96,.98,.93,.96,1.02,.94,.94,.99,.94,.97,.95,1.04,.96,.91], rate:1, tone:"#303649" },
-  { hour:"酉ノ刻", height:[1.04,.96,.93,.97,1,.92,1.05,.96], rate:1, tone:"#582414" },
+  { height:[1.04,.96,.93,.97,1,.92,1.05,.96], rate:1, tone:"#582414" },
 ];
 const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
 function chapterList(pack) {
-  return chapterSettings.map((settings, i) => ({ ...settings, target:targets[scoreSlot(i)], ...pack.chapters[i] }));
+  return chapterSettings.map((settings, i) => ({ ...settings, ...(i===shrineId ? {hour:pack.shrine.hours[0]} : {}), target:targets[scoreSlot(i)], ...pack.chapters[i] }));
 }
 let chapters = chapterList(storyPacks.id);
 

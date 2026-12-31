@@ -8,9 +8,13 @@ const busWindows = [
 const busFrame = document.createElement("canvas");
 function fitBus() {
   const ratio = cab.clientWidth / cab.clientHeight;
-  const w = Math.round(Math.max(414, Math.min(960, ratio * 540)));
-  const h = Math.round(Math.max(540, Math.min(805, w / ratio)));
-  const portrait = chapter === shopId ? ratio < 1.03 : w < 570;
+  // Give the shrine its actual aspect ratio. Extra space belongs to
+  // the side walls, never to the width of the figures or dial.
+  const shrine = chapter === shrineId;
+  const w = shrine ? Math.round(Math.max(360,Math.min(1620,ratio*540))) :
+    Math.round(Math.max(414, Math.min(960, ratio * 540)));
+  const h = shrine ? Math.round(w / ratio) : Math.round(Math.max(540, Math.min(805, w / ratio)));
+  const portrait = shrine ? ratio < 1.07 : chapter === shopId ? ratio < 1.03 : w < 570;
   if (chapter === shopId) {
     const area = Math.min(cab.clientWidth,cab.clientHeight*16/9);
     const width = Math.max(.565,Math.min(.75,.99*h/w));

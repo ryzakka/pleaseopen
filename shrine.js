@@ -1,8 +1,8 @@
 // Akatsuki. Six night watches, from the hour of the rooster to the hare.
-// Each quarter has a fixed end. A hurried seal cannot advance the clock.
+// Each quarter lasts at least its allotted time, then waits for a manual seal.
 const Shrine=(()=>{
   const odd=typeof module==="undefined"?ShrineOdd:require("./shrineOdd.js");
-  const sheets=["shrineHall","shrineYard","shrineDawn","shrinePeople","shrineGuests","shrineSpirits","shrineFaces","shrineClock"];
+  const sheets=["shrineHall","shrineYard","shrineDawn","shrinePeople","shrineGuests","shrineSpirits","shrineFaces","shrineClock","shrineAttack","shrineRun","shrineReveal"];
   const hours="酉戌亥子丑寅卯";
   const unit=x=>Math.max(0,Math.min(1,x));
   const slide=.41;
@@ -43,6 +43,16 @@ const Shrine=(()=>{
           return {kind,role,start,at,lane:i?-side:side,disguise,
             reveal:at-(soft?2.14:1.96-.54*heat),rush:!human && random()<.24+.6*heat};
         });
+        for(const a of actors){
+          // An occasional unpursued runner keeps panic from identifying a spirit.
+          if(a.kind==="H" && levels.length && random()<(type==="HG"?.84:.21)){
+            a.panic=.28+random()*.2;
+          }
+          if(a.kind==="G"){
+            a.strike=.53+random()*.2;
+            a.scare=random()<.5?"ambush":"rush";
+          }
+        }
         levels.push({actors,watch,duration,floor:levels.length+1,hall:0,
           lightning:random()<.23?1.05+random()*.58:Infinity});
       }
@@ -65,9 +75,23 @@ const Shrine=(()=>{
   }
   function progress(a,t){
     const u=unit((t-a.start)/(a.at-a.start));
+    if(a.panic){
+      const turn=a.panic;
+      return .75*Math.min(u,turn)+Math.max(0,u-turn)*(1-.75*turn)/(1-turn);
+    }
     if(!a.rush)return u;
     const split=.6;
     return .62*u+.38*unit((u-split)/(1-split));
+  }
+  function unmask(role,scare){
+    return [.21,.34,.47,.26][role]+(scare==="ambush"?.21:0);
+  }
+  function waiting(v){
+    return !v.odd && !v.caught && !isFinite(v.seal) && v.entered.length>0 &&
+      v.entered.length===v.level.actors.length && v.age>=v.entered.at(-1).at+.48;
+  }
+  function clock(v){
+    return v.level.floor ? (v.level.floor-1+unit(v.age/v.level.duration))/24 : 1;
   }
   function tick(v,dt,emit){
     const before=v.age;
@@ -83,7 +107,10 @@ const Shrine=(()=>{
         const steps=a.kind==="H"?9:10;
         const step=time=>Math.floor(progress(a,time)*steps);
         if(step(before)<step(v.age) && step(v.age)<steps)emit("step",progress(a,v.age),a.lane);
+        if(a.panic && passed(a.start+(a.at-a.start)*a.panic))emit("gasp",0,a.lane);
         if(a.disguise && passed(a.reveal))emit("tear");
+        if(a.strike && progress(a,before)<a.strike && progress(a,v.age)>=a.strike)
+          emit("rush",a.role,a.lane);
       }
       if(!passed(a.at))continue;
       if(a.kind==="H"){
@@ -94,11 +121,12 @@ const Shrine=(()=>{
         v.impact=a.at;emit("hit");
       }
     }
-    if(v.age>=level.duration-.84)close(v,emit);
-    if(v.age>=level.duration)return "next";
+    // Only a player press starts the latch. Leave the doorway open
+    // indefinitely and hold the dial at the boundary of this quarter.
+    if(v.age>=level.duration && v.age>=v.seal+slide+.25)return "next";
     return null;
   }
-  return {sheets,hours,route,visit,close,tick,open,progress,unit};
+  return {sheets,hours,route,visit,close,tick,open,progress,unit,waiting,clock,unmask};
 })();
 if(typeof module!=="undefined")module.exports=Shrine;
 
@@ -109,8 +137,10 @@ function shrineSound(event,value,side){
     el("aboard").textContent=digits(passengers.length);
   }else if(event==="caught"){
     killer=value;
+    state="caught";
+    cab.classList.add("breach");
     fx.stopEffects();
-    fx.alarm(null,value.role);
+    fx.shrine("breach",value.role,value.scare);
   }else fx.shrine(event,value,side);
 }
 function shrineControls(v){
@@ -158,6 +188,7 @@ function sealShrine(){
   if(busPause.open || state!=="visit" || !vigil || index>=stops.length)return;
   Shrine.close(vigil,shrineSound);
   shrineControls(vigil);
+  if(isFinite(vigil.seal))el("hint").textContent="";
 }
 function updateShrine(dt){
   t+=dt;
@@ -168,7 +199,8 @@ function updateShrine(dt){
   }
   const result=Shrine.tick(vigil,dt,shrineSound);
   shrineControls(vigil);
-  if(vigil.age>2.55)el("hint").textContent="";
+  if(!vigil.odd && vigil.age>2.55)
+    el("hint").textContent=Shrine.waiting(vigil)?words.shrine.proceed:"";
   if(result==="lost")return finishShrine(true);
   if(result!=="next")return;
   const people=vigil.left;
@@ -182,12 +214,12 @@ function updateShrine(dt){
 function finishShrine(lost){
   fx.stopEffects();state="result";
   const c=chapters[shrineId],w=words.shrine;
-  prepareResult(lost,lost?Shrine.hours[stop.watch]+"ノ刻":w.dawn);
-  el("lastHour").textContent=Shrine.hours[lost?stop.watch:6]+"ノ刻";
+  prepareResult(lost,lost?w.hours[stop.watch]:w.dawn);
+  el("lastHour").textContent=w.hours[lost?stop.watch:6];
   el("outcome").textContent=lost?w.lost:missed?w.dawn:words.saved;
   el("summary").textContent=words.score(passengers.length,missed);
   el("clue").hidden=false;
-  el("clue").textContent=c[lost?"warning":missed?"waiting":"outside"];
+  el("clue").textContent=lost && stop.odd ? w.advice : c[lost?"warning":missed?"waiting":"outside"];
   el("next").hidden=true;
   el("retry").textContent=lost?words.retry:words.replay;
   el("retry").classList.toggle("primary",lost);

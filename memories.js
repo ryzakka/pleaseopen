@@ -74,7 +74,7 @@ function beginShot() {
   if (shot.credit) return showStudioCredit();
   showFilmLabels(shot);
   el("nextShot").hidden=shotIndex===montage.length-1;
-  slate("reelChapter", words.chapter(digits(chapterNumber(chapter))), chapters[chapter].hour.replace(".", ":"));
+  slate("reelChapter", words.chapter(digits(chapterNumber(chapter))), chapter===shrineId ? words.shrine.hours[6] : chapters[chapter].hour.replace(".", ":"));
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
   el("subtitle").textContent = shot.line;
