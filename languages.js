@@ -75,7 +75,8 @@ const languages = {
       "advice": "Saat jam berputar mundur atau roh mencongkel pintu, ketuk 閉 sesuai pola. Berhenti saat merah.",
       "open": "Buka pintu",
       "peek": "Ketuk 開 untuk mengintip. Tahan untuk membuka lebar.",
-      "pry": "Mereka mendobrak!"
+      "pry": "Mereka mendobrak!",
+      "mimic": "Roh juga bisa mengetuk minta tolong. Jika wajahnya menempel di celah, segera tahan 閉 sampai rapat."
     },
     shink: {"enter": "Naik kereta", "car": "Gerbong", "open": "Buka pintu", "close": "Tutup pintu", "action": "Lempar", "wait": "Biarkan mereka lewat.", "exit": "Kabin masinis", "lost": "Zombie menerobos", "aboard": "Penumpang selamat", "view": "Shinkansen", "odd": ["Jamuan tengah malam", "Gerbong terbalik", "Bagasi lepas", "Ranjang kosong"]},
     vent: {"enter":"Naik ke plafon","room":"Ruang","open":"Buka ventilasi","close":"Tutup ventilasi","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga darurat","lost":"Sesuatu ikut naik","view":"Rumah Sakit Jiwa","aboard":"Orang di atas plafon"},
@@ -468,7 +469,8 @@ const languages = {
       "advice": "Apabila jarum berundur atau hantu mengumpil pintu, ketik 閉 mengikut corak. Berhenti apabila merah.",
       "open": "Buka pintu",
       "peek": "Ketik 開 untuk mengintai. Tekan lama untuk buka luas.",
-      "pry": "Pintu dirempuh!"
+      "pry": "Pintu dirempuh!",
+      "mimic": "Hantu juga boleh mengetuk pintu meminta tolong. Jika wajahnya muncul di celah pintu, terus tekan 閉 hingga rapat."
     },
     shink: {"enter": "Naik tren", "car": "Koc", "open": "Buka pintu", "close": "Tutup pintu", "action": "Baling", "wait": "Biarkan mereka masuk.", "exit": "Kabin pemandu", "lost": "Zombi menerobos", "aboard": "Penumpang selamat", "view": "Shinkansen", "odd": ["Jamuan tengah malam", "Koc terbalik", "Bagasi terlepas", "Katil kosong"]},
     vent: {"enter":"Naik ke siling","room":"Bilik","open":"Buka jeriji","close":"Tutup jeriji","pull":"TARIK","wait":"Perhatikan siapa yang mendongak.","exit":"Tangga kecemasan","lost":"Ada yang ikut naik","view":"Hospital Psikiatri","aboard":"Orang di atas siling"},
@@ -826,7 +828,8 @@ const languages = {
       "advice": "If the clock runs backwards or a spirit pries the doors apart, tap 閉 in the pattern shown. Stop on red.",
       "open": "Open shoji",
       "peek": "Tap 開 to peek. Hold to open wide.",
-      "pry": "They’re forcing the doors!"
+      "pry": "They’re forcing the doors!",
+      "mimic": "Spirits can knock and beg for help too. If a face presses against the gap, hold 閉 until the doors shut."
     },
     shink: {"enter": "Board train", "car": "Car", "open": "Open door", "close": "Close door", "action": "Throw", "wait": "Let them through.", "exit": "Driver’s cab", "lost": "The infected broke through", "aboard": "Passengers saved", "view": "Shinkansen", "odd": ["Midnight service", "Upside down", "Loose baggage", "Empty berths"]},
     vent: {"enter":"Enter crawlspace","room":"Room","open":"Open vent","close":"Close vent","pull":"PULL","wait":"Watch who looks up.","exit":"Fire escape","lost":"Something followed you up","view":"Psychiatric Hospital","aboard":"People in the crawlspace"},
@@ -1219,7 +1222,8 @@ const languages = {
       "advice": "針が逆に回るか、物の怪が戸をこじ開けたら、合図に合わせて「閉」を押せ。赤で止まれ。",
       "open": "障子を開ける",
       "peek": "「開」でのぞく。長押しで大きく開ける。",
-      "pry": "こじ開けられる！"
+      "pry": "こじ開けられる！",
+      "mimic": "助けを求めて戸を叩くのは人とは限らない。隙間に顔が迫ったら、すぐ「閉」を長押しして閉め切れ。"
     },
     shink: {"enter": "乗車する", "car": "車両", "open": "扉を開ける", "close": "扉を閉める", "action": "投げる", "wait": "乗客を通せ。", "exit": "運転室", "lost": "感染者が侵入した", "aboard": "救出した乗客", "view": "新幹線", "odd": ["深夜の食堂車", "逆さの車両", "崩れる荷物", "無人の寝台"]},
     vent: {"enter":"天井裏へ","room":"部屋","open":"通気口を開ける","close":"通気口を閉める","pull":"引け","wait":"見上げる顔を確かめろ。","exit":"非常階段","lost":"何かが登ってきた","view":"廃精神科病院","aboard":"天井裏の人数"},
@@ -1612,7 +1616,8 @@ const languages = {
       "advice": "指针倒转或恶灵强行扒门时，按提示点击「閉」。变红时停手。",
       "open": "打开纸门",
       "peek": "轻点「開」窥视，长按把门打开。",
-      "pry": "门要被撬开了！"
+      "pry": "门要被撬开了！",
+      "mimic": "恶灵也会敲门求救。若有脸紧贴门缝，立刻长按「閉」关紧门。"
     },
     shink: {"enter": "上车", "car": "车厢", "open": "开门", "close": "关门", "action": "投掷", "wait": "让乘客通过。", "exit": "驾驶室", "lost": "感染者闯了进来", "aboard": "获救乘客", "view": "新干线", "odd": ["午夜餐车", "倒置车厢", "行李坠落", "空荡的卧铺"]},
     vent: {"enter":"爬进吊顶","room":"房间","open":"打开通风口","close":"关闭通风口","pull":"拉","wait":"看清抬头的人。","exit":"消防梯","lost":"有东西跟上来了","view":"废弃精神病院","aboard":"吊顶内的人数"},
@@ -1999,7 +2004,8 @@ const languages = {
       "advice": "바늘이 거꾸로 돌거나 귀신이 문을 억지로 열면 표시된 순서대로 閉를 누르세요. 빨간불에는 멈추세요.",
       "open": "문 열기",
       "peek": "開를 눌러 엿보고 길게 눌러 활짝 여세요.",
-      "pry": "문이 강제로 열립니다!"
+      "pry": "문이 강제로 열립니다!",
+      "mimic": "귀신도 문을 두드리며 살려 달라고 합니다. 틈에 얼굴이 바짝 다가오면 곧바로 閉를 길게 눌러 문을 꼭 닫으세요."
     },
     shink: {"enter": "탑승하기", "car": "객차", "open": "문 열기", "close": "문 닫기", "action": "던지기", "wait": "승객을 통과시키세요.", "exit": "운전실", "lost": "감염자가 들어왔다", "aboard": "구조한 승객", "view": "신칸센", "odd": ["한밤의 식당칸", "뒤집힌 객차", "쏟아지는 짐", "빈 침대칸"]},
     vent: {"enter":"천장 위로","room":"방","open":"환기구 열기","close":"환기구 닫기","pull":"당겨","wait":"올려다보는 얼굴을 살피세요.","exit":"비상계단","lost":"무언가 따라왔다","view":"폐정신병원","aboard":"천장 위 인원"},

@@ -8675,3 +8675,85 @@ test("Shoji encounters only play their cues when the corresponding panel or slit
   assert.ok(sounds.includes("plead") && sounds.indexOf("snatch")>sounds.indexOf("plead"));
   assert.deepEqual(plea.left,[plea.level.actors[0]]);
 });
+
+test("False pleas vary by night without displacing a guest, a struggle or a crooked hour",()=>{
+  let seed=328;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const counts=new Set(),rhythms=new Set(),faces=new Set();
+  for(let i=0;i<240;i++){
+    const night=Shrine.route(false,random);
+    const callers=night.filter(l=>l.knocks);
+    const fake=callers.filter(l=>l.scene==="mimic");
+    counts.add(fake.length);
+    assert.ok(callers.length-fake.length>=2);
+    if(fake.length===2)assert.ok(fake[1].floor-fake[0].floor>=6);
+    for(const l of callers){
+      const a=l.actors[0];
+      assert.ok(l.watch>0 && !l.odd && !l.grip && l.actors.length===1);
+      assert.equal(l.scene==="mimic",a.kind==="G");
+      assert.equal(l.knocks[0],a.callAt);
+      assert.ok(l.knocks.at(-1)<a.at);
+      if(a.kind==="G"){
+        faces.add(a.role);
+        rhythms.add(l.knocks.map(t=>Math.round((t-a.callAt)*100)).join(","));
+      }
+    }
+  }
+  assert.deepEqual(counts,new Set([0,1,2]));
+  assert.deepEqual(faces,new Set([1,2,3]));
+  assert.equal(rhythms.size,3);
+});
+
+test("A real plea and its imitation sound identical until the player cracks the shoji",()=>{
+  const night=Shrine.route(false,()=>.35);
+  const level=night.find(l=>l.scene==="mimic");
+  const a=level.actors[0];
+  const real={...level,scene:undefined,actors:[{...a,kind:"H"}]};
+  const events=[];
+  for(const l of [real,level]){
+    const v=Shrine.visit(l),sounds=[];
+    const emit=(name,gain,side)=>sounds.push([name,gain,side]);
+    while(v.age<a.callAt+.7)Shrine.tick(v,.02,emit);
+    assert.ok(sounds.some(e=>e[0]==="help"));
+    assert.ok(sounds.some(e=>e[0]==="rap"));
+    events.push(sounds.slice());
+    Shrine.press(v,true,1,emit);Shrine.release(v,1);
+    Shrine.tick(v,.02,emit);
+    assert.equal(isFinite(v.faceAt),l===level);
+    if(l===real)Shrine.press(v,true,2,emit);
+    while(v.age<a.at+.1 && !v.caught)Shrine.tick(v,.02,emit);
+    assert.equal(v.entered.length,l===real?1:0);
+    assert.equal(!!v.caught,l===level);
+    if(v.caught)assert.ok(v.caught.at<a.at);
+    assert.equal(sounds.filter(e=>e[0]==="atSlit").length,l===level?1:0);
+  }
+  assert.deepEqual(events[0],events[1]);
+});
+
+test("Closing on a mimic is safe, while a second peek keeps the original deadline",()=>{
+  const emit=()=>{};
+  for(const soft of [true,false]){
+    const l=Shrine.route(soft,()=>.21).find(l=>l.scene==="mimic");
+    const untouched=Shrine.visit(l);
+    while(untouched.age<l.duration)Shrine.tick(untouched,.04,emit);
+    assert.equal(untouched.faceAt,Infinity);
+    assert.equal(untouched.caught,null);
+    for(const reopen of [false,true]){
+      const v=Shrine.visit(l);
+      Shrine.tick(v,l.actors[0].at-.04,emit);
+      Shrine.press(v,true,1,emit);Shrine.release(v,1);
+      Shrine.tick(v,.06,emit);
+      const deadline=v.deadline;
+      assert.ok(deadline-v.age>=(soft?1.5:.87));
+      Shrine.tick(v,.36,emit);
+      Shrine.close(v,emit);Shrine.tick(v,.18,emit);
+      assert.equal(v.gap,0);
+      if(reopen)Shrine.press(v,true,2,emit);
+      Shrine.tick(v,deadline-v.age+.02,emit);
+      assert.equal(v.deadline,deadline);
+      assert.equal(!!v.caught,reopen);
+      assert.equal(Shrine.tick(v,1.5,emit),reopen?"lost":"next");
+    }
+  }
+  for(const pack of Object.values(languages))assert.ok(pack.shrine.mimic.includes("閉"));
+});

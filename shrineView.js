@@ -166,7 +166,7 @@ function shrineFigure(g,a,age,width,h,approach){
   const pose=shrinePose(a,p,role,reveal,step);
   const sway=reduced?0:Math.sin(Math.PI*step);
   const stride=(a.panic || reveal) ? .031 : .018;
-  const lane=a.lane*(.052+.078*p+past*1.08);
+  const lane=a.lane*((a.callAt ? .063 : .052+.078*p)+past*1.08);
   const x=width*(.5+lane+(pose.side||0))+size*stride*sway;
   const ground=h*(.533+.48*depth+past*.64);
   const y=ground-(pose.lift||0)*size;
@@ -248,6 +248,56 @@ function paperCel(row,col){
     [0,304,600,910,1263],[0,324,618,921,1263]][row];
   return [art.shrinePaper,x[col],y[row],x[col+1]-x[col],y[row+1]-y[row]];
 }
+// The same upraised hand signals a real visitor and a false plea.
+// Its recoil follows the actual knock times, not a looping animation.
+function callerShadow(g,v,w,h){
+  const a=v.level.actors[0],side=a.lane;
+  const t=v.age-a.start;
+  if(t<0 || v.entered.length)return;
+  const retreat=v.age-(v.leftTimes[0] ?? v.seal);
+  const fade=1-smooth((retreat-.11)/.65);
+  const approach=smooth(t/(v.level.knocks[0]-a.start));
+  const pulse=reduced?0:Math.exp(-19*(v.age-v.rapAt));
+  const sway=reduced?0:Math.sin(t*4)*.018;
+  const size=h*(.47+.21*approach);
+  g.save();
+  g.globalAlpha=fade*smooth(t/.25)*(.52+.34*approach)*(1-.83*smooth(v.gap/.55));
+  g.filter="brightness(.16) blur("+(1.6+3*(1-approach))+"px)";
+  g.translate(w*(.5+side*(.115+.026*approach)),h*(.3-.21*approach+.19*(1-fade)));
+  g.scale(side,1);
+  if(isFinite(v.faceAt)){
+    // A palm stays pressed to the paper, then slips down after the impact.
+    const fall=smooth(retreat/.65);
+    g.translate(w*.093,h*(.075+.34*fall));
+    g.rotate(.92+fall*.44);
+    g.drawImage(...paperCel(2,3),-size*.24,-size*.24,size*.48,size*.48);
+  }else{
+    g.scale(-1,1);
+    g.rotate(sway-.048*pulse);
+    g.drawImage(...paperCel(3,2),-size*.5,size*(.014*sway-.015*pulse),size,size);
+  }
+  g.restore();
+}
+
+// Register one eye at the seam. The door masks the portrait so a narrow
+// opening shows the stare immediately, with the mouth revealed on widening.
+function callerFace(g,v,w,h){
+  const t=v.age-v.faceAt;
+  const {role,lane}=v.level.actors[0];
+  const eyeX=[0,.424,.525,.616][role],eyeY=[0,.28,.415,.37][role];
+  const surge=reduced?0:smooth(t/.075)+.06*Math.sin(32*t)*Math.exp(-6*t);
+  const size=Math.max(w,h)*(1.18+.21*surge);
+  const turn=reduced?0:.12*Math.sin(6*t)*Math.exp(-2*t);
+  const image=art.shrineReveal,s=image.width/2;
+  g.save();
+  g.fillStyle="#060406";g.fillRect(0,0,w,h);
+  g.translate(w*.5,h*(.33+.035*turn));
+  g.scale(lane,1);g.rotate(turn);
+  Fright.portrait(g,reduced?null:t,image,role%2*s+4,Math.floor(role/2)*s+4,
+    s-8,s-8,-size*eyeX,-size*eyeY,size,size);
+  g.restore();
+}
+
 function paperShadows(g,v,w,h,gap){
   if(gap>=w*.473)return;
   const age=v.age,scene=v.level.scene;
@@ -260,7 +310,8 @@ function paperShadows(g,v,w,h,gap){
   }
   g.clip();
   g.globalCompositeOperation="multiply";
-  for(const a of v.level.actors){
+  if(v.level.knocks)callerShadow(g,v,w,h);
+  else for(const a of v.level.actors){
     if(age<a.start || v.entered.includes(a))continue;
     const ghost=a.kind==="G",since=age-a.at;
     if(ghost && v.left.length && age-v.leftTimes[0]<.59)continue;
@@ -366,7 +417,8 @@ function renderShrine(v){
   const aperture=Shrine.open(v);
   const gap=width*.477*aperture;
   g.save();g.fillStyle="#0d0907";g.fillRect(0,0,w,h);
-  g.translate(hit*6,hit*3);
+  const rap=reduced || !isFinite(v.rapAt)?0:Math.sin((age-v.rapAt)*94)*Math.exp(-25*(age-v.rapAt));
+  g.translate(hit*6,hit*3+rap*1.75);
   // Continue the wood on either side of the lintel on wide displays.
   const flank=Math.min(Math.max(left,h*.286),h*.48);
   if(left>flank){
@@ -411,7 +463,10 @@ function renderShrine(v){
   else for(let i=v.level.actors.length-1;i>=0;i--){
     const a=v.level.actors[i];
     if(a.kind==="H" && v.entered.includes(a))entering.push(a);
-    else if(!v.odd && gap>0){
+    else if(gap>0 && v.level.scene==="mimic"){
+      if(isFinite(v.faceAt))callerFace(g,v,width,high);
+      else shrineFigure(g,{...a,kind:"H",role:3},age,width,high);
+    }else if(!v.odd && gap>0){
       const left=v.leftTimes[v.left.indexOf(a)];
       if(left!=null){
         const u=smooth((age-left)/.58);

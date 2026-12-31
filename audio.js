@@ -890,6 +890,25 @@ const fx = (() => {
       }else if(cue==="track"){
         creak(0,.24,u?1.04:.8,.073,master);
         play(u?364:712,u?872:167,.25,.092,0,true,master,.027);
+      }else if(cue==="rap"){
+        const out=inHall(side*.57,.18);
+        knock(0,.20*u,out);
+        play(325,136,.115,.079*u,.007,false,out,.002);
+        play(2400,436,.088,.068*u,.029,true,out,.003);
+      }else if(cue==="help"){
+        this.plea(side,"shojiVoice");
+      }else if(cue==="atSlit"){
+        cut("shojiVoice",.025);
+        const near=inHall(side*.19,.08);
+        sample("impact",.21,near,{limit:.23,rate:1.14});
+        play(159,32,.46,.29,0,false,master,.002);
+        play(2600,310,.54,.18,.04,true,near,.055);
+        sample(["","shriek","cry","shout"][u],.17,near,{rate:.73,limit:.52,delay:.13});
+      }else if(cue==="scratch"){
+        const out=inHall(side*.56,.16);
+        knock(0,.21,out);
+        creak(.05,.57,.58,.115,out);
+        for(const d of [0,.064,.136])play(2340,186,.42,.083,d,true,out,.036);
       }else if(cue==="knock" || cue==="plead"){
         const out=inHall(side*.54,.19);
         knock(0,.16,out);knock(.105,.11,out);
@@ -1009,7 +1028,7 @@ const fx = (() => {
     },
     // Breath, an unsteady voice and the four syllables of "tasukete".
     // Both real and false pleas pass through the same hallway acoustics.
-    plea(lane) {
+    plea(lane,group) {
       if (!ac || muted) return;
       const out = inHall(lane * 0.35, 0.74);
       for (const [d, hz, v1, v2, length] of [
@@ -1018,7 +1037,7 @@ const fx = (() => {
         [0.36, 292, 543, 1980, 0.23],
         [0.57, 236, 517, 1860, 0.43],
       ]) {
-        play(d === 0.21 ? 4800 : 2250, 1060, 0.115, 0.13, d, true, out);
+        play(d === 0.21 ? 4800 : 2250, 1060, 0.115, 0.13, d, true, out, .012, group);
         for (let h = 1; h < 12; h++) {
           const pitch = h * hz;
           const amp =
@@ -1034,7 +1053,7 @@ const fx = (() => {
             d + 0.047,
             false,
             out,
-            0.056,
+            0.056, group,
           );
         }
       }
