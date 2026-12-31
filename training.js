@@ -227,7 +227,7 @@ function bindTraining() {
     resetDrill();
     p=source=null;
     const pairs=again ? [again] : Shrine.route(guided || reduced).filter(l=>
-      guided ? l.actors.length===2 && l.actors[1].kind==="G" && !l.grip : l.odd);
+      guided ? l.actors.length===2 && l.actors[1].kind==="G" && !l.grip : l.odd || l.contest);
     rehearsal=Shrine.visit(guided ? pairs[0] : pairs[Math.floor(Math.random()*pairs.length)]);
     previous=performance.now();
     practiseSeal(previous);
@@ -246,7 +246,7 @@ function bindTraining() {
     renderShrine(v);
     present();
     if(result){
-      if(v.caught || v.left.length)return shrinePractice(v.level);
+      if(v.caught || v.left.length || (v.level.contest && !v.fight))return shrinePractice(v.level);
       el("hint").textContent="✓";
       return;
     }
@@ -324,7 +324,10 @@ function bindTraining() {
   }
 
   function cancel() {
-    if(rehearsal?.level)rehearsal.motion=null;
+    if(rehearsal?.level){
+      rehearsal.motion=null;
+      if(rehearsal.fight)rehearsal.fight.held=null;
+    }
     if(rehearsal?.car)Shink.release(rehearsal,source);
     else if (rehearsal?.room)Vent.release(rehearsal,source);
     if (p) p.held = null;

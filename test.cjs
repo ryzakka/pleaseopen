@@ -8383,6 +8383,12 @@ test("Akatsuki has six watches and all 18 guests can reach shelter in either mod
         if(v.odd){
           const cue=ShrineOdd.cue(v);
           if(cue && cue.action!=="stop" && t%4===0)Shrine.close(v,noop);
+        }else if(v.fight){
+          const cue=Shrine.cue(v);
+          if(cue && ["tap","hold"].includes(cue.action) && t%5===0){
+            Shrine.press(v,cue.icon==="left",3,noop);
+            if(cue.action==="tap")Shrine.release(v,3);
+          }
         }else if(!v.motion && (ghost ? ghost.at-v.age<=.62 : Shrine.waiting(v)))Shrine.press(v,false,2,noop);
         status=Shrine.tick(v,.04,noop);
       }
@@ -8682,7 +8688,7 @@ test("False pleas vary by night without displacing a guest, a struggle or a croo
   const counts=new Set(),rhythms=new Set(),faces=new Set();
   for(let i=0;i<240;i++){
     const night=Shrine.route(false,random);
-    const callers=night.filter(l=>l.knocks);
+    const callers=night.filter(l=>l.knocks && l.scene!=="rescue");
     const fake=callers.filter(l=>l.scene==="mimic");
     counts.add(fake.length);
     assert.ok(callers.length-fake.length>=2);
@@ -8721,16 +8727,42 @@ test("A real plea and its imitation sound identical until the player cracks the 
     Shrine.tick(v,.02,emit);
     assert.equal(isFinite(v.faceAt),l===level);
     if(l===real)Shrine.press(v,true,2,emit);
-    while(v.age<a.at+.1 && !v.caught)Shrine.tick(v,.02,emit);
+    while(v.age<(v.fight?.end ?? a.at)+.1 && !v.caught)Shrine.tick(v,.02,emit);
     assert.equal(v.entered.length,l===real?1:0);
     assert.equal(!!v.caught,l===level);
-    if(v.caught)assert.ok(v.caught.at<a.at);
+    if(v.caught)assert.ok(v.caught.at>=v.fight.end && v.caught.at<v.fight.end+.021);
     assert.equal(sounds.filter(e=>e[0]==="atSlit").length,l===level?1:0);
   }
   assert.deepEqual(events[0],events[1]);
 });
 
-test("Closing on a mimic is safe, while a second peek keeps the original deadline",()=>{
+function shojiContest(level,emit){
+  const v=Shrine.visit(level);
+  Shrine.tick(v,level.knocks[0]+.55,emit);
+  Shrine.press(v,true,"peek",emit);
+  Shrine.tick(v,.04,emit);
+  assert.ok(v.fight && !v.motion && !v.fight.held);
+  Shrine.release(v,"peek");
+  return v;
+}
+
+function playShojiPattern(v,emit){
+  const out=v.fight.rescue,key="finger";
+  for(const s of v.level.contest.stages){
+    const cue=Shrine.cue(v);
+    assert.equal(cue.action,s.stop?"stop":s.hold?"hold":"tap");
+    assert.equal(cue.icon,s.stop?"stop":out?"left":"close");
+    if(s.stop)Shrine.tick(v,s.stop+.01,emit);
+    else for(let n=0;n<(s.taps||1);n++){
+      Shrine.tick(v,.2,emit);
+      Shrine.press(v,out,key,emit);
+      if(s.hold)Shrine.tick(v,s.hold+.02,emit);
+      Shrine.release(v,key);
+    }
+  }
+}
+
+test("The mimic pulls back, punishes a wrong press and cannot be bypassed by holding through",()=>{
   const emit=()=>{};
   for(const soft of [true,false]){
     const l=Shrine.route(soft,()=>.21).find(l=>l.scene==="mimic");
@@ -8738,22 +8770,76 @@ test("Closing on a mimic is safe, while a second peek keeps the original deadlin
     while(untouched.age<l.duration)Shrine.tick(untouched,.04,emit);
     assert.equal(untouched.faceAt,Infinity);
     assert.equal(untouched.caught,null);
-    for(const reopen of [false,true]){
-      const v=Shrine.visit(l);
-      Shrine.tick(v,l.actors[0].at-.04,emit);
-      Shrine.press(v,true,1,emit);Shrine.release(v,1);
-      Shrine.tick(v,.06,emit);
-      const deadline=v.deadline;
-      assert.ok(deadline-v.age>=(soft?1.5:.87));
-      Shrine.tick(v,.36,emit);
-      Shrine.close(v,emit);Shrine.tick(v,.18,emit);
-      assert.equal(v.gap,0);
-      if(reopen)Shrine.press(v,true,2,emit);
-      Shrine.tick(v,deadline-v.age+.02,emit);
-      assert.equal(v.deadline,deadline);
-      assert.equal(!!v.caught,reopen);
-      assert.equal(Shrine.tick(v,1.5,emit),reopen?"lost":"next");
+    const v=shojiContest(l,emit);
+    Shrine.tick(v,.79,emit);
+    const {end}=v.fight,gap=v.gap;
+    Shrine.press(v,true,2,emit);
+    Shrine.tick(v,.11,emit);
+    assert.ok(v.fight.end<end && v.gap>gap);
+    Shrine.press(v,false,3,emit);
+    Shrine.tick(v,end-v.age+.1,emit);
+    assert.ok(v.caught);
+    const win=Shrine.visit(l);
+    Shrine.tick(win,l.actors[0].at-.04,emit);
+    Shrine.press(win,true,1,emit);
+    Shrine.tick(win,.06,emit);
+    playShojiPattern(win,emit);
+    assert.equal(win.gap,0);
+    assert.ok(win.blocked);
+    assert.equal(Shrine.tick(win,1,emit),"next");
+  }
+});
+
+test("A muffled knock counts one guest, with a fresh manual seal before the return leap",()=>{
+  for(const r of [.12,.67,.98]){
+    const level=Shrine.route(false,()=>r).find(l=>l.scene==="rescue");
+    const skipped=Shrine.visit(level);
+    Shrine.tick(skipped,level.duration,()=>{});
+    assert.deepEqual(skipped.left,[level.actors[0]]);
+    assert.equal(skipped.caught,null);
+    for(const delay of [.43,.38]){
+      const events=[],emit=name=>events.push(name);
+      const v=shojiContest(level,emit);
+      playShojiPattern(v,emit);
+      assert.equal(v.gap,1);
+      assert.equal(Shrine.cue(v).icon,"close");
+      assert.equal(Shrine.cue(v).action,"hold");
+      Shrine.tick(v,v.fight.end-v.age-delay,emit);
+      assert.equal(v.gap,1);
+      Shrine.press(v,false,"seal",emit);
+      Shrine.tick(v,delay+.09,emit);
+      assert.equal(!!v.caught,delay<.41);
+      assert.equal(v.blocked,delay>.41);
+      assert.deepEqual(v.entered,[level.actors[0]]);
+      for(const event of ["smother","strike","safe","rush"])assert.equal(events.filter(e=>e===event).length,1);
+      assert.equal(Shrine.tick(v,2,emit),v.caught?"lost":"next");
     }
   }
-  for(const pack of Object.values(languages))assert.ok(pack.shrine.mimic.includes("閉"));
+  for(const pack of Object.values(languages)){
+    assert.ok(pack.shrine.mimic.includes("閉"));
+    assert.ok(pack.shrine.rescue.includes("開") && pack.shrine.rescue.includes("閉"));
+  }
+});
+
+test("A cancelled hold and an impatient tap on red cannot advance the rescue",()=>{
+  const level=Shrine.route(false,()=>.7).find(l=>l.scene==="rescue"),emit=()=>{};
+  const v=shojiContest(level,emit);
+  Shrine.press(v,true,1,emit);
+  Shrine.tick(v,.22,emit);
+  Shrine.release(v,1,true);
+  Shrine.tick(v,.51,emit);
+  assert.equal(Shrine.cue(v).action,"hold");
+  Shrine.press(v,true,2,emit);
+  Shrine.tick(v,.73,emit);
+  for(let i=0;i<level.contest.stages[1].taps;i++){
+    Shrine.press(v,true,2,emit);
+    Shrine.release(v,2);
+  }
+  const end=v.fight.end;
+  assert.equal(Shrine.cue(v).action,"stop");
+  Shrine.press(v,true,3,emit);
+  assert.ok(v.fight.end<end);
+  assert.equal(Shrine.cue(v).action,"stop");
+  while(!v.caught && v.age<end+1)Shrine.tick(v,.04,emit);
+  assert.ok(v.caught && !v.entered.length);
 });

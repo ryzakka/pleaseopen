@@ -897,6 +897,16 @@ const fx = (() => {
         play(2400,436,.088,.068*u,.029,true,out,.003);
       }else if(cue==="help"){
         this.plea(side,"shojiVoice");
+      }else if(cue==="fall"){
+        const stone=inHall(side*.31,.24);
+        sample("impact",.18,stone,{rate:.69,limit:.27});
+        play(790,108,.26,.077,.035,true,stone,.014);
+      }else if(cue==="smother"){
+        cut("shojiVoice",.025);
+        const near=inHall(side*.28,.14);
+        sample("cry",.15,near,{rate:.77,limit:.32});
+        sample("impact",.16,near,{delay:.11,limit:.24,rate:.8});
+        creak(.14,.49,.71,.12,near);
       }else if(cue==="atSlit"){
         cut("shojiVoice",.025);
         const near=inHall(side*.19,.08);

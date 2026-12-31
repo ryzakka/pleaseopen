@@ -183,9 +183,15 @@ Perhatikan bayangan pada kertas. Leher samurai bisa memanjang, jari bisa
 merobek kertas, atau wajah tiba-tiba muncul di celah. Orang yang mengetuk
 bisa sedang dikejar. Jika terlambat membuka, mereka pergi atau disambar.
 Sesekali, roh meniru bayangan, ketukan dan seruan minta tolong pengunjung.
-Intip sebentar. Bila sebuah mata sudah menempel di celah, segera tahan **閉**.
-Mengintip lagi tidak mengulang waktu reaksi. Pintu yang tetap rapat aman
-dari penyamar, tetapi orang sungguhan bisa tertinggal.
+Bila wajah roh muncul di celah dan tangannya merebut daun pintu, lawan
+dengan **閉**. Ikuti perintah ketuk atau tahan dan berhenti saat merah.
+Salah tekan membuat pintu tersentak dan memangkas waktu.
+
+Sekali dalam semalam, pada gelombang acak setelah dentang pertama, roh
+membungkam orang yang mengetuk. Gunakan **開** sesuai pola untuk
+membebaskannya. Saat ia mendorong roh hingga jatuh, segera tahan **閉**.
+Roh melompat kembali dalam sekitar 1,3–1,6 detik. Jika pintu sejak awal
+dibiarkan tertutup, orang itu tertinggal dan permainan berlanjut.
 
 Roh kadang mencongkel pintu yang sudah rapat. Ikuti pola **閉** untuk
 melepaskan cengkeramannya. Pilih **Latihan** untuk mencoba menolong orang

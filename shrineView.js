@@ -253,7 +253,7 @@ function paperCel(row,col){
 function callerShadow(g,v,w,h){
   const a=v.level.actors[0],side=a.lane;
   const t=v.age-a.start;
-  if(t<0 || v.entered.length)return;
+  if(t<0 || v.entered.length || (v.fight && !isFinite(v.seal)))return;
   const retreat=v.age-(v.leftTimes[0] ?? v.seal);
   const fade=1-smooth((retreat-.11)/.65);
   const approach=smooth(t/(v.level.knocks[0]-a.start));
@@ -310,7 +310,8 @@ function paperShadows(g,v,w,h,gap){
   }
   g.clip();
   g.globalCompositeOperation="multiply";
-  if(v.level.knocks)callerShadow(g,v,w,h);
+  if(v.fight?.rescue && v.fight.launched)shrineRescue(g,v,w,h,null);
+  else if(v.level.knocks)callerShadow(g,v,w,h);
   else for(const a of v.level.actors){
     if(age<a.start || v.entered.includes(a))continue;
     const ghost=a.kind==="G",since=age-a.at;
@@ -382,15 +383,16 @@ function shojiClaws(g,v,w,h,gap){
     g.drawImage(...paperCel(0,f),-s*.5,-s*.51,s,s);
     g.restore();
   }
-  if(!v.odd)return;
-  const pry=v.odd.kind==="pry",time=v.age-(pry?v.odd.start-.32:.32);
+  const grip=v.odd || (v.fight && !v.fight.rescue?v.fight:null);
+  if(!grip)return;
+  const pry=!!v.fight || grip.kind==="pry",time=v.age-(v.fight?grip.start:pry?grip.start-.32:.32);
   if(time<0 || (!pry && time>1.08))return;
   for(const dir of [-1,1]){
     const u=time-(dir<0?0:.11);
     if(u<0)continue;
-    const f=u<.085?0:u<.16?1:u<.3?2:pry && v.odd.progress>.58?3:2;
+    const f=u<.085?0:u<.16?1:u<.3?2:pry && grip.progress>.58?3:2;
     const reach=1-smooth((v.age-v.seal)/.23);
-    const s=h*(.22+(pry?.12*v.odd.progress:0))*reach;
+    const s=h*(.22+(pry?.12*grip.progress:0))*reach;
     const jerk=reduced?0:.014*Math.sin(u*24);
     g.save();
     g.globalAlpha=pry?1:1-smooth((time-.69)/.39);
@@ -400,6 +402,55 @@ function shojiClaws(g,v,w,h,gap){
     g.drawImage(...paperCel(2,f),-s*[.4,.29,.27,.18][f],-s*.5,s,s);
     g.restore();
   }
+}
+
+// The paired poses share a foot line. At the shove the visitor continues
+// inside the hall, while the spirit keeps its own position outside.
+function shrineRescue(g,v,w,h,entering){
+  const a=v.level.actors[0],f=v.fight;
+  if(!f){
+    if(v.gap && !v.left.length)shrineFigure(g,a,v.age,w,h);
+    return;
+  }
+  if(entering && v.entered.length)entering.push(a);
+  const t=v.age-f.shove;
+  const elapsed=v.age-f.start;
+  const tug=reduced?0:Math.sin(elapsed*14)*.009+Math.sin(elapsed*5)*.012;
+  const leap=isFinite(f.shove)?Shrine.unit(1-(f.end-v.age)/.52):0;
+  const lift=Math.sin(Math.PI*leap);
+  let row=a.role===1?0:1;
+  let frame=t>=0?3:f.progress>.64?2:f.progress>.23?1:0;
+  let size=.87+.045*f.progress,side=tug,ground=.973,lean=tug;
+  if(t>=.24){
+    row=leap>0?3:2;
+    frame=leap>0?Math.min(3,Math.floor(leap*4)):t<.36?0:t<.51?1:t<.65?2:3;
+    side=.23*(1-smooth((t-.24)/.47))-.056*lift;
+    size=.84-.18*smooth((t-.24)/.32)+.91*leap*leap;
+    ground=.97-.105*smooth((t-.24)/.24)-.13*lift+.36*leap*leap;
+    lean=-.17*(1-smooth((t-.24)/.32));
+  }
+  const sx=[0,314,627,938,1254],sy=[0,314,627,939,1254];
+  const rect=[art.shrineStruggle,sx[frame]+1,sy[row]+1,sx[frame+1]-sx[frame]-2,sy[row+1]-sy[row]-2];
+  const span=size*h,x=w*(.5-a.lane*side),y=h*ground;
+  g.save();
+  g.translate(x,y);g.scale(-a.lane,1);
+  // Project the same lunge onto the translucent panes, even on a
+  // successful early seal. The body slides down after hitting the frame.
+  if(!entering){
+    const fall=smooth((v.age-f.end-.06)/.64);
+    g.globalAlpha=.94*leap*(1-fall);
+    g.filter="brightness(.09) blur("+(1.3+4*(1-leap))+"px)";
+    g.drawImage(...rect,-span/2,h*.57*fall-span,span,span);
+    g.restore();
+    return;
+  }
+  g.fillStyle="#08050699";g.beginPath();g.ellipse(0,0,span*.26,span*.036,0,0,Math.PI*2);g.fill();
+  g.save();g.scale(1,-.48);g.globalAlpha=.13;
+  g.drawImage(...rect,-span/2,-span,span,span);g.restore();
+  g.rotate(lean);
+  g.filter="brightness("+(.88+.12*leap)+")";
+  g.drawImage(...rect,-span/2,-span,span,span);
+  g.restore();
 }
 
 function renderShrine(v){
@@ -460,6 +511,7 @@ function renderShrine(v){
   }
   const entering=[];
   if(light)shrineHaunting(g,v,width,high,light);
+  else if(v.level.scene==="rescue")shrineRescue(g,v,width,high,entering);
   else for(let i=v.level.actors.length-1;i>=0;i--){
     const a=v.level.actors[i];
     if(a.kind==="H" && v.entered.includes(a))entering.push(a);

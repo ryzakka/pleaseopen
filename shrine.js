@@ -2,7 +2,8 @@
 // Each watch has four visits. The dial waits if the shoji is still ajar.
 const Shrine=(()=>{
   const odd=typeof module==="undefined"?ShrineOdd:require("./shrineOdd.js");
-  const sheets=["shrineHall","shrineYard","shrineDawn","shrinePeople","shrineGuests","shrineSpirits","shrineFaces","shrineClock","shrineAttack","shrineRun","shrineReveal","shrinePaper"];
+  const struggle=typeof module==="undefined"?ShrineStruggle:require("./shrineStruggle.js");
+  const sheets=["shrineHall","shrineYard","shrineDawn","shrinePeople","shrineGuests","shrineSpirits","shrineFaces","shrineClock","shrineAttack","shrineRun","shrineReveal","shrinePaper","shrineStruggle"];
   const hours="酉戌亥子丑寅卯";
   const unit=x=>Math.max(0,Math.min(1,x));
   const slide=.41;
@@ -98,9 +99,20 @@ const Shrine=(()=>{
       if(second>=0 && random()<.23)mimic(lone.splice(second,1)[0]);
     }
     for(const scene of deck)assign(lone.pop() ?? mixed.pop(),scene);
+    // Reserve one of the later mixed arrivals. Swap costumes rather than
+    // replacing a visitor so all eight roles still appear in the album.
+    const rescue=mixed.pop();
+    const [guest,attacker]=rescue.actors;
+    const costume=shuffle(levels.flatMap(l=>l.actors).filter(a=>a.kind==="H" && [1,3].includes(a.role)))[0];
+    [guest.role,costume.role]=[costume.role,guest.role];
+    rescue.scene="rescue";
+    guest.at=attacker.at-.12;
+    Object.assign(attacker,{role:1,disguise:false,strike:null});
+    caller(rescue);
+    for(const l of levels)if(l.scene==="mimic" || l===rescue)struggle.plan(l,random);
     if(mixed.length && random()<.65)assign(mixed.pop(),"pry");
     for(const l of levels){
-      if(l.actors[1]?.kind==="G" && (!l.scene || random()<.5))l.plead=true;
+      if(l!==rescue && l.actors[1]?.kind==="G" && (!l.scene || random()<.5))l.plead=true;
       if(!l.odd && !l.scene && l.actors[0].kind==="G" && random()<.46)assign(l,deck[0]);
     }
     // Keep the full cast even when several encounters require a specific face.
@@ -123,11 +135,13 @@ const Shrine=(()=>{
     if(v.caught || isFinite(v.seal) || !v.level.floor)return false;
     if(v.odd)return !out && v.age>=v.odd.start;
     if(v.blocked)return false;
+    if(v.fight)return v.age<v.fight.end;
     return out?v.gap<1:v.gap>0;
   }
   function press(v,out,key,emit){
     if(!can(v,out))return false;
     if(v.odd){odd.press(v,emit);return true;}
+    if(v.fight){struggle.press(v,out,key,emit);return true;}
     const m=v.motion;
     const from=m?.out===out?m.target:v.gap;
     v.motion={out,key,target:unit(from+(out?.29:-.36)),held:true};
@@ -135,6 +149,7 @@ const Shrine=(()=>{
     return true;
   }
   function release(v,key,cancel=false){
+    if(v.fight?.held?.key===key)v.fight.held=null;
     if(!v.motion || v.motion.key!==key)return;
     if(cancel)v.motion=null;
     else {
@@ -192,7 +207,7 @@ const Shrine=(()=>{
     return v.level.floor ? (v.level.floor-1+unit(v.age/v.level.duration))/24 : 1;
   }
   function callerTick(v,passed,emit){
-    const {knocks,actors,scene,soft,watch}=v.level;
+    const {knocks,actors,scene}=v.level;
     const a=actors[0];
     if(isFinite(v.faceAt))return;
     for(const [i,t] of knocks.entries()){
@@ -202,26 +217,24 @@ const Shrine=(()=>{
       emit("rap",strength,a.lane);
     }
     if(passed(knocks[0]+.23) && v.gap<.66)emit("help",0,a.lane);
-    if(scene!=="mimic" || v.age<knocks[0]+.14 || v.gap<=0)return;
-    // Do not reset the deadline by peeking twice. Even a last-instant
-    // opening gives the player time to reverse a full slide.
-    v.faceAt=v.impact=v.age;
-    v.deadline=v.age+(soft?1.52:1.23-.07*watch);
-    emit("atSlit",a.role,a.lane);
+    if((scene==="mimic" || scene==="rescue") && v.age>=knocks[0]+.14 && v.gap>0 && !v.left.length)
+      struggle.begin(v,emit);
   }
   function tick(v,dt,emit){
     const before=v.age;
     v.age+=dt;
     if(v.caught)return v.age>=v.caught.at+1.38?"lost":null;
+    if(v.fight)return struggle.tick(v,before,emit);
     if(v.odd)return odd.tick(v,before,emit);
     const passed=time=>before<time && v.age>=time;
     const level=v.level;
     // Resolve collisions at the actual crossing, even between animation frames.
     const spirit=level.actors.find(a=>a.kind==="G");
-    const arrival=v.deadline ?? spirit?.at;
+    const arrival=spirit?.at;
     travel(v,spirit && passed(arrival)?arrival-before:dt,emit);
     if(level.knocks && !v.blocked)callerTick(v,passed,emit);
-    const hit=spirit && passed(v.deadline ?? arrival);
+    if(v.fight)return;
+    const hit=spirit && passed(arrival);
     if(passed(level.lightning))emit("wind");
     if(level.plead && passed(level.actors[0].at-1.26))emit("plead",0,level.actors[0].lane);
     if(level.scene==="peek" && v.gap>0 && v.gap<.51 && v.age>1.1 && v.age<spirit.at-.5 && !isFinite(v.peekAt)){
@@ -232,6 +245,7 @@ const Shrine=(()=>{
     }
     if(level.scene==="stretch" && passed(spirit.at-2.45))emit("creep");
     for(const a of level.actors){
+      if(level.scene==="rescue" && a.kind==="G")continue;
       // Stop the footsteps at the screen, including on genuine calls.
       if(before<a.at && (!level.knocks || v.age<level.knocks[0])){
         const steps=a.callAt?4:a.kind==="H"?9:10;
@@ -252,12 +266,12 @@ const Shrine=(()=>{
     }
     if(hit){
       if(v.gap>1e-6){
-        v.caught=v.deadline?{...spirit,at:v.deadline}:spirit;
+        v.caught=spirit;
         emit("caught",v.caught);return;
       }
       v.blocked=true;v.gap=0;v.motion=null;
-      if(!level.knocks || v.deadline)v.impact=v.deadline ?? spirit.at;
-      if(level.scene==="mimic")emit(v.deadline?"scratch":"retreat",0,spirit.lane);
+      if(!level.knocks)v.impact=spirit.at;
+      if(level.scene==="mimic")emit("retreat",0,spirit.lane);
       else emit("hit");
       if(level.grip){
         const start=v.age+.32;
@@ -269,10 +283,11 @@ const Shrine=(()=>{
     }
     if(!v.gap && !v.motion && !isFinite(v.seal) &&
         v.entered.length+v.left.length+Number(v.blocked)===level.actors.length)v.seal=v.age;
-    if(v.age>=level.duration && v.age>=v.seal+(v.deadline ? .72 : .24))return "next";
+    if(v.age>=level.duration && v.age>=v.seal+.24)return "next";
     return null;
   }
-  return {sheets,hours,route,visit,can,press,release,close,tick,open,progress,unit,waiting,clock,unmask};
+  function cue(v){return v.fight?struggle.cue(v):v.odd?odd.cue(v):null;}
+  return {sheets,cue,hours,route,visit,can,press,release,close,tick,open,progress,unit,waiting,clock,unmask};
 })();
 if(typeof module!=="undefined")module.exports=Shrine;
 
@@ -290,7 +305,7 @@ function shrineSound(event,value,side){
   }else fx.shrine(event,value,side);
 }
 function shrineControls(v){
-  const o=v.odd;
+  const o=v.odd||v.fight;
   closeButton.disabled=!Shrine.can(v,false);
   el("railOpen").disabled=!Shrine.can(v,true);
   closeButton.classList.toggle("pushed",isFinite(v.seal));
@@ -302,17 +317,17 @@ function shrineControls(v){
     if(hint.textContent!==next)hint.textContent=next;
     return;
   }
-  const cue=ShrineOdd.cue(v);
+  const cue=Shrine.cue(v);
   if(cue){
     showCue(cue);
     cab.dataset.drill=cue.action;
-    cab.dataset.contact=cue.action==="stop"?"stop":"close";
+    cab.dataset.contact=cue.action==="stop"?"stop":cue.icon==="left"?"open":"close";
     if(!reduced && v.age-o.fault<.24)cab.dataset.recoil="1";
     else delete cab.dataset.recoil;
     el("hint").textContent="";
   }else{
     resetDrill();
-    el("hint").textContent=v.age>=.47 && v.age<o.start ? (o.kind==="pry"?words.shrine.pry:words.shrine.odd) : "";
+    el("hint").textContent=v.odd && v.age>=.47 && v.age<o.start ? (o.kind==="pry"?words.shrine.pry:words.shrine.odd) : "";
   }
 }
 function enterShrine(){
@@ -371,7 +386,7 @@ function finishShrine(lost){
   el("outcome").textContent=lost?w.lost:missed?w.dawn:words.saved;
   el("summary").textContent=words.score(passengers.length,missed);
   el("clue").hidden=false;
-  el("clue").textContent=lost && isFinite(vigil.faceAt) ? w.mimic :
+  el("clue").textContent=lost && vigil.fight ? (vigil.fight.rescue?w.rescue:w.mimic) :
     lost && vigil.odd ? w.advice : c[lost?"warning":missed?"waiting":"outside"];
   el("next").hidden=true;
   el("retry").textContent=lost?words.retry:words.replay;
