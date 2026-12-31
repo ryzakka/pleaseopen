@@ -17,6 +17,7 @@ const counterMoves = [
   ["sidestep","vault"],     // aisle
   ["blink","sidestep"],     // shrine
   ["drop","scrape"],         // ropeway
+  ["crawl","blink"],         // ryokan
 ];
 
 function planCounter(id, previous, start, random = Math.random) {

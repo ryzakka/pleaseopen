@@ -74,7 +74,7 @@ function beginShot() {
   if (shot.credit) return showStudioCredit();
   showFilmLabels(shot);
   el("nextShot").hidden=shotIndex===montage.length-1;
-  slate("reelChapter", words.chapter(digits(chapterNumber(chapter))), chapter===ropeId ? "06:00" : chapter===shrineId ? words.shrine.hours[6] : chapters[chapter].hour.replace(".", ":"));
+  slate("reelChapter", words.chapter(digits(chapterNumber(chapter))), chapter===innId ? "06:30" : chapter===ropeId ? "06:00" : chapter===shrineId ? words.shrine.hours[6] : chapters[chapter].hour.replace(".", ":"));
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
   el("subtitle").textContent = shot.line;
@@ -210,6 +210,8 @@ function memoryScene() {
         g.fillRect(x, 0, side * 490, 480);
       }
     }
+  } else if (shot.exterior===innId) {
+    innPhoto(g,0);
   } else if (shot.exterior===ropeId) {
     ropePhoto(g,"dawn");
   } else if (shot.exterior===shrineId) {

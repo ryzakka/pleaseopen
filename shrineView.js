@@ -68,8 +68,8 @@ function shrineKey(){
   shrineSwitch(false);
   shrineSwitch(true);
 }
-function shrineSwitch(open){
-  const g=el(open?"openKey":"key").getContext("2d");
+function shrineSwitch(open,canvas=el(open?"openKey":"key")){
+  const g=canvas.getContext("2d");
   g.save();g.clearRect(0,0,192,192);g.translate(96,96);
   g.beginPath();g.arc(0,0,96,0,2*Math.PI);g.clip();
   g.drawImage(art.shrineClock,-96,-96,192,192);

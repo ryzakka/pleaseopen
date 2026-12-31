@@ -985,22 +985,22 @@ form button {
 }
 
 /* The bus is a single moving view, including its destination blind. */
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"]) :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"]) #view {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"],[data-chapter="16"]) :is(#shell,#readout,#cabSite,#destinations,#boarding) {display:none}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"],[data-chapter="16"]) #view {
   inset:0!important; margin:auto;
   width:min(100%,177.78dvh)!important; height:100%!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"]) #close {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"],[data-chapter="16"]) #close {
   left:auto!important;top:auto!important;right:10%;bottom:9%;
   width:clamp(61px,13dvh,115px)!important;height:clamp(61px,13dvh,115px)!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"]) #hint {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"],[data-chapter="16"]) #hint {
   left:50%!important;top:auto!important;transform:translateX(-50%);
   bottom:13%;width:47%!important;height:36px!important;
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"]).portrait #hint {bottom:23%;width:90%!important}
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"],[data-chapter="16"]).portrait #hint {bottom:23%;width:90%!important}
 #cab[data-chapter="6"].portrait #close {right:7%;bottom:4%}
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"]) :is(#close,#railOpen)::before {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"],[data-chapter="16"]) :is(#close,#railOpen)::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -1015,7 +1015,7 @@ form button {
     radial-gradient(circle at 90% 90%, #161412 2%, #837059 2.5%, transparent 4%),
     url(assets/grain.svg), linear-gradient(115deg, #736650, #2d2721 36%, #453931 60%, #0f0e0c);
 }
-#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"]) #close:disabled.pushed #key {
+#cab:is([data-chapter="6"],[data-chapter="7"],[data-chapter="8"],[data-chapter="12"],[data-chapter="13"],[data-chapter="14"],[data-chapter="15"],[data-chapter="16"]) #close:disabled.pushed #key {
   filter: brightness(.66);
   box-shadow: 0 0 4px #190901;
 }
@@ -2547,11 +2547,11 @@ header > #radio svg {width:19px;height:19px}
 #cab[data-chapter="14"][data-drill="now"] #key {filter:brightness(1.4) drop-shadow(0 0 9px #9ff7cc)!important}
 
 /* Kurotake's operator switch stays below the platform on narrow screens. */
-#cab[data-chapter="15"] #view {width:100%!important}
-#cab[data-chapter="15"] #key {width:100%;height:100%}
-#cab[data-chapter="15"].portrait #close {right:8%;bottom:6%}
-#cab[data-chapter="15"].portrait #hint {bottom:max(20%,104px);height:auto!important}
-#cab[data-chapter="15"]:not(.portrait) #hint {bottom:4%}
-#cab[data-chapter="15"].portrait #cadence {bottom:max(21%,114px)}
-#cab[data-chapter="15"]:not(.portrait) #cadence {bottom:3%}
-#trainer #cab[data-chapter="15"] #hint:not(:empty) {display:grid}
+#cab:is([data-chapter="15"],[data-chapter="16"]) #view {width:100%!important}
+#cab:is([data-chapter="15"],[data-chapter="16"]) #key {width:100%;height:100%}
+#cab:is([data-chapter="15"],[data-chapter="16"]).portrait #close {right:8%;bottom:6%}
+#cab:is([data-chapter="15"],[data-chapter="16"]).portrait #hint {bottom:max(20%,104px);height:auto!important}
+#cab:is([data-chapter="15"],[data-chapter="16"]):not(.portrait) #hint {bottom:4%}
+#cab:is([data-chapter="15"],[data-chapter="16"]).portrait #cadence {bottom:max(21%,114px)}
+#cab:is([data-chapter="15"],[data-chapter="16"]):not(.portrait) #cadence {bottom:3%}
+#trainer #cab:is([data-chapter="15"],[data-chapter="16"]) #hint:not(:empty) {display:grid}

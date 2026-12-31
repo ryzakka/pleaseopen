@@ -100,6 +100,11 @@ Teh untuk Semua|Teh untuk Semua|Enough Tea for Everyone|みんなのお茶|每�
 Kuhitung cangkir yang mengepul. Tak ada yang kurang.|Kukira cawan yang berwap. Cukup untuk semua.|I counted the steaming cups. One for each of us.|湯気の立つ紙コップを数えた。全員分ある。|我数了数冒着热气的杯子。一个也不少。|김이 나는 종이컵을 세었다. 한 사람에 하나씩.
 Ketukan Terakhir|Ketukan Terakhir|The Last Knock|最後のノック|最后的敲击|마지막 노크
 Baru saat itulah aku mendengar ketukan dari kabin yang kulepas.|Barulah kudengar ketukan dari kabin yang kulepaskan.|Only then did I hear the knock from the car I had sent away.|送り出したゴンドラの窓を叩く音が、今になって聞こえた。|这时我才听见，那节被我送走的车厢里有人敲窗。|그제야 내가 떠나보낸 곤돌라에서 창문 두드리는 소리가 들렸다.
+Aku menyusuri lorong itu sekali lagi.|Aku menyusuri koridor itu sekali lagi.|I walked the hall one last time.|最後にもう一度、廊下を歩いた。|我最后一次走过这条长廊。|마지막으로 복도를 한 번 더 걸었다.
+Dua Puluh Pasang Sandal|Dua Puluh Pasang Selipar|Twenty Pairs of Slippers|二十足の履物|二十双拖鞋|슬리퍼 스무 켤레
+Semua kunci sudah kembali. Untuk pertama kalinya, aku lega mendengar sepi.|Semua kunci sudah dipulangkan. Buat pertama kali, aku lega mendengar kesunyian.|Every key was back on its hook. For once the silence was a relief.|鍵はすべて返ってきた。静けさに初めてほっとした。|钥匙全挂回去了。第一次，寂静让我安心。|열쇠가 모두 제자리에 있었다. 처음으로 정적이 반가웠다.
+Kunci yang Tertinggal|Kunci yang Tertinggal|The Missing Key|戻らない鍵|未归还的钥匙|돌아오지 않은 열쇠
+Saat aku menutup gerbang, terdengar lagi tiga ketukan.|Sewaktu aku menutup pagar, kedengaran lagi tiga ketukan.|As I shut the gate, I heard those three knocks again.|門を閉めると、またあの三度の音がした。|关上大门时，那三声敲门声又响了。|대문을 닫자 다시 세 번 두드리는 소리가 났다.
 `;
   const photos = `
 Telur dadar hari Minggu selalu dibuat berdua.|Setiap Ahad, telur dadar dimasak berdua.|Sunday omelettes were always a job for two.|日曜の卵焼きはいつも二人で作った。|周日的煎蛋总是两个人一起做。|일요일 달걀말이는 늘 둘이 만들었다.

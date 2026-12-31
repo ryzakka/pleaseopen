@@ -1,4 +1,4 @@
-# Please Open — Menara Sunyi
+# Please Open — The Game
 
 Gim horor untuk browser modern. Buka `build/web/index.html` untuk bermain luring.
 Simpan seluruh isi folder `build/web` bersama atau buat satu berkas mandiri dengan `node bundle.cjs`.
@@ -124,7 +124,7 @@ Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
 
 **Cara bermain** memuat sebelas cuplikan bergambar. Tiga panduan dasar
 tersedia sejak awal. Panduan minimarket, bus, KRL, ventilasi, Shinkansen, manekin, kuil, dan kereta gantung terbuka
-bersamaan dengan bab 03, 05, 07, 09, 10, 14, 15, dan 16. Tombol **Berikutnya** dan panah
+bersamaan dengan bab 03, 05, 07, 09, 10, 14, 15, 16, dan 17. Tombol **Berikutnya** dan panah
 melewati panduan bergembok. Di pemilihan bab, foto
 bergembok menandai lokasi yang terkunci. Saat foto dipilih dengan
 papan ketik, gunakan panah kiri dan kanan untuk berpindah.
@@ -165,12 +165,25 @@ lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 | 14 | Gudang Manekin, Toserba Shirogane | Pegawai toko yang membawa manekin, kardus berisi kepala pajangan dan troli |
 | 15 | Kuil Jepang, Kuil Akatsuki | Samurai, miko, rōnin, peziarah dan roh yang menyamar |
 | 16 | Kereta Gantung, Stasiun Kurotake | Pendaki, wisatawan, pemain ski, keluarga, petugas penyelamat, wanita beku dan petugas yang sudah meninggal |
+| 17 | Penginapan Tua, Kiri no Yado | Tamu yang terdampar, penjaga penginapan dan sosok di balik shoji |
 
 Mencapai lobi membuka bab berikutnya meski ada orang yang tertinggal.
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
 terbuka untuk memperbaiki rekor. Peramban menyimpan bab terbuka dan rekor
 penyelamatan tiap bab di penyimpanan lokal. Jika penyimpanan diblokir,
 kemajuan hanya bertahan hingga halaman dimuat ulang.
+
+## Bab 17 · Penginapan Tua Kiri no Yado
+
+Setelah gondola terakhir, susuri tiga lantai untuk mengevakuasi 20 penghuni
+dari 18 kamar. Amati bayangan di kertas shoji dan dengarkan ketukan.
+Ketuk untuk membuka, tunggu orang terakhir melintasi ambang, lalu ketuk lagi
+untuk menutup. Tahan saat pintu tertutup untuk melewati kamar. Jika masih
+terdengar ketukan, segera ketuk lagi untuk kembali sebelum meninggalkan kamar.
+
+Setiap lantai punya satu kamar janggal dengan pintu yang terbuka sendiri.
+Ikuti perintah ketuk, irama, jeda, atau tahan pada tombol yang sama. Urutan
+gangguan diacak. Semakin tinggi lantainya, semakin sering tamu dikejar.
 
 ## Bab 16 · Kereta Gantung Kurotake
 
@@ -289,16 +302,16 @@ lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan di terminal
 menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
-Epilog utama terpisah dari film tiap bab. Epilog dihitung dari hasil **terakhir yang selesai** dari sembilan lift, RSJ Tsukishiro, Shinkansen, Kuil Akatsuki, Kurotake, dan terminal pertama bus. Rekor
+Epilog utama terpisah dari film tiap bab. Epilog dihitung dari hasil **terakhir yang selesai** dari sembilan lift, RSJ Tsukishiro, Shinkansen, Kuil Akatsuki, Kurotake, Kiri no Yado, dan terminal pertama bus. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah mencapai terminal bus,
 ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru.
 
 | Total selamat | Indonesia | English | 日本語 |
 | --- | --- | --- | --- |
-| 0–156 | Akhir buruk | Bad Ending | バッドエンド |
-| 157–312 | Akhir biasa | Normal Ending | ノーマルエンド |
-| 313 | Akhir sejati | True Ending | トゥルーエンド |
+| 0–166 | Akhir buruk | Bad Ending | バッドエンド |
+| 167–332 | Akhir biasa | Normal Ending | ノーマルエンド |
+| 333 | Akhir sejati | True Ending | トゥルーエンド |
 
 ## Bab 09 · Di atas plafon RSJ Tsukishiro
 

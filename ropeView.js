@@ -520,6 +520,7 @@ function ropeScene(g,v,shot){
   }
 }
 function renderRope(v){
+  if(v.level.inn)return innScene(busFrame.getContext("2d"),v);
   ropeScene(busFrame.getContext("2d"),v);
 }
 function ropePhoto(g,kind="station"){

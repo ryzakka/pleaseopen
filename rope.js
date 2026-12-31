@@ -174,7 +174,16 @@ const Rope = (()=>{
     v.age+=dt;v.time+=dt;
     const t=v.time,passed=x=>before<x && t>=x;
     let force=0;
-    if(v.mode==="arrive"){
+    if(l.inn && v.mode==="arrive"){
+      if(passed(.12)||passed(.55)||passed(.97))emit("step");
+      if(passed(l.approach-.45))emit("creak");
+      if(t>=l.approach)mode(v,l.odd?"omen":"inspect");
+    }else if(l.inn && v.mode==="omen"){
+      if(passed(.09)||passed(.64))emit(l.odd==="rafters"?"scratch":"knock");
+      if(passed(1.12))emit("rush",g);
+      v.open=limit((t-1.12)/.6);
+      if(t>=1.72)fight(v,l.odd,emit);
+    }else if(v.mode==="arrive"){
       const u=limit(t/l.approach);
       v.x=-((1-u)**2);
       force=-.55/(l.approach**2);
@@ -221,7 +230,7 @@ const Rope = (()=>{
       }
       if(g){
         v.danger=limit((t-g.start)/(g.at-g.start));
-        if(passed(g.start))emit("rush");
+        if(passed(g.start))emit("rush",l.inn?g:undefined);
         if(v.danger>=1)catchPlayer(v,emit);
       }
     }else if(v.mode==="fight"){
@@ -233,7 +242,12 @@ const Rope = (()=>{
           v.surge=v.age;
           v.faults=p.mistakes;v.impact=v.age;v.remaining-=.32;emit("slam");
         }
+        const oldDanger=v.danger;
         v.danger=limit(1-v.remaining/p.budget);
+        if(l.inn && oldDanger<.62 && v.danger>=.62){
+          if(l.odd==="rafters"){v.impact=v.age;emit("pound");}
+          else emit("rush",g);
+        }
         if(v.remaining<=0)catchPlayer(v,emit);
       }else if(v.event==="rescue"){
         mode(v,"escape");v.impact=v.age;emit("rush");
@@ -270,38 +284,53 @@ const Rope = (()=>{
     if(v.impact===v.age){v.spin+=.32;v.bounce=31;v.shed=v.age;}
     v.travel+=v.x-lastX;
     if(v.mode==="arrive" && l.odd!=="tracks" && passed(l.approach*.62) && l.wind>3.9)emit("cable");
-    swing(v,dt,force);
+    if(!l.inn)swing(v,dt,force);
   }
   return {sheets,anomalies,gait,weather,route,visit,active,press,release,tick,holdTime,limit};
 })();
 if(typeof module!=="undefined")module.exports=Rope;
 
 let carrier;
+function soundSwitch(event,actor){
+  if(chapter!==innId)return fx.rope(event,event==="caught"?actor.role:actor);
+  const side=actor?.lane || 0;
+  switch(event){
+    case "caught":return fx.shrine("breach",actor.role,actor.scare);
+    case "motor":case "creak":return fx.shrine("creep");
+    case "open":case "close":return fx.shrine("track",event==="open");
+    case "knock":case "scratch":case "rush":return fx.shrine(event,actor?.role,side);
+    case "step":return fx.shrine("step",actor?.panic ? .94 : .66,side);
+    case "slam":case "pound":return fx.shrine("fall",0,side);
+    case "bell":return fx.shrine("bell");
+    default:return fx.rope(event,actor);
+  }
+}
 function ropeSound(event,actor){
   if(event==="safe"){
     passengers.push(actor);
     showCount(passengers.length);
   }else if(event==="caught"){
     killer=actor;state="caught";cab.classList.add("breach");
-    fx.stopEffects();fx.rope(event,actor.role);
-  }else fx.rope(event,actor);
+    fx.stopEffects();soundSwitch(event,actor);
+  }else soundSwitch(event,actor);
 }
 function ropeControls(v){
-  const mode=v.mode,w=words.rope;
+  const mode=v.mode,w=v.level.inn?words.inn:words.rope;
+  const key=v.level.inn?innKey:ropeKey;
   const enabled=Rope.active(v);
   if(closeButton.disabled===enabled)closeButton.disabled=!enabled;
   if(v.keyMode!==mode){
     v.keyMode=mode;
     const open=mode==="inspect";
-    ropeKey(open,mode==="recall");
+    key(open,mode==="recall");
     closeButton.setAttribute("aria-label",open?w.open:mode==="recall"?w.recall:w.close);
-    if(mode!=="fight")resetDrill();
+    if(mode!=="fight"){resetDrill();delete cab.dataset.recoil;}
   }
   const hold=v.contact!=null && mode==="inspect";
-  if(hold || v.holding)ropeKey(true,false,hold?(v.time-v.down)/Rope.holdTime:0);
+  if(hold || (v.holding && mode==="inspect"))key(true,false,hold?(v.time-v.down)/Rope.holdTime:0);
   v.holding=hold;
   if(mode==="fight" && !v.p.done){
-    paintCue(v.p,ropeId);
+    paintCue(v.p,chapter);
     el("cadence").style.setProperty("--life",1-v.danger);
     if(!reduced && v.age-v.impact<.19)cab.dataset.recoil="1";
     else delete cab.dataset.recoil;
@@ -313,12 +342,12 @@ function ropeControls(v){
   if(el("hint").textContent!==hint)el("hint").textContent=hint;
 }
 function startRope(){
-  stops=Rope.route(reduced);
-  Album.cast(ropeId,stops);
+  stops=(chapter===innId?Inn:Rope).route(reduced);
+  Album.cast(chapter,stops);
   index=t=missed=0;shut=Infinity;state="visit";
   passengers=[];missedFloors=[];killer=null;
   cab.classList.remove("breach");closeButton.classList.remove("stageWait","pushed");
-  fx.building(ropeId);
+  fx.building(chapter);
   stop=stops[0];carrier=Rope.visit(stop);
   ropeControls(carrier);
 }
@@ -344,28 +373,29 @@ function updateRope(dt){
       stop=stops[index];carrier=Rope.visit(stop);
       carrier.travel=travel;carrier.timeline=t;
     }else{
-      carrier.mode="dawn";carrier.time=0;fx.rope("bell");
+      carrier.mode="dawn";carrier.time=0;soundSwitch("bell");
     }
   }
   ropeControls(carrier);
 }
 function finishRope(lost){
   resetDrill();fx.stopEffects();state="result";
-  const c=chapters[ropeId],w=words.rope;
+  const c=chapters[chapter],w=chapter===innId?words.inn:words.rope;
   prepareResult(lost,lost?w.unit+" "+digits(stop.number):w.dawn);
   const hour=1+stop.heat*5;
-  el("lastHour").textContent=lost?digits(Math.floor(hour))+":"+digits(Math.floor(hour%1*60)):"06:00";
+  el("lastHour").textContent=chapter===innId?(lost?"06:"+digits(12+index):"06:30"):lost?digits(Math.floor(hour))+":"+digits(Math.floor(hour%1*60)):"06:00";
   el("outcome").textContent=lost?w.lost:missed?w.dawn:words.saved;
   el("summary").textContent=words.score(passengers.length,missed);
   el("clue").hidden=false;
   el("clue").textContent=lost?w.advice:missed?c.waiting:c.outside;
-  el("next").hidden=el("epilogue").hidden=true;
+  el("next").hidden=lost || following(chapter)==null;
+  el("epilogue").hidden=true;
   el("retry").textContent=lost?words.retry:words.replay;
-  el("retry").classList.add("primary");
+  el("retry").classList.toggle("primary",el("next").hidden);
   if(lost)return showResult();
-  logbook.complete(ropeId,passengers.length);
+  logbook.complete(chapter,passengers.length);
   const ending=storyEnding(logbook.latest,words);
   el("summary").textContent+=" "+words.total(logbook.latest.reduce((n,v)=>n+v,0),!!ending,rescueTotal);
   menuLabel();
-  playMemory(ending,recordChapter(ropeId,passengers,missedFloors.flatMap(s=>s.people)));
+  playMemory(ending,recordChapter(chapter,passengers,missedFloors.flatMap(s=>s.people)));
 }

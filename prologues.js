@@ -100,6 +100,12 @@ const Prologues = (() => {
         "Gondola kosong bernomor 00 berhenti di depanku. Tiga ketukan lagi. Persis seperti di Kuroda.",
         "Selamatkan {n} orang sebelum fajar. Periksa bayangan dan embun napas. Ketuk untuk membuka, lalu tutup setelah manusia turun. Tahan saat tertutup untuk melewatkan gondola.",
       ],
+      16: [
+        "Di ujung jalur kereta gantung, hanya satu penginapan yang masih menyala.",
+        "Badai menutup jalan dari Stasiun Kurotake. Penjaga penginapan menyerahkan kunci tiga lantai kepadaku.",
+        "Dari kamar kosong terdengar tiga ketukan. Sama persis seperti di gondola tadi.",
+        "Selamatkan {n} orang. Ketuk untuk membuka pintu. Setelah penghuni keluar, ketuk lagi sebelum hantu menyusul. Tahan saat tertutup untuk melewati kamar.",
+      ],
     },
     "ms-MY": {
       labels: ["Laporan kejadian", "Catatan peribadi", "Misi", "Ketik untuk mula", "Ketik untuk tonton panduan"],
@@ -198,6 +204,12 @@ const Prologues = (() => {
         "Ribut menutup denai Kurotake. Pusat kawalan telah menghentikan semua gondola kosong.",
         "Gondola kosong bernombor 00 berhenti di hadapanku. Tiga ketukan lagi. Sama seperti di Kuroda.",
         "Selamatkan {n} orang sebelum subuh. Periksa bayang dan wap nafas pada kaca. Ketik untuk membuka dan tutup selepas manusia turun. Tahan semasa pintu tertutup untuk melepaskan gondola.",
+      ],
+      16: [
+        "Di hujung laluan kereta kabel, hanya satu rumah tumpangan yang masih berlampu.",
+        "Ribut salji menutup jalan dari Stesen Kurotake. Penjaga rumah tumpangan menyerahkan kunci untuk tiga tingkat kepadaku.",
+        "Tiga ketukan kedengaran dari bilik kosong. Sama seperti di dalam kabin tadi.",
+        "Selamatkan {n} tetamu. Ketik untuk membuka pintu. Selepas tetamu keluar, ketik lagi sebelum hantu menyusul. Tahan semasa pintu tertutup untuk melangkau bilik.",
       ],
     },
     "en": {
@@ -298,6 +310,12 @@ const Prologues = (() => {
         "Empty car 00 came to a stop in front of me. Three knocks again. Just like Kuroda.",
         "Save {n} people by dawn. Check shadows and breath on the glass. Tap to open, then close after the living step out. Hold while shut to send the car on.",
       ],
+      16: [
+        "Beyond the ropeway, only one inn still has its lights on.",
+        "Snow cut off the road from Kurotake Station. The innkeeper handed me the keys to all three floors.",
+        "Three knocks came from an empty room. The same three I heard in the gondola.",
+        "Rescue {n} guests. Tap to open. Once the guests are out, tap again before a spirit follows. Hold with the door shut to skip a room.",
+      ],
     },
     "ja": {
       labels: ["事故報告", "手記", "任務", "タップして開始", "タップして解説映像を見る"],
@@ -396,6 +414,12 @@ const Prologues = (() => {
         "吹雪で黒岳の登山道が閉鎖された。指令室は空のゴンドラをすべて停止した。",
         "無人の00号が目の前で止まった。また三度のノック。黒田荘と同じだ。",
         "夜明けまでに{n}人を救え。影とガラスにかかる息を確認。タップで開け、人が降りたら再びタップで閉めろ。閉じたまま長押しで見送れる。",
+      ],
+      16: [
+        "ロープウェイを降りると、一軒の宿だけに明かりが灯っていた。",
+        "吹雪で黒岳駅からの道が閉ざされた。女将から三階分の鍵を預かった。",
+        "空室から三度、戸を叩く音。ゴンドラで聞いたのと同じ音だ。",
+        "{n}人を救出せよ。タップで開け、宿泊客が出たら霊が続く前にもう一度タップ。閉じたまま長押しで次の部屋へ。",
       ],
     },
     "zh-Hans": {
@@ -496,6 +520,12 @@ const Prologues = (() => {
         "空无一人的00号车停在我面前。又是三声敲门声。和黑田庄一模一样。",
         "天亮前救出{n}人。观察人影和玻璃上的哈气。轻触开门，等活人下车后再按一次关门。门关着时长按可直接放行。",
       ],
+      16: [
+        "走下缆车，山上只有一家旅馆还亮着灯。",
+        "暴雪封住了黑岳站外的路。老板娘把三层楼的钥匙交给了我。",
+        "空房里传来三声敲门声。和缆车里的一模一样。",
+        "救出{n}人。点击开门，等住客出来，赶在幽灵跟上前再次点击关门。关门时长按可跳过房间。",
+      ],
     },
     "ko": {
       labels: ["사건 보고서", "개인 수첩", "임무", "탭하여 시작", "탭하여 안내 영상 보기"],
@@ -594,6 +624,12 @@ const Prologues = (() => {
         "폭설로 구로타케 등산로가 막혔다. 관제실이 빈 곤돌라를 모두 정지시켰다.",
         "빈 00호가 내 앞에 멈췄다. 또 세 번 두드리는 소리. 구로다장과 똑같았다.",
         "새벽까지 {n}명을 구조하라. 그림자와 입김을 확인해라. 탭해서 열고 사람이 내리면 다시 탭해서 닫아라. 닫힌 채로 길게 누르면 그대로 보낸다.",
+      ],
+      16: [
+        "케이블카에서 내리니 여관 한 곳에만 불이 켜져 있었다.",
+        "눈보라로 구로타케역 앞길이 막혔다. 여관 주인이 세 층의 열쇠를 건넸다.",
+        "빈방에서 세 번 두드리는 소리가 났다. 곤돌라에서 들었던 바로 그 소리였다.",
+        "{n}명을 구하세요. 탭해서 문을 열고, 손님이 나오면 귀신이 따라오기 전에 다시 탭하세요. 닫힌 문에서 길게 누르면 다음 방으로 갑니다.",
       ],
     },
   };

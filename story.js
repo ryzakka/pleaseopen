@@ -11,12 +11,14 @@ const ventId = 12;
 const shinkId = 13;
 const shrineId = 14;
 const ropeId = 15;
+const innId = 16;
+const singleSwitch = id => id===ropeId || id===innId;
 // The first three lessons teach the shared controls, then each needs its own chapter.
-const lessonChapters = [null, null, null, shopId, 6, 7, ventId, shinkId, dollId, shrineId, ropeId];
+const lessonChapters = [null, null, null, shopId, 6, 7, ventId, shinkId, dollId, shrineId, ropeId, innId];
 const isLift = id => id < 6 || id === siteId || id === mineId || id === dollId;
 // Published leap sheets and film reels keep their original row numbers.
-const reelOrder = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId, mineId, dollId, ventId, shinkId, shrineId, ropeId];
-const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, ventId, shinkId, 5, siteId, mineId, dollId, shrineId, ropeId];
+const reelOrder = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId, mineId, dollId, ventId, shinkId, shrineId, ropeId, innId];
+const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, ventId, shinkId, 5, siteId, mineId, dollId, shrineId, ropeId, innId];
 const chapterNumber = id => campaign.indexOf(id) + 1;
 // Preserve the original timing of chapters with scripted door challenges.
 const challengeNumber = id => chapterNumber(id) - Number(chapterNumber(id)>10);
@@ -25,8 +27,8 @@ const milestones = { 6: 25, 7: 32 };
 const previousMilestones = { 6: 20, 7: 25 };
 // Preserve saved slots independently of campaign order. Rail and shop
 // have their own records. New lift scores go at the end.
-const scoreSlot = id => id === ropeId ? 13 : id === shrineId ? 12 : id === shinkId ? 11 : id === ventId ? 10 : id === dollId ? 9 : id === mineId ? 8 : id === siteId ? 7 : id < 7 ? id : -1;
-const targets = [...liftTargets, 24, 26, 28, 25, 18, 44, 18, 30];
+const scoreSlot = id => id === innId ? 14 : id === ropeId ? 13 : id === shrineId ? 12 : id === shinkId ? 11 : id === ventId ? 10 : id === dollId ? 9 : id === mineId ? 8 : id === siteId ? 7 : id < 7 ? id : -1;
+const targets = [...liftTargets, 24, 26, 28, 25, 18, 44, 18, 30, 20];
 const rescueTotal = targets.reduce((sum, n) => sum+n, 0);
 const chapterSettings = [
   { hour: "23.46", height: [0.94, 1, 0.71, 1], rate: 0.72, tone: "#542006" },
@@ -45,6 +47,7 @@ const chapterSettings = [
   { hour:"02.19", height:[1,.96,1,.96,.98,.93,.96,1.02,.94,.94,.99,.94,.97,.95,1.04,.96,.91], rate:1, tone:"#303649" },
   { height:[1.04,.96,.93,.97,1,.92,1.05,.96], rate:1, tone:"#582414" },
   { hour:"01.00", height:[1,1,.98,.98,1,1,1,.96], rate:1, tone:"#345064" },
+  { hour:"06.12", height:[1,1,.96,.94,.96,1,.92,.98], rate:1, tone:"#693c24" },
 ];
 const storyPacks = typeof module === "undefined" ? languages : require("./languages.js");
 function chapterList(pack) {
@@ -488,7 +491,7 @@ function storyEnding(counts, pack = storyPacks.en) {
   const index = total === rescueTotal ? 2 : total >= rescueTotal/2 ? 1 : 0;
   return {
     ...pack.endings[index],
-    time: ["23.46", "06.01", "06.02"][index],
+    time: ["23.46", "06.31", "06.32"][index],
     index,
     total,
   };
