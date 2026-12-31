@@ -1,6 +1,7 @@
 // Kurotake. Each watch has six real passengers, but neither the number of
 // carriers nor their seating is fixed. The station holds a car until signalled.
 const Rope = (()=>{
+  const patrol=typeof module==="undefined"?Inn:require("./inn.js");
   const rhythm=typeof module==="undefined"?{challengePattern,patternPress,advancePattern,crossedBeat}:require("./cadence.js");
   const sheets=["ropeStation","ropeCab","ropeDoors","ropeGuests","ropeFamily","ropeFaces","ropeWinter","ropeDial","ropeClash"];
   const anomalies=["echo","free","crowd","inverted","tracks","return"];
@@ -175,7 +176,8 @@ const Rope = (()=>{
     const t=v.time,passed=x=>before<x && t>=x;
     let force=0;
     if(l.inn && v.mode==="arrive"){
-      if(passed(.12)||passed(.55)||passed(.97))emit("step");
+      if(l.passage)patrol.cues(l,before,t,emit);
+      if(passed(.12)||passed(.55)||passed(.97) || (l.passage && passed(l.approach-.72)))emit("step");
       if(passed(l.approach-.45))emit("creak");
       if(t>=l.approach)mode(v,l.odd?"omen":"inspect");
     }else if(l.inn && v.mode==="omen"){
@@ -231,6 +233,7 @@ const Rope = (()=>{
       if(g){
         v.danger=limit((t-g.start)/(g.at-g.start));
         if(passed(g.start))emit("rush",l.inn?g:undefined);
+        if(l.inn && g.role>=4 && passed(g.start+(g.at-g.start)*.72))emit("lunge",g);
         if(v.danger>=1)catchPlayer(v,emit);
       }
     }else if(v.mode==="fight"){
@@ -295,13 +298,20 @@ function soundSwitch(event,actor){
   if(chapter!==innId)return fx.rope(event,event==="caught"?actor.role:actor);
   const side=actor?.lane || 0;
   switch(event){
-    case "caught":return fx.shrine("breach",actor.role,actor.scare);
-    case "motor":case "creak":return fx.shrine("creep");
-    case "open":case "close":return fx.shrine("track",event==="open");
-    case "knock":case "scratch":case "rush":return fx.shrine(event,actor?.role,side);
-    case "step":return fx.shrine("step",actor?.panic ? .94 : .66,side);
-    case "slam":case "pound":return fx.shrine("fall",0,side);
-    case "bell":return fx.shrine("bell");
+    case "passage":return fx.inn(actor.cue,side);
+    case "lunge":return fx.inn("lunge",side);
+    case "rush":
+      if(actor.role>=4)return fx.inn(["keys","drag","drops","laugh"][actor.role-4],side);
+      return fx.lodging("rush",actor.role,side);
+    case "caught":
+      if(actor.role>=4)return fx.inn("caught",side,actor.role-4,actor.scare);
+      return fx.lodging("breach",actor.role,actor.scare);
+    case "motor":case "creak":return fx.lodging("creep");
+    case "open":case "close":return fx.lodging("track",event==="open");
+    case "knock":case "scratch":return fx.lodging(event,actor?.role,side);
+    case "step":return fx.lodging("step",actor?.panic ? .94 : .66,side);
+    case "slam":case "pound":return fx.lodging("fall",0,side);
+    case "bell":return fx.lodging("bell");
     default:return fx.rope(event,actor);
   }
 }

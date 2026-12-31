@@ -75,7 +75,7 @@ Promise.all([
   el("makerIcon").decode(),
   ...[
     "shinkansen","shinkCast","shinkSteel","shinkGuests","shinkDead","shinkFaces","shinkCab","shinkRiders","shinkVisitors","shinkAmbush","shinkZero","shinkAttack","shinkClash","shinkObjects","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
-    "inn", ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
+    "inn", "innHaunts", ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
     "mine", "miners", "mineFaces",

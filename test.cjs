@@ -9283,3 +9283,45 @@ test("Please Open keeps The Game in all localizations, including the inn lesson"
     assert.equal(pack.chapters[16].roles.length,8);
   }
 });
+
+test("Kiri no Yado shuffles eight pursuers and spaces corridor sightings away from cursed doors",()=>{
+  const seen=new Set();
+  let seed=42183;
+  const roll=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let n=0;n<200;n++){
+    const rooms=Inn.route(n%2===0,roll);
+    const roles=rooms.flatMap(l=>l.actors.filter(a=>a.kind==="G").map(a=>a.role));
+    assert.equal(new Set(roles.slice(0,8)).size,8);
+    const incidents=rooms.filter(l=>l.passage);
+    assert.ok([4,5].includes(incidents.length));
+    assert.equal(new Set(incidents.map(l=>l.passage.kind)).size,incidents.length);
+    for(const [i,l] of rooms.entries()){
+      if(!l.passage)continue;
+      assert.ok(i>0 && !rooms[i-1].passage && !l.odd);
+      seen.add(l.passage.kind);
+      assert.ok(l.approach>=3 && l.approach<3.6);
+    }
+  }
+  assert.equal(seen.size,6);
+});
+
+test("Corridor sounds fire once at all frame rates, with the controls locked and every guest still inside",()=>{
+  for(const l of Inn.route().filter(l=>l.passage)){
+    const expected=[];
+    Inn.cues(l,0,l.approach,(_,a)=>expected.push(a));
+    assert.ok(expected.length>=3);
+    for(const dt of [.08,.04,1/60]){
+      const v=Rope.visit(l),actual=[];
+      while(v.mode==="arrive"){
+        assert.equal(Rope.press(v,1,()=>{}),false);
+        Rope.tick(v,dt,(name,a)=>{if(name==="passage")actual.push(a)});
+      }
+      assert.deepEqual(actual,expected);
+      assert.equal(v.mode,"inspect");
+      assert.equal(v.walk,0);
+      assert.equal(v.entered.length,0);
+      assert.equal(v.danger,0);
+      assert.equal(v.time,0);
+    }
+  }
+});

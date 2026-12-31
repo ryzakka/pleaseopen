@@ -2,6 +2,23 @@
 // unoccupied screens and the cursed one trade places on every run.
 const Inn=(()=>{
   const rhythm=typeof module==="undefined"?{challengePattern}:require("./cadence.js");
+  // The clock is a fraction of the walk. Both the camera and the sound
+  // cues use it, so a skipped frame cannot lose a knock or play it twice.
+  const scares={
+    keys:[[.11,"keys"],[.32,"keys"],[.47,"run"],[.68,"scream"]],
+    crawl:[[.08,"drag"],[.29,"scratch"],[.46,"run"],[.69,"impact"]],
+    drowned:[[.09,"drops"],[.32,"dark"],[.54,"dark"],[.65,"gasp"]],
+    porter:[[.11,"bell"],[.28,"laugh"],[.52,"run"],[.7,"impact"]],
+    guests:[[.08,"crowd"],[.41,"run"],[.64,"slam"]],
+    paper:[[.13,"knock"],[.27,"paper"],[.43,"knock"],[.61,"scratch"],[.69,"slam"]]
+  };
+  function cues(l,before,t,emit){
+    const {kind,lane}=l.passage;
+    for(const [u,cue] of scares[kind]){
+      const at=u*l.approach;
+      if(before<at && at<=t)emit("passage",{cue,lane:kind==="paper"&&u>.4?-lane:lane});
+    }
+  }
   function route(soft=false,random=Math.random){
     const rooms=[],ghosts=[],guests=[];
     function mix(items){
@@ -43,7 +60,7 @@ const Inn=(()=>{
           at+=.19;
         }
         if(ghost){
-          const role=draw(ghosts,4);
+          const role=draw(ghosts,8);
           const duration=n?.98-.59*heat:2.14-.62*heat;
           actors.push({kind:"G",role,lane:-side,start:n?at-1.33:.35,
             at:(n?at-.19:0)+duration+(soft?.58:0),scare:random()<.5?"ambush":"rush"});
@@ -58,8 +75,21 @@ const Inn=(()=>{
         rooms.push(l);
       }
     }
+    // Leave the introduction and the approach to a cursed door quiet.
+    // Every incident has at least one clear stretch before the next one.
+    const kinds=mix(Object.keys(scares));
+    const count=random()<.5?4:5;
+    for(const i of mix(rooms.map((_,i)=>i))){
+      if(!i || rooms[i].odd || rooms[i-1].passage || rooms[i+1]?.passage)continue;
+      rooms[i].passage={kind:kinds.pop(),lane:random()<.5?-1:1};
+      rooms[i].approach=3.1+random()*.45;
+      if(kinds.length===Object.keys(scares).length-count)break;
+    }
     return rooms;
   }
-  return {route};
+  function hit(role,scare){
+    return [.21,.13,.39,.29][role]+(scare==="ambush"?.14:0);
+  }
+  return {route,cues,hit};
 })();
 if(typeof module!=="undefined")module.exports=Inn;

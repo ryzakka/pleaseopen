@@ -7,7 +7,41 @@ function innPhoto(g,tile,scale=1){
   const {width:w,height:h}=g.canvas,side=Math.max(w,h)*scale;
   innTile(g,tile,(w-side)/2,(h-side)/2,side,side);
 }
-function innSprite(role,frame,ghost=false){
+// The four rows of the inn atlas have separate foot lines and hand spans.
+// Crop each pose by its own height to keep heads level through a stride.
+const innPoses=[
+  [[89,0,159,310],[386,0,183,310],[650,0,259,310]],
+  [[40,350,244,260],[343,345,263,266],[644,323,285,295]],
+  [[93,626,151,311],[384,626,183,311],[638,626,273,311]],
+  [[91,940,140,314],[371,940,193,314],[633,940,299,314]]
+];
+function innFace(g,role,t,scare){
+  if(role<4)return shrineFace(g,role,t,scare);
+  const {width:w,height:h}=g.canvas,i=role-4,still=reduced||!scare;
+  const delay=Inn.hit(i,scare),age=t-delay;
+  g.save();g.fillStyle="#050304";g.fillRect(0,0,w,h);
+  if(!still && age<0){
+    // A moment of recognition, then the cut lands on the cry.
+    const u=t/delay,H=h*(i===1?.88:1.32);
+    innFigure(g,{kind:"G",role},w/2,h*(i===1?1.04:1.45),H,2,false,0,true);
+    g.fillStyle="rgba(5,2,1,"+(.23+.77*smooth((u-.44)/.54))+")";g.fillRect(0,0,w,h);
+  }else{
+    const j=still?0:Math.exp(-age*6)*Math.sin(age*60);
+    const hit=still?0:1-smooth(age/.21);
+    const punch=still?0:smooth((age-.28)/.1)*(1-smooth((age-.39)/.44));
+    const z=Math.max(w*.94,h)*(1.06+.21*hit+punch*[.2,.36,.18,.29][i]);
+    g.translate(w*.5+j*w*.024,h*.5+hit*h*[.09,.26,-.15,.04][i]);
+    g.rotate(j*.074+hit*[.07,-.1,.31,-.19][i]);
+    Fright.portrait(g,still?null:age,art.innHaunts,942,[0,314,628,942][i],312,309,
+      -z*[.5,.49,.54,.5][i],-z*[.48,.49,.41,.54][i],z,z);
+    if(!still){
+      g.fillStyle="rgba(4,1,1,"+smooth((t-1.15)/.3)+")";g.fillRect(-2*w,-2*h,4*w,4*h);
+    }
+  }
+  g.restore();
+}
+function innSprite(role,frame,ghost=false,attack=false){
+  if(ghost && role>=4)return [art.innHaunts,...innPoses[role-4][attack?2:frame%2]];
   return ghost || role>=4?shrineSprite(ghost?role:[2,3,5,7][role-4],ghost,frame):ropeSprite(role,frame);
 }
 function innKey(open,recall,fill=0){
@@ -18,10 +52,10 @@ function innKey(open,recall,fill=0){
     g.beginPath();g.arc(96,96,82,-Math.PI/2,(2*(recall?1:fill)-.5)*Math.PI);g.stroke();g.restore();
   }
 }
-function innFigure(g,a,x,feet,h,phase,shadow=false,tilt=0){
+function innFigure(g,a,x,feet,h,phase,shadow=false,tilt=0,attack=false){
   const ghost=a.kind==="G";
   const frame=shadow?1:Math.floor(phase)%4;
-  const [sheet,sx,sy,sw,sh]=innSprite(a.role,frame,ghost);
+  const [sheet,sx,sy,sw,sh]=innSprite(a.role,frame,ghost,attack);
   const w=h*sw/sh;
   g.save();
   const stride=reduced?0:Math.sin(phase*Math.PI*.5);
@@ -40,15 +74,92 @@ function innFigure(g,a,x,feet,h,phase,shadow=false,tilt=0){
   g.drawImage(sheet,sx,sy,sw,sh,-w/2,-h,w,h);
   g.restore();
 }
+// Stage a sighting before the player reaches the next door. Only this
+// corridor clock advances here. Room timers don't start behind a blackout.
+function innHall(g,l,u){
+  const {width:w,height:h}=g.canvas,par=l.passage;
+  const scale=reduced?1:1.04+(par?.29:.64)*u;
+  if(!par){innPhoto(g,0,scale);return;}
+  const {kind,lane}=par;
+  const side=Math.max(w,h)*scale;
+  const span=Math.min(w,h*1.42);
+  const body=Math.min(h,w*1.68);
+  const pulse=(t,d=.1)=>smooth((u-t)/.031)*(1-smooth((u-t-.046)/d));
+  const j=reduced?0:pulse(.67,.12)*Math.sin(u*154);
+  g.save();
+  g.translate(span*.013*j,h*.022*j);
+  innPhoto(g,0,scale);
+  const black=level=>{
+    g.fillStyle="rgba(3,2,6,"+level+")";g.fillRect(-10,-10,w+20,h+20);
+  };
+  const rise=smooth((u-.07)/.14),end=1-smooth((u-.7)/.089);
+  const dash=smooth((u-.44)/.285);
+  const near=reduced?.39:dash;
+  const vanish=rise*end;
+  const floor=h*.5+side*.05;
+  function figure(role,x,size,p,attack=false,alpha=1,angle=0){
+    size*=body/h;
+    const a={kind:"G",role},feet=floor+size*(role===5?.83:.47);
+    g.save();g.globalAlpha*=alpha*vanish;
+    // The same painted pose is broken into the polished boards below.
+    g.save();g.translate(0,feet);g.scale(1,-.47);g.globalAlpha*=.21;
+    innFigure(g,a,x,0,size,p,false,angle,attack);
+    g.restore();
+    innFigure(g,a,x,feet,size,p,false,angle,attack);
+    g.restore();
+  }
+  black(.22*vanish);
+  if(kind==="paper"){
+    for(const [i,time] of [.13,.27,.43,.61].entries()){
+      const dir=i<2?lane:-lane;
+      const power=smooth((u-time)/.035)*(1-smooth((u-time-.103)/.125));
+      if(!power)continue;
+      const size=span*(.14+i*.044);
+      g.save();g.globalAlpha=.82*power;
+      g.translate(w*.5+dir*span*(.31+i*.02),h*(i%2?.39:.56));
+      g.scale(dir,1);g.rotate(.22);g.filter="brightness(.04) blur(2px)";
+      g.drawImage(...paperCel(0,i),-size/2,-size/2,size,size);g.restore();
+    }
+    if(u>.53)figure(4,w*.5-lane*span*(.32-.29*near),h*(.54+near*.47),u*12,true,smooth((u-.53)/.11),-.17*lane);
+  }else if(kind==="guests"){
+    for(const [i,role] of [2,4,0,6,3].entries()){
+      const p=clamp((u-.06*i-.07)/.48);
+      if(p>0 && p<1)figure(role,w*.5+lane*span*(p-.5)*.59,h*(.26+.084*i),p*8,false,Math.sin(Math.PI*p),lane*.08);
+    }
+    if(u>.48)figure(7,w*.5,h*(.27+.84*near*near),u*18,u>.62,smooth((u-.48)/.12));
+  }else if(kind==="crawl"){
+    const p=smooth((u-.1)/.58),z=body*(.12+.24*p+.87*near*near);
+    g.save();g.globalAlpha=vanish;
+    const x=w*.5+lane*span*.08*Math.sin(11*u);
+    // The palms land on the beam and the head passes over the lens.
+    innFigure(g,{kind:"G",role:5},x,floor-z*.93,z,16*u,false,Math.PI,u>.607);
+    g.restore();
+  }else if(kind==="drowned"){
+    const step=reduced?.25:u<.36?0:u<.58?.25:1;
+    figure(6,w*.5+lane*span*(step===.25?.14:-.035),h*(.22+.62*step+.45*near),1,u>.63);
+    if(!reduced)black(Math.max(pulse(.29),pulse(.51)));
+  }else if(kind==="porter"){
+    // A grin appears against the post at the edge of the player's vision.
+    const x=w*.5+lane*span*(.58-.25*smooth((u-.17)/.17)-.32*near);
+    figure(7,x,h*(.78+.68*near),u*13,u>.535,1,-lane*.25*(1-near));
+  }else{
+    const p=1/(1+4*(1-near));
+    figure(4,w*.5+lane*span*(.15-.19*p),h*(.08+p*1.17),u*10+near*4,u>.57,1,lane*.06);
+  }
+  if(!reduced)black(Math.max(.22*pulse(.17),pulse(.695,.069)));
+  g.restore();
+}
 function innScene(g,v){
   const {width:w,height:h}=g.canvas,l=v.level,m=v.mode,t=v.time;
-  if(m==="caught")return shrineFace(g,v.threat.role,t,v.threat.scare);
+  if(m==="caught")return innFace(g,v.threat.role,t,v.threat.scare);
   const moving=m==="arrive",u=moving?t/l.approach:1;
-  const approach=moving?smooth((u-.58)/.42):m==="depart"?1-smooth(t/l.departure):m==="dawn"?0:1;
-  const step=moving&&!reduced?Math.sin(6*Math.PI*u):0;
+  const turn=l.passage?.78:.58;
+  const approach=moving?smooth((u-turn)/(1-turn)):m==="depart"?1-smooth(t/l.departure):m==="dawn"?0:1;
+  const step=moving&&!reduced?Math.sin((l.passage?12:6)*Math.PI*u):0;
   g.save();g.fillStyle="#080506";g.fillRect(0,0,w,h);
   g.translate(step*2,Math.abs(step)*3);
-  innPhoto(g,0,reduced?1:1.04+(moving?.64*u:0));
+  if(moving)innHall(g,l,u);
+  else innPhoto(g,0,reduced?1:1.04);
   if(m==="dawn"){
     g.fillStyle="rgba(255,215,156,"+.55*smooth(t/3)+")";g.fillRect(0,0,w,h);
   }
@@ -88,9 +199,15 @@ function innScene(g,v){
       const ghost=a.kind==="G";
       const p=ghost?v.danger:clamp((v.walk-a.start)/(a.at-a.start));
       const depth=1/(1+3.4*(1-p));
-      const x=W*(.5+a.lane*(.12-.07*p));
-      const size=H*depth*(ghost?.98:.93);
-      innFigure(g,a,x,H*(.57+.44*depth),size,p*(ghost?10:2*Rope.gait(a)));
+      const lunge=ghost && a.role>=4 && p>.72;
+      const rush=reduced?0:smooth((p-.72)/.18);
+      const swerve=!ghost||reduced?0:a.role===7?.17*(1-rush):a.role===5?.063*Math.sin(p*15):0;
+      const x=W*(.5+a.lane*(.12-.07*p+swerve));
+      const crawl=ghost && a.role===5;
+      const size=H*depth*(ghost?(crawl?.55:.98):.93);
+      const lean=ghost && a.role===6 ? a.lane*.13*(1-rush):0;
+      const pace=ghost?(crawl?13:a.role===6?5:9):2*Rope.gait(a);
+      innFigure(g,a,x,H*(.57+.44*depth),size,p*pace,false,lean,lunge);
     }
   }
   const seam=W/2;
@@ -106,7 +223,7 @@ function innScene(g,v){
       const lane=(i-(l.actors.length-1)*.5)*.235;
       const sway=reduced?0:Math.sin(v.age*2+i)*.01;
       const ghost=a.kind==="G",high=ghost&&l.odd==="rafters"&&!reduced;
-      const size=H*(ghost?.91:.78);
+      const size=H*(ghost?(a.role===5?.53:.91):.78);
       innFigure(g,a,W*(.5+lane+sway),high?0:H*(1.03+sway),size,v.age*2,true,high?Math.PI:0);
     }
     g.restore();
@@ -116,12 +233,12 @@ function innScene(g,v){
     // Rotate around the body centre as the figure drops from the beam.
     const drop=l.odd==="rafters" ? smooth((p-.53)/.09) : 1;
     const angle=reduced ? 0 : Math.PI*(1-drop);
-    const size=H*(.28+.85*p*p);
+    const size=H*(.28+.85*p*p)*(v.threat.role===5?.62:1);
     const x=W*(.5+(l.odd==="returning"?.25*Math.sin(14*p)*(1-p):0));
     g.save();g.beginPath();g.rect(seam-gap,0,2*gap,H);g.clip();
     const mid=(size*.5+H*.01)*(1-drop)+(H*(.67+.43*p)-size*.5)*drop;
     const reach=size*.5;
-    innFigure(g,v.threat,x-reach*Math.sin(angle),mid+reach*Math.cos(angle),size,p*16,false,angle);
+    innFigure(g,v.threat,x-reach*Math.sin(angle),mid+reach*Math.cos(angle),size,p*16,false,angle,p>.78);
     g.restore();
   }
   if(l.odd==="blackout" && m==="omen" && t>.14 && t<1.43){

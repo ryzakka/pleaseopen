@@ -152,6 +152,7 @@ const Fright = (() => {
   // Jaw hinges in 200-unit portrait coordinates: gap centre, half-width,
   // maximum travel and tilt. A blank entry leaves a mask/helmet intact.
   const jaws = {
+    innHaunts:[[102,128,24,10],[99,134,22,13],[123,113,22,9,-.31],[101,133,33,10]],
     shrineFaces:[[109,120,22,8],[109,108,21,14],null,null],
     shrineReveal:[[109,123,31,12],[109,104,24,9],null,[111,125,15,6,-.28]],
     ventFear:{3:[107,106,24,13,-.07],7:[124,139,14,5,-.29],11:[113,113,23,14,-.31]},
@@ -236,6 +237,7 @@ const Fright = (() => {
   // Each irregular cluster has its own timing. Rotate toothed rings around
   // fixed hubs. The eyes underneath the welding mask follow a moving target.
   const joints = {
+    innHaunts:{0:[[78,73,7],[130,70,7]],1:[[71,67,8],[132,61,7]],2:[[79,66,7],[134,43,7]],3:[[72,95,8],[126,91,8]]},
     shrineFaces:{0:[[86,75,7],[134,75,7]],1:[[86,57,7],[131,57,7]]},
     shrineReveal:{0:[[86,75,8],[134,75,8]],1:[[86,57,6],[131,57,6]],2:[[105,83,15]],3:[[123,74,7]]},
     ventFear:{3:[[79,50,7],[128,50,7]],7:[[80,88,12],[138,72,12]],11:[[65,65,9],[127,45,9]]},
@@ -276,6 +278,7 @@ const Fright = (() => {
   }
 
   function portraitIndex(name,img,sx,sy) {
+    if(name==="innHaunts")return Math.floor((sy+6)/(img.height/4));
     const cols=grids[name]||2;
     const w=img.width/cols;
     const h=name==="scares" ? img.height/2 : w;

@@ -335,6 +335,16 @@ const fx = (() => {
     source.connect(level(wet)).connect(echo);
     return source;
   }
+  // In the ryokan the listener is in the hall. A previous elevator's
+  // closed-door filter must not attenuate these nearby sounds.
+  function inInn(pan,wet){
+    const source=ac.createStereoPanner(),bounce=ac.createDelay(.2);
+    source.pan.value=pan;
+    source.connect(level(.77)).connect(master);
+    bounce.delayTime.value=.092;
+    source.connect(bounce).connect(level(wet*.65)).connect(master);
+    return source;
+  }
   function buffer(duration, fill) {
     const b = ac.createBuffer(
       1,
@@ -875,6 +885,57 @@ const fx = (() => {
         if(rush||attack)for(const f of [347,358])play(f,attack?87:650,.68,gain*.36,.02,false,source,.11);
       }
     },
+    inn(cue,side,role,scare){
+      if(!ac || muted)return;
+      if(["scratch","paper","knock","crowd","gasp"].includes(cue))return this.shrine(cue,.65,side,inInn);
+      const out=inInn(.52*side,.32);
+      switch(cue){
+        case "keys":
+          for(const [i,d] of [0,.055,.15,.26].entries()){
+            knock(d,.044,out);
+            const hz=[3682,2594,4022,2807][i];
+            play(hz,hz*.96,.18,.043,d,false,out,.002);
+            play(4830,2077,.061,.058,d,true,out);
+          }
+          break;
+        case "drag":
+          creak(0,.52,.64,.12,out);
+          for(const d of [0,.26,.44])play(1012,146,.23,.17,d,true,out);
+          break;
+        case "drops":
+          sample("drip",.3,out,{rate:.91,limit:1.5});
+          play(368,119,1.1,.09,0,true,out,.19);
+          break;
+        case "laugh":sample("laugh",.28,out,{rate:.69,limit:1.12});break;
+        case "bell":
+          knock(0,.087,out);
+          for(const f of [1192,1206,2209])play(f,f*.998,.82,.053,0,false,out,.002);
+          break;
+        case "dark":
+          play(91,34,.41,.25);knock(0,.17,out);break;
+        case "run":
+          for(const [i,d] of [0,.17,.32,.44,.54,.63].entries()){
+            const step=inInn(side*(.6-.16*i),.23);
+            knock(d,.086+i*.018,step);
+            play(129,59,.12,.069+i*.016,d,false,step,.004);
+          }
+          break;
+        case "slam":case "impact":case "lunge":
+          play(134,39,.35,.19);play(858,142,.29,.18,0,true,out);
+          if(cue!=="lunge")sample("impact",.23,out,{limit:.48,rate:cue==="slam"?.78:1.18});
+          break;
+        case "scream":sample("shriek",.24,out,{rate:.85,limit:.65});break;
+        case "caught":{
+          const delay=Inn.hit(role,scare);
+          sample("impact",.26,master,{rate:.9,limit:.29});
+          play(120,38,.55,.28);
+          sample(["shriek","shout","cry","scream"][role],.39,master,
+            {delay,limit:1.37-delay,rate:[.89,.74,.86,.68][role]});
+          play([1820,440,3071,710][role],88,.62,.21,delay,true,master,.004);
+          break;
+        }
+      }
+    },
     rope(cue,role) {
       if(!ac || muted)return;
       if(cue==="motor"){
@@ -922,7 +983,8 @@ const fx = (() => {
         play(220,36,1.3,.32);play(2580,217,.78,.27,.16,true);
       }
     },
-    shrine(cue,u,side) {
+    lodging(cue,u,side){return this.shrine(cue,u,side,inInn);},
+    shrine(cue,u,side,space=inHall) {
       if(!ac || muted)return;
       if(cue==="breach"){
         const cut=Shrine.unmask(u,side);
@@ -938,43 +1000,43 @@ const fx = (() => {
         creak(0,.24,u?1.04:.8,.073,master);
         play(u?364:712,u?872:167,.25,.092,0,true,master,.027);
       }else if(cue==="rap"){
-        const out=inHall(side*.57,.18);
+        const out=space(side*.57,.18);
         knock(0,.20*u,out);
         play(325,136,.115,.079*u,.007,false,out,.002);
         play(2400,436,.088,.068*u,.029,true,out,.003);
       }else if(cue==="help"){
         this.plea(side,"shojiVoice");
       }else if(cue==="fall"){
-        const stone=inHall(side*.31,.24);
+        const stone=space(side*.31,.24);
         sample("impact",.18,stone,{rate:.69,limit:.27});
         play(790,108,.26,.077,.035,true,stone,.014);
       }else if(cue==="smother"){
         cut("shojiVoice",.025);
-        const near=inHall(side*.28,.14);
+        const near=space(side*.28,.14);
         sample("cry",.15,near,{rate:.77,limit:.32});
         sample("impact",.16,near,{delay:.11,limit:.24,rate:.8});
         creak(.14,.49,.71,.12,near);
       }else if(cue==="atSlit"){
         cut("shojiVoice",.025);
-        const near=inHall(side*.19,.08);
+        const near=space(side*.19,.08);
         sample("impact",.21,near,{limit:.23,rate:1.14});
         play(159,32,.46,.29,0,false,master,.002);
         play(2600,310,.54,.18,.04,true,near,.055);
         sample(["","shriek","cry","shout"][u],.17,near,{rate:.73,limit:.52,delay:.13});
       }else if(cue==="scratch"){
-        const out=inHall(side*.56,.16);
+        const out=space(side*.56,.16);
         knock(0,.21,out);
         creak(.05,.57,.58,.115,out);
         for(const d of [0,.064,.136])play(2340,186,.42,.083,d,true,out,.036);
       }else if(cue==="knock" || cue==="plead"){
-        const out=inHall(side*.54,.19);
+        const out=space(side*.54,.19);
         knock(0,.16,out);knock(.105,.11,out);
         if(cue==="plead"){
           knock(.35,.19,out);
           sample("shout",.14,out,{rate:1.13,delay:.14,limit:.7});
         }
       }else if(cue==="paper"){
-        const out=inHall(side*.58,.15);
+        const out=space(side*.58,.15);
         for(const d of [0,.18,.31,.44])play(5800,690,.155,.13,d,true,out,.004);
         knock(.43,.185,out);
       }else if(cue==="peek"){
@@ -984,20 +1046,20 @@ const fx = (() => {
         creak(0,.63,.59,.15,master);
         play(112,209,.59,.11,0,false,master,.1);
       }else if(cue==="snatch" || cue==="retreat"){
-        const out=inHall(side*.64,.31);
+        const out=space(side*.64,.31);
         if(cue==="snatch"){
           sample("cry",.18,out,{rate:1.19,limit:.56});
           play(1340,118,.47,.15,0,true,out,.024);
         }else for(const d of [0,.19,.38])knock(d,.091-.15*d,out);
       }else if(cue==="rush"){
-        const out=inHall(side*.48,.29);
+        const out=space(side*.48,.29);
         play([260,1570,311,2700][u],85,.53,.12,0,true,out,.043);
         if(u===0)creak(0,.35,.83,.084,out);
         if(u===1)for(const delay of [0,.12,.26])knock(delay,.11,out);
       }else if(cue==="gasp"){
-        this.gasp(side);
+        this.gasp(side,space);
       }else if(cue==="rewind"){
-        const out=inHall(.4,.24);
+        const out=space(.4,.24);
         creak(0,1.25,.6,.085,out);
         for(let i=0;i<13;i++){
           const d=.045*i+.004*i*i;
@@ -1007,14 +1069,14 @@ const fx = (() => {
       }else if(cue==="crowd"){
         // Overlapping sandals and heavier geta, crossing the listener in the dark.
         for(const dir of [-1,1]){
-          const out=inHall(dir*random(.16,.94),.36);
+          const out=space(dir*random(.16,.94),.36);
           const d=random(0,.067);
           play(random(104,189),52,.2,.048+.065*u,d,false,out,.006);
           play(random(700,2200),244,.21,.04+.045*u,d,true,out,.006);
           play(420,175,.09,.038,d+.042,true,out,.003);
         }
       }else if(cue==="gong"){
-        const out=inHall(0,.58);
+        const out=space(0,.58);
         for(const hz of [83,85,212,362])play(hz,hz*.986,3.25,.085,0,false,out,.013);
         knock(0,.14,out);
       }else if(cue==="latch"){
@@ -1028,11 +1090,11 @@ const fx = (() => {
         knock(0,.17);
       }else if(cue==="step"){
         const volume=.025+.125*u*u;
-        const out=inHall(side*.16,.18);
+        const out=space(side*.16,.18);
         play(133,67,.16,volume,0,false,out,.007);
         play(1230,311,.23,volume*.58,.012,true,out,.009);
       }else if(cue==="bell"){
-        const out=inHall(.08,.5);
+        const out=space(.08,.5);
         for(const [f,g] of [[149,.093],[151,.054],[367,.037],[628,.022],[952,.014]])
           play(f,f*.997,5.6,g,0,false,out,.009);
         knock(0,.064,out);
@@ -2064,9 +2126,9 @@ const fx = (() => {
           }
       }
     },
-    gasp(lane) {
+    gasp(lane,space=inHall) {
       if (!ac || muted) return;
-      const target = inHall(lane * 0.32, 0.22);
+      const target = space(lane * 0.32, 0.22);
       // A short intake of breath and cloth brushing the raised shoulder.
       play(680, 1640, 0.3, 0.13, 0, true, target, 0.082);
       play(1250, 2360, 0.23, 0.09, 0.05, true, target, 0.048);

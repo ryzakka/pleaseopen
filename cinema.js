@@ -599,7 +599,7 @@ function prepareResult(lost, landing) {
   photo.height = 600;
   const g = photo.getContext("2d");
   if (chapter===innId) {
-    if(lost)shrineFace(g,killer.role,.25);
+    if(lost)innFace(g,killer.role,.25);
     else innPhoto(g,missed?1:2);
   } else if (chapter===ropeId) {
     if(lost)ropeFace(g,killer.role,0);

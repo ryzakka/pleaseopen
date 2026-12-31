@@ -185,6 +185,12 @@ Setiap lantai punya satu kamar janggal dengan pintu yang terbuka sendiri.
 Ikuti perintah ketuk, irama, jeda, atau tahan pada tombol yang sama. Urutan
 gangguan diacak. Semakin tinggi lantainya, semakin sering tamu dikejar.
 
+Ada delapan sosok yang dapat menerobos pintu. Perhatikan gemerincing kunci
+penjaga, seretan tamu yang merangkak, tetesan dari yukata basah dan tawa
+pelayan bertopi merah. Di lorong, empat atau lima penampakan dipilih dari
+enam adegan, masing-masing dengan jeda setidaknya satu perjalanan tenang.
+Penampakan di lorong tidak memerlukan ketukan. Tombol baru aktif di depan kamar.
+
 ## Bab 16 · Kereta Gantung Kurotake
 
 Setelah menamatkan Kuil Akatsuki, jaga peron hingga pukul enam. Waktu pada jam
