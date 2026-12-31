@@ -158,14 +158,17 @@ function filmstrip(tutorial, current) {
     num.textContent = digits(i + 1);
     button.append(thumb, num);
     const locked = tutorial ? !logbook.lessonAvailable(n) : !logbook.available(n);
+    const cleared = !locked && !tutorial && logbook.cleared(n);
     if (locked) {
       button.disabled = tutorial;
       button.className = "locked";
       button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
-    } else if (!tutorial && logbook.cleared(n)) {
+    } else if (cleared) {
       button.className = "cleared";
+      button.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>');
     }
-    button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name) + (locked ? ", " + words.locked : ""));
+    const status = locked ? words.locked : cleared ? words.cleared : "";
+    button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name) + (status ? ", " + status : ""));
     button.setAttribute("aria-pressed", String(n === current));
     button.onclick = () => {
       if (tutorial) guidePage(n);

@@ -1192,7 +1192,6 @@ form button {
 .filmstrip {
   position:relative;
   display:grid;
-  grid-template-columns: repeat(13,minmax(0,1fr));
   flex:none;
   gap:clamp(6px,.8vw,20px);
   padding:clamp(12px,1.7dvh,25px) 0;
@@ -1236,14 +1235,31 @@ form button {
   z-index:1;
   filter:drop-shadow(0 1px 3px black);
 }
-.filmstrip .cleared::after {
-  content:"";
+#chapters {
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(60px,1fr);
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  padding-inline:1px;
+  scrollbar-width:thin;
+  scrollbar-color:#94765d #140f0e;
+}
+#chapters .cleared svg {
   position:absolute;
-  bottom:8px;right:8px;
-  width:10px;height:5px;
-  border:solid #f1cd92;
-  border-width:0 0 2px 2px;
-  transform:rotate(-45deg);
+  right:5%;
+  bottom:6%;
+  width:clamp(23px,2vw,38px);
+  height:auto;
+  aspect-ratio:1;
+  margin:0;
+  color:#fff6d6;
+  background:#952c20;
+  border:1px solid #f2c789;
+  box-shadow:inset 0 0 0 2px #661812;
+  filter:drop-shadow(0 1px 2px #050303);
+  transform:rotate(-5deg);
+  stroke-width:3.4;
+  pointer-events:none;
 }
 .filmstrip button:enabled:is(:hover,[aria-pressed="true"]) {border-color:#ce5542}
 .filmstrip button:enabled:is(:hover,[aria-pressed="true"]) canvas {filter:none}
@@ -1359,10 +1375,9 @@ form button {
 }
 @media (max-width:599px), (max-height:540px) {
   #chapters {
-    display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
-    scrollbar-width:thin;scrollbar-color:#94765d #140f0e;gap:6px;
+    grid-auto-columns:clamp(64px,18vw,88px);scroll-snap-type:x proximity;gap:6px;
   }
-  #chapters button {flex:0 0 clamp(64px,18vw,88px);scroll-snap-align:center}
+  #chapters button {scroll-snap-align:center}
 }
 @media (max-width:400px) and (max-height:740px) {
   .archive header {margin-bottom:10.5dvh}

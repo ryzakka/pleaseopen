@@ -140,6 +140,7 @@ const languages = {
     descend: "Ketuk tombol tutup untuk turun.",
     chapter: (n) => "Bab " + n,
     locked: "Terkunci",
+    cleared: "Selesai",
     finishChapter: (number, name) => "Selesaikan " + number + " · " + name + ".",
     finishShop: (number, name) => "Bertahan hingga pukul 06.00 di " + number + " · " + name + ".",
     floor: (n) => "Lt " + n,
@@ -529,6 +530,7 @@ const languages = {
     descend: "Ketik butang tutup untuk turun.",
     chapter: n => "Bab " + n,
     locked: "Terkunci",
+    cleared: "Selesai",
     finishChapter: (number, name) => "Selesaikan " + number + " · " + name + ".",
     finishShop: (number, name) => "Bertahan hingga jam 06.00 di " + number + " · " + name + ".",
     floor: n => "Tkt " + n,
@@ -883,6 +885,7 @@ const languages = {
     descend: "Tap close to go down.",
     chapter: (n) => "Chapter " + n,
     locked: "Locked",
+    cleared: "Completed",
     finishChapter: (number, name) => "Complete " + number + " · " + name + ".",
     finishShop: (number, name) => "Survive until 06:00 in " + number + " · " + name + ".",
     floor: (n) => "Floor " + n,
@@ -1272,6 +1275,7 @@ const languages = {
     descend: "「閉」を押して下の階へ。",
     chapter: (n) => "第" + n + "章",
     locked: "未開放",
+    cleared: "クリア済み",
     finishChapter: (number, name) => number + "「" + name + "」をクリアしてください。",
     finishShop: (number, name) => number + "「" + name + "」で朝6時まで生き残ってください。",
     floor: (n) => n + "階",
@@ -1661,6 +1665,7 @@ const languages = {
     descend: "按关门按钮下行。",
     chapter: n => "第" + n + "章",
     locked: "尚未解锁",
+    cleared: "已通关",
     finishChapter: (number, name) => "通关" + number + "《" + name + "》。",
     finishShop: (number, name) => "在" + number + "《" + name + "》中坚持到早上06:00。",
     floor: n => n + "楼",
@@ -2044,6 +2049,7 @@ const languages = {
     descend: "닫기 버튼을 눌러 내려가세요.",
     chapter: n => "제" + n + "장",
     locked: "잠김",
+    cleared: "완료",
     finishChapter: (number, name) => number + " 〈" + name + "〉 클리어",
     finishShop: (number, name) => number + " 〈" + name + "〉에서 오전 06:00까지 버티세요.",
     floor: n => n + "층",
@@ -24132,14 +24138,17 @@ function filmstrip(tutorial, current) {
     num.textContent = digits(i + 1);
     button.append(thumb, num);
     const locked = tutorial ? !logbook.lessonAvailable(n) : !logbook.available(n);
+    const cleared = !locked && !tutorial && logbook.cleared(n);
     if (locked) {
       button.disabled = tutorial;
       button.className = "locked";
       button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
-    } else if (!tutorial && logbook.cleared(n)) {
+    } else if (cleared) {
       button.className = "cleared";
+      button.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>');
     }
-    button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name) + (locked ? ", " + words.locked : ""));
+    const status = locked ? words.locked : cleared ? words.cleared : "";
+    button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name) + (status ? ", " + status : ""));
     button.setAttribute("aria-pressed", String(n === current));
     button.onclick = () => {
       if (tutorial) guidePage(n);
