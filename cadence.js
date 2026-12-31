@@ -1,5 +1,5 @@
 const strideModel = typeof module === "undefined" ? Stride : require("./stride.js");
-// Rows use campaign numbers, never the internal scene IDs. Times are real
+// Rows use challenge profiles, never the internal scene IDs. Times are real
 // seconds. The margin is the target at full pressure, after the last input.
 // min/max stages, spare, pulse, green, release
 // prettier-ignore
@@ -19,11 +19,11 @@ const doorLevels = [
   [5, 7,  .35,  .52, .30, .30],
   [5, 7,  .35,  .52, .30, .30],
   [5, 7,  .35,  .52, .30, .30],
-  [5, 7,  .35,  .52, .30, .30],
-  [5, 7,  .35,  .52, .30, .30],
+  [5, 7,  .42,  .58, .36, .34], // transfer platform, two buttons
+  [6, 8,  .36,  .53, .32, .31], // Shinjō luggage
   [5, 7,  .33,  .52, .30, .30],
-  [5, 7,  .33,  .52, .30, .30],
-  [6, 8,  .28,  .48, .28, .26],
+  [5, 7,  .31,  .50, .30, .29], // gondola
+  [6, 8,  .28,  .48, .28, .26], // final rooms
 ];
 
 function doorPace(bab, progress = 1, reduced = false) {
@@ -81,7 +81,7 @@ function patternTypes(bab, kind, random, min, max, heat) {
   const pick = (list) => list[Math.floor(random() * list.length)];
   // Rotate all three actions in each block of a tower jam, including
   // the transition to the next block. The four jams use 6/7/7/8 stages.
-  if (bab === 19 && kind === "office") {
+  if (bab === 16 && kind === "office") {
     const length = heat < .3 ? min : heat < .8 ? min+1 : max;
     const stages = [];
     let pool = [];

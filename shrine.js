@@ -40,7 +40,7 @@ const Shrine=(()=>{
           const role=human?visitor():spirit();
           const at=last-(type.length-i-1)*gap;
           const start=.53+random()*.28+(i?1+random()*.34:0);
-          const disguise=!human && watch>0 && random()<.16+heat*.31;
+          const disguise=!human && watch>0 && random()<.16+heat*(soft?.31:.40);
           return {kind,role,start,at,lane:i?-side:side,disguise,
             reveal:at-(soft?2.14:1.96-.54*heat),rush:!human && random()<.24+.6*heat};
         });

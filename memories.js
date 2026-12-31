@@ -49,7 +49,8 @@ function playMemory(ending,tape,done) {
   fx.stopEffects();
   if (ending) {
     montage.push({
-      exterior: chapter,
+      exterior: ending.index === 0 ? 0 : innId,
+      time: ending.time.replace(".", ":"),
       tag: ending.title + "   /   " + ending.total + "/" + rescueTotal,
       line: ending.voice + " " + ending.last,
       duration: 5,
@@ -74,7 +75,10 @@ function beginShot() {
   if (shot.credit) return showStudioCredit();
   showFilmLabels(shot);
   el("nextShot").hidden=shotIndex===montage.length-1;
-  slate("reelChapter", words.chapter(digits(chapterNumber(chapter))), chapter===innId ? "06:30" : chapter===ropeId ? "06:00" : chapter===shrineId ? words.shrine.hours[6] : chapters[chapter].hour.replace(".", ":"));
+  const location = shot.time ? shot.exterior : chapter;
+  const clock = shot.time ?? (chapter===innId ? "06:30" : chapter===ropeId ? "06:00"
+    : chapter===shrineId ? words.shrine.hours[6] : chapters[chapter].hour.replace(".", ":"));
+  slate("reelChapter", words.chapter(digits(chapterNumber(location))), clock);
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
   el("subtitle").textContent = shot.line;
@@ -210,6 +214,8 @@ function memoryScene() {
         g.fillRect(x, 0, side * 490, 480);
       }
     }
+  } else if (shot.time && shot.exterior===0) {
+    streetPhoto(g,0);
   } else if (shot.exterior===innId) {
     innPhoto(g,0);
   } else if (shot.exterior===17) {

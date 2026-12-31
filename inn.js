@@ -69,7 +69,7 @@ const Inn=(()=>{
           hall:random()<.5?2:3,approach:soft?1.1:1.64,departure:.55,wind:0,odd,
           dark:!odd && wing>0 && random()<.23};
         if(odd){
-          l.pattern=rhythm.challengePattern(17,{},"inn",soft,random,wing/2,previous);
+          l.pattern=rhythm.challengePattern(19,{},"inn",soft,random,wing/2,previous);
           previous=l.pattern.signature;
         }
         rooms.push(l);
@@ -95,7 +95,7 @@ const Inn=(()=>{
       pursuer(l)!==pursuer(first));
     let last="";
     for(const l of [first,second].filter(Boolean)){
-      const pattern=rhythm.challengePattern(17,{},"barricade",soft,random,l.heat,last);
+      const pattern=rhythm.challengePattern(19,{},"barricade",soft,random,l.heat,last);
       last=pattern.signature;
       l.chase={
         start:l.approach*(.23+.08*random()),

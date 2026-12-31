@@ -169,7 +169,7 @@ function setPrint(canvas, n, tutorial) {
   const kanji = tutorial ? lessonInscriptions[n]
     : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = reelNumerals[tutorial?n:chapterNumber(n)-1];
+  seal.textContent = reelNumerals[tutorial?lessonOrder.indexOf(n):chapterNumber(n)-1];
   if (seal.textContent.length > 1) seal.style.height = "2.5em";
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
@@ -197,17 +197,17 @@ function startDrizzle() {
 
 function filmstrip(tutorial, current) {
   const nav = el(tutorial ? "lessons" : "chapters");
-  const frames = tutorial ? words.lessons : campaign.map(id => chapters[id]);
+  const frames = tutorial ? lessonOrder.map(i => words.lessons[i]) : campaign.map(id => chapters[id]);
   nav.onkeydown = (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
     const direction = e.key === "ArrowRight" ? 1 : -1;
     const next = tutorial ? logbook.nextLesson(current, direction) : campaign.indexOf(current) + direction;
-    if (next != null) nav.children[next]?.click();
+    if (next != null) nav.children[tutorial ? lessonOrder.indexOf(next) : next]?.click();
   };
   nav.replaceChildren();
   frames.forEach((frame, i) => {
-    const n = tutorial ? i : campaign[i];
+    const n = tutorial ? lessonOrder[i] : campaign[i];
     const button = document.createElement("button");
     const thumb = document.createElement("canvas");
     thumb.width = 222;
@@ -268,6 +268,7 @@ function chapterCard(n) {
   const locked = previous != null;
   el("story").classList.toggle("locked", locked);
   slate("chapterNo", words.chapter(digits(chapterNumber(n))), locked ? words.locked : c.hour.replace(".", ":"));
+  el("storyArc").textContent = Prologues.arc(document.documentElement.lang,chapterNumber(n));
   el("chapterName").textContent = c.name;
   el("chapterText").textContent = locked ? "" : chapterPrologue(n).teaser;
   el("site").textContent = c.site;
@@ -300,7 +301,7 @@ function guidePage(n) {
   el("practice").disabled = !ready;
   const pages = words.lessons.length;
   const [heading, text, hint] = words.lessons[n];
-  slate("lessonNo", words.step + " " + digits(n + 1), digits(pages));
+  slate("lessonNo", words.step + " " + digits(lessonOrder.indexOf(n) + 1), digits(pages));
   el("helpHeading").textContent = heading;
   el("lessonTitle").textContent = chapters[lessonChapters[n]]?.site ?? words.lift;
   el("lesson").textContent = text + (n >= 4 && n <= 5 ? " " + journeyGoal(n + 2) : "");

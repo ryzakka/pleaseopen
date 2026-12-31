@@ -22,10 +22,17 @@ const lessonChapters = [null, null, null, shopId, 6, 7, ventId, shinkId, dollId,
 const isLift = id => id === officeId || id < 6 || id === siteId || id === mineId || id === dollId;
 // Published leap sheets and film reels keep their original row numbers.
 const reelOrder = [0, 1, shopId, 2, 6, 4, 7, 3, 5, siteId, mineId, dollId, ventId, shinkId, shrineId, ropeId, innId, metroId, officeId];
-const campaign = [0, 1, shopId, 2, 6, 4, 7, 3, ventId, shinkId, 5, siteId, mineId, dollId, shrineId, ropeId, metroId, innId, officeId];
+const previousCampaign = [0, 1, shopId, 2, 6, 4, 7, 3, ventId, shinkId, 5, siteId, mineId, dollId, shrineId, ropeId, metroId, innId, officeId];
+const campaign = [0, 1, 2, shopId, 6, 4, 7, 3, ventId, shinkId, 5, siteId, mineId, dollId, metroId, officeId, shrineId, ropeId, innId];
+// Lesson IDs also address art and translations. Sort only their presentation.
+const lessonOrder = lessonChapters.map((_, i) => i).sort((a,b) =>
+  campaign.indexOf(lessonChapters[a]) - campaign.indexOf(lessonChapters[b]));
 const chapterNumber = id => campaign.indexOf(id) + 1;
-// Preserve the original timing of chapters with scripted door challenges.
-const challengeNumber = id => id === officeId ? 19 : id === metroId ? 7 : id === innId ? 16 : chapterNumber(id) - Number(chapterNumber(id)>10);
+// Keep the four industrial challenges on their established profiles.
+const challengeNumber = id => {
+  const n = chapterNumber(id);
+  return n >= 11 && n <= 14 ? n - 1 : n;
+};
 const following = id => campaign[chapterNumber(id)];
 const milestones = { 6: 25, 7: 32 };
 const previousMilestones = { 6: 20, 7: 25 };
@@ -37,7 +44,7 @@ const rescueTotal = targets.reduce((sum, n) => sum+n, 0);
 const chapterSettings = [
   { hour: "23.46", height: [0.94, 1, 0.71, 1], rate: 0.72, tone: "#542006" },
   { hour: "00.13", height: [0.97, 1.01, 1.04, 0.96], rate: 0.76, tone: "#18303b" },
-  { hour: "00.51", height: [0.96, 1, 0.95, 1.04], rate: 0.8, tone: "#492739" },
+  { hour: "23.51", height: [0.96, 1, 0.95, 1.04], rate: 0.78, tone: "#492739" },
   { hour: "01.27", height: [1.02, 0.96, 0.96, 0.92, 0.73, 0.71], rate: 0.84, tone: "#123a33" },
   { hour: "02.03", height: [0.9, 0.94, 0.98, 1], rate: 0.88, tone: "#272430" },
   { hour: "02.44", height: [1.03, 0.95, 1.01, 0.99], rate: 0.91, tone: "#493014" },
@@ -380,7 +387,7 @@ function dressRoute(stops, chapter, shuffle, random = Math.random) {
 
 if (typeof module !== "undefined")
   module.exports = {
-    chapters, targets, scoreSlot, campaign, chapterNumber, challengeNumber, following, milestones, reelOrder,
+    chapters, targets, scoreSlot, campaign, chapterNumber, challengeNumber, following, milestones, reelOrder, lessonOrder, lessonChapters,
     fitRoomDoor,
     dressRoute,
     locationTile,
@@ -430,13 +437,33 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   function cleared(id) {
     return milestones[id] ? priorUnlocks.includes(id) || record(id) >= milestones[id] : record(id) != null;
   }
-  // A stored score is a completion, not permission to skip inserted chapters.
+  // Resolve historic transport thresholds before reconstructing the old menu.
+  const hasProgress = store != null || best.some(n => n != null);
+  const importMarks = hasProgress && !Array.isArray(saved?.priorUnlocks);
+  if (importMarks) {
+    for (const id of [6, 7]) {
+      if (record(id) >= previousMilestones[id]) priorUnlocks.push(id);
+    }
+  }
+  // v1.36 offered the entire prefix through the first unfinished scene.
+  // Preserve access by scene ID, even to an unplayed chapter. An empty list
+  // marks a new save so a reload never grants access using the old order.
+  const retainedAccess = Array.isArray(saved?.retainedAccess)
+    ? campaign.filter(id => saved.retainedAccess.includes(id)) : [];
+  if (hasProgress && !Array.isArray(saved?.retainedAccess)) {
+    for (const id of previousCampaign) {
+      retainedAccess.push(id);
+      if (!cleared(id)) break;
+    }
+  }
+  if (importMarks) save();
+
   // Follow campaign order, never the historical IDs or the score array order.
   function firstMissing() {
     return campaign.findIndex(id => !cleared(id));
   }
   function prerequisite(id) {
-    if (testing) return null;
+    if (testing || retainedAccess.includes(id)) return null;
     const index = campaign.indexOf(id);
     const gap = firstMissing();
     if (gap < 0 || gap >= index) return null;
@@ -447,31 +474,30 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   function available(id) {
     return campaign.includes(id) && prerequisite(id) == null;
   }
+  function nextAfter(id) {
+    const next = following(id);
+    const gap = campaign[firstMissing()];
+    // A retained chapter may be ahead of a gap, or lead into a cleared run.
+    if (!testing && gap != null && (!available(next) || cleared(next))) return gap;
+    return next;
+  }
   function lessonAvailable(page) {
     const id = lessonChapters[page];
     return id === null || available(id);
   }
   function nextLesson(page, direction = 1) {
-    for (let i = page + direction; i >= 0 && i < lessonChapters.length; i += direction) {
-      if (lessonAvailable(i)) return i;
+    for (let i = lessonOrder.indexOf(page) + direction; i >= 0 && i < lessonOrder.length; i += direction) {
+      if (lessonAvailable(lessonOrder[i])) return lessonOrder[i];
     }
     return null;
   }
   function save() {
     if (testing) return;
-    try { localStorage.setItem(key, JSON.stringify({ best, latest, store, priorUnlocks })); } catch {}
-  }
-  // Import earned transport marks once, even if an inserted chapter now
-  // blocks the route. Do not turn an old access flag into a completion.
-  if (!testing && !Array.isArray(saved?.priorUnlocks) && (store != null || best.some(n => n != null))) {
-    for (const id of [6, 7]) {
-      if (record(id) >= previousMilestones[id]) priorUnlocks.push(id);
-    }
-    save();
+    try { localStorage.setItem(key, JSON.stringify({ best, latest, store, priorUnlocks, retainedAccess })); } catch {}
   }
   return {
     testing, bus, rail, best, latest, record, cleared, available, prerequisite,
-    lessonAvailable, nextLesson,
+    lessonAvailable, nextLesson, nextAfter,
     unlocked: () => campaign[firstMissing()] ?? campaign.at(-1),
     complete(id, n) {
       const i = scoreSlot(id);

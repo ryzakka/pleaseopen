@@ -454,14 +454,17 @@ function finish(lost) {
   el("summary").textContent = lost
     ? (chapter===metroId ? words.rail : words).breach(passengers.length)
     : words.score(passengers.length, missed);
-  const next = !lost && following(chapter) != null;
+  // A returning player may have finished the inn before the office.
+  const firstClear = !lost && !logbook.cleared(chapter);
+  if (!lost) logbook.complete(chapter, passengers.length);
+  const finale = firstClear && campaign.every(logbook.cleared);
+  const next = !lost && !finale && logbook.nextAfter(chapter) != null;
   el("next").hidden = !next;
   el("epilogue").hidden = true;
   el("retry").classList.toggle("primary", !next);
   el("retry").textContent = lost ? words.retry : words.replay;
   el("clue").hidden = lost;
   if (!lost) {
-    logbook.complete(chapter, passengers.length);
     menuLabel();
     const ending = storyEnding(logbook.latest, words);
     el("epilogue").hidden = !next || !ending;
@@ -1514,7 +1517,7 @@ el("enter").onclick = () => {
 el("back").onclick = () => el("story").close();
 el("next").onclick = () => {
   goHome();
-  chapterCard(following(chapter));
+  chapterCard(logbook.nextAfter(chapter));
 };
 
 el("skip").onclick = endMemory;

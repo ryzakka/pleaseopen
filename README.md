@@ -123,8 +123,8 @@ Jika penyimpanan diblokir, pilihan berlaku hingga halaman dimuat ulang.
 ## Panduan dan prolog
 
 **Cara bermain** memuat empat belas cuplikan bergambar. Tiga panduan dasar
-tersedia sejak awal. Panduan minimarket, bus, KRL, ventilasi, Shinkansen, manekin, kuil, kereta gantung, KRL Sentral, penginapan, dan gedung perkantoran terbuka
-bersamaan dengan bab 03, 05, 07, 09, 10, 14, 15, 16, 17, 18, dan 19. Tombol **Berikutnya** dan panah
+tersedia sejak awal. Panduan minimarket, bus, KRL, ventilasi, Shinkansen, manekin, KRL Sentral, gedung perkantoran, kuil, kereta gantung, dan penginapan terbuka
+bersamaan dengan bab 04, 05, 07, 09, 10, 14, 15, 16, 17, 18, dan 19. Tombol **Berikutnya** dan panah
 melewati panduan bergembok. Di pemilihan bab, foto
 bergembok menandai lokasi yang terkunci. Saat foto dipilih dengan
 papan ketik, gunakan panah kiri dan kanan untuk berpindah.
@@ -151,8 +151,8 @@ lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 | --- | --- | --- |
 | 01 | Apartemen Tua, Paviliun Kuroda | Ibu penghuni, pemilik penginapan, anak bertopi kuning, satpam |
 | 02 | Apartemen Baru, Menara Asahi | Pegawai kantor, kurir, teknisi, mahasiswi |
-| 03 | Minimarket, Minazuki B1 | Kasir, karyawan, nenek, satpam, petugas kebersihan dan kurir |
-| 04 | Pusat Perbelanjaan, Pasaraya Mikado | Pramuniaga, kasir, pembeli, petugas keamanan |
+| 03 | Pusat Perbelanjaan, Pasaraya Mikado | Pramuniaga, kasir, pembeli, petugas keamanan |
+| 04 | Minimarket, Minazuki B1 | Kasir, karyawan, nenek, satpam, petugas kebersihan dan kurir |
 | 05 | Bus Terakhir, Jalur 07 Kisaragi | Warga kota, lansia, kurir, pelajar dan kondektur |
 | 06 | Sekolah, SMP Hoshikawa | Murid, guru dan penjaga sekolah |
 | 07 | KRL Malam, Jalur Aone | Perempuan berkimono, petani, kepala stasiun dan warga desa |
@@ -163,24 +163,35 @@ lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 | 12 | Proyek Terbengkalai, Menara Kasumi | Mandor, juru ukur, juru las dan pemasang perancah |
 | 13 | Tambang Batu Bara, Tambang Kuroiwa | Penambang, teknisi, juru ledak dan sosok dari lapisan batu bara |
 | 14 | Gudang Manekin, Toserba Shirogane | Pegawai toko yang membawa manekin, kardus berisi kepala pajangan dan troli |
-| 15 | Kuil Jepang, Kuil Akatsuki | Samurai, miko, rōnin, peziarah dan roh yang menyamar |
-| 16 | Kereta Gantung, Stasiun Kurotake | Pendaki, wisatawan, pemain ski, keluarga, petugas penyelamat, wanita beku dan petugas yang sudah meninggal |
-| 17 | KRL Sentral, Jalur Yomikawa | Pegawai kantor, pria berkacamata, kasir, dan kondektur |
-| 18 | Penginapan Tua, Kiri no Yado | Tamu yang terdampar, penjaga penginapan dan sosok di balik shoji |
-| 19 | Gedung Perkantoran, Menara Shinjō | Pegawai kantor, sekretaris, direktur, petugas kebersihan, teknisi, satpam, akuntan, staf arsip, manajer, auditor, kurir, dan penerjemah |
+| 15 | KRL Sentral, Jalur Yomikawa | Pegawai kantor, pria berkacamata, kasir, dan kondektur |
+| 16 | Gedung Perkantoran, Menara Shinjō | Pegawai kantor, sekretaris, direktur, petugas kebersihan, teknisi, satpam, akuntan, staf arsip, manajer, auditor, kurir, dan penerjemah |
+| 17 | Kuil Jepang, Kuil Akatsuki | Samurai, miko, rōnin, peziarah dan roh yang menyamar |
+| 18 | Kereta Gantung, Stasiun Kurotake | Pendaki, wisatawan, pemain ski, keluarga, petugas penyelamat, wanita beku dan petugas yang sudah meninggal |
+| 19 | Penginapan Tua, Kiri no Yado | Tamu yang terdampar, penjaga penginapan dan sosok di balik shoji |
 
-Semua bab sebelumnya harus dicentang untuk memainkan sebuah bab atau latihannya.
+Kisah ini berlangsung selama beberapa malam. Jam pada kartu bab menunjukkan
+waktu setiap insiden. Ada lima bagian yang menyambung perjalanan.
+
+- **I · Awal Teror (01–04)**. Tiga ketukan di Kuroda dan jejak basah dari Asahi membawa kita ke Mikado, lalu ke minimarket di B1.
+- **II · Penyebaran (05–10)**. Jalur bus dan kereta menghubungkan sekolah dengan Bangsal Minato. Gelang pasien Tsukishiro muncul di gerbong delapan.
+- **III · Rahasia Para Pekerja (11–14)**. Catatan Grup Shinjō mengarah ke pabrik, proyek Kasumi, tambang, dan gudang yang menyimpan satu manekin berlebih.
+- **IV · Kembali ke Kota (15–16)**. Tiket dari gudang membawa kita ke Stasiun Sentral dan kantor pusat Shinjō di seberang stasiun.
+- **V · Asal Kutukan (17–19)**. Rekaman telepon membawa kita ke Kuil Akatsuki, Kurotake, dan kamar kosong di Kiri no Yado.
+
+Untuk pemain baru, setiap bab membuka bab berikutnya beserta latihannya.
 Mencapai lobi tetap dihitung selesai meski ada orang yang tertinggal.
-Jika urutan berubah, **Lanjutkan** mengarah ke bab pertama yang terlewat.
-Bab yang pernah selesai tetap memiliki centang dan rekor meski untuk sementara
-terkunci. Setelah semua syarat sebelumnya terpenuhi, bab itu bisa dimainkan
-lagi tanpa perlu ditamatkan ulang. Sesi uji tetap membuka semua bab.
+**Lanjutkan** mengarah ke bab pertama yang terlewat. Saat beralih dari
+versi 1.36, semua lokasi yang sebelumnya bisa dimainkan tetap tersedia,
+termasuk bab yang terbuka tetapi belum pernah dimainkan. Centang, rekor,
+hasil terakhir, dan film mengikuti lokasi masing-masing. Akses lama tidak
+memberikan centang baru. Sesi uji tetap membuka semua bab.
+
 Kalah berarti mengulang bab yang sedang dimainkan. Pilih nomor bab yang sudah
 terbuka untuk memperbaiki rekor. Peramban menyimpan bab terbuka dan rekor
 penyelamatan tiap bab di penyimpanan lokal. Jika penyimpanan diblokir,
 kemajuan hanya bertahan hingga halaman dimuat ulang.
 
-## Bab 17 · KRL Sentral
+## Bab 15 · KRL Sentral
 
 Pukul 00.47, hujan menutup jalur kota. Antar **35 orang** ke Stasiun
 Sentral Yomikawa. Tekan hijau untuk membuka dan jingga untuk menutup.
@@ -198,29 +209,7 @@ Ikuti lampu dan panah seperti di Bab 07. Saat tiba di Sentral, buka
 pintu, tunggu semua penumpang turun, lalu tutup untuk mengakhiri bab.
 Rekor KRL Malam tetap terpisah.
 
-## Bab 18 · Penginapan Tua Kiri no Yado
-
-Susuri tiga lantai untuk mengevakuasi 20 penghuni
-dari 18 kamar. Amati bayangan di kertas shoji dan dengarkan ketukan.
-Ketuk untuk membuka, tunggu orang terakhir melintasi ambang, lalu ketuk lagi
-untuk menutup. Tahan saat pintu tertutup untuk melewati kamar. Jika masih
-terdengar ketukan, segera ketuk lagi untuk kembali sebelum meninggalkan kamar.
-
-Setiap lantai punya satu kamar janggal dengan pintu yang terbuka sendiri.
-Ikuti perintah ketuk, irama, jeda, atau tahan pada tombol yang sama. Urutan
-gangguan diacak. Semakin tinggi lantainya, semakin sering tamu dikejar.
-
-Ada delapan sosok yang dapat menerobos pintu. Perhatikan gemerincing kunci
-penjaga, seretan tamu yang merangkak, tetesan dari yukata basah dan tawa
-pelayan bertopi merah. Di lorong, empat atau lima penampakan dipilih dari
-enam adegan, masing-masing dengan jeda setidaknya satu perjalanan tenang.
-Satu atau dua penampakan berubah menjadi pengejaran. Begitu tombol hijau menyala,
-ketuk sekali untuk masuk ke kamar terdekat. Tahan pintu dengan mengikuti jumlah
-ketukan dan berhenti saat indikator merah. Kesalahan memberi hantu kesempatan
-membuka celah lebih lebar. Setelah lolos, patroli berlanjut di kamar tujuan.
-Di latihan penginapan, mode campuran bergantian antara pengejaran dan kamar janggal.
-
-## Bab 19 · Gedung Perkantoran
+## Bab 16 · Gedung Perkantoran
 
 Pukul 02.46, semua telepon di lantai 50 Menara Shinjō berdering.
 Antar **30 pegawai** ke lobi di lantai 01. Lift membuka pintu sendiri.
@@ -248,26 +237,7 @@ padam, sosok berjajar di balik jendela, dan serombongan orang berjalan mundur.
 Periksa kaca untuk
 membedakan mereka dari orang yang benar-benar mendekat ke lift.
 
-## Bab 16 · Kereta Gantung Kurotake
-
-Setelah menamatkan Kuil Akatsuki, jaga peron hingga pukul enam. Waktu pada jam
-analog mengikuti kedatangan dan keberangkatan gondola. Selama lima jam cerita,
-30 orang tersebar di antara kabin kosong, kabin berisi manusia dan kabin berhantu.
-
-- Amati embun napas, gerakan kepala dan siluet. Ketuk tombol atau Spasi untuk
-  membuka, tunggu orang turun, lalu ketuk lagi untuk menutup.
-- Tahan selama 0,76 detik saat tertutup untuk langsung memberangkatkan kabin.
-  Ketuk lagi dalam 0,78 detik pertama untuk menariknya kembali.
-- Saat gondola janggal atau penumpang disergap, ikuti ketukan, irama, jeda
-  dan tahan-lepas pada tombol yang sama. Segera tutup setelah korban lepas.
-- Tiga atau empat kejadian janggal dipilih tanpa pengulangan dari enam variasi.
-  Di mode normal, cadangan waktu setelah pola acuan makin tipis hingga
-  0,35 detik pada jam terakhir. Salah ketuk memangkas waktu dan mempercepat roh.
-  Mengurangi gerakan meredam ayunan, mematikan kedipan dan melonggarkan waktu.
-- Satu orang tertinggal sudah memicu memoriam. Jika gagal menghentikan hantu,
-  permainan langsung berakhir dan hasil bab sebelumnya tetap tersimpan.
-
-## Bab 15 · Kuil Akatsuki
+## Bab 17 · Kuil Akatsuki
 
 Jaga pintu shōji dari tanda 酉 hingga 卯 pada jam tradisional. Setiap dentang
 lonceng menandai pergantian waktu. Selama enam bagian malam, 18 orang datang
@@ -313,12 +283,53 @@ Pada Jam Janggal terakhir selalu ada dua jeda merah.
 Pilih **Pola acak** di latihan kuil untuk mencoba Jam Janggal. Jika gagal,
 latihan mengulang kejadian dan pola yang sama tanpa mengubah progres bab.
 
+## Bab 18 · Kereta Gantung Kurotake
+
+Setelah menamatkan Kuil Akatsuki, jaga peron hingga pukul enam. Waktu pada jam
+analog mengikuti kedatangan dan keberangkatan gondola. Selama lima jam cerita,
+30 orang tersebar di antara kabin kosong, kabin berisi manusia dan kabin berhantu.
+
+- Amati embun napas, gerakan kepala dan siluet. Ketuk tombol atau Spasi untuk
+  membuka, tunggu orang turun, lalu ketuk lagi untuk menutup.
+- Tahan selama 0,76 detik saat tertutup untuk langsung memberangkatkan kabin.
+  Ketuk lagi dalam 0,78 detik pertama untuk menariknya kembali.
+- Saat gondola janggal atau penumpang disergap, ikuti ketukan, irama, jeda
+  dan tahan-lepas pada tombol yang sama. Segera tutup setelah korban lepas.
+- Tiga atau empat kejadian janggal dipilih tanpa pengulangan dari enam variasi.
+  Di mode normal, cadangan waktu setelah pola acuan makin tipis hingga
+  0,31 detik pada jam terakhir. Salah ketuk memangkas waktu dan mempercepat roh.
+  Mengurangi gerakan meredam ayunan, mematikan kedipan dan melonggarkan waktu.
+- Satu orang tertinggal sudah memicu memoriam. Jika gagal menghentikan hantu,
+  permainan langsung berakhir dan hasil bab sebelumnya tetap tersimpan.
+
+## Bab 19 · Penginapan Tua Kiri no Yado
+
+Susuri tiga lantai untuk mengevakuasi 20 penghuni
+dari 18 kamar. Amati bayangan di kertas shoji dan dengarkan ketukan.
+Ketuk untuk membuka, tunggu orang terakhir melintasi ambang, lalu ketuk lagi
+untuk menutup. Tahan saat pintu tertutup untuk melewati kamar. Jika masih
+terdengar ketukan, segera ketuk lagi untuk kembali sebelum meninggalkan kamar.
+
+Setiap lantai punya satu kamar janggal dengan pintu yang terbuka sendiri.
+Ikuti perintah ketuk, irama, jeda, atau tahan pada tombol yang sama. Urutan
+gangguan diacak. Semakin tinggi lantainya, semakin sering tamu dikejar.
+
+Ada delapan sosok yang dapat menerobos pintu. Perhatikan gemerincing kunci
+penjaga, seretan tamu yang merangkak, tetesan dari yukata basah dan tawa
+pelayan bertopi merah. Di lorong, empat atau lima penampakan dipilih dari
+enam adegan, masing-masing dengan jeda setidaknya satu perjalanan tenang.
+Satu atau dua penampakan berubah menjadi pengejaran. Begitu tombol hijau menyala,
+ketuk sekali untuk masuk ke kamar terdekat. Tahan pintu dengan mengikuti jumlah
+ketukan dan berhenti saat indikator merah. Kesalahan memberi hantu kesempatan
+membuka celah lebih lebar. Setelah lolos, patroli berlanjut di kamar tujuan.
+Di latihan penginapan, mode campuran bergantian antara pengejaran dan kamar janggal.
+
 ## Hentian dan akhir bab
 
 Jumlah penumpang tetap di sepuluh bab lift. Gim mengacak lantai tujuan dan
 membagi beberapa rombongan ke lantai berbeda. Hentian dihitung sejak lantai
 50 atau B50 sampai sebelum lobi atau permukaan. Lantai 00 di sekolah dan rumah sakit, jika muncul, menambah satu
-hentian. Bab 04 dan 11 masing-masing punya satu hentian tambahan di Lantai Janggal.
+hentian. Bab 03 dan 11 masing-masing punya satu hentian tambahan di Lantai Janggal.
 
 | Bab | Penumpang | Hentian biasa | Maksimal serangan khusus |
 | --- | ---: | ---: | ---: |
@@ -331,7 +342,7 @@ hentian. Bab 04 dan 11 masing-masing punya satu hentian tambahan di Lantai Jangg
 | Proyek terbengkalai | 26 | 30–32 | Penyamar dengan empat jenis penampakan |
 | Tambang batu bara | 28 | 33–35 termasuk gangguan | Lima gangguan rem, yang terakhir di B01 |
 | Gudang manekin | 25 | 26–30 | Maksimal tiga serangan ekstrem |
-| Gedung perkantoran | 30 | 25 | Tiga gangguan kabel dan enam kejadian di kantor |
+| Gedung perkantoran | 30 | 25 | Empat ganjalan pintu dan enam kejadian di kantor |
 | Bus terakhir | 24 di putaran pertama, lalu bebas | 28–31, lalu 19–26 per putaran | Satu Halte Janggal per putaran dan tipuan acak |
 | KRL Sentral | 35 | 16 stasiun, 4 Stasiun Janggal dan Sentral | Kereta seberang, perpindahan penumpang, dan gangguan pintu |
 | KRL malam | Bebas | 8 desa, 2–3 Stasiun Janggal dan 1 stasiun akhir | Gangguan pintu, kelistrikan, dan penampakan di kaca |
@@ -367,7 +378,7 @@ lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan di terminal
 menampilkan potret bus atau KRL. Melihat ulang epilog tidak mengganti potret
 maupun rekor perjalanan.
 
-Epilog utama terpisah dari film tiap bab. Epilog dihitung dari hasil **terakhir yang selesai** dari sepuluh lift, RSJ Tsukishiro, Shinkansen, Kuil Akatsuki, Kurotake, KRL Sentral, Kiri no Yado, dan terminal pertama bus. Rekor
+Epilog utama terpisah dari film tiap bab. Epilog dihitung dari hasil **terakhir yang selesai** dari sepuluh lift, RSJ Tsukishiro, Shinkansen, KRL Sentral, Kuil Akatsuki, Kurotake, Kiri no Yado, dan terminal pertama bus. Rekor
 terbaik disimpan terpisah. Penyimpanan lama memakai rekor terbaik sebagai nilai
 awal. Bab yang gagal tidak mengganti hasil sebelumnya. Setelah mencapai terminal bus,
 ulangi salah satu bab cerita lalu pilih **Lihat akhir** untuk melihat hasil baru.
@@ -489,7 +500,7 @@ Pemain lama juga perlu menyelesaikan RSJ dan Shinkansen sebelum kembali ke Pabri
 
 ## Pertolongan di ambang pintu
 
-Di lift Bab 02, 04, 06, 08, 11, 12 dan 13, seseorang yang hampir sampai
+Di lift Bab 02, 03, 06, 08, 11, 12 dan 13, seseorang yang hampir sampai
 bisa mendadak berhenti menoleh atau tersandung. Ada yang bangkit dan
 berlari, merangkak, bergeser mundur sambil mengawasi pengejar, atau
 menendang lepas setelah dua kali diseret. Mulai Bab 06, sesekali hantu
@@ -523,7 +534,7 @@ kesempatan itu menjadi 0,97 detik.
 Dalam satu perjalanan lift, variasi ini bisa absen atau muncul hingga dua
 kali dengan sedikitnya empat hentian lain di antaranya. Gerakannya tidak
 berulang. Bab 02 dan mode **Kurangi gerak** dibatasi satu kali. Di swalayan
-Bab 03, paling banyak satu pelanggan yang dikejar di bawah pintu gulung
+Bab 04, paling banyak satu pelanggan yang dikejar di bawah pintu gulung
 bisa tertegun, jatuh lalu bangkit, atau merangkak. Gunakan tombol turun
 segera setelah pelanggan lolos dan hantu meluncur ke celah.
 
@@ -647,7 +658,7 @@ papan ketik. Keempat aba-aba bisa berganti di tengah serangan.
 - **Tekan tahan** berarti tahan hingga muncul **Lepas!** lalu segera lepas.
 
 Bunyi irama menandai awal zona hijau di Bab 01–07 dan bagian tengah
-zona di Bab 08–14. Ketuk sekali saat tombol menyala. Garis merah tipis
+zona pada pola irama mulai Bab 08. Ketuk sekali saat tombol menyala. Garis merah tipis
 menunjukkan sisa jarak pengejar. Angka di kanan menunjukkan tahap saat ini.
 
 Pada beberapa hentian janggal, lorong meredup dan terdengar tarikan napas
@@ -669,6 +680,9 @@ jika urutan tombol dan hitungannya sama dengan gangguan sebelumnya.
 | 04–07 | 3–5 | 3–5 | 500 ms | 1 |
 | 08, 11 | 4–6 | 3–7 | 380 ms | 1 |
 | 12–14 | 5–7 | 3–9 | 300 ms | 0 |
+| 15 | 5–7 | 3–9 | 340 ms | 0 |
+| 16 | 6–8 | 3–9 | 310 ms | 0 |
+| 18 | 5–7 | 3–9 | 290 ms | 0 |
 | 19 | 6–8 | 3–9 | 260 ms | 0 |
 
 Setiap gangguan memiliki jatah irama terlewat sendiri. Jika masih ada
@@ -681,7 +695,7 @@ Setelah menyambar, hantu mempertahankan jarak yang sudah ditempuh dan
 bergerak lebih cepat. Satu sambaran punya batas waktu yang bisa diambil
 agar jarak yang pendek atau pola yang panjang tidak memicu kekalahan
 seketika. Hantu menyerbu pada kesalahan keempat di Bab 01–03, ketiga di
-Bab 04–11, dan kedua di Bab 12–14 dan 19. Mode pengurangan gerakan memperlebar
+Bab 04–11, dan kedua di Bab 12–16, 18, dan 19. Mode pengurangan gerakan memperlebar
 zona dan memperlambat serbuan.
 
 Tekanan naik dari 80% menuju 100% mengikuti posisi hentian atau jam
@@ -696,7 +710,10 @@ Di KRL, pindah tombol mendapat tambahan 200 ms. Dengan tempo acuan dan
 tekanan penuh, target sisa waktu untuk pola umum dari Bab 01 hingga 14 selain Shinkansen adalah
 2,50 / 2,20 / 1,90 / 1,70 / 1,50 / 1,30 / 1,15 / 0,95 / 0,80 / 0,65 /
 0,45 / 0,35 / 0,35 detik. Bab 09 memakai waktu tarik tersendiri.
-Di Bab 19, target sisa waktu pada tekanan penuh adalah 0,28 detik.
+Untuk pola umum di KRL Sentral, cadangan pada tekanan penuh adalah 0,42 detik.
+Di kantor, empat ganjalan memakai 6, 7, 7, dan 8 tahap dengan cadangan hingga
+0,36 detik pada tekanan penuh. Kuil memakai pola ketukan tersendiri. Di Kurotake
+cadangan turun menjadi 0,31 detik dan di penginapan menjadi 0,28 detik.
 
 ## Bab 14 · Gudang Manekin
 
@@ -819,7 +836,7 @@ Bilah atau kabel mengganjal pintu satu atau dua kali per perjalanan,
 hanya di lantai tanpa pekerja selamat. Pada lantai berpenghuni, satu
 ketukan tetap cukup untuk menutup pintu setelah orang terakhir masuk.
 
-## Bab 03 · Minimarket Minazuki
+## Bab 04 · Minimarket Minazuki
 
 Selesaikan Apartemen Baru. Di balik pintu gulung, jaga toko sampai pukul
 06.00. Setiap jam ada tiga orang yang bisa diselamatkan. Jam bergerak

@@ -21,7 +21,7 @@ const Rope = (()=>{
     // the last anomaly is followed by several ordinary carriers.
     function pattern(heat){
       const progress=soft?heat:Math.min(1,heat/.8);
-      return rhythm.challengePattern(15,{},"rope",soft,random,progress,previous);
+      return rhythm.challengePattern(18,{},"rope",soft,random,progress,previous);
     }
     const strange=new Set([1,3,4]);
     if(random()<.48)strange.add(2);
@@ -441,14 +441,17 @@ function finishRope(lost){
   el("summary").textContent=words.score(passengers.length,missed);
   el("clue").hidden=false;
   el("clue").textContent=lost?(hunted?w.escape:w.advice):missed?c.waiting:c.outside;
-  el("next").hidden=lost || following(chapter)==null;
+  if(!lost)logbook.complete(chapter,passengers.length);
+  el("next").hidden=lost || logbook.nextAfter(chapter)==null;
   el("epilogue").hidden=true;
   el("retry").textContent=lost?words.retry:words.replay;
   el("retry").classList.toggle("primary",el("next").hidden);
   if(lost)return showResult();
-  logbook.complete(chapter,passengers.length);
   const ending=storyEnding(logbook.latest,words);
   el("summary").textContent+=" "+words.total(logbook.latest.reduce((n,v)=>n+v,0),!!ending,rescueTotal);
   menuLabel();
-  playMemory(ending,recordChapter(chapter,passengers,missedFloors.flatMap(s=>s.people)));
+  const finale=chapter===innId && el("next").hidden;
+  el("epilogue").hidden=finale || !ending;
+  if(ending)el("summary").textContent+=" "+ending.title;
+  playMemory(finale?ending:null,recordChapter(chapter,passengers,missedFloors.flatMap(s=>s.people)));
 }

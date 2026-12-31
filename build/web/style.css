@@ -1149,6 +1149,13 @@ form button {
   letter-spacing:.16em;
 }
 .slate i {width:3.8em;height:1px;background:currentColor;opacity:.75}
+#storyArc {
+  font:clamp(11px,1vw,19px)/1.25 Mono,var(--cjk, Japanese),monospace;
+  color:#c8bba4;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  margin-top:.6em;
+}
 .archive h3 {
   font:clamp(36px,min(4.45vw,8dvh),105px)/1.07 Mincho,var(--cjk, Japanese),serif;
   text-transform:uppercase;
