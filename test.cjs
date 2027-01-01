@@ -10892,3 +10892,87 @@ test("Repeated blind tapping cannot bypass the fourth knock",()=>{
   assert.equal(v.chances,0);
   assert.equal(v.saved,0);
 });
+
+const Mirror=require("./mirror.js");
+test("Nao IV needs three clears, has a separate record and six translations",()=>{
+  for(const missing of [0,1,2,3]){
+    const books=[0,0,0,0].map((score,i)=>({best:i===missing?null:score}));
+    assert.equal(Below.unlocked(books,3,false),missing===3);
+    assert.ok(Below.unlocked(books,3,true));
+  }
+  const packs=require("./mirrorText.js");
+  assert.deepEqual(Object.keys(packs).sort(),Object.keys(languages).sort());
+  for(const pack of Object.values(packs))assert.ok(Object.values(pack).every(s=>s?.trim()));
+  const entries=new Map([["pleaseopen.nao.3","7"]]);
+  const store={getItem:k=>entries.get(k),setItem:(k,v)=>entries.set(k,v)};
+  const book=NaoLift.journal(store,"pleaseopen.nao.4",Mirror.goal);
+  book.finish({phase:"lost",saved:9});assert.equal(book.best,null);
+  book.finish({phase:"done",saved:8});book.finish({phase:"done",saved:6});
+  assert.deepEqual([...entries.values()],["7","8"]);
+});
+test("The mirror teaches each sign before mixing two and three at a time, up to floor 40",()=>{
+  const routes=new Set();
+  for(let seed=1;seed<=160;seed++){
+    const v=Mirror.begin(naoSeed(seed)),emit=()=>{};
+    assert.deepEqual(v.line.slice(0,3).map(c=>c.steps[0].kind),["still","tap","hold"]);
+    assert.equal(v.line.at(-1).floor,40);
+    routes.add(v.line.map(c=>c.steps.map(s=>s.kind).join("")).join());
+    for(const [i,c] of v.line.entries()){
+      assert.ok(c.floor>(v.line[i-1]?.floor??0));
+      assert.equal(c.steps.length,i<3?1:i<7?2:3);
+      for(const [j,s] of c.steps.entries()){
+        if(j)assert.notEqual(s.kind,c.steps[j-1].kind);
+        assert.ok(s.band>=.33);
+        if(s.kind==="tap")assert.ok(s.limit>=.55+.21*s.count);
+      }
+    }
+    if(seed%2)Mirror.skip(v,emit);
+    const dt=[.016,.033,.05][seed%3];
+    for(let n=0;n<6500&&v.phase!=="done";n++){
+      if(v.phase==="sign"&&v.time>.42){
+        const s=v.step;
+        if(s.kind==="tap"&&v.time>.42+v.hit*.21)Mirror.press(v,emit);
+        if(s.kind==="hold"){
+          if(v.held===null)Mirror.press(v,emit);
+          else if(v.time-v.held>=s.hold+.16)Mirror.release(v,emit);
+        }
+      }
+      if(v.phase==="ending"&&seed%2)Mirror.skip(v,emit);
+      Mirror.tick(v,dt,emit);
+    }
+    assert.equal(v.phase,"done");assert.equal(v.saved,10);assert.equal(v.chances,2);
+  }
+  assert.ok(routes.size>140);
+});
+test("A premature release, overhold, missed attack or touching the child brings the reflection closer",()=>{
+  for(const fault of ["early","late","idle","touch"]){
+    const v=Mirror.begin(naoSeed(881)),emit=()=>{};
+    v.index=fault==="touch"?-1:fault==="idle"?0:1;
+    Mirror.skip(v,emit);
+    Mirror.tick(v,v.duration,emit);
+    if(fault!=="idle")Mirror.press(v,emit);
+    if(fault==="early")Mirror.release(v,emit);
+    if(fault==="late"||fault==="idle")Mirror.tick(v,v.step.limit+.02,emit);
+    assert.equal(v.phase,"jam");assert.equal(v.chances,1);
+    if(fault==="idle")assert.equal(v.lunge,1);
+    Mirror.tick(v,v.budget,emit);assert.equal(v.phase,"breach");
+  }
+});
+test("Mirror retries work twice, never score a damaged floor or permit button spam",()=>{
+  const v=Mirror.begin(naoSeed(1)),emit=()=>{};
+  Mirror.skip(v,emit);
+  for(let i=0;i<3;i++){
+    Mirror.tick(v,v.duration,emit);
+    Mirror.tick(v,v.step.limit+.01,emit);
+    if(v.step.kind==="still"){
+      assert.equal(v.phase,"clear");Mirror.tick(v,2,emit);continue;
+    }
+    Mirror.tick(v,.3,emit);
+    for(let k=0;k<v.count;k++)Mirror.press(v,emit);
+    assert.equal(v.phase,"clear");assert.equal(v.saved,1);Mirror.tick(v,2,emit);
+  }
+  assert.equal(v.chances,0);
+  Mirror.tick(v,v.duration,emit);
+  if(v.step.kind==="still")Mirror.press(v,emit);else Mirror.tick(v,v.step.limit+.01,emit);
+  assert.equal(v.phase,"breach");
+});
