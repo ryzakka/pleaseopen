@@ -123,6 +123,33 @@ const NaoStory = (() => {
   function person(role,phase,back=false){
     return role<4?castFrame({cast:0,role},phase,false,back):human(role===7?0:role-3,phase,back);
   }
+  // Individual sole / palm baselines from the Kuroda evacuation sheet.
+  // The reach extends to the right of the man's planted foot.
+  const poses={
+    injured:[[75,0,165,353],[388,10,152,335],[702,0,156,348],[1020,5,150,344]],
+    critical:[[39,358,238,269],[344,417,257,216],[674,351,236,277],[992,374,222,261]],
+    selfish:[[57,628,210,340],[344,634,292,330],[684,630,208,335],[1000,637,202,329]],
+    grief:[[96,969,134,285],[384,965,168,289],[680,971,219,283],[991,969,241,285]]
+  };
+  function evac(kind,n,flip=false){return [art.naoEvac,...poses[kind][n],flip]}
+  function resident(a,time,contacts,back=false){
+    const mode=a.condition;
+    const step=Math.floor(contacts*2)%4;
+    if(mode==="injured" || mode==="critical" || mode==="selfish"){
+      const down=mode==="critical"&&time>=a.rest&&time<a.rest+1.08;
+      const shove=mode==="selfish"&&Math.abs(time-a.contact)<.28;
+      const gait=mode==="injured"?[0,1,2,1]:mode==="critical"?[0,2,0,2]:[0,0,2,2];
+      const n=back?3:down||shove?1:gait[step];
+      const flip=back?step>=2:mode!=="injured"&&!down&&!shove&&step>=2;
+      return evac(mode,n,flip);
+    }
+    if(!back && (mode==="panic" || mode==="shoved" || mode==="pusher")){
+      const flinch=mode==="shoved" && Math.abs(time-a.contact)<.55;
+      return panicFrame(mode==="panic"?a.role-3:0,
+        {frame:flinch?1:[2,3,4,3][step],flip:!flinch&&step>=2});
+    }
+    return person(mode==="shoved"?7:a.role,contacts*2,back);
+  }
   function exitScene(t){
     if(t<6){
       plate(art.daybreak,0,1,2,1.04);
@@ -132,7 +159,7 @@ const NaoStory = (() => {
         if(time<=0)continue;
         const scale=390/(.64+time*1.56);
         const side=(i%2?1:-1)*(.24+i%3*.07);
-        spriteAt(person(a.role,time*5,true),centre+side*(gap*.39+scale),255+scale,scale*1.68,wobble(time*7,.024),true);
+        spriteAt(resident(a,time,time*2.5,true),centre+side*(gap*.39+scale),255+scale,scale*(a.condition==="critical"?.96:1.68),wobble(time*7,.024),true);
       }
     }else if(t<13.6){
       plate(art.naoFire,3,2,2,1+.016*motion*(t-6));
@@ -143,22 +170,33 @@ const NaoStory = (() => {
   }
   function traveller(a,time){
     const p=a.path.sample(time);
-    const adult=a.kind!=="twin",safe=a.kind==="person";
+    const safe=a.kind==="person",mode=a.condition,grief=a.kind==="grief";
     const phase=p.contacts*2;
     const roll=wobble(Math.PI*p.contacts,1);
     const scale=582/(1.83+p.left*.75);
     const exit=safe?smooth((time-a.at)/.54):0;
-    const size=scale*(adult?(a.role===2?1.56:1.77):1.09)*(1+exit*.47);
-    const x=centre+a.lane*(scale*.32+exit*(gap*.66+size*.32))+roll*size*.012;
+    const stagger=mode==="shoved"?smooth((time-a.contact+.1)/.34)*(1-smooth((time-a.contact-.4)/.88)):0;
+    const down=mode==="critical"?smooth((time-a.rest+.18)/.32)*(1-smooth((time-a.rest-.86)/.4)):0;
+    const shove=mode==="selfish"&&Math.abs(time-a.contact)<.28;
+    const limp=mode==="injured"?(1-roll)*.026:0;
+    const height=mode==="critical"?1.04-.23*down:mode==="injured"?1.61-limp:
+      mode==="selfish"?1.73:a.kind==="twin"?1.09:grief?1.62:a.role===2?1.56:1.77;
+    const size=scale*height*(1+exit*.47);
+    // Keep the reaching hand in frame as the low figure crosses the sill.
+    const lane=mode==="critical"?.32-.22*smooth((p.u-.5)*2):.32+stagger*.36;
+    const x=centre+a.lane*(scale*lane+exit*(gap*.66+size*.32))+
+      roll*size*.012+(shove?size*.132:0);
     const y=260+scale*(1.04+exit*.8)+wobble(phase*Math.PI,scale*.012);
-    const tilt=roll*(safe?.016:.033);
+    const sob=grief && time<a.rush-.82?wobble(time*13,size*.014):0;
+    const tilt=roll*(safe?.016:.033)+stagger*.145+limp*.72;
     const role={ash:0,guard:3,smoke:1,father:1}[a.kind];
     const kneel=a.kind==="father"&&!v.freed&&time<a.path.start;
-    const pose=safe?person(a.role,phase):a.kind==="twin"?cut(4):
+    const pose=safe?resident(a,time,p.contacts):a.kind==="twin"?cut(4):
+      grief?evac("grief",time<a.rush-.82?0:time<a.rush?1:2+Math.floor(p.contacts)%2):
       kneel?cut(5):castFrame({cast:0,role},phase,true);
     g.save();
     g.globalAlpha=(.72+.28*p.u)*smooth((time-a.start)/.42);
-    spriteAt(pose,x,y,kneel?size*(.69+wobble(time*3,.006)):size,kneel?wobble(time*2,.018):tilt,true);
+    spriteAt(pose,x,y+sob,kneel?size*(.69+wobble(time*3,.006)):size,kneel?wobble(time*2,.018):tilt,true);
     if(a.kind==="smoke" || a.kind==="twin"){
       g.globalAlpha*=.2;
       spriteAt(pose,x+size*.09*roll,y,size,tilt*.5);
@@ -184,10 +222,15 @@ const NaoStory = (() => {
     plate(art.naoHall,c.hall,2,2,1,.5,.5,width);
     if(c.hall!==2)embers(v.age,width,c.hall);
     let inCabin;
-    for(const a of [...c.actors].reverse()){
+    // The runner starts behind the neighbour and overtakes at contact.
+    const ordered=c.actors.slice().sort((a,b)=>b.path.sample(v.elapsed).left-a.path.sample(v.elapsed).left);
+    for(const a of ordered){
       if(v.elapsed<a.start || v.elapsed>a.at+.55)continue;
       if(v.phase==="closing" && a.kind==="person" && a.at>v.sealedAt && a.at<=v.elapsed)continue;
       inCabin=traveller(a,v.elapsed)||inCabin;
+      if(a.kind==="grief" && v.elapsed>=a.rush-.82 && v.elapsed<a.rush){
+        dark(.18+wobble(t*23,.11));
+      }
     }
     dark(.085+wobble(t*11,.023));
     return inCabin;
@@ -237,7 +280,7 @@ const NaoStory = (() => {
     }else if(v.phase==="intro")intro(v.time);
     else if(v.phase==="ending")exitScene(v.time);
     else if(v.phase==="breach"){
-      const n={smoke:0,twin:2,guard:1,ash:3,father:0,echo:2}[v.call.type];
+      const n={grief:3,smoke:0,twin:2,guard:1,ash:3,father:0,echo:2}[v.call.type];
       const sw=art.scares.width/2,sh=art.scares.height/2;
       const k=Math.max(w/sw,540/sh)*(1.03+motion*(.31*smooth(v.time*3)+.04*Math.sin(v.time*59)));
       Fright.portrait(g,v.time,art.scares,n%2*sw,(n>>1)*sh,sw,sh,
@@ -256,8 +299,13 @@ const NaoStory = (() => {
       if(p===50)fx.recollection("pulse");
       return;
     }
-    if(name==="foot")return fx.step(p.left*.75,a.lane,p.speed>1.5);
-    if(name==="board")return fx.board(a.lane,false,true);
+    if(["cough","collapse","shove","weep","wail"].includes(name))return fx.evacuation(name);
+    if(name==="foot"){
+      if(a.kind==="grief"&&v.time<a.rush)return;
+      return fx.step(p.left*.75,a.lane,p.speed>1.5,a.condition==="critical"||
+        (a.condition==="injured"&&Math.floor(p.contacts)%2===1));
+    }
+    if(name==="board")return fx.board(a.lane,false,!["injured","critical"].includes(a.condition));
     if(name==="open"||name==="close")return fx.door(name==="open",name==="open"?.92:.83);
     if(name==="lost")return fx.alarm(null,["twin","echo"].includes(a)?0:2);
     if(name==="crowd"){fx.recollection("steps");fx.recollection("pulse");fx.gasp(.3);return}
@@ -285,6 +333,10 @@ const NaoStory = (() => {
     if(v.call.type==="father")return v.freed?"now":t<2.35?"father":"hold";
     if(v.call.pusher && t>=1 && !v.crossed)return "man";
     if(!v.index)return v.crossed?"shut":"wait";
+    const lead=v.call.actors[0];
+    if(lead?.condition==="selfish"&&t>=lead.contact-.18&&t<lead.contact+1.53)return "move";
+    if(lead?.condition==="critical"&&t>lead.rest-.6&&t<lead.rest+1.6)return "help";
+    if(lead?.kind==="grief"&&t>lead.start+.45&&t<lead.rush-.3)return "vengeance";
     if(v.fear>.79&&!v.holding && v.call.type==="quiet")return "breathe";
     if(v.call.type==="quiet" && v.crossed===v.call.people)return "shut";
   }
@@ -374,7 +426,8 @@ const NaoStory = (() => {
     raf=requestAnimationFrame(naoFrame);
   }
   function open(){
-    if(!ready || !naoUnlocked())return;
+    if(!ready || !el("stories").open)return;
+    if(!naoUnlocked())return explainNaoLock();
     el("stories").close();
     copy=NaoText[document.documentElement.lang];
     let storage;

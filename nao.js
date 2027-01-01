@@ -19,6 +19,26 @@ const NaoLift = (() => {
       }
     };
   }
+  // Holds and changes of pace happen at measured floor positions. Animation,
+  // footsteps and the crossing check all follow this same clock.
+  function approach(points){
+    const legs=[];
+    let contacts=0;
+    for(let i=1;i<points.length;i++){
+      const [from,left]=points[i-1],[to,end]=points[i];
+      const speed=(left-end)/(to-from)/2;
+      const steps=(left-end)/(1+.38*Math.max(0,speed-1));
+      legs.push({from,to,left,end,speed,steps,contacts});
+      contacts+=steps;
+    }
+    function sample(t){
+      const l=legs.find(s=>t<s.to)||legs.at(-1);
+      const f=clamp((t-l.from)/(l.to-l.from));
+      const left=l.left+(l.end-l.left)*f;
+      return {left,u:1-left/16,speed:t<l.from?0:l.speed,contacts:l.contacts+l.steps*f};
+    }
+    return {start:legs[0].from,end:legs.at(-1).to,sample};
+  }
   function route(random=Math.random) {
     const choose=a=>a[Math.floor(random()*a.length)];
     const shuffle=a=>{
@@ -35,28 +55,62 @@ const NaoLift = (() => {
     const twin=choose([2,4,6,7].filter(i=>i!==push));
     const styles=shuffle(["ash","smoke","guard","ash","smoke","guard"]);
     const roles=shuffle([0,1,2,3,4,5,6,0,1,2,3,4]);
+    const slots=queue.map((_,i)=>i);
+    const pairs=shuffle(slots.filter(i=>queue[i]===2));
+    const crush=pairs[0],limp=pairs[1];
+    const critical=choose(slots.filter(i=>i>0 && queue[i]===1 && ![push,twin].includes(i)));
+    const mourn=choose(slots.filter(i=>i>1 && queue[i]<2 && ![push,twin,critical,9,11,13].includes(i)));
     let hall=-1;
     return calls.map((floor,i)=>{
       hall=choose([0,1,2].filter(n=>n!==hall));
       const type=floor===50?"echo":floor===1?"lobby":i===11?"father":i===twin?"twin":
-        i===0||i===push?"quiet":!queue[i]||i===8||i===12||random()<.55?styles.pop()||"smoke":"quiet";
+        i===mourn?"grief":i===0||i===push?"quiet":
+        !queue[i]||i===8||i===12||random()<.55?styles.pop()||"smoke":"quiet";
       const actors=[];
       let arrival=0;
-      function add(kind,role,seconds,at,lane) {
-        const start=at-seconds;
-        // The impostor waits on his knees, then covers the final metres
-        // in one short rush. A kneeling pose never walks down the hall.
-        const path=kind==="father"
+      function add(kind,role,seconds,at,lane,condition,points) {
+        const start=points?points[0][0]:at-seconds;
+        const path=points?approach(points):kind==="father"
           ? stride.course(at-.62,at,.62,5,6)
           : stride.course(start,at,seconds,16,kind==="person"?0:6,1,0,true);
-        actors.push({kind,role,start,at,lane,path});
+        actors.push({kind,role,start,at,lane,path,condition});
       }
-      for(let j=0;j<queue[i];j++){
-        const duration=4.4+random()*1.15-i*.05;
-        arrival=j?arrival+2.05+random()*.5:duration+1.1;
-        add("person",i===push?7:roles.pop(),duration,arrival,j?1:-1);
+      if(i===crush){
+        // Both reach the same spot together. The shove changes their order
+        // before the door, so a rushed close can leave the second person.
+        const contact=4.15+random()*.46;
+        arrival=contact+3.86;
+        add("person",roles.pop(),contact+1.68-2.28,contact+1.68,-1,"selfish",
+          [[2.28,16],[contact,7],[contact+1.68,0]]);
+        add("person",roles.pop(),arrival-1.1,arrival,1,"shoved",
+          [[1.1,16],[contact,7],[contact+.93,7],[arrival,0]]);
+        for(const a of actors)a.contact=contact;
+      }else if(i===critical){
+        const rest=5.1+random()*.9;
+        arrival=rest+4.85;
+        add("person",roles.pop(),arrival-1.1,arrival,-1,"critical",
+          [[1.1,16],[rest,6],[rest+1.08,6],[arrival,0]]);
+        actors[0].rest=rest;
+      }else{
+        for(let j=0;j<queue[i];j++){
+          const role=i===push?7:roles.pop();
+          const condition=i===limp&&j===1?"injured":i===push?"pusher":
+            i && role>=4 && random()<.65?"panic":"normal";
+          const duration=condition==="injured"?7.35+random()*.55:
+            condition==="panic"?3.8+random()*.4:4.4+random()*1.15-i*.05;
+          arrival=j?Math.max(duration+1.1,arrival+2.05+random()*.5):duration+1.1;
+          const start=arrival-duration;
+          add("person",role,duration,arrival,j?1:-1,condition,
+            condition==="injured"?[[start,16],[start+3.2,9],[start+3.85,9],[arrival,0]]:null);
+        }
       }
-      if(!["quiet","echo","lobby"].includes(type)){
+      if(type==="grief"){
+        // Let the last resident clear the sill before the wail turns into a rush.
+        const rush=Math.max(5.4,arrival+1.18)+random()*.48,at=rush+1.32;
+        const start=rush-4.38;
+        add(type,null,at-start,at,1,null,[[start,16],[rush-.82,9],[rush,9],[at,0]]);
+        actors.at(-1).rush=rush;
+      }else if(!["quiet","echo","lobby"].includes(type)){
         const duration=type==="father"?6.3:4.4+random()*.8;
         const at=arrival?Math.max(duration+.85,arrival+2.35+random()*.72):duration+1;
         add(type,null,duration,at,1);
@@ -161,9 +215,25 @@ const NaoLift = (() => {
           const pose=a.path.sample(t);
           if(Math.floor(pose.contacts)>Math.floor(a.path.sample(prior).contacts))emit("foot",a,pose);
           if(a.kind==="person"){
-            if(t>=a.at){v.saved++;v.crossed++;emit("board",a)}
+            if(a.condition==="critical"){
+              cue(a.start+.38,"cough");
+              cue(a.rest,"collapse");
+            }
+            if(a.condition==="injured")cue(a.start+3.2,"cough");
+            if(a.condition==="selfish" && prior<a.contact && t>=a.contact){
+              v.shake=.54;emit("shove");
+            }
+            if(t>=a.at){
+              if(a.condition==="selfish")v.shake=.43;
+              v.saved++;v.crossed++;emit("board",a);
+            }
           }else{
-            if(prior<a.start)emit(a.kind==="twin"?"laugh":a.kind==="father"?"call":"rush");
+            if(a.kind==="grief"){
+              cue(a.start,"weep");
+              if(prior<a.rush && t>=a.rush){
+                v.shake=.8;v.flash=.17;emit("wail");
+              }
+            }else if(prior<a.start)emit(a.kind==="twin"?"laugh":a.kind==="father"?"call":"rush");
             if(a.kind==="father"&&!v.freed){
               v.grip=clamp(v.grip+(v.holding?1:-.32)*dt);
               if(v.grip>=1){v.freed=true;v.shake=.7;emit("snap")}

@@ -10309,7 +10309,7 @@ test("Nao requires every clearance and a finished Chapter 20, even with an old N
   const {campaign}=require("./story.js");
   const storage=new Map([["pleaseopen.nao.1","13"]]);
   const journal=Chronicle.journal({getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)});
-  const card={},canvas={getContext:()=>({drawImage(){}})};
+  const card={dataset:{},setAttribute(k,v){this[k]=v}},canvas={getContext:()=>({drawImage(){}})};
   const ctx={Journey,campaign,ready:true,rideJournal:()=>journal,
     el:id=>id==="naoStory"?card:canvas,art:{farewell:{width:90,height:90},nao:{width:60,height:90}}};
   require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("./cinema.js"),"utf8"),ctx);
@@ -10317,7 +10317,9 @@ test("Nao requires every clearance and a finished Chapter 20, even with an old N
     ctx.logbook=book;
     assert.equal(ctx.naoUnlocked(),open);
     ctx.renderStories();
-    assert.equal(card.disabled,!open);
+    assert.equal(card.disabled,false);
+    assert.equal(card.dataset.locked,String(!open));
+    assert.equal(card["aria-label"].includes(ctx.words.locked),!open);
     assert.equal(card.title,open?"":ctx.words.naoRequirement);
   };
   const cleared={cleared:()=>true};
@@ -10343,7 +10345,7 @@ test("Nao requires every clearance and a finished Chapter 20, even with an old N
 
 test("Story cards always show only the two names in every locale",()=>{
   const html=require("node:fs").readFileSync(require.resolve("./index.html"),"utf8");
-  const cards=html.slice(html.indexOf('<div class="storyPair"'),html.indexOf('<dialog id="naoRun"'));
+  const cards=html.slice(html.indexOf('<div class="storyPair"'),html.indexOf('<dialog id="naoLock"'));
   assert.deepEqual([...cards.matchAll(/data-text="([^"]+)"/g)].map(m=>m[1]),["keeperTitle","naoTitle"]);
   assert.equal(cards.replace(/<[^>]+>/g,"").trim(),"");
   assert.equal(languages.id.keeperTitle,"Penjaga Pintu");
@@ -10466,5 +10468,75 @@ test("All six language packs include the full Nao timeline and controls",()=>{
   for(const pack of Object.values(text)){
     assert.deepEqual(Object.keys(pack),Object.keys(text.id));
     assert.ok(Object.values(pack).every(s=>s?.trim()));
+  }
+});
+
+test("The locked Nao card reports genuine clears, including gaps and the final credit",()=>{
+  const {campaign}=require("./story.js");
+  const elements={naoClears:{},naoMarks:{replaceChildren(...items){this.items=items}},
+    naoLock:{showModal(){this.open=true}}};
+  const ctx={campaign,el:id=>elements[id],digits:n=>String(n).padStart(2,"0"),
+    document:{createElement:()=>({})}};
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("./cinema.js"),"utf8"),ctx);
+  for(const missing of [null,...campaign]){
+    ctx.logbook={cleared:c=>c!==missing};
+    ctx.rideJournal=()=>({available:()=>missing!=null});
+    ctx.explainNaoLock();
+    assert.ok(elements.naoLock.open);
+    assert.equal(elements.naoClears.textContent,"19 / 20");
+    assert.equal(elements.naoMarks.items.length,20);
+    assert.equal(elements.naoMarks.items.findIndex(m=>!m.className),missing==null?19:campaign.indexOf(missing));
+  }
+});
+
+test("Kuroda evacuation preserves physical distance, room to rescue both neighbours, and the grief rush",()=>{
+  const floors=new Set();
+  for(let seed=0;seed<300;seed++){
+    const calls=NaoLift.route(naoSeed(seed));
+    const crowd=calls.flatMap(c=>c.actors);
+    for(const condition of ["normal","injured","critical","shoved","selfish"]){
+      assert.ok(crowd.some(a=>a.kind==="person"&&a.condition===condition));
+    }
+    const [runner,victim]=calls.find(c=>c.actors[0]?.condition==="selfish").actors;
+    const {contact}=runner;
+    const gap=t=>runner.path.sample(t).left-victim.path.sample(t).left;
+    assert.ok(gap(contact-.2)>0 && gap(contact)===0 && gap(contact+.2)<0);
+    assert.ok(victim.at-runner.at>=2);
+    const faint=crowd.find(a=>a.condition==="critical");
+    assert.equal(faint.path.sample(faint.rest+.6).speed,0);
+    assert.ok(faint.path.sample(faint.rest+1.5).speed>0);
+    const stop=calls.find(c=>c.type==="grief");
+    floors.add(stop.floor);
+    const ghost=stop.actors.at(-1);
+    assert.equal(ghost.path.sample(ghost.rush-.4).speed,0);
+    assert.ok(ghost.path.sample(ghost.rush+.05).speed>3);
+    if(stop.people)assert.ok(ghost.rush-stop.actors[0].at>1);
+    for(const a of crowd){
+      let last=16;
+      for(let t=a.start;t<a.at;t+=.12){
+        const {left}=a.path.sample(t);
+        assert.ok(left<=last&&left>=0);
+        last=left;
+      }
+    }
+  }
+  assert.ok(floors.size>8);
+});
+
+test("Nao hears each evacuation beat once, and closing after a shove only saves the runner",()=>{
+  for(const mode of ["selfish","critical","injured","grief"]){
+    const v=NaoLift.begin(naoSeed(11)),events=[];
+    v.index=v.line.findIndex(c=>c.type===mode||c.actors.some(a=>a.condition===mode));
+    NaoLift.skip(v);
+    const actor=v.call.actors.find(a=>a.condition===mode||a.kind===mode);
+    while(v.time<actor.at&&v.phase==="visit")NaoLift.tick(v,.029,event=>events.push(event));
+    const expected={selfish:["shove"],critical:["collapse","cough"],injured:["cough"],grief:["weep","wail","lost"]};
+    for(const name of expected[mode])assert.equal(events.filter(e=>e===name).length,1);
+    if(mode==="grief")assert.equal(v.phase,"breach");
+    else{
+      NaoLift.press(v);
+      assert.equal(v.phase,"closing");
+      assert.equal(v.saved,mode==="injured"?2:1);
+    }
   }
 });

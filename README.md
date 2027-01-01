@@ -149,11 +149,15 @@ dengan gambar diam dan teks yang langsung terbaca.
 Dari beranda, **Mulai bermain** dan **Lanjutkan** membuka **Pilih kisah**.
 **Penjaga Pintu** mencakup Bab 01–20. **Nao Mizuno** baru terbuka setelah
 semua Bab 01–19 selesai dan kredit Bab 20 berakhir, apa pun akhir ceritanya.
-Sesi uji tetap dapat membuka kedua kisah. Bab pertama Nao berjudul
+Ketuk kartu Nao yang tergembok untuk melihat syarat dan jumlah bab yang
+sudah tamat. Sesi uji tetap dapat membuka kedua kisah. Bab pertama Nao berjudul
 **Tunggu Ayah di Bawah**. Rekor Nao terpisah dari kisah Ayah dan sesi uji
 tidak mengubahnya. Tunggu penghuni masuk, lalu tutup pintu (Spasi) di setiap
 lantai. Tahan tombol kelinci (↑) untuk menenangkan Nao. Saat pintu macet,
 ikuti jumlah ketukan pada tombol tutup dan berhenti saat merah.
+Penghuni yang terluka, nyaris pingsan, atau menyerobot tetap bisa diselamatkan.
+Jika seseorang didorong, tunggu ia kembali berlari. Waspadai sosok yang
+menutupi wajahnya sambil menangis. Ia berhenti sebentar sebelum menerjang.
 Tombol kembali di pilihan bab mengarah ke daftar kisah. Dari sana,
 **Menu** mengembalikan pemain ke beranda.
 

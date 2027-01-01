@@ -273,11 +273,24 @@ function naoUnlocked() {
   return logbook.testing || (Journey.ready(campaign,logbook) && rideJournal().available());
 }
 
+function explainNaoLock() {
+  const cleared=[...campaign.map(logbook.cleared),rideJournal().available()];
+  el("naoClears").textContent=digits(cleared.filter(Boolean).length)+" / "+cleared.length;
+  el("naoMarks").replaceChildren(...cleared.map(done=>{
+    const mark=document.createElement("i");
+    if(done)mark.className="complete";
+    return mark;
+  }));
+  el("naoLock").showModal();
+}
+
 function renderStories() {
   const card=el("naoStory");
   const unlocked=naoUnlocked();
-  card.disabled=!ready || !unlocked;
+  card.disabled=!ready;
+  card.dataset.locked=String(!unlocked);
   card.title=unlocked ? "" : words.naoRequirement;
+  card.setAttribute("aria-label",words.naoTitle+(unlocked?"":" · "+words.locked));
   if (!ready) return;
   // Use two stills from the existing film sheets, without their captions.
   function portrait(id, sheet, columns, row, col) {

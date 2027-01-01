@@ -1271,6 +1271,27 @@ const fx = (() => {
         glass:"ironB",wood:"wood",paper:"key",wind:"stormB",air:"stormC"}[cue];
       if(clip)fx(clip,cue==="air"?.05:.17,.25,.91);
     },
+    evacuation(cue) {
+      if(!ac || muted)return;
+      const out=inHall(cue==="shove"?-.12:.18,.33);
+      if(cue==="cough")sample(pick(["coughA","coughB","coughC"]),.21,out);
+      if(cue==="collapse"){
+        play(94,37,.24,.13,0,false,out);
+        sample("coughD",.24,out,{delay:.11,limit:1.35});
+      }
+      if(cue==="shove"){
+        sample("shout",.18,out,{limit:.67,rate:.91});
+        play(115,39,.19,.18,.09,false,out);
+      }
+      if(cue==="weep"){
+        sample("cry",.12,out,{rate:.72,limit:1.28});
+        sample("cry",.095,out,{delay:1.6,rate:.63,limit:1.15});
+      }
+      if(cue==="wail"){
+        sample("shriek",.24,out,{rate:.84,limit:1.15});
+        play(362,62,.77,.12,0,true,out);
+      }
+    },
     lastKnocks() {
       if (!ac || muted) return;
       for (const delay of [.38,.78,1.18,2.94,3.34,3.74]) knock(delay,.125);

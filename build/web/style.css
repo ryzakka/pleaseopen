@@ -2997,8 +2997,7 @@ header > #radio svg {width:19px;height:19px}
   background:linear-gradient(0deg,#09090c 17%,#09090cd4 30%,#09090c00 61%),
     radial-gradient(ellipse 80% 62% at 52% 35%,#1728372b 29%,#060609ef 98%);
 }
-#naoStory:disabled {cursor:default}
-#naoStory:disabled canvas {filter:grayscale(1) brightness(.55)}
+#naoStory[data-locked="true"] canvas {filter:grayscale(1) brightness(.55)}
 .storyLock {
   position:absolute;
   top:var(--inset);
@@ -3012,7 +3011,19 @@ header > #radio svg {width:19px;height:19px}
   background:#09090cd6;
   border:1px solid #c5beb05c;
 }
-#naoStory:enabled .storyLock {display:none}
+#naoStory[data-locked="false"] .storyLock {display:none}
+#naoLock {width:min(91vw,490px);font:clamp(14px,2.15vmin,18px)/1.6 Mono,var(--cjk),monospace}
+#naoLock::backdrop {background:#040405cf}
+#naoLock .lockLabel,#naoLock .lockProgress {display:flex;align-items:center;gap:.7em}
+#naoLock .lockLabel {font-size:.87em;text-transform:uppercase;letter-spacing:.13em;color:#ea9270}
+#naoLock svg {height:1.38em;width:1.38em;fill:none;stroke:currentColor;stroke-width:1.65}
+#naoLock h2 {font:clamp(26px,5vmin,39px)/1.14 Mincho,var(--cjk),serif;margin:.45em 0}
+#naoLock p {font:inherit;margin:0 0 1.4em}
+#naoLock .lockProgress {justify-content:space-between;color:#e4bc8f;font-size:.9em}
+#naoMarks {display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:.4em 0 1.8em}
+#naoMarks i {height:10px;background:#2d2824;border:1px solid #74645388}
+#naoMarks .complete {background:#dc955c;border-color:#ffe2ad88}
+#naoLock button {font-size:1em;background:#752115;border-color:#b5724f;width:100%;padding:.75em}
 .storyName {
   font:clamp(30px,min(4vw,6.8dvh),105px)/1.12 Mincho,var(--cjk),serif;
   text-transform:uppercase;
@@ -3020,7 +3031,7 @@ header > #radio svg {width:19px;height:19px}
 }
 @media (prefers-reduced-motion:no-preference) {
   :is(#keeperStory,#naoStory) canvas {transition:filter .7s ease-out}
-  :is(#keeperStory,#naoStory):enabled:is(:hover,:focus-visible) canvas {filter:sepia(.18) brightness(1.25)}
+  :is(#keeperStory,#naoStory[data-locked="false"]):enabled:is(:hover,:focus-visible) canvas {filter:sepia(.18) brightness(1.25)}
 }
 @media (max-aspect-ratio: 1/1) {
   #stories .layout {gap:1.6dvh;padding-bottom:max(3.5dvh,env(safe-area-inset-bottom))}

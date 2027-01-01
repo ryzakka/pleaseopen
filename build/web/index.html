@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-build="129" lang="id">
+<html data-build="131" lang="id">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -30,9 +30,9 @@
     <link rel="icon" href="favicon-32.png?v=cf3ff766e7bca93c" type="image/png" sizes="32x32" />
     <link rel="icon" href="icon.svg?v=2fdca377b930168f" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=e932a97d6299a360" sizes="180x180" />
-    <link rel="stylesheet" href="style.css?v=d46d3b475c261b15" />
+    <link rel="stylesheet" href="style.css?v=1b45c5a928fdd653" />
     <script defer src="textures.js?v=970d34ac669594df"></script>
-    <script defer src="game.js?v=e9348b42497d0296"></script>
+    <script defer src="game.js?v=affe95d356f60475"></script>
     <script defer src="realtime.js?v=8e9be2ec05bae802"></script>
     <script defer src="chat.js?v=e386c36ce8bd9604"></script>
     <script defer src="update.js?v=169b1a73d2df465d"></script>
@@ -205,7 +205,7 @@
           <img src="ryzakka-credit.png?v=0c485e2bb5028878" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="ryzakka-credit-dim.png?v=ad93dd4110f3b858" alt="" draggable="false" />
         </span>
-        <span class="release">v1.48.1</span>
+        <span class="release">v1.49.0</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -354,13 +354,21 @@
             <canvas id="keeperPortrait" aria-hidden="true"></canvas>
             <span class="storyName" data-text="keeperTitle"></span>
           </button>
-          <button class="storyPrint" id="naoStory" disabled aria-haspopup="dialog">
+          <button class="storyPrint" id="naoStory" disabled data-locked="true" aria-haspopup="dialog">
             <canvas id="naoPortrait" aria-hidden="true"></canvas>
             <span class="storyName" id="naoName" data-text="naoTitle"></span>
             <svg class="storyLock" aria-hidden="true"><use href="#lock"/></svg>
           </button>
         </div>
       </div>
+    </dialog>
+    <dialog id="naoLock" aria-labelledby="naoLockName" aria-describedby="naoLockRule">
+      <div class="lockLabel"><svg aria-hidden="true"><use href="#lock"/></svg><span data-text="locked"></span></div>
+      <h2 id="naoLockName" data-text="naoTitle"></h2>
+      <p id="naoLockRule" data-text="naoRequirement"></p>
+      <div class="lockProgress"><span data-text="keeperTitle"></span><output id="naoClears"></output></div>
+      <div id="naoMarks" aria-hidden="true"></div>
+      <form method="dialog"><button autofocus data-text="ok"></button></form>
     </dialog>
     <dialog id="naoRun" aria-labelledby="naoName">
       <canvas id="naoView" aria-hidden="true"></canvas>

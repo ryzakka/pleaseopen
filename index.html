@@ -200,7 +200,7 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.48.1</span>
+        <span class="release">v1.49.0</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -349,13 +349,21 @@
             <canvas id="keeperPortrait" aria-hidden="true"></canvas>
             <span class="storyName" data-text="keeperTitle"></span>
           </button>
-          <button class="storyPrint" id="naoStory" disabled aria-haspopup="dialog">
+          <button class="storyPrint" id="naoStory" disabled data-locked="true" aria-haspopup="dialog">
             <canvas id="naoPortrait" aria-hidden="true"></canvas>
             <span class="storyName" id="naoName" data-text="naoTitle"></span>
             <svg class="storyLock" aria-hidden="true"><use href="#lock"/></svg>
           </button>
         </div>
       </div>
+    </dialog>
+    <dialog id="naoLock" aria-labelledby="naoLockName" aria-describedby="naoLockRule">
+      <div class="lockLabel"><svg aria-hidden="true"><use href="#lock"/></svg><span data-text="locked"></span></div>
+      <h2 id="naoLockName" data-text="naoTitle"></h2>
+      <p id="naoLockRule" data-text="naoRequirement"></p>
+      <div class="lockProgress"><span data-text="keeperTitle"></span><output id="naoClears"></output></div>
+      <div id="naoMarks" aria-hidden="true"></div>
+      <form method="dialog"><button autofocus data-text="ok"></button></form>
     </dialog>
     <dialog id="naoRun" aria-labelledby="naoName">
       <canvas id="naoView" aria-hidden="true"></canvas>
