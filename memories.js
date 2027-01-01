@@ -57,6 +57,7 @@ function memoryShots(ending,tape) {
 function playMemory(ending,tape,done) {
   afterMemory=done;
   montage=memoryShots(ending,tape);
+  if (ending && !reduced) prepareFlashback();
   fx.stopEffects();
   reelElapsed = 0;
   fx.score?.start(montage);
@@ -71,8 +72,65 @@ function playMemory(ending,tape,done) {
   t = 0;
   beginShot();
 }
+// The silent picture follows the same Web Audio clock as the captions.
+// A failed download or blocked autoplay leaves the illustrated cut intact.
+// File hosts without byte ranges reset currentTime on seek. An object URL
+// gives the decoder a seekable copy and keeps other chapters download-free.
+let filmRequest;
+async function prepareFlashback() {
+  const request=filmRequest=new AbortController();
+  const v=el("kurodaFilm");
+  try {
+    const response=await fetch(v.dataset.src,{signal:request.signal});
+    if (!response.ok) return;
+    const blob=await response.blob();
+    if (filmRequest!==request) return;
+    v.preload="auto";
+    v.src=URL.createObjectURL(blob);
+  } catch {
+    // The illustrated edit needs no network or audio device.
+  }
+}
+function closeFlashback() {
+  filmRequest?.abort();
+  filmRequest=null;
+  const v=el("kurodaFilm");
+  if (!v.hasAttribute("src")) return;
+  v.pause();
+  v.hidden=true;
+  URL.revokeObjectURL(v.src);
+  v.removeAttribute("src");
+  v.load();
+}
+function syncFlashback(clip) {
+  const time=clip.offset+t;
+  const caption=clip.captions.find(([start,end])=>time>=start && time<end);
+  const subtitle=el("subtitle");
+  const line=caption?.[2] ?? "";
+  if (subtitle.textContent!==line) subtitle.textContent=line;
+  subtitle.style.opacity=caption
+    ? smooth((time-caption[0])/.16)*smooth((caption[1]-time)/(caption[1]>22 ? .86 : .19)) : 0;
+
+  const v=el("kurodaFilm");
+  if (reduced || document.hidden || !v.hasAttribute("src")) return false;
+  if (v.error) {closeFlashback();return false}
+  if (v.readyState>=1 && !v.seeking && Math.abs(v.currentTime-time)>.17)
+    v.currentTime=time;
+  if (v.hidden) {
+    v.hidden=false;
+    const request=filmRequest;
+    v.play().catch(()=>{
+      if (request===filmRequest && !v.hidden && v.paused && !document.hidden) closeFlashback();
+    });
+  }
+  const playing=v.readyState>=2 && Math.abs(v.currentTime-time)<.32;
+  v.style.opacity=playing?1:0;
+  return playing;
+}
 function beginShot() {
   const shot = montage[shotIndex];
+  if (shot.afterKnocks) closeFlashback();
+  el("still").classList.toggle("kuroda",!!shot.flashback || !!shot.photo || !!shot.burnIn || !!shot.afterKnocks);
   if (shot.credit) return showStudioCredit();
   showFilmLabels(shot);
   el("nextShot").hidden=shotIndex===montage.length-1;
@@ -82,8 +140,9 @@ function beginShot() {
   slate("reelChapter", words.chapter(digits(chapterNumber(location))), clock);
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
-  el("subtitle").textContent = shot.line;
-  if (shot.panel != null) fx.recollection(shot.cue);
+  if (!shot.flashback) el("subtitle").textContent = shot.line;
+  if (shot.flashback?.knocks && !fx.score?.hasInsert()) fx.recollection("knock");
+  else if (shot.panel != null) fx.recollection(shot.cue);
   else if (shot.knocks) fx.lastKnocks();
   else if (!shot.portrait && !shot.pair) fx.memory(0,shot.crowd ? 6 : shot.lobby ? 4 : 5);
 }
@@ -107,6 +166,7 @@ function advanceMemory(dt) {
 }
 function endMemory() {
   if (state !== "memory") return;
+  closeFlashback();
   if (el("studio").open) el("studio").close();
   el("reel").hidden = true;
   el("cab").hidden = false;
@@ -130,17 +190,43 @@ function memoryScene() {
   const shot = montage[shotIndex],
     g = filmCanvas.getContext("2d");
   const u = Math.min(1, t / shot.duration);
-  const fade = smooth(t / 0.44) * smooth((shot.duration - t) / 0.57);
+  const fadeIn = shot.burnIn ? 1 : smooth(t / (shot.afterKnocks ? 1.65 : .44));
+  const fadeOut = shot.photo ? 1 : smooth((shot.duration-t)/(shot.burnIn ? 1.25 : .57));
+  const fade = shot.flashback ? 1 : fadeIn * fadeOut;
   const move = reduced ? 0 : smooth(u);
   const { level, people } = shot;
   el("still").style.opacity = String(fade);
-  el("subtitle").style.opacity = String(
-    smooth((t - 0.14) / 0.34) * smooth((shot.duration - t) / 0.39),
-  );
+  if (shot.flashback) {
+    if (syncFlashback(shot.flashback)) return;
+    const time=shot.flashback.offset+t;
+    el("still").style.opacity=smooth(time/.65)*smooth((21.52-time)/2);
+  } else {
+    el("subtitle").style.opacity = String(
+      smooth((t - (shot.afterKnocks ? .85 : .14)) / (shot.afterKnocks ? .85 : .34)) *
+      smooth((shot.duration-t)/.39)
+    );
+  }
   g.fillStyle = "#040407";
   g.fillRect(0, 0, 960, 480);
   if (shot.panel != null) {
-    LastCall.project(g,art,shot,move,reduced);
+    if (shot.flashback) {
+      // The same edit in stills for reduced motion and unsupported codecs.
+      const time=shot.flashback.offset+t;
+      const panel=time<2.88?21:time<5.75?22:time<8.6?23:time<16.25?22:23;
+      LastCall.project(g,art,{...shot,panel},move,true);
+      if (!reduced && time>=8.6 && time<16.25) {
+        const half=480*smooth((time-8.6)/7.65);
+        g.fillStyle="#090806";
+        g.fillRect(0,0,half,480);
+        g.fillRect(960-half,0,half,480);
+      }
+    } else if (shot.burnIn) {
+      LastCall.project(g,art,{panel:20},move,true);
+      g.save();
+      g.globalAlpha=smooth((t-.7)/4);
+      LastCall.project(g,art,{panel:21},move,true);
+      g.restore();
+    } else LastCall.project(g,art,shot,move,reduced);
   } else if (shot.illustration || shot.portrait || shot.pair || shot.final || shot.establish!=null) {
     exposeRecord(g,shot,move,u);
   } else if (level) {

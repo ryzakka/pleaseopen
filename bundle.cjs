@@ -114,7 +114,6 @@ if (pages) {
 
   // Publish the social image as a real, independently fetchable JPEG.
   fs.copyFileSync(path.join(__dirname, "assets/please-open.jpg"), pageFile("please-open.jpg"));
-  fs.copyFileSync(path.join(__dirname, "assets/shirogane-guide.mp4"), pageFile("shirogane-guide.mp4"));
   fs.writeFileSync(pageFile("style.css"), css);
 }
 
@@ -135,7 +134,11 @@ let html = read("index.html")
     fs.copyFileSync(path.join(__dirname, name), pageFile(file));
     return file;
   })
-  .replace("assets/shirogane-guide.mp4", () => pages ? "shirogane-guide.mp4" : data("assets/shirogane-guide.mp4"))
+  .replace(/assets\/([\w-]+\.mp4)/g, (file, name) => {
+    if (!pages) return data(file);
+    fs.copyFileSync(path.join(__dirname,file), pageFile(name));
+    return name;
+  })
   .replace(/ *<script src="(\w+\.js)"><\/script>\r?\n?/g, (_, name) => {
     const script = read(name)
       .replace(/assets\/[\w-]+\.mp3/g, file => {

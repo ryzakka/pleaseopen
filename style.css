@@ -705,6 +705,19 @@ form button {
   background:linear-gradient(90deg,#040405,transparent 16% 84%,#040405),url(assets/grain.svg);
   opacity:.74;
 }
+#still.kuroda {width:min(100%,126dvh)}
+@media(max-height:510px) and (orientation:landscape) {
+  #still.kuroda {width:min(100%,114dvh)}
+}
+#kurodaFilm {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+  background:#040405;
+}
 #film {
   display:block;
   width:100%;

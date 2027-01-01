@@ -66,17 +66,27 @@ function epilogueScore(shots) {
   if (first < 0) return null;
   const index = shots[first].epilogue;
   const start = shots.slice(0,first).reduce((t,s)=>t+s.duration,0);
-  let duration = 0;
+  let duration = 0, insert = 0, span = 0;
   const dips = [];
   for (const shot of shots.slice(first)) {
     if (shot.credit) break;
-    // Leave the alarm and the two sets of knocks clearly audible.
+    if (shot.flashback) {
+      if (!span) insert=duration;
+      span+=shot.duration;
+    }
+    // The mix for Tiga Ketukan already includes the three knocks.
     if (shot.cue === "overload" || shot.cue === "knock")
       dips.push({at:duration, length:2.5, level:shot.cue === "knock" ? .21 : .56});
     duration += shot.duration;
   }
-  return {epilogue:true,url:epilogueTracks[index],start,duration,dips,volume:.73,
-    clips:[{at:0,offset:0,length:duration,overlap:.25}]};
+  // The new 23 s mix replaces 15.6 s of the original master. Rejoin it at
+  // the rabbit, preserving every subsequent branch cue and the last chord.
+  const clips=span ? [
+    {at:0,offset:0,length:insert,overlap:.25,release:1.55},
+    {at:insert,offset:0,length:span,overlap:.2,url:"assets/tiga-ketukan.mp3"},
+    {at:insert+span,offset:insert+15.6,length:duration-insert-span,overlap:2.4}
+  ] : [{at:0,offset:0,length:duration,overlap:.25}];
+  return {epilogue:true,url:epilogueTracks[index],start,duration,dips,volume:.73,clips};
 }
 
 function createScorePlayer(context, master) {
@@ -115,7 +125,7 @@ function createScorePlayer(context, master) {
       silence();
       current.playing = plan;
     }
-    if (!plan?.buffer) return;
+    if (!plan || (!plan.buffer && !(plan.epilogue && current.insert))) return;
     const position = elapsed - plan.start;
     const now = context.currentTime;
     if (current.mix && Math.abs(now-current.origin-position)<.16) return;
@@ -134,18 +144,20 @@ function createScorePlayer(context, master) {
     mix.connect(master);
     current.origin = now-position;
     current.sources = [];
-    for (const {at,offset,length,overlap} of plan.clips) {
+    for (const {at,offset,length,overlap,release=.18,url} of plan.clips) {
+      const buffer=url ? current.insert : plan.buffer;
+      if (!buffer) continue;
       const skip = Math.max(0,position-at);
       const remaining = length-skip;
       if (remaining < .01) continue;
       const start = now+Math.max(0,at-position);
       const end = start+remaining;
       const source = context.createBufferSource();
-      source.buffer = plan.buffer;
+      source.buffer = buffer;
       const gain = context.createGain();
       gain.gain.setValueAtTime(0,start);
       gain.gain.linearRampToValueAtTime(1,start+Math.min(remaining/3,Math.max(.022,overlap-skip)));
-      gain.gain.setValueAtTime(1,end-Math.min(.18,remaining/3));
+      gain.gain.setValueAtTime(1,end-Math.min(release,remaining/3));
       gain.gain.linearRampToValueAtTime(0,end);
       source.connect(gain).connect(mix);
       source.start(start,offset+skip,remaining);
@@ -158,6 +170,7 @@ function createScorePlayer(context, master) {
   }
   return {
     preload() { urls.forEach(load); },
+    hasInsert() { return !!current?.insert; },
     start(shots) {
       stop();
       const chapter = endingScore(shots);
@@ -166,12 +179,23 @@ function createScorePlayer(context, master) {
       if (chapter) tracks.push({...chapter,start:0,url:urls[Number(chapter.good)]});
       if (finale) tracks.push(finale);
       const session = current = {tracks,elapsed:0};
+      const insert=finale?.clips.find(c=>c.url);
+      if (insert) load(insert.url).then(buffer=>{
+        if (!buffer || current!==session) return;
+        session.insert=buffer;
+        // Rebuild a running schedule only if we missed the initial decode.
+        if (session.playing===finale) {
+          silence();
+          sync(session.elapsed);
+        }
+      });
       // Only decode the earned ending. Don't retain other full-length
       // epilogues in the mobile audio cache when replaying the archive.
       for (const url of epilogueTracks) if (url !== finale?.url) decoded.delete(url);
       for (const track of tracks) load(track.url).then(buffer => {
         if (buffer && current===session) {
           track.buffer = buffer;
+          if (session.playing===track) silence();
           sync(session.elapsed);
         }
       });

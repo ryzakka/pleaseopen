@@ -705,6 +705,19 @@ form button {
   background:linear-gradient(90deg,#040405,transparent 16% 84%,#040405),url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDAiIGhlaWdodD0iMTQwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii40NiIgbnVtT2N0YXZlcz0iMyIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz48L2ZpbHRlcj48cGF0aCBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMjEiIGZpbHRlcj0idXJsKCNuKSIgZD0iTTAgMGgxNDB2MTQwSDB6Ii8+PC9zdmc+Cg==);
   opacity:.74;
 }
+#still.kuroda {width:min(100%,126dvh)}
+@media(max-height:510px) and (orientation:landscape) {
+  #still.kuroda {width:min(100%,114dvh)}
+}
+#kurodaFilm {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+  background:#040405;
+}
 #film {
   display:block;
   width:100%;

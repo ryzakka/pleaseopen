@@ -41,10 +41,10 @@ const LastCall = (() => {
     [18,"bell","Di balik pintu kamar itu ada lift Kuroda. Di dalamnya, perempuan bermantel krem.|Di sebalik pintu itu ada lif Kuroda. Wanita berkot krim berdiri di dalamnya.|Behind the door was the Kuroda lift. Inside stood the woman in the cream coat.|部屋の奥に黒田荘のエレベーター。中にはあの薄茶のコートの女性。|房门后是黑田庄的电梯。里面站着那个穿米色大衣的女子。|방 안에 구로다장 승강기가 있었다. 안에는 크림색 코트를 입은 그 여자가 서 있었다."],
     [19,"keys","“Akhirnya aku menemukanmu.”|“Akhirnya saya jumpa juga.”|“I finally found you.”|「やっと会えた」|“终于找到你了。”|“드디어 찾았어.”"],
     [20,"paper","“Ayah… masih ingat foto ini?”|“Ayah… masih ingat gambar ini?”|“Dad… do you remember this picture?”|「お父さん……この写真、覚えてる？」|“爸爸……还记得这张照片吗？”|“아빠… 이 사진 기억나?”"],
-    [21,"fire","Kuroda terbakar. Kugendong anakku yang baru berusia lima tahun ke lift terakhir.|Kuroda terbakar. Kudukung anakku yang baru berusia lima tahun ke lif terakhir.|Kuroda was burning. I carried my five-year-old daughter to the last lift.|燃える黒田荘。五歳の娘を抱き、最後の一台へ走った。|黑田庄起火了。我抱着五岁的女儿奔向最后一部电梯。|구로다장에 불이 났다. 다섯 살 딸을 안고 마지막 승강기로 달렸다."],
-    [22,"overload","Alarm kelebihan muatan berbunyi. Begitu aku melangkah keluar, bunyinya berhenti.|Penggera lebih muatan berbunyi. Sebaik aku melangkah keluar, bunyinya berhenti.|The overload alarm sounded. When I stepped out, it stopped.|重量超過のブザー。私が降りると鳴りやんだ。|超载警报响了。我一走出去，警报就停了。|정원 초과 경보가 울렸다. 내가 내리자 멎었다."],
-    [22,"shut","“Tunggu Ayah di bawah, ya.” Kutekan tombol dari luar.|“Tunggu Ayah di bawah, ya.” Kutekan butang dari luar.|“Wait for me downstairs.” I pressed the button from outside.|「下で待っててな」外からボタンを押した。|“在楼下等爸爸，好吗？”我从外面按下按钮。|“아래에서 아빠 기다려.” 밖에서 버튼을 눌렀다."],
-    [23,"knock","“Ayah! Masuk! Ayah… tolong buka!”|“Ayah! Masuk! Ayah… tolong buka!”|“Daddy! Get in! Daddy… please open the door!”|「お父さん！ 乗って！ お父さん、開けて！」|“爸爸！快进来！爸爸……求你开门！”|“아빠! 타! 아빠… 문 열어 줘!”"],
+    [20,"fire","Malam Kuroda terbakar, kugendong Nao ke lift terakhir. Usianya baru lima tahun.|Malam Kuroda terbakar, kudukung Nao ke lif terakhir. Usianya baru lima tahun.|The night Kuroda burned, I carried Nao to the last lift. She was only five.|黒田荘が燃えた夜、五歳のナオを抱いて最後のエレベーターへ走った。|黑田庄起火那晚，我抱着奈绪跑向最后一部电梯。她才五岁。|구로다장에 불이 난 밤, 나오를 안고 마지막 승강기로 뛰었다. 겨우 다섯 살이었다."],
+    [21,"overload","Lift kelebihan muatan. Aku keluar.|Lif terlebih muatan. Aku keluar.|Overloaded. I stepped out.|重量超過。私が降りた。|超载了。我走了出去。|정원 초과. 내가 내렸다."],
+    [22,"silence","Ayah! Masuk!|Ayah! Masuk!|Daddy! Get in!|お父さん！ 乗って！|爸爸！快进来！|아빠! 타!"],
+    [23,"silence","Ayah… tolong buka…|Ayah… tolong buka…|Daddy… please open the door…|お父さん…開けて…|爸爸……求你开门……|아빠… 문 열어 줘…"],
     [0,"silence","Tiga ketukan itu datang dari dalam lift.|Tiga ketukan itu datang dari dalam lif.|Those three knocks came from inside the lift.|三度のノックは、中からだった。|那三声敲击，是从电梯里传来的。|세 번의 노크는 승강기 안에서 들려온 거였다."],
     [19,"air","“Aku menunggu di bawah sampai pagi. Tapi Ayah tidak pernah turun.”|“Saya tunggu di bawah sampai pagi. Tapi Ayah tak pernah turun.”|“I waited downstairs until morning. But you never came down.”|「朝まで下で待ってた。でも、お父さんは降りてこなかった」|“我在楼下等到天亮。可是爸爸一直没有下来。”|“아침까지 아래에서 기다렸어. 그런데 아빠는 내려오지 않았어.”"],
     [24,"pulse","Dua puluh tahun. Tanganku masih hangus seperti malam itu.|Dua puluh tahun. Tanganku masih hangus seperti malam itu.|Twenty years. My hands were still burnt, just as they were that night.|二十年。私の手はあの夜と同じように焼けていた。|二十年了。我的双手仍和那一夜一样焦黑。|이십 년. 내 손은 그날 밤처럼 여전히 검게 그을려 있었다."],
@@ -78,7 +78,26 @@ const LastCall = (() => {
   }
   // Picture edits in seconds, allowing for the longest subtitle in each
   // translation. Keep the three knocks and the farewell on the music cues.
-  const commonHolds=[6.2,4.2,4.2,6.2,6.2,5,4.4,4.2,5.4,5.6,7.5];
+  const commonHolds=[6.2,4.2,4.2,6.2,5.75,10.5,6.75,4.2,5.4,5.6,7.5];
+  // The camera turn, the closing seam and the knocks share one continuous take.
+  // Keep the three chapter marks seekable without crossfading at their joins.
+  function flashback(code,shots) {
+    const promise=line(code,"Tunggu Ayah di bawah, ya.|Tunggu Ayah di bawah, ya.|Wait for me downstairs, okay?|下で待っててな。|在楼下等爸爸，好吗？|아래에서 아빠 기다려.");
+    const call=line(code,"Ayah!|Ayah!|Daddy!|お父さん！|爸爸！|아빠!");
+    const captions=[
+      [0.12,2.99,shots[4].line],[3.48,5.72,promise],
+      [5.95,8.11,shots[5].line],[12.26,13.99,call],[18.42,22.12,shots[6].line]
+    ];
+    let offset=0;
+    for (const shot of shots.slice(4,7)) {
+      shot.flashback={offset,captions};
+      offset+=shot.duration;
+    }
+    shots[2].photo=true;
+    shots[3].burnIn=true;
+    shots[6].flashback.knocks=true;
+    shots[7].afterKnocks=true;
+  }
   const closingHolds=[[6.1,4.6],[4.2,5.7,4.2,4.9],[4.4,5.6,4.3,4.2]];
   function endingNotes(code,index){
     return cuts[index].map(row=>shot(code,row,label(code,["bad","normal","true"][index])));
@@ -92,6 +111,7 @@ const LastCall = (() => {
       return {...shot(code,row,label(code,tape?"tape":"room")),duration:commonHolds[i],scene:16,time:tape?"23:46":"06:30",tape};
     });
     before[0].epilogue=ending.index;
+    flashback(code,before);
     const branch=cuts[ending.index].map((row,i)=>({
       ...shot(code,row,title),duration:closingHolds[ending.index][i],scene:row[0]===34?0:16,time
     }));

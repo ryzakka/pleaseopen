@@ -415,6 +415,15 @@ dengan Sound. Musik mereda saat alarm dan ketukan terdengar, lalu berakhir
 sebelum kredit. Waktu adegan sama dalam enam bahasa. Hanya lagu epilog
 yang sedang diputar yang dimuat, termasuk saat menonton dari Arsip.
 
+Di ketiga akhir Bab 19, foto lama Nao beralih ke kilas balik *Tiga Ketukan*.
+Cuplikan 23 detik ini menggantikan 15,6 detik film lama. Musik masing-masing
+akhir kembali perlahan saat kelinci merah muncul. Video tanpa suara dan
+campuran audio terpisah mengikuti waktu film yang sama, termasuk saat pemain
+memilih ▷▷. Dialog tampil sebagai takarir dalam bahasa aktif. Jika video
+gagal dimuat atau pengaturan kurangi gerakan aktif, ilustrasi menggantikan
+video. Pemilik rekaman lama dapat langsung memutarnya dari **Arsip → Akhir
+utama** tanpa harus mengulang Bab 19.
+
 **Arsip** di beranda memiliki 41 slot. Pilih bab dari daftar di kiri,
 atau geser deretan gambar dan ketuk **Pilih bab** di ponsel. Setelah daftar
 mendapat fokus, gunakan tombol panah untuk berpindah, atau Home dan End

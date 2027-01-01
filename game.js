@@ -1660,6 +1660,9 @@ document.onfullscreenchange = updateTools;
 document.onvisibilitychange = () => {
   if (document.hidden) {
     if (el("dollFilm").open) el("filmClip").pause();
+    const film=el("kurodaFilm");
+    film.pause();
+    film.hidden=true;
     fx.pause();
   } else if (state !== "menu" || el("prologue").open || el("lastRide").open) fx.init();
 };

@@ -9896,9 +9896,9 @@ test("Each main ending has its own score, synchronized in all languages with or 
       const track=epilogueScore(scenes);
       paths.add(track.url);
       assert.ok(require("node:fs").statSync(require.resolve("./"+track.url)).size>500000);
-      assert.ok(Math.abs(track.duration-[75.2,83.5,83][index])<1e-6);
+      assert.ok(Math.abs(track.duration-[82.6,90.9,90.4][index])<1e-6);
       assert.equal(track.start,0);
-      assert.deepEqual(track.dips.map(d=>Math.round(d.at*10)),index===0?[208,320,652]:[208,320]);
+      assert.deepEqual(track.dips.map(d=>Math.round(d.at*10)),index===0?[208,726]:[208]);
       const prefix=[...scoreShots(3,true),L.fragment(lang,16)];
       const combined=epilogueScore([...prefix,...scenes,{credit:true,duration:3.6}]);
       assert.deepEqual(combined,{...track,start:prefix.reduce((t,s)=>t+s.duration,0)});
@@ -9922,16 +9922,19 @@ test("Chapter score leaves the fragment clear, then plays the selected epilogue 
   const epilogue=require("./lastcall.js").finale("id",{index:2,time:"06.32"},398);
   music.start([...film,{duration:5},...epilogue,{credit:true,duration:3.6}]);
   await new Promise(r=>setImmediate(r));
-  assert.deepEqual(requests,["assets/masih-menunggu.mp3","assets/istirahatlah-ayah.mp3"]);
+  assert.deepEqual(requests.sort(),["assets/istirahatlah-ayah.mp3","assets/masih-menunggu.mp3","assets/tiga-ketukan.mp3"]);
   assert.match(starts.at(-1).buffer,/masih-menunggu/);
   music.sync(end+.5);
   assert.ok(starts.every(s=>s.stopped));
   music.sync(end+5);
-  assert.equal(starts.at(-1).offset,0);
+  assert.equal(starts.at(-3).offset,0);
+  assert.match(starts.at(-3).buffer,/istirahatlah-ayah/);
+  assert.match(starts.at(-2).buffer,/tiga-ketukan/);
   assert.match(starts.at(-1).buffer,/istirahatlah-ayah/);
+  assert.equal(starts.at(-1).offset,36.4);
   music.sync(end+5+59.1);
   assert.ok(starts.at(-2).stopped);
-  assert.ok(Math.abs(starts.at(-1).offset-59.1)<1e-6);
+  assert.ok(Math.abs(starts.at(-1).offset-51.7)<1e-6);
   ctx.state="running";
   const sustained=starts.length;
   let elapsed=end+5+59.1;
@@ -9944,12 +9947,14 @@ test("Chapter score leaves the fragment clear, then plays the selected epilogue 
   assert.equal(starts.length,sustained);
   ctx.state="suspended";
   assert.equal(music.frameDelta(.04),.04);
-  music.sync(end+5+83.01);
+  music.sync(end+5+90.41);
   assert.ok(starts.every(s=>s.stopped));
   music.start(epilogue);
   music.sync(35);
   await new Promise(r=>setImmediate(r));
-  assert.equal(starts.at(-1).offset,35);
+  assert.match(starts.at(-2).buffer,/tiga-ketukan/);
+  assert.ok(Math.abs(starts.at(-2).offset-14.2)<1e-6);
+  assert.equal(starts.at(-1).offset,36.4);
   music.stop();
   assert.ok(starts.at(-1).stopped);
 });
@@ -10151,6 +10156,38 @@ test("Timeline uses the actual ending branches, with no locked panel or title in
           assert.equal(page.title,real.at(-1).line);
         }
       }
+    }
+  }
+});
+
+test("Tiga Ketukan runs once between the old photo and the rabbit in every ending and language",()=>{
+  const script=require("./lastcall.js"), {epilogueScore}=require("./score.js");
+  for(const lang of Object.keys(languages)){
+    for(const index of [0,1,2]){
+      const scenes=script.finale(lang,{index,time:"06.30",title:"",total:0},398);
+      const parts=scenes.filter(s=>s.flashback);
+      assert.deepEqual(parts.map(s=>s.flashback.offset),[0,5.75,16.25]);
+      assert.equal(parts.reduce((n,s)=>n+s.duration,0),23);
+      const i=scenes.indexOf(parts[0]);
+      assert.equal(scenes[i-2].panel,20);
+      assert.ok(scenes[i-1].burnIn);
+      assert.equal(scenes[i+3].panel,0);
+      assert.ok(scenes[i+3].afterKnocks);
+      assert.deepEqual(parts.map(s=>s.cue),["overload","silence","silence"]);
+      const captions=parts[0].flashback.captions;
+      assert.equal(captions.length,5);
+      let end=0;
+      for(const [from,to,text] of captions){
+        assert.ok(from>=end && to>from && to<23 && text.trim());
+        assert.ok(![17.33,17.72,18.15].some(t=>from<t && to>t));
+        end=to;
+      }
+      const [before,clip,after]=epilogueScore(scenes).clips;
+      assert.equal(before.length,clip.at);
+      assert.equal(clip.at+clip.length,after.at);
+      assert.equal(clip.length,23);
+      assert.match(clip.url,/tiga-ketukan/);
+      assert.ok(Math.abs(after.offset+after.length-[75.2,83.5,83][index])<1e-6);
     }
   }
 });
