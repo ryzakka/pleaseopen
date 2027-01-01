@@ -11061,3 +11061,26 @@ test("Red thread ignores held repeats and defeats early beats, late releases, id
     assert.equal(v.phase,"lost");
   }
 });
+
+test("Both story strips keep locked previews selectable, cleared stamps and localized labels",()=>{
+  function element(){
+    return {className:"",icons:[],classList:{add(name){this[name]=true}},
+      insertAdjacentHTML(_,icon){this.icons.push(icon)},
+      append(...nodes){this.nodes=nodes},setAttribute(k,v){this[k]=v},
+      getContext(){return {canvas:this}}};
+  }
+  const ctx={document:{createElement:element},ready:true,digits:i=>String(i).padStart(2,"0")};
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("./cinema.js"),"utf8"),ctx);
+  for(const [code,pack] of Object.entries(languages)){
+    ctx.words=pack;
+    const title=require("./threadText.js")[code].title;
+    const frame=ctx.filmFrame(4,title,true,true,true,g=>g.canvas.painted=true);
+    assert.equal(frame.nodes[0].painted,true);
+    assert.equal(frame.nodes[1].textContent,"05");
+    assert.equal(frame.disabled,false);
+    assert.equal(frame["aria-pressed"],"true");
+    assert.equal(frame["aria-label"],"05 "+title+", "+pack.locked+", "+pack.cleared);
+    assert.equal(frame.icons.length,2);
+    assert.equal(ctx.filmFrame(4,title,false,true,false,()=>{},true).disabled,true);
+  }
+});

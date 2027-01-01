@@ -27108,14 +27108,14 @@ function witnessPhoto(g,n){
   g.drawImage(img,(tile%3+.5)*tw-crop/2,Math.floor(tile/3)*th+3,crop,th-6,0,0,w,h);
 }
 function printStill(screen, n, tutorial = false, interior = false) {
+  const photo = interior==="witness" ? witnessPhoto : interior ? hallPhoto : tutorial ? lessonPhoto : streetPhoto;
+  printPhoto(screen, n, photo);
+}
+function printPhoto(screen, n, photo) {
   const scene = document.createElement("canvas");
   scene.width = 756;
   scene.height = 504;
-  const g = scene.getContext("2d");
-  if (interior==="witness") witnessPhoto(g,n);
-  else if (interior) hallPhoto(g, n);
-  else if (tutorial) lessonPhoto(g, n);
-  else streetPhoto(g, n);
+  photo(scene.getContext("2d"), n);
   makeDisplay(screen, scene, 1.35, true, 504)();
 }
 function slate(id, left, right) {
@@ -27125,6 +27125,12 @@ const reelNumerals = [..."一二三四五六七八九十","十一","十二","十
 const lessonInscriptions = ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子","索道","乗換","霧の宿","鏡像"];
 if (typeof module !== "undefined") Object.assign(module.exports,{reelNumerals, lessonInscriptions});
 function setPrint(canvas, n, tutorial) {
+  const kanji = tutorial ? lessonInscriptions[n]
+    : n === Journey.id ? "最後の旅" : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
+  const number = !tutorial && n===Journey.id ? "二十" : reelNumerals[tutorial?lessonOrder.indexOf(n):chapterNumber(n)-1];
+  chapterPrint(canvas,n,tutorial?lessonPhoto:streetPhoto,kanji,number);
+}
+function chapterPrint(canvas,n,photo,kanji,number) {
   const frame = canvas.parentElement;
   let inscription = frame.querySelector(".inscription");
   if (!inscription) {
@@ -27133,25 +27139,23 @@ function setPrint(canvas, n, tutorial) {
     inscription.lang = "ja";
     frame.append(inscription);
   }
-  const kanji = tutorial ? lessonInscriptions[n]
-    : n === Journey.id ? "最後の旅" : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = !tutorial && n===Journey.id ? "二十" : reelNumerals[tutorial?lessonOrder.indexOf(n):chapterNumber(n)-1];
+  seal.textContent = number;
   if (seal.textContent.length > 1) seal.style.height = "2.5em";
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
-  printStill(canvas, n, tutorial);
+  printPhoto(canvas, n, photo);
   if (!reduced) canvas.animate([{opacity: 0.23}, {opacity: 1}], {duration: 360});
 }
 
 let lessonIndex = 0;
 let drizzleFrame;
-function startDrizzle() {
+function startDrizzle(canvas=el("drizzle"), active=()=>el("story").open) {
   if (reduced) return;
-  const g = el("drizzle").getContext("2d");
+  const g = canvas.getContext("2d");
   let last = 0;
   function tick(now) {
-    if (!el("story").open) return;
+    if (!active()) return;
     if (now - last >= 60) {
       drawRain(g, now / 1000);
       last = now;
@@ -27160,6 +27164,30 @@ function startDrizzle() {
   }
   cancelAnimationFrame(drizzleFrame);
   drizzleFrame = requestAnimationFrame(tick);
+}
+
+function filmFrame(i, title, selected, locked, cleared, draw, disableLocked = false) {
+  const button = document.createElement("button");
+  const thumb = document.createElement("canvas");
+  thumb.width = 222;
+  thumb.height = 148;
+  if (ready) draw(thumb.getContext("2d"));
+  const num = document.createElement("span");
+  num.textContent = digits(i + 1);
+  button.append(thumb, num);
+  if (locked) {
+    button.disabled = disableLocked;
+    button.className = "locked";
+    button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
+  }
+  if (cleared) {
+    button.classList.add("cleared");
+    button.insertAdjacentHTML("beforeend", '<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>');
+  }
+  const status = [locked && words.locked, cleared && words.cleared].filter(Boolean).join(", ");
+  button.setAttribute("aria-label", digits(i + 1) + " " + title + (status ? ", " + status : ""));
+  button.setAttribute("aria-pressed", String(selected));
+  return button;
 }
 
 function filmstrip(tutorial, current) {
@@ -27178,28 +27206,10 @@ function filmstrip(tutorial, current) {
   nav.replaceChildren();
   frames.forEach((frame, i) => {
     const n = tutorial ? lessonOrder[i] : order[i];
-    const button = document.createElement("button");
-    const thumb = document.createElement("canvas");
-    thumb.width = 222;
-    thumb.height = 148;
-    if (ready) (tutorial ? lessonPhoto : streetPhoto)(thumb.getContext("2d"), n);
-    const num = document.createElement("span");
-    num.textContent = digits(i + 1);
-    button.append(thumb, num);
     const locked = tutorial ? !logbook.lessonAvailable(n) : n!==Journey.id && !logbook.available(n);
     const cleared = !tutorial && (n===Journey.id ? rideJournal().available() : logbook.cleared(n));
-    if (locked) {
-      button.disabled = tutorial;
-      button.className = "locked";
-      button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
-    }
-    if (cleared) {
-      button.classList.add("cleared");
-      button.insertAdjacentHTML("beforeend", '<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>');
-    }
-    const status = [locked && words.locked, cleared && words.cleared].filter(Boolean).join(", ");
-    button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name) + (status ? ", " + status : ""));
-    button.setAttribute("aria-pressed", String(n === current));
+    const button = filmFrame(i, tutorial ? frame[0] : frame.name, n === current, locked, cleared,
+      g => (tutorial ? lessonPhoto : streetPhoto)(g, n), tutorial);
     button.onclick = () => {
       if (tutorial) guidePage(n);
       else chapterCard(n);
@@ -36068,7 +36078,7 @@ function resizeCabin() {
 }
 new ResizeObserver(resizeCabin).observe(cab);
 new ResizeObserver(revealVolume).observe(el("volumes"));
-for (const id of ["chapters","lessons"])
+for (const id of ["chapters","lessons","naoChapters"])
   new ResizeObserver(() => revealChapter(el(id))).observe(el(id));
 const closeButton = el("close");
 const art = {};
@@ -39748,7 +39758,7 @@ const NaoStory = (() => {
       segments:hold||stop?1:n,band:hold?s.hold/(s.hold+s.band):null});
   }
   function render(){
-    if(!present)return;
+    if(!present||!menu.hidden)return;
     rect("#060506");
     if(episode===4&&v?.phase!=="breach")threadScene();
     else if(episode===3&&v?.phase!=="breach")mirrorScene();
@@ -39898,7 +39908,7 @@ const NaoStory = (() => {
     el("naoLine").classList.remove("aftermath");
     shut.setAttribute("aria-label",words.close);
     set(el("naoCount").querySelector("small"),"/"+engine.goal);
-    slate();render();
+    chapterMenu();
   }
   function ui(){
     const p=v.phase,c=v.call;
@@ -39907,7 +39917,7 @@ const NaoStory = (() => {
     const jam=p==="struggle";
     if(p==="done"||p==="lost"){
       if(!logbook.testing)book.finish(v);
-      slate();return;
+      chapterMenu();return;
     }
     if(episode===3||episode===4)return trialUI();
     if(episode===2)return belowUI();
@@ -39950,37 +39960,69 @@ const NaoStory = (() => {
       cue.hidden=true;shut.classList.remove("wait");
     }
   }
-  function slate(){
+  // Use the same film frames, 15-bit prints and seals as the Keeper archive.
+  const strip=el("naoChapters"),menu=el("naoSlate"),guide=el("naoGuide");
+  const stills=[
+    ["naoFirst","naoFire",2],["naoSecond","naoReturn",0],
+    ["naoThird","naoBelow",0],["naoFourth","naoMirror",2],
+    ["naoFifth","naoThread",0]
+  ];
+  function chapterStill(ctx,i){
+    const [,sheet,tile]=stills[i],image=art[sheet];
+    const w=image.width/2,h=image.height/2;
+    const width=Math.min(w-8,(h-8)*1.5),height=width/1.5;
+    // The telephone and thread portraits place Nao's eyes in the upper fifth.
+    const top=(tile>>1)*h+(i===2||i===4?4:(h-height)/2);
+    ctx.drawImage(image,(tile%2+.5)*w-width/2,top,
+      width,height,0,0,ctx.canvas.width,ctx.canvas.height);
+  }
+  function instructions(show){
+    el("naoSetup").hidden=show;
+    el("naoRule").hidden=el("naoCalm").hidden=!show;
+    guide.setAttribute("aria-expanded",String(show));
+    set(guide,show?words.backLabel:words.guide);
+  }
+  guide.onclick=()=>instructions(el("naoRule").hidden);
+  strip.onkeydown=e=>{
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+    e.preventDefault();
+    strip.children[episode+(e.key==="ArrowLeft"?-1:1)]?.click();
+  };
+  function chapterMenu(){
     liftFinger(true);
     const lost=v?.phase==="lost",done=v?.phase==="done";
     film.pause();fx.stopEffects();
-    el("naoSlate").hidden=false;
+    menu.hidden=false;
+    tools.hidden=true;
     for(const id of ["naoSkip","naoLine","naoFloor","naoCount","naoHands","naoEcho","naoSignal","naoFuses","cadence"])el(id).hidden=true;
-    const limit=engine.goal;
-    const locked=!unlocked();
-    for(const [i,id] of ["naoFirst","naoSecond","naoThird","naoFourth","naoFifth"].entries()){
-      const button=el(id);
-      const mark=books[i].best!=null?" ✓":"";
-      set(button.firstElementChild,words.chapter(digits(i+1))+mark);
-      button.dataset.number=digits(i+1)+mark;
-      button.setAttribute("aria-label",button.firstElementChild.textContent);
-      if(i)button.classList.toggle("locked",!unlocked(i));
-      button.setAttribute("aria-pressed",String(i===episode));
-    }
+    const limit=engine.goal,locked=!unlocked();
+    menu.classList.toggle("locked",locked);
+    strip.replaceChildren(...translations.map((texts,i)=>{
+      const button=filmFrame(i,texts[document.documentElement.lang].title,i===episode,
+        !unlocked(i),books[i].best!=null,ctx=>chapterStill(ctx,i));
+      button.id=stills[i][0];
+      button.onclick=()=>{
+        select(i);
+        strip.children[i].focus({preventScroll:true});
+      };
+      return button;
+    }));
+    chapterPrint(el("naoPhoto"),episode,chapterStill,translations[episode].ja.title,reelNumerals[episode]);
+    startDrizzle(el("naoDrizzle"),()=>room.open&&!menu.hidden);
     el("naoPlay").disabled=locked;
-    set(el("naoChapter"),words.naoTitle+"   /   "+words.chapter(digits(episode+1)));
+    slate("naoChapter",words.chapter(digits(episode+1)),locked?words.locked:words.naoTitle);
     set(el("naoTitle"),copy.title);set(el("naoSite"),copy.place);
+    el("naoSetup").classList.toggle("note",locked);
     set(el("naoSetup"),locked?copy.lock:lost?(v.ejected?copy.ejected:copy.lost):done?copy.years:copy.setup);
-    for(const id of ["Rule","Calm"]){
-      const box=el("nao"+id);
-      box.hidden=!!v||locked;
-      set(box,copy[id.toLowerCase()]);
-    }
-    set(el("naoRecord"),v?copy.saved+"   "+v.saved+" / "+limit:
+    set(el("naoRule"),locked?"":copy.rule);
+    set(el("naoCalm"),locked?"":copy.calm);
+    instructions(false);
+    set(el("naoRecord"),lost||done?copy.saved+"   "+v.saved+" / "+limit:
       locked||book.best==null?"":"✓  "+copy.best+"   "+book.best+" / "+limit);
     set(el("naoPlay"),lost?words.retry:done?words.replay:words.start);
     el("naoPlay").focus({preventScroll:true});
-    el("naoSlate").scrollTop=0;
+    menu.scrollTop=0;
+    revealChapter(strip);
   }
   function advance(dt){
     if(!room.open||!el("naoSlate").hidden)return;
@@ -40001,7 +40043,7 @@ const NaoStory = (() => {
     if(!room.open || el("naoSlate").hidden || !naoUnlocked() || !unlocked())return;
     const retry=v?.phase==="lost";
     v=engine.begin(Math.random,reduced);
-    el("naoSlate").hidden=true;
+    menu.hidden=true;tools.hidden=false;
     fx.init();fx.building(episode?0:9);
     if(retry)engine.skip(v,sound);
     else if(!episode){
@@ -40021,7 +40063,7 @@ const NaoStory = (() => {
     try{if(!logbook.testing)storage=localStorage}catch{}
     books=episodes.map((e,i)=>NaoLift.journal(storage,"pleaseopen.nao."+(i+1),e.goal));
     v=null;
-    room.append(tools,cue);tools.hidden=false;
+    room.append(tools,cue);tools.hidden=true;
     rabbit.setAttribute("aria-label",copy.hug);
     rabbit.title=copy.hug+"  ↑";
     shut.title=words.close+"  ␣";
@@ -40050,14 +40092,13 @@ const NaoStory = (() => {
   }
   el("naoCount").prepend(el("count").firstElementChild.cloneNode(true));
   el("naoStory").onclick=open;
-  el("naoFirst").onclick=()=>select(0);
-  el("naoSecond").onclick=()=>select(1);
-  el("naoThird").onclick=()=>select(2);
-  el("naoFourth").onclick=()=>select(3);
-  el("naoFifth").onclick=()=>select(4);
   el("naoPlay").onclick=start;
   el("naoBack").onclick=back;
-  room.oncancel=e=>{e.preventDefault();back()};
+  room.oncancel=e=>{
+    e.preventDefault();
+    if(!menu.hidden&&!el("naoRule").hidden){instructions(false);guide.focus()}
+    else back();
+  };
   el("naoSkip").onclick=()=>{
     engine.skip(v,sound);advance(0);
   };

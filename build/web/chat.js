@@ -195,13 +195,14 @@
     const page = modal?.id || state;
     const playing = ["visit","travel","platform"].includes(page) && $("playChat").checked;
     // The result dialog may already be closed while its close event is pending.
-    const archive = !!modal && ["story","result"].includes(page);
+    const naoMenu = page==="naoRun" && !$("naoSlate").hidden;
+    const archive = naoMenu || !!modal && ["story","result"].includes(page);
     if (inGame && chat.open && !playing && page!=="settingsPanel") chat.close();
     const header = page==="vault" && modal.querySelector("header");
     const enabled = !!header || page==="menu" || archive || playing;
     radio.hidden = !enabled || !$("floatChat").checked;
     radio.style.visibility = chat.open ? "hidden" : "";
-    const host = archive ? modal : page==="menu" ? menuTools : document.body;
+    const host = naoMenu ? $("naoSlate") : archive ? modal : page==="menu" ? menuTools : document.body;
     if (corner.parentElement!==host) host.append(corner);
     if (header) header.insertBefore(radio,header.lastElementChild);
     else if (page==="menu") menuTools.insertBefore(radio,$("settingsButton"));
@@ -235,7 +236,8 @@
   }};
   const observer = new MutationObserver(place);
   dialogs.forEach(d=>observer.observe(d,{attributes:true,attributeFilter:["open"]}));
-  observer.observe($("menu"),{attributes:true,attributeFilter:["hidden"]});
+  for (const id of ["menu","naoSlate"])
+    observer.observe($(id),{attributes:true,attributeFilter:["hidden"]});
   new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
   options.forEach(id=>{
     const field = $(id), range = field.type==="range";

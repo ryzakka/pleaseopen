@@ -145,14 +145,14 @@ function witnessPhoto(g,n){
   g.drawImage(img,(tile%3+.5)*tw-crop/2,Math.floor(tile/3)*th+3,crop,th-6,0,0,w,h);
 }
 function printStill(screen, n, tutorial = false, interior = false) {
+  const photo = interior==="witness" ? witnessPhoto : interior ? hallPhoto : tutorial ? lessonPhoto : streetPhoto;
+  printPhoto(screen, n, photo);
+}
+function printPhoto(screen, n, photo) {
   const scene = document.createElement("canvas");
   scene.width = 756;
   scene.height = 504;
-  const g = scene.getContext("2d");
-  if (interior==="witness") witnessPhoto(g,n);
-  else if (interior) hallPhoto(g, n);
-  else if (tutorial) lessonPhoto(g, n);
-  else streetPhoto(g, n);
+  photo(scene.getContext("2d"), n);
   makeDisplay(screen, scene, 1.35, true, 504)();
 }
 function slate(id, left, right) {
@@ -162,6 +162,12 @@ const reelNumerals = [..."一二三四五六七八九十","十一","十二","十
 const lessonInscriptions = ["乗客", "幽霊", "閉扉", "閉店後", "終バス", "終電","天井裏","新幹線","人形","障子","索道","乗換","霧の宿","鏡像"];
 if (typeof module !== "undefined") Object.assign(module.exports,{reelNumerals, lessonInscriptions});
 function setPrint(canvas, n, tutorial) {
+  const kanji = tutorial ? lessonInscriptions[n]
+    : n === Journey.id ? "最後の旅" : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
+  const number = !tutorial && n===Journey.id ? "二十" : reelNumerals[tutorial?lessonOrder.indexOf(n):chapterNumber(n)-1];
+  chapterPrint(canvas,n,tutorial?lessonPhoto:streetPhoto,kanji,number);
+}
+function chapterPrint(canvas,n,photo,kanji,number) {
   const frame = canvas.parentElement;
   let inscription = frame.querySelector(".inscription");
   if (!inscription) {
@@ -170,25 +176,23 @@ function setPrint(canvas, n, tutorial) {
     inscription.lang = "ja";
     frame.append(inscription);
   }
-  const kanji = tutorial ? lessonInscriptions[n]
-    : n === Journey.id ? "最後の旅" : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = !tutorial && n===Journey.id ? "二十" : reelNumerals[tutorial?lessonOrder.indexOf(n):chapterNumber(n)-1];
+  seal.textContent = number;
   if (seal.textContent.length > 1) seal.style.height = "2.5em";
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
-  printStill(canvas, n, tutorial);
+  printPhoto(canvas, n, photo);
   if (!reduced) canvas.animate([{opacity: 0.23}, {opacity: 1}], {duration: 360});
 }
 
 let lessonIndex = 0;
 let drizzleFrame;
-function startDrizzle() {
+function startDrizzle(canvas=el("drizzle"), active=()=>el("story").open) {
   if (reduced) return;
-  const g = el("drizzle").getContext("2d");
+  const g = canvas.getContext("2d");
   let last = 0;
   function tick(now) {
-    if (!el("story").open) return;
+    if (!active()) return;
     if (now - last >= 60) {
       drawRain(g, now / 1000);
       last = now;
@@ -197,6 +201,30 @@ function startDrizzle() {
   }
   cancelAnimationFrame(drizzleFrame);
   drizzleFrame = requestAnimationFrame(tick);
+}
+
+function filmFrame(i, title, selected, locked, cleared, draw, disableLocked = false) {
+  const button = document.createElement("button");
+  const thumb = document.createElement("canvas");
+  thumb.width = 222;
+  thumb.height = 148;
+  if (ready) draw(thumb.getContext("2d"));
+  const num = document.createElement("span");
+  num.textContent = digits(i + 1);
+  button.append(thumb, num);
+  if (locked) {
+    button.disabled = disableLocked;
+    button.className = "locked";
+    button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
+  }
+  if (cleared) {
+    button.classList.add("cleared");
+    button.insertAdjacentHTML("beforeend", '<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>');
+  }
+  const status = [locked && words.locked, cleared && words.cleared].filter(Boolean).join(", ");
+  button.setAttribute("aria-label", digits(i + 1) + " " + title + (status ? ", " + status : ""));
+  button.setAttribute("aria-pressed", String(selected));
+  return button;
 }
 
 function filmstrip(tutorial, current) {
@@ -215,28 +243,10 @@ function filmstrip(tutorial, current) {
   nav.replaceChildren();
   frames.forEach((frame, i) => {
     const n = tutorial ? lessonOrder[i] : order[i];
-    const button = document.createElement("button");
-    const thumb = document.createElement("canvas");
-    thumb.width = 222;
-    thumb.height = 148;
-    if (ready) (tutorial ? lessonPhoto : streetPhoto)(thumb.getContext("2d"), n);
-    const num = document.createElement("span");
-    num.textContent = digits(i + 1);
-    button.append(thumb, num);
     const locked = tutorial ? !logbook.lessonAvailable(n) : n!==Journey.id && !logbook.available(n);
     const cleared = !tutorial && (n===Journey.id ? rideJournal().available() : logbook.cleared(n));
-    if (locked) {
-      button.disabled = tutorial;
-      button.className = "locked";
-      button.insertAdjacentHTML("beforeend", '<svg aria-hidden="true"><use href="#lock"/></svg>');
-    }
-    if (cleared) {
-      button.classList.add("cleared");
-      button.insertAdjacentHTML("beforeend", '<svg class="check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>');
-    }
-    const status = [locked && words.locked, cleared && words.cleared].filter(Boolean).join(", ");
-    button.setAttribute("aria-label", digits(i + 1) + " " + (tutorial ? frame[0] : frame.name) + (status ? ", " + status : ""));
-    button.setAttribute("aria-pressed", String(n === current));
+    const button = filmFrame(i, tutorial ? frame[0] : frame.name, n === current, locked, cleared,
+      g => (tutorial ? lessonPhoto : streetPhoto)(g, n), tutorial);
     button.onclick = () => {
       if (tutorial) guidePage(n);
       else chapterCard(n);

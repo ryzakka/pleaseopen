@@ -24,7 +24,7 @@ function resizeCabin() {
 }
 new ResizeObserver(resizeCabin).observe(cab);
 new ResizeObserver(revealVolume).observe(el("volumes"));
-for (const id of ["chapters","lessons"])
+for (const id of ["chapters","lessons","naoChapters"])
   new ResizeObserver(() => revealChapter(el(id))).observe(el(id));
 const closeButton = el("close");
 const art = {};

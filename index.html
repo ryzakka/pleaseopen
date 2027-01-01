@@ -200,7 +200,7 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.56.0</span>
+        <span class="release">v1.56.1</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -376,20 +376,30 @@
     <dialog id="naoRun" aria-labelledby="naoName">
       <canvas id="naoView" aria-hidden="true"></canvas>
       <video id="naoFilm" data-src="assets/tiga-ketukan.mp4" preload="none" muted playsinline hidden></video>
-      <div id="naoSlate">
-        <div id="naoPage">
-          <div id="naoChapters"><button id="naoFirst"><span></span></button><button id="naoSecond"><span></span><svg aria-hidden="true"><use href="#lock"/></svg></button><button id="naoThird"><span></span><svg aria-hidden="true"><use href="#lock"/></svg></button><button id="naoFourth"><span></span><svg aria-hidden="true"><use href="#lock"/></svg></button><button id="naoFifth"><span></span><svg aria-hidden="true"><use href="#lock"/></svg></button></div>
-          <div id="naoChapter"></div>
-          <h2 id="naoTitle"></h2>
-          <div id="naoSite"></div>
-          <p id="naoSetup"></p>
-          <p id="naoRule"></p>
-          <p id="naoCalm"></p>
-          <div id="naoRecord"></div>
-          <div class="naoChoices">
-            <button id="naoPlay" autofocus></button>
-            <button id="naoBack" data-text="backLabel"></button>
+      <div id="naoSlate" class="archive chapterPicker">
+        <div class="layout">
+          <div class="panorama" aria-hidden="true">
+            <canvas id="naoPhoto"></canvas>
+            <canvas id="naoDrizzle" width="756" height="504"></canvas>
           </div>
+          <header>
+            <h2><svg aria-hidden="true"><use href="#mark"/></svg><span data-text="select"></span></h2>
+            <button id="naoBack"><svg aria-hidden="true"><use href="#return"/></svg><span data-text="selectStory"></span></button>
+          </header>
+          <div class="caption" aria-live="polite">
+            <div class="slate" id="naoChapter"></div>
+            <h3 id="naoTitle"></h3>
+            <div class="site" id="naoSite"></div>
+            <p id="naoSetup"></p>
+            <p id="naoRule" hidden></p>
+            <p id="naoCalm" class="note" hidden></p>
+            <div class="actions">
+              <button id="naoPlay" class="primary" autofocus></button>
+              <button id="naoGuide" class="chapterGuide" aria-expanded="false" aria-controls="naoRule naoCalm" data-text="guide"></button>
+              <span id="naoRecord"></span>
+            </div>
+          </div>
+          <nav class="filmstrip chapterFrames" id="naoChapters" data-label="select"></nav>
         </div>
       </div>
       <button id="naoSkip" data-text="skip" hidden></button>
@@ -404,7 +414,7 @@
         <button id="naoShut" data-label="close"><svg aria-hidden="true" viewBox="0 0 28 28"><use href="#cue-close"/></svg></button>
       </div>
     </dialog>
-    <dialog id="story" class="archive" data-label="select">
+    <dialog id="story" class="archive chapterPicker" data-label="select">
       <div class="layout">
         <div class="panorama" aria-hidden="true">
           <canvas id="photo"></canvas>
@@ -423,11 +433,11 @@
           <p class="note" id="warning"></p>
           <div class="actions">
             <button id="enter" class="primary" autofocus></button>
-            <button id="chapterGuide" data-text="guide" hidden></button>
+            <button id="chapterGuide" class="chapterGuide" data-text="guide" hidden></button>
             <span id="record"></span>
           </div>
         </div>
-        <nav class="filmstrip" id="chapters" data-label="select"></nav>
+        <nav class="filmstrip chapterFrames" id="chapters" data-label="select"></nav>
       </div>
     </dialog>
     <dialog id="trainer" data-label="practice">

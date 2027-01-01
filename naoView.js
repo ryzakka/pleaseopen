@@ -772,7 +772,7 @@ const NaoStory = (() => {
       segments:hold||stop?1:n,band:hold?s.hold/(s.hold+s.band):null});
   }
   function render(){
-    if(!present)return;
+    if(!present||!menu.hidden)return;
     rect("#060506");
     if(episode===4&&v?.phase!=="breach")threadScene();
     else if(episode===3&&v?.phase!=="breach")mirrorScene();
@@ -922,7 +922,7 @@ const NaoStory = (() => {
     el("naoLine").classList.remove("aftermath");
     shut.setAttribute("aria-label",words.close);
     set(el("naoCount").querySelector("small"),"/"+engine.goal);
-    slate();render();
+    chapterMenu();
   }
   function ui(){
     const p=v.phase,c=v.call;
@@ -931,7 +931,7 @@ const NaoStory = (() => {
     const jam=p==="struggle";
     if(p==="done"||p==="lost"){
       if(!logbook.testing)book.finish(v);
-      slate();return;
+      chapterMenu();return;
     }
     if(episode===3||episode===4)return trialUI();
     if(episode===2)return belowUI();
@@ -974,37 +974,69 @@ const NaoStory = (() => {
       cue.hidden=true;shut.classList.remove("wait");
     }
   }
-  function slate(){
+  // Use the same film frames, 15-bit prints and seals as the Keeper archive.
+  const strip=el("naoChapters"),menu=el("naoSlate"),guide=el("naoGuide");
+  const stills=[
+    ["naoFirst","naoFire",2],["naoSecond","naoReturn",0],
+    ["naoThird","naoBelow",0],["naoFourth","naoMirror",2],
+    ["naoFifth","naoThread",0]
+  ];
+  function chapterStill(ctx,i){
+    const [,sheet,tile]=stills[i],image=art[sheet];
+    const w=image.width/2,h=image.height/2;
+    const width=Math.min(w-8,(h-8)*1.5),height=width/1.5;
+    // The telephone and thread portraits place Nao's eyes in the upper fifth.
+    const top=(tile>>1)*h+(i===2||i===4?4:(h-height)/2);
+    ctx.drawImage(image,(tile%2+.5)*w-width/2,top,
+      width,height,0,0,ctx.canvas.width,ctx.canvas.height);
+  }
+  function instructions(show){
+    el("naoSetup").hidden=show;
+    el("naoRule").hidden=el("naoCalm").hidden=!show;
+    guide.setAttribute("aria-expanded",String(show));
+    set(guide,show?words.backLabel:words.guide);
+  }
+  guide.onclick=()=>instructions(el("naoRule").hidden);
+  strip.onkeydown=e=>{
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+    e.preventDefault();
+    strip.children[episode+(e.key==="ArrowLeft"?-1:1)]?.click();
+  };
+  function chapterMenu(){
     liftFinger(true);
     const lost=v?.phase==="lost",done=v?.phase==="done";
     film.pause();fx.stopEffects();
-    el("naoSlate").hidden=false;
+    menu.hidden=false;
+    tools.hidden=true;
     for(const id of ["naoSkip","naoLine","naoFloor","naoCount","naoHands","naoEcho","naoSignal","naoFuses","cadence"])el(id).hidden=true;
-    const limit=engine.goal;
-    const locked=!unlocked();
-    for(const [i,id] of ["naoFirst","naoSecond","naoThird","naoFourth","naoFifth"].entries()){
-      const button=el(id);
-      const mark=books[i].best!=null?" ✓":"";
-      set(button.firstElementChild,words.chapter(digits(i+1))+mark);
-      button.dataset.number=digits(i+1)+mark;
-      button.setAttribute("aria-label",button.firstElementChild.textContent);
-      if(i)button.classList.toggle("locked",!unlocked(i));
-      button.setAttribute("aria-pressed",String(i===episode));
-    }
+    const limit=engine.goal,locked=!unlocked();
+    menu.classList.toggle("locked",locked);
+    strip.replaceChildren(...translations.map((texts,i)=>{
+      const button=filmFrame(i,texts[document.documentElement.lang].title,i===episode,
+        !unlocked(i),books[i].best!=null,ctx=>chapterStill(ctx,i));
+      button.id=stills[i][0];
+      button.onclick=()=>{
+        select(i);
+        strip.children[i].focus({preventScroll:true});
+      };
+      return button;
+    }));
+    chapterPrint(el("naoPhoto"),episode,chapterStill,translations[episode].ja.title,reelNumerals[episode]);
+    startDrizzle(el("naoDrizzle"),()=>room.open&&!menu.hidden);
     el("naoPlay").disabled=locked;
-    set(el("naoChapter"),words.naoTitle+"   /   "+words.chapter(digits(episode+1)));
+    slate("naoChapter",words.chapter(digits(episode+1)),locked?words.locked:words.naoTitle);
     set(el("naoTitle"),copy.title);set(el("naoSite"),copy.place);
+    el("naoSetup").classList.toggle("note",locked);
     set(el("naoSetup"),locked?copy.lock:lost?(v.ejected?copy.ejected:copy.lost):done?copy.years:copy.setup);
-    for(const id of ["Rule","Calm"]){
-      const box=el("nao"+id);
-      box.hidden=!!v||locked;
-      set(box,copy[id.toLowerCase()]);
-    }
-    set(el("naoRecord"),v?copy.saved+"   "+v.saved+" / "+limit:
+    set(el("naoRule"),locked?"":copy.rule);
+    set(el("naoCalm"),locked?"":copy.calm);
+    instructions(false);
+    set(el("naoRecord"),lost||done?copy.saved+"   "+v.saved+" / "+limit:
       locked||book.best==null?"":"✓  "+copy.best+"   "+book.best+" / "+limit);
     set(el("naoPlay"),lost?words.retry:done?words.replay:words.start);
     el("naoPlay").focus({preventScroll:true});
-    el("naoSlate").scrollTop=0;
+    menu.scrollTop=0;
+    revealChapter(strip);
   }
   function advance(dt){
     if(!room.open||!el("naoSlate").hidden)return;
@@ -1025,7 +1057,7 @@ const NaoStory = (() => {
     if(!room.open || el("naoSlate").hidden || !naoUnlocked() || !unlocked())return;
     const retry=v?.phase==="lost";
     v=engine.begin(Math.random,reduced);
-    el("naoSlate").hidden=true;
+    menu.hidden=true;tools.hidden=false;
     fx.init();fx.building(episode?0:9);
     if(retry)engine.skip(v,sound);
     else if(!episode){
@@ -1045,7 +1077,7 @@ const NaoStory = (() => {
     try{if(!logbook.testing)storage=localStorage}catch{}
     books=episodes.map((e,i)=>NaoLift.journal(storage,"pleaseopen.nao."+(i+1),e.goal));
     v=null;
-    room.append(tools,cue);tools.hidden=false;
+    room.append(tools,cue);tools.hidden=true;
     rabbit.setAttribute("aria-label",copy.hug);
     rabbit.title=copy.hug+"  ↑";
     shut.title=words.close+"  ␣";
@@ -1074,14 +1106,13 @@ const NaoStory = (() => {
   }
   el("naoCount").prepend(el("count").firstElementChild.cloneNode(true));
   el("naoStory").onclick=open;
-  el("naoFirst").onclick=()=>select(0);
-  el("naoSecond").onclick=()=>select(1);
-  el("naoThird").onclick=()=>select(2);
-  el("naoFourth").onclick=()=>select(3);
-  el("naoFifth").onclick=()=>select(4);
   el("naoPlay").onclick=start;
   el("naoBack").onclick=back;
-  room.oncancel=e=>{e.preventDefault();back()};
+  room.oncancel=e=>{
+    e.preventDefault();
+    if(!menu.hidden&&!el("naoRule").hidden){instructions(false);guide.focus()}
+    else back();
+  };
   el("naoSkip").onclick=()=>{
     engine.skip(v,sound);advance(0);
   };
