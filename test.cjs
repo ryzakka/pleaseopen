@@ -11084,3 +11084,92 @@ test("Both story strips keep locked previews selectable, cleared stamps and loca
     assert.equal(ctx.filmFrame(4,title,false,true,false,()=>{},true).disabled,true);
   }
 });
+
+const Panes=require("./panes.js");
+test("Nao VI requires all five earlier chapters, respects zero scores and has six complete scripts",()=>{
+  const packs=require("./panesText.js");
+  assert.deepEqual(Object.keys(packs).sort(),Object.keys(languages).sort());
+  for(const pack of Object.values(packs)){
+    assert.deepEqual(Object.keys(pack),Object.keys(packs.id));
+    assert.ok(Object.values(pack).every(s=>s?.trim()));
+  }
+  const books=Array.from({length:6},()=>({best:0}));
+  for(let i=0;i<6;i++){
+    books[i].best=null;
+    assert.equal(Below.unlocked(books,5,false),i===5);
+    assert.equal(Below.unlocked(books,5,true),true);
+    books[i].best=0;
+  }
+  const saved=new Map([["pleaseopen.nao.5","7"]]);
+  const book=NaoLift.journal({getItem:k=>saved.get(k),setItem:(k,n)=>saved.set(k,n)},"pleaseopen.nao.6",Panes.goal);
+  for(const [phase,n] of [["done",8],["done",3],["lost",10]])book.finish({phase,saved:n});
+  assert.equal(book.best,8);assert.equal(saved.get("pleaseopen.nao.5"),"7");
+});
+test("Two panes descend to the lobby on 200 playable routes with tighter late cues and matching knocks",()=>{
+  const variants=new Set(),effects=new Set();
+  for(let seed=0;seed<200;seed++){
+    const v=Panes.begin(naoSeed(seed)),dt=[.016,.033,.05][seed%3];
+    const emit=(name,k)=>{
+      if(name==="pane"){
+        assert.equal(k,v.step.keys[v.hit]?0:1);
+        effects.add(k);
+      }
+    };
+    const last=v.line.at(-1);
+    assert.equal(v.line.length,10);assert.equal(last.floor,1);
+    assert.equal(last.steps.length,6);assert.equal(v.line[0].steps.length,3);
+    assert.ok(last.steps.some(s=>s.kind==="b"&&s.band<=.241));
+    assert.ok(last.steps.some(s=>s.kind==="t"&&s.keys.length>=6));
+    for(let j=1;j<v.line.length;j++)assert.ok(v.line[j-1].floor>v.line[j].floor);
+    variants.add(v.line.map(c=>c.floor).join());
+    if(seed%2)Panes.skip(v,emit);
+    for(let i=0;i<12000&&v.phase!=="done";i++){
+      if(v.phase==="sign"){
+        const s=v.step,key=s.keys[v.hit];
+        if(s.kind==="t"&&v.time>=.4+.2*v.hit||s.kind==="b"&&v.time>=s.beat+.11||
+           s.kind==="h"&&v.held===null&&v.time>=.4)Panes.press(v,emit,key);
+        if(v.held!==null&&v.time-v.held>=s.hold+.12)Panes.release(v,emit);
+      }
+      if(seed%2&&v.phase==="ending")Panes.skip(v,emit);
+      Panes.tick(v,dt,emit);
+    }
+    assert.deepEqual([v.phase,v.saved,v.floor,v.chances],["done",10,1,2]);
+  }
+  assert.ok(variants.size>180);assert.equal(effects.size,2);
+});
+test("Wrong-side lunges pin the cracked pane until a perfect counter and repeat the missed command",()=>{
+  const v=Panes.begin(naoSeed(690)),emit=()=>{};
+  Panes.skip(v,emit);Panes.tick(v,2,emit);
+  const original=v.step;
+  for(let i=0;i<2;i++){
+    Panes.press(v,emit,!original.keys[0]);
+    assert.equal(v.phase,"snag");assert.equal(v.chances,1-i);
+    Panes.tick(v,.3,emit);Panes.tick(v,.25,emit);assert.equal(v.pressure[v.struck],1);
+    for(const key of v.rescue.keys){
+      assert.equal(v.pressure[v.struck],1);
+      Panes.press(v,emit,key);Panes.tick(v,.18,emit);
+    }
+    assert.equal(v.phase,"retry");
+    Panes.tick(v,.75,emit);
+    assert.equal(v.phase,"sign");assert.equal(v.step,original);assert.equal(v.hit,0);
+  }
+  Panes.press(v,emit,!original.keys[0]);
+  assert.equal(v.phase,"breach");Panes.tick(v,2,emit);
+  assert.equal(v.phase,"lost");
+});
+test("Silence, late or early release, missed beats and wrong rescue arrows cannot be bypassed",()=>{
+  const emit=()=>{};
+  for(const mode of ["stop","overhold","early","premature","idle"]){
+    const v=Panes.begin(naoSeed(3));
+    Panes.skip(v,emit);Panes.tick(v,2,emit);
+    v.step=v.line.flatMap(c=>c.steps).find(s=>s.kind===(mode==="stop"?"s":mode==="premature"?"b":"h"));
+    if(mode!=="idle")Panes.press(v,emit,v.step.keys[0]);
+    if(mode==="early")Panes.release(v,emit);
+    if(mode==="idle"||mode==="overhold")Panes.tick(v,v.step.limit+.01,emit);
+    assert.equal(v.phase,"snag");
+    Panes.tick(v,.3,emit);
+    if(mode==="idle")Panes.tick(v,v.rescue.limit,emit);
+    else Panes.press(v,emit,!v.rescue.keys[0]);
+    assert.equal(v.phase,"breach");
+  }
+});

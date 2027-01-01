@@ -3214,3 +3214,15 @@ header > #radio svg {width:19px;height:19px}
 #naoSignal.reply b {background:#ffcf84}
 #naoFuses {position:absolute;left:var(--inset);bottom:calc(var(--foot) + clamp(22px,3.8vmin,34px));
   font:clamp(12px,1.95vmin,19px)/1.3 Mono,var(--cjk),monospace;color:#f6b282;text-shadow:0 1px 4px black}
+
+/* Two independent panes. Leave the middle free for the arrow sequence. */
+#naoRun.panes #naoHands {left:var(--inset);justify-content:space-between;pointer-events:none}
+#naoRun.panes #naoHands button {width:var(--knob);height:var(--knob);pointer-events:auto}
+#naoRun.panes #naoCount,#naoRun.panes #naoFuses {bottom:auto;left:auto;right:var(--inset)}
+#naoRun.panes #naoCount {top:var(--top);font-size:clamp(12px,2vmin,20px)}
+#naoRun.panes #naoFuses {top:calc(var(--top) + clamp(18px,2.8vmin,30px))}
+#naoRun.panes #naoLine {max-width:88vw}
+#naoRun.panes #cueOrder i {width:clamp(12px,2.1vw,26px)}
+@media(max-width:520px){
+  #naoRun.panes #naoCount,#naoRun.panes #naoFuses {font-size:11px}
+}

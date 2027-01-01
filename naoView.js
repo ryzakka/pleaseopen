@@ -349,7 +349,7 @@ const NaoStory = (() => {
   }
   // Passenger lift, twenty years later. Retain Kuroda's paired steel
   // doors, but put the horizon at adult eye height.
-  const episodes=[NaoLift,NaoAscent,NaoBelow,NaoMirror,NaoThread],translations=[NaoText,AscentText,BelowText,MirrorText,ThreadText];
+  const episodes=[NaoLift,NaoAscent,NaoBelow,NaoMirror,NaoThread,NaoPanes],translations=[NaoText,AscentText,BelowText,MirrorText,ThreadText,PanesText];
   let episode=0,engine=NaoLift,books,car;
   const panel=document.createElement("canvas");
   function destinations(next){
@@ -738,6 +738,153 @@ const NaoStory = (() => {
     if(shifting)dark((c.blackout?.98:.47)*smooth(1-Math.abs(t-.46)/.44));
     if(danger)dark(.13+wobble(t*22,.11));
   }
+  function paneReflection(k,x,width){
+    const p=v.phase,t=v.time,u=v.pressure[k],age=v.age;
+    const side=k?1:-1,close=smooth((u-.55)/.34);
+    const focus=p==="sign"&&v.step.kind!=="s"&&v.step.keys[v.hit]===!k;
+    const travel=p==="travel",fade=travel?smooth((t-v.duration+.82)/.68):p==="clear"?1-smooth(t/.52):1;
+    g.save();
+    g.beginPath();g.rect(x-width/2,18,width,368);g.clip();
+    g.translate(x-centre,0);
+    plate(art.naoPanes,1,2,2,1,.5,.5,540);
+    if(travel){
+      const a=1-fade;
+      rect("#030509",centre-width/2,0,width,540);
+      g.globalAlpha=a;
+      for(let j=-1;j<=1;j++){
+        const y=540*((t*1.8)%1+j);
+        g.drawImage(art.naoHall,3,3,art.naoHall.width/2-6,art.naoHall.height/2-6,centre-270,y,540,540);
+      }
+      g.globalAlpha=fade;
+      plate(art.naoPanes,1,2,2,1,.5,.5,540);
+      g.globalAlpha=1;
+    }
+    const depth=1/(1.55-1.02*u),stride=u*12.57;
+    const bob=wobble(stride*2,4)+wobble(age*4,1.5);
+    const px=centre+side*(1-u)*width*.12+wobble(stride,4);
+    const crawl=k&&v.call.crawl;
+    const foot=212+depth*200+bob;
+    g.globalAlpha=fade*(1-close);
+    if(crawl)spriteAt(cut(5),px,foot,depth*209,wobble(stride,.05),true);
+    else if(k){
+      const pose=u<.42?evac("injured",Math.floor(u*9)%3):evac("selfish",1);
+      spriteAt(pose,px,foot,depth*298,wobble(stride,.033),true);
+    }else{
+      const turn=v.call.side&&u<.14;
+      const pose=turn?cut(3):Math.cos(stride)<0?[art.homecoming,677,6,204,493,Math.sin(stride)<0]:cut(4);
+      spriteAt(pose,px,foot,depth*225,wobble(stride,.028)-.04*u,true);
+    }
+    if(close>0){
+      g.globalAlpha=fade*close;
+      const sz=336+u*69+wobble(age*6,5);
+      const left=k?.66:.57;
+      const tile=k?art.naoPanes:art.naoMirror;
+      const sw=tile.width/2,sh=tile.height/2;
+      const face=()=>g.drawImage(tile,k?4:sw+4,sh+4,sw-8,sh-8,centre-sz*left+wobble(age*9,4),10,sz,sz);
+      face();
+      if(!k){
+        g.globalCompositeOperation="screen";
+        g.globalAlpha*=.72;
+        face();
+        g.globalCompositeOperation="source-over";
+      }
+    }
+    g.globalAlpha=1;
+    dark(.05+(focus||p==="snag"?0:.18)+wobble(age*8,.035));
+    if(v.call.storm==="fire")embers(age,width,v.call.side?1:0);
+    if((p==="snag"||p==="retry"||p==="breach")&&v.struck===k){
+      // Cracks stay attached to the impacted pane until the counter succeeds.
+      const spread=p==="retry"?1-smooth(t/.5):p==="breach"?1:smooth(t/.23);
+      g.translate(centre+width*.1*side,184);
+      g.scale(spread,spread);g.strokeStyle="#d1f1f492";g.lineWidth=.9;
+      for(let i=0;i<12;i++){
+        g.rotate(.52);
+        const l=29+32*(1+Math.sin(i*8));
+        g.beginPath();g.moveTo(0,0);g.lineTo(l*.4,i%3*5);g.lineTo(l*.65,-4);
+        g.lineTo(l,i%4*9);g.moveTo(l*.65,-4);g.lineTo(l*.93,-19);g.stroke();
+      }
+    }
+    g.restore();
+  }
+  function panesScene(){
+    const t=v.time,p=v.phase,img=art.naoPanes;
+    if(p==="intro"||p==="ending"){
+      const intro=p==="intro";
+      const cuts=intro?[0,3.5,6.9,10.5]:[0,2.6,7.8,14.3,18];
+      const n=cuts.findLastIndex(a=>t>=a),elapsed=t-cuts[n];
+      if(intro&&n===0)plate(art.naoThread,3,2,2,1+elapsed*.026*motion,.5,.26);
+      else if(!intro&&n===2){
+        plate(art.naoFire,2,2,2,1+elapsed*.035*motion,.28,.69);
+      }else{
+        const tile=intro?(n===1?0:2):[1,3,1,2][n];
+        plate(img,tile,2,2,1+motion*(elapsed*.025+(tile===2?.14*smooth(elapsed/.2):0)),.55,tile===0?.2:.34);
+      }
+      dark(1-3.8*Math.min(elapsed,cuts[n+1]-t));
+      return;
+    }
+    const jam=p==="snag",force=motion*(v.impact*9+(jam?3:p==="travel"?1.7:.37));
+    const unit=Math.min(1.16,w/458);
+    g.save();g.translate(wobble(v.age*51,force),wobble(v.age*39,force*.7));
+    plate(art.lift,0,1,1,1.02);
+    dark(.24);
+    car??=makeElevator(art.lift,art.interiors,art.cover,0);
+    for(let k=0;k<2;k++)paneReflection(k,centre+(k?127:-127)*unit,unit*176);
+    g.save();g.translate(centre,0);g.scale(unit,1);g.translate(-480,0);
+    car.doors(g,0,true,reduced,null,null,null,{aperture:0},0,{tall:false});
+    car.light(g,v.age,reduced,unit,wobble(v.age*7,.07));g.restore();
+    if(v.call.storm==="black"&&p==="travel")dark(.98*smooth(1-Math.abs(t-v.duration*.48)/.39));
+    if(jam||v.impact>0){
+      light(centre+(v.struck?127:-127)*unit,192,304,.13+v.impact*.22);
+      dark((jam?.14:0)+v.impact*.27+wobble(v.age*22,.075));
+    }
+    if(p==="snag"||p==="retry"||v.held!==null){
+      const k=p==="sign"?(v.step.keys[0]?0:1):v.struck;
+      const reach=p==="retry"?1-smooth(t/.27):smooth((t-(v.held??0))/.22);
+      const dir=k?1:-1;
+      shovePose(k?8:7,centre+dir*(127*unit+14),568+(1-reach)*214,252+wobble(v.age*23,4),dir*.11);
+    }
+    if(p==="breach"){
+      const charge=smooth((t-.12)/.21);
+      g.globalAlpha=smooth(t/.21);
+      g.translate((v.struck?1:-1)*(1-charge)*unit*127,0);
+      if(v.struck)plate(img,2,2,2,1+charge*.4,.61,.34);
+      else{
+        const sw=art.scares.width/2,sh=art.scares.height/2;
+        const z=Math.max(w/sw,540/sh)*(1+charge*.24);
+        Fright.portrait(g,t,art.scares,0,sh,sw,sh,centre-sw*z/2,270-sh*z*.5,sw*z,sh*z);
+      }
+      g.globalAlpha=1;dark(smooth((t-1.21)/.53));
+    }
+    g.restore();
+  }
+  function panesUI(){
+    const t=v.time,p=v.phase,hands=el("naoHands");
+    const film=p==="intro"||p==="ending",play=!film&&p!=="breach";
+    const jam=p==="snag",active=p==="sign"||jam;
+    el("naoSkip").hidden=!film;
+    hands.hidden=el("naoFloor").hidden=el("naoCount").hidden=el("naoFuses").hidden=!play;
+    set(el("naoFloor"),(p==="travel"?"▼ ":"")+digits(v.floor));
+    el("naoFloor").classList.toggle("alarm",jam);
+    set(el("naoCount").querySelector("span"),copy.saved+" "+digits(v.saved));
+    set(el("naoFuses"),copy.chances+" "+"●".repeat(v.chances)+"○".repeat(engine.rescues-v.chances));
+    const line=p==="intro"?(t<3.5?"who":t<6.9?"arms":"grin"):
+      p==="ending"?(t<2.6?"lobby":t<7.8?"stitch":t<11.4?"listen":t<14.3?"knock":"years"):
+      p==="travel"&&v.duration>3?(v.index===3?"warning":"reply"):null;
+    el("naoLine").hidden=!line;
+    if(line)set(el("naoLine"),copy[line]);
+    rabbit.disabled=shut.disabled=!active||jam&&t<.24;
+    if(!active){cue.hidden=true;delete hands.dataset.target;return}
+    const s=jam?v.rescue:v.step,stop=s.kind==="s",beat=s.kind==="b",hold=s.kind==="h";
+    const key=s.keys[v.hit]?"left":"right",icon=stop?"stop":key;
+    const elapsed=v.held===null?0:t-v.held;
+    const action=stop?"stop":beat?(t<s.beat?"beat":"now"):hold?
+      (v.held===null?"hold":elapsed<s.hold?"keep":"release"):"tap";
+    hands.dataset.target=stop?"pause":key;
+    showCue({icon,action,label:jam?copy.counter:null,step:v.pos+1,total:v.call.steps.length,life:1-t/s.limit,
+      fill:hold?elapsed/(s.hold+s.band):stop||beat?t/s.limit:v.hit/s.keys.length,
+      band:hold?s.hold/(s.hold+s.band):beat?s.beat/s.limit:null,segments:1,
+      order:s.kind==="t"?{keys:s.keys,taps:v.hit}:null,controlName:stop?"":copy[key]});
+  }
   function trialUI(){
     const thread=engine===NaoThread;
     const p=v.phase,t=v.time,s=v.step,jam=p==="jam"||p==="snag",sign=p==="sign";
@@ -774,7 +921,8 @@ const NaoStory = (() => {
   function render(){
     if(!present||!menu.hidden)return;
     rect("#060506");
-    if(episode===4&&v?.phase!=="breach")threadScene();
+    if(engine===NaoPanes)panesScene();
+    else if(episode===4&&v?.phase!=="breach")threadScene();
     else if(episode===3&&v?.phase!=="breach")mirrorScene();
     else if(episode===2&&v?.phase!=="breach")belowScene();
     else if(episode===1&&v?.phase!=="breach")ascentScene();
@@ -809,6 +957,7 @@ const NaoStory = (() => {
     if(name==="release")return fx.jamClick(true);
     if(name==="repel")return fx.evacuation("shove");
     if(name==="slam")return fx.door(false,.35);
+    if(name==="pane")return fx.paneKnock(a,p);
     if(name==="jam"){fx.rattle();fx.gasp(.06);return}
     if(name==="crush"){fx.snap();fx.recollection("shut");return}
     if(name==="rattle")return fx.rattle();
@@ -913,14 +1062,21 @@ const NaoStory = (() => {
     episode=next;engine=episodes[next];book=books[next];
     copy=translations[episode][document.documentElement.lang];
     room.classList.toggle("ascent",episode>0);
-    rabbit.hidden=episode>0;
-    el("naoHands").classList.remove("fight");
+    const dual=engine===NaoPanes;
+    room.classList.toggle("panes",dual);
+    rabbit.hidden=episode>0&&!dual;
+    rabbit.disabled=false;
+    rabbit.classList.remove("urgent");
+    rabbit.removeAttribute("aria-pressed");
+    el("naoHands").classList.toggle("fight",dual);
     delete el("naoHands").dataset.target;
     shut.classList.remove("wait");
-    shut.querySelector("use").setAttribute("href","#cue-close");
-    shut.title=words.close+"  ␣";
+    shut.querySelector("use").setAttribute("href",dual?"#cue-right":"#cue-close");
+    shut.title=dual?copy.right+"  →":words.close+"  ␣";
+    rabbit.title=dual?copy.left+"  ←":NaoText[document.documentElement.lang].hug+"  ↑";
     el("naoLine").classList.remove("aftermath");
-    shut.setAttribute("aria-label",words.close);
+    shut.setAttribute("aria-label",dual?copy.right:words.close);
+    rabbit.setAttribute("aria-label",dual?copy.left:NaoText[document.documentElement.lang].hug);
     set(el("naoCount").querySelector("small"),"/"+engine.goal);
     chapterMenu();
   }
@@ -933,6 +1089,7 @@ const NaoStory = (() => {
       if(!logbook.testing)book.finish(v);
       chapterMenu();return;
     }
+    if(engine===NaoPanes)return panesUI();
     if(episode===3||episode===4)return trialUI();
     if(episode===2)return belowUI();
     if(episode===1)return ascentUI();
@@ -979,14 +1136,14 @@ const NaoStory = (() => {
   const stills=[
     ["naoFirst","naoFire",2],["naoSecond","naoReturn",0],
     ["naoThird","naoBelow",0],["naoFourth","naoMirror",2],
-    ["naoFifth","naoThread",0]
+    ["naoFifth","naoThread",0],["naoSixth","naoPanes",0]
   ];
   function chapterStill(ctx,i){
     const [,sheet,tile]=stills[i],image=art[sheet];
     const w=image.width/2,h=image.height/2;
     const width=Math.min(w-8,(h-8)*1.5),height=width/1.5;
     // The telephone and thread portraits place Nao's eyes in the upper fifth.
-    const top=(tile>>1)*h+(i===2||i===4?4:(h-height)/2);
+    const top=(tile>>1)*h+(i===2||i===4||i===5?4:(h-height)/2);
     ctx.drawImage(image,(tile%2+.5)*w-width/2,top,
       width,height,0,0,ctx.canvas.width,ctx.canvas.height);
   }
@@ -1118,6 +1275,13 @@ const NaoStory = (() => {
   };
   document.addEventListener("keydown",e=>{
     if(!room.open||!el("naoSlate").hidden)return;
+    if(engine===NaoPanes&&["ArrowLeft","ArrowRight"].includes(e.code)){
+      e.preventDefault();
+      if(!e.repeat&&switchOwner===null&&!shut.disabled){
+        switchOwner=e.code;engine.press(v,sound,e.code==="ArrowLeft");
+      }
+      return;
+    }
     if(e.code==="Space"||engine.release&&e.code==="Enter"&&el("naoSkip").hidden||!episode&&e.code==="ArrowUp"||v.phase==="resist"&&["ArrowLeft","ArrowRight"].includes(e.code)){
       e.preventDefault();
       if(e.repeat)return;
@@ -1136,10 +1300,20 @@ const NaoStory = (() => {
     }
   });
   rabbit.onpointerdown=e=>{
-    if(e.button!==0 || grasp!=null || keyboard)return;
+    if(e.button!==0 || grasp!=null || keyboard||rabbit.disabled)return;
+    if(engine===NaoPanes){
+      e.preventDefault();
+      if(switchOwner!==null)return;
+      switchOwner=e.pointerId;rabbit.setPointerCapture(e.pointerId);
+      engine.press(v,sound,true);return;
+    }
     e.preventDefault();grasp=e.pointerId;rabbit.setPointerCapture(grasp);NaoLift.hold(v,true,sound);
   };
   rabbit.onpointerup=rabbit.onpointercancel=rabbit.onlostpointercapture=e=>{
+    if(engine===NaoPanes){
+      if(e.pointerId===switchOwner)liftFinger(e.type!=="pointerup");
+      return;
+    }
     if(e.pointerId!==grasp)return;
     grasp=null;
     if(e.type==="pointerup")NaoLift.hold(v,false,sound);
@@ -1157,6 +1331,9 @@ const NaoStory = (() => {
   };
   shut.onpointerup=shut.onpointercancel=shut.onlostpointercapture=e=>{
     if(e.pointerId===switchOwner)liftFinger(e.type!=="pointerup");
+  };
+  rabbit.onclick=e=>{
+    if(engine===NaoPanes&&!e.detail&&switchOwner===null&&!rabbit.disabled)engine.press(v,sound,true);
   };
   shut.onclick=e=>{
     if(!e.detail&&switchOwner===null&&!shut.disabled)engine.press(v,sound);

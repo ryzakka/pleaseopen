@@ -2592,6 +2592,13 @@ const fx = (() => {
         play(4800, 860, 0.08, 0.14, delay, true, target, 0.002);
       }
     },
+    paneKnock(side, hard) {
+      if (!ac || muted) return;
+      const out = inHall(side ? .68 : -.68, .17);
+      knock(0, hard ? .21 : .13, out);
+      const pitch = side ? 835 : 1100;
+      play(pitch, pitch*.93, hard ? .43 : .18, hard ? .039 : .024, 0, false, out);
+    },
     jamClick(engaged) {
       if (!ac || muted) return;
       knock(0, 0.12);
