@@ -4,18 +4,18 @@ const NaoLift = (() => {
   const stride = typeof module === "undefined" ? Stride : require("./stride.js");
   const goal=13, key="pleaseopen.nao.1", intro=43, ending=18;
   const clamp=n=>Math.max(0,Math.min(n,1));
-  function journal(storage) {
+  function journal(storage,slot=key,limit=goal) {
     let record=null;
     try {
-      const n=JSON.parse(storage?.getItem(key));
-      if(Number.isInteger(n)&&n>=0&&n<=goal)record=n;
+      const n=JSON.parse(storage?.getItem(slot));
+      if(Number.isInteger(n)&&n>=0&&n<=limit)record=n;
     } catch {}
     return {
       get best(){return record},
       finish(v) {
         if(v.phase!=="done")return;
         record=Math.max(record??0,v.saved);
-        try{storage?.setItem(key,JSON.stringify(record))}catch{}
+        try{storage?.setItem(slot,JSON.stringify(record))}catch{}
       }
     };
   }

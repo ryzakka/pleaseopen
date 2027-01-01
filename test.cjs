@@ -10746,3 +10746,69 @@ test("Nao hears each evacuation beat once, and closing after a shove only saves 
     }
   }
 });
+
+const Ascent=require("./ascent.js");
+test("The return to Kuroda mixes five memories into an ascent with the double on 40",()=>{
+  const routes=new Set();
+  for(let i=0;i<250;i++){
+    const line=Ascent.route(naoSeed(i));
+    routes.add(line.map(c=>c.type+c.floor).join(","));
+    assert.equal(line.filter(c=>c.type==="grip").length,2);
+    assert.equal(line.find(c=>c.type==="child").floor,40);
+    assert.deepEqual(line.filter(c=>c.knock!==null).map(c=>c.clue),[0,1,2,3,4]);
+    for(const [j,c] of line.entries()){
+      assert.ok(c.floor>(line[j-1]?.floor??1)&&c.floor<50);
+      if(c.knock!==null)assert.ok(c.knock>0&&c.end-c.knock-1.42>1.25);
+      assert.equal(c.path.sample(0).left,16);
+      assert.equal(c.path.sample(c.end).left,0);
+    }
+  }
+  assert.ok(routes.size>200);
+});
+test("Nao can finish alone with or without the message, including both door jams",()=>{
+  for(const wait of [true,false]){
+    const v=Ascent.begin(naoSeed(690)),sounds=[];
+    const emit=name=>sounds.push(name);
+    Ascent.skip(v,emit);
+    for(let i=0;i<5000&&v.phase!=="done";i++){
+      if(v.phase==="visit"&&(!wait||v.time>v.call.end-1.12))Ascent.press(v,emit);
+      if(v.phase==="jam")Ascent.press(v,emit);
+      Ascent.tick(v,.033,emit);
+    }
+    assert.equal(v.phase,"done");
+    assert.equal(v.floor,50);
+    assert.equal(v.saved,wait?5:0);
+    assert.equal(sounds.filter(s=>s==="echoTap").length,3*v.saved);
+    assert.equal(sounds.filter(s=>s==="jam").length,2);
+    assert.equal(sounds.filter(s=>s==="knocks").length,1);
+  }
+});
+test("The return lift is breached by waiting, closing too late or leaving a hand in the gap",()=>{
+  for(const cause of ["late","idle","jam"]){
+    const v=Ascent.begin(naoSeed(690)),emit=()=>{};
+    Ascent.skip(v,emit);
+    for(let i=0;i<900&&v.phase!=="lost";i++){
+      if(v.phase==="visit"&&(cause==="jam"||cause==="late"&&v.time>=v.call.end-.23))
+        Ascent.press(v,emit);
+      Ascent.tick(v,.032,emit);
+    }
+    assert.equal(v.phase,"lost");
+    if(cause==="jam")assert.equal(v.call.type,"grip");
+  }
+});
+test("Chapter two saves memories independently and localizes every beat",()=>{
+  const data=new Map([["pleaseopen.nao.1","0"]]);
+  const store={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+  const journal=NaoLift.journal(store,"pleaseopen.nao.2",5);
+  journal.finish({phase:"lost",saved:5});
+  assert.equal(journal.best,null);
+  journal.finish({phase:"done",saved:3});
+  assert.equal(NaoLift.journal(store).best,0);
+  assert.equal(NaoLift.journal(store,"pleaseopen.nao.2",5).best,3);
+  const text=require("./ascentText.js");
+  assert.deepEqual(Object.keys(text).sort(),Object.keys(languages).sort());
+  for(const pack of Object.values(text)){
+    assert.ok(Object.values(pack).every(s=>s?.trim()));
+    for(let i=0;i<Ascent.goal;i++)assert.ok(pack["m"+i]);
+  }
+});

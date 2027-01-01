@@ -3203,3 +3203,19 @@ header > #radio svg {width:19px;height:19px}
 }
 #naoHands[data-target=pause] button {filter:saturate(.25) brightness(.55)}
 #naoLine.aftermath {top:max(11%,calc(var(--top) + 46px));bottom:auto}
+
+#naoChapters {display:flex;gap:10px;margin-bottom:1em}
+#naoChapters button {font:inherit;padding:.45em .85em;min-height:42px;color:#bdac97;background:#100e0bae;border:1px solid #967b5b70}
+#naoChapters button[aria-pressed=true] {color:#ffe0b2;background:#74241293;border-color:#cf9366}
+#naoPlay:disabled {filter:grayscale(.8);opacity:.53}
+#naoRun.ascent #naoCount svg {display:none}
+#naoRun.ascent #naoCount {font-size:clamp(15px,2.85vmin,26px);color:#ffdfac}
+#naoEcho {position:absolute;top:max(15%,78px);left:50%;transform:translateX(-50%);text-align:center;
+  width:max-content;max-width:90vw;padding:.45em 1.4em;background:linear-gradient(90deg,transparent,#060405cf 12% 88%,transparent);
+  font:clamp(13px,2.3vmin,21px)/1.5 Mono,var(--cjk),monospace;color:#ffe5bf}
+#naoEcho span {display:block}
+#naoEcho i {display:inline-block;border:1px solid #cca270;width:.65em;height:.65em;border-radius:50%;margin:0 .35em}
+#naoEcho i.lit {background:#ffd5a3;box-shadow:0 0 10px #ff8837}
+@media(max-width:520px){#naoRun.ascent #naoFloor {top:calc(var(--top) + 42px);font-size:19px}}
+#naoChapters svg {display:none}
+#naoChapters .locked svg {display:inline;width:1em;height:1em;margin-left:.45em;vertical-align:middle}

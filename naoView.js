@@ -29,11 +29,11 @@ const NaoStory = (() => {
       centre-width/2,0,width,height);
   }
   function dark(a){if(a>0)rect("rgba(3,2,3,"+clamp(a)+")")}
-  function spriteAt([sheet,sx,sy,sw,sh,mirror],x,base,h,tilt=0,shadow=false){
+  function spriteAt([sheet,sx,sy,sw,sh,mirror],x,base,h,tilt=0,shadow=false,sole=.48){
     const width=h*sw/sh;
     g.save();g.translate(x,base);
     if(shadow){
-      g.beginPath();g.ellipse(0,-h*.018,width*.48,h*.039,0,0,2*Math.PI);
+      g.beginPath();g.ellipse(0,-h*.018,width*sole,h*.039,0,0,2*Math.PI);
       g.fillStyle="#030204c7";g.fill();
       g.save();g.scale(1,-.58);g.globalAlpha*=.13;
       g.drawImage(sheet,sx,sy,sw,sh,-width/2,-h,width,h);
@@ -347,16 +347,162 @@ const NaoStory = (() => {
     if(v.fight)struggle(t);else plush(v.hug);
     if(v.flash>0)rect("rgba(182,31,6,"+v.flash+")");
   }
+  // Passenger lift, twenty years later. Retain Kuroda's paired steel
+  // doors, but put the horizon at adult eye height.
+  let second=false,books,car;
+  const panel=document.createElement("canvas");
+  function destinations(next){
+    if(panel.dataset.next!==String(next)){
+      car.paintDestinations(panel,{destinations:[0,0,98,190]},
+        {numbers:[50,45,40,35,30,25,20,15,10,1],next});
+      panel.dataset.next=String(next);
+    }
+    return panel;
+  }
+  function reflection(side){
+    if(side<54)return;
+    const width=Math.min(side*.76,130),x=side*.5-width/2,y=122;
+    rect("#16110d",x-5,y-5,width+10,256);
+    g.drawImage(art.lift,460,0,180,940,x-3,y-3,width+6,252);
+    g.save();
+    g.beginPath();g.rect(x,y,width,246);g.clip();
+    g.translate(side,0);g.scale(-1,1);
+    const haunt=v.phase==="visit"&&v.beats>0&&v.beats<3;
+    g.drawImage(art.naoReturn,haunt?920:305,haunt?495:21,haunt?580:410,haunt?424:444,
+      side/2-115,y,230,246);
+    g.globalAlpha=.34;
+    g.drawImage(art.lift,480,0,264,940,x,y,width,246);
+    g.restore();
+    rect("#08202267",x,y,width,246);
+  }
+  function apparition(c){
+    const p=c.path.sample(v.elapsed);
+    const step=Math.floor(p.contacts*2)%4;
+    const phase=p.contacts*Math.PI,roll=wobble(phase);
+    // Match the short service landing's raised sill on 40. It has
+    // less depth than the corridors and the girl starts by the gate.
+    const size=c.type==="child"?538/(1.92+p.left*.29):558/(2.06+p.left*.75);
+    const rise=smooth((p.u-.66)*4);
+    const base=(c.hall===1?300:274)+size*(1.15+.016*wobble(phase*2));
+    const x=centre+size*(roll*.017+c.lane*.21*(1-rise));
+    let pose,h=1.69,tilt=roll*.017;
+    if(c.type==="child"){
+      h=1.08;
+      pose=[art.homecoming,...(p.u>.78?[1151,5,213,495]:
+        step%2?[677,6,204,493]:[198,6,194,490]),step===3];
+    }else if(c.type==="mother"){
+      pose=[art.visit20,step%2?377:97,636,162,310,step===3];
+      h=1.58;
+    }else if(c.type==="crawl"){
+      pose=[art.ghosts,[0,406,834,406][step],810,[406,428,420,428][step],444];
+      h=.89;tilt=roll*.05;
+    }else if(c.type==="father"&&p.u>.78){
+      pose=cut(5);h=1.36;
+    }else if(c.type==="grip"){
+      pose=evac("grief",p.u<.5?step%2:2+step%2,step>1);
+    }else if(c.type==="runner"||c.type==="ashes"){
+      pose=resident({condition:"panic",role:3},v.elapsed,p.contacts);
+    }else{
+      pose=castFrame({cast:0,role:c.type==="guard"?3:c.type==="father"?1:0},p.contacts*2,p.u>.71);
+    }
+    g.save();
+    g.globalAlpha=.76+.24*p.u;
+    spriteAt(pose,x,base,size*h,tilt,true,.29);
+    g.restore();
+  }
+  function ascentCabin(t){
+
+    const p=v.phase,c=v.call,side=centre-gap/2;
+    const jam=p==="jam",end=p==="ending";
+    const force=jam?4:end&&t>6.25?8:p==="travel"?1.2:0;
+    g.save();
+    g.translate(wobble(v.age*37,force),wobble(v.age*25,force*.85));
+    if(p==="travel"){
+      const position=v.from+(v.to-v.from)*smooth(t/v.duration);
+      g.save();g.translate(centre,0);g.scale(gap/600,1);g.translate(-480,0);
+      car.travel(g,position,v.from,{floor:v.to},floor=>{
+        g.drawImage(art.naoHall,0,art.naoHall.height/2,art.naoHall.width/2,art.naoHall.height/2,180,0,600,540);
+      },reduced);
+      g.restore();
+    }else if(end){
+      plate(art.naoReturn,3,2,2,1+.14*motion*smooth(t/6),.5,.45,540);
+      embers(t,540,1);
+    }else{
+      const ash=c.type==="ashes",a=v.elapsed;
+      plate(art.naoHall,ash&&a>1.62?2:c.hall,2,2,1,.5,.5,540);
+      if(c.hall!==2&&(!ash||a<1.62))embers(v.age,540,c.hall);
+      if(ash&&a<1.62){
+        for(const sign of [-1,1])spriteAt(person(sign>0?1:2,a*7),centre+sign*(41+a*55),340+a*87,163+a*91,sign*.05,true);
+      }
+      apparition(c);
+      if(ash)dark(smooth(1-Math.abs(a-1.62)/.44));
+      if(p==="sealed")dark(.4);
+    }
+    g.save();g.translate(centre,0);g.scale(gap/600,1);g.translate(-480,0);
+    car.doors(g,v.open,true,reduced,null,null,null,{aperture:v.open},0,{tall:false});
+    car.light(g,v.age,reduced,gap/600,wobble(v.age*4,.04));
+    g.restore();
+    for(const sign of [-1,1]){
+      const right=sign===1;
+      g.drawImage(art.lift,right?1337:0,0,335,941,right?w-side:0,0,side,540);
+    }
+    reflection(side);
+    if(side>72){
+      const a=Math.min(side*.7,105);
+      const left=w-side/2-a/2;
+      g.drawImage(art.lift,390,230,186,641,left,93,a,236);
+      rect("#090706a3",left+2,96,a-4,230);
+      g.drawImage(destinations(end?null:50),left,211-a*.97,a,a*1.94);
+    }
+    if(jam||p==="closing"&&v.aperture<1){
+      const u=jam?.22+.19*smooth(t/.19):.48+t*.54;
+      const span=gap*.94*v.open;
+      g.save();g.translate(centre,0);g.scale(c.lane,1);
+      roomGrip(g,{reach:true,sleeve:1},{u},{x:span/2,y:258+wobble(t*26,3),
+        height:Math.min(1080,gap*3),gap:Math.min(span*.82,54,gap*.17)});
+      g.restore();
+      dark(.19+wobble(v.age*29,.125));
+    }
+    g.restore();
+    if(p==="travel"&&v.from===40){
+      g.save();
+      g.globalAlpha=smooth((t-.68)*2)*smooth((4.1-t)*2);
+      g.translate(0,wobble((t-2.3)*.8,28));
+      plate(art.naoReturn,2,2,2,1.13,.54);
+      g.restore();
+    }
+    if(end)dark(smooth((t-7.55)*1.6));
+  }
+  function ascentScene(){
+    if(!v||v.phase==="done"||v.phase==="lost"){
+      plate(art.naoReturn,!v?0:v.phase==="done"?3:1,2,2,1,.61);
+      return;
+    }
+    car??=makeElevator(art.lift,art.interiors,art.cover,0);
+    const t=v.time;
+    if(v.phase==="intro"){
+      if(t>7.6){
+        const scale=1.85+motion*(t-7.6)*.035;
+        plate(art.lift,0,1,1,1.4,.28);dark(.42);
+        g.drawImage(destinations(t<7.86?null:50),centre-49*scale,68,98*scale,190*scale);
+        dark(1-Math.min(t-7.6,10-t)*4);
+        return;
+      }
+      plate(art.naoReturn,t<4?0:1,2,2,1+motion*(t<4?t:t-4)*.023,t<4?.6:.52);
+      dark(1-Math.min(t,Math.abs(t-4),7.6-t)*2.7);
+    }else ascentCabin(t);
+  }
   function render(){
     if(!present)return;
     rect("#060506");
-    if(!v){
+    if(second&&v?.phase!=="breach")ascentScene();
+    else if(!v){
       plate(art.naoHall,1,2,2,1,.78,.61);
       spriteAt(cut(3),w*.755,553,385,0,true);
     }else if(v.phase==="intro")intro(v.time);
     else if(v.phase==="ending")exitScene(v.time);
     else if(v.phase==="breach"){
-      const n={grief:3,smoke:0,twin:2,guard:1,ash:3,father:0,echo:2}[v.call.type];
+      const n={child:2,mother:2,tenant:3,grip:1,ashes:3,crawl:0,runner:1,grief:3,smoke:0,twin:2,guard:1,ash:3,father:0,echo:2}[v.call.type];
       const sw=art.scares.width/2,sh=art.scares.height/2;
       const k=Math.max(w/sw,540/sh)*(1.03+motion*(.31*smooth(v.time*3)+.04*Math.sin(v.time*59)));
       Fright.portrait(g,v.time,art.scares,n%2*sw,(n>>1)*sh,sw,sh,
@@ -445,6 +591,57 @@ const NaoStory = (() => {
       order:!wait&&keys&&!burst?{keys,taps:f.hit}:null,
       controlName:wait?null:copy[icon]});
   }
+  function ascentCaption(){
+    const t=v.time;
+    if(v.phase==="intro")return t<4?"promise":t<7.6?"return":"alone";
+    if(v.phase==="ending")return t<3&&v.saved>=NaoAscent.threshold?"message":t<5.7?"found":t>8.6?"years":null;
+    if(v.phase==="travel"&&v.from===40&&t>.9&&t<4)return "passing";
+    if(v.phase==="sealed"||v.phase==="closing")return v.beats===3?"m"+v.call.clue:null;
+    if(v.phase==="visit"||v.phase==="opening")return v.beats===3?"m"+v.call.clue:v.call.type;
+  }
+  function ascentUI(){
+    const p=v.phase,jam=p==="jam",cinematic=p==="intro"||p==="ending";
+    const play=!cinematic&&p!=="breach";
+    el("naoHands").hidden=el("naoCount").hidden=!play;
+    shut.disabled=p!=="visit"&&!jam;
+    el("naoSkip").hidden=!cinematic;
+    const floor=el("naoFloor");
+    floor.hidden=!play&&!(p==="ending"&&v.time<8.2);
+    floor.classList.toggle("alarm",jam||p==="ending"&&v.time>6.2);
+    set(floor,p==="ending"&&v.time>6.2?"B1":(p==="travel"?"▲ ":"")+digits(v.floor));
+    set(el("naoCount").querySelector("span"),copy.saved+" "+digits(v.saved));
+    const text=copy[ascentCaption()];
+    el("naoLine").hidden=!text;
+    set(el("naoLine"),text||"");
+    const echo=el("naoEcho");
+    echo.hidden=p!=="visit"||v.call.knock===null||v.time<v.call.knock;
+    if(!echo.hidden){
+      set(echo.firstElementChild,copy.knocks);
+      for(let i=1;i<=3;i++)echo.children[i].classList.toggle("lit",v.beats>=i);
+    }
+    if(jam){
+      const n=v.call.taps;
+      showCue({icon:"close",action:"tap",count:n-v.hit,step:1,total:1,
+        fill:v.hit/n,life:1-v.time/v.budget,segments:n});
+    }else cue.hidden=true;
+  }
+  function unlocked(){return logbook.testing||books[0].best!=null}
+  function select(next){
+    release();v=null;
+    second=next;book=books[+second];
+    copy=(second?AscentText:NaoText)[document.documentElement.lang];
+    room.classList.toggle("ascent",second);
+    rabbit.hidden=second;
+    el("naoHands").classList.remove("fight");
+    delete el("naoHands").dataset.target;
+    shut.classList.remove("wait");
+    shut.querySelector("use").setAttribute("href","#cue-close");
+    shut.title=words.close+"  ␣";
+    el("naoLine").classList.remove("aftermath");
+    shut.setAttribute("aria-label",words.close);
+    set(el("naoCount").querySelector("small"),"/"+(second?NaoAscent:NaoLift).goal);
+    slate();render();
+  }
   function ui(){
     const p=v.phase,c=v.call;
     const cinematic=p==="intro"||p==="ending",play=!cinematic&&p!=="breach";
@@ -454,6 +651,7 @@ const NaoStory = (() => {
       if(!logbook.testing)book.finish(v);
       slate();return;
     }
+    if(second)return ascentUI();
     if((p!=="intro"||v.time>=19)&& !film.paused)film.pause();
     const hands=el("naoHands"),fight=p==="resist";
     hands.hidden=!play||!!v.fight&&!fight;
@@ -496,17 +694,26 @@ const NaoStory = (() => {
     const lost=v?.phase==="lost",done=v?.phase==="done";
     film.pause();fx.stopEffects();
     el("naoSlate").hidden=false;
-    for(const id of ["naoSkip","naoLine","naoFloor","naoCount","naoHands","cadence"])el(id).hidden=true;
-    set(el("naoChapter"),words.naoTitle+"   /   "+words.chapter("01"));
+    for(const id of ["naoSkip","naoLine","naoFloor","naoCount","naoHands","naoEcho","cadence"])el(id).hidden=true;
+    const limit=(second?NaoAscent:NaoLift).goal;
+    const locked=second&&!unlocked();
+    for(const [i,id] of ["naoFirst","naoSecond"].entries()){
+      const button=el(id);
+      set(button.firstElementChild,words.chapter(digits(i+1))+(books[i].best!=null?" ✓":""));
+      if(i)button.classList.toggle("locked",!unlocked());
+      button.setAttribute("aria-pressed",String(i===+second));
+    }
+    el("naoPlay").disabled=locked;
+    set(el("naoChapter"),words.naoTitle+"   /   "+words.chapter(second?"02":"01"));
     set(el("naoTitle"),copy.title);set(el("naoSite"),copy.place);
-    set(el("naoSetup"),lost?(v.ejected?copy.ejected:copy.lost):done?copy.years:copy.setup);
+    set(el("naoSetup"),locked?copy.lock:lost?(v.ejected?copy.ejected:copy.lost):done?copy.years:copy.setup);
     for(const id of ["Rule","Calm"]){
       const box=el("nao"+id);
-      box.hidden=!!v;
+      box.hidden=!!v||locked;
       set(box,copy[id.toLowerCase()]);
     }
-    set(el("naoRecord"),v?copy.saved+"   "+v.saved+" / "+NaoLift.goal:
-      book.best==null?"":"✓  "+copy.best+"   "+book.best+" / "+NaoLift.goal);
+    set(el("naoRecord"),v?copy.saved+"   "+v.saved+" / "+limit:
+      locked||book.best==null?"":"✓  "+copy.best+"   "+book.best+" / "+limit);
     set(el("naoPlay"),lost?words.retry:done?words.replay:words.start);
     el("naoPlay").focus({preventScroll:true});
     el("naoSlate").scrollTop=0;
@@ -515,7 +722,7 @@ const NaoStory = (() => {
     if(!room.open||!el("naoSlate").hidden)return;
     while(dt>0){
       const step=Math.min(.033,dt);
-      NaoLift.tick(v,step,sound);
+      (second?NaoAscent:NaoLift).tick(v,step,sound);
       dt-=step;
     }
     render();ui();
@@ -527,13 +734,13 @@ const NaoStory = (() => {
     if(el("naoSlate").hidden)raf=requestAnimationFrame(naoFrame);
   }
   function start(){
-    if(!room.open || el("naoSlate").hidden || !naoUnlocked())return;
+    if(!room.open || el("naoSlate").hidden || !naoUnlocked() || second&&!unlocked())return;
     const retry=v?.phase==="lost";
-    v=NaoLift.begin(Math.random,reduced);
+    v=(second?NaoAscent:NaoLift).begin(Math.random,reduced);
     el("naoSlate").hidden=true;
-    fx.init();fx.building(9);
-    if(retry)NaoLift.skip(v,sound);
-    else{
+    fx.init();fx.building(second?0:9);
+    if(retry)(second?NaoAscent:NaoLift).skip(v,sound);
+    else if(!second){
       if(!film.src)film.src=film.dataset.src;
       film.currentTime=0;
       film.play().catch(()=>{}); // The same shots are also available as stills.
@@ -548,18 +755,18 @@ const NaoStory = (() => {
     copy=NaoText[document.documentElement.lang];
     let storage;
     try{if(!logbook.testing)storage=localStorage}catch{}
-    book=NaoLift.journal(storage);
+    books=[NaoLift.journal(storage),NaoLift.journal(storage,"pleaseopen.nao.2",NaoAscent.goal)];
     v=null;
     room.append(tools,cue);tools.hidden=false;
     rabbit.setAttribute("aria-label",copy.hug);
     rabbit.title=copy.hug+"  ↑";
     shut.title=words.close+"  ␣";
     rabbit.firstElementChild.getContext("2d").drawImage(...cut(2),4,0,84,112);
-    room.showModal();slate();fit();
+    room.showModal();select(books[0].best!=null);fit();
   }
   function release(){
     grasp=null;keyboard=false;
-    if(v)NaoLift.cancelHold(v);
+    if(v&&!second)NaoLift.cancelHold(v);
   }
   function back(){
     cancelAnimationFrame(raf);release();
@@ -571,18 +778,20 @@ const NaoStory = (() => {
   }
   el("naoCount").prepend(el("count").firstElementChild.cloneNode(true));
   el("naoStory").onclick=open;
+  el("naoFirst").onclick=()=>select(false);
+  el("naoSecond").onclick=()=>select(true);
   el("naoPlay").onclick=start;
   el("naoBack").onclick=back;
   room.oncancel=e=>{e.preventDefault();back()};
   el("naoSkip").onclick=()=>{
-    NaoLift.skip(v,sound);advance(0);
+    (second?NaoAscent:NaoLift).skip(v,sound);advance(0);
   };
   document.addEventListener("keydown",e=>{
     if(!room.open||!el("naoSlate").hidden)return;
-    if(e.code==="Space"||e.code==="ArrowUp"||v.phase==="resist"&&["ArrowLeft","ArrowRight"].includes(e.code)){
+    if(e.code==="Space"||!second&&e.code==="ArrowUp"||v.phase==="resist"&&["ArrowLeft","ArrowRight"].includes(e.code)){
       e.preventDefault();
       if(e.repeat)return;
-      if(e.code==="Space"||e.code==="ArrowRight")NaoLift.press(v,sound);
+      if(e.code==="Space"||e.code==="ArrowRight")(second?NaoAscent:NaoLift).press(v,sound);
       else if(!keyboard&&grasp==null){keyboard=e.code;NaoLift.hold(v,true,sound)}
     }else if(e.code==="Enter"&&!el("naoSkip").hidden&&e.target.tagName!=="BUTTON"){
       e.preventDefault();if(!e.repeat)el("naoSkip").click();
@@ -604,15 +813,15 @@ const NaoStory = (() => {
     else NaoLift.cancelHold(v);
   };
   shut.onpointerdown=e=>{
-    if(e.button===0){e.preventDefault();NaoLift.press(v,sound)}
+    if(e.button===0){e.preventDefault();(second?NaoAscent:NaoLift).press(v,sound)}
   };
-  shut.onclick=e=>{if(!e.detail)NaoLift.press(v,sound)};
+  shut.onclick=e=>{if(!e.detail)(second?NaoAscent:NaoLift).press(v,sound)};
   window.addEventListener("blur",release);
   document.addEventListener("visibilitychange",()=>{
     if(!room.open)return;
     last=performance.now();
     if(document.hidden){release();film.pause()}
-    else if(v?.phase==="intro"&&v.time<19)film.play().catch(()=>{});
+    else if(!second&&v?.phase==="intro"&&v.time<19)film.play().catch(()=>{});
   });
   for(const name of ["contextmenu","selectstart","dragstart","gesturestart","gesturechange","dblclick"])
     room.addEventListener(name,e=>e.preventDefault(),{passive:false});
