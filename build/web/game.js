@@ -16759,6 +16759,7 @@ Perawat A masih menggenggam gelang pasien bertuliskan nama B.|Jururawat A masih 
 B terus bertanya kapan perawat A akan menyusul.|B asyik bertanya bila jururawat A akan tiba.|B kept asking when Nurse A would be along.|Bは看護師のAがいつ来るのか何度も聞いた。|B反复问，护士A什么时候能来。|B는 간호사 A가 언제 오냐고 자꾸 물었다.
 `;
   return Object.fromEntries(locales.map((key,i)=>[key,{
+    saved:["Tersimpan","Disimpan","Recorded","記録済み","已保存","저장됨"][i],
     labels:column(labels,i),chapters:column(chapters,i),photos:column(photos,i),ties:column(ties,i),separated:column(separated,i),nurse:column(nurse,i)
   }]));
 })();
@@ -17245,82 +17246,148 @@ function showFilmLabels(shot) {
   el("still").classList.toggle("keepsake",!!shot.heading && !shot.final && !shot.slate);
   el("reel").classList.toggle("inMemory",!!shot.portrait);
 }
+// The index follows campaign order. Archive slots use permanent scene IDs.
+function archiveIndex(order,lib,endings) {
+  const volumes=order.map(c=>{
+    const tapes=[lib.get(c,true),lib.get(c,false)];
+    return {c,tapes,count:tapes.filter(Boolean).length};
+  });
+  return {volumes, total:volumes.reduce((n,v)=>n+v.count,endings.filter(Boolean).length),
+    capacity:2*order.length+endings.length};
+}
+function shelfNode(tag,style,text) {
+  const node=document.createElement(tag);
+  if(style)node.className=style;
+  if(text!=null)node.textContent=text;
+  return node;
+}
+function shelfImage(width,height) {
+  const image=document.createElement("canvas");
+  image.width=width;
+  image.height=height;
+  image.setAttribute("aria-hidden","true");
+  return image;
+}
+function recordingCard(code,label,title,poster,tape,ending) {
+  const play=!!(tape || ending);
+  const button=shelfNode("button","reelCard");
+  button.disabled=!play;
+  if(play)button.onclick=()=>replayTape(tape,button,ending);
+  if(poster)button.append(poster);
+  const tag=shelfNode("small","reelTag");
+  tag.append(shelfNode("b","",code),label);
+  if(play){
+    const seconds=Math.round(memoryShots(ending,tape).reduce((n,s)=>n+s.duration,0));
+    tag.append(shelfNode("span","tapeTime",digits(Math.floor(seconds/60))+":"+digits(seconds%60)));
+  }
+  const badge=shelfNode("span","reelAction");
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  const use=document.createElementNS(svg.namespaceURI,"use");
+  use.setAttribute("href",play?"#vaultPlay":"#lock");
+  svg.setAttribute("aria-hidden","true");
+  svg.append(use);
+  badge.append(svg);
+  button.append(tag,shelfNode("span","reelTitle",title),badge);
+  return button;
+}
+function chapterShelf({c,tapes}) {
+  const copy=filmWords(), number=digits(chapterNumber(c));
+  const photo=el("volumeStill");
+  streetPhoto(photo.getContext("2d"),c);
+  el("volumeName").textContent=chapters[c].name;
+  el("volumeNumber").textContent=words.chapter(number);
+  el("volumeSite").textContent=chapters[c].site;
+  el("volumeHour").textContent=chapters[c].hour.replace(".",":");
+  el("sides").replaceChildren(...tapes.map((tape,i)=>{
+    const canvas=shelfImage(960,480),g=canvas.getContext("2d");
+    if(tape)stillTile(g,i?art.absence:art.reunion,reelOrder.indexOf(c));
+    else (i?hallPhoto:streetPhoto)(g,c);
+    return recordingCard(i?"B":"A",copy.labels[i+1],
+      tape?copy.chapters[filmIndex(c)+(i?3:1)]:words.locked,canvas,tape);
+  }));
+}
+function mainShelf(endings,lang) {
+  const heading=el("masterLabel");
+  heading.replaceChildren(LastCall.label(lang,"archive"),
+    shelfNode("small","",endings.filter(Boolean).length+" / "+endings.length));
+  heading.nextElementSibling.replaceChildren(...endings.map((ending,i)=>{
+    const code=["I","II","III"][i];
+    // Only an earned epilogue can supply a title, accessible name or still.
+    if(!ending)return recordingCard(code,"",words.locked);
+    const poster=shelfImage(576,288),g=poster.getContext("2d");
+    g.scale(.6,.6);
+    LastCall.project(g,art,{panel:[12,13,17][i]},0,true);
+    return recordingCard(code,ending.title,LastCall.label(lang,["bad","normal","true"][i]),
+      poster,null,ending);
+  }));
+}
 function openArchive() {
   fx.score?.preload();
-  const vault=el("vault"),grid=el("tapes"), copy=filmWords();
-  const lib=filmLibrary();
-  grid.replaceChildren();
-  const lang=document.documentElement.lang;
-  const main=document.createElement("section");
-  main.className="mainReels";
-  const heading=document.createElement("h3");
-  heading.textContent=LastCall.label(lang,"archive");
-  main.append(heading);
-  // The sealed cases share one neutral design. No ending art, names or
-  // spoiler-bearing accessibility strings enter the DOM until unlocked.
+  const vault=el("vault"),list=el("volumes"),jump=el("jumpTape"),filter=el("onlySaved");
+  const copy=filmWords();
   const endings=logbook.ending(words) ? logbook.endings.read(words) : [null,null,null];
-  let total=0;
-  endings.forEach((ending,i)=>{
-    const button=document.createElement("button");
-    const side=document.createElement("small"), name=document.createElement("span");
-    button.disabled=!ending;
-    side.textContent=["I","II","III"][i]+"   /   "+(ending ? ending.title : words.locked);
-    name.textContent=ending ? LastCall.label(lang,["bad","normal","true"][i]) : "???";
-    if(ending){
-      total++;
-      const poster=document.createElement("canvas");
-      poster.width=576;poster.height=288;
-      const g=poster.getContext("2d");
-      g.scale(.6,.6);
-      LastCall.project(g,art,{panel:[12,13,17][i]},0,true);
-      button.append(poster);
-      button.onclick=()=>replayTape(null,button,ending);
+  const {volumes,total,capacity}=archiveIndex(campaign,filmLibrary(),endings);
+  el("vaultName").textContent=copy.labels[0];
+  el("vaultCount").textContent=digits(total)+" / "+capacity;
+  el("collection").style.setProperty("--portion",100*total/capacity+"%");
+  mainShelf(endings,document.documentElement.lang);
+  let active=volumes.find(v=>v.count) ?? volumes[0];
+  let subset=volumes;
+  function selectVolume(volume,focus=false) {
+    active=volume;
+    for(const v of volumes){
+      v.button.setAttribute("aria-pressed",v===active);
+      v.button.tabIndex=v===active?0:-1;
     }
-    button.append(side,name);
-    main.append(button);
-  });
-  grid.append(main);
-  for (const c of campaign) {
-    const row=document.createElement("section");
-    const h=document.createElement("h3");
-    h.textContent=digits(chapterNumber(c))+"   "+chapters[c].name;
-    row.append(h);
-    for (const good of [true,false]) {
-      const tape=lib.get(c,good);
-      const button=document.createElement("button");
-      const title=tape?copy.chapters[filmIndex(c)+(good?1:3)]:"???";
-      const label=copy.labels[good?1:2];
-      button.disabled=!tape;
-      const poster=document.createElement("canvas");
-      poster.width=288; poster.height=144;
-      const g=poster.getContext("2d");
-      if (tape) {
-        total++;
-        if(!singleSwitch(c) && c!==shrineId)g.scale(.3,.3);
-        stillTile(g,good?art.reunion:art.absence,reelOrder.indexOf(c));
-        button.onclick=()=>replayTape(tape,button);
-      } else {
-        const pixels=g.createImageData(288,144);
-        for(let i=0;i<pixels.data.length;i+=4) {
-          const v=12+Math.random()*65;
-          pixels.data.set([v,v,v,255],i);
-        }
-        g.putImageData(pixels,0,0);
-      }
-      const side=document.createElement("small"),name=document.createElement("span");
-      side.textContent=(good?"A":"B")+"  /  "+label;
-      name.textContent=title;
-      button.append(poster,side,name);
-      row.append(button);
-    }
-    grid.append(row);
+    jump.value=volume.c;
+    chapterShelf(volume);
+    if(focus)volume.button.focus({preventScroll:true});
+    revealVolume();
+    el("tapes").scrollTop=0;
   }
-  el("vaultTitle").textContent=copy.labels[0]+"   "+digits(total)+" / "+(campaign.length*2+endings.length);
+  list.replaceChildren();
+  for(const v of volumes) {
+    const {c,count}=v;
+    const button=v.button=shelfNode("button","volume");
+    const thumb=shelfImage(156,100);
+    streetPhoto(thumb.getContext("2d"),c);
+    button.append(thumb,shelfNode("small","",digits(chapterNumber(c))),
+      shelfNode("span","",chapters[c].name),shelfNode("small","slotCount",count+"/2"));
+    button.classList.toggle("recorded",count>0);
+    button.onclick=()=>selectVolume(v);
+    list.append(button);
+  }
+  list.onkeydown=e=>{
+    const i=subset.indexOf(active);
+    const next={ArrowLeft:i-1,ArrowUp:i-1,ArrowRight:i+1,ArrowDown:i+1,Home:0,End:subset.length-1};
+    if(!Object.hasOwn(next,e.key))return;
+    e.preventDefault();
+    selectVolume(subset[Math.min(subset.length-1,Math.max(0,next[e.key]))],true);
+  };
+  jump.onchange=()=>selectVolume(subset[jump.selectedIndex]);
+  filter.querySelector("span").textContent=copy.saved;
+  filter.disabled=!volumes.some(v=>v.count);
+  function limit(saved) {
+    filter.setAttribute("aria-pressed",saved);
+    subset=volumes.filter(v=>!saved||v.count);
+    for(const v of volumes)v.button.hidden=saved&&!v.count;
+    jump.replaceChildren(...subset.map(({c,count})=>
+      new Option(digits(chapterNumber(c))+"  "+chapters[c].name+"  ("+count+"/2)",c)));
+    selectVolume(subset.includes(active)?active:subset[0]);
+  }
+  filter.onclick=()=>limit(filter.getAttribute("aria-pressed")!=="true");
   vault.showModal();
-  vault.scrollTop=0;
+  vault.scrollTop=list.scrollTop=list.scrollLeft=0;
+  limit(false);
+}
+// The chapter rail changes direction when a tablet rotates.
+function revealVolume() {
+  if(!el("vault").open)return;
+  const active=el("volumes").querySelector('[aria-pressed="true"]');
+  active?.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 function replayTape(tape,button,ending=null) {
-  const previous=chapter, scroll=el("vault").scrollTop;
+  const previous=chapter, scroll=el("tapes").scrollTop;
   el("vault").close();
   el("menu").hidden=true;
   el("game").hidden=false;
@@ -17333,7 +17400,7 @@ function replayTape(tape,button,ending=null) {
     el("game").hidden=true;
     el("menu").hidden=false;
     el("vault").showModal();
-    el("vault").scrollTop=scroll;
+    el("tapes").scrollTop=scroll;
     button.focus({preventScroll:true});
   });
   lastFrame=performance.now();
@@ -17387,17 +17454,21 @@ function chapterShots(c, missedFloors, aboard, pack) {
 if (typeof module !== "undefined") module.exports = { chapterShots };
 
 let montage, shotIndex, afterMemory, reelElapsed;
-function playMemory(ending,tape,done) {
-  afterMemory=done;
-  montage=tape ? filmScript(tape) : [];
-  fx.stopEffects();
+function memoryShots(ending,tape) {
+  const shots=tape ? filmScript(tape) : [];
   if (ending) {
-    if (tape?.c !== innId) montage.push({
+    if (tape?.c !== innId) shots.push({
       ...LastCall.fragment(document.documentElement.lang,innId),scene:innId,time:"06:30"
     });
-    montage.push(...LastCall.finale(document.documentElement.lang,ending,rescueTotal));
-    montage.push({ credit: true, duration: studioDuration });
+    shots.push(...LastCall.finale(document.documentElement.lang,ending,rescueTotal));
+    shots.push({ credit: true, duration: studioDuration });
   }
+  return shots;
+}
+function playMemory(ending,tape,done) {
+  afterMemory=done;
+  montage=memoryShots(ending,tape);
+  fx.stopEffects();
   reelElapsed = 0;
   fx.score?.start(montage);
   state = "memory";
@@ -35128,6 +35199,7 @@ function resizeCabin() {
   front.style.height = cabinHeight * layout.scale + "px";
 }
 new ResizeObserver(resizeCabin).observe(cab);
+new ResizeObserver(revealVolume).observe(el("volumes"));
 for (const id of ["chapters","lessons"])
   new ResizeObserver(() => revealChapter(el(id))).observe(el(id));
 const closeButton = el("close");

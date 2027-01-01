@@ -43,17 +43,21 @@ function chapterShots(c, missedFloors, aboard, pack) {
 if (typeof module !== "undefined") module.exports = { chapterShots };
 
 let montage, shotIndex, afterMemory, reelElapsed;
-function playMemory(ending,tape,done) {
-  afterMemory=done;
-  montage=tape ? filmScript(tape) : [];
-  fx.stopEffects();
+function memoryShots(ending,tape) {
+  const shots=tape ? filmScript(tape) : [];
   if (ending) {
-    if (tape?.c !== innId) montage.push({
+    if (tape?.c !== innId) shots.push({
       ...LastCall.fragment(document.documentElement.lang,innId),scene:innId,time:"06:30"
     });
-    montage.push(...LastCall.finale(document.documentElement.lang,ending,rescueTotal));
-    montage.push({ credit: true, duration: studioDuration });
+    shots.push(...LastCall.finale(document.documentElement.lang,ending,rescueTotal));
+    shots.push({ credit: true, duration: studioDuration });
   }
+  return shots;
+}
+function playMemory(ending,tape,done) {
+  afterMemory=done;
+  montage=memoryShots(ending,tape);
+  fx.stopEffects();
   reelElapsed = 0;
   fx.score?.start(montage);
   state = "memory";

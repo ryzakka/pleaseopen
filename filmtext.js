@@ -179,6 +179,7 @@ Perawat A masih menggenggam gelang pasien bertuliskan nama B.|Jururawat A masih 
 B terus bertanya kapan perawat A akan menyusul.|B asyik bertanya bila jururawat A akan tiba.|B kept asking when Nurse A would be along.|Bは看護師のAがいつ来るのか何度も聞いた。|B反复问，护士A什么时候能来。|B는 간호사 A가 언제 오냐고 자꾸 물었다.
 `;
   return Object.fromEntries(locales.map((key,i)=>[key,{
+    saved:["Tersimpan","Disimpan","Recorded","記録済み","已保存","저장됨"][i],
     labels:column(labels,i),chapters:column(chapters,i),photos:column(photos,i),ties:column(ties,i),separated:column(separated,i),nurse:column(nurse,i)
   }]));
 })();

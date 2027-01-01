@@ -378,12 +378,20 @@ dengan Sound. Musik mereda saat alarm dan ketukan terdengar, lalu berakhir
 sebelum kredit. Waktu adegan sama dalam enam bahasa. Hanya lagu epilog
 yang sedang diputar yang dimuat, termasuk saat menonton dari Arsip.
 
-**Arsip** di beranda memiliki 41 slot. Setiap bab menyimpan film terakhir
+**Arsip** di beranda memiliki 41 slot. Pilih bab dari daftar di kiri,
+atau geser deretan gambar dan ketuk **Pilih bab** di ponsel. Setelah daftar
+mendapat fokus, gunakan tombol panah untuk berpindah, atau Home dan End
+untuk menuju ujung daftar. Filter **Tersimpan** menampilkan bab yang sudah
+punya rekaman. Angka di samping judul bab menunjukkan jumlah film yang
+sudah terkumpul dari dua kemungkinan. Durasi mengikuti isi rekaman dan
+bahasa aktif. Setelah pemutaran, pilihan bab dan filter tetap sama.
+
+Setiap bab menyimpan film terakhir
 untuk akhir baik dan akhir buruk (38 slot). Sesudah kartu judul, muncul
 potongan ingatan dari lokasi tersebut. Film lama juga menampilkan petunjuk
 ini saat diputar ulang, dengan pemeran dan hasil perjalanan yang tersimpan.
 
-Tiga slot **Akhir utama** di bagian atas menyimpan epilog secara terpisah.
+Tiga slot **Akhir utama** di bawah rekaman bab menyimpan epilog secara terpisah.
 Gambar dan judul setiap epilog disembunyikan sampai semua bab selesai dan
 pemain meraih hasil yang sesuai. Mengulang bab dapat membuka epilog lain
 tanpa mengunci epilog sebelumnya. Setiap slot mencatat total terakhir untuk

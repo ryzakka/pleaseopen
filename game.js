@@ -23,6 +23,7 @@ function resizeCabin() {
   front.style.height = cabinHeight * layout.scale + "px";
 }
 new ResizeObserver(resizeCabin).observe(cab);
+new ResizeObserver(revealVolume).observe(el("volumes"));
 for (const id of ["chapters","lessons"])
   new ResizeObserver(() => revealChapter(el(id))).observe(el(id));
 const closeButton = el("close");

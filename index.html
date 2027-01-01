@@ -71,6 +71,7 @@
         <symbol id="mark" viewBox="0 0 30 30">
           <path d="m2 4 13 8L28 4v6l-13 8L2 10zm0 10 13 8 13-8v6l-13 8L2 20z" fill="currentColor" stroke="none"/>
         </symbol>
+        <symbol id="vaultPlay" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></symbol>
         <symbol id="lock" viewBox="0 0 24 24">
           <rect x="5" y="10" width="14" height="11" rx="1"/>
           <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
@@ -198,13 +199,48 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.39.0</span>
+        <span class="release">v1.40.0</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
     <dialog id="vault" aria-labelledby="vaultTitle">
-      <header><h2 id="vaultTitle"></h2><button id="closeVault" data-text="menu"></button></header>
-      <div id="tapes"></div>
+      <header>
+        <h2 id="vaultTitle"><svg aria-hidden="true" viewBox="0 0 36 27">
+          <path d="M1 3h34v21H1zM1 7h34M5 21h26"/><circle cx="10" cy="14" r="3.4"/><circle cx="26" cy="14" r="3.4"/><path d="M14 14h8"/>
+        </svg><span id="vaultName"></span></h2>
+        <div id="collection"><span id="vaultCount"></span><div aria-hidden="true"><i></i></div></div>
+        <button id="closeVault" autofocus><svg aria-hidden="true"><use href="#return"/></svg><span data-text="menu"></span></button>
+      </header>
+      <div id="vaultBody">
+        <nav id="tapeIndex" data-label="select">
+          <div class="shelfTools">
+            <div class="volumeMenu">
+              <span id="volumeCaption" data-text="select"></span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+              <select id="jumpTape" data-label="select"></select>
+            </div>
+            <button id="onlySaved" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-5-7 5z"/></svg><span></span></button>
+          </div>
+          <div id="volumes"></div>
+        </nav>
+        <div id="tapes">
+          <section id="chapterReels" aria-labelledby="volumeName">
+            <div class="archiveStill">
+              <canvas id="volumeStill" width="1080" height="690" aria-hidden="true"></canvas>
+              <div class="archiveInfo">
+                <div class="archiveTime"><span id="volumeNumber"></span><span id="volumeHour"></span></div>
+                <h3 aria-live="polite" id="volumeName"></h3>
+                <span id="volumeSite"></span>
+              </div>
+            </div>
+            <div id="sides"></div>
+          </section>
+          <section aria-labelledby="masterLabel">
+            <h3 id="masterLabel"></h3>
+            <div class="mainReels"></div>
+          </section>
+        </div>
+      </div>
     </dialog>
     <div id="game" hidden>
       <section id="reel" data-label="memories" aria-label="Kenangan perjalanan" hidden>

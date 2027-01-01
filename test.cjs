@@ -9953,3 +9953,28 @@ test("Chapter score leaves the fragment clear, then plays the selected epilogue 
   music.stop();
   assert.ok(starts.at(-1).stopped);
 });
+
+test("The archive counts both sides by scene ID in campaign order, independently of the three main reels",()=>{
+  const context={Album,FilmText};
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("./recordings.js"),"utf8"),context);
+  const {campaign}=require("./story.js");
+  const lib=Album.library(),sealed=[null,null,null];
+  const index=()=>context.archiveIndex(campaign,lib,sealed);
+  assert.equal(index().capacity,41);
+  assert.equal(index().total,0);
+  const save=(c,good)=>lib.save({c,good,people:[{name:"Kayo",role:0,safe:good}]});
+  save(17,false);
+  save(7,true);
+  save(7,true);
+  const partial=index();
+  assert.equal(partial.total,2);
+  assert.deepEqual(Array.from(partial.volumes.filter(v=>v.count),v=>v.c),[7,17]);
+  assert.equal(partial.volumes[14].tapes[0],undefined);
+  assert.equal(partial.volumes[14].tapes[1].c,17);
+  for (const c of campaign) for (const good of [false,true]) save(c,good);
+  assert.equal(index().total,38);
+  const full=context.archiveIndex(campaign,lib,[{index:0},{index:1},{index:2}]);
+  assert.equal(full.total,41);
+  assert.ok(full.volumes.every(v=>v.count===2 && v.tapes[0].good && !v.tapes[1].good));
+  for(const copy of Object.values(FilmText))assert.ok(copy.saved.trim());
+});
