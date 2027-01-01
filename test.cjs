@@ -10976,3 +10976,88 @@ test("Mirror retries work twice, never score a damaged floor or permit button sp
   if(v.step.kind==="still")Mirror.press(v,emit);else Mirror.tick(v,v.step.limit+.01,emit);
   assert.equal(v.phase,"breach");
 });
+
+const Thread=require("./thread.js");
+test("Nao V respects every earlier clearance, keeps the old saves and has six localizations",()=>{
+  for(let i=0;i<=4;i++){
+    const books=[0,0,0,0,0].map((best,j)=>({best:j===i?null:best}));
+    assert.equal(Below.unlocked(books,4,false),i===4);
+    assert.ok(Below.unlocked(books,4,true));
+  }
+  const entries=new Map([["pleaseopen.nao.4","8"]]);
+  const book=NaoLift.journal({getItem:k=>entries.get(k),setItem:(k,n)=>entries.set(k,n)},"pleaseopen.nao.5",Thread.goal);
+  book.finish({phase:"lost",saved:8});assert.equal(book.best,null);
+  book.finish({phase:"done",saved:9});book.finish({phase:"done",saved:7});
+  assert.deepEqual([...entries.values()],["8","9"]);
+  const packs=require("./threadText.js");
+  assert.deepEqual(Object.keys(packs).sort(),Object.keys(languages).sort());
+  for(const pack of Object.values(packs))assert.ok(Object.values(pack).every(s=>s?.trim()));
+});
+test("The thread never loses ground and 200 random fires can be cleared with human timing",()=>{
+  const routes=new Set(),emit=()=>{};
+  for(let run=1;run<=200;run++){
+    const v=Thread.begin(naoSeed(run));
+    routes.add(v.line.map(c=>c.steps.map(s=>s.kind).join("-")).join());
+    assert.equal(v.line.length,10);
+    for(const [i,c] of v.line.entries()){
+      assert.equal(c.floor,41+i);assert.ok(c.pulls>0);
+      assert.notEqual(c.type,v.line[i-1]?.type);
+      assert.ok(c.steps.length>=(i>=8?5:i>=5?4:2));
+      for(const s of c.steps){
+        assert.ok(s.band>.27&&s.window>=.28);
+        if(s.kind==="burst")assert.ok(s.limit>=.5+.18*s.count);
+      }
+    }
+    const dt=[.016,.033,.05][run%3];
+    if(run%2)Thread.skip(v,emit);
+    for(let i=0;i<8000&&v.phase!=="done";i++){
+      const prior=v.progress;
+      if(v.phase==="sign"){
+        const s=v.step;
+        if(s.kind==="pull"&&v.time>=.42){
+          if(v.held===null)Thread.press(v,emit);
+          else if(v.time-v.held>=s.hold+.14)Thread.release(v,emit);
+        }
+        if(s.kind==="burst"&&v.time>=.42+.19*v.hit||s.kind==="beat"&&v.time>=s.beat+.13)Thread.press(v,emit);
+      }
+      if(v.phase==="ending"&&run%2)Thread.skip(v,emit);
+      Thread.tick(v,dt,emit);
+      assert.ok(v.progress>=prior&&v.progress<=1);
+    }
+    assert.deepEqual([v.phase,v.floor,v.saved,v.progress,v.chances],["done",50,10,1,2]);
+  }
+  assert.ok(routes.size>170);
+});
+test("A snag pins the attacker until fought off, then repeats the failed cue and costs a perfect floor",()=>{
+  const emit=()=>{},v=Thread.begin(naoSeed(2));
+  Thread.skip(v,emit);Thread.tick(v,2,emit);
+  const pull=v.step;
+  Thread.press(v,emit);Thread.tick(v,.25,emit);Thread.release(v,emit);
+  const progress=v.progress;
+  assert.equal(v.phase,"snag");assert.equal(v.chances,1);
+  Thread.tick(v,.4,emit);assert.equal(v.threat,1);
+  Thread.tick(v,.4,emit);assert.equal(v.threat,1);
+  for(let i=0;i<v.count;i++)Thread.press(v,emit);
+  Thread.tick(v,.75,emit);
+  assert.equal(v.step,pull);assert.equal(v.phase,"sign");assert.equal(v.progress,progress);
+  Thread.press(v,emit);Thread.tick(v,pull.hold+.1,emit);Thread.release(v,emit);
+  Thread.tick(v,.6,emit);Thread.tick(v,1.5,emit);
+  assert.deepEqual([v.phase,v.saved,v.progress],["clear",0,.1]);
+});
+test("Red thread ignores held repeats and defeats early beats, late releases, idling and blind tapping",()=>{
+  const emit=()=>{};
+  for(const mode of ["early","overhold","idle","spam"]){
+    const v=Thread.begin(naoSeed(1));
+    Thread.skip(v,emit);Thread.tick(v,2,emit);
+    if(mode==="early"){v.step=v.line[2].steps[1];Thread.press(v,emit)}
+    if(mode==="overhold"){
+      Thread.press(v,emit);Thread.tick(v,.3,emit);Thread.press(v,emit);
+      assert.equal(v.held,0);
+    }
+    for(let i=0;i<1500&&v.phase!=="lost";i++){
+      if(mode==="spam"){Thread.press(v,emit);Thread.release(v,emit)}
+      Thread.tick(v,.03,emit);
+    }
+    assert.equal(v.phase,"lost");
+  }
+});
