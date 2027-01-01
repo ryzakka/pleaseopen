@@ -200,7 +200,7 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.45.0</span>
+        <span class="release">v1.46.0</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -504,14 +504,18 @@
       <button id="stepOut" hidden></button>
       <div id="rideCurtain" aria-hidden="true"></div>
       <div id="finalCard" hidden>
-        <canvas id="finalLogo" width="760" height="463" aria-label="Please Open"></canvas>
+        <div id="finalBrand" class="gameBrand" hidden>
+          <canvas id="finalLogo" width="760" height="463" aria-label="Please Open"></canvas>
+          <span lang="ja" aria-hidden="true">開けてください</span>
+        </div>
         <span id="finalLine"></span>
         <img src="assets/ryzakka-credit.png" id="finalMaker" alt="Ryzakka" hidden>
       </div>
     </dialog>
     <dialog id="studio" autofocus aria-label="Please Open">
       <div id="studioFilm">
-        <div id="openingTitle" aria-hidden="true" hidden>
+        <span id="closingLine" class="continued" hidden></span>
+        <div id="openingTitle" class="gameBrand" aria-hidden="true" hidden>
           <canvas id="openingInk" width="760" height="463"></canvas>
           <span lang="ja">開けてください</span>
         </div>

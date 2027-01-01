@@ -9864,7 +9864,8 @@ test("All six translations keep the reveal off chapter cards, fragments and miss
       assert.match(scenes[2].line.toLowerCase(),reveal);
       assert.equal(scenes.filter(s=>s.tape).length,4);
       assert.equal(scenes.at(-1).time,["23:46","06:31","06:32"][i]);
-      assert.equal(scenes.at(-1).heading,"PLEASE OPEN");
+      assert.equal(scenes.at(-1).heading,LastCall.endingTitle(code,i));
+      assert.ok(scenes.at(-1).heading.endsWith((i+1)+" - "+scenes.at(-1).line));
       assert.ok(scenes.every(s=>s.line.trim() && s.tag.trim() && s.duration>=4 && s.panel>=0 && s.panel<36));
     }
     assert.equal(new Set(branches.map(s=>s.at(-1).line)).size,3);
@@ -10281,4 +10282,25 @@ test("Other farewells unlock the timeline without consuming Nao's greeting or do
     assert.equal(data.get(key),"seen");
     assert.equal(data.size,1);
   }
+});
+
+test("All ending titles precede the game logo, developer and continuation in each language",()=>{
+  const L=require("./lastcall.js"),{creditDuration,creditFrame}=require("./studio.js");
+  const titles=["Ending 1 - Tunggu Ayah di Bawah","Ending 2 - Dua Puluh Tahun","Ending 3 - Janji Seorang Ayah"];
+  assert.equal(L.label("id","continued"),"Bersambung...");
+  for(const lang of Object.keys(languages)){
+    assert.ok(L.label(lang,"continued").trim());
+    for(const [index,title] of titles.entries()){
+      const shot=L.finale(lang,{index,time:"06.30"},398).at(-1);
+      assert.ok(shot.slate && !shot.heading.includes("PLEASE OPEN"));
+      if(lang==="id")assert.equal(shot.heading,title);
+      assert.ok(shot.heading.endsWith((index+1)+" - "+shot.line));
+    }
+  }
+  assert.equal(Journey.length.tribute-creditDuration,69.4);
+  for(const [t,card] of [[2,"logo"],[6,"developer"],[10,"continued"]]){
+    assert.equal(creditFrame(t).card,card);
+    assert.equal(creditFrame(t).opacity,1);
+  }
+  for(const t of [0,4.2,8.6,creditDuration])assert.equal(creditFrame(t).opacity,0);
 });

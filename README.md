@@ -351,8 +351,9 @@ memiliki rekaman, seorang tokoh dari lokasinya tampil tanpa nama.
 
 ### Perpisahan dan lini waktu
 
-Setelah keluar dari lift, tunggu sampai logo Please Open dan Ryzakka selesai.
-Lini waktu terbuka otomatis. Pilih peristiwa di sisi kiri, atau geser deretan
+Penutup Bab 19 dan Bab 20 menampilkan nomor dan judul akhir yang diperoleh,
+diikuti logo Please Open, logo Ryzakka, lalu **Bersambung...**. Di Bab 20,
+dedikasi mendahului kartu judul dan lini waktu terbuka setelah penutup. Pilih peristiwa di sisi kiri, atau geser deretan
 peristiwa di bawah foto pada ponsel. Di **Jejak yang tertinggal** ada 18
 nomor untuk meninjau petunjuk tiap lokasi. Tombol panah, Home, dan End
 berpindah antarperistiwa. Cabang di bawah Bab 19 hanya membuka akhir yang

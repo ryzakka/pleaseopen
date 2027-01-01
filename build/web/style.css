@@ -163,7 +163,7 @@ h1 {
   display: block;
   image-rendering: pixelated;
 }
-h1 span, #openingTitle span {
+h1 span, .gameBrand span {
   position: absolute;
   top: 1.2%;
   right: 0;
@@ -1739,11 +1739,14 @@ form button {
 }
 #signature {display:block;width:100%}
 #studioFilm:has(#openingTitle:not([hidden])) {width:min(76vw,76dvh,690px)}
-#openingTitle {
+.gameBrand {
   container-type:inline-size;
   position:relative;
 }
-#openingInk {display:block;width:87%}
+#openingInk,#finalLogo {display:block;width:87%}
+#closingLine {display:block;text-align:center}
+.continued {font:clamp(23px,min(4.5vw,5dvh),54px)/1.5 Mincho,Georgia,serif;
+  letter-spacing:.09em;color:#e8d8c3;text-shadow:0 0 24px #c1714433}
 #studioSkip {
   position:absolute;
   right:max(4vw,env(safe-area-inset-right));
@@ -2828,8 +2831,11 @@ header > #radio svg {width:19px;height:19px}
 }
 #finalLine:empty {display:none}
 #finalLine {max-width:34ch;text-wrap:balance}
-#finalLogo,#finalMaker {width:min(63vw,65dvh);height:auto}
+#finalBrand,#finalMaker {width:min(63vw,65dvh);height:auto}
 #finalCard.dedication{letter-spacing:.012em}
+#finalCard.numbered #finalLine {font-size:clamp(24px,min(4.5vw,5dvh),58px);letter-spacing:.025em}
+#finalCard.numbered #finalLine::after {content:"";display:block;width:2.4em;margin:1em auto 0;
+  height:1px;background:linear-gradient(90deg,transparent,#ba5537,transparent)}
 #rideChoice {display:flex;align-items:center;gap:1em;justify-content:space-between;margin-bottom:10px;
   color:#dfb480;font:normal clamp(13px,1.2vw,18px) Mincho,Georgia,serif}
 #rideChoice select {flex:1;min-width:0;max-width:25em;color:#ffe4ba;background:#211814;

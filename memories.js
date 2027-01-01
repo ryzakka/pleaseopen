@@ -50,7 +50,7 @@ function memoryShots(ending,tape) {
       ...LastCall.fragment(document.documentElement.lang,innId),scene:innId,time:"06:30"
     });
     shots.push(...LastCall.finale(document.documentElement.lang,ending,rescueTotal));
-    shots.push({ credit: true, duration: studioDuration });
+    shots.push({ credit: true, duration: creditDuration });
   }
   return shots;
 }
@@ -140,7 +140,7 @@ function beginShot() {
   slate("reelChapter", words.chapter(digits(chapterNumber(location))), clock);
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
-  if (!shot.flashback) el("subtitle").textContent = shot.line;
+  if (!shot.flashback) el("subtitle").textContent = shot.slate ? "" : shot.line;
   if (shot.flashback?.knocks && !fx.score?.hasInsert()) fx.recollection("knock");
   else if (shot.panel != null) fx.recollection(shot.cue);
   else if (shot.knocks) fx.lastKnocks();

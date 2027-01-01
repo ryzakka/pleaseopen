@@ -28,6 +28,16 @@ const developerDuration = 1.7;
 const spliceAt = 2.06;
 let studioFrame, studioBell;
 
+// Both reels end with the same three cards. Their clocks are local to the reel.
+const creditDuration=12.6;
+function creditFrame(seconds){
+  const [card,start,end]=seconds<4.2 ? ["logo",0,4.2] :
+    seconds<8.6 ? ["developer",4.2,8.6] : ["continued",8.6,creditDuration];
+  const elapsed=seconds-start;
+  const n=Math.max(0,Math.min(1,(elapsed-.12)/.94,(end-seconds)/.97));
+  return {card,elapsed,opacity:n*n*(3-2*n)};
+}
+
 function studioExposure(seconds, closing, reflection, reduced) {
   const ramp = n => Math.min(1, Math.max(0, n));
   const age = seconds - spliceAt;
@@ -55,7 +65,7 @@ function openingPose(seconds, reduced) {
     inscription: ramp((seconds - .9) / .32),
   };
 }
-if (typeof module !== "undefined") module.exports = { studioExposure, openingPose, openingCard };
+if (typeof module !== "undefined") module.exports = { creditFrame, creditDuration, studioExposure, openingPose, openingCard };
 
 function openStudio() {
   const dialog = el("studio");
@@ -114,20 +124,17 @@ function dismissStudio() {
 
 function showStudioCredit() {
   studioBell = false;
-  el("openingTitle").hidden = true;
-  el("signature").hidden = false;
+  el("closingLine").textContent=LastCall.label(document.documentElement.lang,"continued");
   drawSignature();
   const site = el("creditSite"), link = el("closingSite");
   el("closingVersion").textContent = site.querySelector(".release").textContent;
-  el("closingVersion").hidden = false;
+
   link.href = site.href;
   link.target = site.target;
   link.rel = site.rel;
   link.innerHTML = site.querySelector(".studioSite").innerHTML;
-  link.hidden = false;
-  el("studio").setAttribute("aria-label", "Ryzakka");
-  el("studio").showModal();
   drawStudio(0, true, false);
+  el("studio").showModal();
 }
 
 // Reuse the actual weathered title so its grain stays still as the slit widens.
@@ -177,10 +184,22 @@ function drawOpening(seconds, frame) {
 
 function drawStudio(seconds, closing, reflection) {
   const film = el("studioFilm");
-  const frame = studioExposure(seconds, closing, reflection, reduced);
-  film.style.opacity = frame.opacity;
-  if (!closing) drawOpening(seconds, frame);
-  if (closing && seconds >= 1.65 && !studioBell) {
+  if (!closing) {
+    const frame=studioExposure(seconds,false,reflection,reduced);
+    film.style.opacity=frame.opacity;
+    return drawOpening(seconds,frame);
+  }
+  const {card,elapsed,opacity}=creditFrame(seconds);
+  film.style.opacity=opacity;
+  if(film.dataset.card!==card){
+    film.dataset.card=card;
+    el("openingTitle").hidden=card!=="logo";
+    el("signature").hidden=el("closingVersion").hidden=el("closingSite").hidden=card!=="developer";
+    el("closingLine").hidden=card!=="continued";
+    el("studio").setAttribute("aria-label",card==="logo"?"Please Open":card==="developer"?"Ryzakka":el("closingLine").textContent);
+  }
+  if(card==="logo")drawOpening(elapsed,{splice:false,silhouette:false});
+  if (card==="developer" && elapsed>=1.65 && !studioBell) {
     studioBell = true;
     fx.studio("bell");
   }

@@ -17320,6 +17320,8 @@ const LastCall = (() => {
   const sheets=["traces","farewell","returning","evidence","traveller"];
   const locales=["id","ms-MY","en","ja","zh-Hans","ko"];
   const labels={
+    ending:"Ending|Pengakhiran|Ending|エンディング|结局|엔딩",
+    continued:"Bersambung...|Bersambung...|To be continued...|つづく…|未完待续…|계속…",
     archive:"Akhir utama|Pengakhiran utama|Main endings|物語の結末|主线结局|메인 엔딩",
     bad:"Tunggu Ayah di Bawah|Tunggu Ayah di Bawah|Wait for Me Downstairs|下で待ってて|在楼下等爸爸|아래에서 기다려",
     normal:"Dua Puluh Tahun|Dua Puluh Tahun|Twenty Years|二十年|二十年|스무 해",
@@ -17330,6 +17332,9 @@ const LastCall = (() => {
   };
   const line=(code,text)=>text.split("|")[locales.indexOf(code)];
   const label=(code,key)=>line(code,labels[key]);
+  function endingTitle(code,index){
+    return label(code,"ending")+" "+(index+1)+" - "+label(code,["bad","normal","true"][index]);
+  }
   // These fragments can be watched in any order, even on inherited tapes.
   // The identities and the source of the three knocks belong to the finale.
   const fragments={
@@ -17437,7 +17442,7 @@ const LastCall = (() => {
       closingDoor:ending.index===0 && i===0,returningLight:ending.index===2 && i===2
     }));
     // A separate end slate keeps the original chapter score on its own title.
-    const last={panel:branch.at(-1).panel,scene:branch.at(-1).scene,time,tag,heading:"PLEASE OPEN",
+    const last={panel:branch.at(-1).panel,scene:branch.at(-1).scene,time,tag,heading:endingTitle(code,ending.index),
       detail:"お父さん、開けて。",line:title,duration:5.4,slate:true,cue:"silence"};
     return [...before,...branch,last];
   }
@@ -17511,7 +17516,7 @@ const LastCall = (() => {
     }
     g.restore();
   }
-  return {sheets,label,fragment,finale,endingNotes,project,memento};
+  return {sheets,label,endingTitle,fragment,finale,endingNotes,project,memento};
 })();
 if(typeof module!=="undefined")module.exports=LastCall;
 
@@ -17967,7 +17972,7 @@ function memoryShots(ending,tape) {
       ...LastCall.fragment(document.documentElement.lang,innId),scene:innId,time:"06:30"
     });
     shots.push(...LastCall.finale(document.documentElement.lang,ending,rescueTotal));
-    shots.push({ credit: true, duration: studioDuration });
+    shots.push({ credit: true, duration: creditDuration });
   }
   return shots;
 }
@@ -18057,7 +18062,7 @@ function beginShot() {
   slate("reelChapter", words.chapter(digits(chapterNumber(location))), clock);
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
-  if (!shot.flashback) el("subtitle").textContent = shot.line;
+  if (!shot.flashback) el("subtitle").textContent = shot.slate ? "" : shot.line;
   if (shot.flashback?.knocks && !fx.score?.hasInsert()) fx.recollection("knock");
   else if (shot.panel != null) fx.recollection(shot.cue);
   else if (shot.knocks) fx.lastKnocks();
@@ -30330,6 +30335,16 @@ const developerDuration = 1.7;
 const spliceAt = 2.06;
 let studioFrame, studioBell;
 
+// Both reels end with the same three cards. Their clocks are local to the reel.
+const creditDuration=12.6;
+function creditFrame(seconds){
+  const [card,start,end]=seconds<4.2 ? ["logo",0,4.2] :
+    seconds<8.6 ? ["developer",4.2,8.6] : ["continued",8.6,creditDuration];
+  const elapsed=seconds-start;
+  const n=Math.max(0,Math.min(1,(elapsed-.12)/.94,(end-seconds)/.97));
+  return {card,elapsed,opacity:n*n*(3-2*n)};
+}
+
 function studioExposure(seconds, closing, reflection, reduced) {
   const ramp = n => Math.min(1, Math.max(0, n));
   const age = seconds - spliceAt;
@@ -30357,7 +30372,7 @@ function openingPose(seconds, reduced) {
     inscription: ramp((seconds - .9) / .32),
   };
 }
-if (typeof module !== "undefined") module.exports = { studioExposure, openingPose, openingCard };
+if (typeof module !== "undefined") module.exports = { creditFrame, creditDuration, studioExposure, openingPose, openingCard };
 
 function openStudio() {
   const dialog = el("studio");
@@ -30416,20 +30431,17 @@ function dismissStudio() {
 
 function showStudioCredit() {
   studioBell = false;
-  el("openingTitle").hidden = true;
-  el("signature").hidden = false;
+  el("closingLine").textContent=LastCall.label(document.documentElement.lang,"continued");
   drawSignature();
   const site = el("creditSite"), link = el("closingSite");
   el("closingVersion").textContent = site.querySelector(".release").textContent;
-  el("closingVersion").hidden = false;
+
   link.href = site.href;
   link.target = site.target;
   link.rel = site.rel;
   link.innerHTML = site.querySelector(".studioSite").innerHTML;
-  link.hidden = false;
-  el("studio").setAttribute("aria-label", "Ryzakka");
-  el("studio").showModal();
   drawStudio(0, true, false);
+  el("studio").showModal();
 }
 
 // Reuse the actual weathered title so its grain stays still as the slit widens.
@@ -30479,10 +30491,22 @@ function drawOpening(seconds, frame) {
 
 function drawStudio(seconds, closing, reflection) {
   const film = el("studioFilm");
-  const frame = studioExposure(seconds, closing, reflection, reduced);
-  film.style.opacity = frame.opacity;
-  if (!closing) drawOpening(seconds, frame);
-  if (closing && seconds >= 1.65 && !studioBell) {
+  if (!closing) {
+    const frame=studioExposure(seconds,false,reflection,reduced);
+    film.style.opacity=frame.opacity;
+    return drawOpening(seconds,frame);
+  }
+  const {card,elapsed,opacity}=creditFrame(seconds);
+  film.style.opacity=opacity;
+  if(film.dataset.card!==card){
+    film.dataset.card=card;
+    el("openingTitle").hidden=card!=="logo";
+    el("signature").hidden=el("closingVersion").hidden=el("closingSite").hidden=card!=="developer";
+    el("closingLine").hidden=card!=="continued";
+    el("studio").setAttribute("aria-label",card==="logo"?"Please Open":card==="developer"?"Ryzakka":el("closingLine").textContent);
+  }
+  if(card==="logo")drawOpening(elapsed,{splice:false,silhouette:false});
+  if (card==="developer" && elapsed>=1.65 && !studioBell) {
     studioBell = true;
     fx.studio("bell");
   }
@@ -37947,7 +37971,11 @@ function startTribute(r){
   r.dialog.classList.add("departed");
   fx.outsideLift();
   r.music?.tribute();
-  el("finalLogo").getContext("2d").drawImage(el("title"),0,0);
+  const ink=el("finalLogo").getContext("2d");
+  ink.clearRect(0,0,ink.canvas.width,ink.canvas.height);
+  ink.drawImage(el("title"),0,0);
+  r.endingTitle=LastCall.endingTitle(timeLanguage(),r.cut);
+  r.continued=LastCall.label(timeLanguage(),"continued");
   el("rideWho").textContent="";
   el("rideKeys").hidden=el("stepOut").hidden=true;
 }
@@ -38070,13 +38098,19 @@ function showTribute(r){
   }
   if(t>=56 && !r.bell){fx.studio("bell");r.bell=true}
   if(t>=57){
-    const [start,stop]=t<65?[57,65]:t<74?[65,74]:[74,82];
-    card.style.opacity=rideEase((t-start)/1.3)*rideEase((stop-t)/1.5);
-    el("finalLogo").hidden=start!==57;
-    el("finalMaker").hidden=start!==74;
-    const label=start===57?cutTitle(r.cut):start===65?l.dedication:"";
+    // The dedication precedes the numbered title. The last note lands at 82 s.
+    const creditsAt=Journey.length.tribute-creditDuration;
+    const frame=t<creditsAt ? null : creditFrame(t-creditsAt);
+    const stage=frame?.card ?? (t<64?"dedication":"numbered");
+    const [start,stop]=t<64?[57,64]:[64,creditsAt];
+    card.style.opacity=frame?.opacity ?? rideEase((t-start)/1.1)*rideEase((stop-t)/1.2);
+    el("finalBrand").hidden=stage!=="logo";
+    el("finalMaker").hidden=stage!=="developer";
+    const label=stage==="dedication"?l.dedication:stage==="numbered"?r.endingTitle:stage==="continued"?r.continued:"";
     if(el("finalLine").textContent!==label)el("finalLine").textContent=label;
-    card.classList.toggle("dedication",start===65);
+    card.classList.toggle("dedication",stage==="dedication");
+    card.classList.toggle("numbered",stage==="numbered");
+    el("finalLine").classList.toggle("continued",stage==="continued");
   }
   r.present();
 }

@@ -13,7 +13,11 @@ function startTribute(r){
   r.dialog.classList.add("departed");
   fx.outsideLift();
   r.music?.tribute();
-  el("finalLogo").getContext("2d").drawImage(el("title"),0,0);
+  const ink=el("finalLogo").getContext("2d");
+  ink.clearRect(0,0,ink.canvas.width,ink.canvas.height);
+  ink.drawImage(el("title"),0,0);
+  r.endingTitle=LastCall.endingTitle(timeLanguage(),r.cut);
+  r.continued=LastCall.label(timeLanguage(),"continued");
   el("rideWho").textContent="";
   el("rideKeys").hidden=el("stepOut").hidden=true;
 }
@@ -136,13 +140,19 @@ function showTribute(r){
   }
   if(t>=56 && !r.bell){fx.studio("bell");r.bell=true}
   if(t>=57){
-    const [start,stop]=t<65?[57,65]:t<74?[65,74]:[74,82];
-    card.style.opacity=rideEase((t-start)/1.3)*rideEase((stop-t)/1.5);
-    el("finalLogo").hidden=start!==57;
-    el("finalMaker").hidden=start!==74;
-    const label=start===57?cutTitle(r.cut):start===65?l.dedication:"";
+    // The dedication precedes the numbered title. The last note lands at 82 s.
+    const creditsAt=Journey.length.tribute-creditDuration;
+    const frame=t<creditsAt ? null : creditFrame(t-creditsAt);
+    const stage=frame?.card ?? (t<64?"dedication":"numbered");
+    const [start,stop]=t<64?[57,64]:[64,creditsAt];
+    card.style.opacity=frame?.opacity ?? rideEase((t-start)/1.1)*rideEase((stop-t)/1.2);
+    el("finalBrand").hidden=stage!=="logo";
+    el("finalMaker").hidden=stage!=="developer";
+    const label=stage==="dedication"?l.dedication:stage==="numbered"?r.endingTitle:stage==="continued"?r.continued:"";
     if(el("finalLine").textContent!==label)el("finalLine").textContent=label;
-    card.classList.toggle("dedication",start===65);
+    card.classList.toggle("dedication",stage==="dedication");
+    card.classList.toggle("numbered",stage==="numbered");
+    el("finalLine").classList.toggle("continued",stage==="continued");
   }
   r.present();
 }

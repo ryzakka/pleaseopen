@@ -4,6 +4,8 @@ const LastCall = (() => {
   const sheets=["traces","farewell","returning","evidence","traveller"];
   const locales=["id","ms-MY","en","ja","zh-Hans","ko"];
   const labels={
+    ending:"Ending|Pengakhiran|Ending|エンディング|结局|엔딩",
+    continued:"Bersambung...|Bersambung...|To be continued...|つづく…|未完待续…|계속…",
     archive:"Akhir utama|Pengakhiran utama|Main endings|物語の結末|主线结局|메인 엔딩",
     bad:"Tunggu Ayah di Bawah|Tunggu Ayah di Bawah|Wait for Me Downstairs|下で待ってて|在楼下等爸爸|아래에서 기다려",
     normal:"Dua Puluh Tahun|Dua Puluh Tahun|Twenty Years|二十年|二十年|스무 해",
@@ -14,6 +16,9 @@ const LastCall = (() => {
   };
   const line=(code,text)=>text.split("|")[locales.indexOf(code)];
   const label=(code,key)=>line(code,labels[key]);
+  function endingTitle(code,index){
+    return label(code,"ending")+" "+(index+1)+" - "+label(code,["bad","normal","true"][index]);
+  }
   // These fragments can be watched in any order, even on inherited tapes.
   // The identities and the source of the three knocks belong to the finale.
   const fragments={
@@ -121,7 +126,7 @@ const LastCall = (() => {
       closingDoor:ending.index===0 && i===0,returningLight:ending.index===2 && i===2
     }));
     // A separate end slate keeps the original chapter score on its own title.
-    const last={panel:branch.at(-1).panel,scene:branch.at(-1).scene,time,tag,heading:"PLEASE OPEN",
+    const last={panel:branch.at(-1).panel,scene:branch.at(-1).scene,time,tag,heading:endingTitle(code,ending.index),
       detail:"お父さん、開けて。",line:title,duration:5.4,slate:true,cue:"silence"};
     return [...before,...branch,last];
   }
@@ -195,6 +200,6 @@ const LastCall = (() => {
     }
     g.restore();
   }
-  return {sheets,label,fragment,finale,endingNotes,project,memento};
+  return {sheets,label,endingTitle,fragment,finale,endingNotes,project,memento};
 })();
 if(typeof module!=="undefined")module.exports=LastCall;
