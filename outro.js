@@ -4,6 +4,7 @@ const rideJournal=()=>{
   if(!logbook.testing)return playerJournal;
   return logbook.rideJournal??=Chronicle.journal();
 };
+const timelineAvailable=()=>logbook.previewArchive || rideJournal().available();
 const timeLanguage=()=>document.documentElement.lang;
 function startTribute(r){
   r.dialog.classList.add("tribute");
@@ -115,7 +116,7 @@ function showTribute(r){
 }
 
 function showChronicle(completed=false){
-  if(!rideJournal().available() || !Journey.ready(campaign,logbook))return;
+  if(!timelineAvailable() || !Journey.ready(campaign,logbook))return;
   const lang=timeLanguage(),l=Chronicle.copy(lang);
   const pages=Chronicle.pages(lang,words,logbook.endings.read(words),LastCall);
   const dialog=el("chronicle"),rail=el("timeRail"),list=el("timeChapters");

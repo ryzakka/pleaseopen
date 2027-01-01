@@ -16,6 +16,7 @@ const languages = {
     invalidCode: "Kode tidak berlaku.",
     tester: "Sesi uji",
     testNotice: "Semua bab terbuka sampai halaman dimuat ulang. Progres uji tidak disimpan.",
+    archiveNotice: "Semua bab, film contoh, tiga akhir utama, dan lini waktu terbuka. Progres uji tidak disimpan.",
     endTest: "Akhiri sesi uji",
     backLabel: "Kembali",
     tapMode: "Pola ketukan",
@@ -423,6 +424,7 @@ const languages = {
     invalidCode: "Kod tidak sah.",
     tester: "Sesi ujian",
     testNotice: "Semua bab dibuka sehingga halaman dimuatkan semula. Kemajuan sesi ujian tidak disimpan.",
+    archiveNotice: "Semua bab, filem contoh, tiga pengakhiran utama dan garis masa dibuka. Kemajuan ujian tidak disimpan.",
     endTest: "Tamatkan sesi ujian",
     backLabel: "Kembali",
     tapMode: "Corak ketikan",
@@ -795,6 +797,7 @@ const languages = {
     invalidCode: "Invalid code.",
     tester: "Test session",
     testNotice: "All chapters are open until you reload. Test progress is not saved.",
+    archiveNotice: "All chapters, sample films, three main endings and the timeline are open. Test progress is not saved.",
     endTest: "End test session",
     backLabel: "Back",
     tapMode: "Tap patterns",
@@ -1202,6 +1205,7 @@ const languages = {
     invalidCode: "無効なコードです。",
     tester: "テスト中",
     testNotice: "再読み込みまで全章をプレイできます。テスト中の進行は保存されません。",
+    archiveNotice: "全章、サンプル映像、3つの結末、年表を開放しました。テスト中の進行は保存されません。",
     endTest: "テストを終了",
     backLabel: "戻る",
     tapMode: "タップ練習",
@@ -1609,6 +1613,7 @@ const languages = {
     invalidCode: "此代码无效。",
     tester: "测试模式",
     testNotice: "重新加载前可游玩所有章节。测试进度不会保存。",
+    archiveNotice: "全部章节、示例影片、三个主线结局和时间线均已解锁。测试进度不会保存。",
     endTest: "结束测试",
     backLabel: "返回",
     tapMode: "点击节奏",
@@ -2010,6 +2015,7 @@ const languages = {
     invalidCode: "유효하지 않은 코드입니다.",
     tester: "테스트 중",
     testNotice: "새로고침 전까지 모든 장을 플레이할 수 있습니다. 테스트 진행 상황은 저장되지 않습니다.",
+    archiveNotice: "모든 장과 예시 영상, 주요 결말 세 가지, 연표가 열렸습니다. 테스트 진행 상황은 저장되지 않습니다.",
     endTest: "테스트 종료",
     backLabel: "뒤로",
     tapMode: "탭 패턴",
@@ -17424,6 +17430,40 @@ function filmLibrary() {
   if (!testFilms.has(logbook)) testFilms.set(logbook,Album.library());
   return testFilms.get(logbook);
 }
+// Use fresh, unplayed routes to get authentic locations, costumes and names.
+// The same cast appears on both sides. A later test run can replace either.
+function sampleRoute(c) {
+  switch (c) {
+    case 6: return busRoute(true);
+    case 7: return railRoute(true);
+    case shopId: return shopNight().filter(v=>!v.ghost).map(v=>({
+      name:shopTime({...v,age:0}),hall:v.aisle,actors:[{kind:"H",role:v.role}]
+    }));
+    case siteId: return freightRoute(true);
+    case mineId: return mineRoute(seal,true);
+    case dollId: return Dolls.route(seal,true);
+    case ventId: return Vent.route(Math.random,true);
+    case shinkId: return Shink.route();
+    case shrineId: return Shrine.route(true);
+    case ropeId: return Rope.route(true);
+    case innId: return Inn.route(true);
+    case metroId: return Metro.route(true);
+    case officeId: return Office.route(true);
+    default: return dressRoute(route(c),c,shuffled);
+  }
+}
+function sampleFilms(library,c) {
+  const stops=sampleRoute(c);
+  Album.cast(c,stops);
+  const people=stops.flatMap(s=>s.actors.filter(a=>a.kind==="H"));
+  library.save(Album.collect(c,people,[]));
+  // Keep both carriers of a single load together. Show a separated pair
+  // when this chapter has one, otherwise a single missed passenger.
+  const absent=people.find(a=>a.bio.bond) ?? people[0];
+  const lost=c===dollId && absent.role===7
+    ? stops.find(s=>s.actors.includes(absent)).actors.filter(a=>a.kind==="H") : [absent];
+  library.save(Album.collect(c,people.filter(a=>!lost.includes(a)),lost));
+}
 const filmWords = () => FilmText[document.documentElement.lang] || FilmText.en;
 const filmIndex = c => (reelOrder.indexOf(c))*5;
 function filmPlace(c,p) {
@@ -17677,13 +17717,13 @@ function mainShelf(endings,lang) {
 function openArchive() {
   const ride=el("archiveRide");
   ride.hidden=!ready || !Journey.ready(campaign,logbook);
-  el("archiveTimeline").hidden=ride.hidden || !rideJournal().available();
+  el("archiveTimeline").hidden=ride.hidden || !timelineAvailable();
   el("archiveTimeline").textContent=Chronicle.copy(document.documentElement.lang).timeline+"　›";
   if(!ride.hidden)ride.textContent=words.chapter("20")+"　·　"+rideCopy().title+"　›";
   fx.score?.preload();
   const vault=el("vault"),list=el("volumes"),jump=el("jumpTape"),filter=el("onlySaved");
   const copy=filmWords();
-  const endings=logbook.ending(words) ? logbook.endings.read(words) : [null,null,null];
+  const endings=(logbook.previewArchive || logbook.ending(words)) ? logbook.endings.read(words) : [null,null,null];
   const {volumes,total,capacity}=archiveIndex(campaign,filmLibrary(),endings);
   el("vaultName").textContent=copy.labels[0];
   el("vaultCount").textContent=digits(total)+" / "+capacity;
@@ -30022,10 +30062,26 @@ function drawGrip(g,s,f,aspect,front) {
 // a reward service. The session and its private score tables live in memory.
 async function testCode(value) {
   const code = value.trim().toUpperCase();
-  if (!/^[A-Z0-9]{14}$/.test(code)) return false;
+  if (!/^(?:[A-Z0-9]{9}|[A-Z0-9]{14})$/.test(code)) return false;
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code));
   const digest = Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2,"0")).join("");
-  return digest === "3ebd6dcaab76ab58398870e5e6bb36c7f68425f2e8c956b82a5e2e661de8c1ab";
+  if (digest === "a868c9e97fec381904d7158757c9b8c3df3e2274a925214c4f452ca96caf8e7e") return "archive";
+  return digest === "3ebd6dcaab76ab58398870e5e6bb36c7f68425f2e8c956b82a5e2e661de8c1ab" ? "chapters" : false;
+}
+
+// Build a separate session before switching the menu. Neither the gallery
+// nor its sample totals should mark a chapter cleared or trigger a greeting.
+function testSession(mode) {
+  const book=progressLog(busRecord(null),busRecord(null),true);
+  if (mode==="archive") {
+    const library=Album.library();
+    for (const c of campaign) sampleFilms(library,c);
+    testFilms.set(book,library);
+    for (const fraction of [.33,.75,1])
+      book.endings.remember(storyEnding(targets.map(n=>Math.round(n*fraction))));
+    book.previewArchive=true;
+  }
+  return book;
 }
 
 function syncSettings() {
@@ -30037,7 +30093,9 @@ function syncSettings() {
   el("testFlag").hidden = !logbook.testing;
   el("giftEntry").hidden = logbook.testing;
   el("exitTest").hidden = !logbook.testing;
-  el("giftNotice").textContent = logbook.testing ? words.testNotice : "";
+  el("testArchive").hidden = !logbook.previewArchive;
+  el("testArchive").textContent = filmWords().labels[0];
+  el("giftNotice").textContent = logbook.previewArchive ? words.archiveNotice : logbook.testing ? words.testNotice : "";
 }
 
 function bindSettings() {
@@ -30048,7 +30106,7 @@ function bindSettings() {
     form.hidden = !show;
     field.value = "";
     syncSettings();
-    if (show) (logbook.testing ? el("exitTest") : field).focus();
+    if (show) (logbook.previewArchive ? el("testArchive") : logbook.testing ? el("exitTest") : field).focus();
   };
   // The pencil in Community deep-links to the same settings and returns to chat.
   const back = el("backSettings");
@@ -30107,18 +30165,23 @@ function bindSettings() {
     event.preventDefault();
     if (logbook.testing) return;
     const input = field.value;
-    let valid;
-    try { valid = await testCode(input); }
+    let mode;
+    try { mode = await testCode(input); }
     catch { el("giftNotice").textContent = words.unavailable; return; }
     if (!panel.open || form.hidden || input !== field.value || logbook.testing) return;
-    if (!valid) {
+    if (!mode) {
       el("giftNotice").textContent = words.invalidCode;
       field.select();
       return;
     }
-    logbook = progressLog(busRecord(null),busRecord(null),true);
+    logbook = testSession(mode);
     menuLabel();
     toggleForm(true);
+  };
+  el("testArchive").onclick = () => {
+    if (!logbook.previewArchive) return;
+    panel.close();
+    openArchive();
   };
   el("exitTest").onclick = () => {
     logbook = playerLog;
@@ -37742,6 +37805,7 @@ const rideJournal=()=>{
   if(!logbook.testing)return playerJournal;
   return logbook.rideJournal??=Chronicle.journal();
 };
+const timelineAvailable=()=>logbook.previewArchive || rideJournal().available();
 const timeLanguage=()=>document.documentElement.lang;
 function startTribute(r){
   r.dialog.classList.add("tribute");
@@ -37853,7 +37917,7 @@ function showTribute(r){
 }
 
 function showChronicle(completed=false){
-  if(!rideJournal().available() || !Journey.ready(campaign,logbook))return;
+  if(!timelineAvailable() || !Journey.ready(campaign,logbook))return;
   const lang=timeLanguage(),l=Chronicle.copy(lang);
   const pages=Chronicle.pages(lang,words,logbook.endings.read(words),LastCall);
   const dialog=el("chronicle"),rail=el("timeRail"),list=el("timeChapters");

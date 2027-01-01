@@ -925,6 +925,7 @@ form button {
   height:44px;padding:0 10px;user-select:text;
 }
 #giftForm button {font:14px Mono,var(--cjk,Japanese);height:44px;letter-spacing:0;text-transform:none}
+#testArchive {margin:0 6px 6px 0}
 #giftEntry button {flex:0 0 auto;width:auto;padding:0 12px}
 #giftNotice {color:#f0bc95;font:13px/1.55 Mono,var(--cjk,Japanese);margin:0 0 10px}
 #giftNotice:empty {display:none}

@@ -10191,3 +10191,36 @@ test("Tiga Ketukan runs once between the old photo and the rabbit in every endin
     }
   }
 });
+
+test("Archive tester can replay both cuts and all endings without recording any personal progress",()=>{
+  const context={
+    Album,FilmText,languages,busRoute,railRoute,shopNight,shopTime,freightRoute,
+    mineRoute,Dolls,Vent,Shink,Shrine,Rope,Inn,Metro:require("./metro.js"),
+    Office:require("./office.js"),busRecord:require("./bus.js").busRecord,
+  };
+  const vm=require("node:vm");
+  for(const file of ["route","story","recordings","settings"])
+    vm.runInNewContext(require("node:fs").readFileSync(require.resolve("./"+file+".js"),"utf8"),context);
+  const {campaign}=require("./story.js");
+  function open(mode){
+    const book=context.logbook=context.testSession(mode);
+    assert.equal(book.testing,true);
+    assert.equal(book.ending(languages.id),null);
+    assert.ok(campaign.every(c=>book.available(c) && !book.cleared(c)));
+    return context.archiveIndex(campaign,context.filmLibrary(),book.endings.read(languages.id));
+  }
+  const full=open("archive");
+  assert.equal(full.total,41);
+  for(const {c,tapes:[good,bad]} of full.volumes){
+    assert.equal(good.c,c);
+    assert.equal(bad.c,c);
+    assert.ok(good.people.length && good.people.every(p=>p.safe));
+    assert.ok(bad.people.some(p=>!p.safe));
+    const names=tape=>tape.people.map(p=>p.name).sort();
+    assert.deepEqual(names(good),names(bad));
+  }
+  assert.equal(open("chapters").total,0);
+  context.logbook={testing:false};
+  assert.ok(campaign.every(c=>!context.filmLibrary().get(c,true) && !context.filmLibrary().get(c,false)));
+  for(const pack of Object.values(languages))assert.ok(pack.archiveNotice.trim());
+});

@@ -8,6 +8,40 @@ function filmLibrary() {
   if (!testFilms.has(logbook)) testFilms.set(logbook,Album.library());
   return testFilms.get(logbook);
 }
+// Use fresh, unplayed routes to get authentic locations, costumes and names.
+// The same cast appears on both sides. A later test run can replace either.
+function sampleRoute(c) {
+  switch (c) {
+    case 6: return busRoute(true);
+    case 7: return railRoute(true);
+    case shopId: return shopNight().filter(v=>!v.ghost).map(v=>({
+      name:shopTime({...v,age:0}),hall:v.aisle,actors:[{kind:"H",role:v.role}]
+    }));
+    case siteId: return freightRoute(true);
+    case mineId: return mineRoute(seal,true);
+    case dollId: return Dolls.route(seal,true);
+    case ventId: return Vent.route(Math.random,true);
+    case shinkId: return Shink.route();
+    case shrineId: return Shrine.route(true);
+    case ropeId: return Rope.route(true);
+    case innId: return Inn.route(true);
+    case metroId: return Metro.route(true);
+    case officeId: return Office.route(true);
+    default: return dressRoute(route(c),c,shuffled);
+  }
+}
+function sampleFilms(library,c) {
+  const stops=sampleRoute(c);
+  Album.cast(c,stops);
+  const people=stops.flatMap(s=>s.actors.filter(a=>a.kind==="H"));
+  library.save(Album.collect(c,people,[]));
+  // Keep both carriers of a single load together. Show a separated pair
+  // when this chapter has one, otherwise a single missed passenger.
+  const absent=people.find(a=>a.bio.bond) ?? people[0];
+  const lost=c===dollId && absent.role===7
+    ? stops.find(s=>s.actors.includes(absent)).actors.filter(a=>a.kind==="H") : [absent];
+  library.save(Album.collect(c,people.filter(a=>!lost.includes(a)),lost));
+}
 const filmWords = () => FilmText[document.documentElement.lang] || FilmText.en;
 const filmIndex = c => (reelOrder.indexOf(c))*5;
 function filmPlace(c,p) {
@@ -261,13 +295,13 @@ function mainShelf(endings,lang) {
 function openArchive() {
   const ride=el("archiveRide");
   ride.hidden=!ready || !Journey.ready(campaign,logbook);
-  el("archiveTimeline").hidden=ride.hidden || !rideJournal().available();
+  el("archiveTimeline").hidden=ride.hidden || !timelineAvailable();
   el("archiveTimeline").textContent=Chronicle.copy(document.documentElement.lang).timeline+"　›";
   if(!ride.hidden)ride.textContent=words.chapter("20")+"　·　"+rideCopy().title+"　›";
   fx.score?.preload();
   const vault=el("vault"),list=el("volumes"),jump=el("jumpTape"),filter=el("onlySaved");
   const copy=filmWords();
-  const endings=logbook.ending(words) ? logbook.endings.read(words) : [null,null,null];
+  const endings=(logbook.previewArchive || logbook.ending(words)) ? logbook.endings.read(words) : [null,null,null];
   const {volumes,total,capacity}=archiveIndex(campaign,filmLibrary(),endings);
   el("vaultName").textContent=copy.labels[0];
   el("vaultCount").textContent=digits(total)+" / "+capacity;

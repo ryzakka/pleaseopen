@@ -103,8 +103,11 @@ alamat untuk membuka [situs Ryzakka](https://ryzakka.blogspot.com/) di tab baru.
 Tautan ini juga tersedia setelah epilog. Ketuk area kosong, tombol silang,
 atau tekan Esc untuk menutup kredit.
 
-**Kode hadiah** belum memberikan hadiah. Kode tester membuka semua bab
-selama satu sesi dengan catatan progres dan skor tersendiri di memori.
+**Pengaturan → Kode hadiah** menyediakan dua sesi uji. Kode lama membuka
+semua bab dengan Arsip kosong. Kode uji Arsip juga membuka kedua sisi film
+setiap bab, ketiga akhir utama, Bab 20, dan lini waktu. Pilih **Arsip**
+setelah memasukkan kode untuk melihat 41 rekaman. Film contoh menggunakan
+tokoh dan lokasi dari rute baru. Hasil uji hanya mengganti rekaman di sesi itu.
 Pilih **Akhiri sesi uji** atau muat ulang halaman untuk kembali ke simpanan
 asli. Browser memeriksa kode secara lokal. Fitur ini hanya untuk pengujian
 dan tidak memberikan hak akses server.
