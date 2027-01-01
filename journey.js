@@ -3,6 +3,20 @@ const Journey=(()=>{
   const id=19;
   const ready=(order,book)=>order.length===19 && (book.testing || order.every(book.cleared));
   const length={opening:2.25,approach:7.2,listen:11.6,closing:2.4,travel:2.6,walk:82,tribute:82};
+  // The camera and footfalls share one path. Ease only the acceleration
+  // and braking, then project distance onto the floor (also for short guests).
+  function arrival(time,person={},second=false,horizon=214){
+    const delay=second?.22:0;
+    const u=Math.max(0,Math.min(1,(time-delay)/(length.approach-delay)));
+    const ramp=.09;
+    const distance=(u<ramp ? u*u/(2*ramp) : u>1-ramp
+      ? 1-ramp-(1-u)**2/(2*ramp) : u-ramp/2)/(1-ramp);
+    const depth=1/(1+2.05*(1-distance)+(second?.065:0));
+    const steps=person.chair?0:person.crutch || person.age>=65?10:person.age<13?14:12;
+    const phase=2*steps*distance;
+    return {distance,depth,feet:horizon+(464-horizon)*depth,phase,contact:Math.floor((phase+1)/2),
+      weight:steps?Math.min(1,u/ramp,(1-u)/ramp):0};
+  }
   function visit(order,library,expected){
     return order.map((c,index)=>{
       const good=library.get(c,true), bad=library.get(c,false);
@@ -58,6 +72,6 @@ const Journey=(()=>{
       case "tribute":if(v.time>=length.tribute)return enter(v,"end");break;
     }
   }
-  return {id,ready,visit,begin,press,tick,length};
+  return {id,arrival,ready,visit,begin,press,tick,length};
 })();
 if(typeof module!=="undefined")module.exports=Journey;

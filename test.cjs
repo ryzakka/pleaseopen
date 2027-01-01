@@ -9987,6 +9987,55 @@ test("The archive counts both sides by scene ID in campaign order, independently
 
 const Journey=require("./journey.js");
 const JourneyText=require("./journeyText.js");
+test("Chapter 20 uses upright guest photos, keeps families together and never freezes a sprint at rest",()=>{
+  const art={visit20:"front",still20:"standing"};
+  const view={art,ventId:12,ropeId:15,innId:16,shinkId:13,shrineId:14,metroId:17,officeId:18,siteId:9,
+    shopId:8,dollId:11,mineId:10,ropeSprite:(role,col)=>["rope",role,col],
+    el:()=>({}),document:{addEventListener(){}},window:{addEventListener(){}}};
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("./journeyView.js"),"utf8"),view);
+  for(let role=0;role<4;role++){
+    assert.equal(view.restingGuest(0,{role})[0],"standing");
+    const poses=[0,1,2,3].map(step=>view.walkingGuest(12,{role},step));
+    assert.ok(poses.every(frame=>frame[0]==="front"));
+    assert.notEqual(poses[0][1],poses[1][1]);
+    assert.deepEqual(poses[0],poses[2]);
+  }
+  for(let role=5;role<=16;role++)assert.equal(view.restingGuest(13,{role})[0],"standing");
+  for(const c of [15,16]){
+    for(let step=0;step<4;step++){
+      assert.ok([1,2].includes(view.walkingGuest(c,{role:0},step)[2]));
+      assert.equal(view.walkingGuest(c,{role:2},step)[0],"front");
+    }
+  }
+});
+test("Farewell visitors share a floor plane and finish their steps before dialogue",()=>{
+  const end=Journey.length.approach;
+  const shallow=Journey.arrival(0,{},false,356);
+  assert.ok(shallow.feet>390);
+  assert.equal(Journey.arrival(end,{},false,356).feet,464);
+  assert.equal(Journey.arrival(3.45,{},false,356).contact,Journey.arrival(3.45).contact);
+  for(const [p,count] of [[{},12],[{age:7},14],[{age:76},10],[{crutch:true},10],[{chair:true},0]]){
+    for(const second of [false,true]){
+      let prev=Journey.arrival(0,p,second);
+      assert.equal(prev.weight,0);
+      assert.equal(prev.contact,0);
+      if(second)assert.deepEqual(Journey.arrival(.18,p,second),prev);
+      for(let i=1;i<=240;i++){
+        const path=Journey.arrival(i*end/240,p,second);
+        assert.ok(path.feet>=prev.feet && path.depth>=prev.depth);
+        assert.equal(path.feet,214+250*path.depth);
+        assert.ok(path.contact===prev.contact || path.contact===prev.contact+1);
+        if(p.chair)assert.equal(path.weight,0);
+        if(second)assert.ok(path.feet<Journey.arrival(i*end/240,p).feet);
+        prev=path;
+      }
+      assert.equal(prev.contact,count);
+      assert.equal(prev.phase,2*count);
+      assert.equal(prev.weight,0);
+      assert.deepEqual(Journey.arrival(end+1,p,second),prev);
+    }
+  }
+});
 test("The last ride accepts inherited clearances and refuses every gap without writing a new slot",()=>{
   const {campaign}=require("./story.js");
   assert.equal(campaign.length,19);
