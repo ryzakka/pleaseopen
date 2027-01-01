@@ -187,6 +187,37 @@ const Shink = (() => {
     if(v.victim || a.attack==="seat")v.shake=.62;
     emit(v.victim?"snatch":a.attack==="seat"?"seat":"rush",a);
   }
+  // Visuals only. Progress, rescue deadlines and footfalls still come from
+  // the original stride course. Continue the same step through a snatch.
+  function passengerMotion(v,a,p,active,soft=false){
+    const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+    const held=v.victim===a;
+    const release=held && v.phase==="strike" ? ease((v.elapsed-.205)/.34):0;
+    const grip=held ? ease((v.age-v.snaredAt)/.135)*(1-release):0;
+    const drop=held && v.phase==="overrun"?ease(v.elapsed/.32):0;
+    const burst=a.panic?ease((p-.36)/.24):0;
+    const start=firstPosition(a,1);
+    const steps=held ? (release>0?0:v.snaredStep) : active ? (v.contacts||0) : (p-start)*6;
+    // Each contact lands on a different leg, with a passing pose in between.
+    const phase=soft?0:((steps*2)%4+4)%4;
+    const beat=Math.floor(phase);
+    const mix=ease((phase-beat-.31)/.38);
+    const sway=soft?0:Math.sin(steps*Math.PI);
+    const struggle=soft || !held?0:grip*Math.sin((v.age-v.snaredAt)*16);
+    const push=soft?0:release*(1-release)*4;
+    const turn=ease((p-.765)/.235);
+    const past=Math.max(0,(p-.79)/.21);
+    const depth=.18+.22*p+.67*p*p+.37*turn;
+    const lane=.046+.061*burst;
+    return {beat,mix,grip,depth,drop,
+      shift:a.lane*(lane+(.142-lane)*grip+.018*struggle+.48*drop+.037*push),
+      // Ease into the turn, then keep moving beyond the actual screen edge.
+      pass:a.lane*past*past,
+      lift:(.021+.008*burst)*sway*sway*(1-grip),
+      sway:.019*sway*(1-grip),
+      lean:a.lane*(.024*burst+.14*turn+.065*grip+.046*struggle+.09*push+drop)+sway*.017*(1-grip),
+      crouch:.06*grip+.055*push+.012*struggle};
+  }
   function pursue(v,a,t,emit){
     let position,contacts;
     if(v.victim)return; // The attacker stays behind the same shoulder.
@@ -314,6 +345,8 @@ const Shink = (() => {
         v.progress=atSteps(sample.left);
         const next=v.car.actors[v.pos+1];
         if(!v.freed && next?.attack==="snatch" && v.progress>=caughtAt){
+          v.snaredAt=v.age;
+          v.snaredStep=sample.contacts;
           v.victim=a;
           v.pos++;
           arrive(v,random,emit);
@@ -401,6 +434,6 @@ const Shink = (() => {
   function leftBehind(v){
     return v.car.actors.slice(v.pos-(v.victim?1:0)).filter(a=>a.kind==="H");
   }
-  return {cars,goal,oddCar,civilians,infected,firstPosition,caughtAt,leftBehind,contact,pressure,route,enter,actor,current,pattern,press,release,tick};
+  return {cars,goal,passengerMotion,oddCar,civilians,infected,firstPosition,caughtAt,leftBehind,contact,pressure,route,enter,actor,current,pattern,press,release,tick};
 })();
 if(typeof module!=="undefined")module.exports=Shink;

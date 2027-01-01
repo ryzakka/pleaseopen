@@ -7923,6 +7923,61 @@ test("Portrait bus framing keeps both eyes and the mouth inside the phone crop",
 });
 
 const Shink = require("./shink.js");
+test("Hoshimi runners plant alternating feet, stay upright during a chase and clear the sill on both sides",()=>{
+  for(let role=0;role<Shink.civilians;role++)for(const lane of [-1,1]){
+    const a={kind:"H",role,lane,panic:true};
+    const v=Shink.enter({floor:5,actors:[a,{kind:"G",role:18,lane:-lane,speed:1,style:0}]});
+    const pose=()=>Shink.passengerMotion(v,a,v.progress,true);
+    assert.ok(Object.values(pose()).every(Number.isFinite));
+    Shink.press(v,"door",1);
+    Shink.tick(v,.5);
+    for(const contacts of [0,1,2,3]){
+      v.contacts=contacts;
+      assert.equal(pose().beat,contacts%2*2);
+      assert.ok(pose().lift<1e-12);
+    }
+    v.contacts=0;
+    let depth=0;
+    for(let i=0;i<120;i++){
+      Shink.tick(v,v.span/120);
+      if(v.phase!=="walk")break;
+      const m=pose();
+      assert.ok(Object.values(m).every(Number.isFinite));
+      assert.ok(m.depth>=depth);
+      assert.equal(m.grip,0);
+      if(v.progress<=.79)assert.equal(Math.abs(m.pass),0);
+      depth=m.depth;
+    }
+    assert.ok(Math.abs(Shink.passengerMotion(v,a,1,true).pass-lane)<1e-12);
+    const soft=Shink.passengerMotion(v,a,.6,true,true);
+    assert.equal(soft.lift,0);
+    assert.equal(soft.sway,0);
+  }
+});
+test("Hoshimi keeps the rider braced until impact and releases them at the same depth",()=>{
+  const {v,rider,tick,press}=shinkScenario("snatch");
+  const pose=()=>Shink.passengerMotion(v,rider,v.freed?v.progress:Shink.caughtAt,v.freed);
+  const caught=pose();
+  assert.equal(caught.grip,0);
+  tick(.16);
+  assert.equal(pose().grip,1);
+  press("throw");press("throw");tick(.35);press("throw");press("throw");
+  assert.equal(v.phase,"strike");
+  tick(.185);
+  assert.equal(pose().grip,1);
+  tick(.18);
+  assert.ok(pose().grip>0 && pose().grip<1);
+  tick(.21);
+  const ready=pose();
+  assert.equal(ready.grip,0);
+  assert.equal(ready.depth,caught.depth);
+  tick(.02);
+  assert.ok(v.freed);
+  assert.deepEqual(pose(),ready);
+  tick(.12);
+  assert.ok(pose().depth>ready.depth);
+  assert.equal(v.safe,0);
+});
 test("Hoshimi shuffles eight cars, seats exactly 44 people and puts infected between parties",()=>{
   let seed=45;
   const random=()=>(seed=seed*16807%2147483647)/2147483647;

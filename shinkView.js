@@ -26,6 +26,103 @@ function shinkSprite(role,pose) {
   const castRow=dead?row+2:row;
   return [art.shinkCast,pose*size+2,castRow*size+2,size-4,size-4];
 }
+// Chest centre, crown and sole of each photographed pose. The transparent
+// gutters are irregular, especially in the fourth (restrained) column.
+const shinkMarks=[
+  [[153,849,1114],[424,850,1115],[695,851,1116],[980,850,1116]],
+  [[148,1123,1393],[422,1127,1393],[684,1126,1393],[970,1131,1393]],
+  [[148,17,282],[422,16,283],[699,17,285],[967,27,284]],
+  [[151,295,566],[424,297,569],[690,297,569],[968,295,570]],
+  [[149,574,839],[419,577,840],[689,579,839],[966,580,840]],
+  [[163,10,310],[470,9,302],[778,11,310],[1080,10,310]],
+  [[166,320,625],[474,320,618],[783,321,625],[1101,318,625]],
+  [[162,634,937],[472,632,930],[779,635,937],[1070,635,937]],
+  [[162,947,1251],[470,943,1244],[780,946,1252],[1116,946,1252]],
+  [[160,4,310],[471,4,310],[775,7,310],[1094,4,310]],
+  [[156,320,625],[472,318,624],[777,321,624],[1098,317,624]],
+  [[157,629,938],[472,628,938],[778,629,938],[1107,631,938]],
+  [[156,942,1252],[468,943,1250],[778,944,1252],[1111,943,1252]],
+  [[164,4,311],[476,4,309],[786,4,311],[1091,4,313]],
+  [[163,315,627],[473,315,627],[789,316,627],[1116,314,627]],
+  [[153,630,940],[473,630,937],[784,632,940],[1090,631,939]],
+  [[162,945,1254],[474,944,1249],[787,945,1254],[1118,943,1254]]
+];
+const shinkPoses=new Map();
+function shinkRunner(role,beat){
+  const key=role*5+beat;
+  if(shinkPoses.has(key))return shinkPoses.get(key);
+  const col=[0,1,2,1,3][beat];
+  const [cx,top,sole]=shinkMarks[role][col];
+  const img=role<5?art.shinkEscape:role<9?art.shinkGuests:role<13?art.shinkRiders:art.shinkVisitors;
+  const radius=role<5?124:145;
+  const h=sole-top;
+  const canvas=document.createElement("canvas");
+  canvas.width=radius*2;canvas.height=h;
+  const g=canvas.getContext("2d");
+  const opposite=beat===2 || beat===3;
+  // A few of the running sets lead with the same shoe twice. Keep the
+  // luggage, straps and hands on their original side on the return step.
+  const legWidth={2:.115,5:.14,8:.14,10:.16,12:.135,13:.125,15:.14,16:.14}[role];
+  if(opposite && role>=4 && !legWidth){
+    g.translate(canvas.width,0);g.scale(-1,1);
+  }
+  g.drawImage(img,cx-radius,top,radius*2,h,0,0,radius*2,h);
+  if(opposite && legWidth){
+    // Only replace the centre of the stride. Widen below the bags, where
+    // the shoes clear the hem. The soft transition runs through the hips.
+    const seam=h*.535,half=h*legWidth;
+    g.beginPath();
+    g.moveTo(radius-half,seam-12);g.lineTo(radius+half,seam-12);
+    g.lineTo(radius+half,h*.80);g.lineTo(radius+h*.22,h);
+    g.lineTo(radius-h*.22,h);g.lineTo(radius-half,h*.80);
+    g.closePath();g.clip();
+    const fade=g.createLinearGradient(0,seam-12,0,seam+12);
+    fade.addColorStop(0,"#000");fade.addColorStop(1,"transparent");
+    g.globalCompositeOperation="destination-in";g.fillStyle=fade;g.fillRect(0,0,canvas.width,h);
+    g.globalCompositeOperation="destination-over";
+    g.translate(canvas.width,0);g.scale(-1,1);
+    g.drawImage(img,cx-radius,top,radius*2,h,0,0,radius*2,h);
+  }
+  shinkPoses.set(key,canvas);
+  return canvas;
+}
+// Blend the drawings on a transparent layer before lighting the passenger.
+// Otherwise the aisle flashes through the body halfway between steps.
+let shinkBlend;
+function shinkPassenger(g,v,a,p,active,width,tall,top,w){
+  const m=Shink.passengerMotion(v,a,p,active,reduced);
+  const depth=tall*m.depth;
+  const h=depth*chapters[shinkId].height[a.role]*(1-m.crouch);
+  const foot=top+tall*.39+depth*.78;
+  const x=w*.5+width*m.shift+m.sway*h+m.pass*(w*.5+h*.53);
+  const y=foot-h*m.lift+m.drop*tall*.35;
+  if(!shinkBlend){
+    const layer=document.createElement("canvas");
+    layer.width=layer.height=336;
+    shinkBlend=layer.getContext("2d");
+  }
+  const b=shinkBlend;
+  b.clearRect(0,0,336,336);
+  b.globalCompositeOperation="lighter";
+  function layer(beat,weight,flip=false){
+    if(!weight)return;
+    const img=shinkRunner(a.role,beat),wide=320*img.width/img.height;
+    b.save();b.translate(168,8);if(flip)b.scale(-1,1);
+    b.globalAlpha=weight;b.drawImage(img,-wide/2,0,wide,320);b.restore();
+  }
+  layer(m.beat,(1-m.mix)*(1-m.grip));
+  layer((m.beat+1)%4,m.mix*(1-m.grip));
+  layer(4,m.grip,[5,7,15].includes(a.role)?a.lane>0:a.lane<0);
+  g.save();g.translate(x,foot);g.scale(1,.13);
+  const r=h*.24,shade=g.createRadialGradient(0,0,0,0,0,r);
+  shade.addColorStop(0,"#030303cc");shade.addColorStop(1,"#03030300");
+  g.fillStyle=shade;g.fillRect(-r,-r,2*r,2*r);g.restore();
+  // Lean around the hips. Draw outside the door clip only past the sill.
+  g.save();g.translate(x,y-h*.56);g.rotate(m.lean);
+  g.scale(h/320,h/320);
+  g.drawImage(b.canvas,-168,-.44*320-8);
+  g.restore();
+}
 function shinkAttackFrame(type,row){
   const sheet=art.shinkAmbush;
   const [y,h]=[[10,260],[270,258],[530,293],[829,194]][row];
@@ -137,63 +234,48 @@ function renderShink(v){
   const exit=a.kind==="H" && progress>.79 && z==="walk";
   let fingers;
   function person(actor,p,active) {
-    const human=actor.kind==="H";
+    if(actor.kind==="H")return shinkPassenger(g,v,actor,p,active,width,tall,top,w);
     const hit=active?recoil:0;
     const grip=active?gripPhase:0;
-    const rush=human && actor.panic?smooth((p-.41)/.17):0;
     const type=actor.role-Shink.civilians;
-    const hostage=v.victim===actor;
     const holding=active && v.victim && z!=="overrun";
     const leap=active && actor.attack==="leap" && !v.landed;
     const seat=active && actor.attack==="seat" && v.rise<1;
-    const stride=active?v.contacts||0:p*(human?5:8);
+    const stride=active?v.contacts||0:p*8;
     const sway=reduced?0:Math.sin(stride*Math.PI);
     let pose=Math.floor(stride)%2;
-    if(human){
-      if(actor.role>=2){
-        const beat=Math.floor(stride*2)%4;
-        pose=actor.role<5?beat:[0,1,2,1][beat];
-      }
-      if(actor.panic && p>.45 && p<.59){
-        if(actor.role>=5)pose=3;
-        else if(actor.role<2)pose=2;
-      }
-      if(hostage)pose=actor.role>=5?3:2;
-    }else if(hit>.04)pose=3;
+    if(hit>.04)pose=3;
     else if(p>.55 || grip>.32 || actor.surge && p>.42 || slam)pose=2;
-    const out=human?smooth((p-.79)/.21):0;
-    const d=.18+.22*p+.67*p*p+.52*out;
+    const d=.18+.22*p+.67*p*p;
     const pound=!reduced && active && v.dent && !strike?Math.max(0,1-(v.age-v.dent)/.16):0;
     const reach=Math.max(0,.91+.28*p-d)*grip;
     const depth=tall*(d+reach+.055*pound*grip)*(1-.43*hit);
     const airborne=leap && v.air>.06 && hit<.04;
     const low=hit<.04 && (leap && !airborne || seat && v.rise<.52);
     const sinking=holding && hit>.34;
-    const size=depth*(human?chapters[shinkId].height[actor.role]:sinking?.57:low?.59:airborne?.81:1);
+    const size=depth*(sinking?.57:low?.59:airborne?.81:1);
     const foot=top+tall*.39+depth*.78+tall*.51*hit;
-    const turn=human?rush*.07:Math.sin(p*Math.PI)*[.07,.12,.04,.10,.045,.085][type];
+    const turn=Math.sin(p*Math.PI)*[.07,.12,.04,.10,.045,.085][type];
     // Pull the shoulder into the remaining aperture, leaving the face
     // visible above the fingers curled around the rubber edge.
-    const lane=actor.lane*(.048+turn+.98*out**2);
+    const lane=actor.lane*(.048+turn);
     const reachX=lean-.5+.19;
     const struggle=reduced?0:Math.sin(v.age*16);
-    const drop=z==="overrun"?smooth(age/.31):0;
-    const shift=hostage ? actor.lane*(.106+.012*struggle+.48*drop) :
-      holding ? actor.lane*(.126+.014*struggle+.23*hit) :
+    const shift=holding ? actor.lane*(.126+.014*struggle+.23*hit) :
       seat ? actor.lane*(.42-(.42-Math.abs(lane))*smooth(v.rise)) :
       lane+(reachX-lane)*grip+actor.lane*.45*hit;
     const x=w*.5+width*shift+sway*size*.013;
     const lift=leap && !reduced?.19*Math.sin(Math.PI*v.air):0;
-    const y=foot-size*.5+Math.abs(sway)*size*.01+tall*((seat?.25*(1-smooth(v.rise)):0)-lift+(hostage?.35*drop:0));
+    const y=foot-size*.5+Math.abs(sway)*size*.01+tall*((seat?.25*(1-smooth(v.rise)):0)-lift);
     g.save();g.translate(x,foot);g.scale(1,.15);
     const shade=g.createRadialGradient(0,0,0,0,0,size*.24);
     shade.addColorStop(0,"#000c");shade.addColorStop(1,"#0000");
     g.fillStyle=shade;g.fillRect(-size*.25,-size*.25,size*.5,size*.5);g.restore();
-    const tilt=human?rush*.06:bump*.048+turn*Math.sin(stride*1.12);
-    const angle=hostage?actor.lane*(.087+.051*struggle+drop):sway*.024+actor.lane*(out*.2+hit*.83+tilt);
+    const tilt=bump*.048+turn*Math.sin(stride*1.12);
+    const angle=sway*.024+actor.lane*(hit*.83+tilt);
     const row=sinking?3:holding && hit<.06?2:low?0:airborne?1:-1;
     const frame=row<0?shinkSprite(actor.role,pose):shinkAttackFrame(type,row);
-    const mirror=(holding && actor.lane<0) || (hostage && actor.lane>0);
+    const mirror=holding && actor.lane<0;
     function figure(){
       g.save();g.translate(x,y);g.rotate(angle);if(mirror)g.scale(-1,1);
       ventFigure(g,frame,0,0,size,0,1-hit);g.restore();
