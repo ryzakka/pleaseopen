@@ -2932,86 +2932,181 @@ header > #radio svg {width:19px;height:19px}
   #homeWhisper{bottom:auto;top:12%;font-size:clamp(16px,4vw,23px)}
 }
 
-/* Story selection: two prints from the same roll. */
+/* Both stories use the same CD case texture. Keep the face art in the original
+   film canvases and the title in the player's language. */
 #stories .layout {
-  min-height:100%;
   height:100%;
-  padding-bottom:max(7dvh,env(safe-area-inset-bottom));
-  gap:3dvh;
+  padding-bottom:max(6dvh,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 48% 42%,#0a070638,#06050784 70%,#040306ee),
+    url(assets/desk.webp) center/cover;
 }
-#stories header {margin:0}
+#stories header {margin:0;text-shadow:0 2px 4px #000}
 .storyPair {
-  display:grid;
-  flex:1;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:clamp(12px,1.6vw,36px);
-}
-.storyPrint {
-  --inset:clamp(20px,3.1vw,84px);
   display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  justify-content:flex-end;
-  isolation:isolate;
-  position:relative;
-  text-align:left;
-  overflow:hidden;
-  gap:0;
-  padding:var(--inset);
-  color:#f5e8cf;
-  background:#100b09;
-  border:1px solid #926544;
-  text-shadow:0 2px 7px #050305;
-  letter-spacing:normal;
-  text-transform:none;
-  font:clamp(13px,min(1.2vw,2.2dvh),24px)/1.4 Mono,var(--cjk),monospace;
+  align-items:center;
+  justify-content:center;
+  gap:5%;
+  flex:1;
+  min-height:0;
+  container-type:size;
 }
-.storyPrint canvas, .storyPrint::before {
+.storyPrint,.storyPrint:hover {
+  --ink:#9e271c;
+  --paper:#f6e7cd;
+  --tilt:-2.2deg;
+  display:block;
+  position:relative;
+  isolation:isolate;
+  width:46%;
+  width:min(46cqw,119cqh);
+  aspect-ratio:1.47;
+  border:none;
+  padding:0;
+  background:transparent;
+  transform:rotate(var(--tilt));
+  container-type:inline-size;
+}
+#naoStory {--tilt:1.65deg;--ink:#304c50;--paper:#f2e4d4}
+#naoStory[data-locked=true] {--ink:#434344;--paper:#d1ccc0}
+.storyPrint .jewel {pointer-events:none}
+.disc {
+  position:absolute;
+  height:95%;
+  aspect-ratio:1;
+  top:2.5%;
+  right:0;
+  border-radius:50%;
+  background:
+    radial-gradient(circle,transparent 65%,#120e1155 66%,#1410104d 68%,#110f12 68.3%,#ebe3d2 69%,#211f20 70%),
+    repeating-radial-gradient(#07060a22 0 .15px,transparent .45px 2px),
+    conic-gradient(from -7deg,#282526,#686158 29deg,#ded1ad 47deg,#916754 52deg,
+      #483d43 59deg,#252322 71deg,#524e47 85deg,#a09c92 93deg,#dedad0 99deg,
+      #888573 105deg,#5e645d 108deg,#44484d 113deg,#262328 124deg,#171416 139deg,
+      #8e7863 154deg,#474243 178deg,#242426);
+  box-shadow:0 1.5cqw 3cqw #000d,inset 0 0 0 1px #d4c8b5a6;
+}
+.disc::after {
+  content:"";
+  position:absolute;
+  inset:5%;
+  border-radius:inherit;
+  border:1px solid #eee7cb4a;
+  box-shadow:0 0 0 1px #201d2144,inset 0 0 0 2px #19141535;
+}
+.jewel {
+  position:absolute;
+  inset:0 auto 0 0;
+  width:81.6%;
+  background:#030305;
+  border-radius:1%;
+  box-shadow:0 1cqw 1cqw #030202d9,1.4cqw 3cqw 4cqw #000c;
+  isolation:isolate;
+}
+.jewel::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url(assets/jewel.webp) center/100% 100% no-repeat;
+  mix-blend-mode:screen;
+  opacity:.84;
+}
+.booklet {
+  position:absolute;
+  inset:2.6% 4% 2.8% 10.3%;
+  overflow:hidden;
+  background:#120d0b;
+}
+.booklet canvas {
   position:absolute;
   inset:0;
   width:100%;
-  height:100%;
-  pointer-events:none;
-}
-.storyPrint canvas {
-  z-index:-2;
+  height:95%;
   object-fit:cover;
-  height:84%;
-  object-position:40% 50%;
-  filter:sepia(.22) brightness(1.13);
+  object-position:39% 50%;
+  filter:sepia(.22) brightness(1.19);
 }
-.storyPrint::before {
+#naoStory canvas {object-position:49% 50%;filter:saturate(.74) sepia(.1)}
+#naoStory[data-locked=true] canvas {filter:grayscale(1) brightness(.74)}
+.booklet::after {
   content:"";
-  z-index:-1;
-  background:linear-gradient(0deg,#0b0807 0%,#0b0807 17%,#0b0807cd 30%,#0b080700 61%),
-    radial-gradient(ellipse 82% 69% at 52% 35%,transparent 38%,#080605d6 98%);
+  position:absolute;
+  inset:0;
+  background:linear-gradient(0deg,#0b0706 0%,#0e0908e6 18%,#0f090800 52%),
+    radial-gradient(ellipse at 53% 44%,transparent 39%,#090605a3 90%);
 }
-:is(#keeperStory,#naoStory):enabled:is(:hover,:focus-visible) {
-  border-color:#e6b685;
-  box-shadow:inset 0 0 0 3px #070605, inset 0 0 0 4px #af744875;
-  outline:none;
+#naoStory .booklet::after {
+  background:linear-gradient(0deg,#09090b 0%,#09090bec 16%,#100f1400 57%),
+    radial-gradient(ellipse at 53% 44%,#22243324 31%,#09080ba3 90%);
 }
-#naoStory {border-color:#4f4c48;color:#c8c2b6; background:#09090c}
-#naoStory canvas {object-position:53% 50%;filter:sepia(.12) brightness(.97)}
-#naoStory::before {
-  background:linear-gradient(0deg,#09090c 17%,#09090cd4 30%,#09090c00 61%),
-    radial-gradient(ellipse 80% 62% at 52% 35%,#1728372b 29%,#060609ef 98%);
+/* A printed obi strip sits under the clear plastic, next to the hinge. */
+.obi {
+  position:absolute;
+  top:2.6%;bottom:2.8%;left:10.3%;width:11%;
+  color:var(--paper);
+  background:linear-gradient(90deg,#120d0a33,transparent 18%,#09060618 94%,#1105057d),url(assets/grain.svg),var(--ink);
+  box-shadow:1px 0 #eed4ac44,3px 0 6px #0006;
 }
-#naoStory[data-locked="true"] canvas {filter:grayscale(1) brightness(.55)}
+.obi::before {
+  content:attr(data-volume);
+  position:absolute;
+  top:4%;left:11%;width:78%;
+  padding-bottom:12%;
+  font:4.65cqw/1.15 Anton,Mono,sans-serif;
+  letter-spacing:.05em;
+  text-align:center;
+  border-bottom:1px solid;
+}
+.obi svg {position:absolute;top:17%;left:23%;width:54%;height:auto}
+.obi::after {
+  content:"";
+  position:absolute;
+  bottom:3%;left:21%;width:58%;height:18%;
+  background:repeating-linear-gradient(currentColor 0 .36cqw,transparent .36cqw .57cqw,currentColor .57cqw .72cqw,
+    transparent .72cqw 1.07cqw,currentColor 1.07cqw 1.2cqw,transparent 1.2cqw 1.34cqw);
+  opacity:.73;
+}
+.storyName {
+  position:absolute;
+  color:var(--paper);
+  bottom:9%;
+  left:22%;right:4%;
+  text-align:center;
+  font:6cqw/1.12 Mincho,var(--cjk),serif;
+  text-shadow:0 2px 6px #020104;
+  white-space:nowrap;
+  letter-spacing:.012em;
+  text-transform:uppercase;
+}
+.storyName:is(:lang(ko),:lang(ja),:lang(zh)) {font-size:7cqw;letter-spacing:.11em}
 .storyLock {
   position:absolute;
-  top:var(--inset);
-  right:var(--inset);
-  width:2.6em;
-  height:2.6em;
-  padding:.48em;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.7;
-  background:#09090cd6;
-  border:1px solid #c5beb05c;
+  top:8%;right:8%;
+  width:8.4cqw;height:8.4cqw;
+  padding:1.6cqw;
+  color:#ebdecb;
+  background:#100e0dec;
+  border:1px solid #b7aa91a6;
+  box-shadow:0 2px 5px #0008;
 }
-#naoStory[data-locked="false"] .storyLock {display:none}
+#naoStory[data-locked=false] .storyLock {display:none}
+#naoStory[data-locked=true] .disc {filter:grayscale(.85) brightness(.7)}
+.storyPrint:focus-visible {outline:none}
+.storyPrint:focus-visible .jewel {outline:2px solid #edc18c;outline-offset:4px}
+.storyPrint:enabled:is(:hover,:focus-visible) .jewel::after {opacity:1}
+@media (prefers-reduced-motion:no-preference) {
+  .storyPrint,.disc {transition:transform .38s cubic-bezier(.18,.74,.22,1)}
+  .storyPrint:enabled:is(:hover,:focus-visible) {transform:rotate(0deg) translateY(-2%)}
+  .storyPrint:enabled:is(:hover,:focus-visible) .disc {transform:translateX(9%) rotate(-14deg)}
+  .storyPrint:enabled:active {transform:scale(.98);transition-duration:80ms}
+}
+@media (max-aspect-ratio:1/1) {
+  .storyPair {flex-direction:column;gap:6%}
+  .storyPrint {width:min(94cqw,63cqh)}
+  #stories .layout {padding-bottom:max(3dvh,env(safe-area-inset-bottom))}
+}
+@media (max-height:520px) {
+  #stories .layout {padding-block:1dvh 4dvh}
+}
 #naoLock {width:min(91vw,490px);font:clamp(14px,2.15vmin,18px)/1.6 Mono,var(--cjk),monospace}
 #naoLock::backdrop {background:#040405cf}
 #naoLock .lockLabel,#naoLock .lockProgress {display:flex;align-items:center;gap:.7em}
@@ -3024,27 +3119,6 @@ header > #radio svg {width:19px;height:19px}
 #naoMarks i {height:10px;background:#2d2824;border:1px solid #74645388}
 #naoMarks .complete {background:#dc955c;border-color:#ffe2ad88}
 #naoLock button {font-size:1em;background:#752115;border-color:#b5724f;width:100%;padding:.75em}
-.storyName {
-  font:clamp(30px,min(4vw,6.8dvh),105px)/1.12 Mincho,var(--cjk),serif;
-  text-transform:uppercase;
-  letter-spacing:.01em;
-}
-@media (prefers-reduced-motion:no-preference) {
-  :is(#keeperStory,#naoStory) canvas {transition:filter .7s ease-out}
-  :is(#keeperStory,#naoStory[data-locked="false"]):enabled:is(:hover,:focus-visible) canvas {filter:sepia(.18) brightness(1.25)}
-}
-@media (max-aspect-ratio: 1/1) {
-  #stories .layout {gap:1.6dvh;padding-bottom:max(3.5dvh,env(safe-area-inset-bottom))}
-  .storyPair {grid-template-columns:1fr;grid-template-rows:repeat(2,1fr)}
-  .storyPrint {--inset:clamp(15px,4.6vw,36px);font-size:clamp(12px,3.28vw,18px)}
-  .storyName {font-size:clamp(25px,min(7.65vw,4.5dvh),55px)}
-}
-@media (max-height:520px) {
-  #stories .layout {padding-block:1dvh 4dvh;gap:1.3dvh}
-  .storyPrint {--inset:clamp(12px,2.4vw,24px);font-size:clamp(11px,1.55vw,14px)}
-  .storyName {font-size:clamp(20px,3.8vw,34px)}
-}
-
 /* Story 02 — the Kuroda service lift */
 #naoRun {
   --inset:max(16px,3.5vmin,env(safe-area-inset-left),env(safe-area-inset-right));

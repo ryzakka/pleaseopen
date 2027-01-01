@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-build="133" lang="id">
+<html data-build="134" lang="id">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -30,7 +30,7 @@
     <link rel="icon" href="favicon-32.png?v=cf3ff766e7bca93c" type="image/png" sizes="32x32" />
     <link rel="icon" href="icon.svg?v=2fdca377b930168f" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=e932a97d6299a360" sizes="180x180" />
-    <link rel="stylesheet" href="style.css?v=c5a0952bd31ec65b" />
+    <link rel="stylesheet" href="style.css?v=a9bca042d2e179c0" />
     <script defer src="textures.js?v=970d34ac669594df"></script>
     <script defer src="game.js?v=f15d91b6dbcad8a5"></script>
     <script defer src="realtime.js?v=8e9be2ec05bae802"></script>
@@ -205,7 +205,7 @@
           <img src="ryzakka-credit.png?v=0c485e2bb5028878" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="ryzakka-credit-dim.png?v=ad93dd4110f3b858" alt="" draggable="false" />
         </span>
-        <span class="release">v1.50.0</span>
+        <span class="release">v1.51.0</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -351,13 +351,21 @@
         </header>
         <div class="storyPair">
           <button id="keeperStory" class="storyPrint" aria-haspopup="dialog" autofocus>
-            <canvas id="keeperPortrait" aria-hidden="true"></canvas>
-            <span class="storyName" data-text="keeperTitle"></span>
+            <span class="disc" aria-hidden="true"></span>
+            <span class="jewel">
+              <span class="booklet"><canvas id="keeperPortrait" aria-hidden="true"></canvas></span>
+              <span class="obi" aria-hidden="true" data-volume="01"><svg viewBox="0 0 30 30"><use href="#mark"/></svg></span>
+              <span class="storyName" data-text="keeperTitle"></span>
+            </span>
           </button>
           <button class="storyPrint" id="naoStory" disabled data-locked="true" aria-haspopup="dialog">
-            <canvas id="naoPortrait" aria-hidden="true"></canvas>
-            <span class="storyName" id="naoName" data-text="naoTitle"></span>
-            <svg class="storyLock" aria-hidden="true"><use href="#lock"/></svg>
+            <span class="disc" aria-hidden="true"></span>
+            <span class="jewel">
+              <span class="booklet"><canvas id="naoPortrait" aria-hidden="true"></canvas></span>
+              <span class="obi" aria-hidden="true" data-volume="02"><svg viewBox="0 0 30 30"><use href="#mark"/></svg></span>
+              <span class="storyName" id="naoName" data-text="naoTitle"></span>
+              <svg class="storyLock" aria-hidden="true"><use href="#lock"/></svg>
+            </span>
           </button>
         </div>
       </div>

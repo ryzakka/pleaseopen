@@ -200,7 +200,7 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.50.0</span>
+        <span class="release">v1.51.0</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -346,13 +346,21 @@
         </header>
         <div class="storyPair">
           <button id="keeperStory" class="storyPrint" aria-haspopup="dialog" autofocus>
-            <canvas id="keeperPortrait" aria-hidden="true"></canvas>
-            <span class="storyName" data-text="keeperTitle"></span>
+            <span class="disc" aria-hidden="true"></span>
+            <span class="jewel">
+              <span class="booklet"><canvas id="keeperPortrait" aria-hidden="true"></canvas></span>
+              <span class="obi" aria-hidden="true" data-volume="01"><svg viewBox="0 0 30 30"><use href="#mark"/></svg></span>
+              <span class="storyName" data-text="keeperTitle"></span>
+            </span>
           </button>
           <button class="storyPrint" id="naoStory" disabled data-locked="true" aria-haspopup="dialog">
-            <canvas id="naoPortrait" aria-hidden="true"></canvas>
-            <span class="storyName" id="naoName" data-text="naoTitle"></span>
-            <svg class="storyLock" aria-hidden="true"><use href="#lock"/></svg>
+            <span class="disc" aria-hidden="true"></span>
+            <span class="jewel">
+              <span class="booklet"><canvas id="naoPortrait" aria-hidden="true"></canvas></span>
+              <span class="obi" aria-hidden="true" data-volume="02"><svg viewBox="0 0 30 30"><use href="#mark"/></svg></span>
+              <span class="storyName" id="naoName" data-text="naoTitle"></span>
+              <svg class="storyLock" aria-hidden="true"><use href="#lock"/></svg>
+            </span>
           </button>
         </div>
       </div>
