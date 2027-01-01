@@ -259,6 +259,9 @@ function mainShelf(endings,lang) {
   }));
 }
 function openArchive() {
+  const ride=el("archiveRide");
+  ride.hidden=!ready || !Journey.ready(campaign,logbook);
+  if(!ride.hidden)ride.textContent=words.chapter("20")+"　·　"+rideCopy().title+"　›";
   fx.score?.preload();
   const vault=el("vault"),list=el("volumes"),jump=el("jumpTape"),filter=el("onlySaved");
   const copy=filmWords();

@@ -9978,3 +9978,126 @@ test("The archive counts both sides by scene ID in campaign order, independently
   assert.ok(full.volumes.every(v=>v.count===2 && v.tapes[0].good && !v.tapes[1].good));
   for(const copy of Object.values(FilmText))assert.ok(copy.saved.trim());
 });
+
+const Journey=require("./journey.js");
+const JourneyText=require("./journeyText.js");
+test("The last ride accepts inherited clearances and refuses every gap without writing a new slot",()=>{
+  const {campaign}=require("./story.js");
+  assert.equal(campaign.length,19);
+  assert.ok(!campaign.includes(Journey.id));
+  for(const missing of campaign)assert.equal(Journey.ready(campaign,{cleared:c=>c!==missing}),false);
+  const previous=global.localStorage;
+  const data=new Map([["pleaseopen.chapters.2",JSON.stringify({
+    best:targets,latest:targets.map(n=>n-1),store:16,priorUnlocks:[6,7],retainedAccess:[16]
+  })]]);
+  global.localStorage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+  try{
+    const book=progressLog({best:20},{best:25});
+    const before=[...data];
+    assert.ok(Journey.ready(campaign,book));
+    const visits=Journey.visit(campaign,{get:()=>undefined},()=>undefined);
+    assert.deepEqual(visits.map(v=>v.c),campaign);
+    assert.ok(visits.every(v=>!v.visitor));
+    assert.deepEqual([...data],before);
+    assert.equal(book.latest.length,targets.length);
+  }finally{
+    if(previous)global.localStorage=previous;
+    else delete global.localStorage;
+  }
+});
+test("A missing passenger returns with their partner and the tape stays unmodified",()=>{
+  const parent=Object.freeze({name:"Misaki",safe:true,bond:{other:"Yuta"}});
+  const child=Object.freeze({name:"Yuta",safe:false});
+  const library={get:(c,good)=>({people:good?[parent]:[parent,child]})};
+  const [v]=Journey.visit([0],library,()=>false);
+  assert.equal(v.visitor,child);
+  assert.equal(v.partner,parent);
+  assert.ok(v.missing);
+  assert.equal(Journey.visit([0],library,()=>true)[0].visitor,parent);
+});
+test("All 19 doors wait for manual opening, the full thanks, and a fresh close before the lobby",()=>{
+  const v=Journey.begin(),advance=dt=>Journey.tick(v,dt),press=key=>Journey.press(v,key);
+  assert.equal(advance(8),"waiting");
+  for(let i=0;i<19;i++){
+    assert.equal(v.index,i);
+    advance(60);
+    assert.equal(v.stage,"waiting");
+    assert.equal(press("exit"),undefined);
+    assert.equal(press("open"),"opening");
+    assert.equal(press("close"),"hold");
+    assert.equal(advance(2.25),"approach");
+    advance(2);
+    assert.equal(press("close"),"hold");
+    advance(1);
+    assert.equal(press("close"),undefined);
+    advance(1);
+    assert.equal(v.time,2);
+    assert.equal(advance(5.2),"listen");
+    advance(7.3);
+    assert.equal(press("close"),"hold");
+    advance(2);
+    assert.equal(v.time,7.3);
+    assert.equal(advance(4.31),"thanks");
+    advance(100);
+    assert.equal(press("close"),"closing");
+    assert.equal(press("open"),undefined);
+    assert.equal(advance(2.4),"travel");
+    assert.equal(advance(2.6),i===18?"knocks":"waiting");
+  }
+  assert.equal(v.index,19);
+  assert.equal(advance(3.4),"waiting");
+  press("open");
+  advance(2.25);advance(7.2);
+  assert.equal(press("exit"),undefined);
+  assert.equal(advance(11.6),"leave");
+  advance(100);
+  assert.equal(press("close"),undefined);
+  assert.equal(press("exit"),"walk");
+  assert.equal(advance(82),"end");
+});
+test("Every locale has two distinct memories per chapter and all farewell prompts",()=>{
+  for(const lang of ["id","ms-MY","en","ja","zh-Hans","ko"]){
+    const copy=JourneyText(lang);
+    assert.equal(copy.lines.length,38);
+    assert.equal(new Set(copy.lines).size,38);
+    assert.ok([...copy.lines,...Object.values(copy)].every(Boolean));
+  }
+});
+test("The ride score overlaps three looping movements, then plays the exit once and stops both sources",async t=>{
+  const player=require("./journeyScore.js");
+  const started=[];
+  const loaded=()=>new Promise(resolve=>setImmediate(resolve));
+  t.mock.method(global,"fetch",async url=>({ok:true,arrayBuffer:()=>url}));
+  const context={
+    currentTime:0,
+    decodeAudioData:url=>({url,duration:135}),
+    createGain:()=>({gain:{setValueAtTime(){},linearRampToValueAtTime(){},cancelScheduledValues(){}},disconnect(){}}),
+    createBufferSource:()=>({
+      connect:()=>({connect(){}}),
+      start(){started.push(this)},
+      stop(time){this.stopped=time}
+    })
+  };
+  const music=player(context,{});
+  await loaded();
+  for(const [time,floor] of [[129,5],[258,11],[387,15],[516,18]]){
+    context.currentTime=time;
+    music.tick(floor);
+    await loaded();
+    assert.ok(started.at(-2).stopped>time);
+  }
+  assert.deepEqual(started.map(track=>track.buffer.url.split("/").pop()),[
+    "satu-perjalanan.mp3","yang-tertinggal.mp3","cahaya-di-lobi.mp3","satu-perjalanan.mp3","yang-tertinggal.mp3"
+  ]);
+  assert.ok(started.every(track=>track.loop));
+  music.leave();
+  await loaded();
+  assert.match(started.at(-1).buffer.url,/giliran-ayah/);
+  assert.equal(started.at(-1).loop,false);
+  music.stop();
+  assert.ok(started.every(track=>track.stopped<context.currentTime+.3));
+  context.currentTime+=200;
+  music.tick(19);
+  await loaded();
+  assert.equal(started.length,6);
+});

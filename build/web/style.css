@@ -2731,3 +2731,72 @@ header > #radio svg {width:19px;height:19px}
 #cab:is([data-chapter="15"],[data-chapter="16"]).portrait #cadence {bottom:max(21%,114px)}
 #cab:is([data-chapter="15"],[data-chapter="16"]):not(.portrait) #cadence {bottom:3%}
 #trainer #cab:is([data-chapter="15"],[data-chapter="16"]) #hint:not(:empty) {display:grid}
+
+/* One last descent in the original Kuroda car. */
+#vault #archiveRide {
+  width:100%;margin-bottom:var(--space);padding:.8em 1.1em;text-align:left;
+  height:auto;color:#f5d6a9;border:1px solid #836048;
+  background:linear-gradient(115deg,#422920,#1c1816);font:inherit;letter-spacing:.04em
+}
+#lastRide {
+  margin:0;padding:0;border:0;outline:0;inset:0;width:100%;height:100%;max-height:none;
+  max-width:none;overflow:hidden;background:#090707;isolation:isolate;user-select:none;
+  --brass:#ebc38c;--key:clamp(40px,12dvh,105px)
+}
+#lastRide :is(#rideFrame,#rideView,header,.tools,#rideClock,#rideKeys,#rideCaption,#stepOut,#rideCurtain){position:absolute}
+#lastRide header {inset:0 0 auto;display:flex;justify-content:center;text-align:center;pointer-events:none;
+  padding: max(16px,env(safe-area-inset-top)) 0 5dvh;background:linear-gradient(#050304db,transparent)}
+#rideMenu,#lastRide .tools{position:absolute;top:max(12px,env(safe-area-inset-top));pointer-events:auto}
+#rideMenu {left:max(12px,env(safe-area-inset-left));display:flex;align-items:center;gap:7px}
+#lastRide .tools {left:auto!important;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))!important;
+  width:auto!important;height:auto!important;display:flex;gap:4px}
+#rideMenu,#lastRide .tools button{padding:9px;height:42px;min-width:40px;border:1px solid #d2b59055;background:#0e0c0bc4;color:#eee1ca}
+#rideMenu svg,#lastRide .tools svg{width:20px;height:20px}
+#rideLocation {display:grid;gap:4px;text-shadow:0 2px 5px #080504;font-size:clamp(14px,2.2dvh,24px);max-width:48%}
+#rideStamp,#rideWho {color:var(--brass);letter-spacing:.13em;font:normal clamp(11px,1.7dvh,19px) Mono,monospace;line-height:1.5}
+#rideClock {display:grid;place-items:center;text-shadow:0 0 .32em #ff672c88;letter-spacing:.12em;
+  color:#fa9558;background:#140c09;border-radius:3px;font-family:Mono,monospace}
+#rideCaption {bottom:var(--sill);left:0;width:100%;text-align:center;padding:6dvh 6vw 5dvh;
+  font:clamp(19px,3.5dvh,38px)/1.45 Mincho,Georgia,serif;color:#fff2dd;pointer-events:none;
+  text-shadow:0 1px 5px #000,0 0 13px #000;background:linear-gradient(transparent,#070504c9 52%,#040303f0);text-wrap:balance}
+#rideLine,#rideWho{display:block;margin:auto;max-width:38ch}
+#rideWho{margin-bottom:6px}
+#rideKeys{display:flex;flex-direction:column;transform:translate(-50%,-50%);gap:3dvh}
+#rideKeys button{display:grid;place-items:center;gap:2px;background:none;color:#e6d6b9;border:none;
+  text-shadow:0 1px 3px black;padding:0;height:auto;font:clamp(11px,1.85dvh,20px) Mono,monospace}
+#rideKeys button canvas{position:static;width:var(--key);height:var(--key);border-radius:50%;filter:brightness(.52)}
+#rideKeys button:disabled{opacity:.55}
+#rideKeys button.lit{color:#fff2cd}
+#rideKeys button.lit canvas{filter:brightness(1.2);box-shadow:0 0 14px #efb16452}
+#rideKeys button:enabled:active canvas{transform:scale(.92)}
+#lastRide.compact #rideKeys{flex-direction:row;gap:calc(var(--key)*2.25)}
+#lastRide.compact #rideKeys button{width:var(--key);font-size:clamp(10px,calc(var(--key)*.2),17px)}
+#lastRide.compact #rideClock{margin-left:calc(var(--key)*.26)}
+#stepOut{bottom:var(--sill);left:50%;transform:translate(-50%,-18%);padding:0 1.8em;letter-spacing:.17em;
+  background:#241915eb;color:#ffdfac;border:1px solid #cc9f6e;font-size:clamp(16px,2.6dvh,29px);height:2.8em}
+#lastRide:has(#stepOut:not([hidden])) #rideCaption{padding-bottom:max(64px,10dvh)}
+#rideCurtain {inset:0;pointer-events:none;opacity:0;background:#fff4df}
+#lastRide.departed :is(#rideFrame,#rideClock,#rideLocation){display:none}
+#lastRide.departed #rideCaption {bottom:0}
+#lastRide.finished #rideCaption{z-index:2;bottom:43%;background:none;color:#502e1d;text-shadow:none;padding-block:0}
+#lastRide.finished #stepOut{z-index:2;bottom:22%}
+@media(max-width:740px){
+  #rideMenu span{display:none}
+  #rideLocation{max-width:calc(100% - 208px);font-size:14px}
+  #rideStamp{letter-spacing:.04em}
+  #rideCaption{font-size:clamp(18px,5.5vw,24px)}
+  #lastRide .tools button{min-width:34px;width:34px;padding:6px}
+}
+
+#rideKeys button:active {transform:none}
+#lastRide.compact #rideKeys button span{white-space:nowrap}
+#lastRide.compact #rideKeys{align-items:center}
+#lastRide.compact #rideKeys canvas{width:clamp(39px,var(--key),98px);height:auto}
+#lastRide.compact #rideKeys button span{line-height:1.1}
+#lastRide.finished header,#lastRide.finished .tools{visibility:hidden}
+#lastRide #stepOut:active{transform:translate(-50%,-16%)}
+@media (max-height:450px) and (orientation:landscape){
+  #rideCaption{font-size:16px;padding-bottom:3dvh}
+  #rideKeys button canvas{min-width:40px;min-height:40px}
+  #rideMenu,#lastRide .tools{top:6px!important}
+}

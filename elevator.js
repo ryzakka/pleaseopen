@@ -950,7 +950,7 @@ function makeElevator(metal, atlas, cover, id) {
       g.drawImage(bulb.canvas, 330, 0);
       g.restore();
     },
-    doors(g, progress, shutting, reduced, hit, drop, apparition, jam, play) {
+    doors(g, progress, shutting, reduced, hit, drop, apparition, jam, play, frame = layout) {
       if (gate) return gate(g, progress, shutting, reduced, hit, play, jam?.aperture);
       g.save();
       // Cast shadows only at the leading edges, never across the windows.
@@ -982,9 +982,9 @@ function makeElevator(metal, atlas, cover, id) {
           panelWidth,
           540,
         );
-        if (layout.tall && side < 0) {
+        if (frame.tall && side < 0) {
           g.save();
-          g.scale(1 / layout.aspect, 1);
+          g.scale(1 / frame.aspect, 1);
           makerPlate(g, 0, model === 5 ? 405 : 439, model === 5 ? 34 : 47);
           g.restore();
         }

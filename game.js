@@ -76,7 +76,7 @@ Promise.all([
   el("makerIcon").decode(),
   ...[
     "shinkansen","shinkCast","shinkSteel","shinkGuests","shinkDead","shinkFaces","shinkCab","shinkRiders","shinkVisitors","shinkAmbush","shinkZero","shinkAttack","shinkClash","shinkObjects","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
-    ...LastCall.sheets, "inn", "innHaunts", ...Office.sheets, ...Metro.sheets, ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
+    ...LastCall.sheets, "homecoming", "daybreak", "inn", "innHaunts", ...Office.sheets, ...Metro.sheets, ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
     "mine", "miners", "mineFaces",
@@ -1508,8 +1508,9 @@ function menuLabel() {
         ? words.resume
         : words.start;
 }
-el("start").onclick = () => chapterCard(logbook.unlocked());
+el("start").onclick = () => chapterCard(Journey.ready(campaign,logbook) ? Journey.id : logbook.unlocked());
 el("enter").onclick = () => {
+  if(selected===Journey.id)return beginJourney("story");
   if (!ready || !logbook.available(selected)) return;
   chapter = selected;
   el("story").close();
@@ -1660,7 +1661,7 @@ document.onvisibilitychange = () => {
   if (document.hidden) {
     if (el("dollFilm").open) el("filmClip").pause();
     fx.pause();
-  } else if (state !== "menu" || el("prologue").open) fx.init();
+  } else if (state !== "menu" || el("prologue").open || el("lastRide").open) fx.init();
 };
 
 const languageKey = "pleaseopen.language";

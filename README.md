@@ -141,7 +141,7 @@ langsung memulai ulang permainan. Memilih ulang bab melalui menu memutar
 prolog lagi. Pengaturan kurangi gerakan mempertahankan semua informasi
 dengan gambar diam dan teks yang langsung terbaca.
 
-## Sembilan belas bab
+## Sembilan belas bab utama dan satu bab kenangan
 
 Pilih **Mulai bermain**,
 baca petunjuk bab, lalu tekan **Masuk lift**, **Mulai jaga**, **Naik bus**, **Naik KRL**, **Naik kereta**, **Naik ke plafon**, **Jaga kuil**, atau **Jaga peron**. Setiap lokasi memiliki penghuni dan penampakan khas. Lift di gedung turun dari
@@ -168,6 +168,7 @@ lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 | 17 | Kuil Jepang, Kuil Akatsuki | Samurai, miko, rōnin, peziarah dan roh yang menyamar |
 | 18 | Kereta Gantung, Stasiun Kurotake | Pendaki, wisatawan, pemain ski, keluarga, petugas penyelamat, wanita beku dan petugas yang sudah meninggal |
 | 19 | Penginapan Tua, Kiri no Yado | Tamu yang terdampar, penjaga penginapan dan sosok di balik shoji |
+| 20 | Perjalanan Terakhir, Paviliun Kuroda | Para penumpang yang ingin berpamitan |
 
 Perhatikan barang kecil yang tertinggal di lift, rekaman kaset, dan penumpang
 bermantel krem yang sesekali muncul di antara warga. Tujuan evakuasi tetap sama.
@@ -326,6 +327,24 @@ ketuk sekali untuk masuk ke kamar terdekat. Tahan pintu dengan mengikuti jumlah
 ketukan dan berhenti saat indikator merah. Kesalahan memberi hantu kesempatan
 membuka celah lebih lebar. Setelah lolos, patroli berlanjut di kamar tujuan.
 Di latihan penginapan, mode campuran bergantian antara pengejaran dan kamar janggal.
+
+## Bab 20 · Perjalanan Terakhir
+
+Setelah semua 19 bab selesai, naik lagi ke lift Paviliun Kuroda pukul 05.30.
+Bab kenangan ini dapat dibuka dari pilihan bab, hasil Penginapan Tua,
+atau Arsip. Ketiga akhir utama tetap di Bab 19. Tidak ada skor, batas waktu,
+serangan, atau syarat untuk mendapatkan ketiga akhir terlebih dahulu.
+
+Di setiap lantai, ketuk **Buka** (←), dengarkan sampai ucapan terima kasih
+selesai, lalu ketuk **Tutup** (→). Jika terlalu dini, tangan penumpang
+menahan pintu dan percakapan dilanjutkan. Di lobi, pilih **Keluar**.
+Spasi menjalankan tindakan sesuai tahap. Perjalanan berlangsung sekitar
+sepuluh menit dan bisa dimainkan kembali. Musik mengalun selama menunggu.
+
+Simpan data situs yang lama. Akses menggunakan catatan kelulusan yang
+sama dengan kampanye, termasuk ambang lama bus dan kereta. Nama, pasangan
+dan ingatan diambil dari film yang telah disimpan. Jika suatu bab belum
+memiliki rekaman, seorang tokoh dari lokasinya tampil tanpa nama.
 
 ## Hentian dan akhir bab
 

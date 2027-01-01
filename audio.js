@@ -501,6 +501,7 @@ const fx = (() => {
   return {
     init,
     get score() { return score; },
+    journeyMusic(){return ac && journeyScore(ac,master)},
     stopEffects: () => cut(),
     pause: () => ac?.suspend(),
     toggle() {

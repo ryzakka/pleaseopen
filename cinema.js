@@ -33,6 +33,10 @@ if (typeof module !== "undefined") module.exports = { streetAddress };
 
 // The same 3:2 negatives are used in the selector, strip and opening shot.
 function streetPhoto(g, n) {
+  if(n===Journey.id){
+    const w=art.daybreak.width,h=art.daybreak.height/2,crop=h*g.canvas.width/g.canvas.height;
+    return g.drawImage(art.daybreak,(w-crop)/2,0,crop,h,0,0,g.canvas.width,g.canvas.height);
+  }
   if(n===officeId)return officePhoto(g,1);
   if(n===17)return metroPhoto(g,9);
   if(n===innId)return innPhoto(g,0);
@@ -167,9 +171,9 @@ function setPrint(canvas, n, tutorial) {
     frame.append(inscription);
   }
   const kanji = tutorial ? lessonInscriptions[n]
-    : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
+    : n === Journey.id ? "最後の旅" : n === 6 ? "きさらぎ" : languages.ja.chapters[n].site;
   const seal = document.createElement("b");
-  seal.textContent = reelNumerals[tutorial?lessonOrder.indexOf(n):chapterNumber(n)-1];
+  seal.textContent = !tutorial && n===Journey.id ? "二十" : reelNumerals[tutorial?lessonOrder.indexOf(n):chapterNumber(n)-1];
   if (seal.textContent.length > 1) seal.style.height = "2.5em";
   inscription.replaceChildren(kanji, seal);
   if (!ready) return;
@@ -198,16 +202,19 @@ function startDrizzle() {
 function filmstrip(tutorial, current) {
   const nav = el(tutorial ? "lessons" : "chapters");
   const frames = tutorial ? lessonOrder.map(i => words.lessons[i]) : campaign.map(id => chapters[id]);
+  // The last ride lives outside the numbered campaign and its score slots.
+  const order = !tutorial && Journey.ready(campaign,logbook) ? [...campaign,Journey.id] : campaign;
+  if (order.length>campaign.length) frames.push({name:rideCopy().title});
   nav.onkeydown = (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
     const direction = e.key === "ArrowRight" ? 1 : -1;
-    const next = tutorial ? logbook.nextLesson(current, direction) : campaign.indexOf(current) + direction;
+    const next = tutorial ? logbook.nextLesson(current, direction) : order.indexOf(current) + direction;
     if (next != null) nav.children[tutorial ? lessonOrder.indexOf(next) : next]?.click();
   };
   nav.replaceChildren();
   frames.forEach((frame, i) => {
-    const n = tutorial ? lessonOrder[i] : campaign[i];
+    const n = tutorial ? lessonOrder[i] : order[i];
     const button = document.createElement("button");
     const thumb = document.createElement("canvas");
     thumb.width = 222;
@@ -216,8 +223,8 @@ function filmstrip(tutorial, current) {
     const num = document.createElement("span");
     num.textContent = digits(i + 1);
     button.append(thumb, num);
-    const locked = tutorial ? !logbook.lessonAvailable(n) : !logbook.available(n);
-    const cleared = !tutorial && logbook.cleared(n);
+    const locked = tutorial ? !logbook.lessonAvailable(n) : n!==Journey.id && !logbook.available(n);
+    const cleared = !tutorial && n!==Journey.id && logbook.cleared(n);
     if (locked) {
       button.disabled = tutorial;
       button.className = "locked";
@@ -261,6 +268,7 @@ function chapterRequirement(previous) {
   return requirement(words.chapter(digits(chapterNumber(previous))), chapters[previous].name);
 }
 function chapterCard(n) {
+  if (n===Journey.id && !loadFailed && Journey.ready(campaign,logbook)) return journeyCard();
   if (loadFailed || !campaign.includes(n)) return;
   selected = n;
   const c = chapters[n];
@@ -654,6 +662,10 @@ function prepareResult(lost, landing) {
   makeDisplay(el("lastFrame"), photo, 1.35, true, 480)();
 }
 function showResult() {
+  const bonus=chapter===innId && el("result").dataset.end!=="lost" && Journey.ready(campaign,logbook);
+  el("afterRide").hidden=!bonus;
+  if(bonus)el("afterRide").textContent=words.chapter("20");
+  if(bonus)el("retry").classList.remove("primary");
   el("result").showModal();
-  el(el("next").hidden ? "retry" : "next").focus({ preventScroll: true });
+  el(bonus ? "afterRide" : el("next").hidden ? "retry" : "next").focus({ preventScroll: true });
 }
