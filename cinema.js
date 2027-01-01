@@ -267,6 +267,24 @@ function chapterRequirement(previous) {
   const requirement = previous === shopId ? words.finishShop : words.finishChapter;
   return requirement(words.chapter(digits(chapterNumber(previous))), chapters[previous].name);
 }
+// Keep the identity from the final scene out of the first playthrough.
+function renderStories() {
+  const revealed = Journey.ready(campaign,logbook);
+  el("keeperName").textContent = revealed ? words.fatherTitle : words.keeperTitle;
+  if (!ready) return;
+  // Use two stills from the existing film sheets, without their captions.
+  function portrait(id, sheet, columns, row, col) {
+    const canvas = el(id);
+    const w = sheet.width / columns, h = sheet.height / 3;
+    canvas.width = Math.floor(w) - 8;
+    canvas.height = Math.floor(h) - 8;
+    canvas.getContext("2d").drawImage(sheet,col*w+4,row*h+4,canvas.width,canvas.height,
+      0,0,canvas.width,canvas.height);
+  }
+  portrait("keeperPortrait",art.farewell,3,1,2);
+  portrait("naoPortrait",art.nao,2,1,0);
+}
+
 function chapterCard(n) {
   if (n===Journey.id && !loadFailed && Journey.ready(campaign,logbook)) return journeyCard();
   if (loadFailed || !campaign.includes(n)) return;

@@ -147,11 +147,13 @@ Promise.all([
     ready = true;
     el("archiveButton").disabled=false;
     mountFoyer();
+    if (el("stories").open) renderStories();
     if (el("story").open) chapterCard(selected);
     if (el("help").open) guidePage(lessonIndex);
   })
   .catch(() => {
     loadFailed = true;
+    el("stories").close();
     el("story").close();
     el("help").close();
     updateLoading();
@@ -1503,12 +1505,22 @@ let selected = logbook.unlocked();
 function menuLabel() {
   el("start").textContent =
     logbook.testing || campaign.every(logbook.cleared)
-      ? words.select
+      ? words.selectStory
       : logbook.cleared(0)
         ? words.resume
         : words.start;
 }
-el("start").onclick = () => chapterCard(Journey.ready(campaign,logbook) ? Journey.id : logbook.unlocked());
+function chooseStory() {
+  if (loadFailed) return;
+  renderStories();
+  el("stories").showModal();
+}
+el("start").onclick = chooseStory;
+el("storiesMenu").onclick = () => el("stories").close();
+el("keeperStory").onclick = () => {
+  el("stories").close();
+  chapterCard(Journey.ready(campaign,logbook) ? Journey.id : logbook.unlocked());
+};
 el("enter").onclick = () => {
   if(selected===Journey.id)return beginJourney("story");
   if (!ready || !logbook.available(selected)) return;
@@ -1516,7 +1528,11 @@ el("enter").onclick = () => {
   el("story").close();
   showOpening();
 };
-el("back").onclick = () => el("story").close();
+el("back").onclick = el("story").oncancel = event => {
+  event.preventDefault();
+  el("story").close();
+  chooseStory();
+};
 el("next").onclick = () => {
   goHome();
   chapterCard(logbook.nextAfter(chapter));

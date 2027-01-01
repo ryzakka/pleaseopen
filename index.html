@@ -8,13 +8,13 @@
     />
     <meta name="theme-color" content="#060507" />
     <title>Please Open — The Game</title>
-    <meta name="description" content="Biarkan yang hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 19 bab horor Jepang retro langsung di browser." />
+    <meta name="description" content="Biarkan yang hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 20 bab horor Jepang retro langsung di browser." />
     <link rel="canonical" href="https://pleaseopen.pages.dev/" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="Ryzakka" />
     <meta property="og:title" content="Please Open — The Game" />
-    <meta property="og:description" content="Biarkan yang hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 19 bab horor Jepang retro langsung di browser." />
+    <meta property="og:description" content="Biarkan yang hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 20 bab horor Jepang retro langsung di browser." />
     <meta property="og:url" content="https://pleaseopen.pages.dev/" />
     <meta property="og:image" content="https://pleaseopen.pages.dev/please-open.jpg?v=129" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -23,7 +23,7 @@
     <meta property="og:image:alt" content="Sosok berambut panjang mencengkeram pintu lift di bawah lampu merah. Please Open — The Game." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Please Open — The Game" />
-    <meta name="twitter:description" content="Biarkan yang hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 19 bab horor Jepang retro langsung di browser." />
+    <meta name="twitter:description" content="Biarkan yang hidup masuk. Tutup pintu sebelum hantu menyusul. Mainkan 20 bab horor Jepang retro langsung di browser." />
     <meta name="twitter:image" content="https://pleaseopen.pages.dev/please-open.jpg?v=129" />
     <meta name="twitter:image:alt" content="Sosok berambut panjang mencengkeram pintu lift di bawah lampu merah. Please Open — The Game." />
     <link rel="icon" href="assets/favicon.ico" sizes="16x16 32x32 48x48" />
@@ -102,7 +102,7 @@
         </h1>
         <p data-text="tagline"></p>
         <div class="buttons">
-          <button class="primary" id="start">Start game</button>
+          <button class="primary" id="start" aria-haspopup="dialog">Start game</button>
           <button id="guide" data-text="guide"></button>
           <button id="archiveButton" aria-haspopup="dialog" disabled></button>
         </div>
@@ -200,7 +200,7 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.46.0</span>
+        <span class="release">v1.47.0</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -338,6 +338,36 @@
         <svg><use href="#expand" /></svg>
       </button>
     </div>
+    <dialog id="stories" class="archive" aria-labelledby="storiesTitle">
+      <div class="layout">
+        <header>
+          <h2 id="storiesTitle"><svg aria-hidden="true"><use href="#mark"/></svg><span data-text="selectStory"></span></h2>
+          <button id="storiesMenu"><svg aria-hidden="true"><use href="#return"/></svg><span data-text="menu"></span></button>
+        </header>
+        <div class="storyPair">
+          <button id="keeperStory" class="storyPrint" aria-haspopup="dialog" autofocus>
+            <canvas id="keeperPortrait" aria-hidden="true"></canvas>
+            <span class="storyNumber"><span data-text="storyLabel"></span> 01</span>
+            <span class="storyName" id="keeperName"></span>
+            <span class="storyLine" data-text="keeperLine"></span>
+            <span class="storyAction">
+              <span id="keeperAction" data-text="select"></span>
+              <span data-text="keeperChapters"></span>
+            </span>
+          </button>
+          <div class="storyPrint" id="naoStory" role="group" aria-disabled="true" aria-labelledby="naoName naoStatus">
+            <canvas id="naoPortrait" aria-hidden="true"></canvas>
+            <span class="storyNumber"><span data-text="storyLabel"></span> 02</span>
+            <span class="storyName" id="naoName" data-text="naoTitle"></span>
+            <span class="storyLine" data-text="naoLine"></span>
+            <span class="storyAction">
+              <svg aria-hidden="true"><use href="#lock"/></svg>
+              <span id="naoStatus" data-text="comingSoon"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </dialog>
     <dialog id="story" class="archive" data-label="select">
       <div class="layout">
         <div class="panorama" aria-hidden="true">
@@ -346,7 +376,7 @@
         </div>
         <header>
           <h2><svg aria-hidden="true"><use href="#mark"/></svg><span data-text="select"></span></h2>
-          <button id="back"><svg aria-hidden="true"><use href="#return"/></svg><span data-text="menu"></span></button>
+          <button id="back"><svg aria-hidden="true"><use href="#return"/></svg><span data-text="selectStory"></span></button>
         </header>
         <div class="caption" aria-live="polite">
           <div class="slate" id="chapterNo"></div>

@@ -10304,3 +10304,23 @@ test("All ending titles precede the game logo, developer and continuation in eac
   }
   for(const t of [0,4.2,8.6,creditDuration])assert.equal(creditFrame(t).opacity,0);
 });
+
+test("Story selection conceals the father until the final ride is available in every locale", () => {
+  const {campaign} = require("./story.js");
+  const label = {};
+  const ctx = {Journey,campaign,ready:false,el:id=>label[id]??={}};
+  require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("./cinema.js"),"utf8"),ctx);
+  for (const words of Object.values(languages)) {
+    ctx.words=words;
+    assert.notEqual(words.keeperTitle,words.fatherTitle);
+    assert.notEqual(words.selectStory,words.select);
+    for (const gap of campaign) {
+      ctx.logbook={cleared:id=>id!==gap};
+      ctx.renderStories();
+      assert.equal(label.keeperName.textContent,words.keeperTitle);
+    }
+    ctx.logbook={cleared:()=>true};
+    ctx.renderStories();
+    assert.equal(label.keeperName.textContent,words.fatherTitle);
+  }
+});

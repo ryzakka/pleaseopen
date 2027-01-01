@@ -146,8 +146,14 @@ dengan gambar diam dan teks yang langsung terbaca.
 
 ## Sembilan belas bab utama dan satu bab kenangan
 
-Pilih **Mulai bermain**,
-baca petunjuk bab, lalu tekan **Masuk lift**, **Mulai jaga**, **Naik bus**, **Naik KRL**, **Naik kereta**, **Naik ke plafon**, **Jaga kuil**, atau **Jaga peron**. Setiap lokasi memiliki penghuni dan penampakan khas. Lift di gedung turun dari
+Dari beranda, **Mulai bermain** dan **Lanjutkan** membuka **Pilih kisah**.
+Kisah 01, **Penjaga Pintu**, menampilkan pilihan Bab 01–20 dengan bab lanjutan
+yang sudah dipilih. Setelah Bab 20 terbuka, judul kisah berubah menjadi
+**Sang Ayah**. Kisah 02, **Nao Mizuno**, masih bertanda **Segera hadir**.
+Tombol kembali di pilihan bab mengarah ke daftar kisah. Dari sana,
+**Menu** mengembalikan pemain ke beranda.
+
+Pilih bab, baca petunjuk, lalu tekan **Masuk lift**, **Mulai jaga**, **Naik bus**, **Naik KRL**, **Naik kereta**, **Naik ke plafon**, **Jaga kuil**, atau **Jaga peron**. Setiap lokasi memiliki penghuni dan penampakan khas. Lift di gedung turun dari
 lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 
 | Bab | Lokasi | Sosok yang dapat ditemui |
