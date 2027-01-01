@@ -10812,3 +10812,83 @@ test("Chapter two saves memories independently and localizes every beat",()=>{
     for(let i=0;i<Ascent.goal;i++)assert.ok(pack["m"+i]);
   }
 });
+
+const Below=require("./below.js");
+test("The fourth knock requires both Nao clearances and keeps its own best score",()=>{
+  for(const a of [null,0,13])for(const b of [null,0,5]){
+    const books=[{best:a},{best:b},{best:8}];
+    assert.equal(Below.unlocked(books,2,false),a!=null&&b!=null);
+    assert.equal(Below.unlocked(books,2,true),true);
+  }
+  const entries=new Map([["pleaseopen.nao.1","0"],["pleaseopen.nao.2","3"]]);
+  const store={getItem:k=>entries.get(k),setItem:(k,n)=>entries.set(k,n)};
+  const book=NaoLift.journal(store,"pleaseopen.nao.3",Below.goal);
+  book.finish({phase:"lost",saved:6});assert.equal(book.best,null);
+  book.finish({phase:"done",saved:7});book.finish({phase:"done",saved:3});
+  assert.deepEqual([...entries.values()],["0","3","7"]);
+  const text=require("./belowText.js");
+  assert.deepEqual(Object.keys(text).sort(),Object.keys(languages).sort());
+  for(const pack of Object.values(text))assert.ok(Object.values(pack).every(s=>s?.trim()));
+});
+test("B1 signals stay readable, provide a response window, and can all be answered",()=>{
+  const routes=new Set();
+  for(let seed=1;seed<=100;seed++){
+    const v=Below.begin(naoSeed(seed));
+    const sounds=[],emit=s=>sounds.push(s);
+    routes.add(v.line.map(c=>c.type+c.knocks.length).join());
+    assert.equal(new Set(v.line.map(c=>c.type)).size,8);
+    assert.ok(v.line.some(c=>c.knocks.length===4));
+    for(const c of v.line){
+      assert.ok(c.window>=1.5);
+      assert.ok(c.listen-c.knocks.at(-1)>.5);
+      assert.equal(c.path.sample(c.end).left,0);
+    }
+    if(seed%2)Below.skip(v,emit);
+    for(let n=0;n<5000&&v.phase!=="ending";n++){
+      if(v.phase==="answer"&&v.time>.45+v.hit*.22&&v.hit<(v.beats===3?3:1))Below.press(v,emit);
+      Below.tick(v,.033,emit);
+    }
+    assert.equal(v.phase,"ending");
+    assert.equal(v.saved,Below.goal);
+    assert.equal(sounds.filter(s=>s==="echoTap").length,v.line.flatMap(c=>c.knocks).length);
+    if(seed%2)Below.skip(v,emit);
+    else for(let n=0;n<550;n++)Below.tick(v,.033,emit);
+    assert.equal(v.phase,"done");
+  }
+  assert.ok(routes.size>95);
+});
+test("An early, incomplete or excessive reply triggers a recoverable grip, silence is fatal",()=>{
+  for(const mode of ["early","extra","incomplete","late","ignore"]){
+    const v=Below.begin(naoSeed(691)),emit=()=>{};
+    Below.skip(v,emit);
+    Below.tick(v,1,emit);
+    if(mode==="early"||mode==="ignore")Below.press(v,emit);
+    else{
+      while(v.phase==="listen")Below.tick(v,.025,emit);
+      if(mode==="extra")for(let i=0;i<4;i++)Below.press(v,emit);
+      if(mode==="incomplete")Below.press(v,emit);
+      while(v.phase==="answer")Below.tick(v,.025,emit);
+    }
+    if(mode==="late"){assert.equal(v.phase,"breach");continue}
+    assert.equal(v.phase,"jam");
+    if(mode==="ignore"){
+      Below.tick(v,v.budget,emit);assert.equal(v.phase,"breach");
+    }else{
+      for(let i=0;i<v.call.taps;i++)Below.press(v,emit);
+      assert.equal(v.phase,"closing");assert.equal(v.saved,0);
+      Below.tick(v,1,emit);Below.tick(v,2,emit);
+      assert.equal(v.index,1);assert.equal(v.phase,"opening");
+    }
+  }
+});
+test("Repeated blind tapping cannot bypass the fourth knock",()=>{
+  const v=Below.begin(naoSeed(332)),emit=()=>{};
+  Below.skip(v,emit);
+  for(let i=0;i<800&&v.phase!=="lost";i++){
+    Below.tick(v,.04,emit);Below.press(v,emit);
+  }
+  assert.equal(v.phase,"lost");
+  assert.equal(v.index,3);
+  assert.equal(v.chances,0);
+  assert.equal(v.saved,0);
+});

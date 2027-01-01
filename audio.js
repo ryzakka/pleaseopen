@@ -1246,6 +1246,7 @@ const fx = (() => {
       const fx=(name,volume,delay=0,rate=1,limit=3)=>sample(name,volume,out,{delay,rate,limit});
       const three=()=>[.52,.95,1.42].forEach(delay=>knock(delay,.135,out));
       if(cue==="echoTap")return knock(0,.15,out);
+      if(cue==="ring")return fx("ring",.24);
       if(cue==="knock")return three();
       if(cue==="phone"){fx("ring",.24);fx("busy",.12,1.33);three();return}
       if(["radio","tape","child","pa"].includes(cue)){
