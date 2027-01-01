@@ -9896,9 +9896,9 @@ test("Each main ending has its own score, synchronized in all languages with or 
       const track=epilogueScore(scenes);
       paths.add(track.url);
       assert.ok(require("node:fs").statSync(require.resolve("./"+track.url)).size>500000);
-      assert.ok(Math.abs(track.duration-[82.6,90.9,90.4][index])<1e-6);
+      assert.ok(Math.abs(track.duration-[92.8,96.3,95.8][index])<1e-6);
       assert.equal(track.start,0);
-      assert.deepEqual(track.dips.map(d=>Math.round(d.at*10)),index===0?[208,726]:[208]);
+      assert.deepEqual(track.dips.map(d=>Math.round(d.at*10)),index===0?[208,826]:[208]);
       const prefix=[...scoreShots(3,true),L.fragment(lang,16)];
       const combined=epilogueScore([...prefix,...scenes,{credit:true,duration:3.6}]);
       assert.deepEqual(combined,{...track,start:prefix.reduce((t,s)=>t+s.duration,0)});
@@ -9947,7 +9947,7 @@ test("Chapter score leaves the fragment clear, then plays the selected epilogue 
   assert.equal(starts.length,sustained);
   ctx.state="suspended";
   assert.equal(music.frameDelta(.04),.04);
-  music.sync(end+5+90.41);
+  music.sync(end+5+95.81);
   assert.ok(starts.every(s=>s.stopped));
   music.start(epilogue);
   music.sync(35);
@@ -10147,7 +10147,7 @@ test("Timeline uses the actual ending branches, with no locked panel or title in
       const pages=Chronicle.pages(lang,pack,endings,script);
       assert.equal(pages.length,13);
       assert.equal(pages.filter(p=>p.branch).length,endings.filter(Boolean).length);
-      assert.equal(pages.at(-1).panel,"smile");
+      assert.equal(pages.at(-1).panel,mask&4 || !mask ? "smile" : mask&2 ? 35 : 34);
       for(const [i,page] of pages.slice(8,11).entries()){
         if(!endings[i])assert.deepEqual(page,{locked:true,date:"ABC"[i],title:pack.locked});
         else{
@@ -10223,4 +10223,62 @@ test("Archive tester can replay both cuts and all endings without recording any 
   context.logbook={testing:false};
   assert.ok(campaign.every(c=>!context.filmLibrary().get(c,true) && !context.filmLibrary().get(c,false)));
   for(const pack of Object.values(languages))assert.ok(pack.archiveNotice.trim());
+});
+
+test("The player's reflection reveals Dad before each distinct farewell, in all six languages",()=>{
+  const film=require("./lastcall.js");
+  const identity={id:"Akulah ayah Nao","ms-MY":"Akulah ayah Nao",en:"I’m Nao’s father",ja:"私が奈緒の父親だ","zh-Hans":"我就是奈绪的爸爸",ko:"내가 나오의 아빠다"};
+  for(const [lang,pack] of Object.entries(languages)){
+    const endings=[0,1,2].map(index=>({...pack.endings[index],index,time:"06.30"}));
+    const visits=endings.map(({index})=>Chronicle.pages(lang,pack,endings,film,index));
+    for(const position of [11,12])assert.equal(new Set(visits.map(p=>p[position].line)).size,3);
+    for(const ending of endings){
+      const scenes=film.finale(lang,ending,398);
+      const reveal=scenes.findIndex(s=>s.panel===25);
+      assert.ok(reveal>scenes.findIndex(s=>s.flashback));
+      assert.ok(scenes[reveal].line.includes(identity[lang]));
+      const cut=scenes.slice(reveal+1,-1);
+      assert.equal(cut.at(-1).panel,[34,14,17][ending.index]);
+      assert.equal(cut.some(s=>s.cue==="knock"),ending.index===0);
+      assert.equal(cut.some(s=>s.panel===16),ending.index===2);
+      assert.equal(visits[ending.index].at(-1).panel,[34,35,"smile"][ending.index]);
+      if(ending.index<2){
+        const copy=Chronicle.coda(lang,ending.index);
+        assert.equal(copy.lines.length,8);
+        assert.equal(copy.notes.length,4);
+        assert.ok(Object.values(copy).flat().every(s=>s.trim()));
+        assert.ok(!copy.lines.includes(Chronicle.copy(lang).rest));
+      }
+    }
+  }
+});
+
+test("The timeline rejects unearned branches and respects the current cut over higher previous scores",()=>{
+  const earned=[{index:0},null,{index:2}];
+  assert.equal(Chronicle.branch(earned,0),0);
+  assert.equal(Chronicle.branch(earned,2),2);
+  assert.equal(Chronicle.branch(earned,1),2);
+  assert.equal(Chronicle.branch([null,{index:1},null],2),1);
+  assert.equal(Chronicle.branch([null,null,null]),2);
+  assert.deepEqual(earned,[{index:0},null,{index:2}]);
+});
+
+test("Other farewells unlock the timeline without consuming Nao's greeting or downgrading old saves",()=>{
+  for(const previous of [null,"complete","seen"]){
+    const key="pleaseopen.farewell.1";
+    const data=new Map([[key,previous]]);
+    const reload=()=>Chronicle.journal({getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)});
+    for(const i of [1,0]){
+      reload().complete(i);
+      assert.equal(reload().available(),true);
+      assert.equal(reload().pending(),previous==="complete");
+      assert.equal(data.get(key),previous??"visited");
+    }
+    reload().complete(2);
+    assert.equal(reload().pending(),previous!=="seen");
+    reload().heard();
+    reload().complete(0);
+    assert.equal(data.get(key),"seen");
+    assert.equal(data.size,1);
+  }
 });

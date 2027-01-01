@@ -1,5 +1,9 @@
 // An unscored coda. Never assign its screen number to the active scene.
 const rideCopy=()=>JourneyText(document.documentElement.lang);
+function rideBranch(archive){
+  const requested=archive && el("rideCut").value ? Number(el("rideCut").value) : logbook.ending(words)?.index;
+  return Chronicle.branch(logbook.endings.read(words),requested);
+}
 let farewell=null;
 function journeyCard(){
   const copy=rideCopy();
@@ -22,16 +26,23 @@ function journeyCard(){
 
 function beginJourney(from){
   if(farewell || !ready || !Journey.ready(campaign,logbook))return;
+  const cut=rideBranch(from==="archive");
   if(from==="result")goHome();
   if(from==="story")el("story").close();
   const dialog=el("lastRide"),copy=rideCopy();
+  dialog.classList.toggle("unfinished",cut!==2);
+  const coda=cut===2 ? null : Chronicle.coda(timeLanguage(),cut);
+  if(coda){
+    const {dad,door,home,exit,steps,own}=coda;
+    Object.assign(copy,{dad,door,home,exit,steps,own});
+  }
   el("finalCard").hidden=true;
   const visits=Journey.visit(campaign,filmLibrary(),c=>{
     const slot=scoreSlot(c);
     return slot<0 || milestones[c] ? undefined : logbook.latest[slot]===targets[slot];
   });
   const scene=document.createElement("canvas");
-  const r=farewell={dialog,copy,visits,scene,v:Journey.begin(),g:scene.getContext("2d"),
+  const r=farewell={dialog,copy,cut,coda,visits,scene,v:Journey.begin(),g:scene.getContext("2d"),
     car:makeElevator(art.lift,art.interiors,art.cover,0),last:0,prints:new Map()};
   fx.init();
   fx.building(0);
@@ -93,7 +104,7 @@ function rideCue(r,action){
   if(action==="waiting" && r.v.index!==19)fx.recollection("bell");
   if(action==="knocks")fx.recollection("knock");
   if(action==="walk"){
-    r.music?.leave();
+    r.music?.leave(r.cut);
     fitJourney(r);
   }
   if(action==="tribute")startTribute(r);
@@ -143,8 +154,8 @@ function rideWords(r){
     }
     if(time>2 && time<8)return ["",copy.steps];
     if(time>10 && time<16)return ["",copy.own];
-    if(time>61 && time<69)return ["",copy.thanks];
-    if(time>70 && time<78)return ["",copy.home];
+    if(time>61 && time<69)return ["",r.coda?.thanks ?? copy.thanks];
+    if(time>70 && time<78)return ["",r.coda?.parting ?? copy.home];
   }
   return ["",""];
 }
@@ -338,9 +349,23 @@ function walkHome(r){
   }else{
     ridePlate(g,w,art.daybreak,0);
     const bow=t<72.7;
-    rideFigure(g,[art.homecoming,...(bow?[671,537,181,487]:[1157,514,210,510])],Math.min(126,w*.22),462,bow?340:359);
-    rideFigure(g,[art.homecoming,1151,5,213,495],-Math.min(88,w*.16),481,279);
-    rideLight(g,w,t*move,1);
+    if(r.coda){
+      const adult=rideEase((t-71)/2.3);
+      g.save();
+      g.globalAlpha=1-adult;
+      rideFigure(g,[art.homecoming,1151,5,213,495],0,466,279);
+      g.globalAlpha=adult;
+      rideFigure(g,[art.homecoming,1157,514,210,510],0,466,380);
+      g.restore();
+    }else{
+      rideFigure(g,[art.homecoming,...(bow?[671,537,181,487]:[1157,514,210,510])],Math.min(126,w*.22),462,bow?340:359);
+      rideFigure(g,[art.homecoming,1151,5,213,495],-Math.min(88,w*.16),481,279);
+      rideLight(g,w,t*move,1);
+    }
+  }
+  if(r.cut===0){
+    g.fillStyle="rgba(10,13,25,"+(.27+.34*rideEase((t-72)/6))+")";
+    g.fillRect(-w/2,0,w,540);
   }
   const fade=Math.min(...[17,55,70].map(n=>Math.abs(t-n)));
   g.fillStyle="rgba(27,16,9,"+rideEase(1-fade/1.15)+")";

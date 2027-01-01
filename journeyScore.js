@@ -56,7 +56,14 @@ function journeyScore(context,master) {
       if(!waiting && nowPlaying && context.currentTime>=nowPlaying.change)
         play((nowPlaying.i+1)%3);
     },
-    leave(){final=true;play(3,0,true);load(4)},
+    leave(cut=2){
+      // Use the same musical theme again when Dad's duty continues.
+      if(cut!==2){
+        const tracks=typeof module==="undefined"?epilogueTracks:require("./score.js").epilogueTracks;
+        urls[4]=tracks[cut];
+      }
+      final=true;play(3,0,true);load(4);
+    },
     tribute(){lastMovement=true;play(4,0,true)},
     stop(){
       if(closed)return;

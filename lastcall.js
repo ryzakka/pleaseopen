@@ -47,25 +47,29 @@ const LastCall = (() => {
     [23,"silence","Ayah… tolong buka…|Ayah… tolong buka…|Daddy… please open the door…|お父さん…開けて…|爸爸……求你开门……|아빠… 문 열어 줘…"],
     [0,"silence","Tiga ketukan itu datang dari dalam lift.|Tiga ketukan itu datang dari dalam lif.|Those three knocks came from inside the lift.|三度のノックは、中からだった。|那三声敲击，是从电梯里传来的。|세 번의 노크는 승강기 안에서 들려온 거였다."],
     [19,"air","“Aku menunggu di bawah sampai pagi. Tapi Ayah tidak pernah turun.”|“Saya tunggu di bawah sampai pagi. Tapi Ayah tak pernah turun.”|“I waited downstairs until morning. But you never came down.”|「朝まで下で待ってた。でも、お父さんは降りてこなかった」|“我在楼下等到天亮。可是爸爸一直没有下来。”|“아침까지 아래에서 기다렸어. 그런데 아빠는 내려오지 않았어.”"],
-    [24,"pulse","Dua puluh tahun. Tanganku masih hangus seperti malam itu.|Dua puluh tahun. Tanganku masih hangus seperti malam itu.|Twenty years. My hands were still burnt, just as they were that night.|二十年。私の手はあの夜と同じように焼けていた。|二十年了。我的双手仍和那一夜一样焦黑。|이십 년. 내 손은 그날 밤처럼 여전히 검게 그을려 있었다."],
-    [25,"glass","Kini aku ingat. Aku meninggal di depan pintu itu. Sejak malam itu, aku terus mengantar orang pulang.|Kini aku ingat. Aku mati di depan pintu itu. Sejak malam itu, aku terus menghantar orang pulang.|I remember now. I died outside those doors. Ever since, I’ve been taking people home.|思い出した。私はあの扉の前で死んだ。あれからずっと、人を送り届けてきた。|我想起来了。我死在那扇门外。从那一夜起，我一直在送人回家。|기억났다. 나는 그 문 앞에서 죽었다. 그날부터 줄곧 사람들을 집으로 돌려보냈다."],
+    [24,"pulse","Sudah dua puluh tahun kutekan tombol ini. Luka bakar di tanganku belum hilang.|Tangan yang menekan butang lif ini… tanganku. Dua puluh tahun, lukanya masih sama.|These hands on the lift controls are mine. Twenty years, and the burns are still here.|このボタンを押し続けた私の手。二十年たったのに、やけどはあの夜のままだ。|一直按着电梯按钮的这双手，是我的。二十年了，烧伤还在。|승강기 버튼을 누르던 이 손은 내 손이다. 이십 년이 지나도 화상은 그대로다."],
+    [25,"glass","Akulah ayah Nao. Aku meninggal di depan pintu itu. Sejak malam itu, aku mengantar orang lain pulang.|Akulah ayah Nao. Aku mati di depan pintu itu. Sejak malam itu, aku menghantar orang lain pulang.|I’m Nao’s father. I died outside those doors. Ever since that night I’ve been taking other people home.|私が奈緒の父親だ。あの扉の前で死んだ。あの夜からずっと、人を家へ送り届けてきた。|我就是奈绪的爸爸。我死在了那扇门外。从那晚起，我一直在送别人回家。|내가 나오의 아빠다. 그 문 앞에서 죽었다. 그날 밤부터 줄곧 다른 사람들을 집으로 데려다주고 있었다."],
   ];
   const cuts=[
     [
-      [12,"shut","Ketakutan itu datang lagi. Wajahnya memudar dari ingatanku. Kututup pintunya.|Rasa takut itu kembali. Wajahnya pudar daripada ingatanku. Kututup pintu.|Fear took hold again. Her face slipped from my memory. I shut the doors.|また恐怖が込み上げる。娘の顔を忘れていく。扉を閉めた。|恐惧再次袭来。她的脸从记忆里淡去。我关上了门。|두려움이 다시 밀려왔다. 얼굴이 기억에서 지워졌다. 나는 문을 닫았다."],
-      [34,"knock","Tiga ketukan. Lantai 50. Siapa yang menangis di luar?|Tiga ketukan. Tingkat 50. Siapa yang menangis di luar?|Three knocks. Floor 50. Who’s crying outside?|三度のノック。五十階。外で泣いているのは誰だ？|三声敲击。五十楼。谁在外面哭？|노크 세 번. 50층. 밖에서 우는 건 누구지?"],
+      [12,"closing","“Ayah, ini Nao. Lihat aku.” Ia menangis. Tanganku malah meraih tombol tutup.|“Ayah, ini Nao. Pandang saya.” Dia menangis. Tanganku mencapai butang tutup.|“Dad, it’s Nao. Look at me.” She was crying. I reached for the close button.|「お父さん、奈緒だよ。こっちを見て」泣いているのに、私は閉じるボタンに手を伸ばした。|“爸爸，是我，奈绪。看看我。”她哭了，我却伸手去按关门键。|“아빠, 나 나오야. 나 좀 봐.” 아이가 우는데도 내 손은 닫힘 버튼으로 향했다."],
+      [13,"silence","Pintu menutup. Aku lupa namanya. Lalu wajahnya.|Pintu tertutup. Aku lupa namanya. Kemudian wajahnya.|The doors closed. I forgot her name. Then her face.|扉が閉まる。名前を忘れた。顔も、もう思い出せない。|门关上了。我忘了她的名字，又忘了她的脸。|문이 닫혔다. 이름을 잊었다. 얼굴도 잊었다."],
+      [14,"bell","Aku harus segera pulang. Anakku menungguku di bawah.|Aku mesti segera pulang. Anakku menunggu di bawah.|I have to hurry home. My little girl is waiting downstairs.|早く帰らないと。娘が下で待っている。|我得赶紧回去。女儿还在楼下等我。|어서 집에 가야 해. 딸아이가 아래에서 기다려."],
+      [34,"knock","Lantai 50. Malam yang sama. Siapa yang menangis di luar?|Tingkat 50. Malam yang sama. Siapa yang menangis di luar?|Floor 50. The same night. Who’s crying outside?|またあの夜の五十階だ。外で泣いているのは誰だろう。|又是那一夜，五十楼。谁在门外哭？|다시 그날 밤, 50층. 밖에서 우는 건 누구지?"],
     ],
     [
-      [26,"keys","“Kamu sudah besar sekali.”|“Kamu dah besar.”|“Look how much you’ve grown.”|「こんなに大きくなったんだな」|“都长这么大了。”|“이렇게나 컸구나.”"],
-      [35,"steps","Masih ada yang menunggu. “Pulanglah dulu. Kali ini jangan tunggu Ayah.”|Masih ada yang menunggu. “Baliklah dulu. Kali ini jangan tunggu Ayah.”|People were still waiting. “Go home now. Don’t wait for me this time.”|まだ待つ人がいる。「先にお帰り。今度は待たなくていい」|还有人在等。“先回家吧。这次别等爸爸了。”|아직 기다리는 사람들이 있다. “먼저 가렴. 이번에는 아빠 기다리지 마.”"],
-      [13,"shut","Kuantar anakku kembali ke dunia orang hidup.|Kuhantar anakku kembali ke dunia orang hidup.|I sent my daughter back to the living.|娘を生きている人たちのもとへ送った。|我把女儿送回了人间。|딸을 산 사람들의 세상으로 돌려보냈다."],
-      [14,"bell","Pintu menutup. Tinggal aku dan suara langkah di lorong.|Pintu tertutup. Tinggal aku dan bunyi tapak kaki di lorong.|The doors shut. Just me now, and the footsteps in the hall.|扉が閉まる。残ったのは私と、廊下の足音だけ。|门关上了。只剩下我和走廊里的脚步声。|문이 닫혔다. 나와 복도의 발소리만 남았다."],
+      [26,"air","“Ayah tidak ikut pulang?”|“Ayah tak balik sekali?”|“Aren’t you coming home with me, Dad?”|「お父さんは一緒に帰らないの？」|“爸爸，你不一起回家吗？”|“아빠는 같이 안 가?”"],
+      [35,"steps","“Masih ada yang menunggu, Nao. Dulu Ayah menutup pintu sebelum mereka sampai.”|“Masih ada yang menunggu, Nao. Dulu Ayah tutup pintu sebelum mereka sampai.”|“Some are still waiting, Nao. I closed the doors before they reached me.”|「まだ待ってる人がいる。父さんがあの人たちを置いて扉を閉めたんだ」|“还有人在等，奈绪。他们还没赶到，爸爸就把门关上了。”|“아직 기다리는 사람들이 있어. 그들이 닿기도 전에 아빠가 문을 닫았거든.”"],
+      [19,"paper","“Lalu… berapa lama lagi aku harus menunggu?”|“Jadi… berapa lama lagi saya perlu tunggu?”|“Then… how much longer do I have to wait?”|「じゃあ…あとどれだけ待てばいいの？」|“那……我还要等多久？”|“그럼… 난 얼마나 더 기다려야 해?”"],
+      [13,"shut","“Pulanglah, Nao. Kali ini, jangan tunggu Ayah.”|“Baliklah, Nao. Kali ini, jangan tunggu Ayah.”|“Go home, Nao. This time, don’t wait for me.”|「お帰り、奈緒。今度は父さんを待たなくていい」|“回家吧，奈绪。这一次，别等爸爸了。”|“돌아가렴, 나오야. 이번엔 아빠를 기다리지 마.”"],
+      [14,"bell","Anakku kembali ke dunia orang hidup. Aku tetap di sini, menjaga pintu.|Anakku kembali ke dunia orang hidup. Aku terus menjaga pintu di sini.|My daughter returned to the living. I stayed behind to tend the doors.|娘は生きている人の世界へ帰った。私はここに残り、扉を守る。|女儿回到了人间。我留下来，继续守着这扇门。|딸은 산 사람들의 세상으로 돌아갔다. 나는 여기 남아 문을 지킨다."],
     ],
     [
-      [26,"air","“Ayah sudah cukup bekerja. Sekarang istirahatlah.”|“Cukuplah Ayah bekerja. Berehatlah sekarang.”|“You’ve done enough, Dad. You can rest now.”|「お父さん、もういいんだよ。ゆっくり休んで」|“爸爸，已经够了。现在好好休息吧。”|“아빠, 이제 충분히 했어. 편히 쉬어.”"],
-      [15,"steps","Kugenggam tangannya. Satu per satu, mereka membungkuk saat kami lewat.|Kugenggam tangannya. Seorang demi seorang tunduk ketika kami lalu.|I took her hand. One by one, they bowed as we passed.|娘の手を握った。通り過ぎると、一人ずつ頭を下げてくれた。|我握住她的手。我们走过时，他们一个接一个地鞠躬。|딸의 손을 잡았다. 우리가 지나가자 한 사람씩 고개 숙여 인사했다."],
-      [16,"wind","Pagi itu, ia meletakkan kelinci merah di makamku.|Pagi itu, dia meletakkan arnab merah di pusaraku.|That morning she left the red rabbit on my grave.|その朝、娘は私の墓に赤いうさぎを置いた。|那天清晨，她把红兔子放在了我的墓前。|그날 아침 딸은 내 무덤에 빨간 토끼를 놓았다."],
-      [17,"keys","“Aku sudah tidak menunggu lagi, Ayah.”|“Saya dah tak menunggu lagi, Ayah.”|“I’m not waiting anymore, Dad.”|「もう待ってないよ、お父さん」|“爸爸，我不用再等了。”|“아빠, 이제 더는 기다리지 않아.”"],
+      [20,"paper","“Maaf, Nao. Ayah terlambat menjemputmu.”|“Maaf, Nao. Ayah lambat datang menjemputmu.”|“I’m sorry I’m so late picking you up, Nao.”|「奈緒、迎えに来るのが遅くなってごめんな」|“对不起，奈绪。爸爸来接你，来晚了。”|“나오야, 데리러 오는 게 너무 늦어서 미안하다.”"],
+      [26,"air","“Tidak apa-apa, Ayah. Sekarang giliranku mengantar Ayah pulang.”|“Tak mengapa, Ayah. Sekarang giliran saya bawa Ayah pulang.”|“It’s all right, Dad. It’s my turn to walk you home.”|「いいんだよ。今度は私がお父さんを送っていくね」|“没关系，爸爸。这次换我送你回家。”|“괜찮아, 아빠. 이젠 내가 아빠를 집에 데려다줄게.”"],
+      [15,"steps","Semua sudah pulang. Kugenggam tangan putriku.|Semua sudah pulang. Kugenggam tangan anakku.|Everyone was home. I took my daughter’s hand.|みんな帰れた。私は娘の手を握った。|大家都回家了。我握住女儿的手。|모두 집으로 돌아갔다. 딸의 손을 잡았다."],
+      [16,"wind","Pagi itu, Nao membawa kelinci merah ke makamku.|Pagi itu, Nao membawa arnab merah ke pusaraku.|That morning, Nao brought the red rabbit to my grave.|その朝、奈緒は赤いうさぎを私の墓に持ってきた。|那天清晨，奈绪把红兔子带到我的墓前。|그날 아침, 나오는 빨간 토끼를 내 무덤에 가져왔다."],
+      [17,"silence","“Aku sudah tidak menunggu lagi, Ayah. Selamat beristirahat.”|“Saya tak menunggu lagi, Ayah. Berehatlah.”|“I’m not waiting anymore, Dad. Rest now.”|「もう待ってないよ、お父さん。ゆっくり休んでね」|“爸爸，我不再等了。安心休息吧。”|“아빠, 이젠 기다리지 않아. 편히 쉬어.”"],
     ],
   ];
   function shot(code,[panel,cue,words],tag){
@@ -98,7 +102,7 @@ const LastCall = (() => {
     shots[6].flashback.knocks=true;
     shots[7].afterKnocks=true;
   }
-  const closingHolds=[[6.1,4.6],[4.2,5.7,4.2,4.9],[4.4,5.6,4.3,4.2]];
+  const closingHolds=[[6.1,4.6,5.4,4.8],[4.2,5.7,4.2,4.9,5.4],[4.4,5.6,4.3,4.2,5.4]];
   function endingNotes(code,index){
     return cuts[index].map(row=>shot(code,row,label(code,["bad","normal","true"][index])));
   }
@@ -113,7 +117,8 @@ const LastCall = (() => {
     before[0].epilogue=ending.index;
     flashback(code,before);
     const branch=cuts[ending.index].map((row,i)=>({
-      ...shot(code,row,title),duration:closingHolds[ending.index][i],scene:row[0]===34?0:16,time
+      ...shot(code,row,title),duration:closingHolds[ending.index][i],scene:row[0]===34?0:16,time,
+      closingDoor:ending.index===0 && i===0,returningLight:ending.index===2 && i===2
     }));
     // A separate end slate keeps the original chapter score on its own title.
     const last={panel:branch.at(-1).panel,scene:branch.at(-1).scene,time,tag,heading:"PLEASE OPEN",
@@ -125,6 +130,23 @@ const LastCall = (() => {
     const w=sheet.width/3,h=sheet.height/3;
     g.save();
     g.drawImage(sheet,(cell%3)*w+4,Math.floor(cell/3)*h+3,w-8,h-6,0,0,960,480);
+    if(shot.closingDoor && !reduced){
+      // From inside the car her face disappears behind the doors of floor 50.
+      const gap=Math.round(480*(1-Math.min(1,Math.max(0,(u-.51)*2.05))));
+      const doors=art.evidence;
+      const dw=doors.width/3,dh=doors.height/3;
+      for(const side of [-1,1]){
+        g.save();
+        g.beginPath();g.rect(side<0?0:480+gap,0,480-gap,480);g.clip();
+        g.drawImage(doors,dw+4,2*dh+3,dw-8,dh-6,side*gap,0,960,480);
+        g.restore();
+      }
+    }
+    if(shot.returningLight && !reduced){
+      const glow=g.createRadialGradient(465,172,18,465,172,530);
+      glow.addColorStop(0,"#ffefc9");glow.addColorStop(1,"#ffdaa300");
+      g.globalAlpha=u*u*.82;g.fillStyle=glow;g.fillRect(0,0,960,480);
+    }
     if(shot.tape){
       g.fillStyle="#17102e35";
       for(let y=0;y<480;y+=4)g.fillRect(0,y,960,1);

@@ -4203,22 +4203,23 @@ const Chronicle=(()=>{
     function read(){
       try{
         const s=storage?.getItem(key);
-        if(s==="seen")local=2;
-        else if(s==="complete")local=Math.max(1,local);
+        if(s==="seen")local=3;
+        else if(s==="complete")local=Math.max(2,local);
+        else if(s==="visited")local=Math.max(1,local);
       }catch{}
       return local;
     }
     function mark(n){
       if(read()>=n)return false;
       local=n;
-      try{storage?.setItem(key,n===1?"complete":"seen")}catch{}
+      try{storage?.setItem(key,["","visited","complete","seen"][n])}catch{}
       return true;
     }
     return {
       available:()=>read()>0,
-      complete:()=>mark(1),
-      pending:()=>read()===1,
-      heard:()=>read()===1 && mark(2)
+      complete:(index=2)=>mark(index===2?2:1),
+      pending:()=>read()===2,
+      heard:()=>read()===2 && mark(3)
     };
   }
   const locales=["id","ms-MY","en","ja","zh-Hans","ko"];
@@ -4259,13 +4260,77 @@ Di makam Ayah, Nao meninggalkan kelinci merahnya. Ia tersenyum di sela air mata,
     const [timeline,home,ask,alone,rest,thanks,dedication,before,morning,after,...notes]=rows.map(row=>row.split("|")[i<0?2:i]);
     return {timeline,home,ask,alone,rest,thanks,dedication,before,morning,after,notes};
   }
+  // The lobby, the walk and the two final pages all follow one cut.
+  // The first 19 visitors still come from the player's chapter recordings.
+  const alternatives=[
+    `
+Ayah masih ingat aku?|Ayah masih ingat saya?|Do you remember me, Dad?|お父さん、私を覚えてる？|爸爸，还记得我吗？|아빠, 나 기억해?
+Aku Nao. Anak Ayah.|Saya Nao. Anak Ayah.|It’s Nao. Your little girl.|奈緒だよ。お父さんの娘だよ。|我是奈绪，你的女儿。|나오야. 아빠 딸이잖아.
+Siapa namamu tadi?|Siapa nama kamu tadi?|What was your name again?|君の名前、何だったかな。|你刚才说你叫什么？|이름이 뭐라고 했지?
+Ingat kembali|Ingat semula|Remember|思い出す|回想|기억하기
+Aku ingat nama mereka semua.|Aku ingat nama mereka semua.|I remember every one of their names.|みんなの名前を覚えている。|他们的名字我都记得。|모두의 이름을 기억한다.
+Kenapa cuma namamu yang tak bisa kuingat?|Kenapa hanya namamu yang tak kuingat?|Why is yours the only one I can’t remember?|どうして君の名前だけ思い出せないんだ。|为什么偏偏想不起你的名字？|왜 네 이름만 생각나지 않을까?
+Di lobi, ada yang masih menunggu.|Di lobi, masih ada yang menunggu.|Someone is still waiting in the lobby.|ロビーでまだ誰かが待っている。|大厅里还有人在等。|로비에 아직 누군가 기다리고 있다.
+“Dulu Ayah mengenaliku dari ketukanku.”|“Dulu Ayah kenal saya daripada ketukan saya.”|“You used to know it was me just by my knock.”|「昔はノックだけで私だって分かったのに」|“以前我一敲门，爸爸就知道是我。”|“예전엔 노크 소리만 들어도 나인 줄 알았잖아.”
+Setiap malam, Nao kembali ke Kuroda.|Setiap malam, Nao kembali ke Kuroda.|Every night, Nao returns to Kuroda.|夜ごと、奈緒は黒田荘に戻る。|每晚，奈绪都会回到黑田庄。|밤마다 나오는 구로다로 돌아온다.
+“Ini foto kita, Ayah.”|“Ini gambar kita, Ayah.”|“That’s us, Dad.”|「私たちの写真だよ」|“爸爸，这是我们的照片。”|“아빠, 우리 사진이야.”
+“Yang menjahit telinga kelinciku…”|“Yang jahit telinga arnab saya…”|“You’re the one who sewed…”|「うさぎの耳を縫ってくれたのは…」|“给小兔子缝耳朵的……”|“내 토끼 귀를 꿰매 준 사람은…”
+“…itu Ayah.”|“…Ayahlah orangnya.”|“…my rabbit’s ear back on.”|「…お父さんだよ」|“……就是爸爸啊。”|“…아빠였잖아.”
+Aku ingin menghapus air matanya.|Aku ingin menyeka air matanya.|I wanted to wipe away her tears.|涙を拭いてやりたかった。|我想擦掉她的眼泪。|눈물을 닦아 주고 싶었다.
+Tanganku menutup pintu lagi.|Tanganku menutup pintu lagi.|My hand closed the doors again.|なのにこの手は、また扉を閉めた。|我的手却又关上了门。|그런데 내 손은 다시 문을 닫았다.
+“Maaf, Nak. Aku harus menjemput anakku.”|“Maaf, nak. Aku perlu menjemput anakku.”|“Sorry, miss. I have to pick up my daughter.”|「ごめんね。娘を迎えに行かないと」|“对不起，孩子。我要去接我女儿了。”|“미안하구나. 딸을 데리러 가야 해서.”
+“Ayah… aku di sini.”|“Ayah… saya di sini.”|“Dad… I’m right here.”|「お父さん…ここにいるよ」|“爸爸……我就在这里。”|“아빠… 나 여기 있어.”
+Nama yang hilang|Nama yang hilang|The missing name|消えた名前|忘记的名字|잊힌 이름
+Di lobi, Ayah mengingat semua orang yang pernah ia antar. Hanya nama putrinya yang hilang.|Di lobi, Ayah ingat semua yang pernah dihantarnya kecuali nama anaknya sendiri.|In the lobby Dad remembers everyone he ever took home. Only his daughter’s name escapes him.|ロビーで父は送り届けた人々の名を思い出す。娘の名前だけが出てこない。|在大厅里，爸爸记得每一个送过的人，唯独想不起女儿的名字。|로비에서 아빠는 데려다준 모든 이의 이름을 기억한다. 딸의 이름만 빼고.
+Kembali ke lantai 50|Kembali ke tingkat 50|Back to floor 50|再び五十階へ|重回五十楼|다시 50층으로
+Malam kebakaran berulang bagi Ayah. Nao dewasa terus mencarinya. Setiap kali ia mengetuk, Ayah lupa lagi siapa yang menunggu di luar.|Malam kebakaran berulang buat Ayah. Nao dewasa terus mencarinya. Setiap kali dia mengetuk, Ayah lupa lagi siapa di luar.|Dad relives the fire night after night. Grown-up Nao keeps looking for him. Each time she knocks, he forgets who is outside.|父は火事の夜を繰り返す。大人になった奈緒は父を捜し続ける。ノックするたび、父は扉の向こうの娘を忘れる。|爸爸被困在失火的那一夜。长大的奈绪一直在找他。每次她敲门，爸爸都会再次忘记门外的人。|아빠는 화재가 난 밤을 되풀이한다. 어른이 된 나오는 계속 아빠를 찾지만, 문을 두드릴 때마다 아빠는 밖에 누가 있는지 잊는다.
+`,`
+Sampai pintu depan saja, ya?|Sampai pintu depan saja, ya?|Just as far as the front door?|玄関まででいいよ。|送我到门口，好吗？|현관까지만 같이 가자.
+Seperti dulu, sebelum aku sekolah.|Macam dulu, sebelum saya ke sekolah.|Like you used to, before school.|昔、学校に行く前みたいに。|就像以前送我上学那样。|옛날에 학교 갈 때처럼.
+Sebentar saja, Ayah.|Sekejap saja, Ayah.|Just for a minute, Dad.|少しだけ、お父さん。|就一小会儿，爸爸。|잠깐만, 아빠.
+Antar Nao|Hantar Nao|Walk with Nao|奈緒を送る|送奈绪|나오 배웅하기
+Dulu ia perlu tiga langkah kecil…|Dulu dia perlu tiga langkah kecil…|She used to take three little steps…|昔は小さな三歩で…|小时候，她要走三小步……|어릴 땐 작은 발로 세 걸음을 걸어야…
+…untuk mengimbangi satu langkahku.|…untuk menyamai satu langkahku.|…for every step of mine.|…私の一歩に追いついた。|……才能跟上我的一步。|…내 한 걸음을 따라잡았다.
+Sekarang ia yang memperlambat langkahnya.|Kini dia pula yang memperlahankan langkah.|Now she’s the one slowing down for me.|今はあの子が歩みを緩めてくれる。|如今，换她放慢脚步等我了。|이젠 그 아이가 나를 위해 걸음을 늦춘다.
+“Sudah sampai, Nao.”|“Dah sampai, Nao.”|“Here we are, Nao.”|「着いたよ、奈緒」|“到了，奈绪。”|“다 왔다, 나오야.”
+Di ambang pintu, ia melepas tanganku.|Di muka pintu, dia melepaskan tanganku.|At the door she let go of my hand.|玄関で娘は私の手を離した。|到了门口，她松开了我的手。|문 앞에서 아이가 내 손을 놓았다.
+“Ayah masih ingat namaku?”|“Ayah masih ingat nama saya?”|“Do you still remember my name?”|「私の名前、まだ覚えてる？」|“爸爸，还记得我的名字吗？”|“아빠, 내 이름 아직 기억해?”
+“Nao.”|“Nao.”|“Nao.”|「奈緒」|“奈绪。”|“나오.”
+“Sekali lagi, Yah.”|“Sekali lagi, Ayah.”|“Say it again, Dad.”|「もう一度、呼んで」|“爸爸，再叫我一次。”|“한 번만 더 불러 줘.”
+“Nao. Anakku.”|“Nao. Anakku.”|“Nao. My little girl.”|「奈緒。父さんの大事な娘だ」|“奈绪。我的女儿。”|“나오야. 우리 딸.”
+Kali ini ia pulang tanpa menunggu.|Kali ini dia pulang tanpa menunggu.|This time she went home without waiting.|今度は待たずに帰っていった。|这一次，她没有再等，独自回了家。|이번에는 기다리지 않고 집으로 돌아갔다.
+Dari lorong, kudengar langkah yang tertinggal.|Dari lorong, kudengar langkah yang tertinggal.|From the hall I heard the footsteps of those left behind.|廊下から、置き去りにした人の足音がした。|走廊里传来当初没赶上的人的脚步声。|복도에서 미처 타지 못한 이들의 발소리가 들렸다.
+“Pelan-pelan saja. Pintunya kutahan.”|“Perlahan-lahan. Saya tahan pintunya.”|“Take your time. I’ll hold the doors.”|「ゆっくりでいいよ。開けておくから」|“慢慢来。我会为你留着门。”|“천천히 오세요. 문은 제가 잡고 있을게요.”
+Sampai pintu depan|Sampai pintu depan|As far as the door|玄関まで|送到门口|현관까지
+Di dalam kenangan, Ayah menemani Nao sampai pintu depan. Nao memintanya menyebut namanya sekali lagi.|Dalam kenangan, Ayah menemani Nao ke pintu depan. Nao memintanya menyebut namanya sekali lagi.|In a memory, Dad walks Nao to the front door. She asks him to say her name one more time.|記憶の中で父は奈緒を玄関まで送る。奈緒はもう一度だけ名前を呼んでほしいと頼む。|在回忆里，爸爸陪奈绪走到门口。她请爸爸再叫一次她的名字。|기억 속에서 아빠는 나오를 현관까지 배웅한다. 나오는 자기 이름을 한 번만 더 불러 달라고 한다.
+Pintu yang tetap terbuka|Pintu yang tetap terbuka|A door left open|開けておく扉|留着的门|열어 둔 문
+Nao melanjutkan hidup. Ayah tetap menjaga lift bagi mereka yang tertinggal. Ia tak lagi lupa siapa putrinya.|Nao meneruskan hidup. Ayah tetap menjaga lif untuk mereka yang tertinggal. Dia tidak lagi lupa siapa anaknya.|Nao goes on living. Dad stays at the lift for those left behind. He never forgets his daughter again.|奈緒は自分の人生を歩む。父は取り残された人々のために扉を守る。もう娘を忘れない。|奈绪继续生活。爸爸留下来为没能赶上的人守着电梯，再也没忘记自己的女儿。|나오는 삶을 이어 간다. 아빠는 놓친 사람들을 위해 승강기를 지키며, 다시는 딸을 잊지 않는다.
+`];
+  function coda(lang,index){
+    const column=locales.indexOf(lang);
+    const rows=alternatives[index].trim().split("\n").map(row=>row.split("|")[column<0?2:column]);
+    const [dad,door,home,exit,steps,own,thanks,parting]=rows;
+    return {dad,door,home,exit,steps,own,thanks,parting,lines:rows.slice(8,16),notes:rows.slice(16)};
+  }
+
+  function branch(endings,requested){
+    if(endings[requested])return requested;
+    // Inherited rides with no verifiable ending retain their original coda.
+    return endings[2]?.index ?? endings[1]?.index ?? endings[0]?.index ?? 2;
+  }
   // Numeric panels are from LastCall. Lettered panels are new coda stills.
-  function pages(lang,pack,endings,script){
+  function pages(lang,pack,endings,script,requested){
     const l=copy(lang),chapter=pack.chapter;
     const dates=[l.before,"1998 · 23:46","1998",l.morning,"1998 — 2018","1998 — 2018",chapter("01 — 18"),chapter("19"),chapter("20"),l.after];
     const pages=[20,21,22,23,19,11,0,18,"lobby","smile"].map((panel,n)=>({
       date:dates[n],panel,title:l.notes[n*2],line:l.notes[n*2+1],n
     }));
+    const index=branch(endings,requested);
+    if(index!==2){
+      const [title,line,after,detail]=coda(lang,index).notes;
+      Object.assign(pages[8],{title,line,panel:index===0?19:"lobby"});
+      Object.assign(pages[9],{title:after,line:detail,panel:index===0?34:35});
+    }
     const branches=endings.map((ending,i)=>{
       const date=String.fromCharCode(65+i);
       if(!ending)return {locked:true,date,title:pack.locked};
@@ -4275,7 +4340,7 @@ Di makam Ayah, Nao meninggalkan kelinci merahnya. Ia tersenyum di sela air mata,
     pages.splice(8,0,...branches);
     return pages;
   }
-  return {journal,copy,pages};
+  return {journal,copy,pages,coda,branch};
 })();
 if(typeof module!=="undefined")module.exports=Chronicle;
 
@@ -4477,7 +4542,14 @@ function journeyScore(context,master) {
       if(!waiting && nowPlaying && context.currentTime>=nowPlaying.change)
         play((nowPlaying.i+1)%3);
     },
-    leave(){final=true;play(3,0,true);load(4)},
+    leave(cut=2){
+      // Use the same musical theme again when Dad's duty continues.
+      if(cut!==2){
+        const tracks=typeof module==="undefined"?epilogueTracks:require("./score.js").epilogueTracks;
+        urls[4]=tracks[cut];
+      }
+      final=true;play(3,0,true);load(4);
+    },
     tribute(){lastMovement=true;play(4,0,true)},
     stop(){
       if(closed)return;
@@ -4558,7 +4630,7 @@ function epilogueScore(shots) {
   if (first < 0) return null;
   const index = shots[first].epilogue;
   const start = shots.slice(0,first).reduce((t,s)=>t+s.duration,0);
-  let duration = 0, insert = 0, span = 0;
+  let duration = 0, insert = 0, span = 0, musicEnd = 0;
   const dips = [];
   for (const shot of shots.slice(first)) {
     if (shot.credit) break;
@@ -4570,13 +4642,14 @@ function epilogueScore(shots) {
     if (shot.cue === "overload" || shot.cue === "knock")
       dips.push({at:duration, length:2.5, level:shot.cue === "knock" ? .21 : .56});
     duration += shot.duration;
+    if (!shot.slate && shot.cue !== "knock") musicEnd=duration;
   }
   // The new 23 s mix replaces 15.6 s of the original master. Rejoin it at
-  // the rabbit, preserving every subsequent branch cue and the last chord.
+  // the rabbit. Let the final knock and title breathe in silence.
   const clips=span ? [
     {at:0,offset:0,length:insert,overlap:.25,release:1.55},
     {at:insert,offset:0,length:span,overlap:.2,url:"tiga-ketukan.mp3"},
-    {at:insert+span,offset:insert+15.6,length:duration-insert-span,overlap:2.4}
+    {at:insert+span,offset:insert+15.6,length:musicEnd-insert-span,overlap:2.4}
   ] : [{at:0,offset:0,length:duration,overlap:.25}];
   return {epilogue:true,url:epilogueTracks[index],start,duration,dips,volume:.73,clips};
 }
@@ -4703,7 +4776,7 @@ function createScorePlayer(context, master) {
     sync, stop,
   };
 }
-if (typeof module !== "undefined") module.exports = {endingScore, epilogueScore, createScorePlayer};
+if (typeof module !== "undefined") module.exports = {endingScore, epilogueScore, epilogueTracks, createScorePlayer};
 
 ;
 // Distance is measured from the same motion data as the visible figure.
@@ -5973,6 +6046,7 @@ const fx = (() => {
       }
       if(cue==="pulse")return [.22,.99,1.81].forEach(t=>play(82,36,.36,.14,t));
       if(cue==="steps")return ["stepA","stepC","stepB","stepD"].forEach((s,i)=>fx(s,.17+i*.04,.4+i*.64));
+      if(cue==="closing"){fx("slide",.29,3.08,.74);knock(5.52,.1,out);return}
       if(cue==="shut"){fx("slide",.29,.46,.88);knock(1.52,.12);return}
       const clip={bell:"ding",keys:"keyPair",road:"diesel",rail:"motor",drip:"drip",
         glass:"ironB",wood:"wood",paper:"key",wind:"stormB",air:"stormC"}[cue];
@@ -17289,25 +17363,29 @@ const LastCall = (() => {
     [23,"silence","Ayah… tolong buka…|Ayah… tolong buka…|Daddy… please open the door…|お父さん…開けて…|爸爸……求你开门……|아빠… 문 열어 줘…"],
     [0,"silence","Tiga ketukan itu datang dari dalam lift.|Tiga ketukan itu datang dari dalam lif.|Those three knocks came from inside the lift.|三度のノックは、中からだった。|那三声敲击，是从电梯里传来的。|세 번의 노크는 승강기 안에서 들려온 거였다."],
     [19,"air","“Aku menunggu di bawah sampai pagi. Tapi Ayah tidak pernah turun.”|“Saya tunggu di bawah sampai pagi. Tapi Ayah tak pernah turun.”|“I waited downstairs until morning. But you never came down.”|「朝まで下で待ってた。でも、お父さんは降りてこなかった」|“我在楼下等到天亮。可是爸爸一直没有下来。”|“아침까지 아래에서 기다렸어. 그런데 아빠는 내려오지 않았어.”"],
-    [24,"pulse","Dua puluh tahun. Tanganku masih hangus seperti malam itu.|Dua puluh tahun. Tanganku masih hangus seperti malam itu.|Twenty years. My hands were still burnt, just as they were that night.|二十年。私の手はあの夜と同じように焼けていた。|二十年了。我的双手仍和那一夜一样焦黑。|이십 년. 내 손은 그날 밤처럼 여전히 검게 그을려 있었다."],
-    [25,"glass","Kini aku ingat. Aku meninggal di depan pintu itu. Sejak malam itu, aku terus mengantar orang pulang.|Kini aku ingat. Aku mati di depan pintu itu. Sejak malam itu, aku terus menghantar orang pulang.|I remember now. I died outside those doors. Ever since, I’ve been taking people home.|思い出した。私はあの扉の前で死んだ。あれからずっと、人を送り届けてきた。|我想起来了。我死在那扇门外。从那一夜起，我一直在送人回家。|기억났다. 나는 그 문 앞에서 죽었다. 그날부터 줄곧 사람들을 집으로 돌려보냈다."],
+    [24,"pulse","Sudah dua puluh tahun kutekan tombol ini. Luka bakar di tanganku belum hilang.|Tangan yang menekan butang lif ini… tanganku. Dua puluh tahun, lukanya masih sama.|These hands on the lift controls are mine. Twenty years, and the burns are still here.|このボタンを押し続けた私の手。二十年たったのに、やけどはあの夜のままだ。|一直按着电梯按钮的这双手，是我的。二十年了，烧伤还在。|승강기 버튼을 누르던 이 손은 내 손이다. 이십 년이 지나도 화상은 그대로다."],
+    [25,"glass","Akulah ayah Nao. Aku meninggal di depan pintu itu. Sejak malam itu, aku mengantar orang lain pulang.|Akulah ayah Nao. Aku mati di depan pintu itu. Sejak malam itu, aku menghantar orang lain pulang.|I’m Nao’s father. I died outside those doors. Ever since that night I’ve been taking other people home.|私が奈緒の父親だ。あの扉の前で死んだ。あの夜からずっと、人を家へ送り届けてきた。|我就是奈绪的爸爸。我死在了那扇门外。从那晚起，我一直在送别人回家。|내가 나오의 아빠다. 그 문 앞에서 죽었다. 그날 밤부터 줄곧 다른 사람들을 집으로 데려다주고 있었다."],
   ];
   const cuts=[
     [
-      [12,"shut","Ketakutan itu datang lagi. Wajahnya memudar dari ingatanku. Kututup pintunya.|Rasa takut itu kembali. Wajahnya pudar daripada ingatanku. Kututup pintu.|Fear took hold again. Her face slipped from my memory. I shut the doors.|また恐怖が込み上げる。娘の顔を忘れていく。扉を閉めた。|恐惧再次袭来。她的脸从记忆里淡去。我关上了门。|두려움이 다시 밀려왔다. 얼굴이 기억에서 지워졌다. 나는 문을 닫았다."],
-      [34,"knock","Tiga ketukan. Lantai 50. Siapa yang menangis di luar?|Tiga ketukan. Tingkat 50. Siapa yang menangis di luar?|Three knocks. Floor 50. Who’s crying outside?|三度のノック。五十階。外で泣いているのは誰だ？|三声敲击。五十楼。谁在外面哭？|노크 세 번. 50층. 밖에서 우는 건 누구지?"],
+      [12,"closing","“Ayah, ini Nao. Lihat aku.” Ia menangis. Tanganku malah meraih tombol tutup.|“Ayah, ini Nao. Pandang saya.” Dia menangis. Tanganku mencapai butang tutup.|“Dad, it’s Nao. Look at me.” She was crying. I reached for the close button.|「お父さん、奈緒だよ。こっちを見て」泣いているのに、私は閉じるボタンに手を伸ばした。|“爸爸，是我，奈绪。看看我。”她哭了，我却伸手去按关门键。|“아빠, 나 나오야. 나 좀 봐.” 아이가 우는데도 내 손은 닫힘 버튼으로 향했다."],
+      [13,"silence","Pintu menutup. Aku lupa namanya. Lalu wajahnya.|Pintu tertutup. Aku lupa namanya. Kemudian wajahnya.|The doors closed. I forgot her name. Then her face.|扉が閉まる。名前を忘れた。顔も、もう思い出せない。|门关上了。我忘了她的名字，又忘了她的脸。|문이 닫혔다. 이름을 잊었다. 얼굴도 잊었다."],
+      [14,"bell","Aku harus segera pulang. Anakku menungguku di bawah.|Aku mesti segera pulang. Anakku menunggu di bawah.|I have to hurry home. My little girl is waiting downstairs.|早く帰らないと。娘が下で待っている。|我得赶紧回去。女儿还在楼下等我。|어서 집에 가야 해. 딸아이가 아래에서 기다려."],
+      [34,"knock","Lantai 50. Malam yang sama. Siapa yang menangis di luar?|Tingkat 50. Malam yang sama. Siapa yang menangis di luar?|Floor 50. The same night. Who’s crying outside?|またあの夜の五十階だ。外で泣いているのは誰だろう。|又是那一夜，五十楼。谁在门外哭？|다시 그날 밤, 50층. 밖에서 우는 건 누구지?"],
     ],
     [
-      [26,"keys","“Kamu sudah besar sekali.”|“Kamu dah besar.”|“Look how much you’ve grown.”|「こんなに大きくなったんだな」|“都长这么大了。”|“이렇게나 컸구나.”"],
-      [35,"steps","Masih ada yang menunggu. “Pulanglah dulu. Kali ini jangan tunggu Ayah.”|Masih ada yang menunggu. “Baliklah dulu. Kali ini jangan tunggu Ayah.”|People were still waiting. “Go home now. Don’t wait for me this time.”|まだ待つ人がいる。「先にお帰り。今度は待たなくていい」|还有人在等。“先回家吧。这次别等爸爸了。”|아직 기다리는 사람들이 있다. “먼저 가렴. 이번에는 아빠 기다리지 마.”"],
-      [13,"shut","Kuantar anakku kembali ke dunia orang hidup.|Kuhantar anakku kembali ke dunia orang hidup.|I sent my daughter back to the living.|娘を生きている人たちのもとへ送った。|我把女儿送回了人间。|딸을 산 사람들의 세상으로 돌려보냈다."],
-      [14,"bell","Pintu menutup. Tinggal aku dan suara langkah di lorong.|Pintu tertutup. Tinggal aku dan bunyi tapak kaki di lorong.|The doors shut. Just me now, and the footsteps in the hall.|扉が閉まる。残ったのは私と、廊下の足音だけ。|门关上了。只剩下我和走廊里的脚步声。|문이 닫혔다. 나와 복도의 발소리만 남았다."],
+      [26,"air","“Ayah tidak ikut pulang?”|“Ayah tak balik sekali?”|“Aren’t you coming home with me, Dad?”|「お父さんは一緒に帰らないの？」|“爸爸，你不一起回家吗？”|“아빠는 같이 안 가?”"],
+      [35,"steps","“Masih ada yang menunggu, Nao. Dulu Ayah menutup pintu sebelum mereka sampai.”|“Masih ada yang menunggu, Nao. Dulu Ayah tutup pintu sebelum mereka sampai.”|“Some are still waiting, Nao. I closed the doors before they reached me.”|「まだ待ってる人がいる。父さんがあの人たちを置いて扉を閉めたんだ」|“还有人在等，奈绪。他们还没赶到，爸爸就把门关上了。”|“아직 기다리는 사람들이 있어. 그들이 닿기도 전에 아빠가 문을 닫았거든.”"],
+      [19,"paper","“Lalu… berapa lama lagi aku harus menunggu?”|“Jadi… berapa lama lagi saya perlu tunggu?”|“Then… how much longer do I have to wait?”|「じゃあ…あとどれだけ待てばいいの？」|“那……我还要等多久？”|“그럼… 난 얼마나 더 기다려야 해?”"],
+      [13,"shut","“Pulanglah, Nao. Kali ini, jangan tunggu Ayah.”|“Baliklah, Nao. Kali ini, jangan tunggu Ayah.”|“Go home, Nao. This time, don’t wait for me.”|「お帰り、奈緒。今度は父さんを待たなくていい」|“回家吧，奈绪。这一次，别等爸爸了。”|“돌아가렴, 나오야. 이번엔 아빠를 기다리지 마.”"],
+      [14,"bell","Anakku kembali ke dunia orang hidup. Aku tetap di sini, menjaga pintu.|Anakku kembali ke dunia orang hidup. Aku terus menjaga pintu di sini.|My daughter returned to the living. I stayed behind to tend the doors.|娘は生きている人の世界へ帰った。私はここに残り、扉を守る。|女儿回到了人间。我留下来，继续守着这扇门。|딸은 산 사람들의 세상으로 돌아갔다. 나는 여기 남아 문을 지킨다."],
     ],
     [
-      [26,"air","“Ayah sudah cukup bekerja. Sekarang istirahatlah.”|“Cukuplah Ayah bekerja. Berehatlah sekarang.”|“You’ve done enough, Dad. You can rest now.”|「お父さん、もういいんだよ。ゆっくり休んで」|“爸爸，已经够了。现在好好休息吧。”|“아빠, 이제 충분히 했어. 편히 쉬어.”"],
-      [15,"steps","Kugenggam tangannya. Satu per satu, mereka membungkuk saat kami lewat.|Kugenggam tangannya. Seorang demi seorang tunduk ketika kami lalu.|I took her hand. One by one, they bowed as we passed.|娘の手を握った。通り過ぎると、一人ずつ頭を下げてくれた。|我握住她的手。我们走过时，他们一个接一个地鞠躬。|딸의 손을 잡았다. 우리가 지나가자 한 사람씩 고개 숙여 인사했다."],
-      [16,"wind","Pagi itu, ia meletakkan kelinci merah di makamku.|Pagi itu, dia meletakkan arnab merah di pusaraku.|That morning she left the red rabbit on my grave.|その朝、娘は私の墓に赤いうさぎを置いた。|那天清晨，她把红兔子放在了我的墓前。|그날 아침 딸은 내 무덤에 빨간 토끼를 놓았다."],
-      [17,"keys","“Aku sudah tidak menunggu lagi, Ayah.”|“Saya dah tak menunggu lagi, Ayah.”|“I’m not waiting anymore, Dad.”|「もう待ってないよ、お父さん」|“爸爸，我不用再等了。”|“아빠, 이제 더는 기다리지 않아.”"],
+      [20,"paper","“Maaf, Nao. Ayah terlambat menjemputmu.”|“Maaf, Nao. Ayah lambat datang menjemputmu.”|“I’m sorry I’m so late picking you up, Nao.”|「奈緒、迎えに来るのが遅くなってごめんな」|“对不起，奈绪。爸爸来接你，来晚了。”|“나오야, 데리러 오는 게 너무 늦어서 미안하다.”"],
+      [26,"air","“Tidak apa-apa, Ayah. Sekarang giliranku mengantar Ayah pulang.”|“Tak mengapa, Ayah. Sekarang giliran saya bawa Ayah pulang.”|“It’s all right, Dad. It’s my turn to walk you home.”|「いいんだよ。今度は私がお父さんを送っていくね」|“没关系，爸爸。这次换我送你回家。”|“괜찮아, 아빠. 이젠 내가 아빠를 집에 데려다줄게.”"],
+      [15,"steps","Semua sudah pulang. Kugenggam tangan putriku.|Semua sudah pulang. Kugenggam tangan anakku.|Everyone was home. I took my daughter’s hand.|みんな帰れた。私は娘の手を握った。|大家都回家了。我握住女儿的手。|모두 집으로 돌아갔다. 딸의 손을 잡았다."],
+      [16,"wind","Pagi itu, Nao membawa kelinci merah ke makamku.|Pagi itu, Nao membawa arnab merah ke pusaraku.|That morning, Nao brought the red rabbit to my grave.|その朝、奈緒は赤いうさぎを私の墓に持ってきた。|那天清晨，奈绪把红兔子带到我的墓前。|그날 아침, 나오는 빨간 토끼를 내 무덤에 가져왔다."],
+      [17,"silence","“Aku sudah tidak menunggu lagi, Ayah. Selamat beristirahat.”|“Saya tak menunggu lagi, Ayah. Berehatlah.”|“I’m not waiting anymore, Dad. Rest now.”|「もう待ってないよ、お父さん。ゆっくり休んでね」|“爸爸，我不再等了。安心休息吧。”|“아빠, 이젠 기다리지 않아. 편히 쉬어.”"],
     ],
   ];
   function shot(code,[panel,cue,words],tag){
@@ -17340,7 +17418,7 @@ const LastCall = (() => {
     shots[6].flashback.knocks=true;
     shots[7].afterKnocks=true;
   }
-  const closingHolds=[[6.1,4.6],[4.2,5.7,4.2,4.9],[4.4,5.6,4.3,4.2]];
+  const closingHolds=[[6.1,4.6,5.4,4.8],[4.2,5.7,4.2,4.9,5.4],[4.4,5.6,4.3,4.2,5.4]];
   function endingNotes(code,index){
     return cuts[index].map(row=>shot(code,row,label(code,["bad","normal","true"][index])));
   }
@@ -17355,7 +17433,8 @@ const LastCall = (() => {
     before[0].epilogue=ending.index;
     flashback(code,before);
     const branch=cuts[ending.index].map((row,i)=>({
-      ...shot(code,row,title),duration:closingHolds[ending.index][i],scene:row[0]===34?0:16,time
+      ...shot(code,row,title),duration:closingHolds[ending.index][i],scene:row[0]===34?0:16,time,
+      closingDoor:ending.index===0 && i===0,returningLight:ending.index===2 && i===2
     }));
     // A separate end slate keeps the original chapter score on its own title.
     const last={panel:branch.at(-1).panel,scene:branch.at(-1).scene,time,tag,heading:"PLEASE OPEN",
@@ -17367,6 +17446,23 @@ const LastCall = (() => {
     const w=sheet.width/3,h=sheet.height/3;
     g.save();
     g.drawImage(sheet,(cell%3)*w+4,Math.floor(cell/3)*h+3,w-8,h-6,0,0,960,480);
+    if(shot.closingDoor && !reduced){
+      // From inside the car her face disappears behind the doors of floor 50.
+      const gap=Math.round(480*(1-Math.min(1,Math.max(0,(u-.51)*2.05))));
+      const doors=art.evidence;
+      const dw=doors.width/3,dh=doors.height/3;
+      for(const side of [-1,1]){
+        g.save();
+        g.beginPath();g.rect(side<0?0:480+gap,0,480-gap,480);g.clip();
+        g.drawImage(doors,dw+4,2*dh+3,dw-8,dh-6,side*gap,0,960,480);
+        g.restore();
+      }
+    }
+    if(shot.returningLight && !reduced){
+      const glow=g.createRadialGradient(465,172,18,465,172,530);
+      glow.addColorStop(0,"#ffefc9");glow.addColorStop(1,"#ffdaa300");
+      g.globalAlpha=u*u*.82;g.fillStyle=glow;g.fillRect(0,0,960,480);
+    }
     if(shot.tape){
       g.fillStyle="#17102e35";
       for(let y=0;y<480;y+=4)g.fillRect(0,y,960,1);
@@ -17723,7 +17819,18 @@ function openArchive() {
   fx.score?.preload();
   const vault=el("vault"),list=el("volumes"),jump=el("jumpTape"),filter=el("onlySaved");
   const copy=filmWords();
-  const endings=(logbook.previewArchive || logbook.ending(words)) ? logbook.endings.read(words) : [null,null,null];
+  const current=logbook.ending(words);
+  const endings=(logbook.previewArchive || current) ? logbook.endings.read(words) : [null,null,null];
+  // Archive replays can follow any earned cut, independently of the campaign.
+  const choice=el("rideChoice"),select=el("rideCut");
+  choice.hidden=ride.hidden || endings.filter(Boolean).length<2;
+  choice.firstElementChild.textContent=LastCall.label(timeLanguage(),"archive");
+  select.replaceChildren();
+  for(const ending of endings)if(ending){
+    const i=ending.index;
+    select.add(new Option("ABC"[i]+"  ·  "+cutTitle(i),i));
+  }
+  select.value=Chronicle.branch(endings,current?.index);
   const {volumes,total,capacity}=archiveIndex(campaign,filmLibrary(),endings);
   el("vaultName").textContent=copy.labels[0];
   el("vaultCount").textContent=digits(total)+" / "+capacity;
@@ -17792,6 +17899,7 @@ function replayTape(tape,button,ending=null) {
   chapter=tape?.c ?? innId;
   fx.init();
   playMemory(ending,tape,()=>{
+    if(ending)el("rideCut").value=ending.index;
     chapter=previous;
     state="menu";
     fx.pause();
@@ -37433,6 +37541,10 @@ for (const picker of languagePickers) picker.onchange = changeLanguage;
 ;
 // An unscored coda. Never assign its screen number to the active scene.
 const rideCopy=()=>JourneyText(document.documentElement.lang);
+function rideBranch(archive){
+  const requested=archive && el("rideCut").value ? Number(el("rideCut").value) : logbook.ending(words)?.index;
+  return Chronicle.branch(logbook.endings.read(words),requested);
+}
 let farewell=null;
 function journeyCard(){
   const copy=rideCopy();
@@ -37455,16 +37567,23 @@ function journeyCard(){
 
 function beginJourney(from){
   if(farewell || !ready || !Journey.ready(campaign,logbook))return;
+  const cut=rideBranch(from==="archive");
   if(from==="result")goHome();
   if(from==="story")el("story").close();
   const dialog=el("lastRide"),copy=rideCopy();
+  dialog.classList.toggle("unfinished",cut!==2);
+  const coda=cut===2 ? null : Chronicle.coda(timeLanguage(),cut);
+  if(coda){
+    const {dad,door,home,exit,steps,own}=coda;
+    Object.assign(copy,{dad,door,home,exit,steps,own});
+  }
   el("finalCard").hidden=true;
   const visits=Journey.visit(campaign,filmLibrary(),c=>{
     const slot=scoreSlot(c);
     return slot<0 || milestones[c] ? undefined : logbook.latest[slot]===targets[slot];
   });
   const scene=document.createElement("canvas");
-  const r=farewell={dialog,copy,visits,scene,v:Journey.begin(),g:scene.getContext("2d"),
+  const r=farewell={dialog,copy,cut,coda,visits,scene,v:Journey.begin(),g:scene.getContext("2d"),
     car:makeElevator(art.lift,art.interiors,art.cover,0),last:0,prints:new Map()};
   fx.init();
   fx.building(0);
@@ -37526,7 +37645,7 @@ function rideCue(r,action){
   if(action==="waiting" && r.v.index!==19)fx.recollection("bell");
   if(action==="knocks")fx.recollection("knock");
   if(action==="walk"){
-    r.music?.leave();
+    r.music?.leave(r.cut);
     fitJourney(r);
   }
   if(action==="tribute")startTribute(r);
@@ -37576,8 +37695,8 @@ function rideWords(r){
     }
     if(time>2 && time<8)return ["",copy.steps];
     if(time>10 && time<16)return ["",copy.own];
-    if(time>61 && time<69)return ["",copy.thanks];
-    if(time>70 && time<78)return ["",copy.home];
+    if(time>61 && time<69)return ["",r.coda?.thanks ?? copy.thanks];
+    if(time>70 && time<78)return ["",r.coda?.parting ?? copy.home];
   }
   return ["",""];
 }
@@ -37771,9 +37890,23 @@ function walkHome(r){
   }else{
     ridePlate(g,w,art.daybreak,0);
     const bow=t<72.7;
-    rideFigure(g,[art.homecoming,...(bow?[671,537,181,487]:[1157,514,210,510])],Math.min(126,w*.22),462,bow?340:359);
-    rideFigure(g,[art.homecoming,1151,5,213,495],-Math.min(88,w*.16),481,279);
-    rideLight(g,w,t*move,1);
+    if(r.coda){
+      const adult=rideEase((t-71)/2.3);
+      g.save();
+      g.globalAlpha=1-adult;
+      rideFigure(g,[art.homecoming,1151,5,213,495],0,466,279);
+      g.globalAlpha=adult;
+      rideFigure(g,[art.homecoming,1157,514,210,510],0,466,380);
+      g.restore();
+    }else{
+      rideFigure(g,[art.homecoming,...(bow?[671,537,181,487]:[1157,514,210,510])],Math.min(126,w*.22),462,bow?340:359);
+      rideFigure(g,[art.homecoming,1151,5,213,495],-Math.min(88,w*.16),481,279);
+      rideLight(g,w,t*move,1);
+    }
+  }
+  if(r.cut===0){
+    g.fillStyle="rgba(10,13,25,"+(.27+.34*rideEase((t-72)/6))+")";
+    g.fillRect(-w/2,0,w,540);
   }
   const fade=Math.min(...[17,55,70].map(n=>Math.abs(t-n)));
   g.fillStyle="rgba(27,16,9,"+rideEase(1-fade/1.15)+")";
@@ -37807,6 +37940,7 @@ const rideJournal=()=>{
 };
 const timelineAvailable=()=>logbook.previewArchive || rideJournal().available();
 const timeLanguage=()=>document.documentElement.lang;
+const cutTitle=cut=>LastCall.label(timeLanguage(),["bad","normal","true"][cut]);
 function startTribute(r){
   r.dialog.classList.add("tribute");
   r.lines=Chronicle.copy(timeLanguage());
@@ -37818,10 +37952,12 @@ function startTribute(r){
   el("rideKeys").hidden=el("stepOut").hidden=true;
 }
 function finishTribute(){
-  rideJournal().complete();
+  const cut=farewell.cut;
+  rideJournal().lastCut=cut;
+  rideJournal().complete(cut);
   endJourney();
   if(el("vault").open)el("vault").close();
-  showChronicle(true);
+  showChronicle(true,cut);
 }
 
 // The contact sheet has two columns and three rows. Keep the inscription
@@ -37861,22 +37997,51 @@ function filmPetals(g,w,h,t){
   }
   g.restore();
 }
+// Match the pauses in each epilogue. Negative outcomes never cut to the grave.
+const unfinishedCuts=[
+  [[0,18,"air"],[7,20,"paper"],[13,0],[19,19],[25,12,"pulse"],[32,13,"shut"],[39,14,"bell"],[46,34,"knock"],[55]],
+  [[0,13,"air"],[7,19],[13,25,"glass"],[19,26],[25,20,"paper"],[32,13,"steps"],[39,35,"steps"],[46,14,"bell"],[55]]
+];
+function unfinishedStill(r,t,w){
+  const {g,cut,coda}=r,shots=unfinishedCuts[cut];
+  const i=shots.findIndex(([at])=>at>t)-1;
+  const [at,panel,cue]=shots[i];
+  if(r.still!==i){
+    r.still=i;
+    if(cue)fx.recollection(cue);
+  }
+  const h=Math.min(496,w*.79),y=(540-h)/2;
+  g.save();
+  g.beginPath();g.rect(0,y,w,h);g.clip();
+  const scale=Math.max(w/960,h/480);
+  g.translate(w/2-480*scale,270-240*scale);g.scale(scale,scale);
+  LastCall.project(g,art,{panel},0,true);
+  g.restore();
+  const edge=Math.min(t-at,shots[i+1][0]-t);
+  g.fillStyle="rgba(8,6,6,"+(1-rideEase(edge/(i===7?1.65:.86)))+")";
+  g.fillRect(0,0,w,540);
+  return edge>.82 ? coda.lines[i] : "";
+}
 function showTribute(r){
   const {g,scene,v,lines:l}=r,t=v.time,w=scene.width;
   const card=el("finalCard"),curtain=el("rideCurtain");
   r.dialog.classList.toggle("creditRoll",t>=55);
   curtain.style.opacity=1-rideEase(t/2.2);
+  g.fillStyle="#080606";g.fillRect(0,0,w,540);
   let line="";
-  if(t>2 && t<7)line="Nao Mizuno   ·   2018";
-  if(t>15 && t<18.8)line=l.ask;
-  if(t>20 && t<26)line=l.alone;
-  if(t>35.6 && t<41.2)line=l.rest;
-  if(t>47 && t<53)line=l.thanks;
+  if(r.coda){
+    if(t<55)line=unfinishedStill(r,t,w);
+  }else{
+    if(t>2 && t<7)line="Nao Mizuno   ·   2018";
+    if(t>15 && t<18.8)line=l.ask;
+    if(t>20 && t<26)line=l.alone;
+    if(t>35.6 && t<41.2)line=l.rest;
+    if(t>47 && t<53)line=l.thanks;
+  }
   if(el("rideLine").textContent!==line)el("rideLine").textContent=line;
   el("rideCaption").hidden=!line;
-  g.fillStyle="#080606";g.fillRect(0,0,w,540);
   card.hidden=t<57;
-  if(t<55){
+  if(!r.coda && t<55){
     const cuts=[0,7,10,15,19,26,33,42,47,55];
     const i=cuts.findIndex(s=>s>t)-1;
     const n=[0,-1,1,2,-2,3,4,6,5][i];
@@ -37909,20 +38074,21 @@ function showTribute(r){
     card.style.opacity=rideEase((t-start)/1.3)*rideEase((stop-t)/1.5);
     el("finalLogo").hidden=start!==57;
     el("finalMaker").hidden=start!==74;
-    const label=start===57?LastCall.label(timeLanguage(),"true"):start===65?l.dedication:"";
+    const label=start===57?cutTitle(r.cut):start===65?l.dedication:"";
     if(el("finalLine").textContent!==label)el("finalLine").textContent=label;
     card.classList.toggle("dedication",start===65);
   }
   r.present();
 }
 
-function showChronicle(completed=false){
+function showChronicle(completed=false,requested=rideBranch(true)){
   if(!timelineAvailable() || !Journey.ready(campaign,logbook))return;
   const lang=timeLanguage(),l=Chronicle.copy(lang);
-  const pages=Chronicle.pages(lang,words,logbook.endings.read(words),LastCall);
+  const endings=logbook.endings.read(words);
+  let cut=Chronicle.branch(endings,requested);
+  let pages=Chronicle.pages(lang,words,endings,LastCall,cut);
   const dialog=el("chronicle"),rail=el("timeRail"),list=el("timeChapters");
   el("timeHeading").textContent=l.timeline;
-  el("timeStory").textContent=LastCall.label(lang,"true");
   el("timeReturn").querySelector("span").textContent=completed?words.menu:el("vaultName").textContent;
   rail.setAttribute("aria-label",l.timeline);
   rail.replaceChildren();
@@ -37953,19 +38119,32 @@ function showChronicle(completed=false){
     };
     list.append(b);
   }
+  function follow(index){
+    cut=index;
+    pages=Chronicle.pages(lang,words,endings,LastCall,cut);
+    el("timeStory").textContent=cutTitle(cut);
+    for(const [j,item] of [...rail.children].entries()){
+      item.classList.toggle("selectedCut",j===8+cut && !!endings[cut]);
+      if(j<11)continue;
+      item.firstElementChild.textContent=(endings[cut]?"ABC"[cut]+" · ":"")+pages[j].date;
+      item.lastElementChild.textContent=pages[j].title;
+    }
+  }
   function choose(i){
     const page=pages[i];
     if(!page || page.locked)return;
+    if(page.branch && i-8!==cut)follow(i-8);
     for(const [j,item] of [...rail.children].entries()){
       item.setAttribute("aria-current",j===i?"step":"false");
       item.tabIndex=j===i?0:-1;
     }
     const b=rail.children[i];
+    if(el("vault").open && page.branch)el("rideCut").value=cut;
     b.focus({preventScroll:true});
     b.scrollIntoView({block:"nearest",inline:"nearest"});
     list.hidden=page.n!==6;
     for(const item of list.children)item.setAttribute("aria-pressed","false");
-    print(page.panel,page.title,page.line,page.date);
+    print(page.panel,page.title,page.line,i>=11?cutTitle(cut)+" · "+page.date:page.date);
   }
   pages.forEach((page,i)=>{
     const b=document.createElement("button"),date=document.createElement("small"),name=document.createElement("span");
@@ -37987,8 +38166,9 @@ function showChronicle(completed=false){
     while(pages[i]?.locked)i+=step;
     choose(i);
   };
+  follow(cut);
   dialog.showModal();
-  choose(0);
+  choose(completed && endings[cut]?8+cut:0);
 }
 el("archiveTimeline").onclick=()=>showChronicle();
 el("timeReturn").onclick=()=>el("chronicle").close();
@@ -37999,7 +38179,8 @@ el("chronicle").oncancel=e=>{e.preventDefault();el("chronicle").close()};
 let greeting=null;
 function resetGreeting(visible){
   el("homeWhisper").hidden=true;
-  greeting=visible && rideJournal().pending() && Journey.ready(campaign,logbook) ? {time:0,played:false} : null;
+  const journal=rideJournal();
+  greeting=visible && (journal.lastCut ?? 2)===2 && journal.pending() && Journey.ready(campaign,logbook) ? {time:0,played:false} : null;
   const screen=el("springMenu");
   screen.hidden=!greeting;
   if(greeting){

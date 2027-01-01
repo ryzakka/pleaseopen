@@ -1265,6 +1265,7 @@ const fx = (() => {
       }
       if(cue==="pulse")return [.22,.99,1.81].forEach(t=>play(82,36,.36,.14,t));
       if(cue==="steps")return ["stepA","stepC","stepB","stepD"].forEach((s,i)=>fx(s,.17+i*.04,.4+i*.64));
+      if(cue==="closing"){fx("slide",.29,3.08,.74);knock(5.52,.1,out);return}
       if(cue==="shut"){fx("slide",.29,.46,.88);knock(1.52,.12);return}
       const clip={bell:"ding",keys:"keyPair",road:"diesel",rail:"motor",drip:"drip",
         glass:"ironB",wood:"wood",paper:"key",wind:"stormB",air:"stormC"}[cue];

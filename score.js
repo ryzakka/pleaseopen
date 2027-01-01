@@ -66,7 +66,7 @@ function epilogueScore(shots) {
   if (first < 0) return null;
   const index = shots[first].epilogue;
   const start = shots.slice(0,first).reduce((t,s)=>t+s.duration,0);
-  let duration = 0, insert = 0, span = 0;
+  let duration = 0, insert = 0, span = 0, musicEnd = 0;
   const dips = [];
   for (const shot of shots.slice(first)) {
     if (shot.credit) break;
@@ -78,13 +78,14 @@ function epilogueScore(shots) {
     if (shot.cue === "overload" || shot.cue === "knock")
       dips.push({at:duration, length:2.5, level:shot.cue === "knock" ? .21 : .56});
     duration += shot.duration;
+    if (!shot.slate && shot.cue !== "knock") musicEnd=duration;
   }
   // The new 23 s mix replaces 15.6 s of the original master. Rejoin it at
-  // the rabbit, preserving every subsequent branch cue and the last chord.
+  // the rabbit. Let the final knock and title breathe in silence.
   const clips=span ? [
     {at:0,offset:0,length:insert,overlap:.25,release:1.55},
     {at:insert,offset:0,length:span,overlap:.2,url:"assets/tiga-ketukan.mp3"},
-    {at:insert+span,offset:insert+15.6,length:duration-insert-span,overlap:2.4}
+    {at:insert+span,offset:insert+15.6,length:musicEnd-insert-span,overlap:2.4}
   ] : [{at:0,offset:0,length:duration,overlap:.25}];
   return {epilogue:true,url:epilogueTracks[index],start,duration,dips,volume:.73,clips};
 }
@@ -211,4 +212,4 @@ function createScorePlayer(context, master) {
     sync, stop,
   };
 }
-if (typeof module !== "undefined") module.exports = {endingScore, epilogueScore, createScorePlayer};
+if (typeof module !== "undefined") module.exports = {endingScore, epilogueScore, epilogueTracks, createScorePlayer};

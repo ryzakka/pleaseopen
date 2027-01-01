@@ -356,10 +356,20 @@ Lini waktu terbuka otomatis. Pilih peristiwa di sisi kiri, atau geser deretan
 peristiwa di bawah foto pada ponsel. Di **Jejak yang tertinggal** ada 18
 nomor untuk meninjau petunjuk tiap lokasi. Tombol panah, Home, dan End
 berpindah antarperistiwa. Cabang di bawah Bab 19 hanya membuka akhir yang
-pernah diperoleh. Bab 20 merupakan kenangan bersama di luar ketiga cabang.
+pernah diperoleh. Bab 20 mengikuti hasil terakhir kampanye.
+Dari **Arsip**, pilih salah satu akhir utama yang pernah didapat di atas
+tombol Bab 20. Memutar film akhir juga memilih cabangnya. Pilihan ini
+berlaku untuk Bab 20 dan lini waktu di Arsip tanpa menulis ulang skor.
+Memilih cabang A, B, atau C di lini waktu mengganti dua halaman terakhir.
 
-Selesai menonton membuka **Arsip → Lini waktu**. Penanda baru
-`pleaseopen.farewell.1` mencatat selesainya perpisahan dan sapaan di beranda. Teks sapaan hadir bersama
+- **Tunggu Ayah di Bawah** mengembalikan Ayah ke lantai 50. Nao masih mencarinya.
+- **Dua Puluh Tahun** mempertemukan keduanya sebentar. Ayah tetap menjaga lift.
+- **Janji Seorang Ayah** mengantar Ayah beristirahat. Nao berpamitan di makam.
+
+Selesai menonton membuka **Arsip → Lini waktu**. Penanda
+`pleaseopen.farewell.1` menyimpan `visited` setelah akhir buruk atau biasa.
+Akhir sejati membuka sapaan di beranda. Penanda lama `complete` dan
+`seen` tetap berlaku, termasuk saat memutar cabang lain. Teks sapaan hadir bersama
 tawa kecil dari bank audio Yomi. Musik *Pulang Sendiri* mengiringi adegan
 pemakaman hingga logo studio. Saat suara dimatikan, sapaan bersuara menunggu
 sampai pemain kembali ke beranda dengan suara aktif.
@@ -414,8 +424,8 @@ Saat adegan pertama epilog muncul, musik baru mulai mengiringi film.
 Akhir buruk memakai *Lantai yang Sama* (75,2 detik), akhir biasa memakai
 *Langkah Sendiri* (83,5 detik), dan akhir sejati memakai *Istirahatlah,
 Ayah* (83 detik). Ketiganya merupakan instrumental orisinal yang dibuat
-dengan Sound. Musik mereda saat alarm dan ketukan terdengar, lalu berakhir
-sebelum kredit. Waktu adegan sama dalam enam bahasa. Hanya lagu epilog
+dengan Sound. Musik mereda saat alarm berbunyi. Ketukan terakhir di lantai 50 terdengar
+setelah musik berhenti. Waktu adegan sama dalam enam bahasa. Hanya lagu epilog
 yang sedang diputar yang dimuat, termasuk saat menonton dari Arsip.
 
 Di ketiga akhir Bab 19, foto lama Nao beralih ke kilas balik *Tiga Ketukan*.

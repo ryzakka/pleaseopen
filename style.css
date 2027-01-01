@@ -2830,6 +2830,13 @@ header > #radio svg {width:19px;height:19px}
 #finalLine {max-width:34ch;text-wrap:balance}
 #finalLogo,#finalMaker {width:min(63vw,65dvh);height:auto}
 #finalCard.dedication{letter-spacing:.012em}
+#rideChoice {display:flex;align-items:center;gap:1em;justify-content:space-between;margin-bottom:10px;
+  color:#dfb480;font:normal clamp(13px,1.2vw,18px) Mincho,Georgia,serif}
+#rideChoice select {flex:1;min-width:0;max-width:25em;color:#ffe4ba;background:#211814;
+  border:1px solid #78553d;border-radius:2px;padding:.54em .6em;font:inherit;cursor:pointer}
+#rideChoice select:focus-visible {outline:2px solid #dfb480}
+#timeRail button.selectedCut small {color:#ffdda2;text-decoration:underline;text-underline-offset:.22em}
+#lastRide.unfinished #rideCurtain {background:#0b0909}
 #archiveExtras {display:flex;gap:10px}
 #vault #archiveTimeline{flex:0 0 auto;width:auto;text-wrap:balance;color:#fddbae;border-color:#ae7653}
 #vault #archiveExtras button:hover {border-color:#edba7e;background-color:#6b4637}

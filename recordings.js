@@ -301,7 +301,18 @@ function openArchive() {
   fx.score?.preload();
   const vault=el("vault"),list=el("volumes"),jump=el("jumpTape"),filter=el("onlySaved");
   const copy=filmWords();
-  const endings=(logbook.previewArchive || logbook.ending(words)) ? logbook.endings.read(words) : [null,null,null];
+  const current=logbook.ending(words);
+  const endings=(logbook.previewArchive || current) ? logbook.endings.read(words) : [null,null,null];
+  // Archive replays can follow any earned cut, independently of the campaign.
+  const choice=el("rideChoice"),select=el("rideCut");
+  choice.hidden=ride.hidden || endings.filter(Boolean).length<2;
+  choice.firstElementChild.textContent=LastCall.label(timeLanguage(),"archive");
+  select.replaceChildren();
+  for(const ending of endings)if(ending){
+    const i=ending.index;
+    select.add(new Option("ABC"[i]+"  ·  "+cutTitle(i),i));
+  }
+  select.value=Chronicle.branch(endings,current?.index);
   const {volumes,total,capacity}=archiveIndex(campaign,filmLibrary(),endings);
   el("vaultName").textContent=copy.labels[0];
   el("vaultCount").textContent=digits(total)+" / "+capacity;
@@ -370,6 +381,7 @@ function replayTape(tape,button,ending=null) {
   chapter=tape?.c ?? innId;
   fx.init();
   playMemory(ending,tape,()=>{
+    if(ending)el("rideCut").value=ending.index;
     chapter=previous;
     state="menu";
     fx.pause();

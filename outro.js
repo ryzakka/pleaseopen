@@ -6,6 +6,7 @@ const rideJournal=()=>{
 };
 const timelineAvailable=()=>logbook.previewArchive || rideJournal().available();
 const timeLanguage=()=>document.documentElement.lang;
+const cutTitle=cut=>LastCall.label(timeLanguage(),["bad","normal","true"][cut]);
 function startTribute(r){
   r.dialog.classList.add("tribute");
   r.lines=Chronicle.copy(timeLanguage());
@@ -17,10 +18,12 @@ function startTribute(r){
   el("rideKeys").hidden=el("stepOut").hidden=true;
 }
 function finishTribute(){
-  rideJournal().complete();
+  const cut=farewell.cut;
+  rideJournal().lastCut=cut;
+  rideJournal().complete(cut);
   endJourney();
   if(el("vault").open)el("vault").close();
-  showChronicle(true);
+  showChronicle(true,cut);
 }
 
 // The contact sheet has two columns and three rows. Keep the inscription
@@ -60,22 +63,51 @@ function filmPetals(g,w,h,t){
   }
   g.restore();
 }
+// Match the pauses in each epilogue. Negative outcomes never cut to the grave.
+const unfinishedCuts=[
+  [[0,18,"air"],[7,20,"paper"],[13,0],[19,19],[25,12,"pulse"],[32,13,"shut"],[39,14,"bell"],[46,34,"knock"],[55]],
+  [[0,13,"air"],[7,19],[13,25,"glass"],[19,26],[25,20,"paper"],[32,13,"steps"],[39,35,"steps"],[46,14,"bell"],[55]]
+];
+function unfinishedStill(r,t,w){
+  const {g,cut,coda}=r,shots=unfinishedCuts[cut];
+  const i=shots.findIndex(([at])=>at>t)-1;
+  const [at,panel,cue]=shots[i];
+  if(r.still!==i){
+    r.still=i;
+    if(cue)fx.recollection(cue);
+  }
+  const h=Math.min(496,w*.79),y=(540-h)/2;
+  g.save();
+  g.beginPath();g.rect(0,y,w,h);g.clip();
+  const scale=Math.max(w/960,h/480);
+  g.translate(w/2-480*scale,270-240*scale);g.scale(scale,scale);
+  LastCall.project(g,art,{panel},0,true);
+  g.restore();
+  const edge=Math.min(t-at,shots[i+1][0]-t);
+  g.fillStyle="rgba(8,6,6,"+(1-rideEase(edge/(i===7?1.65:.86)))+")";
+  g.fillRect(0,0,w,540);
+  return edge>.82 ? coda.lines[i] : "";
+}
 function showTribute(r){
   const {g,scene,v,lines:l}=r,t=v.time,w=scene.width;
   const card=el("finalCard"),curtain=el("rideCurtain");
   r.dialog.classList.toggle("creditRoll",t>=55);
   curtain.style.opacity=1-rideEase(t/2.2);
+  g.fillStyle="#080606";g.fillRect(0,0,w,540);
   let line="";
-  if(t>2 && t<7)line="Nao Mizuno   ·   2018";
-  if(t>15 && t<18.8)line=l.ask;
-  if(t>20 && t<26)line=l.alone;
-  if(t>35.6 && t<41.2)line=l.rest;
-  if(t>47 && t<53)line=l.thanks;
+  if(r.coda){
+    if(t<55)line=unfinishedStill(r,t,w);
+  }else{
+    if(t>2 && t<7)line="Nao Mizuno   ·   2018";
+    if(t>15 && t<18.8)line=l.ask;
+    if(t>20 && t<26)line=l.alone;
+    if(t>35.6 && t<41.2)line=l.rest;
+    if(t>47 && t<53)line=l.thanks;
+  }
   if(el("rideLine").textContent!==line)el("rideLine").textContent=line;
   el("rideCaption").hidden=!line;
-  g.fillStyle="#080606";g.fillRect(0,0,w,540);
   card.hidden=t<57;
-  if(t<55){
+  if(!r.coda && t<55){
     const cuts=[0,7,10,15,19,26,33,42,47,55];
     const i=cuts.findIndex(s=>s>t)-1;
     const n=[0,-1,1,2,-2,3,4,6,5][i];
@@ -108,20 +140,21 @@ function showTribute(r){
     card.style.opacity=rideEase((t-start)/1.3)*rideEase((stop-t)/1.5);
     el("finalLogo").hidden=start!==57;
     el("finalMaker").hidden=start!==74;
-    const label=start===57?LastCall.label(timeLanguage(),"true"):start===65?l.dedication:"";
+    const label=start===57?cutTitle(r.cut):start===65?l.dedication:"";
     if(el("finalLine").textContent!==label)el("finalLine").textContent=label;
     card.classList.toggle("dedication",start===65);
   }
   r.present();
 }
 
-function showChronicle(completed=false){
+function showChronicle(completed=false,requested=rideBranch(true)){
   if(!timelineAvailable() || !Journey.ready(campaign,logbook))return;
   const lang=timeLanguage(),l=Chronicle.copy(lang);
-  const pages=Chronicle.pages(lang,words,logbook.endings.read(words),LastCall);
+  const endings=logbook.endings.read(words);
+  let cut=Chronicle.branch(endings,requested);
+  let pages=Chronicle.pages(lang,words,endings,LastCall,cut);
   const dialog=el("chronicle"),rail=el("timeRail"),list=el("timeChapters");
   el("timeHeading").textContent=l.timeline;
-  el("timeStory").textContent=LastCall.label(lang,"true");
   el("timeReturn").querySelector("span").textContent=completed?words.menu:el("vaultName").textContent;
   rail.setAttribute("aria-label",l.timeline);
   rail.replaceChildren();
@@ -152,19 +185,32 @@ function showChronicle(completed=false){
     };
     list.append(b);
   }
+  function follow(index){
+    cut=index;
+    pages=Chronicle.pages(lang,words,endings,LastCall,cut);
+    el("timeStory").textContent=cutTitle(cut);
+    for(const [j,item] of [...rail.children].entries()){
+      item.classList.toggle("selectedCut",j===8+cut && !!endings[cut]);
+      if(j<11)continue;
+      item.firstElementChild.textContent=(endings[cut]?"ABC"[cut]+" · ":"")+pages[j].date;
+      item.lastElementChild.textContent=pages[j].title;
+    }
+  }
   function choose(i){
     const page=pages[i];
     if(!page || page.locked)return;
+    if(page.branch && i-8!==cut)follow(i-8);
     for(const [j,item] of [...rail.children].entries()){
       item.setAttribute("aria-current",j===i?"step":"false");
       item.tabIndex=j===i?0:-1;
     }
     const b=rail.children[i];
+    if(el("vault").open && page.branch)el("rideCut").value=cut;
     b.focus({preventScroll:true});
     b.scrollIntoView({block:"nearest",inline:"nearest"});
     list.hidden=page.n!==6;
     for(const item of list.children)item.setAttribute("aria-pressed","false");
-    print(page.panel,page.title,page.line,page.date);
+    print(page.panel,page.title,page.line,i>=11?cutTitle(cut)+" · "+page.date:page.date);
   }
   pages.forEach((page,i)=>{
     const b=document.createElement("button"),date=document.createElement("small"),name=document.createElement("span");
@@ -186,8 +232,9 @@ function showChronicle(completed=false){
     while(pages[i]?.locked)i+=step;
     choose(i);
   };
+  follow(cut);
   dialog.showModal();
-  choose(0);
+  choose(completed && endings[cut]?8+cut:0);
 }
 el("archiveTimeline").onclick=()=>showChronicle();
 el("timeReturn").onclick=()=>el("chronicle").close();
@@ -198,7 +245,8 @@ el("chronicle").oncancel=e=>{e.preventDefault();el("chronicle").close()};
 let greeting=null;
 function resetGreeting(visible){
   el("homeWhisper").hidden=true;
-  greeting=visible && rideJournal().pending() && Journey.ready(campaign,logbook) ? {time:0,played:false} : null;
+  const journal=rideJournal();
+  greeting=visible && (journal.lastCut ?? 2)===2 && journal.pending() && Journey.ready(campaign,logbook) ? {time:0,played:false} : null;
   const screen=el("springMenu");
   screen.hidden=!greeting;
   if(greeting){

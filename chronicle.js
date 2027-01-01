@@ -7,22 +7,23 @@ const Chronicle=(()=>{
     function read(){
       try{
         const s=storage?.getItem(key);
-        if(s==="seen")local=2;
-        else if(s==="complete")local=Math.max(1,local);
+        if(s==="seen")local=3;
+        else if(s==="complete")local=Math.max(2,local);
+        else if(s==="visited")local=Math.max(1,local);
       }catch{}
       return local;
     }
     function mark(n){
       if(read()>=n)return false;
       local=n;
-      try{storage?.setItem(key,n===1?"complete":"seen")}catch{}
+      try{storage?.setItem(key,["","visited","complete","seen"][n])}catch{}
       return true;
     }
     return {
       available:()=>read()>0,
-      complete:()=>mark(1),
-      pending:()=>read()===1,
-      heard:()=>read()===1 && mark(2)
+      complete:(index=2)=>mark(index===2?2:1),
+      pending:()=>read()===2,
+      heard:()=>read()===2 && mark(3)
     };
   }
   const locales=["id","ms-MY","en","ja","zh-Hans","ko"];
@@ -63,13 +64,77 @@ Di makam Ayah, Nao meninggalkan kelinci merahnya. Ia tersenyum di sela air mata,
     const [timeline,home,ask,alone,rest,thanks,dedication,before,morning,after,...notes]=rows.map(row=>row.split("|")[i<0?2:i]);
     return {timeline,home,ask,alone,rest,thanks,dedication,before,morning,after,notes};
   }
+  // The lobby, the walk and the two final pages all follow one cut.
+  // The first 19 visitors still come from the player's chapter recordings.
+  const alternatives=[
+    `
+Ayah masih ingat aku?|Ayah masih ingat saya?|Do you remember me, Dad?|お父さん、私を覚えてる？|爸爸，还记得我吗？|아빠, 나 기억해?
+Aku Nao. Anak Ayah.|Saya Nao. Anak Ayah.|It’s Nao. Your little girl.|奈緒だよ。お父さんの娘だよ。|我是奈绪，你的女儿。|나오야. 아빠 딸이잖아.
+Siapa namamu tadi?|Siapa nama kamu tadi?|What was your name again?|君の名前、何だったかな。|你刚才说你叫什么？|이름이 뭐라고 했지?
+Ingat kembali|Ingat semula|Remember|思い出す|回想|기억하기
+Aku ingat nama mereka semua.|Aku ingat nama mereka semua.|I remember every one of their names.|みんなの名前を覚えている。|他们的名字我都记得。|모두의 이름을 기억한다.
+Kenapa cuma namamu yang tak bisa kuingat?|Kenapa hanya namamu yang tak kuingat?|Why is yours the only one I can’t remember?|どうして君の名前だけ思い出せないんだ。|为什么偏偏想不起你的名字？|왜 네 이름만 생각나지 않을까?
+Di lobi, ada yang masih menunggu.|Di lobi, masih ada yang menunggu.|Someone is still waiting in the lobby.|ロビーでまだ誰かが待っている。|大厅里还有人在等。|로비에 아직 누군가 기다리고 있다.
+“Dulu Ayah mengenaliku dari ketukanku.”|“Dulu Ayah kenal saya daripada ketukan saya.”|“You used to know it was me just by my knock.”|「昔はノックだけで私だって分かったのに」|“以前我一敲门，爸爸就知道是我。”|“예전엔 노크 소리만 들어도 나인 줄 알았잖아.”
+Setiap malam, Nao kembali ke Kuroda.|Setiap malam, Nao kembali ke Kuroda.|Every night, Nao returns to Kuroda.|夜ごと、奈緒は黒田荘に戻る。|每晚，奈绪都会回到黑田庄。|밤마다 나오는 구로다로 돌아온다.
+“Ini foto kita, Ayah.”|“Ini gambar kita, Ayah.”|“That’s us, Dad.”|「私たちの写真だよ」|“爸爸，这是我们的照片。”|“아빠, 우리 사진이야.”
+“Yang menjahit telinga kelinciku…”|“Yang jahit telinga arnab saya…”|“You’re the one who sewed…”|「うさぎの耳を縫ってくれたのは…」|“给小兔子缝耳朵的……”|“내 토끼 귀를 꿰매 준 사람은…”
+“…itu Ayah.”|“…Ayahlah orangnya.”|“…my rabbit’s ear back on.”|「…お父さんだよ」|“……就是爸爸啊。”|“…아빠였잖아.”
+Aku ingin menghapus air matanya.|Aku ingin menyeka air matanya.|I wanted to wipe away her tears.|涙を拭いてやりたかった。|我想擦掉她的眼泪。|눈물을 닦아 주고 싶었다.
+Tanganku menutup pintu lagi.|Tanganku menutup pintu lagi.|My hand closed the doors again.|なのにこの手は、また扉を閉めた。|我的手却又关上了门。|그런데 내 손은 다시 문을 닫았다.
+“Maaf, Nak. Aku harus menjemput anakku.”|“Maaf, nak. Aku perlu menjemput anakku.”|“Sorry, miss. I have to pick up my daughter.”|「ごめんね。娘を迎えに行かないと」|“对不起，孩子。我要去接我女儿了。”|“미안하구나. 딸을 데리러 가야 해서.”
+“Ayah… aku di sini.”|“Ayah… saya di sini.”|“Dad… I’m right here.”|「お父さん…ここにいるよ」|“爸爸……我就在这里。”|“아빠… 나 여기 있어.”
+Nama yang hilang|Nama yang hilang|The missing name|消えた名前|忘记的名字|잊힌 이름
+Di lobi, Ayah mengingat semua orang yang pernah ia antar. Hanya nama putrinya yang hilang.|Di lobi, Ayah ingat semua yang pernah dihantarnya kecuali nama anaknya sendiri.|In the lobby Dad remembers everyone he ever took home. Only his daughter’s name escapes him.|ロビーで父は送り届けた人々の名を思い出す。娘の名前だけが出てこない。|在大厅里，爸爸记得每一个送过的人，唯独想不起女儿的名字。|로비에서 아빠는 데려다준 모든 이의 이름을 기억한다. 딸의 이름만 빼고.
+Kembali ke lantai 50|Kembali ke tingkat 50|Back to floor 50|再び五十階へ|重回五十楼|다시 50층으로
+Malam kebakaran berulang bagi Ayah. Nao dewasa terus mencarinya. Setiap kali ia mengetuk, Ayah lupa lagi siapa yang menunggu di luar.|Malam kebakaran berulang buat Ayah. Nao dewasa terus mencarinya. Setiap kali dia mengetuk, Ayah lupa lagi siapa di luar.|Dad relives the fire night after night. Grown-up Nao keeps looking for him. Each time she knocks, he forgets who is outside.|父は火事の夜を繰り返す。大人になった奈緒は父を捜し続ける。ノックするたび、父は扉の向こうの娘を忘れる。|爸爸被困在失火的那一夜。长大的奈绪一直在找他。每次她敲门，爸爸都会再次忘记门外的人。|아빠는 화재가 난 밤을 되풀이한다. 어른이 된 나오는 계속 아빠를 찾지만, 문을 두드릴 때마다 아빠는 밖에 누가 있는지 잊는다.
+`,`
+Sampai pintu depan saja, ya?|Sampai pintu depan saja, ya?|Just as far as the front door?|玄関まででいいよ。|送我到门口，好吗？|현관까지만 같이 가자.
+Seperti dulu, sebelum aku sekolah.|Macam dulu, sebelum saya ke sekolah.|Like you used to, before school.|昔、学校に行く前みたいに。|就像以前送我上学那样。|옛날에 학교 갈 때처럼.
+Sebentar saja, Ayah.|Sekejap saja, Ayah.|Just for a minute, Dad.|少しだけ、お父さん。|就一小会儿，爸爸。|잠깐만, 아빠.
+Antar Nao|Hantar Nao|Walk with Nao|奈緒を送る|送奈绪|나오 배웅하기
+Dulu ia perlu tiga langkah kecil…|Dulu dia perlu tiga langkah kecil…|She used to take three little steps…|昔は小さな三歩で…|小时候，她要走三小步……|어릴 땐 작은 발로 세 걸음을 걸어야…
+…untuk mengimbangi satu langkahku.|…untuk menyamai satu langkahku.|…for every step of mine.|…私の一歩に追いついた。|……才能跟上我的一步。|…내 한 걸음을 따라잡았다.
+Sekarang ia yang memperlambat langkahnya.|Kini dia pula yang memperlahankan langkah.|Now she’s the one slowing down for me.|今はあの子が歩みを緩めてくれる。|如今，换她放慢脚步等我了。|이젠 그 아이가 나를 위해 걸음을 늦춘다.
+“Sudah sampai, Nao.”|“Dah sampai, Nao.”|“Here we are, Nao.”|「着いたよ、奈緒」|“到了，奈绪。”|“다 왔다, 나오야.”
+Di ambang pintu, ia melepas tanganku.|Di muka pintu, dia melepaskan tanganku.|At the door she let go of my hand.|玄関で娘は私の手を離した。|到了门口，她松开了我的手。|문 앞에서 아이가 내 손을 놓았다.
+“Ayah masih ingat namaku?”|“Ayah masih ingat nama saya?”|“Do you still remember my name?”|「私の名前、まだ覚えてる？」|“爸爸，还记得我的名字吗？”|“아빠, 내 이름 아직 기억해?”
+“Nao.”|“Nao.”|“Nao.”|「奈緒」|“奈绪。”|“나오.”
+“Sekali lagi, Yah.”|“Sekali lagi, Ayah.”|“Say it again, Dad.”|「もう一度、呼んで」|“爸爸，再叫我一次。”|“한 번만 더 불러 줘.”
+“Nao. Anakku.”|“Nao. Anakku.”|“Nao. My little girl.”|「奈緒。父さんの大事な娘だ」|“奈绪。我的女儿。”|“나오야. 우리 딸.”
+Kali ini ia pulang tanpa menunggu.|Kali ini dia pulang tanpa menunggu.|This time she went home without waiting.|今度は待たずに帰っていった。|这一次，她没有再等，独自回了家。|이번에는 기다리지 않고 집으로 돌아갔다.
+Dari lorong, kudengar langkah yang tertinggal.|Dari lorong, kudengar langkah yang tertinggal.|From the hall I heard the footsteps of those left behind.|廊下から、置き去りにした人の足音がした。|走廊里传来当初没赶上的人的脚步声。|복도에서 미처 타지 못한 이들의 발소리가 들렸다.
+“Pelan-pelan saja. Pintunya kutahan.”|“Perlahan-lahan. Saya tahan pintunya.”|“Take your time. I’ll hold the doors.”|「ゆっくりでいいよ。開けておくから」|“慢慢来。我会为你留着门。”|“천천히 오세요. 문은 제가 잡고 있을게요.”
+Sampai pintu depan|Sampai pintu depan|As far as the door|玄関まで|送到门口|현관까지
+Di dalam kenangan, Ayah menemani Nao sampai pintu depan. Nao memintanya menyebut namanya sekali lagi.|Dalam kenangan, Ayah menemani Nao ke pintu depan. Nao memintanya menyebut namanya sekali lagi.|In a memory, Dad walks Nao to the front door. She asks him to say her name one more time.|記憶の中で父は奈緒を玄関まで送る。奈緒はもう一度だけ名前を呼んでほしいと頼む。|在回忆里，爸爸陪奈绪走到门口。她请爸爸再叫一次她的名字。|기억 속에서 아빠는 나오를 현관까지 배웅한다. 나오는 자기 이름을 한 번만 더 불러 달라고 한다.
+Pintu yang tetap terbuka|Pintu yang tetap terbuka|A door left open|開けておく扉|留着的门|열어 둔 문
+Nao melanjutkan hidup. Ayah tetap menjaga lift bagi mereka yang tertinggal. Ia tak lagi lupa siapa putrinya.|Nao meneruskan hidup. Ayah tetap menjaga lif untuk mereka yang tertinggal. Dia tidak lagi lupa siapa anaknya.|Nao goes on living. Dad stays at the lift for those left behind. He never forgets his daughter again.|奈緒は自分の人生を歩む。父は取り残された人々のために扉を守る。もう娘を忘れない。|奈绪继续生活。爸爸留下来为没能赶上的人守着电梯，再也没忘记自己的女儿。|나오는 삶을 이어 간다. 아빠는 놓친 사람들을 위해 승강기를 지키며, 다시는 딸을 잊지 않는다.
+`];
+  function coda(lang,index){
+    const column=locales.indexOf(lang);
+    const rows=alternatives[index].trim().split("\n").map(row=>row.split("|")[column<0?2:column]);
+    const [dad,door,home,exit,steps,own,thanks,parting]=rows;
+    return {dad,door,home,exit,steps,own,thanks,parting,lines:rows.slice(8,16),notes:rows.slice(16)};
+  }
+
+  function branch(endings,requested){
+    if(endings[requested])return requested;
+    // Inherited rides with no verifiable ending retain their original coda.
+    return endings[2]?.index ?? endings[1]?.index ?? endings[0]?.index ?? 2;
+  }
   // Numeric panels are from LastCall. Lettered panels are new coda stills.
-  function pages(lang,pack,endings,script){
+  function pages(lang,pack,endings,script,requested){
     const l=copy(lang),chapter=pack.chapter;
     const dates=[l.before,"1998 · 23:46","1998",l.morning,"1998 — 2018","1998 — 2018",chapter("01 — 18"),chapter("19"),chapter("20"),l.after];
     const pages=[20,21,22,23,19,11,0,18,"lobby","smile"].map((panel,n)=>({
       date:dates[n],panel,title:l.notes[n*2],line:l.notes[n*2+1],n
     }));
+    const index=branch(endings,requested);
+    if(index!==2){
+      const [title,line,after,detail]=coda(lang,index).notes;
+      Object.assign(pages[8],{title,line,panel:index===0?19:"lobby"});
+      Object.assign(pages[9],{title:after,line:detail,panel:index===0?34:35});
+    }
     const branches=endings.map((ending,i)=>{
       const date=String.fromCharCode(65+i);
       if(!ending)return {locked:true,date,title:pack.locked};
@@ -79,6 +144,6 @@ Di makam Ayah, Nao meninggalkan kelinci merahnya. Ia tersenyum di sela air mata,
     pages.splice(8,0,...branches);
     return pages;
   }
-  return {journal,copy,pages};
+  return {journal,copy,pages,coda,branch};
 })();
 if(typeof module!=="undefined")module.exports=Chronicle;
