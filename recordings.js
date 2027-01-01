@@ -69,6 +69,9 @@ function filmScript(tape) {
   }
   shots.push({final:true,good,heading:title,tag:labels[good?1:2],
     detail:FilmText.ja.chapters[index+(good?1:3)],line:words.score(aboard.length,lost.length),duration:4.4});
+  // Keep the existing score and memorial intact. The fragment follows
+  // the title card, including when an older recording is played again.
+  shots.push(LastCall.fragment(document.documentElement.lang,c));
   return shots;
 }
 function recordChapter(c,saved,lost) {
@@ -88,6 +91,7 @@ function stillTile(g,img,tile) {
   g.drawImage(img,tile%3*w+3,Math.floor(tile/3)*h+3,w-6,h-6,0,0,960,480);
 }
 function keepsakeFrame(c,p) {
+  if (p.traveller) return travellerFrame(0);
   if (c===innId)return innSprite(p.role,1);
   if (c===ropeId)return ropeSprite(p.role,1);
   if (c===14) return shrineSprite(p.role,false,1);
@@ -171,12 +175,12 @@ function exposeRecord(g,shot,move,u) {
 function showFilmLabels(shot) {
   const info=el("filmInfo");
   info.hidden=!shot.heading;
-  info.classList.toggle("titleCard",!!shot.final);
+  info.classList.toggle("titleCard",!!(shot.final || shot.slate));
   el("filmName").textContent=shot.heading||"";
   el("filmDetail").textContent=shot.detail||"";
-  el("filmDetail").lang=shot.final?"ja":document.documentElement.lang;
+  el("filmDetail").lang=shot.final || shot.slate?"ja":document.documentElement.lang;
   el("filmWhere").textContent=shot.where||"";
-  el("still").classList.toggle("keepsake",!!shot.heading && !shot.final);
+  el("still").classList.toggle("keepsake",!!shot.heading && !shot.final && !shot.slate);
   el("reel").classList.toggle("inMemory",!!shot.portrait);
 }
 function openArchive() {
@@ -184,7 +188,36 @@ function openArchive() {
   const vault=el("vault"),grid=el("tapes"), copy=filmWords();
   const lib=filmLibrary();
   grid.replaceChildren();
+  const lang=document.documentElement.lang;
+  const main=document.createElement("section");
+  main.className="mainReels";
+  const heading=document.createElement("h3");
+  heading.textContent=LastCall.label(lang,"archive");
+  main.append(heading);
+  // The sealed cases share one neutral design. No ending art, names or
+  // spoiler-bearing accessibility strings enter the DOM until unlocked.
+  const endings=logbook.ending(words) ? logbook.endings.read(words) : [null,null,null];
   let total=0;
+  endings.forEach((ending,i)=>{
+    const button=document.createElement("button");
+    const side=document.createElement("small"), name=document.createElement("span");
+    button.disabled=!ending;
+    side.textContent=["I","II","III"][i]+"   /   "+(ending ? ending.title : words.locked);
+    name.textContent=ending ? LastCall.label(lang,["bad","normal","true"][i]) : "???";
+    if(ending){
+      total++;
+      const poster=document.createElement("canvas");
+      poster.width=576;poster.height=288;
+      const g=poster.getContext("2d");
+      g.scale(.6,.6);
+      LastCall.project(g,art,{panel:[12,13,17][i]},0,true);
+      button.append(poster);
+      button.onclick=()=>replayTape(null,button,ending);
+    }
+    button.append(side,name);
+    main.append(button);
+  });
+  grid.append(main);
   for (const c of campaign) {
     const row=document.createElement("section");
     const h=document.createElement("h3");
@@ -220,18 +253,18 @@ function openArchive() {
     }
     grid.append(row);
   }
-  el("vaultTitle").textContent=copy.labels[0]+"   "+digits(total)+" / "+(campaign.length*2);
+  el("vaultTitle").textContent=copy.labels[0]+"   "+digits(total)+" / "+(campaign.length*2+endings.length);
   vault.showModal();
   vault.scrollTop=0;
 }
-function replayTape(tape,button) {
+function replayTape(tape,button,ending=null) {
   const previous=chapter, scroll=el("vault").scrollTop;
   el("vault").close();
   el("menu").hidden=true;
   el("game").hidden=false;
-  chapter=tape.c;
+  chapter=tape?.c ?? innId;
   fx.init();
-  playMemory(null,tape,()=>{
+  playMemory(ending,tape,()=>{
     chapter=previous;
     state="menu";
     fx.pause();

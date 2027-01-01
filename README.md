@@ -169,6 +169,9 @@ lantai 50 ke lobi. Di Tambang Kuroiwa, lift naik dari B50 ke permukaan (00).
 | 18 | Kereta Gantung, Stasiun Kurotake | Pendaki, wisatawan, pemain ski, keluarga, petugas penyelamat, wanita beku dan petugas yang sudah meninggal |
 | 19 | Penginapan Tua, Kiri no Yado | Tamu yang terdampar, penjaga penginapan dan sosok di balik shoji |
 
+Perhatikan barang kecil yang tertinggal di lift, rekaman kaset, dan penumpang
+bermantel krem yang sesekali muncul di antara warga. Tujuan evakuasi tetap sama.
+
 Kisah ini berlangsung selama beberapa malam. Jam pada kartu bab menunjukkan
 waktu setiap insiden. Ada lima bagian yang menyambung perjalanan.
 
@@ -367,11 +370,23 @@ potret sebelum adegan hubungan dan perpisahan. Di tambang, volume musik
 turun selama enam ketukan. Musik berakhir pada kartu judul bab. Epilog
 utama dan kredit tetap memakai suara tersendiri.
 
-**Arsip** di beranda menyimpan film terakhir untuk tiap jenis akhir di tiap bab,
-total 38 slot. Film disimpan saat bab selesai dan dapat ditonton dalam bahasa
-yang sedang dipilih tanpa mengubah rekor. Rekaman tersimpan di peramban ini
-jika penyimpanan lokal tersedia. Progres lama tetap berlaku, tetapi slot baru
-terisi setelah bab dimainkan kembali. Sesi uji memiliki arsip sementara sendiri.
+**Arsip** di beranda memiliki 41 slot. Setiap bab menyimpan film terakhir
+untuk akhir baik dan akhir buruk (38 slot). Sesudah kartu judul, muncul
+potongan ingatan dari lokasi tersebut. Film lama juga menampilkan petunjuk
+ini saat diputar ulang, dengan pemeran dan hasil perjalanan yang tersimpan.
+
+Tiga slot **Akhir utama** di bagian atas menyimpan epilog secara terpisah.
+Gambar dan judul setiap epilog disembunyikan sampai semua bab selesai dan
+pemain meraih hasil yang sesuai. Mengulang bab dapat membuka epilog lain
+tanpa mengunci epilog sebelumnya. Setiap slot mencatat total terakhir untuk
+jenis akhir tersebut. Pilih slot untuk memutar ulang rangkaian penutup
+dalam bahasa yang aktif tanpa mengubah rekor.
+
+Progres, film, dan epilog tersimpan di peramban dan alamat situs yang sama.
+Versi 1.38 memulihkan satu epilog dari hasil terakhir pemain lama yang sudah
+tamat. Hasil terdahulu yang tidak tersimpan tidak bisa disimpulkan dari rekor
+terbaik. Data epilog ada di `pleaseopen.endings.1`, terpisah dari data
+perjalanan dan film. Mode uji memakai arsip sementara sendiri.
 
 Jika hantu masuk, layar hasil menampilkan potret sosok yang masuk beserta
 lantai, halte, atau stasiun terakhir. Mengakhiri perjalanan di terminal

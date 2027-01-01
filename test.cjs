@@ -4287,7 +4287,8 @@ test("Freight leaves meet at rest and retract on opposite guides", () => {
 test("A nine-chapter save opens Kasumi without mixing its score with train or shop records",()=>{
   const old=global.localStorage;
   let save=JSON.stringify({best:targets.slice(0,7),latest:targets.slice(0,7),store:15});
-  global.localStorage={getItem:()=>save,setItem:(_,value)=>save=value};
+  const storage=new Map([["pleaseopen.chapters.2",save]]);
+  global.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
   try {
     const read=()=>progressLog({best:28},{best:33});
     const log=read();
@@ -6519,7 +6520,7 @@ test("Chapter cards and transport summaries use localized counts and actions", (
 
 test("Legacy hospital tapes distinguish nurses from doctors in both separation scenes", () => {
   const context = {
-    Album, FilmText, reelOrder:require("./story.js").reelOrder, innId:16, ropeId:15, ventId:12, shopId:8, mineId:10, dollId:11,
+    Album, FilmText, LastCall:require("./lastcall.js"), reelOrder:require("./story.js").reelOrder, innId:16, ropeId:15, ventId:12, shopId:8, mineId:10, dollId:11,
     document:{documentElement:{}}, digits:n=>String(n).padStart(2,"0"), isLift:c=>c===3
   };
   require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("./recordings.js"),"utf8"),context);
@@ -8597,7 +8598,8 @@ test("An older save unlocks Yomikawa and its lesson only after Shirogane",()=>{
   best[9]=null;
   let save=JSON.stringify({best,store:18});
   try{
-    global.localStorage={getItem:key=>key==="pleaseopen.chapters.2"?save:null,setItem:(_,v)=>save=v};
+    const storage=new Map([["pleaseopen.chapters.2",save]]);
+    global.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
     const read=()=>progressLog({best:30},{best:35});
     const log=read();
     assert.ok(log.available(11));
@@ -9781,4 +9783,105 @@ test("Every 1.36 stopping point keeps its unlocked scenes, guides and exact scor
     assert.ok(progressLog().available(8));
     assert.ok(!progressLog().available(6));
   } finally { if(old)global.localStorage=old;else delete global.localStorage }
+});
+
+test("Main reels keep each earned outcome across reloads without rewriting a 1.37 save or its film library",()=>{
+  const previous=global.localStorage;
+  const chapterKey="pleaseopen.chapters.2", archiveKey="pleaseopen.endings.1";
+  const oldFilm=JSON.stringify({"2-1":{c:2,good:true,people:[{name:"Hana Sato",role:0,safe:true}]}});
+  const save=JSON.stringify({best:targets,latest:targets.map(n=>n-1),store:12,priorUnlocks:[],retainedAccess:[]});
+  const data=new Map([[chapterKey,save],["pleaseopen.films.1",oldFilm]]);
+  global.localStorage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+  const {campaign,scoreSlot}=require("./story.js");
+  try{
+    const read=()=>progressLog({best:39},{best:40});
+    const log=read();
+    const normal=398-targets.length;
+    assert.deepEqual(log.endings.read(languages.id).map(r=>r?.total??null),[null,normal,null]);
+    assert.equal(data.get(chapterKey),save);
+    assert.deepEqual(log.best,targets);
+    assert.equal(log.record(8),12);
+    for(const id of campaign)if(id!==8 && id!==7)log.complete(id,0);
+    assert.equal(read().ending(languages.en).index,0);
+    assert.equal(read().endings.read(languages.en)[0].total,0);
+    assert.equal(read().endings.read(languages.en)[2],null);
+    for(const id of campaign)if(id!==8 && id!==7)log.complete(id,targets[scoreSlot(id)]);
+    const earned=read().endings.read(languages.ja);
+    // During the replay, Kurogane is the last finish below halfway
+    // and Kurotake is the last one before the perfect run.
+    assert.deepEqual(earned.map(r=>r.total),[186,378,398]);
+    assert.deepEqual(earned.map(r=>r.index),[0,1,2]);
+    assert.equal(earned[2].title,languages.ja.endings[2].title);
+    assert.equal(data.get("pleaseopen.films.1"),oldFilm);
+    const raw=data.get(archiveKey);
+    const tester=progressLog({best:39},{best:40},true);
+    assert.deepEqual(tester.endings.read(languages.id),[null,null,null]);
+    for(const id of campaign)tester.complete(id,0);
+    assert.equal(tester.ending(languages.id).total,0);
+    assert.equal(data.get(archiveKey),raw);
+    data.set(archiveKey,JSON.stringify([398,-1,0]));
+    assert.deepEqual(read().endings.read(languages.en).map(r=>r?.total??null),[null,null,398]);
+  }finally{if(previous)global.localStorage=previous;else delete global.localStorage}
+});
+
+test("A missing inn, skipped store or unearned survival mark never reveals the last reel",()=>{
+  const previous=global.localStorage;
+  const {campaign,milestones,scoreSlot}=require("./story.js");
+  try{
+    for(const gap of campaign){
+      const best=targets.slice();
+      if(gap!==8 && !milestones[gap])best[scoreSlot(gap)]=null;
+      const save=JSON.stringify({best,store:gap===8?null:0,priorUnlocks:[],retainedAccess:campaign});
+      const storage=new Map([["pleaseopen.chapters.2",save]]);
+      global.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)};
+      const log=progressLog({best:gap===6?24:27},{best:gap===7?31:32});
+      assert.equal(log.ending(languages.id),null);
+      assert.equal(storage.has("pleaseopen.endings.1"),false);
+      assert.ok(log.available(16));
+      assert.deepEqual(log.endings.read(languages.id),[null,null,null]);
+      assert.equal(storage.get("pleaseopen.chapters.2"),save);
+    }
+  }finally{if(previous)global.localStorage=previous;else delete global.localStorage}
+});
+
+test("All six translations keep the reveal off chapter cards, fragments and mission screens",()=>{
+  const LastCall=require("./lastcall.js"), {campaign}=require("./story.js"), prologues=require("./prologues.js");
+  const reveal=/\b(?:ayah|dad|daddy|father|daughter|anakku|putriku)\b|お父さん|父親|娘|爸爸|女儿|父亲|아빠|아버지|딸/u;
+  for(const [code,pack] of Object.entries(languages)){
+    for(const id of campaign){
+      const f=LastCall.fragment(code,id);
+      const pre=prologues.read(code,id,1);
+      for(const text of [f.line,f.tag,pre.teaser,pre.incident,pre.account,pre.objective]){
+        assert.ok(text?.trim());
+        assert.doesNotMatch(text.toLowerCase(),reveal,code+"/"+id);
+      }
+      assert.ok(f.panel<12 || f.panel>=27 && f.panel<=33);
+    }
+    const branches=[targets.map(()=>0),targets.map(n=>n-1),targets].map(counts=>
+      LastCall.finale(code,storyEnding(counts,pack),398));
+    for(const [i,scenes] of branches.entries()){
+      assert.equal(scenes[0].panel,18);
+      assert.match(scenes[2].line.toLowerCase(),reveal);
+      assert.equal(scenes.filter(s=>s.tape).length,4);
+      assert.equal(scenes.at(-1).time,["23:46","06:31","06:32"][i]);
+      assert.equal(scenes.at(-1).heading,"PLEASE OPEN");
+      assert.ok(scenes.every(s=>s.line.trim() && s.tag.trim() && s.duration>=4 && s.panel>=0 && s.panel<36));
+    }
+    assert.equal(new Set(branches.map(s=>s.at(-1).line)).size,3);
+  }
+});
+
+test("The recurring passenger keeps her costume on film and never changes a route, a pair or an apparition",()=>{
+  for(const [c,role] of [[1,3],[2,1],[6,3],[7,3],[17,2]]){
+    const actors=["G","M","H","H"].map((kind,i)=>({kind,role,at:2+i,start:i/4}));
+    const before=JSON.stringify(actors);
+    const bios=Album.cast(c,[{actors,floor:39,number:3}],()=>.7);
+    assert.equal(bios.filter(p=>p.traveller).length,1);
+    assert.equal(bios[0].age,25);
+    assert.equal(JSON.stringify(actors.map(({bio,...a})=>a)),before);
+    const tape=Album.collect(c,[actors[2]],[actors[3]]);
+    assert.ok(tape.people[0].traveller);
+    assert.ok(!tape.people[1].traveller);
+    assert.equal(tape.people[0].name,"Nao Mizuno");
+  }
 });

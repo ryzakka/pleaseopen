@@ -396,6 +396,26 @@ if (typeof module !== "undefined")
     planLandings,
   };
 
+// Store only the total for each earned cut. The footage, captions and voices
+// are resolved at replay time. Never infer a different ending from best scores.
+function endingArchive(storage) {
+  const key = "pleaseopen.endings.1";
+  let saved;
+  try { saved = JSON.parse(storage?.getItem(key)); } catch {}
+  const totals = [0,1,2].map(index => {
+    const n = saved?.[index];
+    return Number.isInteger(n) && n >= 0 && n <= rescueTotal && endingIndex(n) === index ? n : null;
+  });
+  return {
+    remember(ending) {
+      if (!ending || totals[ending.index] === ending.total) return;
+      totals[ending.index] = ending.total;
+      try { storage?.setItem(key,JSON.stringify(totals)); } catch {}
+    },
+    read(pack) { return totals.map(n => n == null ? null : endingForTotal(n,pack)); },
+  };
+}
+
 // A bus record can qualify mid-circuit. Only terminal results feed the epilogue.
 function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   const key = "pleaseopen.chapters.2";
@@ -457,6 +477,18 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
     }
   }
   if (importMarks) save();
+  let storage;
+  if (!testing) try { storage = localStorage; } catch {}
+  const endings = endingArchive(storage);
+  // An old score array can have an inn result while a later insertion or
+  // a survival milestone is still missing. Gate every entry point alike.
+  function ending(pack) {
+    if (!campaign.every(cleared)) return null;
+    const result = storyEnding(latest,pack);
+    endings.remember(result);
+    return result;
+  }
+  ending(); // restore the one verifiable main ending from a pre-1.38 save
 
   // Follow campaign order, never the historical IDs or the score array order.
   function firstMissing() {
@@ -497,7 +529,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
   }
   return {
     testing, bus, rail, best, latest, record, cleared, available, prerequisite,
-    lessonAvailable, nextLesson, nextAfter,
+    lessonAvailable, nextLesson, nextAfter, ending, endings,
     unlocked: () => campaign[firstMissing()] ?? campaign.at(-1),
     complete(id, n) {
       const i = scoreSlot(id);
@@ -508,6 +540,7 @@ function progressLog(bus = { best: 0 }, rail = { best: 0 }, testing = false) {
         latest[i] = n;
       }
       save();
+      ending();
     },
   };
 }
@@ -515,8 +548,13 @@ if (typeof module !== "undefined") module.exports.progressLog = progressLog;
 
 function storyEnding(counts, pack = storyPacks.en) {
   if (counts.length !== targets.length || counts.includes(null)) return null;
-  const total = counts.reduce((sum, n) => sum + n, 0);
-  const index = total === rescueTotal ? 2 : total >= rescueTotal/2 ? 1 : 0;
+  return endingForTotal(counts.reduce((sum,n)=>sum+n,0),pack);
+}
+function endingIndex(total) {
+  return total === rescueTotal ? 2 : total >= rescueTotal/2 ? 1 : 0;
+}
+function endingForTotal(total, pack) {
+  const index = endingIndex(total);
   return {
     ...pack.endings[index],
     time: ["23.46", "06.31", "06.32"][index],

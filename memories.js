@@ -48,13 +48,10 @@ function playMemory(ending,tape,done) {
   montage=tape ? filmScript(tape) : [];
   fx.stopEffects();
   if (ending) {
-    montage.push({
-      exterior: ending.index === 0 ? 0 : innId,
-      time: ending.time.replace(".", ":"),
-      tag: ending.title + "   /   " + ending.total + "/" + rescueTotal,
-      line: ending.voice + " " + ending.last,
-      duration: 5,
+    if (tape?.c !== innId) montage.push({
+      ...LastCall.fragment(document.documentElement.lang,innId),scene:innId,time:"06:30"
     });
+    montage.push(...LastCall.finale(document.documentElement.lang,ending,rescueTotal));
     montage.push({ credit: true, duration: studioDuration });
   }
   reelElapsed = 0;
@@ -75,14 +72,15 @@ function beginShot() {
   if (shot.credit) return showStudioCredit();
   showFilmLabels(shot);
   el("nextShot").hidden=shotIndex===montage.length-1;
-  const location = shot.time ? shot.exterior : chapter;
+  const location = shot.scene ?? chapter;
   const clock = shot.time ?? (chapter===innId ? "06:30" : chapter===ropeId ? "06:00"
     : chapter===shrineId ? words.shrine.hours[6] : chapters[chapter].hour.replace(".", ":"));
   slate("reelChapter", words.chapter(digits(chapterNumber(location))), clock);
   el("frames").children[shotIndex].className = "exposed";
   el("reelSite").textContent = shot.tag;
   el("subtitle").textContent = shot.line;
-  if (shot.knocks) fx.lastKnocks();
+  if (shot.panel != null) fx.recollection(shot.cue);
+  else if (shot.knocks) fx.lastKnocks();
   else if (!shot.portrait && !shot.pair) fx.memory(0,shot.crowd ? 6 : shot.lobby ? 4 : 5);
 }
 function advanceMemory(dt) {
@@ -137,7 +135,9 @@ function memoryScene() {
   );
   g.fillStyle = "#040407";
   g.fillRect(0, 0, 960, 480);
-  if (shot.illustration || shot.portrait || shot.pair || shot.final || shot.establish!=null) {
+  if (shot.panel != null) {
+    LastCall.project(g,art,shot,move,reduced);
+  } else if (shot.illustration || shot.portrait || shot.pair || shot.final || shot.establish!=null) {
     exposeRecord(g,shot,move,u);
   } else if (level) {
     const [sheet, tile] = locationTile(chapter, level.hall);
@@ -214,8 +214,7 @@ function memoryScene() {
         g.fillRect(x, 0, side * 490, 480);
       }
     }
-  } else if (shot.time && shot.exterior===0) {
-    streetPhoto(g,0);
+
   } else if (shot.exterior===innId) {
     innPhoto(g,0);
   } else if (shot.exterior===17) {
@@ -276,6 +275,7 @@ const runFrames = [
   [[152,4,224,439],[545,4,224,439],[1012,4,212,439],[1414,4,214,439],[151,446,224,441],[547,446,229,441],[1003,446,226,441],[1412,446,221,441]],
 ];
 function escapeFrame(actor, phase) {
+  if (actor.bio?.traveller) return travellerFrame(phase);
   if ([siteId,mineId,dollId,officeId].includes(actor.cast ?? chapter)) return castFrame(actor, phase);
   if (actor.cast === 6) return riderFrame(actor, phase, false, false, true);
   if (actor.chair || actor.role == null)

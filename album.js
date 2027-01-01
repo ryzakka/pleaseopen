@@ -74,6 +74,17 @@ const Album = (() => {
       }
       a.bond = {other:b.name,relation,picture};
     }
+    // Give one ordinary adult passenger a recurring costume. Keep every
+    // scheduled move, passenger count and existing family pairing intact.
+    const rolesForVisit = {1:[3],2:[0,1],6:[0,3],7:[3],17:[0,2]};
+    const suitable = rolesForVisit[c];
+    if (suitable) {
+      const paired = new Set(roster.filter(p=>p.bond).flatMap(p=>[p.name,p.bond.other]));
+      const passenger = levels.flatMap(l=>l.actors).find(a=>
+        a.kind==="H" && suitable.includes(a.role) && !paired.has(a.bio.name) &&
+        !a.paired && !a.leap && !a.rescuing && !a.entry && !a.grab && !a.panic && !a.hunt && !a.omen && !a.clash && !a.mutation);
+      if (passenger) Object.assign(passenger.bio,{traveller:true,name:"Nao Mizuno",age:25});
+    }
     return roster;
   }
   function collect(c, saved, missed, random = Math.random) {

@@ -895,6 +895,10 @@ function makeElevator(metal, atlas, cover, id) {
     } else {
       speaker(left, 122, 60);
       posting(left, 236, model === 2 ? 64 : 75);
+      // Wear and shadows are baked with the housing, away from both
+      // windows. Never place a clue over a control or an approaching face.
+      if (typeof art !== "undefined" && art.traces && art.evidence)
+        LastCall.memento(g,art,id,left);
       makerPlate(g, left, 319, 51);
       plate(panel - 56, 12, 112, 510);
       for (let i = 0; i < 4; i++) {

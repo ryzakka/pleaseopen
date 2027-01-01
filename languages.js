@@ -393,18 +393,18 @@ const languages = {
     endings: [
       {
         title: "Akhir buruk",
-        voice: "Banyak jendela masih menyala.",
-        last: "Tiga ketukan lagi. Aku kembali di lift Kuroda.",
+        voice: "Aku menutup pintu lagi.",
+        last: "Tiga ketukan. Kuroda, lantai 50.",
       },
       {
         title: "Akhir biasa",
-        voice: "Sebagian pulang malam ini.",
-        last: "Di kamar kosong, seseorang masih mengetuk.",
+        voice: "Kali ini, aku mengenalinya.",
+        last: "Masih ada yang menunggu di lorong.",
       },
       {
         title: "Akhir sejati",
-        voice: "Semua orang sudah di luar.",
-        last: "Fajar tiba. Kali ini, ketukan ketiga tak pernah terdengar.",
+        voice: "Semua sudah pulang.",
+        last: "Kelinci merah itu bermandikan cahaya pagi.",
       },
     ],
   },
@@ -775,9 +775,9 @@ const languages = {
       {"name": "Bangunan Pejabat", "site": "Menara Shinjō", "roles": ["Kerani", "Setiausaha", "Pengarah", "Pencuci", "Juruteknik", "Pengawal", "Akauntan", "Kerani arkib", "Pengurus", "Juruaudit", "Kurier", "Penterjemah"], "intro": "Mesin perakam waktu masih mencetak kad orang mati.", "warning": "Perhatikan cermin kecil di kiri.", "outside": "Di luar, barulah kami mendengar hujan.", "waiting": "Masih ada orang menaip di atas.", "panel": "SHINJŌ"},
     ],
     endings: [
-      { title: "Pengakhiran buruk", voice: "Banyak tingkap masih bercahaya.", last: "Tiga ketukan lagi. Aku kembali di lif Kuroda." },
-      { title: "Pengakhiran biasa", voice: "Sebahagian daripada mereka pulang malam ini.", last: "Di bilik kosong, seseorang masih mengetuk." },
-      { title: "Pengakhiran sebenar", voice: "Semua sudah berada di luar.", last: "Fajar menyingsing. Kali ini, ketukan ketiga tidak kedengaran." },
+      { title: "Pengakhiran buruk", voice: "Aku menutup pintu lagi.", last: "Tiga ketukan. Kuroda, tingkat 50." },
+      { title: "Pengakhiran biasa", voice: "Kali ini aku mengenalinya.", last: "Masih ada yang menunggu di koridor." },
+      { title: "Pengakhiran sebenar", voice: "Semua sudah pulang.", last: "Arnab merah itu bermandikan cahaya pagi." },
     ],
   },
   en: {
@@ -1172,18 +1172,18 @@ const languages = {
     endings: [
       {
         title: "Bad Ending",
-        voice: "Many windows are still lit.",
-        last: "Three knocks. I’m back in the Kuroda lift.",
+        voice: "I shut the doors again.",
+        last: "Three knocks. Kuroda, floor 50.",
       },
       {
         title: "Normal Ending",
-        voice: "Some made it home tonight.",
-        last: "Someone is still knocking inside the empty room.",
+        voice: "This time I knew her.",
+        last: "Others are still waiting in the hall.",
       },
       {
         title: "True Ending",
-        voice: "Everyone is outside.",
-        last: "Dawn breaks. The third knock never comes.",
+        voice: "Everyone made it home.",
+        last: "Morning light fell on the red rabbit.",
       },
     ],
   },
@@ -1579,18 +1579,18 @@ const languages = {
     endings: [
       {
         title: "バッドエンド",
-        voice: "まだ多くの窓に明かりが残っている。",
-        last: "三度のノック。また黒田荘のエレベーターだ。",
+        voice: "また扉を閉めた。",
+        last: "三度のノック。黒田荘、五十階。",
       },
       {
         title: "ノーマルエンド",
-        voice: "今夜、家に帰れた人もいる。",
-        last: "空き部屋で、まだ誰かが戸を叩いている。",
+        voice: "今度はわかった。",
+        last: "廊下にはまだ待つ人がいる。",
       },
       {
         title: "トゥルーエンド",
-        voice: "全員が外に出た。",
-        last: "夜が明けた。三度目の音は、ついにしなかった。",
+        voice: "みんな帰れた。",
+        last: "朝日が赤いうさぎを照らす。",
       },
     ],
   },
@@ -1990,9 +1990,9 @@ const languages = {
       {"name": "办公楼", "site": "新城大厦", "roles": ["职员", "秘书", "董事长", "清洁工", "技术员", "保安", "会计", "档案员", "经理", "审计员", "快递员", "翻译"], "intro": "打卡机还在为死者打卡。", "warning": "留意左侧的小镜子。", "outside": "走到街上，我们终于听见了雨声。", "waiting": "楼上还有人在打字。", "panel": "SHINJŌ"},
     ],
     endings: [
-      { title: "坏结局", voice: "还有那么多扇窗亮着灯。", last: "又是三声敲门声。我回到了黑田庄的电梯。" },
-      { title: "普通结局", voice: "今晚，有些人回到了家。", last: "空房里还有人在敲门。" },
-      { title: "真结局", voice: "所有人都出来了。", last: "天亮了。第三声敲门声始终没有响起。" },
+      { title: "坏结局", voice: "我又关上了门。", last: "三声敲击。黑田庄，五十楼。" },
+      { title: "普通结局", voice: "这一次我认出了她。", last: "走廊里还有人在等。" },
+      { title: "真结局", voice: "所有人都回家了。", last: "晨光落在红兔子身上。" },
     ],
   },
   ko: {
@@ -2391,9 +2391,9 @@ const languages = {
       {"name": "사무실 빌딩", "site": "신조 타워", "roles": ["회사원", "비서", "사장", "청소원", "기술자", "경비원", "회계사", "기록 담당자", "부장", "감사관", "배달원", "통역사"], "intro": "죽은 직원의 출근 카드에 아직도 시간이 찍힌다.", "warning": "왼쪽 작은 거울을 보라.", "outside": "밖에 나와서야 빗소리가 들렸다.", "waiting": "위층에서 아직도 누군가 타자를 친다.", "panel": "SHINJŌ"},
     ],
     endings: [
-      { title: "배드 엔딩", voice: "아직도 불이 켜진 창문이 많다.", last: "노크 세 번. 다시 구로다장 승강기 안이다." },
-      { title: "노멀 엔딩", voice: "오늘 밤 몇몇은 집에 돌아갔다.", last: "빈방 안에서 누군가 아직도 문을 두드린다." },
-      { title: "진 엔딩", voice: "모두 밖으로 나왔다.", last: "동이 텄다. 세 번째 노크는 끝내 들리지 않았다." },
+      { title: "배드 엔딩", voice: "다시 문을 닫았다.", last: "노크 세 번. 구로다장 50층." },
+      { title: "노멀 엔딩", voice: "이번에는 알아보았다.", last: "복도에는 아직 기다리는 사람들이 있다." },
+      { title: "진 엔딩", voice: "모두 집으로 돌아갔다.", last: "빨간 토끼 위로 아침 햇살이 비친다." },
     ],
   },
 };

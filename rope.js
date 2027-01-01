@@ -447,7 +447,7 @@ function finishRope(lost){
   el("retry").textContent=lost?words.retry:words.replay;
   el("retry").classList.toggle("primary",el("next").hidden);
   if(lost)return showResult();
-  const ending=storyEnding(logbook.latest,words);
+  const ending=logbook.ending(words);
   el("summary").textContent+=" "+words.total(logbook.latest.reduce((n,v)=>n+v,0),!!ending,rescueTotal);
   menuLabel();
   const finale=chapter===innId && el("next").hidden;

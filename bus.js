@@ -495,7 +495,7 @@ function endBus(lost) {
   el("clue").textContent = [lost && (chapter === 7 ? words.rail : words.bus).breach(passengers.length), record && words.bus.newBest]
     .filter(Boolean).join(" ");
   el("next").hidden = !logbook.available(following(chapter));
-  el("epilogue").hidden = chapter!==6 || !busRun.first || !storyEnding(logbook.latest, words);
+  el("epilogue").hidden = chapter!==6 || !busRun.first || !logbook.ending(words);
   el("retry").classList.add("primary");
   el("retry").textContent = words.retry;
   showResult();

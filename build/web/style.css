@@ -2040,6 +2040,34 @@ form button {
 #closeVault {height:44px; width:auto; padding:0 1em; font-size:clamp(12px,1.5vw,17px)}
 #tapes {max-width:1250px; display:grid; margin:auto; grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr)); gap:1.3em 3vw}
 #tapes section {display:grid; grid-template-columns:1fr 1fr; gap:10px}
+#tapes .mainReels {
+  grid-column:1/-1;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  padding-bottom:1.6em;
+  border-bottom:1px solid #7c563e66;
+}
+#tapes .mainReels h3 {color:#e7c7a2;letter-spacing:.09em}
+#tapes .mainReels button:disabled {
+  background:repeating-linear-gradient(110deg,#181619 0 2px,#201e1e 2px 4px);
+}
+#tapes .mainReels button:disabled::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:14% 13%;
+  border-radius:4px;
+  border:1px solid #89775633;
+  background:
+    linear-gradient(#18171a,#252325) center/32% 24% no-repeat,
+    radial-gradient(circle at 23% 50%,#080709 7%,#51463b 7.5% 8%,#211d1d 9% 15%,#100e0e 16% 18%,transparent 19%),
+    radial-gradient(circle at 77% 50%,#080709 7%,#51463b 7.5% 8%,#211d1d 9% 15%,#100e0e 16% 18%,transparent 19%),
+    #100f12;
+  opacity:.64;
+}
+@media(max-width:620px){
+  #tapes .mainReels {grid-template-columns:1fr}
+  #tapes .mainReels button {aspect-ratio:auto;min-height:85px}
+}
 #tapes h3 {grid-column:1/-1;margin:1.3em 0 .1em; font:normal clamp(16px,2vw,24px) Mincho,var(--cjk); letter-spacing:.035em}
 #tapes button {
   position:relative; isolation:isolate; overflow:hidden; height:auto; min-height:110px; aspect-ratio:1.86;

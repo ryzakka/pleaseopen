@@ -407,7 +407,7 @@ function finishShink(lost){
   el("epilogue").hidden=true;
   if(lost)return showResult();
   logbook.complete(shinkId,passengers.length);
-  el("epilogue").hidden=!storyEnding(logbook.latest,words);
+  el("epilogue").hidden=!logbook.ending(words);
   menuLabel();
   playMemory(null,recordChapter(shinkId,passengers,missedFloors.flatMap(s=>s.people)));
 }

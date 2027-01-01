@@ -75,7 +75,7 @@ Promise.all([
   el("makerIcon").decode(),
   ...[
     "shinkansen","shinkCast","shinkSteel","shinkGuests","shinkDead","shinkFaces","shinkCab","shinkRiders","shinkVisitors","shinkAmbush","shinkZero","shinkAttack","shinkClash","shinkObjects","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
-    "inn", "innHaunts", ...Office.sheets, ...Metro.sheets, ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
+    ...LastCall.sheets, "inn", "innHaunts", ...Office.sheets, ...Metro.sheets, ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
     "mine", "miners", "mineFaces",
@@ -466,7 +466,7 @@ function finish(lost) {
   el("clue").hidden = lost;
   if (!lost) {
     menuLabel();
-    const ending = storyEnding(logbook.latest, words);
+    const ending = logbook.ending(words);
     el("epilogue").hidden = !next || !ending;
     el("clue").textContent = missed ? (passengers.length ? c.waiting : c.silence ?? words.silence) : c.outside;
     const total = logbook.latest.reduce((n, v) => n + v, 0);
@@ -1530,10 +1530,10 @@ el("nextShot").onclick = () => {
 el("archiveButton").onclick = openArchive;
 el("closeVault").onclick = () => el("vault").close();
 el("epilogue").onclick = () => {
-  const ending = storyEnding(logbook.latest, words);
+  const ending = logbook.ending(words);
   if (!ending) return;
   el("result").close();
-  playMemory(ending,chapter===6 ? busRun.first : null);
+  playMemory(ending,null);
   lastFrame = performance.now();
   window.communityChat?.scene(state);
   draw();

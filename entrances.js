@@ -665,6 +665,8 @@ function cabinStep(actor, pose, building) {
     return { sheet: "cabinTurn", rect: panicTurns[actor.skin][i], flip, scale: 0.946 };
   }
   if (pose.u < 0.165) return null;
+  if (actor.bio?.traveller)
+    return {sheet:"traveller",rect:[1610,3,300,718],flip,scale:.964};
   const profile = pose.u >= 0.365;
   const rect = roomSteps[building][actor.role][profile ? 0 : 1];
   return { sheet: "turn" + Math.floor(building / 2), rect, flip, scale: 0.964 };

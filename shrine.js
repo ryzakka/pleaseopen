@@ -390,7 +390,7 @@ function finishShrine(lost){
   el("epilogue").hidden=true;
   if(lost)return showResult();
   logbook.complete(shrineId,passengers.length);
-  const ending=storyEnding(logbook.latest,words);
+  const ending=logbook.ending(words);
   el("summary").textContent+=" "+words.total(logbook.latest.reduce((n,v)=>n+v,0),!!ending,rescueTotal);
   menuLabel();
   playMemory(null,recordChapter(shrineId,passengers,missedFloors.flatMap(s=>s.people)));

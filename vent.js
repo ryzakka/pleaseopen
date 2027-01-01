@@ -421,7 +421,7 @@ function finishVent(lost) {
   el("epilogue").hidden=true;
   if(lost) return showResult();
   logbook.complete(ventId,passengers.length);
-  el("epilogue").hidden=!storyEnding(logbook.latest,words);
+  el("epilogue").hidden=!logbook.ending(words);
   menuLabel();
   playMemory(null,recordChapter(ventId,passengers,missedFloors.flatMap(s=>s.people)));
 }

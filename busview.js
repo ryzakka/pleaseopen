@@ -416,6 +416,7 @@ function nightFrame(role, col, pose, flip) {
 }
 
 function riderFrame(a, phase, ghost = false, rear = false, run = false) {
+  if (!ghost && a.bio?.traveller) return travellerFrame(phase,rear);
   const beat = Math.floor(phase) & 3;
   if (rear) return riderPose(a.role, 3, beat >= 2);
   if (ghost) {

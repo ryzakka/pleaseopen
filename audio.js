@@ -1228,6 +1228,38 @@ const fx = (() => {
         play(1240, 1070, 2.5, 0.04, 0, true, master, .47);
       }
     },
+    // Re-use the original field recordings. Every source goes through
+    // the master bus and track(), so a skip cancels even delayed taps.
+    recollection(cue) {
+      if (!ac || muted || cue==="silence") return;
+      const out=inHall(-.14,.28);
+      const fx=(name,volume,delay=0,rate=1,limit=3)=>sample(name,volume,out,{delay,rate,limit});
+      const three=()=>[.52,.95,1.42].forEach(delay=>knock(delay,.135,out));
+      if(cue==="knock")return three();
+      if(cue==="phone"){fx("ring",.24);fx("busy",.12,1.33);three();return}
+      if(["radio","tape","child","pa"].includes(cue)){
+        fx("key",.18,.05);
+        play(1600,840,3.36,.08,.21,true,out,.2);
+        if(cue!=="tape")fx("child",.15,1.06,.93,.55);
+        fx("key",.15,2.24,.82);
+        return;
+      }
+      if(cue==="overload"){
+        for(const at of [.15,.74,1.33,1.92])play(925,925,.39,.045,at,false,out);
+        return;
+      }
+      if(cue==="fire"){
+        play(460,160,4.2,.21,0,true,out,.42);
+        fx("rubble",.32,.4);fx("coughB",.18,1.3);
+        return;
+      }
+      if(cue==="pulse")return [.22,.99,1.81].forEach(t=>play(82,36,.36,.14,t));
+      if(cue==="steps")return ["stepA","stepC","stepB","stepD"].forEach((s,i)=>fx(s,.17+i*.04,.4+i*.64));
+      if(cue==="shut"){fx("slide",.29,.46,.88);knock(1.52,.12);return}
+      const clip={bell:"ding",keys:"keyPair",road:"diesel",rail:"motor",drip:"drip",
+        glass:"ironB",wood:"wood",paper:"key",wind:"stormB",air:"stormC"}[cue];
+      if(clip)fx(clip,cue==="air"?.05:.17,.25,.91);
+    },
     lastKnocks() {
       if (!ac || muted) return;
       for (const delay of [.38,.78,1.18,2.94,3.34,3.74]) knock(delay,.125);

@@ -251,6 +251,7 @@ function railKeys(left = el("openKey"), right = el("key")) {
 }
 
 function villageFrame(actor, step, ghost, running, rear = false) {
+  if (!ghost && actor.bio?.traveller) return travellerFrame(step,rear);
   const pose = rear ? 3 : ghost ? (running ? 5 : 4) : running ? 2 : Math.floor(step) % 2;
   if (actor.cast===17) return metroFrame(actor.role,pose,step);
   const center = [180,411,636,874,1106,1345][pose];

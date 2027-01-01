@@ -53,7 +53,12 @@ function faceMark(actor, frame, phase) {
 }
 // Trim the individual rows to the soles. Different sheets have four
 // front and two rear poses, or three front poses plus an apparition pair.
+function travellerFrame(phase,rear=false) {
+  const x = rear ? 1760 : (Math.floor(phase)&2) ? 1077 : 425;
+  return [art.traveller,x-150,3,300,718,false];
+}
 function castFrame(actor, phase, ghost = false, rear = false) {
+  if (!ghost && actor.bio?.traveller) return travellerFrame(phase,rear);
   const source = actor.cast ?? chapter;
   if (source===officeId) return officeFrame(actor.role,phase,ghost,rear);
   if (source === dollId) return carrierFrame(actor,phase,rear);
