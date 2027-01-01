@@ -2986,7 +2986,7 @@ header > #radio svg {width:19px;height:19px}
   background:linear-gradient(0deg,#0b0807 0%,#0b0807 17%,#0b0807cd 30%,#0b080700 61%),
     radial-gradient(ellipse 82% 69% at 52% 35%,transparent 38%,#080605d6 98%);
 }
-:is(#keeperStory,#naoStory):is(:hover,:focus-visible) {
+:is(#keeperStory,#naoStory):enabled:is(:hover,:focus-visible) {
   border-color:#e6b685;
   box-shadow:inset 0 0 0 3px #070605, inset 0 0 0 4px #af744875;
   outline:none;
@@ -2997,58 +2997,41 @@ header > #radio svg {width:19px;height:19px}
   background:linear-gradient(0deg,#09090c 17%,#09090cd4 30%,#09090c00 61%),
     radial-gradient(ellipse 80% 62% at 52% 35%,#1728372b 29%,#060609ef 98%);
 }
-.storyNumber {
+#naoStory:disabled {cursor:default}
+#naoStory:disabled canvas {filter:grayscale(1) brightness(.55)}
+.storyLock {
   position:absolute;
   top:var(--inset);
-  left:var(--inset);
-  border-left:3px solid #e54b32;
-  padding:.3em .85em;
-  background:#0a0706bd;
-  font-size:.9em;
-  text-transform:uppercase;
-  letter-spacing:.16em;
+  right:var(--inset);
+  width:2.6em;
+  height:2.6em;
+  padding:.48em;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  background:#09090cd6;
+  border:1px solid #c5beb05c;
 }
-#naoStory .storyNumber {border-color:#a69e92}
+#naoStory:enabled .storyLock {display:none}
 .storyName {
   font:clamp(30px,min(4vw,6.8dvh),105px)/1.12 Mincho,var(--cjk),serif;
   text-transform:uppercase;
   letter-spacing:.01em;
 }
-.storyLine {margin:.75em 0 1.7em;text-wrap:balance}
-.storyAction {
-  display:flex;
-  align-items:center;
-  gap:.7em;
-  border-top:1px solid #cbaf8366;
-  padding-top:1.25em;
-  text-transform:uppercase;
-  font-size:.9em;
-  letter-spacing:.11em;
-}
-#keeperAction,#naoStory .storyAction>span:first-child {display:flex;align-items:center;gap:.85em; margin-right:auto;color:#ffdfbf}
-#keeperAction::before,#naoStory .storyAction>span:first-child::before {
-  content:""; border-block:.5em solid transparent;border-left:.83em solid #eb4a31;
-  filter:drop-shadow(0 0 5px #ce3b20a1);
-}
-#naoStory .storyAction {border-color:#c5beb044}
 @media (prefers-reduced-motion:no-preference) {
-  #keeperStory canvas {transition:filter .7s ease-out}
-  #keeperStory:is(:hover,:focus-visible) canvas {filter:sepia(.18) brightness(1.25)}
+  :is(#keeperStory,#naoStory) canvas {transition:filter .7s ease-out}
+  :is(#keeperStory,#naoStory):enabled:is(:hover,:focus-visible) canvas {filter:sepia(.18) brightness(1.25)}
 }
 @media (max-aspect-ratio: 1/1) {
   #stories .layout {gap:1.6dvh;padding-bottom:max(3.5dvh,env(safe-area-inset-bottom))}
   .storyPair {grid-template-columns:1fr;grid-template-rows:repeat(2,1fr)}
   .storyPrint {--inset:clamp(15px,4.6vw,36px);font-size:clamp(12px,3.28vw,18px)}
   .storyName {font-size:clamp(25px,min(7.65vw,4.5dvh),55px)}
-  .storyLine {margin:.35em 0 1em}
-  .storyAction {padding-top:.88em;letter-spacing:.06em}
 }
 @media (max-height:520px) {
   #stories .layout {padding-block:1dvh 4dvh;gap:1.3dvh}
   .storyPrint {--inset:clamp(12px,2.4vw,24px);font-size:clamp(11px,1.55vw,14px)}
   .storyName {font-size:clamp(20px,3.8vw,34px)}
-  .storyLine {margin:.3em 0 .8em}
-  .storyAction {padding-top:.7em;letter-spacing:.04em}
 }
 
 /* Story 02 — the Kuroda service lift */

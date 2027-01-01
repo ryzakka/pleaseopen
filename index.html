@@ -200,7 +200,7 @@
           <img src="assets/ryzakka-credit.png" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="assets/ryzakka-credit-dim.png" alt="" draggable="false" />
         </span>
-        <span class="release">v1.48.0</span>
+        <span class="release">v1.48.1</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -347,23 +347,12 @@
         <div class="storyPair">
           <button id="keeperStory" class="storyPrint" aria-haspopup="dialog" autofocus>
             <canvas id="keeperPortrait" aria-hidden="true"></canvas>
-            <span class="storyNumber"><span data-text="storyLabel"></span> 01</span>
-            <span class="storyName" id="keeperName"></span>
-            <span class="storyLine" data-text="keeperLine"></span>
-            <span class="storyAction">
-              <span id="keeperAction" data-text="select"></span>
-              <span data-text="keeperChapters"></span>
-            </span>
+            <span class="storyName" data-text="keeperTitle"></span>
           </button>
-          <button class="storyPrint" id="naoStory" disabled aria-haspopup="dialog" aria-labelledby="naoName naoStatus">
+          <button class="storyPrint" id="naoStory" disabled aria-haspopup="dialog">
             <canvas id="naoPortrait" aria-hidden="true"></canvas>
-            <span class="storyNumber"><span data-text="storyLabel"></span> 02</span>
             <span class="storyName" id="naoName" data-text="naoTitle"></span>
-            <span class="storyLine" data-text="naoLine"></span>
-            <span class="storyAction">
-              <span data-text="start"></span>
-              <span id="naoStatus"></span>
-            </span>
+            <svg class="storyLock" aria-hidden="true"><use href="#lock"/></svg>
           </button>
         </div>
       </div>

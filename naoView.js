@@ -359,6 +359,7 @@ const NaoStory = (() => {
     if(el("naoSlate").hidden)raf=requestAnimationFrame(naoFrame);
   }
   function start(){
+    if(!room.open || el("naoSlate").hidden || !naoUnlocked())return;
     const retry=v?.phase==="lost";
     v=NaoLift.begin(Math.random,reduced);
     el("naoSlate").hidden=true;
@@ -373,7 +374,7 @@ const NaoStory = (() => {
     raf=requestAnimationFrame(naoFrame);
   }
   function open(){
-    if(!ready)return;
+    if(!ready || !naoUnlocked())return;
     el("stories").close();
     copy=NaoText[document.documentElement.lang];
     let storage;

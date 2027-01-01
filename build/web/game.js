@@ -23,13 +23,9 @@ const languages = {
     arrowMode: "Ketukan arah",
     unavailable: "Buka gim melalui HTTPS untuk memakai kode.",
     selectStory: "Pilih kisah",
-    storyLabel: "Kisah",
     keeperTitle: "Penjaga Pintu",
-    fatherTitle: "Sang Ayah",
-    keeperLine: "Aku mengantar mereka pulang.",
-    naoLine: "Kali ini, aku yang mengetuk.",
     naoTitle: "Nao Mizuno",
-    keeperChapters: "Bab 01–20",
+    naoRequirement: "Selesaikan semua 20 bab Penjaga Pintu untuk membuka kisah Nao.",
     tagline: "Dua puluh bab. Satu janji.\nAntar yang masih hidup pulang.",
     headphones: "Gunakan headphone untuk pengalaman terbaik",
     start: "Mulai bermain",
@@ -439,13 +435,9 @@ const languages = {
     arrowMode: "Ketikan ikut arah",
     unavailable: "Buka permainan melalui HTTPS untuk menggunakan kod.",
     selectStory: "Pilih kisah",
-    storyLabel: "Kisah",
     keeperTitle: "Penjaga Pintu",
-    fatherTitle: "Sang Ayah",
-    keeperLine: "Aku bawa mereka pulang.",
-    naoLine: "Kali ini, aku pula yang mengetuk.",
     naoTitle: "Nao Mizuno",
-    keeperChapters: "Bab 01–20",
+    naoRequirement: "Tamatkan kesemua 20 bab Penjaga Pintu untuk membuka kisah Nao.",
     tagline: "Dua puluh bab. Satu janji.\nBawa yang terselamat pulang.",
     headphones: "Gunakan fon kepala untuk pengalaman terbaik",
     start: "Mula bermain",
@@ -820,13 +812,9 @@ const languages = {
     arrowMode: "Directional taps",
     unavailable: "Open the game over HTTPS to use a code.",
     selectStory: "Select story",
-    storyLabel: "Story",
     keeperTitle: "The Keeper",
-    fatherTitle: "The Father",
-    keeperLine: "I guide them home.",
-    naoLine: "This time, I’m the one knocking.",
     naoTitle: "Nao Mizuno",
-    keeperChapters: "Chapters 01–20",
+    naoRequirement: "Finish all 20 chapters of The Keeper to unlock Nao’s story.",
     tagline: "Twenty chapters. One promise.\nGet the living home.",
     headphones: "Headphones recommended",
     start: "Start game",
@@ -1236,13 +1224,9 @@ const languages = {
     arrowMode: "左右の操作",
     unavailable: "コードを使うにはHTTPSで開いてください。",
     selectStory: "物語を選ぶ",
-    storyLabel: "物語",
     keeperTitle: "扉の番人",
-    fatherTitle: "父親",
-    keeperLine: "みんなを家まで送り届ける。",
-    naoLine: "今度は、私が扉を叩く。",
     naoTitle: "水野奈緒",
-    keeperChapters: "第01章〜第20章",
+    naoRequirement: "「扉の番人」の全20章をクリアすると、奈緒の物語が解放されます。",
     tagline: "二十の章。ひとつの約束。\n生きている人を家に届けろ。",
     headphones: "ヘッドホンでのプレイを推奨します",
     start: "ゲーム開始",
@@ -1652,13 +1636,9 @@ const languages = {
     arrowMode: "方向点击",
     unavailable: "请通过 HTTPS 打开游戏以使用代码。",
     selectStory: "选择故事",
-    storyLabel: "故事",
     keeperTitle: "守门人",
-    fatherTitle: "父亲",
-    keeperLine: "我送他们回家。",
-    naoLine: "这一次，换我来敲门。",
     naoTitle: "水野奈绪",
-    keeperChapters: "第01章至第20章",
+    naoRequirement: "通关「守门人」全部20章后即可解锁奈绪的故事。",
     tagline: "二十章，一个约定。\n送活着的人回家。",
     headphones: "建议佩戴耳机",
     start: "开始游戏",
@@ -2062,13 +2042,9 @@ const languages = {
     arrowMode: "방향 탭",
     unavailable: "코드를 사용하려면 HTTPS로 게임을 열어 주세요.",
     selectStory: "이야기 선택",
-    storyLabel: "이야기",
     keeperTitle: "문지기",
-    fatherTitle: "아버지",
-    keeperLine: "나는 사람들을 집으로 데려다준다.",
-    naoLine: "이번에는 내가 문을 두드릴 차례야.",
     naoTitle: "미즈노 나오",
-    keeperChapters: "제01장–제20장",
+    naoRequirement: "문지기 편의 20개 장을 모두 완료하면 나오의 이야기가 열립니다.",
     tagline: "스무 개의 장, 하나의 약속.\n살아 있는 이들을 집으로 보내세요.",
     headphones: "헤드폰 착용을 권장합니다",
     start: "게임 시작",
@@ -27059,7 +27035,7 @@ function filmstrip(tutorial, current) {
     num.textContent = digits(i + 1);
     button.append(thumb, num);
     const locked = tutorial ? !logbook.lessonAvailable(n) : n!==Journey.id && !logbook.available(n);
-    const cleared = !tutorial && n!==Journey.id && logbook.cleared(n);
+    const cleared = !tutorial && (n===Journey.id ? rideJournal().available() : logbook.cleared(n));
     if (locked) {
       button.disabled = tutorial;
       button.className = "locked";
@@ -27102,13 +27078,18 @@ function chapterRequirement(previous) {
   const requirement = previous === shopId ? words.finishShop : words.finishChapter;
   return requirement(words.chapter(digits(chapterNumber(previous))), chapters[previous].name);
 }
-// Keep the identity from the final scene out of the first playthrough.
+// Unlocking the last ride is not a clearance. Its journal is marked
+// only when the credits finish, for any of the three endings.
+function naoUnlocked() {
+  return logbook.testing || (Journey.ready(campaign,logbook) && rideJournal().available());
+}
+
 function renderStories() {
-  const revealed = Journey.ready(campaign,logbook);
-  el("keeperName").textContent = revealed ? words.fatherTitle : words.keeperTitle;
+  const card=el("naoStory");
+  const unlocked=naoUnlocked();
+  card.disabled=!ready || !unlocked;
+  card.title=unlocked ? "" : words.naoRequirement;
   if (!ready) return;
-  el("naoStory").disabled=false;
-  el("naoStatus").textContent=words.chapter("01");
   // Use two stills from the existing film sheets, without their captions.
   function portrait(id, sheet, columns, row, col) {
     const canvas = el(id);
@@ -38261,6 +38242,7 @@ const NaoStory = (() => {
     if(el("naoSlate").hidden)raf=requestAnimationFrame(naoFrame);
   }
   function start(){
+    if(!room.open || el("naoSlate").hidden || !naoUnlocked())return;
     const retry=v?.phase==="lost";
     v=NaoLift.begin(Math.random,reduced);
     el("naoSlate").hidden=true;
@@ -38275,7 +38257,7 @@ const NaoStory = (() => {
     raf=requestAnimationFrame(naoFrame);
   }
   function open(){
-    if(!ready)return;
+    if(!ready || !naoUnlocked())return;
     el("stories").close();
     copy=NaoText[document.documentElement.lang];
     let storage;

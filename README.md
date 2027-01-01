@@ -147,9 +147,9 @@ dengan gambar diam dan teks yang langsung terbaca.
 ## Sembilan belas bab utama dan satu bab kenangan
 
 Dari beranda, **Mulai bermain** dan **Lanjutkan** membuka **Pilih kisah**.
-Kisah 01, **Penjaga Pintu**, menampilkan pilihan Bab 01–20 dengan bab lanjutan
-yang sudah dipilih. Setelah Bab 20 terbuka, judul kisah berubah menjadi
-**Sang Ayah**. Kisah 02, **Nao Mizuno**, langsung membuka Bab 01,
+**Penjaga Pintu** mencakup Bab 01–20. **Nao Mizuno** baru terbuka setelah
+semua Bab 01–19 selesai dan kredit Bab 20 berakhir, apa pun akhir ceritanya.
+Sesi uji tetap dapat membuka kedua kisah. Bab pertama Nao berjudul
 **Tunggu Ayah di Bawah**. Rekor Nao terpisah dari kisah Ayah dan sesi uji
 tidak mengubahnya. Tunggu penghuni masuk, lalu tutup pintu (Spasi) di setiap
 lantai. Tahan tombol kelinci (↑) untuk menenangkan Nao. Saat pintu macet,

@@ -224,7 +224,7 @@ function filmstrip(tutorial, current) {
     num.textContent = digits(i + 1);
     button.append(thumb, num);
     const locked = tutorial ? !logbook.lessonAvailable(n) : n!==Journey.id && !logbook.available(n);
-    const cleared = !tutorial && n!==Journey.id && logbook.cleared(n);
+    const cleared = !tutorial && (n===Journey.id ? rideJournal().available() : logbook.cleared(n));
     if (locked) {
       button.disabled = tutorial;
       button.className = "locked";
@@ -267,13 +267,18 @@ function chapterRequirement(previous) {
   const requirement = previous === shopId ? words.finishShop : words.finishChapter;
   return requirement(words.chapter(digits(chapterNumber(previous))), chapters[previous].name);
 }
-// Keep the identity from the final scene out of the first playthrough.
+// Unlocking the last ride is not a clearance. Its journal is marked
+// only when the credits finish, for any of the three endings.
+function naoUnlocked() {
+  return logbook.testing || (Journey.ready(campaign,logbook) && rideJournal().available());
+}
+
 function renderStories() {
-  const revealed = Journey.ready(campaign,logbook);
-  el("keeperName").textContent = revealed ? words.fatherTitle : words.keeperTitle;
+  const card=el("naoStory");
+  const unlocked=naoUnlocked();
+  card.disabled=!ready || !unlocked;
+  card.title=unlocked ? "" : words.naoRequirement;
   if (!ready) return;
-  el("naoStory").disabled=false;
-  el("naoStatus").textContent=words.chapter("01");
   // Use two stills from the existing film sheets, without their captions.
   function portrait(id, sheet, columns, row, col) {
     const canvas = el(id);

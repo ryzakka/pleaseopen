@@ -10305,24 +10305,49 @@ test("All ending titles precede the game logo, developer and continuation in eac
   for(const t of [0,4.2,8.6,creditDuration])assert.equal(creditFrame(t).opacity,0);
 });
 
-test("Story selection conceals the father until the final ride is available in every locale", () => {
-  const {campaign} = require("./story.js");
-  const label = {};
-  const ctx = {Journey,campaign,ready:false,el:id=>label[id]??={}};
+test("Nao requires every clearance and a finished Chapter 20, even with an old Nao record",()=>{
+  const {campaign}=require("./story.js");
+  const storage=new Map([["pleaseopen.nao.1","13"]]);
+  const journal=Chronicle.journal({getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)});
+  const card={},canvas={getContext:()=>({drawImage(){}})};
+  const ctx={Journey,campaign,ready:true,rideJournal:()=>journal,
+    el:id=>id==="naoStory"?card:canvas,art:{farewell:{width:90,height:90},nao:{width:60,height:90}}};
   require("node:vm").runInNewContext(require("node:fs").readFileSync(require.resolve("./cinema.js"),"utf8"),ctx);
-  for (const words of Object.values(languages)) {
-    ctx.words=words;
-    assert.notEqual(words.keeperTitle,words.fatherTitle);
-    assert.notEqual(words.selectStory,words.select);
-    for (const gap of campaign) {
-      ctx.logbook={cleared:id=>id!==gap};
-      ctx.renderStories();
-      assert.equal(label.keeperName.textContent,words.keeperTitle);
-    }
-    ctx.logbook={cleared:()=>true};
+  const check=(book,open)=>{
+    ctx.logbook=book;
+    assert.equal(ctx.naoUnlocked(),open);
     ctx.renderStories();
-    assert.equal(label.keeperName.textContent,words.fatherTitle);
+    assert.equal(card.disabled,!open);
+    assert.equal(card.title,open?"":ctx.words.naoRequirement);
+  };
+  const cleared={cleared:()=>true};
+  for(const words of Object.values(languages)){
+    ctx.words=words;
+    assert.ok(words.keeperTitle && words.naoTitle && words.naoRequirement.includes("20"));
+    check(cleared,false);
+    check({testing:true,cleared:()=>false},true);
+    check(cleared,false);
   }
+  for(const cut of [0,1,2]){
+    journal.complete(cut);
+    for(const gap of campaign)check({cleared:id=>id!==gap},false);
+    check(cleared,true);
+  }
+  journal.heard();
+  check(cleared,true);
+  ctx.ready=false;
+  ctx.renderStories();
+  assert.equal(card.disabled,true);
+  assert.equal(storage.get("pleaseopen.nao.1"),"13");
+});
+
+test("Story cards always show only the two names in every locale",()=>{
+  const html=require("node:fs").readFileSync(require.resolve("./index.html"),"utf8");
+  const cards=html.slice(html.indexOf('<div class="storyPair"'),html.indexOf('<dialog id="naoRun"'));
+  assert.deepEqual([...cards.matchAll(/data-text="([^"]+)"/g)].map(m=>m[1]),["keeperTitle","naoTitle"]);
+  assert.equal(cards.replace(/<[^>]+>/g,"").trim(),"");
+  assert.equal(languages.id.keeperTitle,"Penjaga Pintu");
+  assert.equal(languages.id.naoTitle,"Nao Mizuno");
 });
 
 const NaoLift=require("./nao.js");
