@@ -3119,3 +3119,13 @@ header > #radio svg {width:19px;height:19px}
   #naoTitle {font-size:24px}
   #naoPage p,.naoChoices {margin:.56em 0}
 }
+
+/* The two switches stay under the same fingers during the struggle. */
+#naoHands:not(.fight) #naoHold svg,#naoHands.fight canvas {display:none}
+#naoHands.fight #naoHold {color:#87ecc0;background:radial-gradient(#214138,#090e0b)}
+#naoHands.fight #naoHold svg {filter:drop-shadow(0 0 5px #459a76)}
+#naoHands[data-target=left] #naoHold,#naoHands[data-target=right] #naoShut {
+  border-color:currentColor;box-shadow:0 0 13px currentColor,inset 0 0 9px currentColor
+}
+#naoHands[data-target=pause] button {filter:saturate(.25) brightness(.55)}
+#naoLine.aftermath {top:max(11%,calc(var(--top) + 46px));bottom:auto}

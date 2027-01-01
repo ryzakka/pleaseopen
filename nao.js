@@ -39,6 +39,120 @@ const NaoLift = (() => {
     }
     return {start:legs[0].from,end:legs.at(-1).to,sample};
   }
+  // One possible ambush per trip, tied to the runner who actually shoved
+  // a neighbour. True means the left switch, false the right one.
+  function pattern(random){
+    const side=()=>random()<.5;
+    const burst=()=>({keys:Array(random()<.5?4:5).fill(side())});
+    const sequence=()=>{
+      const first=side();
+      return {keys:[first,!first,side(),side(),!first]};
+    };
+    const brace={hold:.72+random()*.32};
+    const middle=side()?[brace,sequence()]:[sequence(),brace];
+    return [burst(),...middle,sequence(),{keys:Array(side()?4:5).fill(false)}]
+      .map((part,i)=>({...part,rest:i===0?0:.34+random()*.2}));
+  }
+  function survivors(call){
+    return call.actors.slice(call.fatal?1:0,(call.fatal?1:0)+(call.rescued||0));
+  }
+  function startFight(v,emit){
+    const rounds=v.call.ambush;
+    const taps=rounds.reduce((n,r)=>n+(r.keys?.length||0),0);
+    const budget=rounds.reduce((n,r)=>n+r.rest+(r.hold||0),0)+taps*.26+(v.soft?5.8:3.65);
+    v.fight={rounds,budget,left:budget,index:0,hit:0,rest:0,down:false,held:0,
+      kick:0,error:0,push:0,beat:0,release:v.soft?.98:.68};
+    v.holding=false;v.fear=1;v.open=.39;v.shake=.85;
+    phase(v,"turn");emit("turn");
+  }
+  function ejected(v,emit){
+    v.ejected=true;v.shake=1;
+    phase(v,"ejected");emit("ejected");
+  }
+  function miss(v,emit){
+    const f=v.fight;
+    f.left=Math.max(0,f.left-.48);
+    f.held=0;f.down=false;f.hit=Math.max(0,f.hit-1);
+    f.error=.48;v.shake=.87;v.flash=.24;
+    emit("wrong");
+    if(!f.left)ejected(v,emit);
+  }
+  function advanceRound(v,emit){
+    const f=v.fight;
+    f.held=0;f.hit=0;f.down=false;
+    f.kick=.28;v.shake=.41;
+    if(++f.index===f.rounds.length){
+      phase(v,"repel");emit("repel");
+    }else{
+      f.rest=f.rounds[f.index].rest;emit("tap");
+    }
+  }
+  function resist(v,left,down,emit){
+    const f=v.fight,part=f.rounds[f.index];
+    if(!down){
+      if(!left||!f.down)return;
+      if(f.held<part.hold)return miss(v,emit);
+      return advanceRound(v,emit);
+    }
+    if(f.rest>0)return miss(v,emit);
+    if(part.hold){
+      if(!left||f.down)return miss(v,emit);
+      f.down=true;emit("tap");return;
+    }
+    if(part.keys[f.hit]!==left)return miss(v,emit);
+    f.side=left?-1:1;f.kick=.17;
+    if(++f.hit===part.keys.length)advanceRound(v,emit);
+    else emit("tap");
+  }
+  function fightTick(v,dt,cue,emit){
+    const f=v.fight,t=v.time;
+    if(v.phase==="turn"){
+      cue(.65,"shove");
+      if(t>=1.45)phase(v,"resist");
+    }else if(v.phase==="resist"){
+      const part=f.rounds[f.index];
+      f.left=Math.max(0,f.left-dt);
+      if(!f.left)return ejected(v,emit);
+      f.rest=Math.max(0,f.rest-dt);
+      f.error=Math.max(0,f.error-dt);
+      f.kick=Math.max(0,f.kick-dt);
+      if(f.down){
+        f.held+=dt;
+        if(f.held>=part.hold&&f.held-dt<part.hold)emit("release");
+        if(f.held>part.hold+f.release)return miss(v,emit);
+      }
+      // Each mistake costs both time and ground. The periodic heave is
+      // cosmetic and never takes a tap away.
+      const progress=(f.index+(part.hold?clamp(f.held/part.hold):f.hit/part.keys.length))/f.rounds.length;
+      f.push+=(progress-f.push)*Math.min(1,dt*10);
+      f.beat-=dt;
+      if(f.beat<=0){
+        f.beat=1+f.left/f.budget*.75;v.shake=.42;emit("strain");
+      }
+    }else if(v.phase==="repel"){
+      v.open=.39+.55*clamp(t/.46)-.58*clamp((t-.57)/.34);
+      cue(.54,"slam");
+      if(t>=.89&&t-dt<.89){v.shake=1;emit("jam")}
+      if(t>=1.64&&!v.call.fatal){
+        v.shake=1;v.flash=.16;
+        v.call.fatal=true;v.call.rescued--;v.saved--;
+        emit("crush");
+      }
+      if(t>=1.64)v.open=.36-.105*clamp((t-1.64)/.19)+.29*clamp((t-2.33)/.35)
+        -.545*clamp((t-3.29)/.61);
+      cue(2.38,"rattle");cue(2.87,"collapseBody");cue(3.29,"close");
+      if(t>=4.18)travel(v,emit);
+    }else if(v.phase==="ejected"){
+      v.open=.39+.61*clamp(t/.4)-clamp((t-.75)/.79);
+      cue(.72,"close");
+      if(t>=2.35)phase(v,"lost");
+    }
+  }
+  function travel(v,emit){
+    const target=v.line[++v.index].floor;
+    v.span=target===50?3.4:1.65+Math.min(1.85,Math.abs(target-v.floor)*.16);
+    v.shake=.66;v.open=0;v.fight=null;phase(v,"travel");emit("travel",v.span,target);
+  }
   function route(random=Math.random) {
     const choose=a=>a[Math.floor(random()*a.length)];
     const shuffle=a=>{
@@ -61,7 +175,7 @@ const NaoLift = (() => {
     const critical=choose(slots.filter(i=>i>0 && queue[i]===1 && ![push,twin].includes(i)));
     const mourn=choose(slots.filter(i=>i>1 && queue[i]<2 && ![push,twin,critical,9,11,13].includes(i)));
     let hall=-1;
-    return calls.map((floor,i)=>{
+    const line=calls.map((floor,i)=>{
       hall=choose([0,1,2].filter(n=>n!==hall));
       const type=floor===50?"echo":floor===1?"lobby":i===11?"father":i===twin?"twin":
         i===mourn?"grief":i===0||i===push?"quiet":
@@ -118,6 +232,8 @@ const NaoLift = (() => {
       return {floor,hall,type,actors,people:queue[i],pusher:i===push,
         taps:type==="echo"?[choose([2,3]),choose([3,4]),choose([2,3])]:null};
     });
+    if(random()<.30)line[crush].ambush=pattern(random);
+    return line;
   }
   function begin(random,soft=false) {
     const line=route(random);
@@ -143,9 +259,14 @@ const NaoLift = (() => {
     if(v.phase==="intro"){emit("cut");enter(v,emit)}
     else if(v.phase==="ending")phase(v,"done");
   }
-  function hold(v,on) {
+  function hold(v,on,emit=()=>{}) {
+    if(v.phase==="resist")return resist(v,true,on,emit);
     if(on&&!["visit","closing","travel","memory","struggle"].includes(v.phase))return;
     v.holding=on;
+  }
+  function cancelHold(v){
+    v.holding=false;
+    if(v.fight){v.fight.down=false;v.fight.held=0}
   }
   function close(v,emit) {
     v.from=v.open;v.sealedAt=v.elapsed;
@@ -155,6 +276,7 @@ const NaoLift = (() => {
     phase(v,"closing");emit("close");
   }
   function press(v,emit=()=>{}) {
+    if(v.phase==="resist")return resist(v,false,true,emit);
     if(v.phase==="struggle"){
       if(v.rest>0){
         v.limit=Math.max(0,v.limit-.23);v.shake=.7;v.flash=.22;emit("wrong");
@@ -183,6 +305,7 @@ const NaoLift = (() => {
     v.shake=Math.max(0,v.shake-dt*1.9);
     v.flash=Math.max(0,v.flash-dt);
     v.hug=clamp(v.hug+(v.holding?3.4:-4.5)*dt);
+    if(v.fight)return fightTick(v,dt,cue,emit);
     if(v.phase==="intro"){
       v.floor=50-Math.round(10*clamp((t-19)/7.8));
       cue(1,"fire");cue(6,"knocks");cue(12,"fire");cue(19,"crowd");cue(25,"overload");
@@ -246,11 +369,8 @@ const NaoLift = (() => {
       case "closing":
         v.elapsed+=dt;
         v.open=v.from*(1-clamp(t/.83));
-        if(t>=.83){
-          const target=v.line[++v.index].floor;
-          v.span=target===50?3.4:1.65+Math.min(1.85,Math.abs(target-v.floor)*.16);
-          v.shake=.66;phase(v,"travel");emit("travel",v.span,target);
-        }
+        if(c.ambush && v.crossed>0 && t>=.51)startFight(v,emit);
+        else if(t>=.83)travel(v,emit);
         break;
       case "travel":{
         const u=clamp(t/v.span);
@@ -273,6 +393,6 @@ const NaoLift = (() => {
       }
     }
   }
-  return {goal,intro,ending,journal,route,begin,skip,press,hold,tick};
+  return {goal,intro,ending,journal,route,begin,skip,press,hold,cancelHold,tick,survivors};
 })();
 if(typeof module!=="undefined")module.exports=NaoLift;

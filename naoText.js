@@ -35,6 +35,11 @@ const NaoText = (() => {
     dawn:"Sampai pagi, tak ada tiga ketukan.|Hingga pagi, tiga ketukan itu tak kedengaran.|Dawn came. The three knocks never did.|朝になっても、三回のノックは聞こえなかった。|天亮了，还是没听见那三声敲门声。|아침이 와도 세 번의 노크는 들리지 않았어.",
     years:"Dua puluh tahun kemudian, aku masih menunggu.|Dua puluh tahun kemudian, aku masih menunggu.|Twenty years later, I’m still waiting.|二十年経った今も、私は待っている。|二十年过去了，我还在等。|20년이 지난 지금도 난 기다리고 있어.",
     lost:"Pintu itu terlambat kututup.|Aku terlambat menutup pintu.|I closed the gate too late.|扉を閉めるのが遅かった。|我关门太迟了。|문을 너무 늦게 닫았어.",
+    out:"Keluar! Biar aku saja!|Keluar! Biar aku seorang!|Get out! I’m going alone!|降りろ！ 俺だけでいい！|滚出去！我一个人走！|내려! 나 혼자 갈 거야!",
+    left:"Dorong kiri|Tolak kiri|Push left|左に押す|向左推|왼쪽으로 밀기",
+    right:"Dorong kanan|Tolak kanan|Push right|右に押す|向右推|오른쪽으로 밀기",
+    trapped:"Dia terjepit pintu… Dia meninggal.|Dia tersepit di pintu… Dia dah mati.|The gate crushed him… He’s dead.|扉に挟まれて…死んじゃった。|他被门夹住了……他死了。|문에 끼어서… 죽었어.",
+    ejected:"Dia mendorongku keluar dari lift barang.|Dia tolak aku keluar dari lif barang.|He pushed me out of the freight lift.|荷物用のエレベーターから突き落とされた。|他把我推出了货梯。|그 사람이 나를 화물용 승강기 밖으로 밀어냈어.",
     saved:"Selamat|Selamat|Rescued|救出|获救|구조",
     best:"Rekor|Rekod|Best|最高記録|最佳纪录|최고 기록"
   };

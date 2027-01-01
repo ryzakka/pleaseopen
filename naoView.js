@@ -153,7 +153,7 @@ const NaoStory = (() => {
   function exitScene(t){
     if(t<6){
       plate(art.daybreak,0,1,2,1.04);
-      const people=v.line.filter(c=>c.rescued).flatMap(c=>c.actors.slice(0,c.rescued));
+      const people=v.line.flatMap(NaoLift.survivors);
       for(const [i,a] of people.entries()){
         const time=t-.15-i*.235;
         if(time<=0)continue;
@@ -221,6 +221,10 @@ const NaoStory = (() => {
     }
     plate(art.naoHall,c.hall,2,2,1,.5,.5,width);
     if(c.hall!==2)embers(v.age,width,c.hall);
+    if(v.fight){
+      if(v.phase==="repel")caught(t);
+      dark(.12+wobble(v.age*27,.085));return;
+    }
     let inCabin;
     // The runner starts behind the neighbour and overtakes at contact.
     const ordered=c.actors.slice().sort((a,b)=>b.path.sample(v.elapsed).left-a.path.sample(v.elapsed).left);
@@ -235,6 +239,72 @@ const NaoStory = (() => {
     dark(.085+wobble(t*11,.023));
     return inCabin;
   }
+  // Nao's hands stay on the camera side of the gate. Only the body in
+  // the doorway goes behind the two sliding leaves.
+  const shoveFrames=[
+    [5,15,367,394],[410,14,406,396],[822,15,432,394],
+    [35,430,350,435],[536,416,174,459],[938,437,207,434],
+    [10,934,444,219],[454,894,284,360],[909,899,340,355]
+  ];
+  function shovePose(n,...args){spriteAt([art.naoForce,...shoveFrames[n]],...args)}
+  const caughtSize=()=>Math.min(390,gap*1.5);
+  function caught(t){
+    if(t<.19)return;
+    const size=caughtSize(),slam=smooth((t-.19)/.38);
+    if(t<.57){
+      shovePose(3,centre+size*.09*(1-slam),520+95*(1-slam),
+        size+160*(1-slam),.1*(1-slam),true);
+    }else if(t<1.68){
+      const effort=smooth((t-.78)*5)*(1-smooth((t-1.59)*14));
+      shovePose(4,centre+wobble(t*23,effort*5),515+wobble(t*28,effort*3),
+        size,.065*(1-slam)+wobble(t*19,effort*.029),true);
+    }else if(t<2.84){
+      const slump=smooth((t-1.68)/.68),fall=clamp((t-2.4)/.44)**2;
+      shovePose(5,centre+size*(-.052+.38*fall),517+size*(.13*slump+.2*fall),
+        size,.025-.1*slump-.93*fall,true);
+    }else{
+      shovePose(6,centre,523,size*(.31+.05*(1-smooth((t-2.84)*9))),0,true);
+    }
+    dark(.13+.47*(1-smooth(Math.abs(t-1.68)*6))+.62*(1-smooth(Math.abs(t-2.84)*7)));
+  }
+  function struggle(t){
+    const f=v.fight,turn=v.phase==="turn",win=v.phase==="repel",loss=v.phase==="ejected";
+    const recoil=win?smooth(t/.2):loss?-smooth(t/.46):0;
+    const windup=v.phase==="resist"&&f.beat<.35&&f.error===0;
+    const heave=turn?smooth((t-.49)/.31):.64+wobble(v.age*6,.16)+f.error*.6
+      -(windup?.26*smooth(1-f.beat/.35):0);
+    const kick=f.kick/.28;
+    const reach=turn?smooth(t/.65):1;
+    const depth=heave-.53*f.push-.31*kick-recoil;
+    const x=centre+wobble(v.age*5,9)+wobble(v.age*31,f.error*12)
+      -(1-reach)*Math.min(w*.91,455);
+    if((!win||t<.19)&&(!loss||t<.66)){
+      const pose=turn&&t<.45?0:(turn&&t<.73||windup)?1:2;
+      const h=414+depth*126;
+      shovePose(pose,x,548+wobble(v.age*11,5)+Math.max(0,h-480)*.62,h,
+        wobble(v.age*4,.025)-.06*(1-reach));
+      dark(.13+wobble(v.age*21,.055));
+    }
+    const guard=turn?smooth((t-.5)/.59):win?1-smooth((t-.17)/.55):loss?1-smooth(t/.52):1;
+    if(guard>0){
+      const h=Math.min(320,w*.69)*(1+.13*kick);
+      for(const side of [-1,1]){
+        const thrust=f.down&&side<0?.24:(side===f.side?.24:.04)*kick;
+        const offset=Math.min(h*.68,w*.34)+wobble(v.age*7+side,5);
+        shovePose(side<0?7:8,centre+side*offset,
+          548+h*(1.04-guard*((w<400?1.16:.83)+thrust)+.13*depth)+wobble(v.age*19+side,6),
+          h,side*(.08+.12*depth));
+      }
+    }
+    if(win)dark(.49*(1-smooth(Math.abs(t-.19)*8)));
+    if(loss){
+      dark(smooth((t-.29)/.37));
+      if(t>=.66){
+        plate(art.naoFire,2,2,2,1+.14*motion*(1-smooth((t-.66)/1.26)),.31,.85);
+        dark(1-smooth((t-.66)/.32)+.72*smooth((t-1.65)/.69));
+      }
+    }
+  }
   function lift(t){
     const x=centre-gap/2,move=v.phase==="travel";
     const bump=move?.36:v.shake;
@@ -243,7 +313,13 @@ const NaoStory = (() => {
     g.save();
     g.translate(wobble(v.age*38,bump*5+fear*2.2),wobble(v.age*51,bump*7+fear*2)-v.hug*24);
     // Keep the jambs upright in portrait. Compress only the folding lattice.
-    const fold=.5*gap*(1-.961*smooth(v.open));
+    let opening=.961*gap*smooth(v.open);
+    // On narrow screens the leaves must stop at his shoulders too.
+    if(v.phase==="repel"&&t>=.57&&t<2.84){
+      const clearance=.34-.105*smooth((t-1.64)/.19);
+      opening=Math.max(opening,caughtSize()*clearance);
+    }
+    const fold=.5*(gap-opening);
     g.drawImage(art.naoCab,462,922,748,19,x,530,gap,36);
     g.save();g.beginPath();g.rect(x,36,gap,495);g.clip();
     const inside=v.open>0 ? hall(t) : null;
@@ -268,7 +344,7 @@ const NaoStory = (() => {
       shade.addColorStop(1,"rgba(44,2,0,"+fear*(.79+wobble(t*6,.14))+")");
       rect(shade);
     }
-    plush(v.hug);
+    if(v.fight)struggle(t);else plush(v.hug);
     if(v.flash>0)rect("rgba(182,31,6,"+v.flash+")");
   }
   function render(){
@@ -300,6 +376,16 @@ const NaoStory = (() => {
       return;
     }
     if(["cough","collapse","shove","weep","wail"].includes(name))return fx.evacuation(name);
+    if(name==="turn"){fx.rattle();fx.gasp(-.45);return}
+    if(name==="strain"){fx.recollection("pulse");fx.gasp(.18);return}
+    if(name==="release")return fx.jamClick(true);
+    if(name==="repel")return fx.evacuation("shove");
+    if(name==="slam")return fx.door(false,.35);
+    if(name==="jam"){fx.rattle();fx.gasp(.06);return}
+    if(name==="crush"){fx.snap();fx.recollection("shut");return}
+    if(name==="rattle")return fx.rattle();
+    if(name==="collapseBody")return fx.evacuation("collapse");
+    if(name==="ejected"){fx.rush();fx.evacuation("shove");return}
     if(name==="foot"){
       if(a.kind==="grief"&&v.time<a.rush)return;
       return fx.step(p.left*.75,a.lane,p.speed>1.5,a.condition==="critical"||
@@ -329,6 +415,8 @@ const NaoStory = (() => {
     if(v.phase==="intro")return introLines.findLast(([s])=>s<=t)?.[1];
     if(v.phase==="ending")return t<5.7?(v.saved?"lobby":"nobody"):t<9.7?(v.pushed?"stayed":"left"):t<13.6?"dawn":"years";
     if(v.phase==="memory")return t<3?"echo":t<6.7?"me":null;
+    if(v.phase==="turn")return "out";
+    if(v.phase==="repel"&&t>=1.84)return "trapped";
     if(v.phase!=="visit")return;
     if(v.call.type==="father")return v.freed?"now":t<2.35?"father":"hold";
     if(v.call.pusher && t>=1 && !v.crossed)return "man";
@@ -343,6 +431,20 @@ const NaoStory = (() => {
   function set(node,text){
     if(node.textContent!==text)node.textContent=text;
   }
+  function fightControls(f){
+    const part=f.rounds[f.index],keys=part.keys,wait=f.rest>0;
+    const left=part.hold||keys[f.hit],burst=keys?.every(key=>key===keys[0]);
+    const icon=wait?"pause":left?"left":"right";
+    const action=wait?"wait":!part.hold?"tap":!f.down?"hold":f.held<part.hold?"keep":"release";
+    el("naoHands").dataset.target=icon;
+    showCue({icon,action,count:!wait&&burst?keys.length-f.hit:null,
+      step:f.index+1,total:f.rounds.length,life:f.left/f.budget,
+      segments:!wait&&burst?keys.length:1,
+      fill:wait?1-f.rest/part.rest:part.hold?f.held/(part.hold+f.release):f.hit/keys.length,
+      band:!wait&&part.hold?part.hold/(part.hold+f.release):null,
+      order:!wait&&keys&&!burst?{keys,taps:f.hit}:null,
+      controlName:wait?null:copy[icon]});
+  }
   function ui(){
     const p=v.phase,c=v.call;
     const cinematic=p==="intro"||p==="ending",play=!cinematic&&p!=="breach";
@@ -353,7 +455,18 @@ const NaoStory = (() => {
       slate();return;
     }
     if((p!=="intro"||v.time>=19)&& !film.paused)film.pause();
-    el("naoHands").hidden=el("naoCount").hidden=!play;
+    const hands=el("naoHands"),fight=p==="resist";
+    hands.hidden=!play||!!v.fight&&!fight;
+    el("naoCount").hidden=!play;
+    if(fight!==hands.classList.contains("fight")){
+      hands.classList.toggle("fight",fight);
+      if(!fight)delete hands.dataset.target;
+      shut.querySelector("use").setAttribute("href",fight?"#cue-right":"#cue-close");
+      rabbit.setAttribute("aria-label",fight?copy.left:copy.hug);
+      shut.setAttribute("aria-label",fight?copy.right:words.close);
+      rabbit.title=fight?copy.left+"  ←":copy.hug+"  ↑";
+      shut.title=fight?copy.right+"  →":words.close+"  ␣";
+    }
     el("naoSkip").hidden=!cinematic;
     const floor=el("naoFloor");
     floor.hidden=!play && !(p==="intro" && v.time>=19 && v.time<33);
@@ -362,11 +475,14 @@ const NaoStory = (() => {
     set(el("naoCount").querySelector("span"),digits(v.saved));
     const text=copy[caption()]||"";
     el("naoLine").hidden=!text;
+    el("naoLine").classList.toggle("aftermath",p==="repel");
     set(el("naoLine"),text);
-    shut.disabled=!(jam||p==="visit"&&v.open===1&&!father);
-    rabbit.classList.toggle("urgent",father||v.fear>.79);
-    rabbit.setAttribute("aria-pressed",String(v.holding));
-    if(jam){
+    shut.disabled=!(fight||jam||p==="visit"&&v.open===1&&!father);
+    rabbit.classList.toggle("urgent",father||!fight&&v.fear>.79);
+    rabbit.setAttribute("aria-pressed",String(fight?v.fight.down:v.holding));
+    if(fight){
+      fightControls(v.fight);
+    }else if(jam){
       const n=c.taps[v.stage],wait=v.rest>0;
       showCue({icon:wait?"pause":"close",action:wait?"wait":"tap",count:wait?null:n-v.hit,
         step:v.stage+1,total:c.taps.length,fill:wait?1-v.rest/.46:v.hit/n,
@@ -383,7 +499,7 @@ const NaoStory = (() => {
     for(const id of ["naoSkip","naoLine","naoFloor","naoCount","naoHands","cadence"])el(id).hidden=true;
     set(el("naoChapter"),words.naoTitle+"   /   "+words.chapter("01"));
     set(el("naoTitle"),copy.title);set(el("naoSite"),copy.place);
-    set(el("naoSetup"),lost?copy.lost:done?copy.years:copy.setup);
+    set(el("naoSetup"),lost?(v.ejected?copy.ejected:copy.lost):done?copy.years:copy.setup);
     for(const id of ["Rule","Calm"]){
       const box=el("nao"+id);
       box.hidden=!!v;
@@ -443,7 +559,7 @@ const NaoStory = (() => {
   }
   function release(){
     grasp=null;keyboard=false;
-    if(v)NaoLift.hold(v,false);
+    if(v)NaoLift.cancelHold(v);
   }
   function back(){
     cancelAnimationFrame(raf);release();
@@ -463,27 +579,29 @@ const NaoStory = (() => {
   };
   document.addEventListener("keydown",e=>{
     if(!room.open||!el("naoSlate").hidden)return;
-    if(e.code==="Space"||e.code==="ArrowUp"){
+    if(e.code==="Space"||e.code==="ArrowUp"||v.phase==="resist"&&["ArrowLeft","ArrowRight"].includes(e.code)){
       e.preventDefault();
       if(e.repeat)return;
-      if(e.code==="Space")NaoLift.press(v,sound);
-      else{keyboard=true;NaoLift.hold(v,true)}
+      if(e.code==="Space"||e.code==="ArrowRight")NaoLift.press(v,sound);
+      else if(!keyboard&&grasp==null){keyboard=e.code;NaoLift.hold(v,true,sound)}
     }else if(e.code==="Enter"&&!el("naoSkip").hidden&&e.target.tagName!=="BUTTON"){
       e.preventDefault();if(!e.repeat)el("naoSkip").click();
     }
   });
   window.addEventListener("keyup",e=>{
-    if(e.code==="ArrowUp"&&keyboard){
-      keyboard=false;if(grasp==null)NaoLift.hold(v,false);
+    if(e.code===keyboard){
+      keyboard=false;if(grasp==null)NaoLift.hold(v,false,sound);
     }
   });
   rabbit.onpointerdown=e=>{
-    if(e.button!==0 || grasp!=null)return;
-    e.preventDefault();grasp=e.pointerId;rabbit.setPointerCapture(grasp);NaoLift.hold(v,true);
+    if(e.button!==0 || grasp!=null || keyboard)return;
+    e.preventDefault();grasp=e.pointerId;rabbit.setPointerCapture(grasp);NaoLift.hold(v,true,sound);
   };
   rabbit.onpointerup=rabbit.onpointercancel=rabbit.onlostpointercapture=e=>{
     if(e.pointerId!==grasp)return;
-    grasp=null;if(!keyboard)NaoLift.hold(v,false);
+    grasp=null;
+    if(e.type==="pointerup")NaoLift.hold(v,false,sound);
+    else NaoLift.cancelHold(v);
   };
   shut.onpointerdown=e=>{
     if(e.button===0){e.preventDefault();NaoLift.press(v,sound)}

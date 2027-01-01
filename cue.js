@@ -1,6 +1,6 @@
 // The same display serves the campaign and rehearsal. Callers supply
 // progress from their own clocks. This layer never handles a press.
-function showCue({icon, action, count, step, total, fill, life, segments, band, order}) {
+function showCue({icon, action, count, step, total, fill, life, segments, band, order, controlName}) {
   const box = el("cadence"), title = el("cadenceCue"), symbol = el("cueSymbol");
   const sequence = el("cueOrder");
   const label = action === "ready" ? words.rail.ready : action === "hide" ? words.inn.hide : words.cadence[action];
@@ -21,7 +21,7 @@ function showCue({icon, action, count, step, total, fill, life, segments, band, 
   }
   const control = ["hand","left"].includes(icon) ? el("railOpen") :
     ["pause","stop"].includes(icon) ? null : closeButton;
-  const name = control?.getAttribute("aria-label");
+  const name = controlName ?? control?.getAttribute("aria-label");
   const accessible = name ? name + " · " + message : message;
   if (title.getAttribute("aria-label") !== accessible) title.setAttribute("aria-label",accessible);
   const steps = step+" / "+total;

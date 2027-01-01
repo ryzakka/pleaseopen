@@ -10400,6 +10400,105 @@ test("Nao's film can be skipped and a quiet stop never closes itself",()=>{
     assert.equal(v.phase,"closing");
   }
 });
+function naoCounter(v){
+  NaoLift.tick(v,1.46);
+  assert.equal(v.phase,"resist");
+  for(const part of v.fight.rounds){
+    NaoLift.tick(v,part.rest+.18);
+    if(part.hold){
+      NaoLift.hold(v,true);
+      NaoLift.tick(v,part.hold+.12);
+      NaoLift.hold(v,false);
+    }else{
+      for(const left of part.keys){
+        NaoLift.tick(v,.25);
+        if(left){NaoLift.hold(v,true);NaoLift.hold(v,false)}
+        else NaoLift.press(v);
+      }
+    }
+  }
+  assert.equal(v.phase,"repel");
+  const events=[];
+  for(let i=0;i<140;i++)NaoLift.tick(v,.03,name=>events.push(name));
+  assert.deepEqual(events,["slam","jam","crush","rattle","collapseBody","close","travel"]);
+}
+test("The ambush varies and belongs only to the selfish runner, at most once",()=>{
+  const orders=new Set(),positions=new Set();
+  let count=0;
+  for(let seed=0;seed<600;seed++){
+    const triggered=NaoLift.route(naoSeed(seed)).filter(c=>c.ambush);
+    assert.ok(triggered.length<=1);
+    for(const c of triggered){
+      count++;
+      assert.equal(c.actors[0].condition,"selfish");
+      assert.ok(!c.pusher);
+      assert.equal(c.ambush.length,5);
+      assert.equal(c.ambush.filter(x=>x.hold).length,1);
+      positions.add(c.ambush.findIndex(x=>x.hold));
+      orders.add(JSON.stringify(c.ambush.map(x=>x.keys)));
+    }
+  }
+  assert.ok(count>135&&count<225&&orders.size>80);
+  assert.deepEqual(positions,new Set([1,2]));
+});
+function naoAmbush(boarded){
+  const v=NaoLift.begin(naoSeed(34));
+  v.index=v.line.findIndex(c=>c.ambush);
+  NaoLift.skip(v);
+  NaoLift.tick(v,boarded?v.call.actors[boarded-1].at+.2:2);
+  assert.equal(v.phase,"visit");
+  NaoLift.press(v);NaoLift.tick(v,1);
+  return v;
+}
+test("Closing early prevents the attack, pushing back spares only a boarded neighbour",()=>{
+  assert.equal(naoAmbush(0).phase,"travel");
+  for(const n of [1,2]){
+    const v=naoAmbush(n),c=v.call;
+    assert.equal(v.phase,"turn");
+    assert.equal(v.saved,n);
+    naoCounter(v);
+    assert.equal(v.phase,"travel");
+    assert.equal(v.saved,n-1);
+    assert.ok(c.fatal&&!v.fight);
+    assert.deepEqual(NaoLift.survivors(c),c.actors.slice(1,n));
+    NaoLift.tick(v,v.span);assert.equal(v.call,v.line[v.index]);
+  }
+});
+test("Mistakes, tapping through rests and mistimed releases cost time. Cancelling cannot win",()=>{
+  const v=naoAmbush(2);
+  NaoLift.tick(v,1.5);
+  const f=v.fight;
+  const tap=left=>{if(left){NaoLift.hold(v,true);NaoLift.hold(v,false)}else NaoLift.press(v)};
+  tap(f.rounds[0].keys[0]);assert.equal(f.hit,1);
+  tap(!f.rounds[0].keys[1]);assert.equal(f.hit,0);assert.ok(f.left<f.budget);
+  while(!f.rounds[f.index].hold){
+    f.rounds[f.index].keys.forEach(tap);
+    const time=f.left;
+    tap(true);assert.ok(time>f.left&&f.hit===0);
+    NaoLift.tick(v,f.rest+.1);
+  }
+  const step=f.index,hold=f.rounds[step].hold;
+  NaoLift.hold(v,true);NaoLift.tick(v,hold+.1);NaoLift.cancelHold(v);
+  assert.ok(!f.down&&f.index===step&&!f.held);
+  for(const time of [.1,hold+f.release+.01]){
+    const before=f.left;
+    NaoLift.hold(v,true);NaoLift.tick(v,time);NaoLift.hold(v,false);
+    assert.ok(f.left<before-time-.4&&!f.down&&f.index===step);
+  }
+});
+test("Timeout or blind tapping ejects Nao without saving a new record",()=>{
+  for(const spam of [true,false]){
+    const v=naoAmbush(2);
+    NaoLift.tick(v,1.5);
+    if(spam)for(let i=0;i<60;i++)NaoLift.press(v);
+    else NaoLift.tick(v,v.fight.budget);
+    assert.equal(v.phase,"ejected");
+    NaoLift.tick(v,2.4);
+    assert.ok(v.ejected&&!v.call.fatal&&v.phase==="lost");
+    const journal=NaoLift.journal();
+    journal.finish(v);assert.equal(journal.best,null);
+  }
+});
 test("All 13 can board through manual presses, including after the reversal and the rabbit hold",()=>{
   for(let run=0;run<80;run++){
     const v=NaoLift.begin(naoSeed(run),run%2===0);
@@ -10430,12 +10529,15 @@ test("All 13 can board through manual presses, including after the reversal and 
         NaoLift.press(v);
       }
       assert.equal(v.phase,"closing");
-      NaoLift.tick(v,1);assert.equal(v.phase,"travel");
+      NaoLift.tick(v,1);
+      if(c.ambush)naoCounter(v);
+      assert.equal(v.phase,"travel");
       NaoLift.tick(v,v.span);
     }
     assert.equal(v.phase,"ending");
     assert.equal(v.pushed,!leaveMan);
-    assert.equal(v.saved,leaveMan?12:13);
+    assert.equal(v.saved,13-Number(leaveMan)-Number(v.line.some(c=>c.ambush)));
+    assert.equal(v.line.flatMap(NaoLift.survivors).length,v.saved);
     assert.equal(v.saved,v.line.reduce((sum,c)=>sum+(c.rescued||0),0));
     NaoLift.skip(v);assert.equal(v.phase,"done");
   }
