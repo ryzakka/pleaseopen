@@ -80,6 +80,9 @@ const LastCall = (() => {
   // translation. Keep the three knocks and the farewell on the music cues.
   const commonHolds=[6.2,4.2,4.2,6.2,6.2,5,4.4,4.2,5.4,5.6,7.5];
   const closingHolds=[[6.1,4.6],[4.2,5.7,4.2,4.9],[4.4,5.6,4.3,4.2]];
+  function endingNotes(code,index){
+    return cuts[index].map(row=>shot(code,row,label(code,["bad","normal","true"][index])));
+  }
   function finale(code,ending,total) {
     const title=label(code,["bad","normal","true"][ending.index]);
     const tag=ending.title+"   /   "+ending.total+" / "+total;
@@ -150,6 +153,6 @@ const LastCall = (() => {
     }
     g.restore();
   }
-  return {sheets,label,fragment,finale,project,memento};
+  return {sheets,label,fragment,finale,endingNotes,project,memento};
 })();
 if(typeof module!=="undefined")module.exports=LastCall;

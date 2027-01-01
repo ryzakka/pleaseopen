@@ -10053,6 +10053,7 @@ test("All 19 doors wait for manual opening, the full thanks, and a fresh close b
   advance(100);
   assert.equal(press("close"),undefined);
   assert.equal(press("exit"),"walk");
+  assert.equal(advance(82),"tribute");
   assert.equal(advance(82),"end");
 });
 test("Every locale has two distinct memories per chapter and all farewell prompts",()=>{
@@ -10094,10 +10095,62 @@ test("The ride score overlaps three looping movements, then plays the exit once 
   await loaded();
   assert.match(started.at(-1).buffer.url,/giliran-ayah/);
   assert.equal(started.at(-1).loop,false);
+  context.currentTime+=82;
+  music.tribute();
+  await loaded();
+  assert.match(started.at(-1).buffer.url,/pulang-sendiri/);
+  assert.equal(started.at(-1).loop,false);
   music.stop();
   assert.ok(started.every(track=>track.stopped<context.currentTime+.3));
   context.currentTime+=200;
   music.tick(19);
   await loaded();
-  assert.equal(started.length,6);
+  assert.equal(started.length,7);
+});
+
+const Chronicle=require("./chronicle.js");
+test("Only a completed ride opens the timeline and the menu memory is consumed just once",()=>{
+  const saved=new Map([["pleaseopen.chapters.2","untouched"],["pleaseopen.endings.1","[150,null,398]"]]);
+  const storage={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
+  const journal=Chronicle.journal(storage);
+  assert.equal(journal.available(),false);
+  assert.equal(journal.heard(),false);
+  assert.equal(saved.size,2);
+  assert.ok(journal.complete());
+  const reloaded=Chronicle.journal(storage);
+  assert.ok(reloaded.available() && reloaded.pending());
+  assert.ok(reloaded.heard());
+  assert.equal(journal.pending(),false);
+  assert.equal(journal.complete(),false);
+  assert.equal(Chronicle.journal(storage).heard(),false);
+  assert.equal(saved.get("pleaseopen.chapters.2"),"untouched");
+  assert.equal(saved.get("pleaseopen.endings.1"),"[150,null,398]");
+  assert.equal(saved.size,3);
+  const rehearsal=Chronicle.journal();
+  assert.equal(rehearsal.available(),false);
+  const denied=Chronicle.journal({getItem(){throw Error()},setItem(){throw Error()}});
+  assert.ok(denied.complete() && denied.available() && denied.heard());
+});
+test("Timeline uses the actual ending branches, with no locked panel or title in any language",()=>{
+  const script=require("./lastcall.js");
+  for(const [lang,pack] of Object.entries(require("./languages.js"))){
+    const text=Chronicle.copy(lang);
+    assert.equal(text.notes.length,20);
+    assert.ok([...Object.values(text),...text.notes].every(Boolean));
+    for(let mask=0;mask<8;mask++){
+      const endings=[0,1,2].map(index=>mask & (1<<index)?{index}:null);
+      const pages=Chronicle.pages(lang,pack,endings,script);
+      assert.equal(pages.length,13);
+      assert.equal(pages.filter(p=>p.branch).length,endings.filter(Boolean).length);
+      assert.equal(pages.at(-1).panel,"smile");
+      for(const [i,page] of pages.slice(8,11).entries()){
+        if(!endings[i])assert.deepEqual(page,{locked:true,date:"ABC"[i],title:pack.locked});
+        else{
+          const real=script.finale(lang,{index:i,title:"",time:"06.30",total:0},398);
+          assert.equal(page.line,real.slice(11,-1).map(s=>s.line).join(" "));
+          assert.equal(page.title,real.at(-1).line);
+        }
+      }
+    }
+  }
 });

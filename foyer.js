@@ -379,6 +379,8 @@ function mountFoyer() {
     previous=now;
     const elapsed=Math.min(.12,dt);
     seconds+=elapsed;
+    // Keep the foyer still until Nao's farewell has faded.
+    if(homeGreeting(elapsed))return;
     const event=schedule.tick(elapsed,fx.foyerCue);
     if (event || lastEvent || !motion.matches) paint(event,seconds,motion.matches);
 
@@ -389,6 +391,7 @@ function mountFoyer() {
     if (visible===running) return;
     running=visible;
     fx.foyerRoom(visible);
+    resetGreeting(visible);
     if (!visible) {
       cancelAnimationFrame(request);
       schedule.interrupt();

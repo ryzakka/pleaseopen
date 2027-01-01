@@ -2,7 +2,7 @@
 const Journey=(()=>{
   const id=19;
   const ready=(order,book)=>order.length===19 && (book.testing || order.every(book.cleared));
-  const length={opening:2.25,approach:7.2,listen:11.6,closing:2.4,travel:2.6,walk:82};
+  const length={opening:2.25,approach:7.2,listen:11.6,closing:2.4,travel:2.6,walk:82,tribute:82};
   function visit(order,library,expected){
     return order.map((c,index)=>{
       const good=library.get(c,true), bad=library.get(c,false);
@@ -54,7 +54,8 @@ const Journey=(()=>{
         if(v.time>=length.travel){v.index++;return enter(v,v.index===19?"knocks":"waiting")}
         break;
       case "knocks":if(v.time>=3.4)return enter(v,"waiting");break;
-      case "walk":if(v.time>=length.walk)return enter(v,"end");break;
+      case "walk":if(v.time>=length.walk)return enter(v,"tribute");break;
+      case "tribute":if(v.time>=length.tribute)return enter(v,"end");break;
     }
   }
   return {id,ready,visit,begin,press,tick,length};

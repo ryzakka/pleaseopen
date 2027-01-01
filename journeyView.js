@@ -25,7 +25,7 @@ function beginJourney(from){
   if(from==="result")goHome();
   if(from==="story")el("story").close();
   const dialog=el("lastRide"),copy=rideCopy();
-  dialog.classList.remove("finished");
+  el("finalCard").hidden=true;
   const visits=Journey.visit(campaign,filmLibrary(),c=>{
     const slot=scoreSlot(c);
     return slot<0 || milestones[c] ? undefined : logbook.latest[slot]===targets[slot];
@@ -56,6 +56,7 @@ function endJourney(){
   music?.stop();
   fx.stopEffects();
   dialog.close();
+  dialog.classList.remove("tribute","creditRoll");
   tools.hidden=true;
   el("game").after(tools);
   if(el("vault").open)el("archiveRide").focus({preventScroll:true});
@@ -65,7 +66,7 @@ function fitJourney(r){
   const w=dialog.clientWidth,h=dialog.clientHeight;
   if(!w || !h)return;
   const f=r.layout=cabinLayout(w,h),s=f.scale;
-  const outside=v.stage==="walk" || v.stage==="end";
+  const outside=v.stage==="walk" || v.stage==="tribute";
   dialog.classList.toggle("compact",f.tall);
   dialog.classList.toggle("departed",outside);
   function place(id,[x,y,width,height]){
@@ -95,12 +96,12 @@ function rideCue(r,action){
     r.music?.leave();
     fitJourney(r);
   }
-  if(action==="end")r.music?.stop();
+  if(action==="tribute")startTribute(r);
+  if(action==="end")finishTribute();
 }
 function rideKey(key){
   const r=farewell;
   if(!r)return;
-  if(key==="exit" && r.v.stage==="end")return endJourney();
   rideCue(r,Journey.press(r.v,key));
 }
 function rideFrame(now){
@@ -110,6 +111,7 @@ function rideFrame(now){
     const dt=r.last?Math.min(.2,(now-r.last)/1000):0;
     const v=r.v;
     rideCue(r,Journey.tick(v,dt));
+    if(r!==farewell)return;
     r.music?.tick(v.index);
     if(v.stage==="approach" || (v.stage==="walk" && v.time<10)){
       const step=Math.floor(v.time/(v.stage==="walk"?.86:.59));
@@ -144,13 +146,13 @@ function rideWords(r){
     if(time>61 && time<69)return ["",copy.thanks];
     if(time>70 && time<78)return ["",copy.home];
   }
-  if(stage==="end")return ["",copy.last];
   return ["",""];
 }
 function renderJourney(r){
   const {v,visits,copy,dialog}=r,{index,stage,time}=v;
   const visit=visits[index];
-  const walking=stage==="walk",end=stage==="end",intro=stage==="intro";
+  if(stage==="tribute")return showTribute(r);
+  const walking=stage==="walk",intro=stage==="intro";
   const text=(id,value)=>{if(el(id).textContent!==value)el(id).textContent=value};
   text("rideTitle",!visit || intro ? copy.title : chapters[visit.c].name);
   text("rideStamp",words.chapter(!visit || intro?"20":digits(index+1))+" · 05:"+digits(30+Math.floor(index/2)));
@@ -160,16 +162,14 @@ function renderJourney(r){
   text("rideLine",line);
   el("rideCaption").hidden=!line && !who;
   const close=stage==="thanks",open=stage==="waiting";
-  el("rideKeys").hidden=walking || end || stage==="leave";
+  el("rideKeys").hidden=walking || stage==="leave";
   el("rideOpen").disabled=!open;
   el("rideOpen").classList.toggle("lit",open);
   el("rideClose").disabled=!visit || (!close && !["opening","approach","listen"].includes(stage));
   el("rideClose").classList.toggle("lit",close);
-  el("stepOut").hidden=!end && stage!=="leave";
-  text("stepOut",end?words.menu:copy.exit);
-  dialog.classList.toggle("finished",end);
-  el("rideCurtain").style.opacity=end?1:walking?rideEase((time-76)/6):0;
-  if(end)return;
+  el("stepOut").hidden=stage!=="leave";
+  text("stepOut",copy.exit);
+  el("rideCurtain").style.opacity=walking?rideEase((time-76)/6):0;
   if(walking)walkHome(r);
   else rideLanding(r);
   r.present();
@@ -358,7 +358,7 @@ document.addEventListener("keydown",e=>{
   if(!farewell || e.altKey || e.metaKey || e.ctrlKey)return;
   const stage=farewell.v.stage;
   const key={ArrowLeft:"open",ArrowRight:"close",Space:stage==="waiting"?"open":
-    stage==="leave" || stage==="end"?"exit":"close"}[e.code];
+    stage==="leave"?"exit":"close"}[e.code];
   if(!key || (e.code==="Space" && tools.contains(e.target)))return;
   e.stopPropagation();e.preventDefault();
   if(!e.repeat)rideKey(key);

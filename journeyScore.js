@@ -2,9 +2,9 @@
 // keeps the current track looping until its successor can fade in.
 function journeyScore(context,master) {
   const urls=["assets/satu-perjalanan.mp3","assets/yang-tertinggal.mp3",
-    "assets/cahaya-di-lobi.mp3","assets/giliran-ayah.mp3"];
+    "assets/cahaya-di-lobi.mp3","assets/giliran-ayah.mp3","assets/pulang-sendiri.mp3"];
   const loaded=new Map(),active=new Set();
-  let nowPlaying,closed=false,final=false,waiting=false;
+  let lastMovement=false,nowPlaying,closed=false,final=false,waiting=false;
   function load(i) {
     if(!loaded.has(i))loaded.set(i,fetch(urls[i]).then(r=>{
       if(!r.ok)throw Error("Missing journey music");
@@ -26,13 +26,13 @@ function journeyScore(context,master) {
   async function play(i,tries=0,closing=false){
     waiting=true;
     const buffer=await load(i);
-    if(closed || (final && !closing))return;
+    if(closed || (final && !closing) || (lastMovement && i!==4))return;
     if(!buffer){
-      if(tries<2)return play(i===3?2:(i+1)%3,tries+1,closing);
+      if(i!==4 && tries<2)return play(i===3?2:(i+1)%3,tries+1,closing);
       waiting=false;return;
     }
     const now=context.currentTime,source=context.createBufferSource(),level=context.createGain();
-    source.buffer=buffer;source.loop=i!==3;
+    source.buffer=buffer;source.loop=i<3;
     const overlap=nowPlaying ? (final?2.6:5) : .4;
     retire(nowPlaying,overlap);
     level.gain.setValueAtTime(0,now);
@@ -56,7 +56,8 @@ function journeyScore(context,master) {
       if(!waiting && nowPlaying && context.currentTime>=nowPlaying.change)
         play((nowPlaying.i+1)%3);
     },
-    leave(){final=true;play(3,0,true)},
+    leave(){final=true;play(3,0,true);load(4)},
+    tribute(){lastMovement=true;play(4,0,true)},
     stop(){
       if(closed)return;
       closed=true;

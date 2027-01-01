@@ -532,6 +532,15 @@ const fx = (() => {
         humGain.gain.setTargetAtTime(0, now, .04);
       }
     },
+    outsideLift(){
+      if(!ac)return;
+      humGain.gain.setTargetAtTime(0,ac.currentTime,.35);
+      passage.gain.setTargetAtTime(.025,ac.currentTime,.18);
+    },
+    homecoming(){
+      if(!ac || !foyerMix || muted || ac.state!=="running")return false;
+      return sample("child",.17,foyerMix,{rate:.95,group:"homecoming"});
+    },
     foyerCue(name, side) {
       if (!foyerMix || ac.state !== "running") return;
       if (name === "hum" || name === "quiet")

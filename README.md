@@ -339,12 +339,30 @@ Di setiap lantai, ketuk **Buka** (←), dengarkan sampai ucapan terima kasih
 selesai, lalu ketuk **Tutup** (→). Jika terlalu dini, tangan penumpang
 menahan pintu dan percakapan dilanjutkan. Di lobi, pilih **Keluar**.
 Spasi menjalankan tindakan sesuai tahap. Perjalanan berlangsung sekitar
-sepuluh menit dan bisa dimainkan kembali. Musik mengalun selama menunggu.
+dua belas menit dan bisa dimainkan kembali. Musik mengalun selama menunggu.
 
 Simpan data situs yang lama. Akses menggunakan catatan kelulusan yang
 sama dengan kampanye, termasuk ambang lama bus dan kereta. Nama, pasangan
 dan ingatan diambil dari film yang telah disimpan. Jika suatu bab belum
 memiliki rekaman, seorang tokoh dari lokasinya tampil tanpa nama.
+
+### Perpisahan dan lini waktu
+
+Setelah keluar dari lift, tunggu sampai logo Please Open dan Ryzakka selesai.
+Lini waktu terbuka otomatis. Pilih peristiwa di sisi kiri, atau geser deretan
+peristiwa di bawah foto pada ponsel. Di **Jejak yang tertinggal** ada 18
+nomor untuk meninjau petunjuk tiap lokasi. Tombol panah, Home, dan End
+berpindah antarperistiwa. Cabang di bawah Bab 19 hanya membuka akhir yang
+pernah diperoleh. Bab 20 merupakan kenangan bersama di luar ketiga cabang.
+
+Selesai menonton membuka **Arsip → Lini waktu**. Penanda baru
+`pleaseopen.farewell.1` mencatat selesainya perpisahan dan sapaan di beranda. Teks sapaan hadir bersama
+tawa kecil dari bank audio Yomi. Musik *Pulang Sendiri* mengiringi adegan
+pemakaman hingga logo studio. Saat suara dimatikan, sapaan bersuara menunggu
+sampai pemain kembali ke beranda dengan suara aktif.
+Versi 1.41 belum merekam selesainya perjalanan ini. Pemain lama dengan 19 bab
+selesai dapat langsung memutar Bab 20 dari Arsip. Tidak perlu mengulang
+kampanye. Mode uji dan sesi tanpa penyimpanan menggunakan penanda sementara.
 
 ## Hentian dan akhir bab
 
