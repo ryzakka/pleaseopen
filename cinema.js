@@ -272,6 +272,8 @@ function renderStories() {
   const revealed = Journey.ready(campaign,logbook);
   el("keeperName").textContent = revealed ? words.fatherTitle : words.keeperTitle;
   if (!ready) return;
+  el("naoStory").disabled=false;
+  el("naoStatus").textContent=words.chapter("01");
   // Use two stills from the existing film sheets, without their captions.
   function portrait(id, sheet, columns, row, col) {
     const canvas = el(id);

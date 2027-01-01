@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-build="125" lang="id">
+<html data-build="128" lang="id">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -30,9 +30,9 @@
     <link rel="icon" href="favicon-32.png?v=cf3ff766e7bca93c" type="image/png" sizes="32x32" />
     <link rel="icon" href="icon.svg?v=2fdca377b930168f" type="image/svg+xml" sizes="any" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=e932a97d6299a360" sizes="180x180" />
-    <link rel="stylesheet" href="style.css?v=4c383d233ec80fbc" />
+    <link rel="stylesheet" href="style.css?v=c5fef2a6b72cab8b" />
     <script defer src="textures.js?v=970d34ac669594df"></script>
-    <script defer src="game.js?v=575f6472efc5c1e7"></script>
+    <script defer src="game.js?v=47cf2b08324e3dc5"></script>
     <script defer src="realtime.js?v=8e9be2ec05bae802"></script>
     <script defer src="chat.js?v=e386c36ce8bd9604"></script>
     <script defer src="update.js?v=169b1a73d2df465d"></script>
@@ -205,7 +205,7 @@
           <img src="ryzakka-credit.png?v=0c485e2bb5028878" alt="Ryzakka" draggable="false" />
           <img class="creditDim" src="ryzakka-credit-dim.png?v=ad93dd4110f3b858" alt="" draggable="false" />
         </span>
-        <span class="release">v1.47.0</span>
+        <span class="release">v1.48.0</span>
         <span class="studioSite">ryzakka.blogspot.com <svg aria-hidden="true"><use href="#external"/></svg></span>
       </a>
     </dialog>
@@ -360,17 +360,44 @@
               <span data-text="keeperChapters"></span>
             </span>
           </button>
-          <div class="storyPrint" id="naoStory" role="group" aria-disabled="true" aria-labelledby="naoName naoStatus">
+          <button class="storyPrint" id="naoStory" disabled aria-haspopup="dialog" aria-labelledby="naoName naoStatus">
             <canvas id="naoPortrait" aria-hidden="true"></canvas>
             <span class="storyNumber"><span data-text="storyLabel"></span> 02</span>
             <span class="storyName" id="naoName" data-text="naoTitle"></span>
             <span class="storyLine" data-text="naoLine"></span>
             <span class="storyAction">
-              <svg aria-hidden="true"><use href="#lock"/></svg>
-              <span id="naoStatus" data-text="comingSoon"></span>
+              <span data-text="start"></span>
+              <span id="naoStatus"></span>
             </span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="naoRun" aria-labelledby="naoName">
+      <canvas id="naoView" aria-hidden="true"></canvas>
+      <video id="naoFilm" data-src="tiga-ketukan.mp4?v=569650dccbf69b67" preload="none" muted playsinline hidden></video>
+      <div id="naoSlate">
+        <div id="naoPage">
+          <div id="naoChapter"></div>
+          <h2 id="naoTitle"></h2>
+          <div id="naoSite"></div>
+          <p id="naoSetup"></p>
+          <p id="naoRule"></p>
+          <p id="naoCalm"></p>
+          <div id="naoRecord"></div>
+          <div class="naoChoices">
+            <button id="naoPlay" autofocus></button>
+            <button id="naoBack" data-text="backLabel"></button>
           </div>
         </div>
+      </div>
+      <button id="naoSkip" data-text="skip" hidden></button>
+      <div id="naoFloor" hidden></div>
+      <div id="naoCount" hidden><span></span><small>/13</small></div>
+      <div id="naoLine" hidden></div>
+      <div id="naoHands" hidden>
+        <button id="naoHold"><canvas width="92" height="112" aria-hidden="true"></canvas></button>
+        <button id="naoShut" data-label="close"><svg aria-hidden="true" viewBox="0 0 28 28"><use href="#cue-close"/></svg></button>
       </div>
     </dialog>
     <dialog id="story" class="archive" data-label="select">

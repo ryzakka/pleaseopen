@@ -10324,3 +10324,122 @@ test("Story selection conceals the father until the final ride is available in e
     assert.equal(label.keeperName.textContent,words.fatherTitle);
   }
 });
+
+const NaoLift=require("./nao.js");
+function naoSeed(seed){
+  return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/2**32);
+}
+test("Nao always meets the man, the double and the false father, without losing a resident slot",()=>{
+  const routes=new Set(),men=new Set();
+  for(let i=1;i<=500;i++){
+    const calls=NaoLift.route(naoSeed(i));
+    assert.equal(calls[0].floor,40);
+    assert.equal(calls.at(-1).floor,1);
+    assert.equal(calls.reduce((sum,c)=>sum+c.people,0),13);
+    assert.equal(calls.filter(c=>c.pusher).length,1);
+    assert.equal(calls.find(c=>c.pusher).actors[0].role,7);
+    men.add(calls.find(c=>c.pusher).floor);
+    routes.add(calls.map(c=>c.floor).join(","));
+    for(const kind of ["father","echo","twin"])assert.equal(calls.filter(c=>c.type===kind).length,1);
+    for(const [j,c] of calls.entries()){
+      if(j){
+        assert.notEqual(c.hall,calls[j-1].hall);
+        if(c.type==="echo")assert.deepEqual([calls[j-1].floor,c.floor],[10,50]);
+        else assert.ok(c.floor<calls[j-1].floor);
+      }
+      for(const [k,a] of c.actors.entries()){
+        assert.equal(a.kind==="person",k<c.people);
+        if(k)assert.ok(a.at-c.actors[k-1].at>=2);
+        assert.equal(a.path.sample(a.start).left,a.kind==="father"?5:16);
+        assert.equal(a.path.sample(a.at).left,0);
+      }
+    }
+  }
+  assert.ok(routes.size>450 && men.size>15);
+});
+test("Nao's film can be skipped and a quiet stop never closes itself",()=>{
+  for(const skip of [true,false]){
+    const v=NaoLift.begin();
+    NaoLift.press(v);NaoLift.hold(v,true);assert.equal(v.phase,"intro");assert.ok(!v.holding);
+    if(skip)NaoLift.skip(v);else NaoLift.tick(v,NaoLift.intro);
+    assert.equal(v.floor,40);
+    NaoLift.press(v);assert.equal(v.phase,"visit");
+    NaoLift.tick(v,80);
+    assert.equal(v.saved,1);assert.equal(v.phase,"visit");
+    assert.equal(v.fear,1);
+    NaoLift.hold(v,true);NaoLift.tick(v,1);
+    assert.ok(v.fear<.5&&v.hug===1);
+    NaoLift.press(v);assert.ok(!v.holding);
+    assert.equal(v.phase,"closing");
+  }
+});
+test("All 13 can board through manual presses, including after the reversal and the rabbit hold",()=>{
+  for(let run=0;run<80;run++){
+    const v=NaoLift.begin(naoSeed(run),run%2===0);
+    const leaveMan=run%3===0;
+    NaoLift.skip(v);
+    for(const c of v.line.slice(0,-1)){
+      assert.equal(v.call,c);
+      if(c.type==="echo"){
+        NaoLift.tick(v,8);
+        assert.equal(v.phase,"struggle");
+        for(const [i,n] of c.taps.entries()){
+          if(i){
+            const limit=v.limit;
+            NaoLift.press(v);
+            assert.ok(v.limit<limit&&v.hit===0);
+            NaoLift.tick(v,.5);
+          }
+          for(let k=0;k<n;k++){NaoLift.tick(v,.24);NaoLift.press(v)}
+        }
+      }else{
+        if(c.type==="father"){
+          NaoLift.tick(v,2);NaoLift.press(v);
+          assert.equal(v.phase,"visit");
+          NaoLift.hold(v,true);NaoLift.tick(v,.6);NaoLift.hold(v,false);
+          assert.ok(!v.freed);
+          NaoLift.hold(v,true);NaoLift.tick(v,.6);assert.ok(v.freed);
+        }else NaoLift.tick(v,c.people&&!(c.pusher&&leaveMan)?c.actors[c.people-1].at+.18:1.4);
+        NaoLift.press(v);
+      }
+      assert.equal(v.phase,"closing");
+      NaoLift.tick(v,1);assert.equal(v.phase,"travel");
+      NaoLift.tick(v,v.span);
+    }
+    assert.equal(v.phase,"ending");
+    assert.equal(v.pushed,!leaveMan);
+    assert.equal(v.saved,leaveMan?12:13);
+    assert.equal(v.saved,v.line.reduce((sum,c)=>sum+(c.rescued||0),0));
+    NaoLift.skip(v);assert.equal(v.phase,"done");
+  }
+});
+test("Nao cannot hug away an intruder or ignore the stuck gate",()=>{
+  for(const kind of ["twin","father","echo"]){
+    const v=NaoLift.begin();
+    v.index=v.line.findIndex(c=>c.type===kind);
+    NaoLift.skip(v);NaoLift.hold(v,true);NaoLift.tick(v,kind==="echo"?8:v.call.actors.at(-1).at);
+    if(kind==="echo")NaoLift.tick(v,9);
+    assert.equal(v.phase,"breach");NaoLift.tick(v,2);
+    assert.equal(v.phase,"lost");
+  }
+});
+test("Nao's journal preserves the best completed rescue separately, even at zero",()=>{
+  const entries=new Map([["father","unchanged"]]);
+  const store={setItem:(k,v)=>entries.set(k,v),getItem:k=>entries.get(k)};
+  const j=NaoLift.journal(store);
+  assert.equal(j.best,null);
+  j.finish({phase:"lost",saved:13});assert.equal(j.best,null);
+  for(const saved of [0,11,6])j.finish({phase:"done",saved});
+  assert.equal(NaoLift.journal(store).best,11);
+  assert.equal(entries.get("father"),"unchanged");
+  assert.equal(entries.size,2);
+  assert.equal(NaoLift.journal(undefined).best,null);
+});
+test("All six language packs include the full Nao timeline and controls",()=>{
+  const text=require("./naoText.js");
+  assert.deepEqual(Object.keys(text).sort(),Object.keys(languages).sort());
+  for(const pack of Object.values(text)){
+    assert.deepEqual(Object.keys(pack),Object.keys(text.id));
+    assert.ok(Object.values(pack).every(s=>s?.trim()));
+  }
+});

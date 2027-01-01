@@ -1,0 +1,447 @@
+// Nao sees the same 12 m corridor from roughly a metre above the floor.
+// Render before the same 15-bit display pass as the original campaign.
+const NaoStory = (() => {
+  const room=el("naoRun"),film=el("naoFilm"),screen=el("naoView");
+  const frame=document.createElement("canvas"),g=frame.getContext("2d",{alpha:false});
+  const cue=el("cadence"),shut=el("naoShut"),rabbit=el("naoHold");
+  const height=540;
+  frame.height=height;
+  let w,centre,gap,present,v,book,copy,last,raf,grasp,keyboard;
+  const motion=reduced?0:1;
+  const wobble=(a,b=1)=>Math.sin(a)*motion*b;
+  const rect=(color,x=0,y=0,width=w,h=height)=>{
+    g.fillStyle=color;g.fillRect(x,y,width,h);
+  };
+  function fit(){
+    if(!room.open)return;
+    const ratio=room.clientWidth/room.clientHeight;
+    w=frame.width=Math.round(height*Math.min(3,Math.max(.38,ratio)));
+    centre=w/2;gap=Math.min(w*.86,458);
+    present=makeDisplay(screen,frame,w/600,true);
+    render();
+  }
+  new ResizeObserver(fit).observe(room);
+  function plate(img,n=0,cols=2,rows=2,zoom=1,focus=.5,mid=.5,width=w){
+    const sw=(img.videoWidth||img.width)/cols,sh=(img.videoHeight||img.height)/rows;
+    const k=Math.max(width/(sw-6),height/(sh-6))*zoom;
+    const a=width/k,b=height/k;
+    g.drawImage(img,n%cols*sw+3+(sw-6-a)*focus,Math.floor(n/cols)*sh+3+(sh-6-b)*mid,a,b,
+      centre-width/2,0,width,height);
+  }
+  function dark(a){if(a>0)rect("rgba(3,2,3,"+clamp(a)+")")}
+  function spriteAt([sheet,sx,sy,sw,sh,mirror],x,base,h,tilt=0,shadow=false){
+    const width=h*sw/sh;
+    g.save();g.translate(x,base);
+    if(shadow){
+      g.beginPath();g.ellipse(0,-h*.018,width*.48,h*.039,0,0,2*Math.PI);
+      g.fillStyle="#030204c7";g.fill();
+      g.save();g.scale(1,-.58);g.globalAlpha*=.13;
+      g.drawImage(sheet,sx,sy,sw,sh,-width/2,-h,width,h);
+      g.restore();
+    }
+    g.rotate(tilt);
+    if(mirror)g.scale(-1,1);
+    g.drawImage(sheet,sx,sy,sw,sh,-width/2,-h,width,h);
+    g.restore();
+  }
+  function cut(n){
+    return [art.naoRabbit,...[
+      [0,60,508,413],[516,1,505,472],[1134,5,360,465],
+      [170,490,201,534],[663,490,194,534],[1029,490,502,534]
+    ][n]];
+  }
+  function plush(hug,base=0){
+    const squeeze=smooth(hug);
+    const size=Math.min(w*.56,226)*(1+.54*squeeze);
+    const tremor=wobble(v.age*34,v.fear**3*4);
+    const x=centre+wobble(v.age*2,3)+tremor;
+    const y=height+size*(.65-.49*squeeze+base)+wobble(v.age*3.1,3)+tremor;
+    // Both grips share the same eye line while the fingers tighten.
+    if(hug<1){
+      g.save();g.globalAlpha=1-squeeze;
+      spriteAt(cut(0),x,y,size,-.025);g.restore();
+    }
+    if(hug>0){
+      g.save();g.globalAlpha=squeeze;
+      spriteAt(cut(1),x,y+size*.09,size*1.09,.012);
+      g.restore();
+    }
+  }
+  function light(x,y,r,a){
+    const tint=g.createRadialGradient(x,y,0,x,y,r);
+    tint.addColorStop(0,"rgba(254,87,16,"+a+")");
+    tint.addColorStop(1,"rgba(201,41,7,0)");
+    rect(tint,x-r,y-r,r*2,r*2);
+  }
+  function embers(t,width,hall){
+    const side=hall===1?1:-1;
+    const x=centre+side*width*.33;
+    light(x,253,width*.51,.16+wobble(t*9,.045)+wobble(t*17,.026));
+    for(let i=1;i<39;i++){
+      const u=(i*.618+t*(.18+.09*Math.sin(i)))%1;
+      const px=x+width*(Math.sin(i*17)*.092+wobble(i+t,.045)-side*u*.2);
+      rect("rgba(255,147,62,"+(.8*(1-u))+")",px,394-u*413,1+i%2,1+i%4);
+    }
+  }
+  function intro(t){
+    g.save();
+    if(t<19){
+      if(film.readyState>=2 && !film.seeking && Math.abs(film.currentTime-t)>.38 && film.seekable.length)
+        film.currentTime=t;
+      if(film.readyState>=2 && Math.abs(film.currentTime-t)<.55)
+        plate(film,0,1,1,1,.5);
+      else plate(art.returning,t<4?3:t<8?5:4,3,3,1+motion*t*.009);
+    }else if(t<30){
+      const panic=smooth((t-25)/5);
+      g.translate(wobble(t*5,3+panic*6),wobble(t*8,3+panic*3));
+      g.rotate(wobble(t*3,.008+panic*.011));
+      plate(art.naoFire,0,2,2,1.1+(t-19)*.023,.56,.34);
+      dark(panic*(.18+wobble(t*26,.15)));
+    }else if(t<33.25){
+      const p=smooth((t-30)/.7);
+      g.translate(centre,270);g.rotate((p-1)*motion*.34);g.translate(-centre,-270);
+      const z=1.18+.82*(1-p);
+      plate(art.naoFire,1,2,2,z,.51);
+      const panel=Math.max(w,810)*z*.28*smooth((t-31.35)/1.73);
+      for(const sign of [-1,1]){
+        g.save();g.translate(centre,0);g.scale(sign,1);
+        g.drawImage(art.naoFire,1430,5,100,499,Math.max(0,Math.max(w,810)*z*.28-panel),0,panel,540);
+        g.restore();
+      }
+    }else if(t<36.5)plate(art.naoFire,2,2,2,1+motion*(t-33)*.05,.29,.84);
+    else{
+      const step=t-36.5;
+      g.translate(wobble(step*7,4),wobble(step*14,4));
+      plate(art.naoHall,step<2.5?1:3,2,2,1.06+motion*.095*(step%2.5),.5,.46);
+      embers(t,w,step<2.5?1:0);
+      plush(.16,.04);
+    }
+    g.restore();
+    const cutAt=Math.min(...[0,19,30,33.25,36.5,39,43].map(k=>Math.abs(k-t)));
+    dark(1-cutAt*2.8);
+  }
+  function person(role,phase,back=false){
+    return role<4?castFrame({cast:0,role},phase,false,back):human(role===7?0:role-3,phase,back);
+  }
+  function exitScene(t){
+    if(t<6){
+      plate(art.daybreak,0,1,2,1.04);
+      const people=v.line.filter(c=>c.rescued).flatMap(c=>c.actors.slice(0,c.rescued));
+      for(const [i,a] of people.entries()){
+        const time=t-.15-i*.235;
+        if(time<=0)continue;
+        const scale=390/(.64+time*1.56);
+        const side=(i%2?1:-1)*(.24+i%3*.07);
+        spriteAt(person(a.role,time*5,true),centre+side*(gap*.39+scale),255+scale,scale*1.68,wobble(time*7,.024),true);
+      }
+    }else if(t<13.6){
+      plate(art.naoFire,3,2,2,1+.016*motion*(t-6));
+      spriteAt(cut(3),centre,515,197,0,true);
+      if(v.pushed)spriteAt(person(7,0,true),centre-90,524,308,0,true);
+    }else plate(art.returning,1,3,3,1+motion*(t-13.6)*.05,.59);
+    dark(1-Math.min(...[0,6,13.6,18].map(k=>Math.abs(k-t)))*1.65);
+  }
+  function traveller(a,time){
+    const p=a.path.sample(time);
+    const adult=a.kind!=="twin",safe=a.kind==="person";
+    const phase=p.contacts*2;
+    const roll=wobble(Math.PI*p.contacts,1);
+    const scale=582/(1.83+p.left*.75);
+    const exit=safe?smooth((time-a.at)/.54):0;
+    const size=scale*(adult?(a.role===2?1.56:1.77):1.09)*(1+exit*.47);
+    const x=centre+a.lane*(scale*.32+exit*(gap*.66+size*.32))+roll*size*.012;
+    const y=260+scale*(1.04+exit*.8)+wobble(phase*Math.PI,scale*.012);
+    const tilt=roll*(safe?.016:.033);
+    const role={ash:0,guard:3,smoke:1,father:1}[a.kind];
+    const kneel=a.kind==="father"&&!v.freed&&time<a.path.start;
+    const pose=safe?person(a.role,phase):a.kind==="twin"?cut(4):
+      kneel?cut(5):castFrame({cast:0,role},phase,true);
+    g.save();
+    g.globalAlpha=(.72+.28*p.u)*smooth((time-a.start)/.42);
+    spriteAt(pose,x,y,kneel?size*(.69+wobble(time*3,.006)):size,kneel?wobble(time*2,.018):tilt,true);
+    if(a.kind==="smoke" || a.kind==="twin"){
+      g.globalAlpha*=.2;
+      spriteAt(pose,x+size*.09*roll,y,size,tilt*.5);
+    }
+    g.restore();
+    if(safe && exit>0 && exit<1)return ()=>spriteAt(pose,x,y,size,tilt);
+  }
+  function hall(t){
+    const c=v.call;
+    const width=Math.max(540,gap);
+    if(c.type==="echo"){
+      if(v.phase==="memory"){
+        plate(art.returning,t<4.9?5:4,3,3,1.02+motion*t*.035,.52,.53,width);
+        dark(smooth((t-6.9)/.75));
+      }else{
+        plate(art.naoHall,0,2,2,1,.5,.5,width);embers(v.age,width,0);
+        const near=1-v.limit/v.budget;
+        spriteAt(cut(4),centre,433+near*147,206+near**2*375,wobble(t*10,.025),true);
+        dark(.24+wobble(t*18,.12));
+      }
+      return;
+    }
+    plate(art.naoHall,c.hall,2,2,1,.5,.5,width);
+    if(c.hall!==2)embers(v.age,width,c.hall);
+    let inCabin;
+    for(const a of [...c.actors].reverse()){
+      if(v.elapsed<a.start || v.elapsed>a.at+.55)continue;
+      if(v.phase==="closing" && a.kind==="person" && a.at>v.sealedAt && a.at<=v.elapsed)continue;
+      inCabin=traveller(a,v.elapsed)||inCabin;
+    }
+    dark(.085+wobble(t*11,.023));
+    return inCabin;
+  }
+  function lift(t){
+    const x=centre-gap/2,move=v.phase==="travel";
+    const bump=move?.36:v.shake;
+    const fear=v.fear**3;
+    g.drawImage(art.naoCab,0,835,1672,106,0,480,w,60);
+    g.save();
+    g.translate(wobble(v.age*38,bump*5+fear*2.2),wobble(v.age*51,bump*7+fear*2)-v.hug*24);
+    // Keep the jambs upright in portrait. Compress only the folding lattice.
+    const fold=.5*gap*(1-.961*smooth(v.open));
+    g.drawImage(art.naoCab,462,922,748,19,x,530,gap,36);
+    g.save();g.beginPath();g.rect(x,36,gap,495);g.clip();
+    const inside=v.open>0 ? hall(t) : null;
+    g.restore();
+    const span=Math.min(462,Math.max(92,x*1.87));
+    g.drawImage(art.naoCab,462-span,0,span,941,0,0,x+.6,540);
+    g.drawImage(art.naoCab,1210,0,span,941,w-x-.6,0,x+.6,540);
+    g.drawImage(art.naoCab,462,0,374,941,x-.5,0,fold+1,540);
+    g.drawImage(art.naoCab,836,0,374,941,w-x-fold-.5,0,fold+1,540);
+    if(move){
+      const shaft=(t/v.span*2.5)%1;
+      rect("#0605096b",x,36,gap,495);
+      rect("#08070899",x,36+shaft*441,gap,54);
+    }
+    g.drawImage(art.naoCab,462,0,748,63,x,0,gap,36);
+    if(inside)inside();
+    dark(.065+bump*.095+wobble(v.age*13,.024));
+    g.restore();
+    if(fear>.01){
+      const shade=g.createRadialGradient(centre,260,48,centre,260,Math.max(246,w*.56));
+      shade.addColorStop(0,"#21010100");
+      shade.addColorStop(1,"rgba(44,2,0,"+fear*(.79+wobble(t*6,.14))+")");
+      rect(shade);
+    }
+    plush(v.hug);
+    if(v.flash>0)rect("rgba(182,31,6,"+v.flash+")");
+  }
+  function render(){
+    if(!present)return;
+    rect("#060506");
+    if(!v){
+      plate(art.naoHall,1,2,2,1,.78,.61);
+      spriteAt(cut(3),w*.755,553,385,0,true);
+    }else if(v.phase==="intro")intro(v.time);
+    else if(v.phase==="ending")exitScene(v.time);
+    else if(v.phase==="breach"){
+      const n={smoke:0,twin:2,guard:1,ash:3,father:0,echo:2}[v.call.type];
+      const sw=art.scares.width/2,sh=art.scares.height/2;
+      const k=Math.max(w/sw,540/sh)*(1.03+motion*(.31*smooth(v.time*3)+.04*Math.sin(v.time*59)));
+      Fright.portrait(g,v.time,art.scares,n%2*sw,(n>>1)*sh,sw,sh,
+        centre-sw*k/2+wobble(v.time*51,8),270-sh*k*.47,sw*k,sh*k);
+      dark(smooth((v.time-1.24)*2.1));
+    }else if(v.phase==="lost")plate(art.naoFire,2,2,2,1,.31,.85);
+    else if(v.phase==="done")plate(art.returning,1,3,3,1,.64);
+    else lift(v.time);
+    present();
+  }
+
+  function sound(name,a,p){
+    if(name==="cut"||name==="black"){fx.stopEffects();film.pause();return}
+    if(name==="travel"){
+      fx.motor({duration:a,ramp:.3,coast:a-.5,mass:.85});
+      if(p===50)fx.recollection("pulse");
+      return;
+    }
+    if(name==="foot")return fx.step(p.left*.75,a.lane,p.speed>1.5);
+    if(name==="board")return fx.board(a.lane,false,true);
+    if(name==="open"||name==="close")return fx.door(name==="open",name==="open"?.92:.83);
+    if(name==="lost")return fx.alarm(null,["twin","echo"].includes(a)?0:2);
+    if(name==="crowd"){fx.recollection("steps");fx.recollection("pulse");fx.gasp(.3);return}
+    if(name==="fall"){fx.rattle();fx.recollection("shut");return}
+    if(name==="breath")return fx.recollection("pulse");
+    if(name==="cry")return fx.gasp(-.22);
+    if(name==="laugh")return fx.toyLaugh(.5);
+    if(name==="call"){fx.recollection("pulse");fx.gasp(.6);return}
+    if(name==="snap")return fx.snap();
+    if(name==="rush")return fx.rush();
+    if(name==="tap")return fx.jamClick(true);
+    if(name==="wrong")return fx.rattle();
+    if(name==="exit")return fx.recollection("steps");
+    if(name==="dawn")return fx.recollection("wind");
+    fx.recollection(name==="knocks"?"knock":name);
+  }
+  const introLines=[[.6,"promise"],[5,"knock"],[11,"smile"],[16,""],[19.4,"crowd"],
+    [25,"overload"],[30.25,"shove"],[33.5,"alone"],[37,"other"],[42,""]];
+  function caption(){
+    const t=v.time;
+    if(v.phase==="intro")return introLines.findLast(([s])=>s<=t)?.[1];
+    if(v.phase==="ending")return t<5.7?(v.saved?"lobby":"nobody"):t<9.7?(v.pushed?"stayed":"left"):t<13.6?"dawn":"years";
+    if(v.phase==="memory")return t<3?"echo":t<6.7?"me":null;
+    if(v.phase!=="visit")return;
+    if(v.call.type==="father")return v.freed?"now":t<2.35?"father":"hold";
+    if(v.call.pusher && t>=1 && !v.crossed)return "man";
+    if(!v.index)return v.crossed?"shut":"wait";
+    if(v.fear>.79&&!v.holding && v.call.type==="quiet")return "breathe";
+    if(v.call.type==="quiet" && v.crossed===v.call.people)return "shut";
+  }
+  function set(node,text){
+    if(node.textContent!==text)node.textContent=text;
+  }
+  function ui(){
+    const p=v.phase,c=v.call;
+    const cinematic=p==="intro"||p==="ending",play=!cinematic&&p!=="breach";
+    const father=p==="visit"&&c.type==="father"&&!v.freed;
+    const jam=p==="struggle";
+    if(p==="done"||p==="lost"){
+      if(!logbook.testing)book.finish(v);
+      slate();return;
+    }
+    if((p!=="intro"||v.time>=19)&& !film.paused)film.pause();
+    el("naoHands").hidden=el("naoCount").hidden=!play;
+    el("naoSkip").hidden=!cinematic;
+    const floor=el("naoFloor");
+    floor.hidden=!play && !(p==="intro" && v.time>=19 && v.time<33);
+    set(floor,digits(v.floor));
+    floor.classList.toggle("alarm",p==="memory"||jam);
+    set(el("naoCount").querySelector("span"),digits(v.saved));
+    const text=copy[caption()]||"";
+    el("naoLine").hidden=!text;
+    set(el("naoLine"),text);
+    shut.disabled=!(jam||p==="visit"&&v.open===1&&!father);
+    rabbit.classList.toggle("urgent",father||v.fear>.79);
+    rabbit.setAttribute("aria-pressed",String(v.holding));
+    if(jam){
+      const n=c.taps[v.stage],wait=v.rest>0;
+      showCue({icon:wait?"pause":"close",action:wait?"wait":"tap",count:wait?null:n-v.hit,
+        step:v.stage+1,total:c.taps.length,fill:wait?1-v.rest/.46:v.hit/n,
+        life:v.limit/v.budget,segments:wait?1:n});
+      shut.classList.toggle("wait",wait);
+    }else{
+      cue.hidden=true;shut.classList.remove("wait");
+    }
+  }
+  function slate(){
+    const lost=v?.phase==="lost",done=v?.phase==="done";
+    film.pause();fx.stopEffects();
+    el("naoSlate").hidden=false;
+    for(const id of ["naoSkip","naoLine","naoFloor","naoCount","naoHands","cadence"])el(id).hidden=true;
+    set(el("naoChapter"),words.naoTitle+"   /   "+words.chapter("01"));
+    set(el("naoTitle"),copy.title);set(el("naoSite"),copy.place);
+    set(el("naoSetup"),lost?copy.lost:done?copy.years:copy.setup);
+    for(const id of ["Rule","Calm"]){
+      const box=el("nao"+id);
+      box.hidden=!!v;
+      set(box,copy[id.toLowerCase()]);
+    }
+    set(el("naoRecord"),v?copy.saved+"   "+v.saved+" / "+NaoLift.goal:
+      book.best==null?"":"✓  "+copy.best+"   "+book.best+" / "+NaoLift.goal);
+    set(el("naoPlay"),lost?words.retry:done?words.replay:words.start);
+    el("naoPlay").focus({preventScroll:true});
+    el("naoSlate").scrollTop=0;
+  }
+  function advance(dt){
+    if(!room.open||!el("naoSlate").hidden)return;
+    while(dt>0){
+      const step=Math.min(.033,dt);
+      NaoLift.tick(v,step,sound);
+      dt-=step;
+    }
+    render();ui();
+  }
+  function naoFrame(now){
+    if(!room.open||!el("naoSlate").hidden)return;
+    if(!document.hidden)advance(Math.min(.16,(now-last)/1000));
+    last=now;
+    if(el("naoSlate").hidden)raf=requestAnimationFrame(naoFrame);
+  }
+  function start(){
+    const retry=v?.phase==="lost";
+    v=NaoLift.begin(Math.random,reduced);
+    el("naoSlate").hidden=true;
+    fx.init();fx.building(9);
+    if(retry)NaoLift.skip(v,sound);
+    else{
+      if(!film.src)film.src=film.dataset.src;
+      film.currentTime=0;
+      film.play().catch(()=>{}); // The same shots are also available as stills.
+    }
+    last=performance.now();advance(0);
+    raf=requestAnimationFrame(naoFrame);
+  }
+  function open(){
+    if(!ready)return;
+    el("stories").close();
+    copy=NaoText[document.documentElement.lang];
+    let storage;
+    try{if(!logbook.testing)storage=localStorage}catch{}
+    book=NaoLift.journal(storage);
+    v=null;
+    room.append(tools,cue);tools.hidden=false;
+    rabbit.setAttribute("aria-label",copy.hug);
+    rabbit.title=copy.hug+"  ↑";
+    shut.title=words.close+"  ␣";
+    rabbit.firstElementChild.getContext("2d").drawImage(...cut(2),4,0,84,112);
+    room.showModal();slate();fit();
+  }
+  function release(){
+    grasp=null;keyboard=false;
+    if(v)NaoLift.hold(v,false);
+  }
+  function back(){
+    cancelAnimationFrame(raf);release();
+    film.pause();film.removeAttribute("src");film.load();fx.stopEffects();fx.pause();
+    tools.hidden=cue.hidden=true;
+    el("game").after(tools);el("hint").before(cue);
+    room.close();chooseStory();
+    el("naoStory").focus();
+  }
+  el("naoCount").prepend(el("count").firstElementChild.cloneNode(true));
+  el("naoStory").onclick=open;
+  el("naoPlay").onclick=start;
+  el("naoBack").onclick=back;
+  room.oncancel=e=>{e.preventDefault();back()};
+  el("naoSkip").onclick=()=>{
+    NaoLift.skip(v,sound);advance(0);
+  };
+  document.addEventListener("keydown",e=>{
+    if(!room.open||!el("naoSlate").hidden)return;
+    if(e.code==="Space"||e.code==="ArrowUp"){
+      e.preventDefault();
+      if(e.repeat)return;
+      if(e.code==="Space")NaoLift.press(v,sound);
+      else{keyboard=true;NaoLift.hold(v,true)}
+    }else if(e.code==="Enter"&&!el("naoSkip").hidden&&e.target.tagName!=="BUTTON"){
+      e.preventDefault();if(!e.repeat)el("naoSkip").click();
+    }
+  });
+  window.addEventListener("keyup",e=>{
+    if(e.code==="ArrowUp"&&keyboard){
+      keyboard=false;if(grasp==null)NaoLift.hold(v,false);
+    }
+  });
+  rabbit.onpointerdown=e=>{
+    if(e.button!==0 || grasp!=null)return;
+    e.preventDefault();grasp=e.pointerId;rabbit.setPointerCapture(grasp);NaoLift.hold(v,true);
+  };
+  rabbit.onpointerup=rabbit.onpointercancel=rabbit.onlostpointercapture=e=>{
+    if(e.pointerId!==grasp)return;
+    grasp=null;if(!keyboard)NaoLift.hold(v,false);
+  };
+  shut.onpointerdown=e=>{
+    if(e.button===0){e.preventDefault();NaoLift.press(v,sound)}
+  };
+  shut.onclick=e=>{if(!e.detail)NaoLift.press(v,sound)};
+  window.addEventListener("blur",release);
+  document.addEventListener("visibilitychange",()=>{
+    if(!room.open)return;
+    last=performance.now();
+    if(document.hidden){release();film.pause()}
+    else if(v?.phase==="intro"&&v.time<19)film.play().catch(()=>{});
+  });
+  for(const name of ["contextmenu","selectstart","dragstart","gesturestart","gesturechange","dblclick"])
+    room.addEventListener(name,e=>e.preventDefault(),{passive:false});
+})();

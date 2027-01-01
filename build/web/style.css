@@ -2986,13 +2986,13 @@ header > #radio svg {width:19px;height:19px}
   background:linear-gradient(0deg,#0b0807 0%,#0b0807 17%,#0b0807cd 30%,#0b080700 61%),
     radial-gradient(ellipse 82% 69% at 52% 35%,transparent 38%,#080605d6 98%);
 }
-#keeperStory:is(:hover,:focus-visible) {
+:is(#keeperStory,#naoStory):is(:hover,:focus-visible) {
   border-color:#e6b685;
   box-shadow:inset 0 0 0 3px #070605, inset 0 0 0 4px #af744875;
   outline:none;
 }
 #naoStory {border-color:#4f4c48;color:#c8c2b6; background:#09090c}
-#naoStory canvas {object-position:53% 50%;filter:grayscale(.85) brightness(.69)}
+#naoStory canvas {object-position:53% 50%;filter:sepia(.12) brightness(.97)}
 #naoStory::before {
   background:linear-gradient(0deg,#09090c 17%,#09090cd4 30%,#09090c00 61%),
     radial-gradient(ellipse 80% 62% at 52% 35%,#1728372b 29%,#060609ef 98%);
@@ -3025,8 +3025,8 @@ header > #radio svg {width:19px;height:19px}
   font-size:.9em;
   letter-spacing:.11em;
 }
-#keeperAction {display:flex;align-items:center;gap:.85em; margin-right:auto;color:#ffdfbf}
-#keeperAction::before {
+#keeperAction,#naoStory .storyAction>span:first-child {display:flex;align-items:center;gap:.85em; margin-right:auto;color:#ffdfbf}
+#keeperAction::before,#naoStory .storyAction>span:first-child::before {
   content:""; border-block:.5em solid transparent;border-left:.83em solid #eb4a31;
   filter:drop-shadow(0 0 5px #ce3b20a1);
 }
@@ -3049,4 +3049,79 @@ header > #radio svg {width:19px;height:19px}
   .storyName {font-size:clamp(20px,3.8vw,34px)}
   .storyLine {margin:.3em 0 .8em}
   .storyAction {padding-top:.7em;letter-spacing:.04em}
+}
+
+/* Story 02 — the Kuroda service lift */
+#naoRun {
+  --inset:max(16px,3.5vmin,env(safe-area-inset-left),env(safe-area-inset-right));
+  --foot:max(16px,4vmin,env(safe-area-inset-bottom));
+  --knob:clamp(64px,13vmin,120px);
+  --top:max(14px,3vmin,env(safe-area-inset-top));
+  width:100vw;height:100dvh;max-width:none;max-height:none;
+  padding:0;margin:0;border:0;outline:none;overflow:hidden;background:#060506;
+}
+#naoRun,#naoRun * {touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#naoRun::after {content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(transparent 0 2px,#0001 2px 3px);z-index:4}
+#naoView {width:100%;height:100%;display:block;image-rendering:pixelated}
+#naoRun .tools {position:absolute;top:var(--top);left:var(--inset);right:auto;gap:5px;z-index:5}
+#naoRun .tools button {width:42px;height:42px;background:#0c090967;border-color:#d3c8b740}
+#naoRun #naoSlate {
+  position:absolute;inset:0;display:flex;align-items:safe center;overflow:auto;touch-action:pan-y;
+  background:linear-gradient(90deg,#040405fc,#090707de 35%,transparent 82%),linear-gradient(0deg,#0504078c,transparent);
+}
+#naoSlate #naoPage,#naoSlate #naoPage * {touch-action:pan-y}
+#naoPage {padding: max(74px,10vh) 0 5vh;margin-left:7vw;width:min(48vw,630px);font:clamp(14px,1.27vw,20px)/1.55 Mono,var(--cjk),monospace}
+#naoChapter,#naoRecord {color:#e79f71;letter-spacing:.09em}
+#naoTitle {font:normal clamp(32px,4.1vw,64px)/1.15 Mincho,var(--cjk),serif;margin:.4em 0 .3em;text-wrap:balance}
+#naoSite {color:#b7ac9d;font-size:.9em;letter-spacing:.065em;padding-bottom:.85em;border-bottom:1px solid #c7a68045}
+#naoPage p {margin:1.1em 0;font:inherit;color:#e0d9c8}
+#naoPage #naoSetup {color:#f7cc9e}
+.naoChoices {display:flex;gap:10px;margin-top:1.5em}
+.naoChoices button,#naoSkip {font:inherit;padding:.68em 1.12em;letter-spacing:.03em}
+#naoPlay {background:#772319;border-color:#ca835b}
+#naoSkip {position:absolute;top:var(--top);right:var(--inset);font-size:clamp(13px,2vmin,18px)}
+#naoFloor,#naoCount,#naoHands,#naoLine,#naoRun #cadence {position:absolute}
+#naoFloor {
+  top:max(6px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:0 .6em;
+  background:#100a07;border:2px ridge #856345;box-shadow:0 2px 5px black;
+  font:600 clamp(23px,4.5vmin,44px)/1.14 Mono;color:#ff9948;text-shadow:0 0 7px #ff4611;
+}
+#naoFloor.alarm {color:#ff5f47;border-color:#aa4a2a}
+#naoCount {display:flex;align-items:center;gap:.14em;left:var(--inset);bottom:var(--foot);
+  font:600 clamp(20px,4vmin,36px)/1 Mono;text-shadow:0 2px 6px black}
+#naoCount small {font-size:.76em;color:#c9b8a2}
+#naoCount svg {width:.78em;height:1em;filter:drop-shadow(0 2px 3px black)}
+#naoHands {right:var(--inset);bottom:var(--foot);display:flex;gap:max(12px,3vmin);align-items:end}
+#naoHands button {
+  padding:0;border-radius:50%;width:var(--knob);height:var(--knob);
+  color:#ffbf6c;border:5px ridge #9d7956;
+  box-shadow:0 4px 10px black,inset 0 0 0 3px #0c0806,inset 0 0 24px #060405;
+  background:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDAiIGhlaWdodD0iMTQwIj48ZmlsdGVyIGlkPSJuIj48ZmVUdXJidWxlbmNlIGJhc2VGcmVxdWVuY3k9Ii40NiIgbnVtT2N0YXZlcz0iMyIgc3RpdGNoVGlsZXM9InN0aXRjaCIvPjxmZUNvbG9yTWF0cml4IHR5cGU9InNhdHVyYXRlIiB2YWx1ZXM9IjAiLz48L2ZpbHRlcj48cGF0aCBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuMjEiIGZpbHRlcj0idXJsKCNuKSIgZD0iTTAgMGgxNDB2MTQwSDB6Ii8+PC9zdmc+Cg==),radial-gradient(#8c4020,#3a1d11 56%,#150c08);
+}
+#naoHands svg {width:49%;height:49%;fill:currentColor;filter:drop-shadow(0 0 5px #fe612b)}
+#naoHands #naoHold {width:calc(.89 * var(--knob));height:calc(.89 * var(--knob));background:radial-gradient(#634034,#100e0b)}
+#naoHold canvas {width:57%;height:69%;filter:brightness(1.75)}
+#naoHands button:disabled {filter:grayscale(.7) brightness(.46)}
+#naoHands .wait {color:#e23627;background:#370804}
+#naoHands .urgent,#naoHands button[aria-pressed=true] {border-color:#ffb15d;box-shadow:0 0 14px #f73}
+#naoHands button:active,#naoHands button[aria-pressed=true] {transform:translateY(3px)}
+#naoLine {
+  left:50%;transform:translateX(-50%);bottom:8%;padding:.6em 1.65em;
+  font:clamp(14px,2.4vmin,23px)/1.48 Mono,var(--cjk),monospace;text-shadow:0 1px 4px #000;
+  text-align:center;white-space:normal;width:max-content;max-width:50vw;text-wrap:balance;
+  background:linear-gradient(90deg,transparent,#060506ec 13% 87%,transparent);
+}
+#naoSkip:not([hidden]) ~ #naoLine {max-width:93vw;bottom:10%}
+#naoRun #cadence {bottom:5%;width:min(34vw,320px)}
+@media(max-aspect-ratio:13/10){
+  #naoPage {margin:0 6vw;width:88vw;font-size:clamp(14px,2vmin,19px)}
+  #naoRun #naoSlate {background:linear-gradient(0deg,#050405fd 0%,#080605e5 48%,#0003 100%);align-items:safe end}
+  #naoLine,#naoRun #cadence {bottom:calc(var(--foot) + var(--knob) + 12px);max-width:92vw}
+  #naoRun #cadence {width:min(310px,90vw)}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #naoPage {font-size:12px;width:65vw;padding:62px 0 14px}
+  #naoTitle {font-size:24px}
+  #naoPage p,.naoChoices {margin:.56em 0}
 }

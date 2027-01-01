@@ -149,7 +149,11 @@ dengan gambar diam dan teks yang langsung terbaca.
 Dari beranda, **Mulai bermain** dan **Lanjutkan** membuka **Pilih kisah**.
 Kisah 01, **Penjaga Pintu**, menampilkan pilihan Bab 01–20 dengan bab lanjutan
 yang sudah dipilih. Setelah Bab 20 terbuka, judul kisah berubah menjadi
-**Sang Ayah**. Kisah 02, **Nao Mizuno**, masih bertanda **Segera hadir**.
+**Sang Ayah**. Kisah 02, **Nao Mizuno**, langsung membuka Bab 01,
+**Tunggu Ayah di Bawah**. Rekor Nao terpisah dari kisah Ayah dan sesi uji
+tidak mengubahnya. Tunggu penghuni masuk, lalu tutup pintu (Spasi) di setiap
+lantai. Tahan tombol kelinci (↑) untuk menenangkan Nao. Saat pintu macet,
+ikuti jumlah ketukan pada tombol tutup dan berhenti saat merah.
 Tombol kembali di pilihan bab mengarah ke daftar kisah. Dari sana,
 **Menu** mengembalikan pemain ke beranda.
 

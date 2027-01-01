@@ -76,7 +76,7 @@ Promise.all([
   el("makerIcon").decode(),
   ...[
     "shinkansen","shinkCast","shinkSteel","shinkGuests","shinkDead","shinkFaces","shinkCab","shinkRiders","shinkVisitors","shinkAmbush","shinkZero","shinkAttack","shinkClash","shinkObjects","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
-    ...LastCall.sheets, "homecoming", "daybreak", "nao", "sakura", "inn", "innHaunts", ...Office.sheets, ...Metro.sheets, ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
+    ...LastCall.sheets, "naoCab","naoRabbit","naoHall","naoFire", "homecoming", "daybreak", "nao", "sakura", "inn", "innHaunts", ...Office.sheets, ...Metro.sheets, ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
     "mine", "miners", "mineFaces",
@@ -1680,7 +1680,7 @@ document.onvisibilitychange = () => {
     film.pause();
     film.hidden=true;
     fx.pause();
-  } else if (state !== "menu" || el("prologue").open || el("lastRide").open) fx.init();
+  } else if (state !== "menu" || el("prologue").open || el("lastRide").open || el("naoRun").open) fx.init();
 };
 
 const languageKey = "pleaseopen.language";
