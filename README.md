@@ -367,8 +367,16 @@ Musik *Sampai Pagi* mengikuti durasi film di semua bab dan saat diputar ulang
 dari Arsip. *Pagi yang Dijanjikan* mengiringi akhir baik dengan piano dan
 gesekan senar. *Masih Menunggu* menyisipkan bagian piano sesuai jumlah
 potret sebelum adegan hubungan dan perpisahan. Di tambang, volume musik
-turun selama enam ketukan. Musik berakhir pada kartu judul bab. Epilog
-utama dan kredit tetap memakai suara tersendiri.
+turun selama enam ketukan. Musik bab berakhir pada kartu judul. Potongan ingatan berikutnya hanya
+memakai efek suara.
+
+Saat adegan pertama epilog muncul, musik baru mulai mengiringi film.
+Akhir buruk memakai *Lantai yang Sama* (75,2 detik), akhir biasa memakai
+*Langkah Sendiri* (83,5 detik), dan akhir sejati memakai *Istirahatlah,
+Ayah* (83 detik). Ketiganya merupakan instrumental orisinal yang dibuat
+dengan Sound. Musik mereda saat alarm dan ketukan terdengar, lalu berakhir
+sebelum kredit. Waktu adegan sama dalam enam bahasa. Hanya lagu epilog
+yang sedang diputar yang dimuat, termasuk saat menonton dari Arsip.
 
 **Arsip** di beranda memiliki 41 slot. Setiap bab menyimpan film terakhir
 untuk akhir baik dan akhir buruk (38 slot). Sesudah kartu judul, muncul

@@ -4240,7 +4240,33 @@ function endingScore(shots) {
   }
   // Leave room for the six knocks underneath the mine's second shot.
   const knocksAt = film[1]?.knocks ? film[0].duration : null;
-  return {good, duration, clips, knocksAt};
+  const dips = knocksAt === null ? [] : [{at:knocksAt,length:4.05,level:.30}];
+  return {good, duration, clips, dips, volume:good ? .69 : .68};
+}
+
+// A reel may contain a chapter, a standalone epilogue, or both separated
+// by a silent picture (the chapter fragment still has its own effects).
+const epilogueTracks = [
+  "lantai-yang-sama.mp3",
+  "langkah-sendiri.mp3",
+  "istirahatlah-ayah.mp3",
+];
+function epilogueScore(shots) {
+  const first = shots.findIndex(s => s.epilogue != null);
+  if (first < 0) return null;
+  const index = shots[first].epilogue;
+  const start = shots.slice(0,first).reduce((t,s)=>t+s.duration,0);
+  let duration = 0;
+  const dips = [];
+  for (const shot of shots.slice(first)) {
+    if (shot.credit) break;
+    // Leave the alarm and the two sets of knocks clearly audible.
+    if (shot.cue === "overload" || shot.cue === "knock")
+      dips.push({at:duration, length:2.5, level:shot.cue === "knock" ? .21 : .56});
+    duration += shot.duration;
+  }
+  return {epilogue:true,url:epilogueTracks[index],start,duration,dips,volume:.73,
+    clips:[{at:0,offset:0,length:duration,overlap:.25}]};
 }
 
 function createScorePlayer(context, master) {
@@ -4271,24 +4297,28 @@ function createScorePlayer(context, master) {
     setTimeout(() => mix.disconnect(),50);
     current.mix = null;
   }
-  function sync(position) {
+  function sync(elapsed) {
     if (!current) return;
-    const {plan, buffer} = current;
-    current.position = position;
-    if (position >= plan.duration) return stop();
-    if (!buffer) return;
+    current.elapsed = elapsed;
+    const plan = current.tracks.find(track => elapsed >= track.start && elapsed < track.start+track.duration);
+    if (plan !== current.playing) {
+      silence();
+      current.playing = plan;
+    }
+    if (!plan?.buffer) return;
+    const position = elapsed - plan.start;
     const now = context.currentTime;
     if (current.mix && Math.abs(now-current.origin-position)<.16) return;
     // A seek, a stalled frame, or a late decode joins the current picture.
     silence();
     const mix = current.mix = context.createGain();
-    const volume = plan.good ? .69 : .68;
+    const {volume} = plan;
     mix.gain.setValueAtTime(volume,now);
-    if (plan.knocksAt !== null) {
-      const delay = plan.knocksAt-position;
-      if (delay+4.05 > 0) {
-        mix.gain.setTargetAtTime(volume*.30,now+Math.max(0,delay-.12),.12);
-        mix.gain.setTargetAtTime(volume,now+delay+4.05,.32);
+    for (const dip of plan.dips) {
+      const delay = dip.at-position;
+      if (delay+dip.length > 0) {
+        mix.gain.setTargetAtTime(volume*dip.level,now+Math.max(0,delay-.12),.12);
+        mix.gain.setTargetAtTime(volume,now+delay+dip.length,.32);
       }
     }
     mix.connect(master);
@@ -4301,7 +4331,7 @@ function createScorePlayer(context, master) {
       const start = now+Math.max(0,at-position);
       const end = start+remaining;
       const source = context.createBufferSource();
-      source.buffer = buffer;
+      source.buffer = plan.buffer;
       const gain = context.createGain();
       gain.gain.setValueAtTime(0,start);
       gain.gain.linearRampToValueAtTime(1,start+Math.min(remaining/3,Math.max(.022,overlap-skip)));
@@ -4320,20 +4350,34 @@ function createScorePlayer(context, master) {
     preload() { urls.forEach(load); },
     start(shots) {
       stop();
-      const plan = endingScore(shots);
-      if (!plan) return;
-      const session = current = {plan,position:0};
-      load(urls[Number(plan.good)]).then(buffer => {
+      const chapter = endingScore(shots);
+      const finale = epilogueScore(shots);
+      const tracks = [];
+      if (chapter) tracks.push({...chapter,start:0,url:urls[Number(chapter.good)]});
+      if (finale) tracks.push(finale);
+      const session = current = {tracks,elapsed:0};
+      // Only decode the earned ending. Don't retain other full-length
+      // epilogues in the mobile audio cache when replaying the archive.
+      for (const url of epilogueTracks) if (url !== finale?.url) decoded.delete(url);
+      for (const track of tracks) load(track.url).then(buffer => {
         if (buffer && current===session) {
-          session.buffer = buffer;
-          sync(session.position);
+          track.buffer = buffer;
+          sync(session.elapsed);
         }
       });
+    },
+    // During continuous playback the audio device is the clock. Slow
+    // displays must not keep cutting a sustained note to correct drift.
+    // Explicit skips go directly to sync, as do large discontinuities.
+    frameDelta(dt) {
+      if (!current?.mix || !current.playing.epilogue || context.state !== "running") return dt;
+      const delta = context.currentTime-current.origin-(current.elapsed-current.playing.start);
+      return delta >= 0 && Math.abs(delta-dt)<.16 ? delta : dt;
     },
     sync, stop,
   };
 }
-if (typeof module !== "undefined") module.exports = {endingScore, createScorePlayer};
+if (typeof module !== "undefined") module.exports = {endingScore, epilogueScore, createScorePlayer};
 
 ;
 // Distance is measured from the same motion data as the visible figure.
@@ -16937,16 +16981,21 @@ const LastCall = (() => {
   function fragment(code,id){
     return shot(code,fragments[id],label(code,"reel"));
   }
+  // Picture edits in seconds, allowing for the longest subtitle in each
+  // translation. Keep the three knocks and the farewell on the music cues.
+  const commonHolds=[6.2,4.2,4.2,6.2,6.2,5,4.4,4.2,5.4,5.6,7.5];
+  const closingHolds=[[6.1,4.6],[4.2,5.7,4.2,4.9],[4.4,5.6,4.3,4.2]];
   function finale(code,ending,total) {
     const title=label(code,["bad","normal","true"][ending.index]);
     const tag=ending.title+"   /   "+ending.total+" / "+total;
     const time=ending.time.replace(".",":");
     const before=reunion.map((row,i)=>{
       const tape=i>=3 && i<=6;
-      return {...shot(code,row,label(code,tape?"tape":"room")),scene:16,time:tape?"23:46":"06:30",tape};
+      return {...shot(code,row,label(code,tape?"tape":"room")),duration:commonHolds[i],scene:16,time:tape?"23:46":"06:30",tape};
     });
-    const branch=cuts[ending.index].map(row=>({
-      ...shot(code,row,title),scene:row[0]===34?0:16,time
+    before[0].epilogue=ending.index;
+    const branch=cuts[ending.index].map((row,i)=>({
+      ...shot(code,row,title),duration:closingHolds[ending.index][i],scene:row[0]===34?0:16,time
     }));
     // A separate end slate keeps the original chapter score on its own title.
     const last={panel:branch.at(-1).panel,scene:branch.at(-1).scene,time,tag,heading:"PLEASE OPEN",
@@ -35624,7 +35673,7 @@ function showCount(total, target = chapters[chapter].target, detail = "") {
     );
 }
 function stepGame(dt) {
-  if (state === "memory") return advanceMemory(dt);
+  if (state === "memory") return advanceMemory(fx.score?.frameDelta?.(dt) ?? dt);
   if (singleSwitch(chapter)) return updateRope(dt);
   if (chapter===shrineId) return updateShrine(dt);
   if (chapter===shinkId) return updateShink(dt);

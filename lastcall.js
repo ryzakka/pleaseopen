@@ -76,16 +76,21 @@ const LastCall = (() => {
   function fragment(code,id){
     return shot(code,fragments[id],label(code,"reel"));
   }
+  // Picture edits in seconds, allowing for the longest subtitle in each
+  // translation. Keep the three knocks and the farewell on the music cues.
+  const commonHolds=[6.2,4.2,4.2,6.2,6.2,5,4.4,4.2,5.4,5.6,7.5];
+  const closingHolds=[[6.1,4.6],[4.2,5.7,4.2,4.9],[4.4,5.6,4.3,4.2]];
   function finale(code,ending,total) {
     const title=label(code,["bad","normal","true"][ending.index]);
     const tag=ending.title+"   /   "+ending.total+" / "+total;
     const time=ending.time.replace(".",":");
     const before=reunion.map((row,i)=>{
       const tape=i>=3 && i<=6;
-      return {...shot(code,row,label(code,tape?"tape":"room")),scene:16,time:tape?"23:46":"06:30",tape};
+      return {...shot(code,row,label(code,tape?"tape":"room")),duration:commonHolds[i],scene:16,time:tape?"23:46":"06:30",tape};
     });
-    const branch=cuts[ending.index].map(row=>({
-      ...shot(code,row,title),scene:row[0]===34?0:16,time
+    before[0].epilogue=ending.index;
+    const branch=cuts[ending.index].map((row,i)=>({
+      ...shot(code,row,title),duration:closingHolds[ending.index][i],scene:row[0]===34?0:16,time
     }));
     // A separate end slate keeps the original chapter score on its own title.
     const last={panel:branch.at(-1).panel,scene:branch.at(-1).scene,time,tag,heading:"PLEASE OPEN",

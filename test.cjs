@@ -9885,3 +9885,71 @@ test("The recurring passenger keeps her costume on film and never changes a rout
     assert.equal(tape.people[0].name,"Nao Mizuno");
   }
 });
+
+test("Each main ending has its own score, synchronized in all languages with or without a chapter",()=>{
+  const {epilogueScore}=require("./score.js"), L=require("./lastcall.js");
+  const paths=new Set();
+  assert.equal(epilogueScore(scoreShots(2,true)),null);
+  for(const lang of ["id","ms-MY","en","ja","zh-Hans","ko"]) {
+    for(const index of [0,1,2]) {
+      const scenes=L.finale(lang,{index,time:"06.30"},398);
+      const track=epilogueScore(scenes);
+      paths.add(track.url);
+      assert.ok(require("node:fs").statSync(require.resolve("./"+track.url)).size>500000);
+      assert.ok(Math.abs(track.duration-[75.2,83.5,83][index])<1e-6);
+      assert.equal(track.start,0);
+      assert.deepEqual(track.dips.map(d=>Math.round(d.at*10)),index===0?[208,320,652]:[208,320]);
+      const prefix=[...scoreShots(3,true),L.fragment(lang,16)];
+      const combined=epilogueScore([...prefix,...scenes,{credit:true,duration:3.6}]);
+      assert.deepEqual(combined,{...track,start:prefix.reduce((t,s)=>t+s.duration,0)});
+    }
+  }
+  assert.equal(paths.size,3);
+});
+
+test("Chapter score leaves the fragment clear, then plays the selected epilogue through seeks and stops at credits",async t=>{
+  const starts=[], requests=[];
+  t.mock.method(globalThis,"fetch",async url=>{
+    requests.push(url);
+    return {ok:true,arrayBuffer:async()=>url};
+  });
+  const gain={setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}};
+  const ctx={currentTime:0,decodeAudioData:async u=>u,
+    createGain:()=>({gain,connect(){},disconnect(){}}),
+    createBufferSource:()=>({connect:g=>g,start(now,offset){this.offset=offset;starts.push(this)},stop(){this.stopped=true}})};
+  const music=createScorePlayer(ctx,{});
+  const film=scoreShots(1,true), end=endingScore(film).duration;
+  const epilogue=require("./lastcall.js").finale("id",{index:2,time:"06.32"},398);
+  music.start([...film,{duration:5},...epilogue,{credit:true,duration:3.6}]);
+  await new Promise(r=>setImmediate(r));
+  assert.deepEqual(requests,["assets/masih-menunggu.mp3","assets/istirahatlah-ayah.mp3"]);
+  assert.match(starts.at(-1).buffer,/masih-menunggu/);
+  music.sync(end+.5);
+  assert.ok(starts.every(s=>s.stopped));
+  music.sync(end+5);
+  assert.equal(starts.at(-1).offset,0);
+  assert.match(starts.at(-1).buffer,/istirahatlah-ayah/);
+  music.sync(end+5+59.1);
+  assert.ok(starts.at(-2).stopped);
+  assert.ok(Math.abs(starts.at(-1).offset-59.1)<1e-6);
+  ctx.state="running";
+  const sustained=starts.length;
+  let elapsed=end+5+59.1;
+  for(let frame=0;frame<60;frame++){
+    ctx.currentTime+=.06;
+    elapsed+=music.frameDelta(.07);
+    music.sync(elapsed);
+  }
+  assert.ok(Math.abs(elapsed-(end+5+62.7))<1e-6);
+  assert.equal(starts.length,sustained);
+  ctx.state="suspended";
+  assert.equal(music.frameDelta(.04),.04);
+  music.sync(end+5+83.01);
+  assert.ok(starts.every(s=>s.stopped));
+  music.start(epilogue);
+  music.sync(35);
+  await new Promise(r=>setImmediate(r));
+  assert.equal(starts.at(-1).offset,35);
+  music.stop();
+  assert.ok(starts.at(-1).stopped);
+});

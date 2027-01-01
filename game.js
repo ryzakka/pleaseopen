@@ -568,7 +568,7 @@ function showCount(total, target = chapters[chapter].target, detail = "") {
     );
 }
 function stepGame(dt) {
-  if (state === "memory") return advanceMemory(dt);
+  if (state === "memory") return advanceMemory(fx.score?.frameDelta?.(dt) ?? dt);
   if (singleSwitch(chapter)) return updateRope(dt);
   if (chapter===shrineId) return updateShrine(dt);
   if (chapter===shinkId) return updateShink(dt);
