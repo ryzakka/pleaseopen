@@ -147,11 +147,23 @@ dengan gambar diam dan teks yang langsung terbaca.
 ## Sembilan belas bab utama dan satu bab kenangan
 
 Dari beranda, **Mulai bermain** dan **Lanjutkan** membuka **Pilih kisah**.
-**Penjaga Pintu** mencakup Bab 01–20. **Nao Mizuno** sedang dikembangkan.
-Kaset Nao menampilkan status pengembangan dalam enam bahasa dan jumlah
-bab yang sudah tamat. Penyelesaian Bab 20 dan sesi uji tidak membuka kaset ini.
-Progres terdahulu tetap tersimpan. Paket web dan luring tidak memuat skrip
-permainan Nao selama perombakan.
+**Penjaga Pintu** mencakup Bab 01–20. **Nao Mizuno** terbuka setelah
+semua bab itu selesai, termasuk kredit Perjalanan Terakhir pada akhir mana pun.
+Mode uji membuka sembilan bab Nao tanpa menulis progres pribadi.
+Tanda tamat lama tetap berlaku. Rekor yang berbeda satuan disimpan terpisah.
+
+| Bab Nao | Cara bermain |
+| --- | --- |
+| 01 | Tunggu penghuni masuk, lalu tutup. Tahan kelinci untuk meredakan rasa takut. |
+| 02 dan 04 | Pintu terbuka sendiri. Amati lorong dan pantulan sebelum menutupnya. |
+| 03 dan 08 | Hitung ketukan. Tiga berarti buka, empat berarti tekan tutup. Tutup lagi setelah penumpang naik. |
+| 05 dan 07 | Saat benang menegang, tahan panah searah tarikan. Setelah orangnya masuk, tutup pintu. Benang juga bisa muncul di Bab 08. |
+| 06 | Buka pintu, amati celah, lalu tutup. Jika ada tangan yang menahan pintu, ikuti bar perintah. |
+| 09 | Kamera beralih otomatis. Tekan tutup saat ada sosok di CCTV, diam saat kosong. Buka setelah telepon terakhir. |
+
+Tombol kiri memakai ←, tombol kanan memakai → atau Spasi. ↑ juga bisa
+dipakai untuk memeluk kelinci. Saat bar perintah berubah merah, hentikan
+ketukan sampai petunjuk berikutnya. Garis merah tipis menunjukkan sisa waktu.
 
 Tombol kembali di pilihan bab mengarah ke daftar kisah. Dari sana,
 **Menu** mengembalikan pemain ke beranda.

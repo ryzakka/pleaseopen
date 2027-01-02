@@ -224,7 +224,7 @@ function railTerminalReady() {
   return lobbyTime(t) >= (passengers.length ? last + 3.4 : 0.5);
 }
 
-function railKeys(left = el("openKey"), right = el("key")) {
+function railKeys(left = el("openKey"), right = el("key"), arrows = false) {
   for (const open of [true, false]) {
     const g = (open ? left : right).getContext("2d");
     g.clearRect(0, 0, 192, 192);
@@ -241,7 +241,13 @@ function railKeys(left = el("openKey"), right = el("key")) {
       g.fill();
     }
     g.fillStyle = "#fff1cd";
-    g.fill(new Path2D(open ? "M39 96L80 57V135ZM153 96L112 57V135ZM92 55H100V137H92Z" :
+    if(arrows){
+      g.save();
+      g.translate(96,96);
+      if(!open)g.scale(-1,1);
+      g.fill(new Path2D("M-48 0L-3 -42V-14H45V14H-3V42Z"));
+      g.restore();
+    }else g.fill(new Path2D(open ? "M39 96L80 57V135ZM153 96L112 57V135ZM92 55H100V137H92Z" :
       "M47 57L84 96L47 135ZM145 57L108 96L145 135ZM92 55H100V137H92Z"));
     for (let i = 0; i < 2600; i++) {
       g.fillStyle = i % 2 ? "#110b0526" : "#ffecc71c";

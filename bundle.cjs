@@ -27,9 +27,7 @@ const css = read("style.css").replace(
 );
 const output = process.argv[2] || "Please-Open.html";
 const pages = path.resolve(output) === path.join(__dirname, "build/web/index.html");
-const poses = ["mine","visit20","still20","naoCab","naoReturn","naoBelow","naoMirror","naoThread","naoPanes","naoTow","naoFather","naoGrip","naoKnocks","naoClutch","naoOffice","naoWatch","naoGuests","naoForce","naoEvac","naoRabbit","naoHall","naoFire","homecoming","daybreak","nao","sakura",...require("./lastcall.js").sheets,...require("./office.js").sheets,...require("./metro.js").sheets,"inn","innHaunts",...require("./rope.js").sheets,...require("./shrine.js").sheets,"ghosts","shinkansen","shinkCast","shinkSteel","shinkGuests","shinkEscape","shinkDead","shinkFaces","shinkCab","shinkRiders","shinkVisitors","shinkAmbush","shinkZero","shinkAttack","shinkClash","shinkObjects","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",...require("./dolls.js").sheets, ...require("./leap.js").sheets, "grip3", "grip5", "grip7", "grip9", "grip10"];
-const releaseNao = read("cinema.js").includes("const naoInDevelopment = false;");
-if (releaseNao) poses.push("halls");
+const poses = ["mine","halls","visit20","still20","naoCab","naoReturn","naoBelow","naoMirror","naoThread","naoPanes","naoTow","naoFather","naoGrip","naoKnocks","naoClutch","naoOffice","naoWatch","naoGuests","naoForce","naoEvac","naoRabbit","naoHall","naoFire","homecoming","daybreak","nao","sakura",...require("./lastcall.js").sheets,...require("./office.js").sheets,...require("./metro.js").sheets,"inn","innHaunts",...require("./rope.js").sheets,...require("./shrine.js").sheets,"ghosts","shinkansen","shinkCast","shinkSteel","shinkGuests","shinkEscape","shinkDead","shinkFaces","shinkCab","shinkRiders","shinkVisitors","shinkAmbush","shinkZero","shinkAttack","shinkClash","shinkObjects","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",...require("./dolls.js").sheets, ...require("./leap.js").sheets, "grip3", "grip5", "grip7", "grip9", "grip10"];
 const images = Object.fromEntries(
   [
     ...poses,
@@ -122,9 +120,6 @@ if (pages) {
 // Keep the metadata page small for link crawlers, preserving script order.
 const scripts = [];
 let html = read("index.html")
-  // Keep the unreleased campaign out of public and offline packages entirely.
-  .replace(/ *<!-- nao-workshop -->[\s\S]*?<!-- \/nao-workshop -->\r?\n?/, block =>
-    releaseNao ? block : "")
   .replace(/<link rel="stylesheet" href="style.css"\s*\/?>/, (tag) =>
     pages ? tag : "<style>" + css + "</style>",
   )

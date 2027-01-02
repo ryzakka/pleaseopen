@@ -2,7 +2,7 @@
 // Every crossing (including a dragged person) uses the same 12 m as the Keeper.
 const NaoNight=(()=>{
   const stride=typeof module==="undefined"?Stride:require("./stride.js");
-  const lift=typeof module==="undefined"?NaoLift:require("./nao.js");
+  const manual=i=>[2,5,7].includes(i);
   const clamp=x=>Math.max(0,Math.min(1,x));
   const floors=[
     [],[1,5,10,15,20,25,30,35,40,45,50],
@@ -38,7 +38,7 @@ const NaoNight=(()=>{
       const type=chase?pick(["smoke","crawl","guard","ash","twin"].filter(s=>s!==lastGhost)):"quiet";
       if(chase)lastGhost=type;
       const knocks=i===2||i===7?(k==="X"?4:3):0;
-      const start=knocks?2.5:1.12+random()*.55;
+      const start=1.12+random()*.55;
       const role=pick([0,1,2,3,4,5,6].filter(r=>r!==lastRole));
       lastRole=role;
       const condition=cord?"normal":pick(["normal","normal","injured",role>=4?"panic":"normal"]);
@@ -64,18 +64,22 @@ const NaoNight=(()=>{
         cord:cord?{turns,duration,pauses,progress:0,grip:0,index:0,stuck:0}:null,
         jam:!cord&&(j===snare||j===second),
         taps:[2+Math.floor(random()*3),3+Math.floor(random()*2)],
-        disturbance:random()<.34?pick(["knock","flicker","steps"]):null};
+        disturbance:random()<.34?pick(knocks?["flicker","steps"]:["knock","flicker","steps"]):null};
     });
   }
-  function phase(v,p){v.phase=p;v.time=0;v.hand=0;v.holding=false}
+  function phase(v,p){v.phase=p;v.time=0;v.hand=0}
   function begin(i,random,soft){
     const line=route(i,random);
     return {chapter:i,line,call:line[0],floor:line[0].floor,index:0,age:0,phase:"intro",
-      open:0,hug:0,fear:.21,panic:0,breath:1,shake:0,flash:0,saved:0,soft,time:0,hand:0};
+      open:0,shake:0,flash:0,saved:0,soft,time:0,hand:0};
   }
   function visit(v,emit){
-    phase(v,"visit");v.call=v.line[v.index];v.floor=v.call.floor;v.elapsed=v.crossed=v.beats=0;
+    phase(v,manual(v.chapter)?"landing":"visit");v.call=v.line[v.index];v.floor=v.call.floor;v.elapsed=v.crossed=v.beats=0;
     v.open=0;v.shake=.42;emit("bell");
+    // Same listening window for both answers. No light gives away the fourth knock.
+    v.listen=v.call.knocks?2.48:.56;
+    v.window=v.soft?4.5:3.25;
+    v.mistake=false;
   }
   function skip(v,emit){
     if(v.phase==="intro"){emit("cut");visit(v,emit)}
@@ -94,6 +98,25 @@ const NaoNight=(()=>{
     return v.phase==="visit"&&v.call.cord&&!v.crossed&&v.elapsed>=v.call.actors[0].start;
   }
   function press(v,emit,left=false){
+    if(v.phase==="landing"){
+      if(v.time<v.listen)return;
+      if(!left){
+        if(!v.call.knocks)return;
+        if(v.call.people)emit("wrong");
+        return seal(v,emit);
+      }
+      phase(v,"visit");
+      v.mistake=v.call.knocks===4;
+      if(v.mistake){
+        // A fourth knock is already at the door. Its lunge follows the
+        // same crossing clock as a normal pursuit.
+        const foe=v.call.actors[0];
+        foe.start=.24;foe.at=1.85;
+        foe.path=stride.course(foe.start,foe.at,foe.at-foe.start,16,5,1,0,true);
+        v.shake=.9;emit("rush");
+      }
+      return;
+    }
     if(v.phase==="struggle"){
       if(left||v.rest>0){v.limit=Math.max(0,v.limit-.34);v.shake=.6;emit("wrong");return}
       emit("tap");
@@ -106,20 +129,19 @@ const NaoNight=(()=>{
     if(pulling(v)){
       v.hand=left?-1:1;
       if(v.hand!==v.call.cord.turns[v.call.cord.index]){
-        v.fear=clamp(v.fear+.09);v.shake=.65;emit("wrong");
+        v.shake=.65;emit("wrong");
       }else emit("strain");
       return;
     }
-    if(left&&["travel","visit","closing"].includes(v.phase)){v.holding=true;return}
-    if(v.phase!=="visit"||v.holding||v.open<1||v.call.cord&&!v.crossed)return;
-    if(v.call.jam){
+    if(left||v.phase!=="visit"||v.open<1||v.call.cord&&!v.crossed)return;
+    if(v.call.jam&&!v.mistake&&v.call.actors.at(-1).at-v.elapsed<=2.9){
       v.sealedAt=v.elapsed;
       phase(v,"struggle");v.stage=v.hit=v.rest=0;v.shake=.9;
       v.limit=v.budget=(v.soft?5.4:4.65)-v.chapter*.12;
       emit("jam");
     }else seal(v,emit);
   }
-  function release(v){v.hand=0;v.holding=false}
+  function release(v){v.hand=0}
   function pull(v,dt,emit){
     const r=v.call.cord,a=v.call.actors[0];
     const correct=v.hand===r.turns[r.index];
@@ -144,7 +166,6 @@ const NaoNight=(()=>{
     const c=v.call,before=v.time,t=v.time+=dt;
     const at=n=>before<n&&t>=n;
     v.age+=dt;v.shake=Math.max(0,v.shake-2*dt);
-    v.hug=clamp(v.hug+dt*(v.holding?3.4:-4.5));
     if(v.phase==="intro"){
       if(at(.6))emit("knocks");
       if(at(4.4))emit("breath");
@@ -157,6 +178,14 @@ const NaoNight=(()=>{
       return;
     }
     if(v.phase==="breach"){if(t>=1.8)phase(v,"lost");return}
+    if(v.phase==="landing"){
+      while(v.beats<c.knocks&&at(.58+.49*v.beats)){
+        v.beats++;emit("pane",c.actors[0].lane<0,true);
+      }
+      if(at(v.listen))emit("tap");
+      if(t>=v.listen+v.window)fail(v,emit);
+      return;
+    }
     if(v.phase==="travel"){
       v.floor=Math.round(v.call.floor+(v.line[v.index].floor-v.call.floor)*t/v.span);
       if(t>=v.span)visit(v,emit);
@@ -184,13 +213,10 @@ const NaoNight=(()=>{
       v.elapsed=t;v.open=clamp(t/.92);
       if(at(.02))emit("open");
       if(c.disturbance&&at(1.48))emit(c.disturbance==="steps"?"exit":c.disturbance==="knock"?"rattle":"tap");
-      if(v.beats<c.knocks&&at(.58+.49*v.beats)){
-        v.beats++;emit("pane",c.actors[0].lane<0,true);
-      }
       for(const a of c.actors){
         if(t<a.start)continue;
         if(a.kind==="person"&&c.cord){
-          if(!v.crossed){v.holding=false;pull(v,dt,emit)}
+          if(!v.crossed)pull(v,dt,emit);
           continue;
         }
         if(before>=a.at)continue;
@@ -203,15 +229,31 @@ const NaoNight=(()=>{
         }
       }
     }
-    // A committed pull and a jam occupy both hands. Never require a third input.
-    if(!pulling(v)&&!lift.calm(v,dt,v.phase==="visit"&&c.type!=="quiet",emit))fail(v,emit);
   }
   function chapter(i){
     return {goal:goal(i),begin:(random,soft)=>begin(i,random,soft),tick,skip,press,release};
   }
-  function unlocked(books,i,testing){
-    return testing||books.slice(0,i).every(entry=>entry.best!=null);
+  // A completed old chapter keeps its seal even if its scoring unit changed.
+  // Never turn thirty steps into thirty passengers, or rewrite the old record.
+  function journals(storage,episodes,lift){
+    const limits=[13,5,8,10,10,10,30,13,28];
+    return episodes.map((engine,i)=>{
+      const old=lift.journal(storage,"pleaseopen.nao."+(i+1),limits[i]);
+      const current=lift.journal(storage,"pleaseopen.nao.night."+(i+1),engine.goal);
+      return {
+        get cleared(){return current.best!=null||old.best!=null},
+        get best(){
+          if(i!==0&&i!==8)return current.best;
+          if(old.best==null)return current.best;
+          return Math.max(old.best,current.best??0);
+        },
+        finish:current.finish
+      };
+    });
   }
-  return {chapter,pulling,route,unlocked};
+  function unlocked(books,i,testing){
+    return testing||books.slice(0,i).every(entry=>entry.cleared);
+  }
+  return {chapter,pulling,route,manual,journals,unlocked};
 })();
 if(typeof module!=="undefined")module.exports=NaoNight;

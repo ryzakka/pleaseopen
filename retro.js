@@ -52,8 +52,8 @@ function makeDisplay(screen, scene, aspect, film = false, rows = 360) {
 // Smoked seven-segment floor display. Sample the original rusty mounting
 // plate from the cover, then draw the live digits inside the glass recess.
 const segmentMasks = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
-function drawIndicator(value, ascending = false) {
-  const g = document.getElementById("led").getContext("2d");
+function drawIndicator(value, ascending = false, display = document.getElementById("led"), basement = ascending) {
+  const g = display.getContext("2d");
   g.save();
   g.fillStyle = "#090909";
   g.fillRect(0, 0, 320, 112);
@@ -62,7 +62,7 @@ function drawIndicator(value, ascending = false) {
   g.shadowBlur = 9;
   g.fillStyle = "#ff9a3e";
   g.fill(new Path2D(ascending ? "M14 69H50L32 43Z" : "M24 43H67L45 69Z"));
-  if (ascending && value!=="00") {
+  if (basement && value!=="00") {
     g.font="bold 48px Mono";
     g.fillText("B",59,72);
   }

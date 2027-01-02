@@ -26,13 +26,13 @@ const NaoWatch=(()=>{
         steps.push({kind,count,mark,band,limit});
       }
       line.push({type,real,steps,at:i?i*duration/goal+random()*4:2,look:.91+random()*.57,
-        margin:1.48-.83*d,limit:6.8-2.6*d,face:Math.floor(random()*4),side:random()<.5});
+        margin:1.48-.83*d,face:Math.floor(random()*4),side:random()<.5});
     }
     return line;
   }
   function begin(random=Math.random){
     return {line:route(random),age:0,clock:0,time:0,phase:"intro",saved:0,index:0,
-      chances:rescues,zoom:0,impact:0,gap:0,alarm:0,held:null,peeking:false,shadow:0};
+      chances:rescues,zoom:0,impact:0,gap:0,held:null,peeking:false,shadow:0};
   }
   function enter(v,p){
     v.phase=p;v.time=0;v.held=null;v.hit=0;v.peeking=false;
@@ -42,7 +42,7 @@ const NaoWatch=(()=>{
     else if(v.phase==="ending"){emit("cut");enter(v,"done")}
   }
   function start(v,emit){
-    v.early=v.clock<v.line[v.index].at;v.knocked=v.clock;
+    v.early=v.clock<v.line[v.index].at;
     v.call=v.line[v.index];v.pos=0;v.failed=false;
     enter(v,"knock");v.impact=.45;
     emit(v.call.type==="mob"?"crowd":"pane",v.call.side,true);
@@ -52,14 +52,14 @@ const NaoWatch=(()=>{
     if(v.phase==="resist"||!v.chances){
       enter(v,"breach");emit("cut");emit("lost","echo");emit("snap");return;
     }
-    v.chances--;v.alarm=0;
+    v.chances--;
     v.count=5+Math.floor(v.index/10);v.limit=1.14+v.count*.24;
     enter(v,"resist");emit("shove");
   }
   function clear(v,emit){
     if(!v.failed)v.saved++;
     if(!v.early)v.index++;
-    v.impact=.45;v.alarm=0;
+    v.impact=.45;
     enter(v,"sealed");emit("slam");
   }
   function recoil(v,emit){
@@ -71,24 +71,16 @@ const NaoWatch=(()=>{
   }
   function press(v,emit,left=false){
     if(v.phase==="arrived"){
-      if(!left){enter(v,"ending");emit("open")}
+      if(left){enter(v,"ending");emit("open")}
       return;
+    }
+    if(left&&["knock","judge","quiet"].includes(v.phase)&&v.index<goal){
+      if(v.phase==="quiet")start(v,emit);
+      enter(v,"ajar");emit("open");return;
     }
     if(v.phase==="judge"){
-      if(left)return;
       if(!v.call.real)return fail(v,emit);
       v.impact=.85;emit("slam");return defend(v,emit);
-    }
-    if(v.phase==="quiet"||v.phase==="knock"){
-      if(v.index===goal)return;
-      if(left){
-        if(v.phase==="knock")enter(v,"peek");
-        v.peeking=true;emit("breath");
-      }else{
-        if(v.phase==="quiet"&&v.index<goal)start(v,emit);
-        enter(v,"ajar");emit("open");
-      }
-      return;
     }
     if(v.phase==="resist"&&v.time>.23&&!left){
       emit("tap");v.impact=.36;
@@ -105,15 +97,7 @@ const NaoWatch=(()=>{
     }
   }
   function release(v,emit,cancel=false){
-    v.peeking=false;
-    if(v.phase==="peek"){
-      if(cancel||v.time<.46){
-        enter(v,"knock");v.time=v.clock-v.knocked;return;
-      }
-      enter(v,"shock");v.impact=.52;
-      const sounds={glass:"snap",father:"cough",inside:"pane",child:"laugh",camera:"call",mob:"crowd",handle:"turn"};
-      emit(sounds[v.call.type],true,true);
-    }else if(v.phase==="defend"&&v.held!==null){
+    if(v.phase==="defend"&&v.held!==null){
       const t=v.time-v.held,s=v.step;
       if(cancel){v.held=null;return}
       if(t<s.mark||t>s.mark+s.band)return fail(v,emit);
@@ -143,23 +127,20 @@ const NaoWatch=(()=>{
           if(v.clock>=duration){enter(v,"arrived");emit("ring")}
           break;
         }
-        v.alarm=Math.max(0,v.alarm+dt*(v.peeking?1:-.58));
-        if(v.alarm>=2.5){start(v,emit);fail(v,emit);break}
-        if(v.clock>=v.line[v.index].at){
-          const watching=v.peeking;
-          start(v,emit);
-          if(watching){enter(v,"peek");v.peeking=true}
-        }
+        if(v.clock>=v.line[v.index].at)start(v,emit);
         else if(at(3.2))emit(v.line[v.index].side?"exit":"rattle");
         break;
       case "knock":
-        if(at(.52)||at(1.23)||at(3.44)){v.impact=.38;emit("pane",c.side,t>1)}
-        if(t>=c.limit)fail(v,emit);
+        if(at(.52)||at(1.23)){v.impact=.38;emit("pane",c.side,t>1)}
+        if(t>=1.65){enter(v,"peek");v.peeking=true;emit("breath")}
         break;
       case "peek":
         v.shadow=Math.min(1,v.shadow+dt*.039);
-        if(at(c.look))emit("release");
-        if(t>=2.4+c.margin)fail(v,emit);
+        if(t>=c.look+.38){
+          enter(v,"shock");v.impact=.52;
+          const sounds={glass:"snap",father:"cough",inside:"pane",child:"laugh",camera:"call",mob:"crowd",handle:"turn"};
+          emit(sounds[c.type],true,true);
+        }
         break;
       case "shock":
         if(at(.33)&&c.type==="glass"){v.impact=1;emit("crush")}

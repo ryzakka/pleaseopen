@@ -10409,7 +10409,7 @@ test("All ending titles precede the game logo, developer and continuation in eac
   for(const t of [0,4.2,8.6,creditDuration])assert.equal(creditFrame(t).opacity,0);
 });
 
-test("Nao stays in development even with tester access, all credits and an old Nao record",()=>{
+test("Nao requires every clearance and a finished Chapter 20, even with an old Nao record",()=>{
   const {campaign}=require("./story.js");
   const storage=new Map([["pleaseopen.nao.1","13"]]);
   const journal=Chronicle.journal({getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)});
@@ -10429,18 +10429,18 @@ test("Nao stays in development even with tester access, all credits and an old N
   const cleared={cleared:()=>true};
   for(const words of Object.values(languages)){
     ctx.words=words;
-    assert.ok(words.keeperTitle && words.naoTitle && words.naoRequirement && !words.naoRequirement.includes("20"));
+    assert.ok(words.keeperTitle && words.naoTitle && words.naoRequirement.includes("20"));
     check(cleared,false);
-    check({testing:true,cleared:()=>false},false);
+    check({testing:true,cleared:()=>false},true);
     check(cleared,false);
   }
   for(const cut of [0,1,2]){
     journal.complete(cut);
     for(const gap of campaign)check({cleared:id=>id!==gap},false);
-    check(cleared,false);
+    check(cleared,true);
   }
   journal.heard();
-  check(cleared,false);
+  check(cleared,true);
   ctx.ready=false;
   ctx.renderStories();
   assert.equal(card.disabled,true);
@@ -10450,14 +10450,13 @@ test("Nao stays in development even with tester access, all credits and an old N
 test("The first tray has two story cassettes and a disabled, localized preview of Endless Mode",()=>{
   const html=require("node:fs").readFileSync(require.resolve("./index.html"),"utf8");
   const cards=html.slice(html.indexOf('<div class="storyRack"'),html.indexOf('<dialog id="naoLock"'));
-  assert.deepEqual([...cards.matchAll(/data-text="([^"]+)"/g)].map(m=>m[1]),["keeperTitle","naoTitle","naoRequirement","endlessTitle","endlessSoon"]);
+  assert.deepEqual([...cards.matchAll(/data-text="([^"]+)"/g)].map(m=>m[1]),["keeperTitle","naoTitle","endlessTitle","endlessSoon"]);
   assert.equal(cards.match(/class="storyPrint"/g).length,3);
   assert.match(cards,/<button id="endlessStory"[^>]+disabled>/);
   for(const words of Object.values(languages))assert.ok(words.endlessTitle && words.endlessSoon);
   assert.equal(cards.replace(/<[^>]+>/g,"").trim(),"");
   assert.equal(languages.id.keeperTitle,"Penjaga Pintu");
   assert.equal(languages.id.naoTitle,"Nao Mizuno");
-  assert.equal(languages.id.naoRequirement,"sedang dikembangkan...");
 });
 
 const NaoLift=require("./nao.js");
@@ -11373,8 +11372,6 @@ test("Nao IX randomized watches last eight minutes and need a manual final openi
     routes.add(types.join());
     Watch.skip(v,noop);
     while(v.age<510&&v.phase!=="arrived"&&v.phase!=="lost"){
-      if(v.phase==="knock"&&v.time>=.6)Watch.press(v,noop,true);
-      if(v.phase==="peek"&&v.time>=v.call.look+.23)Watch.release(v,noop);
       if(v.phase==="judge"&&v.call.real&&v.time>=.55)Watch.press(v,noop);
       if(v.phase==="defend"){
         const s=v.step;actions.add(s.kind);
@@ -11387,33 +11384,30 @@ test("Nao IX randomized watches last eight minutes and need a manual final openi
     }
     assert.equal(v.phase,"arrived");assert.equal(v.clock,480);assert.ok(v.age>=480);
     assert.equal(v.saved,Watch.goal);assert.equal(v.chances,Watch.rescues);
-    Watch.press(v,noop,true);Watch.tick(v,10,noop);assert.equal(v.phase,"arrived");
-    Watch.press(v,noop);assert.equal(v.phase,"ending");
+    Watch.press(v,noop);Watch.tick(v,10,noop);assert.equal(v.phase,"arrived");
+    Watch.press(v,noop,true);assert.equal(v.phase,"ending");
     Watch.tick(v,15,noop);assert.equal(v.phase,"done");
   }
   assert.ok(routes.size>95);assert.equal(actions.size,4);
 });
-test("Nao IX punishes opening early, staring, missed knocks and wrong beats without skipping visits",()=>{
+test("Nao IX automatically frames the witness and CCTV, and punishes early opening and wrong beats",()=>{
   const noop=()=>{};
-  for(const bad of ["early","linger","ignore","open","stop","beat","hold","peek"]){
+  for(const bad of ["early","ignore","open","stop","beat","hold"]){
     const v=Watch.begin(naoSeed(77)),tick=t=>Watch.tick(v,t,noop);
     Watch.skip(v,noop);
-    if(bad==="early"||bad==="linger"){
-      Watch.press(v,noop,bad==="linger");tick(bad==="early"?.5:2.6);
-    }else{
+    if(bad==="early"){Watch.press(v,noop,true);tick(.5)}
+    else{
       tick(2);assert.equal(v.phase,"knock");
-      if(bad==="ignore")tick(7);
-      else if(bad==="open"){Watch.press(v,noop);tick(.5)}
+      if(bad==="open"){Watch.press(v,noop,true);tick(.5)}
       else{
-        Watch.press(v,noop,true);tick(.33);Watch.release(v,noop,true);
-        assert.equal(v.phase,"knock");Watch.press(v,noop,true);
-        if(bad==="peek")tick(4);
+        v.call.real=true;
+        v.call.steps=[{kind:bad,limit:2.5,mark:1,band:.6}];
+        tick(1.7);assert.equal(v.phase,"peek");
+        tick(2);assert.equal(v.phase,"shock");tick(2.6);
+        assert.equal(v.phase,"judge");
+        if(bad==="ignore")tick(4);
         else{
-          v.call.real=true;
-          v.call.steps=[{kind:bad,limit:2.5,mark:1,band:.6}];
-          tick(1.6);Watch.release(v,noop);tick(2.6);
-          assert.equal(v.phase,"judge");Watch.press(v,noop);
-          assert.equal(v.phase,"defend");
+          Watch.press(v,noop);assert.equal(v.phase,"defend");
           Watch.press(v,noop);Watch.release(v,noop);
         }
       }
@@ -11462,7 +11456,7 @@ test("The night route uses observed silhouettes, a few jams, and thread holds wi
     }
   }
 });
-test("All seven return journeys can be cleared with manual closes, real hand changes and a travel hug",()=>{
+test("All seven return journeys can be cleared by observing the landing and following the thread",()=>{
   const noop=()=>{};
   for(let i=1;i<=7;i++){
     const engine=Night.chapter(i);
@@ -11473,7 +11467,7 @@ test("All seven return journeys can be cleared with manual closes, real hand cha
       let hand=0,change=0;
       while(v.age<245&&v.phase!=="ending"&&v.phase!=="lost"){
         const c=v.call;
-        if(v.phase==="travel"&&v.time>=.4)engine.press(v,noop,true);
+        if(v.phase==="landing"&&v.time>=v.listen+.45)engine.press(v,noop,c.knocks!==4);
         if(v.phase==="visit"){
           if(Night.pulling(v)){
             const side=c.cord.turns[c.cord.index];
@@ -11506,7 +11500,6 @@ test("Fleeing every landing cannot complete the return to Kuroda",()=>{
   m.skip(v,noop);
   for(let n=0;n<4000&&!v.abandoned;n++){
     if(v.phase==="visit"&&v.open===1||v.phase==="struggle"&&!v.rest)m.press(v,noop);
-    if(v.phase==="travel")m.press(v,noop,true);
     m.tick(v,.033,noop);
   }
   assert.equal(v.saved,0);assert.ok(v.abandoned);assert.equal(v.phase,"lost");
@@ -11516,9 +11509,63 @@ test("A face at the window cannot be trusted without checking the CCTV",()=>{
   for(const real of [false,true]){
     const v=Watch.begin(naoSeed(11)),tick=t=>Watch.tick(v,t,noop);
     Watch.skip(v,noop);tick(2);v.call.real=real;
-    Watch.press(v,noop,true);tick(.75);Watch.release(v,noop);tick(2.6);
+    tick(1.7);tick(2);tick(2.6);
     assert.equal(v.phase,"judge");
     if(real)tick(3);else Watch.press(v,noop);
     assert.equal(v.phase,"resist");assert.equal(v.chances,2);
   }
+});
+
+test("Nao III and VIII never disclose the fourth knock via earlier switches or a shorter window",()=>{
+  for(const i of [2,7]){
+    const e=Night.chapter(i),noop=()=>{};
+    for(const knocks of [3,4]){
+      for(const choose of ["open","close","timeout"]){
+        const v=e.begin(naoSeed(8));
+        v.index=v.line.findIndex(c=>c.knocks===knocks);
+        e.skip(v,noop);
+        e.tick(v,2,noop);assert.equal(v.beats,3);
+        e.press(v,noop,true);e.press(v,noop);
+        assert.equal(v.phase,"landing");
+        e.tick(v,.5,noop);assert.equal(v.beats,knocks);
+        assert.equal(v.listen,2.48);assert.equal(v.open,0);
+        if(choose==="timeout"){e.tick(v,4,noop);assert.equal(v.phase,"breach");continue}
+        e.press(v,noop,choose==="open");
+        if(choose==="close"){assert.equal(v.phase,"closing");assert.equal(v.saved,0)}
+        else{
+          e.tick(v,2,noop);
+          assert.equal(v.phase,knocks===4?"breach":"visit");
+        }
+      }
+    }
+  }
+});
+test("Nao VI opens manually, II and IV only close, and only the child uses the rabbit",()=>{
+  const noop=()=>{};
+  for(const i of [1,3,5]){
+    const e=Night.chapter(i),v=e.begin(naoSeed(991));
+    e.skip(v,noop);e.tick(v,1,noop);
+    if(i===5){
+      e.press(v,noop);assert.equal(v.phase,"landing");assert.equal(v.open,0);
+      e.press(v,noop,true);e.tick(v,1,noop);
+    }
+    assert.equal(v.open,1);
+    e.press(v,noop,true);assert.ok(!v.holding);
+    e.press(v,noop);assert.equal(v.phase,"closing");
+  }
+});
+test("Legacy Nao seals survive rescoring and never inflate a rescue total",()=>{
+  const data=new Map([13,5,0,10,10,10,30,13,24].map((n,i)=>["pleaseopen.nao."+(i+1),String(n)]));
+  const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+  const list=[NaoLift,...[1,2,3,4,5,6,7].map(Night.chapter),Watch];
+  const books=Night.journals(storage,list,NaoLift);
+  assert.ok(Night.unlocked(books,8,false));
+  assert.equal(books[0].best,13);assert.equal(books[8].best,24);
+  assert.equal(books[6].best,null);assert.equal(books[6].cleared,true);
+  books[6].finish({phase:"done",saved:1});
+  assert.equal(data.get("pleaseopen.nao.7"),"30");
+  assert.equal(data.get("pleaseopen.nao.night.7"),"1");
+  data.set("pleaseopen.nao.2","999");
+  assert.ok(!Night.unlocked(Night.journals(storage,list,NaoLift),8,false));
+  assert.ok(Night.unlocked(Night.journals(undefined,list,NaoLift),8,true));
 });

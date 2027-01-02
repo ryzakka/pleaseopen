@@ -277,10 +277,9 @@ function chapterRequirement(previous) {
   const requirement = previous === shopId ? words.finishShop : words.finishChapter;
   return requirement(words.chapter(digits(chapterNumber(previous))), chapters[previous].name);
 }
-// Keep the release switch ahead of both saved progress and tester access.
-const naoInDevelopment = true;
+// A completed farewell, not just access to the last ride, unlocks Nao.
 function naoUnlocked() {
-  return !naoInDevelopment && (logbook.testing || (Journey.ready(campaign,logbook) && rideJournal().available()));
+  return logbook.testing || (Journey.ready(campaign,logbook) && rideJournal().available());
 }
 
 function explainNaoLock() {

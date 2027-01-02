@@ -24,7 +24,7 @@ function showCue({icon, action, count, step, total, fill, life, segments, band, 
   const name = controlName ?? control?.getAttribute("aria-label");
   const accessible = name ? name + " · " + message : message;
   if (title.getAttribute("aria-label") !== accessible) title.setAttribute("aria-label",accessible);
-  const steps = step+" / "+total;
+  const steps = total==null ? String(step??"") : step+" / "+total;
   if (el("cadenceSteps").textContent !== steps) el("cadenceSteps").textContent = steps;
   if (sequence.hidden !== !order) sequence.hidden = !order;
   if (order) showOrder(sequence,order);
