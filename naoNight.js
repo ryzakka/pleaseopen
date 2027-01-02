@@ -1,6 +1,7 @@
 // Kuroda, twenty years later. Ordinary encounters have no timed input script.
 // Every crossing (including a dragged person) uses the same 12 m as the Keeper.
 const NaoNight=(()=>{
+  const reel=typeof module==="undefined"?NaoReel:require("./naoReel.js");
   const stride=typeof module==="undefined"?Stride:require("./stride.js");
   const manual=i=>[2,5,7].includes(i);
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -96,7 +97,7 @@ const NaoNight=(()=>{
   }
   function skip(v,emit){
     if(v.phase==="intro"){emit("cut");visit(v,emit)}
-    else if(v.phase==="ending")phase(v,"done");
+    else if(v.phase==="ending"){emit("cut");phase(v,"done")}
   }
   function fail(v,emit){
     phase(v,"breach");emit("lost",v.call.type);
@@ -180,15 +181,11 @@ const NaoNight=(()=>{
     const c=v.call,before=v.time,t=v.time+=dt;
     const at=n=>before<n&&t>=n;
     v.age+=dt;v.shake=Math.max(0,v.shake-2*dt);
-    if(v.phase==="intro"){
-      if(at(.6))emit("knocks");
-      if(at(4.4))emit("breath");
-      if(t>=8)visit(v,emit);
-      return;
-    }
-    if(v.phase==="ending"){
-      if(at(.3))emit("call");
-      if(t>=6.5)phase(v,"done");
+    if(v.phase==="intro"||v.phase==="ending"){
+      if(reel.play(v.chapter,v.phase,before,t,emit)){
+        if(v.phase==="intro")visit(v,emit);
+        else phase(v,"done");
+      }
       return;
     }
     if(v.phase==="breach"){if(t>=1.8)phase(v,"lost");return}

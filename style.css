@@ -3161,7 +3161,11 @@ header > #radio svg {width:19px;height:19px}
   text-align:center;white-space:normal;width:max-content;max-width:50vw;text-wrap:balance;
   background:linear-gradient(90deg,transparent,#060506ec 13% 87%,transparent);
 }
-#naoSkip:not([hidden]) ~ #naoLine {max-width:93vw;bottom:10%}
+#naoSkip:not([hidden]) ~ #naoLine {
+  max-width:min(94vw,62em);bottom:9%;font-size:clamp(15px,2.85vmin,26px);
+  color:#f6ead6;text-shadow:0 1px 2px black,0 0 6px black;
+  background:linear-gradient(90deg,transparent,#080606e6 8% 92%,transparent);
+}
 #naoRun #cadence {bottom:5%;width:min(34vw,320px)}
 @media(max-aspect-ratio:13/10){
   #naoLine,#naoRun #cadence {bottom:calc(var(--foot) + var(--knob) + 12px);max-width:92vw}

@@ -165,6 +165,15 @@ Tanda tamat lama tetap berlaku. Rekor yang berbeda satuan disimpan terpisah.
 | 09 | 26/28 | Saat mengamati CCTV, tekan tutup jika sosok mendekat. Tunggu jika gambar diam. Buka setelah telepon terakhir. |
 | 10 | 25/25 | Amati lantai basah. Buka untuk pantulan orang dewasa, lalu tutup setelah penghuni masuk. Tolak penyamar dengan menekan Tutup. |
 
+Pembuka Bab 02 mengenang akhir Penjaga Pintu dari hasil perjalanan terakhir.
+Dalam mode uji atau tanpa hasil yang terverifikasi, Nao membuka kisah dengan
+ingatan netral. Ketiga versi kembali ke malam yang sama di Kuroda. Pembuka dan
+penutup Bab 02–08 memakai urutan foto, dialog dan bunyi di `naoReel.js`.
+Petunjuk kendali tetap mengikuti aturan permainan saat ini. Dialog selama
+perjalanan berhenti saat pemain harus mengambil keputusan. Di Bab 07, Nao
+berbicara saat Ayah jatuh dan tarikan benang terhenti. Bab 10 mengulang
+janji Ayah dari Bab 01 saat pintu lift menutup.
+
 Piano dan selo *Masih di Sini* mengiringi pembuka dan penutup sepuluh bab Nao.
 Potongan musik mengikuti waktu tiap adegan di `naoSound.js`. Musik berhenti
 sebelum ketukan penutup Bab IX dan X. Saat bermain, bunyi kaca, langkah,

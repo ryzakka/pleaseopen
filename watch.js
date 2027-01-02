@@ -180,7 +180,7 @@ const NaoWatch=(()=>{
         if(at(7.7))emit("weep");
         if(at(11.4))emit("knocks");
         if(at(13.7))emit("cut");
-        if(t>=14.6)enter(v,"done");
+        if(t>=18.5)enter(v,"done");
         break;
     }
   }

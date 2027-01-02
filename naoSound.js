@@ -8,15 +8,15 @@ const NaoSound=(()=>{
   // A short scene may start in silence, or end before the final title.
   const reels=[
     [[[0,16.8,1.08,.24],[44.4,10.9,.55,30.42]],[[8.2,8.35,.95,.12],[34.5,9.35,.75,8.4]]],
-    [[[8.24,7.6,1.05,.22]],[[35,6.18,.59,.12,.32,1]]],
-    [[[21,5.5,.5,2.38]],[[28.88,4.45,1.02,.2]]],
-    [[[34.6,7.62,.53,.22,.48,1.1]],[[0,6.18,1.22,.18]]],
-    [[[0,7.65,1.22,.18]],[[49.45,6.32,.54,0,.55]]],
-    [[[17,7.68,.53,.17]],[[8.22,6.15,.94,.14]]],
-    [[[47.95,7.85,.64,0,.48]],[[21,5.6,.67,.36]]],
-    [[[28.82,4.7,1.17,2.38]],[[38.47,5.4,.72,.52,.34]]],
+    [[[8.24,13.6,.84,.22],[34.5,9.3,.46,14]],[[35,10.3,.54,.12],[0,5.7,.86,10.7]]],
+    [[[21,12.8,.44,1.6]],[[28.88,12.1,.74,.2]]],
+    [[[34.6,15.6,.51,.22,.48,1.1]],[[0,16.3,1.03,.18],[21,3.4,.42,16.4]]],
+    [[[0,16.6,1.06,.18]],[[38.5,14.2,.54,0,.55]]],
+    [[[17,16.4,.45,.17]],[[8.22,13.4,.79,.14],[28.88,4.9,.6,16.4]]],
+    [[[34.6,20.1,.51,0,.48]],[[21,11.5,.53,.36],[0,4.45,.71,16.11]]],
+    [[[28.82,13.5,.72,2.38]],[[38.47,11.2,.62,.52,.34],[8.2,3.6,.68,18.14]]],
     [[[34.55,9.76,.52,3.57]],[[0,7.41,1.14,.1],[28.94,3.18,.91,7.74]]],
-    [[[17,9.77,.57,.18],[28.9,3.28,.95,10.53]],[[34.45,10.02,.7,.24],[0,7.32,1.18,10.34]]]
+    [[[17,11.6,.51,.18],[28.9,8.1,.79,12.3]],[[34.45,10.02,.7,.24],[0,7.32,1.18,10.34]]]
   ];
   function score(i,phase){
     const ending=phase==="ending";
@@ -24,9 +24,15 @@ const NaoSound=(()=>{
     const cuts=reels[i][+ending].map(([offset,length,gain,at,overlap=.14,release=.75])=>
       ({at,offset,length,gain,overlap,release}));
     const dips=[];
-    if(!ending){
-      const at=[6,.6,.6,.6,.6,.6,.6,.6,4.3,6.8][i];
-      dips.push({at,length:1.99,level:.39});
+    if(i>0&&i<8){
+      const reel=typeof module==="undefined"?NaoReel:require("./naoReel.js");
+      for(const shot of reel.books[i][phase].shots){
+        for(const [offset,cue] of shot.sounds)if(cue==="knocks"||cue==="echoTap"){
+          dips.push({at:shot.start+offset,length:cue==="knocks"?1.85:.54,level:.34});
+        }
+      }
+    }else if(!ending){
+      dips.push({at:i===0?6:i===8?4.3:11.8,length:1.99,level:.39});
     }else if(i===9)dips.push({at:13.5,length:4.3,level:.58});
     return {url:theme,start:0,volume:1,dips,clips:cuts,duration:Math.max(...cuts.map(c=>c.at+c.length))};
   }
@@ -46,7 +52,7 @@ const NaoSound=(()=>{
     twoGirls:["whimper",.7,1.46],dadTurns:["ghost",.18,1.25],otherLift:["slide",.27,1,.13,.86],
     embrace:["whimper",.83,1.34],scorched:["embers",.44,3.8]
   };
-  // Textures for the second still (4.4s) and the final image of II–VIII.
+  // Textures for individual breaths and calls of II–VIII.
   const second=[null,"stormB","drip","shards","wood","ironC","coughD","keyPair"];
   const final=[null,"whimper","busy","child","ghost","dial","whimper","wood"];
   function accent(i,v,name,scene){

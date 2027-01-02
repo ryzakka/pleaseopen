@@ -161,12 +161,13 @@ const NaoStory = (() => {
         const side=(i%2?1:-1)*(.24+i%3*.07);
         spriteAt(resident(a,time,time*2.5,true),centre+side*(gap*.39+scale),255+scale,scale*(a.condition==="critical"?.96:1.68),wobble(time*7,.024),true);
       }
-    }else if(t<13.6){
+    }else if(t<10){
       plate(art.naoFire,3,2,2,1+.016*motion*(t-6));
       spriteAt(cut(3),centre,515,197,0,true);
       if(v.pushed)spriteAt(person(7,0,true),centre-90,524,308,0,true);
-    }else plate(art.returning,1,3,3,1+motion*(t-13.6)*.05,.59);
-    dark(1-Math.min(...[0,6,13.6,18].map(k=>Math.abs(k-t)))*1.65);
+    }else if(t<13.6)plate(art.naoFire,2,2,2,1+.038*(t-10)*motion,.3,.82);
+    else plate(art.returning,1,3,3,1+motion*(t-13.6)*.05,.59);
+    dark(1-Math.min(...[0,6,10,13.6,18].map(k=>Math.abs(k-t)))*1.65);
   }
   function traveller(a,time){
     const r=a.kind==="person"&&v.call.cord;
@@ -429,13 +430,34 @@ const NaoStory = (() => {
     g.fillStyle=k>.28?"#fff0cb":"#521613";g.fill();
     g.strokeStyle="#ff6943";g.lineWidth=2;g.stroke();g.restore();
   }
+  // The photos have different aspect ratios. Keep the important detail
+  // inside the portrait crop, including the thread, the shoes and the note.
+  const memoryLed=document.createElement("canvas");
+  memoryLed.width=320;memoryLed.height=112;
   function nightFilm(){
-    const t=v.time,intro=v.phase==="intro";
-    const sheet=art[stills[episode][1]];
-    const endTile=3;
-    const tile=intro?t<4?0:1:endTile;
-    plate(sheet,tile,2,2,1+.026*motion*(intro?t%4:t),.5,tile===0?.19:.43);
-    dark(1-2.8*(intro?Math.min(t,Math.abs(t-4),8-t):Math.min(t,6.5-t)));
+    const shot=NaoReel.frame(episode,v.phase,v.time,dialogue.branch);
+    const {image,cell,x,y,zoom,seconds,line}=shot;
+    const t=v.time-shot.start,u=smooth(t/seconds);
+    const grid=image==="returning"?3:image==="naoOffice"?1:2;
+    const rows=image==="nao"?3:grid;
+    const z=zoom===2?1.27:1;
+    const scale=z+motion*(zoom<0?1-u:u)*(zoom===2?.21:.12);
+    plate(art[image],cell,grid,rows,scale,x,y);
+    if(line==="rise"||line==="basement"){
+      const up=line==="rise",n=smooth((t-.5)/(seconds-1.5));
+      const number=motion?(up?Math.round(1+39*n):Math.round(50-50*n)||-1):up?40:-1;
+      drawIndicator(digits(Math.abs(number)),up,memoryLed,number<0);
+      const width=Math.min(w*.42,178);
+      g.drawImage(memoryLed,centre-width/2,76,width,width*.35);
+    }
+    if((image==="naoThread"&&cell===2)||(image==="naoReturn"&&cell===3))
+      light(centre*.55,278,w*.54,.13+wobble(t*5,.04));
+    if(line==="years"&&episode===2)dark(.45*smooth((t-1)/3));
+    // A narrow falloff on the inner frame, before the shared 15-bit pass.
+    const shade=g.createRadialGradient(centre,238,74,centre,238,Math.max(410,w*.6));
+    shade.addColorStop(0,"#0e090500");shade.addColorStop(1,"#050306b0");
+    rect(shade);
+    dark(1-smooth(Math.min(t,seconds-t)/.42));
   }
   function threadHands(r){
     const side=r.turns[r.index],move=r.grip;
@@ -519,8 +541,8 @@ const NaoStory = (() => {
     }else{
       if(t<3.4)plate(art.naoKnocks,1,2,2,1.36-.1*t*motion,.67,.3);
       else if(t<7.7)plate(art.naoWatch,2,2,2,1+.055*(t-3.4)*motion,.62,.17);
-      else if(t<13.7){
-        const u=smooth((t-7.7)*.63);
+      else if(t<18){
+        const u=motion?smooth((t-7.7)*.63):1;
         if(u<1){
           const k=Math.max(.8,w/782)*(1-u)+Math.max(w/175,540/141)*u;
           g.save();g.translate(centre,270);g.scale(k,k);g.translate(-399,-491);
@@ -535,7 +557,7 @@ const NaoStory = (() => {
         }
         for(let i=0;i<540;i+=4)rect("#00161849",0,i,w,1);
       }
-      dark(Math.max(1-3*t,1-5*Math.abs(t-3.4),1-6*Math.abs(t-7.7),t>=13.7?1:0));
+      dark(Math.max(1-3*t,1-5*Math.abs(t-3.4),1-6*Math.abs(t-7.7),(t-17.45)*2));
     }
   }
   // Geometry in native office pixels, including both independently live screens.
@@ -681,8 +703,8 @@ const NaoStory = (() => {
     set(el("naoFuses"),copy.chances+" "+"●".repeat(v.chances)+"○".repeat(engine.rescues-v.chances));
 
     const line=p==="intro"?(t<3.6?"thread":t<4.8?null:t<7.3?"phone":t<9.6?"where":t<13.6?"wait":"voice"):
-      p==="ending"?(t<3.4?null:t<7.7?"embrace":t<13.7?"question":null):
-      ready?"arrived":p==="shock"&&t<.75&&copy[c.type]&&c.type!=="father"&&c.type!=="camera"?c.type:
+      p==="ending"?(t<3.4?null:t<7.7?"embrace":t<12.7?"question":t<18?"years":null):
+      ready?"arrived":p==="shock"&&copy[c.type]?c.type:
       p==="quiet"&&(v.index<2||v.index===engine.goal)?"guard":null;
     el("naoLine").hidden=!line;
     if(line)set(el("naoLine"),copy[line]);
@@ -737,10 +759,11 @@ const NaoStory = (() => {
   function homeFilm(){
     const t=v.time,intro=v.phase==="intro";
     if(intro){
-      if(t<3.5)plate(art.naoWatch,2,2,2,1+.014*t*motion,.49,.21);
-      else if(t<10.4)plate(art.naoHome,0,2,2,1+.022*(t-3.5)*motion,.62,.27);
+      if(t<3.5)plate(art.naoGuests,0,2,2,1.22-.055*t*motion,.5,.38);
+      else if(t<8.5)plate(art.naoWatch,2,2,2,1+.019*(t-3.5)*motion,.54,.22);
+      else if(t<15.4)plate(art.naoHome,0,2,2,1+.022*(t-8.5)*motion,.62,.27);
       else plate(art.naoHome,2,2,2,1,.5,.3);
-      dark(1-Math.min(...[0,3.5,10.4,14].map(k=>Math.abs(k-t)))*2.8);
+      dark(1-Math.min(...[0,3.5,8.5,15.4,21.4].map(k=>Math.abs(k-t)))*2.8);
       return;
     }
     if(t<5.8)plate(art.naoHome,0,2,2,1.12,.68,.22);
@@ -763,10 +786,14 @@ const NaoStory = (() => {
   }
   function homeCaption(){
     const t=v.time;
-    if(v.phase==="intro")return t<3.5?copy.question:t<6.9?copy.mirror:t<10.4?copy.doubt:copy.rule;
+    if(v.phase==="intro")return t<3.5?copy.question:t<8.5?copy.east:t<11.9?copy.mirror:t<15.4?copy.doubt:copy.rule;
     if(v.phase==="ending")return t<2.1?copy.home:t<5.8?copy.truth:t<9.4?copy.away:
-      t<13.8?"":t<18.2?copy.here:t<19?"":copy.years;
-    if(v.phase==="travel"&&v.call.reply)return copy.reply;
+      t<13.35?copy.promise:t<13.8?"":t<18.2?copy.here:t<19?"":copy.years;
+    if(v.phase==="travel"){
+      if(v.call.reply)return copy.reply;
+      if(v.index===10)return copy.wet;
+      if(v.index===23)return copy.lastThread;
+    }
     return "";
   }
   function dadPortrait(n,x,base,size){
@@ -1111,7 +1138,7 @@ const NaoStory = (() => {
     if(name==="dawn")return fx.recollection("wind");
     fx.recollection(name==="knocks"?"knock":name);
   }
-  const introLines=[[.6,"promise"],[5,"knock"],[11,"smile"],[16,""],[19.4,"crowd"],
+  const introLines=[[.6,"promise"],[5,"knock"],[10,"smile"],[14,"small"],[18.7,""],[19.4,"crowd"],
     [25,"overload"],[30.25,"shove"],[33.5,"alone"],[37,"other"],[42,""]];
   function caption(){
     const t=v.time;
@@ -1151,6 +1178,7 @@ const NaoStory = (() => {
   function unlocked(i=episode){return NaoNight.unlocked(books,i,logbook.testing)}
   const hands=el("naoHands"),warning=el("naoWarning"),line=el("naoLine");
   const floor=el("naoFloor"),led=el("naoLed"),fear=el("naoFear");
+  let dialogue;
   function select(next){
     release();v=null;
     episode=next;engine=episodes[next];book=books[next];
@@ -1158,9 +1186,11 @@ const NaoStory = (() => {
     const base=NaoText[lang],story=translations[next][lang];
     copy={...base,...story};
     if(next>0&&next<8){
+      const ending=next===1&&!logbook.testing?logbook.ending(words)?.index:null;
+      dialogue=NaoReel.dialogue(next,base,story,ending);
       const {title,place,setup,years,lock}=story;
       copy={...base,title,place,setup,years,lock};
-      copy.rule=next===7?base.rule3:base["rule"+(next+1)];
+      copy.rule=dialogue.rule;
       copy.calm=([4,6,7].includes(next)?base.pull:base.panel);
     }
     if(next===9)copy.question=WatchText[lang].question;
@@ -1239,7 +1269,7 @@ const NaoStory = (() => {
     const pair=NaoNight.manual(episode);
     controls(pull?"thread":!episode?"child":pair?"doors":"single");
     hands.hidden=!play||!!v.fight&&!fight;
-    floor.hidden=!play && !(p==="intro" && v.time>=19 && v.time<33);
+    floor.hidden=!play && !(!episode&&p==="intro" && v.time>=19 && v.time<33);
     if(!floor.hidden)indicator();
     el("naoSkip").hidden=!cinematic;
     el("naoCount").hidden=!play;
@@ -1255,13 +1285,17 @@ const NaoStory = (() => {
     const danger=jam||fight||pull&&c.cord.stuck>0||p==="memory"||p==="turn"||p==="visit"&&
       (c.type==="father"||v.mistake||c.disturbance==="flicker"&&v.time>1.4&&v.time<3);
     warn(jam?words.jam:danger?copy.danger:"");
-    const text=jam||fight||pull||landing?"":!episode?copy[caption()]||"":
-      p==="intro"?(v.time<4?copy.setup:copy.rule):p==="ending"?copy.years:
+    // The thread rescue has no travel interval. Speak over the two
+    // collapses, above the controls, and yield immediately to any odd cue.
+    const aside=episode===6&&pull&&c.cord.stuck>0&&c.cord.pauses.some(n=>Math.abs(n-c.cord.progress)<.003);
+    const text=aside?dialogue[c.cord.progress<.5?"fall":"surrender"]:jam||fight||pull||landing?"":!episode?copy[caption()]||"":
+      cinematic?dialogue[NaoReel.frame(episode,p,v.time).line]:
+      p==="travel"?dialogue[NaoReel.travel(v)]||"":
       p==="visit"&&v.mistake?copy.closeNow:
       p==="visit"&&v.crossed&&c.cord?copy.closeNow:
       p==="visit"&&!v.index&&v.time<2.7&&!c.knocks&&!c.cord?copy.safe:"";
     line.hidden=!text;
-    line.classList.toggle("aftermath",p==="repel");
+    line.classList.toggle("aftermath",p==="repel"||!!aside);
     set(line,text);
     shut.disabled=!(fight||jam||pull||landing&&!listen&&c.knocks||
       p==="visit"&&v.open===1&&!father&&(!c.cord||v.crossed));

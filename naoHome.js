@@ -74,8 +74,8 @@ const NaoHome=(()=>{
     v.age+=dt;v.shake=Math.max(0,v.shake-dt*2);
     switch(v.phase){
       case "intro":
-        cue(.4,"ring");cue(3.42,"turn");cue(6.8,"knocks");cue(10.64,"copyVoice");
-        if(t>=14)arrive(v,emit);
+        cue(.4,"ring");cue(3.42,"turn");cue(5.32,"exit");cue(8.56,"bell");cue(11.8,"knocks");cue(15.64,"copyVoice");
+        if(t>=21.4)arrive(v,emit);
         break;
       case "look":
         v.open=.56*clamp(t/.78);

@@ -11386,7 +11386,8 @@ test("Nao IX randomized watches last eight minutes and need a manual final openi
     assert.equal(v.saved,Watch.goal);assert.equal(v.chances,Watch.rescues);
     Watch.press(v,noop);Watch.tick(v,10,noop);assert.equal(v.phase,"arrived");
     Watch.press(v,noop,true);assert.equal(v.phase,"ending");
-    Watch.tick(v,15,noop);assert.equal(v.phase,"done");
+    Watch.tick(v,15,noop);assert.equal(v.phase,"ending");
+    Watch.tick(v,3.5,noop);assert.equal(v.phase,"done");
   }
   assert.ok(routes.size>95);assert.equal(actions.size,4);
 });
@@ -11803,7 +11804,7 @@ test("Nao X blocks preloading, leaving a tenant, admitting a mimic, late closes 
 
 const NaoSound=require("./naoSound.js");
 test("Nao scores follow all twenty cuts and leave the last knocks clear",()=>{
-  const lengths=[[43,18],...Array(7).fill([8,6.5]),[17.4,14.6],[14,22]];
+  const lengths=[[43,18],...require("./naoReel.js").books.slice(1).map(b=>[b.intro.length,b.ending.length]),[17.4,18.5],[21.4,22]];
   for(const [i,limits] of lengths.entries()){
     for(const [j,phase] of ["intro","ending"].entries()){
       const plan=NaoSound.score(i,phase);
@@ -11881,4 +11882,68 @@ test("A late Nao theme joins the right phrase, skips stay silent and retries reu
   player.stop();
   assert.ok(played.at(-1).node.ended);
   assert.equal(requests,1);
+});
+
+const Reel=require("./naoReel.js");
+test("Nao II–VIII: each localized shot and every travel line has a script in all six editions",()=>{
+  const base=require("./naoText.js"),fs=require("node:fs");
+  const cues=new Set(["wind","breath","tap","knocks","bell","exit","call","close","fall",
+    "ring","echoTap","fire","behindDad","copyVoice","strain","tape","rattle"]);
+  for(const [j,name] of ["ascent","below","mirror","thread","panes","tether","knocks"].entries()){
+    const i=j+1,story=require("./"+name+"Text.js"),book=Reel.books[i];
+    for(const [lang,words] of Object.entries(base)){
+      const lines=Reel.dialogue(i,words,story[lang],null);
+      assert.equal(lines.rule,i===7?words.rule3:words["rule"+(i+1)]);
+      for(const phase of ["intro","ending"]){
+        const film=book[phase];
+        assert.ok(film.length>=15&&film.length<=(phase==="intro"?25:30));
+        assert.ok(film.shots.length>=4);
+        for(const shot of film.shots){
+          assert.equal(Reel.frame(i,phase,shot.start),shot);
+          assert.ok(lines[shot.line]?.trim(),name+" "+lang+" "+shot.line);
+          assert.ok(fs.existsSync("assets/"+shot.image+".webp"));
+          for(const [at,cue] of shot.sounds)assert.ok(cues.has(cue)&&at<shot.seconds);
+        }
+      }
+      for(const [index,key] of Object.entries(book.travel||{})){
+        assert.ok(lines[key]?.trim());
+        const v={chapter:i,index:+index,phase:"travel"};
+        assert.equal(Reel.travel(v),key);
+        assert.ok(v.index>0&&v.index<Night.route(i,naoSeed(6)).length);
+        assert.ok(!Reel.travel({...v,phase:"visit"}));
+      }
+      if(i===1)assert.equal(new Set([0,1,2,null].map(k=>Reel.dialogue(i,words,story[lang],k).memory)).size,4);
+    }
+  }
+});
+test("Nao film sounds trigger once per cut, never after a skip or during a decision",()=>{
+  for(let i=1;i<8;i++)for(const phase of ["intro","ending"]){
+    const engine=Night.chapter(i),film=Reel.books[i][phase];
+    const expected=film.shots.flatMap(s=>s.sounds.map(([,name])=>name));
+    for(const dt of [.016,.05,.16]){
+      const v=engine.begin(naoSeed(5)),events=[];
+      v.phase=phase;
+      while(v.time+dt<film.length)engine.tick(v,dt,x=>events.push(x));
+      assert.equal(v.phase,phase);
+      assert.deepEqual(events,expected);
+      engine.tick(v,dt,()=>{});
+      assert.equal(v.phase,phase==="ending"?"done":Night.manual(i)?"landing":"visit");
+    }
+    const v=engine.begin(naoSeed(3)),events=[];
+    v.phase=phase;engine.skip(v,x=>events.push(x));
+    assert.deepEqual(events,phase==="ending"?["cut"]:["cut","bell"]);
+  }
+});
+test("Nao II opens on the Keeper's last ending and rejoins the same night after five seconds",()=>{
+  const base=require("./naoText.js"),story=require("./ascentText.js");
+  for(const [lang,words] of Object.entries(base)){
+    for(const [ending,line,image,cell] of [[0,"searching","returning",0],[1,"reunion","returning",7],
+        [2,"grave","nao",1],[null,"remember","returning",1]]){
+      const pack=Reel.dialogue(1,words,story[lang],ending);
+      const first=Reel.frame(1,"intro",0,pack.branch);
+      assert.equal(pack[first.line],words[line]);
+      assert.deepEqual([first.image,first.cell],[image,cell]);
+      assert.equal(Reel.frame(1,"intro",5,pack.branch).line,"setup");
+    }
+  }
 });

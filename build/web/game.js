@@ -4847,15 +4847,15 @@ const NaoSound=(()=>{
   // A short scene may start in silence, or end before the final title.
   const reels=[
     [[[0,16.8,1.08,.24],[44.4,10.9,.55,30.42]],[[8.2,8.35,.95,.12],[34.5,9.35,.75,8.4]]],
-    [[[8.24,7.6,1.05,.22]],[[35,6.18,.59,.12,.32,1]]],
-    [[[21,5.5,.5,2.38]],[[28.88,4.45,1.02,.2]]],
-    [[[34.6,7.62,.53,.22,.48,1.1]],[[0,6.18,1.22,.18]]],
-    [[[0,7.65,1.22,.18]],[[49.45,6.32,.54,0,.55]]],
-    [[[17,7.68,.53,.17]],[[8.22,6.15,.94,.14]]],
-    [[[47.95,7.85,.64,0,.48]],[[21,5.6,.67,.36]]],
-    [[[28.82,4.7,1.17,2.38]],[[38.47,5.4,.72,.52,.34]]],
+    [[[8.24,13.6,.84,.22],[34.5,9.3,.46,14]],[[35,10.3,.54,.12],[0,5.7,.86,10.7]]],
+    [[[21,12.8,.44,1.6]],[[28.88,12.1,.74,.2]]],
+    [[[34.6,15.6,.51,.22,.48,1.1]],[[0,16.3,1.03,.18],[21,3.4,.42,16.4]]],
+    [[[0,16.6,1.06,.18]],[[38.5,14.2,.54,0,.55]]],
+    [[[17,16.4,.45,.17]],[[8.22,13.4,.79,.14],[28.88,4.9,.6,16.4]]],
+    [[[34.6,20.1,.51,0,.48]],[[21,11.5,.53,.36],[0,4.45,.71,16.11]]],
+    [[[28.82,13.5,.72,2.38]],[[38.47,11.2,.62,.52,.34],[8.2,3.6,.68,18.14]]],
     [[[34.55,9.76,.52,3.57]],[[0,7.41,1.14,.1],[28.94,3.18,.91,7.74]]],
-    [[[17,9.77,.57,.18],[28.9,3.28,.95,10.53]],[[34.45,10.02,.7,.24],[0,7.32,1.18,10.34]]]
+    [[[17,11.6,.51,.18],[28.9,8.1,.79,12.3]],[[34.45,10.02,.7,.24],[0,7.32,1.18,10.34]]]
   ];
   function score(i,phase){
     const ending=phase==="ending";
@@ -4863,9 +4863,15 @@ const NaoSound=(()=>{
     const cuts=reels[i][+ending].map(([offset,length,gain,at,overlap=.14,release=.75])=>
       ({at,offset,length,gain,overlap,release}));
     const dips=[];
-    if(!ending){
-      const at=[6,.6,.6,.6,.6,.6,.6,.6,4.3,6.8][i];
-      dips.push({at,length:1.99,level:.39});
+    if(i>0&&i<8){
+      const reel=typeof module==="undefined"?NaoReel:require("./naoReel.js");
+      for(const shot of reel.books[i][phase].shots){
+        for(const [offset,cue] of shot.sounds)if(cue==="knocks"||cue==="echoTap"){
+          dips.push({at:shot.start+offset,length:cue==="knocks"?1.85:.54,level:.34});
+        }
+      }
+    }else if(!ending){
+      dips.push({at:i===0?6:i===8?4.3:11.8,length:1.99,level:.39});
     }else if(i===9)dips.push({at:13.5,length:4.3,level:.58});
     return {url:theme,start:0,volume:1,dips,clips:cuts,duration:Math.max(...cuts.map(c=>c.at+c.length))};
   }
@@ -4885,7 +4891,7 @@ const NaoSound=(()=>{
     twoGirls:["whimper",.7,1.46],dadTurns:["ghost",.18,1.25],otherLift:["slide",.27,1,.13,.86],
     embrace:["whimper",.83,1.34],scorched:["embers",.44,3.8]
   };
-  // Textures for the second still (4.4s) and the final image of II–VIII.
+  // Textures for individual breaths and calls of II–VIII.
   const second=[null,"stormB","drip","shards","wood","ironC","coughD","keyPair"];
   const final=[null,"whimper","busy","child","ghost","dial","whimper","wood"];
   function accent(i,v,name,scene){
@@ -38368,9 +38374,172 @@ const NaoLift = (() => {
 if(typeof module!=="undefined")module.exports=NaoLift;
 
 ;
+// II–VIII. Picture, subtitle and foley all follow the simulation clock.
+// Each exposure: seconds, contact sheet, cell, line, focal point, camera
+// direction, and optional sounds [time relative to the cut, cue].
+const NaoReel=(()=>{
+  const books=[null,
+    {
+      intro:[
+        [5,"returning",1,"memory",.58,.42,-1,[[.4,"wind"]]],
+        [6,"naoReturn",0,"setup",.43,.15,1,[[.4,"breath"]]],
+        [4,"naoReturn",1,"m3",.4,.35,1,[[1,"tap"]]],
+        [5,"naoReturn",1,"message",.32,.12,2,[[.18,"knocks"]]],
+        [5,"naoReturn",2,"rule",.5,.45,-1,[[.42,"bell"]]]
+      ],
+      ending:[
+        [3.5,"naoReturn",3,"found",.53,.19,1,[[.22,"exit"]]],
+        [4,"returning",4,"stranger",.53,.28,1,[[.4,"call"]]],
+        [4.5,"naoReturn",0,"years",.46,.04,2],
+        [3.5,"naoReturn",2,"passing",.5,.4,-1,[[.1,"close"],[2.4,"fall"]]],
+        [3.5,"naoBelow",1,"basement",.52,.77,1,[[.48,"bell"]]]
+      ],
+      travel:{2:"m0",5:"m1",8:"m4",10:"ashes"}
+    },
+    {
+      intro:[
+        [4,"naoBelow",2,"fall",.5,.65,1,[[.42,"ring"]]],
+        [4,"naoBelow",0,"voice",.29,.1,1,[[.4,"breath"]]],
+        [4,"naoBelow",1,"falseAlarm",.61,.22,-1,[[.15,"knocks"],[2.41,"echoTap"]]],
+        [6,"naoBelow",0,"rule",.39,.33,-1]
+      ],
+      ending:[
+        [4,"naoBelow",0,"hello",.34,.13,1,[[.23,"ring"]]],
+        [4.5,"naoBelow",3,"birthday",.62,.12,1,[[.6,"call"]]],
+        [5,"returning",3,"who",.54,.46,-1,[[.4,"fire"],[3.2,"knocks"]]],
+        [5,"naoMirror",1,"years",.51,.31,1,[[.34,"echoTap"],[1.1,"behindDad"]]]
+      ],
+      travel:{2:"answered",5:"echoes",8:"cold"}
+    },
+    {
+      intro:[
+        [4,"naoMirror",1,"behind",.5,.5,-1,[[.3,"behindDad"]]],
+        [4.5,"naoBelow",3,"warn",.58,.14,1,[[.4,"breath"]]],
+        [4,"naoMirror",0,"child",.17,.29,1,[[.4,"copyVoice"]]],
+        [5,"naoBelow",2,"rule",.48,.95,-1]
+      ],
+      ending:[
+        [4,"naoFire",1,"forty",.46,.29,1,[[.4,"bell"]]],
+        [4,"naoMirror",2,"stayed",.47,.5,1,[[.12,"echoTap"]]],
+        [5,"naoMirror",3,"pushed",.45,.26,-1,[[.2,"call"]]],
+        [4,"naoMirror",0,"years",.24,.19,1],
+        [3.8,"naoThread",0,"unravel",.05,.59,2,[[.33,"strain"]]]
+      ],
+      travel:{2:"cold",5:"blinking",8:"smoke"}
+    },
+    {
+      intro:[
+        [5,"naoPanes",3,"ear",.55,.58,1,[[.46,"tape"]]],
+        [4,"naoThread",0,"string",.18,.29,-1,[[.4,"breath"]]],
+        [4,"naoMirror",3,"promise",.46,.35,1],
+        [5,"naoThread",1,"rule",.49,.57,1,[[.4,"rattle"]]]
+      ],
+      ending:[
+        [3.5,"naoThread",2,"caught",.47,.48,1,[[.22,"exit"]]],
+        [4.5,"naoThread",3,"hug",.5,.26,-1,[[.28,"breath"]]],
+        [4,"naoThread",0,"missing",.12,.44,2,[[.15,"strain"]]],
+        [4,"naoMirror",2,"father",.47,.52,1,[[.4,"knocks"]]],
+        [4.5,"naoPanes",0,"years",.44,.12,1,[[.3,"call"]]]
+      ],
+      travel:{2:"warmth",5:"burning",8:"pullBack"}
+    },
+    {
+      intro:[
+        [4,"naoThread",3,"who",.55,.23,1],
+        [4.5,"naoPanes",0,"arms",.2,.25,-1,[[.4,"breath"]]],
+        [4.5,"naoPanes",2,"grin",.58,.29,1,[[.21,"behindDad"]]],
+        [6,"naoPanes",1,"rule",.48,.48,1]
+      ],
+      ending:[
+        [3.5,"naoMirror",1,"lobby",.52,.48,-1,[[.22,"bell"]]],
+        [5,"naoPanes",3,"stitch",.52,.33,1,[[.6,"call"]]],
+        [4,"naoThread",0,"listen",.17,.42,1,[[.28,"strain"]]],
+        [4,"naoPanes",3,"knock",.6,.79,2,[[.25,"knocks"]]],
+        [5.5,"naoBelow",3,"years",.59,.11,1,[[.15,"tape"]]]
+      ],
+      travel:{2:"warning",5:"reply",8:"cold"}
+    },
+    {
+      intro:[
+        [5,"naoMirror",1,"rise",.5,.57,1,[[.38,"rattle"],[3.8,"bell"]]],
+        [4,"naoTow",1,"back",.49,.61,-1,[[.4,"breath"]]],
+        [3.5,"naoTow",0,"grip",.21,.42,1,[[.34,"strain"]]],
+        [4,"naoReturn",3,"home",.5,.28,1],
+        [5,"naoTow",0,"rule",.48,.17,-1]
+      ],
+      ending:[
+        [4,"naoTow",3,"safe",.56,.19,-1,[[.28,"breath"]]],
+        [3.5,"naoTow",1,"reach",.5,.93,1],
+        [4.5,"naoTow",2,"feet",.5,.82,1,[[.3,"call"]]],
+        [4,"naoKnocks",1,"knock",.43,.58,-1,[[.18,"knocks"]]],
+        [5,"naoKnocks",0,"years",.23,.2,1,[[.3,"behindDad"]]]
+      ]
+    },
+    {
+      intro:[
+        [4,"naoKnocks",1,"father",.63,.21,1,[[.32,"knocks"]]],
+        [5,"naoThread",0,"code",.25,.37,-1,[[.4,"breath"]]],
+        [4,"naoKnocks",0,"imitate",.68,.14,1,[[.2,"knocks"],[2.31,"echoTap"]]],
+        [6,"naoTow",1,"rule",.46,.58,-1]
+      ],
+      ending:[
+        [4,"naoKnocks",0,"loosen",.33,.12,-1,[[.1,"bell"]]],
+        [4,"naoKnocks",2,"coat",.42,.72,1,[[.3,"call"]]],
+        [4,"naoKnocks",2,"stairs",.67,.98,2,[[.24,"exit"]]],
+        [6,"naoKnocks",3,"years",.5,.72,1,[[.2,"knocks"],[2.55,"knocks"]]],
+        [4,"naoOffice",0,"office",.29,.44,1,[[.2,"ring"]]]
+      ],
+      travel:{3:"whisper",7:"arms",10:"outside",12:"final"}
+    }
+  ];
+  for(const book of books.slice(1))for(const phase of ["intro","ending"]){
+    let length=0;
+    const shots=book[phase].map(([seconds,image,cell,line,x,y,zoom,sounds=[]])=>{
+      const start=length;
+      length+=seconds;
+      return {start,seconds,image,cell,line,x,y,zoom,sounds};
+    });
+    book[phase]={length,shots};
+  }
+  // Remember the Keeper's outcome without changing which events Nao plays.
+  const memories=[
+    {image:"returning",cell:0,x:.52,y:.46},
+    {image:"returning",cell:7,x:.58,y:.36},
+    {image:"nao",cell:1,x:.48,y:.5}
+  ];
+  function frame(i,phase,time,branch){
+    const shot=books[i][phase].shots.findLast(s=>s.start<=time);
+    return shot.line==="memory"&&memories[branch]?{...shot,...memories[branch]}:shot;
+  }
+  function play(i,phase,before,time,emit){
+    const film=books[i][phase];
+    for(const shot of film.shots){
+      if(shot.start>time)break;
+      for(const [offset,cue] of shot.sounds){
+        const when=shot.start+offset;
+        if(before<when&&time>=when)emit(cue);
+      }
+    }
+    return time>=film.length;
+  }
+  function travel(v){
+    return v.phase==="travel"&&books[v.chapter].travel?.[v.index];
+  }
+  // Keep the former puzzle instructions out of the new observation game.
+  // Dialogue has its own namespace (e.g. "safe", "listen" and "hold").
+  function dialogue(i,base,story,ending){
+    const memory=["searching","reunion","grave"][ending]||"remember";
+    return {...base,...story,branch:ending,memory:base[memory],rule:i===7?base.rule3:base["rule"+(i+1)]};
+  }
+  return {books,frame,play,travel,dialogue};
+})();
+if(typeof module!=="undefined")module.exports=NaoReel;
+
+;
 // Kuroda, twenty years later. Ordinary encounters have no timed input script.
 // Every crossing (including a dragged person) uses the same 12 m as the Keeper.
 const NaoNight=(()=>{
+  const reel=typeof module==="undefined"?NaoReel:require("./naoReel.js");
   const stride=typeof module==="undefined"?Stride:require("./stride.js");
   const manual=i=>[2,5,7].includes(i);
   const clamp=x=>Math.max(0,Math.min(1,x));
@@ -38466,7 +38635,7 @@ const NaoNight=(()=>{
   }
   function skip(v,emit){
     if(v.phase==="intro"){emit("cut");visit(v,emit)}
-    else if(v.phase==="ending")phase(v,"done");
+    else if(v.phase==="ending"){emit("cut");phase(v,"done")}
   }
   function fail(v,emit){
     phase(v,"breach");emit("lost",v.call.type);
@@ -38550,15 +38719,11 @@ const NaoNight=(()=>{
     const c=v.call,before=v.time,t=v.time+=dt;
     const at=n=>before<n&&t>=n;
     v.age+=dt;v.shake=Math.max(0,v.shake-2*dt);
-    if(v.phase==="intro"){
-      if(at(.6))emit("knocks");
-      if(at(4.4))emit("breath");
-      if(t>=8)visit(v,emit);
-      return;
-    }
-    if(v.phase==="ending"){
-      if(at(.3))emit("call");
-      if(t>=6.5)phase(v,"done");
+    if(v.phase==="intro"||v.phase==="ending"){
+      if(reel.play(v.chapter,v.phase,before,t,emit)){
+        if(v.phase==="intro")visit(v,emit);
+        else phase(v,"done");
+      }
       return;
     }
     if(v.phase==="breach"){if(t>=1.8)phase(v,"lost");return}
@@ -38649,6 +38814,27 @@ if(typeof module!=="undefined")module.exports=NaoNight;
 const NaoText = (() => {
   const codes=["id","ms-MY","en","ja","zh-Hans","ko"];
   const lines={
+    remember:"Kalau kupejamkan mata, aku kembali ke malam itu.|Bila kupejamkan mata, aku kembali ke malam itu.|When I close my eyes, I’m back on that night.|目を閉じると、あの夜に戻る。|闭上眼，我又回到了那一晚。|눈을 감으면 그날 밤으로 돌아간다.",
+    searching:"Aku masih mencari Ayah. Semuanya bermula malam itu.|Aku masih mencari Ayah. Semuanya bermula pada malam itu.|I’m still looking for Dad. It started that night.|今も父を捜している。始まりは、あの夜だった。|我还在找爸爸。一切都始于那一晚。|아직도 아빠를 찾고 있다. 그날 밤이 시작이었다.",
+    reunion:"Sebelum pertemuan singkat kami, ada satu malam yang tak bisa kulupakan.|Sebelum pertemuan singkat kami, ada satu malam yang tak dapat kulupakan.|Before our brief reunion, there was a night I can’t forget.|父とほんの少しだけ再会する前に、忘れられない夜があった。|和爸爸短暂重逢之前，有一晚我始终忘不了。|아빠와 잠시 재회하기 전, 잊을 수 없는 밤이 있었다.",
+    grave:"Sebelum berpamitan di makam Ayah, aku kembali ke Kuroda.|Sebelum mengucapkan selamat tinggal di pusara Ayah, aku kembali ke Kuroda.|Before I said goodbye at Dad’s grave, I went back to Kuroda.|父のお墓でさよならを言う前に、私は黒田荘に戻った。|在爸爸墓前道别之前，我回过一次黑田公寓。|아빠 묘 앞에서 작별 인사를 하기 전, 나는 구로다 아파트로 돌아갔다.",
+    stranger:"“Maaf, Nak. Kamu lihat anak saya? Namanya Nao.”|“Maaf, dik. Ada nampak anak saya? Namanya Nao.”|“Excuse me, have you seen my little girl? Her name’s Nao.”|「あの、うちの娘を見ませんでしたか。ナオっていうんです」|“打扰一下，你见过我女儿吗？她叫奈绪。”|“저기, 혹시 우리 딸 못 봤어요? 이름은 나오예요.”",
+    basement:"Kabelnya berderit. Lantai 01 terlewat begitu saja.|Kabel berkeriut. Lif terus melepasi tingkat 01.|The cable groaned. We went straight past the lobby.|ワイヤーがきしんだ。１階を通り過ぎた。|钢缆吱呀作响。电梯直接越过了一楼。|케이블이 삐걱거렸다. 1층을 그냥 지나쳤다.",
+    echoes:"Masih B1. Lorongnya berubah lagi.|Masih B1. Koridornya berubah lagi.|Still B1. Another corridor.|また地下１階。廊下が違う。|还是地下一层。走廊又变了。|여전히 지하 1층. 또 다른 복도다.",
+    cold:"Ada napas di tengkukku.|Ada hembusan nafas di tengkukku.|Breath on the back of my neck.|うなじに息がかかる。|有人朝我后颈吹气。|목덜미에 숨결이 닿는다.",
+    blinking:"Aku berkedip. Ia tidak.|Aku berkelip. Dia tidak.|I blinked. She didn’t.|私だけがまばたきした。|我眨了眼。她没有。|나만 눈을 깜빡였다.",
+    smoke:"Bau asap lagi.|Bau asap lagi.|Smoke again.|また煙のにおい。|又是烟味。|또 연기 냄새다.",
+    unravel:"Jahitan di telinga Kelinci mulai terurai.|Jahitan di telinga Arnab mula terlerai.|The stitches in Rabbit’s ear came loose.|ウサギの耳の縫い目がほどけていく。|小兔子耳朵上的缝线松开了。|토끼 귀의 실밥이 풀리기 시작했다.",
+    warmth:"Benang ini hangat.|Benang ini hangat.|The thread is warm.|この糸、あたたかい。|线是暖的。|실이 따뜻하다.",
+    burning:"Jariku perih.|Jariku pedih.|My fingers sting.|指がひりひりする。|手指火辣辣地疼。|손가락이 따갑다.",
+    pullBack:"Dia juga menarikku.|Dia pun menarikku.|She’s pulling me, too.|あの子も引いてる。|她也在拉我。|저 아이도 나를 당긴다.",
+    rise:"Kutarik benangnya. Tanpa kusentuh, tombol 40 menyala.|Kutarik benangnya. Butang 40 menyala sendiri.|I tugged the thread. The button for 40 lit up by itself.|糸を引くと、触れてもいない「40」が光った。|我一拉线，40楼的按钮自己亮了。|실을 당기자 누르지도 않은 40층 버튼이 켜졌다.",
+    imitate:"Yang memelukku menirukan ketukan itu di bahuku.|Yang memelukku meniru ketukan itu di bahuku.|The arms around me tightened. The same taps, on my shoulder.|抱きしめていた手が、私の肩に同じ音を刻んだ。|抱着我的那双手，在我肩上模仿着那阵敲门声。|나를 감싼 손이 똑같은 박자로 내 어깨를 두드렸다.",
+    office:"Di balik pintu merah ada pos keamanan. Teleponnya berdering.|Di sebalik pintu merah ada pondok pengawal. Telefonnya berdering.|Beyond the red door, a phone rang in the security office.|赤い扉の奥、警備室で電話が鳴った。|红门后面，保安室的电话响了。|빨간 문 너머 경비실에서 전화가 울렸다.",
+    east:"Ayah menutup layar dengan tangannya, lalu menuntunku ke lift timur.|Ayah menutup skrin dengan tangannya lalu memimpinku ke lif timur.|Dad covered the screen with his hand and led me to the east lift.|父は手で画面を覆い、私を東のエレベーターへ連れていった。|爸爸用手挡住屏幕，牵着我走向东侧电梯。|아빠는 손으로 화면을 가리고 나를 동쪽 승강기로 데려갔다.",
+    small:"“Kelinci, kalau aku lupa, ingatkan aku, ya.”|“Arnab, kalau aku terlupa, ingatkan aku, ya.”|“Rabbit, if I forget, remind me, okay?”|「ウサギさん、忘れたら教えてね」|“小兔子，要是我忘了，记得提醒我哦。”|“토끼야, 내가 잊어버리면 알려 줘. 알았지?”",
+    lastThread:"Di sela jariku masih ada sehelai benang merah.|Di celah jariku masih ada seutas benang merah.|A single red thread was still caught between my fingers.|指の間に、赤い糸が一本残っていた。|我的指间还缠着一根红线。|손가락 사이에 빨간 실 한 가닥이 남아 있었다.",
+    wet:"Jejak kakiku hanya sepasang.|Hanya ada jejak kakiku.|Only my footprints.|足跡は私の分だけ。|地上只有我的脚印。|발자국은 내 것뿐이다.",
     fireScene:"Api di lorong|Api di koridor|Hall fire|廊下の火|走廊起火|복도 화재",
     loadScene:"Kelebihan beban|Lebih muatan|Overload|定員超過|超载|정원 초과",
     pushScene:"Dorongan dari dalam|Tolakan dari dalam|Shoved from within|背後の手|背后的推力|등 뒤의 손",
@@ -39161,7 +39347,7 @@ const NaoWatch=(()=>{
         if(at(7.7))emit("weep");
         if(at(11.4))emit("knocks");
         if(at(13.7))emit("cut");
-        if(t>=14.6)enter(v,"done");
+        if(t>=18.5)enter(v,"done");
         break;
     }
   }
@@ -39286,8 +39472,8 @@ const NaoHome=(()=>{
     v.age+=dt;v.shake=Math.max(0,v.shake-dt*2);
     switch(v.phase){
       case "intro":
-        cue(.4,"ring");cue(3.42,"turn");cue(6.8,"knocks");cue(10.64,"copyVoice");
-        if(t>=14)arrive(v,emit);
+        cue(.4,"ring");cue(3.42,"turn");cue(5.32,"exit");cue(8.56,"bell");cue(11.8,"knocks");cue(15.64,"copyVoice");
+        if(t>=21.4)arrive(v,emit);
         break;
       case "look":
         v.open=.56*clamp(t/.78);
@@ -39691,12 +39877,13 @@ const NaoStory = (() => {
         const side=(i%2?1:-1)*(.24+i%3*.07);
         spriteAt(resident(a,time,time*2.5,true),centre+side*(gap*.39+scale),255+scale,scale*(a.condition==="critical"?.96:1.68),wobble(time*7,.024),true);
       }
-    }else if(t<13.6){
+    }else if(t<10){
       plate(art.naoFire,3,2,2,1+.016*motion*(t-6));
       spriteAt(cut(3),centre,515,197,0,true);
       if(v.pushed)spriteAt(person(7,0,true),centre-90,524,308,0,true);
-    }else plate(art.returning,1,3,3,1+motion*(t-13.6)*.05,.59);
-    dark(1-Math.min(...[0,6,13.6,18].map(k=>Math.abs(k-t)))*1.65);
+    }else if(t<13.6)plate(art.naoFire,2,2,2,1+.038*(t-10)*motion,.3,.82);
+    else plate(art.returning,1,3,3,1+motion*(t-13.6)*.05,.59);
+    dark(1-Math.min(...[0,6,10,13.6,18].map(k=>Math.abs(k-t)))*1.65);
   }
   function traveller(a,time){
     const r=a.kind==="person"&&v.call.cord;
@@ -39959,13 +40146,34 @@ const NaoStory = (() => {
     g.fillStyle=k>.28?"#fff0cb":"#521613";g.fill();
     g.strokeStyle="#ff6943";g.lineWidth=2;g.stroke();g.restore();
   }
+  // The photos have different aspect ratios. Keep the important detail
+  // inside the portrait crop, including the thread, the shoes and the note.
+  const memoryLed=document.createElement("canvas");
+  memoryLed.width=320;memoryLed.height=112;
   function nightFilm(){
-    const t=v.time,intro=v.phase==="intro";
-    const sheet=art[stills[episode][1]];
-    const endTile=3;
-    const tile=intro?t<4?0:1:endTile;
-    plate(sheet,tile,2,2,1+.026*motion*(intro?t%4:t),.5,tile===0?.19:.43);
-    dark(1-2.8*(intro?Math.min(t,Math.abs(t-4),8-t):Math.min(t,6.5-t)));
+    const shot=NaoReel.frame(episode,v.phase,v.time,dialogue.branch);
+    const {image,cell,x,y,zoom,seconds,line}=shot;
+    const t=v.time-shot.start,u=smooth(t/seconds);
+    const grid=image==="returning"?3:image==="naoOffice"?1:2;
+    const rows=image==="nao"?3:grid;
+    const z=zoom===2?1.27:1;
+    const scale=z+motion*(zoom<0?1-u:u)*(zoom===2?.21:.12);
+    plate(art[image],cell,grid,rows,scale,x,y);
+    if(line==="rise"||line==="basement"){
+      const up=line==="rise",n=smooth((t-.5)/(seconds-1.5));
+      const number=motion?(up?Math.round(1+39*n):Math.round(50-50*n)||-1):up?40:-1;
+      drawIndicator(digits(Math.abs(number)),up,memoryLed,number<0);
+      const width=Math.min(w*.42,178);
+      g.drawImage(memoryLed,centre-width/2,76,width,width*.35);
+    }
+    if((image==="naoThread"&&cell===2)||(image==="naoReturn"&&cell===3))
+      light(centre*.55,278,w*.54,.13+wobble(t*5,.04));
+    if(line==="years"&&episode===2)dark(.45*smooth((t-1)/3));
+    // A narrow falloff on the inner frame, before the shared 15-bit pass.
+    const shade=g.createRadialGradient(centre,238,74,centre,238,Math.max(410,w*.6));
+    shade.addColorStop(0,"#0e090500");shade.addColorStop(1,"#050306b0");
+    rect(shade);
+    dark(1-smooth(Math.min(t,seconds-t)/.42));
   }
   function threadHands(r){
     const side=r.turns[r.index],move=r.grip;
@@ -40049,8 +40257,8 @@ const NaoStory = (() => {
     }else{
       if(t<3.4)plate(art.naoKnocks,1,2,2,1.36-.1*t*motion,.67,.3);
       else if(t<7.7)plate(art.naoWatch,2,2,2,1+.055*(t-3.4)*motion,.62,.17);
-      else if(t<13.7){
-        const u=smooth((t-7.7)*.63);
+      else if(t<18){
+        const u=motion?smooth((t-7.7)*.63):1;
         if(u<1){
           const k=Math.max(.8,w/782)*(1-u)+Math.max(w/175,540/141)*u;
           g.save();g.translate(centre,270);g.scale(k,k);g.translate(-399,-491);
@@ -40065,7 +40273,7 @@ const NaoStory = (() => {
         }
         for(let i=0;i<540;i+=4)rect("#00161849",0,i,w,1);
       }
-      dark(Math.max(1-3*t,1-5*Math.abs(t-3.4),1-6*Math.abs(t-7.7),t>=13.7?1:0));
+      dark(Math.max(1-3*t,1-5*Math.abs(t-3.4),1-6*Math.abs(t-7.7),(t-17.45)*2));
     }
   }
   // Geometry in native office pixels, including both independently live screens.
@@ -40211,8 +40419,8 @@ const NaoStory = (() => {
     set(el("naoFuses"),copy.chances+" "+"●".repeat(v.chances)+"○".repeat(engine.rescues-v.chances));
 
     const line=p==="intro"?(t<3.6?"thread":t<4.8?null:t<7.3?"phone":t<9.6?"where":t<13.6?"wait":"voice"):
-      p==="ending"?(t<3.4?null:t<7.7?"embrace":t<13.7?"question":null):
-      ready?"arrived":p==="shock"&&t<.75&&copy[c.type]&&c.type!=="father"&&c.type!=="camera"?c.type:
+      p==="ending"?(t<3.4?null:t<7.7?"embrace":t<12.7?"question":t<18?"years":null):
+      ready?"arrived":p==="shock"&&copy[c.type]?c.type:
       p==="quiet"&&(v.index<2||v.index===engine.goal)?"guard":null;
     el("naoLine").hidden=!line;
     if(line)set(el("naoLine"),copy[line]);
@@ -40267,10 +40475,11 @@ const NaoStory = (() => {
   function homeFilm(){
     const t=v.time,intro=v.phase==="intro";
     if(intro){
-      if(t<3.5)plate(art.naoWatch,2,2,2,1+.014*t*motion,.49,.21);
-      else if(t<10.4)plate(art.naoHome,0,2,2,1+.022*(t-3.5)*motion,.62,.27);
+      if(t<3.5)plate(art.naoGuests,0,2,2,1.22-.055*t*motion,.5,.38);
+      else if(t<8.5)plate(art.naoWatch,2,2,2,1+.019*(t-3.5)*motion,.54,.22);
+      else if(t<15.4)plate(art.naoHome,0,2,2,1+.022*(t-8.5)*motion,.62,.27);
       else plate(art.naoHome,2,2,2,1,.5,.3);
-      dark(1-Math.min(...[0,3.5,10.4,14].map(k=>Math.abs(k-t)))*2.8);
+      dark(1-Math.min(...[0,3.5,8.5,15.4,21.4].map(k=>Math.abs(k-t)))*2.8);
       return;
     }
     if(t<5.8)plate(art.naoHome,0,2,2,1.12,.68,.22);
@@ -40293,10 +40502,14 @@ const NaoStory = (() => {
   }
   function homeCaption(){
     const t=v.time;
-    if(v.phase==="intro")return t<3.5?copy.question:t<6.9?copy.mirror:t<10.4?copy.doubt:copy.rule;
+    if(v.phase==="intro")return t<3.5?copy.question:t<8.5?copy.east:t<11.9?copy.mirror:t<15.4?copy.doubt:copy.rule;
     if(v.phase==="ending")return t<2.1?copy.home:t<5.8?copy.truth:t<9.4?copy.away:
-      t<13.8?"":t<18.2?copy.here:t<19?"":copy.years;
-    if(v.phase==="travel"&&v.call.reply)return copy.reply;
+      t<13.35?copy.promise:t<13.8?"":t<18.2?copy.here:t<19?"":copy.years;
+    if(v.phase==="travel"){
+      if(v.call.reply)return copy.reply;
+      if(v.index===10)return copy.wet;
+      if(v.index===23)return copy.lastThread;
+    }
     return "";
   }
   function dadPortrait(n,x,base,size){
@@ -40641,7 +40854,7 @@ const NaoStory = (() => {
     if(name==="dawn")return fx.recollection("wind");
     fx.recollection(name==="knocks"?"knock":name);
   }
-  const introLines=[[.6,"promise"],[5,"knock"],[11,"smile"],[16,""],[19.4,"crowd"],
+  const introLines=[[.6,"promise"],[5,"knock"],[10,"smile"],[14,"small"],[18.7,""],[19.4,"crowd"],
     [25,"overload"],[30.25,"shove"],[33.5,"alone"],[37,"other"],[42,""]];
   function caption(){
     const t=v.time;
@@ -40681,6 +40894,7 @@ const NaoStory = (() => {
   function unlocked(i=episode){return NaoNight.unlocked(books,i,logbook.testing)}
   const hands=el("naoHands"),warning=el("naoWarning"),line=el("naoLine");
   const floor=el("naoFloor"),led=el("naoLed"),fear=el("naoFear");
+  let dialogue;
   function select(next){
     release();v=null;
     episode=next;engine=episodes[next];book=books[next];
@@ -40688,9 +40902,11 @@ const NaoStory = (() => {
     const base=NaoText[lang],story=translations[next][lang];
     copy={...base,...story};
     if(next>0&&next<8){
+      const ending=next===1&&!logbook.testing?logbook.ending(words)?.index:null;
+      dialogue=NaoReel.dialogue(next,base,story,ending);
       const {title,place,setup,years,lock}=story;
       copy={...base,title,place,setup,years,lock};
-      copy.rule=next===7?base.rule3:base["rule"+(next+1)];
+      copy.rule=dialogue.rule;
       copy.calm=([4,6,7].includes(next)?base.pull:base.panel);
     }
     if(next===9)copy.question=WatchText[lang].question;
@@ -40769,7 +40985,7 @@ const NaoStory = (() => {
     const pair=NaoNight.manual(episode);
     controls(pull?"thread":!episode?"child":pair?"doors":"single");
     hands.hidden=!play||!!v.fight&&!fight;
-    floor.hidden=!play && !(p==="intro" && v.time>=19 && v.time<33);
+    floor.hidden=!play && !(!episode&&p==="intro" && v.time>=19 && v.time<33);
     if(!floor.hidden)indicator();
     el("naoSkip").hidden=!cinematic;
     el("naoCount").hidden=!play;
@@ -40785,13 +41001,17 @@ const NaoStory = (() => {
     const danger=jam||fight||pull&&c.cord.stuck>0||p==="memory"||p==="turn"||p==="visit"&&
       (c.type==="father"||v.mistake||c.disturbance==="flicker"&&v.time>1.4&&v.time<3);
     warn(jam?words.jam:danger?copy.danger:"");
-    const text=jam||fight||pull||landing?"":!episode?copy[caption()]||"":
-      p==="intro"?(v.time<4?copy.setup:copy.rule):p==="ending"?copy.years:
+    // The thread rescue has no travel interval. Speak over the two
+    // collapses, above the controls, and yield immediately to any odd cue.
+    const aside=episode===6&&pull&&c.cord.stuck>0&&c.cord.pauses.some(n=>Math.abs(n-c.cord.progress)<.003);
+    const text=aside?dialogue[c.cord.progress<.5?"fall":"surrender"]:jam||fight||pull||landing?"":!episode?copy[caption()]||"":
+      cinematic?dialogue[NaoReel.frame(episode,p,v.time).line]:
+      p==="travel"?dialogue[NaoReel.travel(v)]||"":
       p==="visit"&&v.mistake?copy.closeNow:
       p==="visit"&&v.crossed&&c.cord?copy.closeNow:
       p==="visit"&&!v.index&&v.time<2.7&&!c.knocks&&!c.cord?copy.safe:"";
     line.hidden=!text;
-    line.classList.toggle("aftermath",p==="repel");
+    line.classList.toggle("aftermath",p==="repel"||!!aside);
     set(line,text);
     shut.disabled=!(fight||jam||pull||landing&&!listen&&c.knocks||
       p==="visit"&&v.open===1&&!father&&(!c.cord||v.crossed));
