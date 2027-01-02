@@ -2,7 +2,7 @@
 // and the Keeper's own clock, hit windows and input checks drive every wave.
 const NaoOdd=(()=>{
   const timing=typeof module==="undefined"?{doorPattern,patternPress,advancePattern,crossedBeat}:require("./cadence.js");
-  const profiles=[8,9,10,11,12,15,16,18,19];
+  const profiles=[8,9,10,11,12,15,16,18,19,19];
   // Each image has its own leading gesture, sound and choreography.
   const scenes=[
     ["fire","load","push","child"],
@@ -13,9 +13,11 @@ const NaoOdd=(()=>{
     ["palm","crack","father","pin"],
     ["fall","tangle","mob","father"],
     ["echo","pin","child","knot"],
-    ["phone","monitor","mob","latch"]
+    ["phone","monitor","mob","latch"],
+    ["twoGirls","dadTurns","otherLift","embrace","scorched"]
   ];
-  const sounds={fire:"fire",load:"overload",push:"shove",child:"laugh",limp:"cough",blackout:"snap",
+  const sounds={twoGirls:"copyVoice",dadTurns:"behindDad",otherLift:"bell",embrace:"shove",scorched:"fire",
+    fire:"fire",load:"overload",push:"shove",child:"laugh",limp:"cough",blackout:"snap",
     crawl:"rattle",mob:"crowd",pipe:"pane",echo:"knocks",flood:"rush",bell:"bell",double:"weep",
     shadow:"breath",crack:"crush",palm:"pane",knot:"strain",toy:"laugh",tangle:"snap",father:"call",
     pin:"slam",fall:"collapse",phone:"ring",monitor:"cry",latch:"turn"};
@@ -24,18 +26,20 @@ const NaoOdd=(()=>{
     const p=make(),ease=soft?1.35:1;
     const pool={tap:[],hold:[],beat:[]};
     const order=scenes[i].slice(),stages=[];
-    for(let wave=0;wave<4;wave++){
+    for(let wave=0;wave<scenes[i].length;wave++){
       const scene=order.splice(Math.floor(random()*order.length),1)[0];
-      const brace=["load","fall","shadow","knot","blackout","pin","tangle","latch"].includes(scene);
-      const echo=["child","echo","pipe","bell","toy","phone","monitor","father"].includes(scene);
+      const brace=["dadTurns","embrace","load","fall","shadow","knot","blackout","pin","tangle","latch"].includes(scene);
+      const echo=["twoGirls","otherLift","child","echo","pipe","bell","toy","phone","monitor","father"].includes(scene);
       const types=brace?["hold","beat","tap","beat"]:echo?["beat","tap","beat","hold"]:["tap","beat","hold","beat"];
       // A second attack can reverse its response, but keeps the signature opening.
       if(random()<.5)[types[1],types[2]]=[types[2],types[1]];
       const side=random()<.5;
+      const homeKey=i===9?{twoGirls:[side,!side,side,!side],dadTurns:[false,false,true,false],
+          otherLift:[true,false,false,true],embrace:[false,true,true,false],scorched:[true,true,false,false]}:null;
       for(const [j,type] of types.entries()){
         if(!pool[type].length)for(const s of make().stages)pool[s.type].push(s);
         const s=pool[type].pop();
-        const open=[1,3].includes(i)?false:[4,6,7].includes(i)?side!==(j%2===1):
+        const open=i===9?homeKey[scene][j]:[1,3].includes(i)?false:[4,6,7].includes(i)?side!==(j%2===1):
           i===0?type==="hold":j===(brace?1:2)||side&&j===3;
         // Leave a full red interval for the impact, before the first live cue.
         const pause=(j?.36+random()*.25:1.62)*ease;
@@ -80,12 +84,13 @@ const NaoOdd=(()=>{
     if(p.surge){p.left-=p.surge*.26;p.surge=0}
     if(p.errors!==p.mistakes){p.errors=p.mistakes;emit("wrong")}
     if(p.left<=0||p.mistakes>=p.chargeAt+2){
+      if(i===9)v.reason=s.scene;
       v.odd=null;v.phase="breach";v.time=0;v.fight=null;
-      emit("lost",v.call.type);
+      if(i===9){emit("cut");emit("behindDad")}else emit("lost",v.call.type);
     }
   }
   function wrap(base,i){
-    const minimum=[10,7,6,5,7,6,1,8,26][i];
+    const minimum=[10,7,6,5,7,6,1,8,26,25][i];
     function check(v,emit){
       if(v.phase==="ending"&&v.saved<minimum){
         v.abandoned=true;v.phase="lost";emit("weep");return;
@@ -105,10 +110,10 @@ const NaoOdd=(()=>{
       begin(random=Math.random,soft=false){
         const v=base.begin(random,soft);
         const pick=items=>items[Math.floor(random()*items.length)];
-        const stops=i===6?[0]:i===8?[6,17]:i===0?[v.line.findIndex(c=>c.type==="twin"),9]:
+        const stops=i===9?[6,18]:i===6?[0]:i===8?[6,17]:i===0?[v.line.findIndex(c=>c.type==="twin"),9]:
           [pick([2,3,4]),v.line.length-pick([2,3,4])];
         v.incursions=stops.map((stop,n)=>({stop,pattern:{
-          ...pattern(i,soft,random,n>0||i===6),errors:0,scare:Math.floor(random()*4)
+          ...pattern(i,soft,random,n>0||i===6),errors:0,scare:Math.floor(random()*scenes[i].length)
         }}));
         // Reserve room for each interruption inside the eight-minute shift.
         if(i===8){
@@ -124,7 +129,7 @@ const NaoOdd=(()=>{
       },
       tick(v,dt,emit){
         if(v.odd)return advance(v,i,dt,emit);
-        if(v.phase==="breach"&&v.time<.54&&v.time+dt>=.54)emit("crush");
+        if(i!==9&&v.phase==="breach"&&v.time<.54&&v.time+dt>=.54)emit("crush");
         base.tick(v,dt,emit);
         check(v,emit);
       },

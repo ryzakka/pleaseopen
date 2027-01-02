@@ -11713,3 +11713,90 @@ test("Even ideal Nao inputs outlast a classic odd stop without waiting out the d
     }
   }
 });
+
+const Home=require("./naoHome.js"),homeEpisode=NaoOdd.wrap(Home,9);
+test("Nao X keeps legacy and current IX seals, ignores an unrelated old tenth key and writes only its own best",()=>{
+  for(const prefix of ["pleaseopen.nao.","pleaseopen.nao.night."]){
+    const data=new Map(Array.from({length:8},(_,i)=>[prefix+(i+1),"0"]));
+    data.set("pleaseopen.nao.10","25");
+    const storage={getItem:k=>data.get(k),setItem:(k,n)=>data.set(k,n)};
+    const list=[...naoEpisodes,homeEpisode],load=()=>Night.journals(storage,list,NaoLift);
+    assert.equal(Night.unlocked(load(),9,false),false);
+    assert.equal(Night.unlocked(load(),9,true),true);
+    data.set(prefix+9,"24");
+    const before=new Map(data),books=load();
+    assert.equal(Night.unlocked(books,9,false),true);
+    assert.equal(books[9].cleared,false);
+    books[9].finish({phase:"lost",saved:22});assert.deepEqual(data,before);
+    books[9].finish({phase:"done",saved:25});before.set("pleaseopen.nao.night.10","25");
+    assert.deepEqual(data,before);assert.equal(load()[9].best,25);
+  }
+});
+test("Nao X takes 25 stops to the 50th floor with five distinct incidents in both long sequences",()=>{
+  const copy=require("./homeText.js"),noop=()=>{};
+  const variants=new Set();
+  for(const pack of Object.values(copy)){
+    for(const key of Object.keys(copy.id))assert.ok(pack[key]?.trim(),key);
+    for(const scene of NaoOdd.scenes[9])assert.ok(pack[scene+"Scene"]);
+  }
+  assert.equal(Object.keys(copy).length,6);
+  for(let seed=0;seed<64;seed++){
+    const e=homeEpisode,v=e.begin(naoSeed(seed),seed%2===1);
+    const dt=[.016,.033,.05][seed%3];
+    const tap=left=>{e.press(v,noop,left);e.release(v,noop)};
+    assert.equal(v.line.length,25);
+    assert.equal(v.line.filter(c=>c.real).length,15);
+    assert.equal(v.line.filter(c=>c.type==="trail").length,10);
+    assert.equal(v.line.at(-1).floor,50);
+    for(const {pattern:p} of v.incursions){
+      assert.equal(p.stages.length,20);
+      assert.deepEqual(new Set(p.stages.map(s=>s.scene)),new Set(NaoOdd.scenes[9]));
+      assert.ok(p.budget>36);
+      variants.add(p.stages.map(s=>s.scene).join());
+    }
+    e.skip(v,noop);
+    let last=-1,stages=0,boards=0;
+    while(v.age<500&&!["lost","ending"].includes(v.phase)){
+      const p=v.odd;
+      if(p){
+        const s=p.stages[p.index],t=p.time-p.start,prior=p.index;
+        if(s.type==="hold"){
+          if(p.held==null&&t>.3)e.press(v,noop,s.open);
+          if(p.held!=null&&p.time-p.held>=s.duration+.15)e.release(v,noop);
+        }else if(s.type==="beat"?p.time>=p.beat+.06:t>=.3&&v.age-last>=.18){
+          tap(s.open);last=v.age;
+        }
+        stages+=p.index-prior;
+      }else if(v.phase==="look"&&v.time>=v.call.wait+.52)tap(v.call.real);
+      else if(v.phase==="visit"&&v.time>=v.call.at+.42)tap(false);
+      e.tick(v,dt,key=>{if(key==="board")boards++});
+    }
+    assert.equal(v.phase,"ending",String(seed));
+    assert.equal(v.saved,25);assert.equal(v.floor,50);assert.equal(stages,40);
+    assert.equal(boards,15);
+    e.tick(v,22.1,noop);assert.equal(v.phase,"done");
+  }
+  assert.ok(variants.size>50);
+});
+test("Nao X blocks preloading, leaving a tenant, admitting a mimic, late closes and waiting out the ambush",()=>{
+  const e=homeEpisode,noop=()=>{};
+  for(const error of ["early","reject","mask","double","stall","late","odd"]){
+    const v=e.begin(naoSeed(8));
+    if(error==="mask"||error==="double")v.index=v.line.findIndex(c=>c.type===error);
+    e.skip(v,noop);e.press(v,noop,true);
+    assert.equal(v.phase,"look");
+    e.tick(v,v.call.wait+.1,noop);
+    if(error==="stall")e.tick(v,v.call.window,noop);
+    else if(error==="odd"){
+      v.odd=v.incursions.shift().pattern;
+      while(v.odd)e.tick(v,.03,noop);
+    }else{
+      e.press(v,noop,error!=="reject");
+      if(error==="early"){e.tick(v,.61,noop);e.press(v,noop)}
+      if(error==="late")e.tick(v,v.call.catchAt+.1,noop);
+    }
+    assert.equal(v.phase,"breach",error);assert.equal(v.saved,0);
+    const events=[];e.tick(v,2.7,k=>events.push(k));
+    assert.equal(v.phase,"lost");assert.ok(events.includes("insideStrike"));
+  }
+});

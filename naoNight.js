@@ -254,7 +254,7 @@ const NaoNight=(()=>{
   function journals(storage,episodes,lift){
     const limits=[13,5,8,10,10,10,30,13,28];
     return episodes.map((engine,i)=>{
-      const old=lift.journal(storage,"pleaseopen.nao."+(i+1),limits[i]);
+      const old=i<limits.length?lift.journal(storage,"pleaseopen.nao."+(i+1),limits[i]):{best:null};
       const current=lift.journal(storage,"pleaseopen.nao.night."+(i+1),engine.goal);
       return {
         get cleared(){return current.best!=null||old.best!=null},

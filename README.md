@@ -149,7 +149,7 @@ dengan gambar diam dan teks yang langsung terbaca.
 Dari beranda, **Mulai bermain** dan **Lanjutkan** membuka **Pilih kisah**.
 **Penjaga Pintu** mencakup Bab 01–20. **Nao Mizuno** terbuka setelah
 semua bab itu selesai, termasuk kredit Perjalanan Terakhir pada akhir mana pun.
-Mode uji membuka sembilan bab Nao tanpa menulis progres pribadi.
+Mode uji membuka sepuluh bab Nao tanpa menulis progres pribadi.
 Tanda tamat lama tetap berlaku. Rekor yang berbeda satuan disimpan terpisah.
 
 | Bab Nao | Minimum | Cara bermain |
@@ -163,8 +163,14 @@ Tanda tamat lama tetap berlaku. Rekor yang berbeda satuan disimpan terpisah.
 | 07 | 1/1 | Tarik Ayah. Lepaskan saat ia jatuh, lalu ikuti arah benang lagi. |
 | 08 | 8/9 | Hitung ketukan seperti di Bab 03. Beberapa penumpang harus ditarik dengan benang. |
 | 09 | 26/28 | Saat mengamati CCTV, tekan tutup jika sosok mendekat. Tunggu jika gambar diam. Buka setelah telepon terakhir. |
+| 10 | 25/25 | Amati lantai basah. Buka untuk pantulan orang dewasa, lalu tutup setelah penghuni masuk. Tolak penyamar dengan menekan Tutup. |
 
-Setiap **level janggal** terdiri dari empat gelombang dengan total 16 tahap.
+Di **Yang Pulang Bersama Ayah**, 25 perhentian membawa Nao ke lantai 50.
+Satu perhentian terhitung setelah pintu menutup dengan aman. Setiap rangkaian
+janggal memuat 20 tahap dalam lima gelombang yang urutannya berubah.
+Bab ini terbuka dengan tanda tamat Bab IX dari kedua versi penyimpanan.
+
+Di Bab 01–09, setiap **level janggal** terdiri dari empat gelombang dengan total 16 tahap.
 Ikuti ikon tombol dan bar waktu untuk mengetuk, menahan hingga aba-aba lepas,
 atau mengetuk sesuai irama. Di Bab 09, ikuti juga ikon Buka selama rangkaian ini.
 Tiap bab memuat dua rangkaian, kecuali Bab 07
