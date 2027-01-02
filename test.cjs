@@ -11569,3 +11569,147 @@ test("Legacy Nao seals survive rescoring and never inflate a rescue total",()=>{
   assert.ok(!Night.unlocked(Night.journals(storage,list,NaoLift),8,false));
   assert.ok(Night.unlocked(Night.journals(undefined,list,NaoLift),8,true));
 });
+
+const NaoOdd=require("./naoOdd.js");
+const naoEpisodes=[NaoLift,...[1,2,3,4,5,6,7].map(Night.chapter),Watch].map(NaoOdd.wrap);
+test("All Nao incursions use four distinct localized waves with Keeper timing and accessible contacts",()=>{
+  const packs=Object.values(require("./naoText.js"));
+  for(const [i,e] of naoEpisodes.entries()){
+    const orders=new Set();
+    for(let seed=0;seed<100;seed++){
+      const soft=seed%2===1,v=e.begin(naoSeed(seed),soft);
+      for(const {pattern:p} of v.incursions){
+        assert.equal(p.stages.length,16);
+        const scenes=p.stages.filter((s,j)=>j%4===0).map(s=>s.scene);
+        orders.add(scenes.join("/"));
+        assert.deepEqual(new Set(scenes),new Set(NaoOdd.scenes[i]));
+        assert.ok(p.budget>(soft?32:25));
+        for(const s of p.stages){
+          if(i===1||i===3)assert.ok(!s.open);
+          for(const pack of packs)assert.ok(pack[s.scene+"Scene"]?.length);
+        }
+        assert.equal(p.stages.filter(s=>s.type==="beat").length,8);
+      }
+    }
+    assert.ok(orders.size>=12);
+  }
+});
+test("Nao pauses the encounter, rejects early presses, releases cancelled holds and punishes inaction",()=>{
+  const noop=()=>{};
+  for(const [i,e] of naoEpisodes.entries()){
+    const v=e.begin(naoSeed(52)),event=v.incursions.shift();
+    e.skip(v,noop);
+    v.call=v.line[event.stop];
+    v.odd=event.pattern;
+    const p=v.odd;
+    const x=v.time;
+    e.press(v,noop);e.release(v,noop);
+    assert.equal(p.mistakes,1);
+    p.index=p.stages.findIndex(s=>s.type==="hold");
+    p.time=p.start;
+    e.press(v,noop,p.stages[p.index].open);e.tick(v,.2,noop);
+    e.release(v,noop,true);
+    assert.equal(p.held,null);
+    assert.equal(p.mistakes,1);
+    assert.equal(v.time,x);
+    e.skip(v,noop);
+    while(v.odd)e.tick(v,.05,noop);
+    assert.equal(v.phase,"breach");
+    e.tick(v,2,noop);assert.equal(v.phase,"lost",String(i));
+  }
+});
+test("New Nao quotas reject a low score without changing existing records or seals",()=>{
+  const store=new Map(naoEpisodes.map((e,i)=>["pleaseopen.nao.night."+(i+1),"0"]));
+  const books=Night.journals({getItem:k=>store.get(k),setItem:()=>assert.fail()},naoEpisodes,NaoLift);
+  for(const [i,e] of naoEpisodes.entries()){
+    const v=e.begin(naoSeed(1));
+    assert.equal(books[i].cleared,true);
+    assert.ok(e.minimum/e.goal>=.75&&e.minimum<=e.goal);
+    v.saved=e.minimum-1;
+    v.phase="ending";
+    e.tick(v,.033,()=>{});
+    assert.equal(v.phase,"lost");
+    books[i].finish(v);
+    assert.equal(books[i].best,0);
+  }
+  assert.ok(Night.unlocked(books,8,false));
+});
+test("All nine playable Nao routes finish with both interruptions, including the single continuous rescue in VII",()=>{
+  const noop=()=>{};
+  for(const [i,e] of naoEpisodes.entries())for(let seed=0;seed<24;seed++){
+    const soft=seed%2===1,v=e.begin(naoSeed(seed),soft),dt=seed%3===0?.05:.033;
+    const press=left=>e.press(v,noop,left),up=()=>e.release(v,noop);
+    const tap=left=>{press(left);up()};
+    let previous=null,events=0,last=-1,held=false;
+    e.skip(v,noop);
+    while(v.age<550&&!["ending","lost"].includes(v.phase)){
+      const c=v.call,p=v.odd;
+      if(p){
+        if(p!==previous){events++;previous=p;if(held){up();held=false}}
+        const s=p.stages[p.index],t=p.time-p.start;
+        if(s.type==="hold"){
+          if(p.held==null&&t>=.3)press(s.open);
+          if(p.held!=null&&p.time-p.held>=s.duration+.15)up();
+        }else if(s.type==="beat"?p.time>=p.beat+.06:t>=.3&&v.age-last>=.18){
+          tap(s.open);last=v.age;
+        }
+      }else if(i===8){
+        if(v.phase==="judge"&&c.real&&v.time>=c.reveal+.68)tap(false);
+        if(v.phase==="defend"){
+          const s=v.step;
+          if(s.kind==="hold"){
+            if(v.held===null&&v.time>=.42)press(false);
+            if(v.held!==null&&v.time-v.held>=s.mark+.18)up();
+          }else if(s.kind==="beat"&&v.time>=s.mark+.18||s.kind==="tap"&&v.time>=.4+.2*v.hit)tap(false);
+        }
+        if(v.phase==="arrived")tap(true);
+      }else if(v.phase==="landing"&&v.time>=v.listen+.45)tap(c.knocks!==4);
+      else if(v.phase==="visit"){
+        if(i&&Night.pulling(v)){
+          const r=c.cord,sign=r.turns[r.index];
+          if(held&&(!v.hand||sign!==v.hand)){up();held=false;last=v.age}
+          if(!held&&!r.stuck&&v.age-last>.31){press(sign<0);held=true}
+        }else if(!i&&c.type==="father"&&!v.freed){
+          if(!held){press(true);held=true}
+        }else if(v.time>=1.6&&v.crossed===c.people){
+          if(held){up();held=false}
+          tap(false);
+        }
+      }else if(!i&&v.phase==="travel"&&v.fear>.1&&!held){press(true);held=true}
+      else if(!i&&held&&v.phase==="travel"&&v.fear<=.1){up();held=false}
+      else if(v.phase==="struggle"&&!v.rest&&v.age-last>.2){tap(false);last=v.age}
+      else if(v.phase==="resist"){
+        const f=v.fight,s=f.rounds[f.index];
+        if(!f.rest&&v.age-last>.21){
+          if(!s.hold)tap(s.keys[f.hit]);
+          else if(!f.down)press(true);
+          else if(f.held>=s.hold+.08)up();
+          last=v.age;
+        }
+      }
+      e.tick(v,dt,noop);
+    }
+    assert.equal(v.phase,"ending",[i,seed,v.index,v.saved,events,v.age].join("/"));
+    assert.equal(events,i===6?1:2);
+    assert.ok(v.saved>=e.minimum);
+    if(i===8){assert.equal(v.clock,480);assert.equal(v.saved,28)}
+    e.skip(v,noop);assert.equal(v.phase,"done");
+  }
+});
+test("Even ideal Nao inputs outlast a classic odd stop without waiting out the deadline",()=>{
+  const rng=naoSeed(205),{oddEvent}=require("./odd.js");
+  for(const soft of [false,true]){
+    let longest=0;
+    for(const location of [1,2,6])for(let n=0;n<500;n++)
+      longest=Math.max(longest,oddEvent(location,soft,rng).deadline);
+    for(const e of naoEpisodes)for(let n=0;n<40;n++){
+      for(const {pattern:p} of e.begin(rng,soft).incursions){
+        // Assume zero reaction time, simultaneous taps and the first legal
+        // instant for each release and beat, ignoring all input overhead.
+        const earliest=p.stages.reduce((t,s)=>t+s.pause+
+          (s.type==="hold"?s.duration:s.type==="beat"?s.lead+s.tempo*s.n-p.tolerance:0),0);
+        assert.ok(earliest>longest);
+      }
+    }
+  }
+});

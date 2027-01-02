@@ -25,7 +25,7 @@ const NaoWatch=(()=>{
           mark+band+(kind==="hold"?1.42-.49*d:0);
         steps.push({kind,count,mark,band,limit});
       }
-      line.push({type,real,steps,at:i?i*duration/goal+random()*4:2,look:.91+random()*.57,
+      line.push({type,real,steps,at:i?i*duration/goal+random()*4:2,reveal:.34+random()*.36,look:.91+random()*.57,
         margin:1.48-.83*d,face:Math.floor(random()*4),side:random()<.5});
     }
     return line;
@@ -110,7 +110,7 @@ const NaoWatch=(()=>{
     v.age+=dt;v.impact=Math.max(0,v.impact-3.1*dt);
     v.zoom=Math.max(0,Math.min(1,v.zoom+dt*(v.peeking?2.1:-3.3)));
     const gap=p==="ajar"||p==="breach"?1:p==="resist"?.84-.49*v.hit/v.count:
-      p==="judge"&&c.real?.18*Math.min(1,t):p==="defend"?.25+.41*t/v.step.limit:p==="recoil"?.085:0;
+      p==="defend"?.25+.41*t/v.step.limit:p==="recoil"?.085:0;
     v.gap+=(gap-v.gap)*Math.min(1,dt*7);
     if(!["intro","ending","lost","done","breach"].includes(p))v.clock=Math.min(v.index===goal?duration:duration-1,v.clock+dt);
     switch(p){
@@ -146,10 +146,7 @@ const NaoWatch=(()=>{
         if(at(.33)&&c.type==="glass"){v.impact=1;emit("crush")}
         if(at(1.05)&&c.type==="camera")emit("cry");
         if(at(1.4)&&c.type==="mob")emit("rush");
-        if(t>=2.54){
-          enter(v,"judge");
-          if(c.real)emit("turn");
-        }
+        if(t>=2.54)enter(v,"judge");
         break;
       case "judge":
         if(t>=1.32+c.margin){

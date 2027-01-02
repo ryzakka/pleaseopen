@@ -152,14 +152,24 @@ semua bab itu selesai, termasuk kredit Perjalanan Terakhir pada akhir mana pun.
 Mode uji membuka sembilan bab Nao tanpa menulis progres pribadi.
 Tanda tamat lama tetap berlaku. Rekor yang berbeda satuan disimpan terpisah.
 
-| Bab Nao | Cara bermain |
-| --- | --- |
-| 01 | Tunggu penghuni masuk, lalu tutup. Tahan kelinci untuk meredakan rasa takut. |
-| 02 dan 04 | Pintu terbuka sendiri. Amati lorong dan pantulan sebelum menutupnya. |
-| 03 dan 08 | Hitung ketukan. Tiga berarti buka, empat berarti tekan tutup. Tutup lagi setelah penumpang naik. |
-| 05 dan 07 | Saat benang menegang, tahan panah searah tarikan. Setelah orangnya masuk, tutup pintu. Benang juga bisa muncul di Bab 08. |
-| 06 | Buka pintu, amati celah, lalu tutup. Jika ada tangan yang menahan pintu, ikuti bar perintah. |
-| 09 | Kamera beralih otomatis. Tekan tutup saat ada sosok di CCTV, diam saat kosong. Buka setelah telepon terakhir. |
+| Bab Nao | Minimum | Cara bermain |
+| --- | --- | --- |
+| 01 | 10/13 | Tunggu penghuni masuk, lalu tutup. Tahan kelinci untuk meredakan rasa takut. |
+| 02 | 7/8 | Pintu terbuka sendiri. Waspadai sosok yang bersembunyi di belakang penghuni. |
+| 03 | 6/7 | Hitung bunyi atau kilatan. Tiga berarti buka, empat berarti tekan tutup. Tutup lagi setelah penumpang naik. |
+| 04 | 5/6 | Bandingkan penghuni dengan pantulannya di lantai sebelum menutup pintu. |
+| 05 | 7/8 | Saat benang menegang, tahan panah searah tarikan. Setelah orangnya masuk, tutup pintu. |
+| 06 | 6/7 | Buka pintu, amati celah, lalu tutup. Jika ada tangan yang menahan pintu, ikuti bar perintah. |
+| 07 | 1/1 | Tarik Ayah. Lepaskan saat ia jatuh, lalu ikuti arah benang lagi. |
+| 08 | 8/9 | Hitung ketukan seperti di Bab 03. Beberapa penumpang harus ditarik dengan benang. |
+| 09 | 26/28 | Saat mengamati CCTV, tekan tutup jika sosok mendekat. Tunggu jika gambar diam. Buka setelah telepon terakhir. |
+
+Setiap **level janggal** terdiri dari empat gelombang dengan total 16 tahap.
+Ikuti ikon tombol dan bar waktu untuk mengetuk, menahan hingga aba-aba lepas,
+atau mengetuk sesuai irama. Di Bab 09, ikuti juga ikon Buka selama rangkaian ini.
+Tiap bab memuat dua rangkaian, kecuali Bab 07
+yang menyela satu tarikan panjang. Di Bab 09, jam jaga tetap berjalan.
+Batas minimum berlaku untuk percobaan baru. Tanda tamat lama tetap membuka bab selanjutnya.
 
 Tombol kiri memakai ←, tombol kanan memakai → atau Spasi. ↑ juga bisa
 dipakai untuk memeluk kelinci. Saat bar perintah berubah merah, hentikan

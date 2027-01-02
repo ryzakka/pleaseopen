@@ -15,6 +15,17 @@ const NaoNight=(()=>{
   // Residents, empty landings haunted by a double, and real pursuits.
   const plans=["","SSSXPPXSPXS","SSPPXXPSPX","SXPPSXPXPX","STXPSTXPTT","PSXPPXPSXPX","F","STPXXPTSPXTPX"];
   const goal=i=>[...plans[i]].filter(k=>k!=="X").length;
+  // Retiming the same path keeps contact sounds and the final crossing together.
+  function pursuit(start,at,behavior){
+    const path=stride.course(start,at,at-start,16,5,1,0,true);
+    if(!["freeze","lunge","vanish"].includes(behavior))return path;
+    return {...path,sample(time){
+      const u=clamp((time-start)/(at-start));
+      const step=behavior==="lunge"?(u<.64?u*.55:.352+(u-.64)*1.8):
+        u<.36?u:u<.56?.36:.36+(u-.56)*.64/.44;
+      return path.sample(u===1?at:start+step*(at-start));
+    }};
+  }
   function route(i,random=Math.random){
     const pick=a=>a.length?a[Math.floor(random()*a.length)]:null;
     const side=()=>random()<.5?-1:1;
@@ -44,10 +55,10 @@ const NaoNight=(()=>{
       const condition=cord?"normal":pick(["normal","normal","injured",role>=4?"panic":"normal"]);
       const walk=condition==="injured"?7.8:condition==="panic"?4.2:5.3+random()*1.3;
       let arrival=start+walk;
-      const pulls=dad?8:2+Math.floor(random()*2);
-      const duration=dad?15.6:4.8;
+      const pulls=dad?11:3+Math.floor(random()*2);
+      const duration=dad?19.2:5.2;
       const turns=Array.from({length:pulls},(_,n)=>n%2?-lane:lane);
-      if(dad)for(let n=2;n<pulls;n+=3)turns[n]=side();
+      for(let n=2;n<pulls;n+=2)turns[n]=side();
       const pauses=dad?[.27+random()*.09,.62+random()*.08]:[];
       if(person){
         if(cord)arrival=start+duration;
@@ -55,11 +66,13 @@ const NaoNight=(()=>{
           child:i===4&&j===9,dad,path:stride.course(start,arrival,arrival-start,16,0,1,0,true)});
       }
       if(chase){
-        const at=cord?arrival+(dad?10:4.7):person?arrival+2.34-.15*i+random()*.45:start+4.6+random()*1.35;
+        const at=cord?arrival+(dad?10:3.9):person?arrival+1.85-.12*i+random()*.32:start+4.6+random()*1.35;
         const from=Math.max(start+(person?.84:0),at-(dad?26:cord?10:6.2));
-        actors.push({kind:type,lane:-lane,start:from,at,path:stride.course(from,at,at-from,16,5,1,0,true)});
+        const behavior=pick(person?["trail","vanish","freeze","lunge"]:["limp","vanish","lunge","freeze"]);
+        actors.push({kind:type,behavior,lane:-lane,start:from,at,path:pursuit(from,at,behavior)});
       }
       return {floor:floors[i][j],hall,actors,type,people:+person,knocks,
+        pulses:[.51,.93+random()*.17,1.46+random()*.18,2.02+random()*.17],
         mirror:i===3,masked:(i===3||i===7)&&k==="X",role,
         cord:cord?{turns,duration,pauses,progress:0,grip:0,index:0,stuck:0}:null,
         jam:!cord&&(j===snare||j===second),
@@ -78,7 +91,7 @@ const NaoNight=(()=>{
     v.open=0;v.shake=.42;emit("bell");
     // Same listening window for both answers. No light gives away the fourth knock.
     v.listen=v.call.knocks?2.48:.56;
-    v.window=v.soft?4.5:3.25;
+    v.window=v.soft?3.4:2.5-.12*v.chapter;
     v.mistake=false;
   }
   function skip(v,emit){
@@ -129,6 +142,7 @@ const NaoNight=(()=>{
     if(pulling(v)){
       v.hand=left?-1:1;
       if(v.hand!==v.call.cord.turns[v.call.cord.index]){
+        v.call.cord.stuck=Math.max(v.call.cord.stuck,.46);
         v.shake=.65;emit("wrong");
       }else emit("strain");
       return;
@@ -151,7 +165,7 @@ const NaoNight=(()=>{
     const last=r.progress;
     r.progress=clamp(last+dt/r.duration);
     if(r.pauses.some(n=>last<n&&r.progress>=n)){
-      r.stuck=1.15;v.shake=.7;emit("collapse");
+      v.hand=0;r.stuck=1.15;v.shake=.7;emit("collapse");
     }
     if(Math.floor(last*16)<Math.floor(r.progress*16))emit("foot",a,a.path.sample(a.start+r.progress*r.duration));
     if(r.progress===1){
@@ -179,10 +193,10 @@ const NaoNight=(()=>{
     }
     if(v.phase==="breach"){if(t>=1.8)phase(v,"lost");return}
     if(v.phase==="landing"){
-      while(v.beats<c.knocks&&at(.58+.49*v.beats)){
+      while(v.beats<c.knocks&&at(c.pulses[v.beats])){
         v.beats++;emit("pane",c.actors[0].lane<0,true);
       }
-      if(at(v.listen))emit("tap");
+
       if(t>=v.listen+v.window)fail(v,emit);
       return;
     }
@@ -222,6 +236,8 @@ const NaoNight=(()=>{
         if(before>=a.at)continue;
         const pose=a.path.sample(t);
         if(Math.floor(pose.contacts)>Math.floor(a.path.sample(before).contacts))emit("foot",a,pose);
+        if(a.behavior==="limp"&&at(a.start+.54))emit("cough");
+        if(a.behavior==="vanish"&&at(a.start+(a.at-a.start)*.6))emit("snap");
         if(a.kind!=="person"&&at(a.at-.85))emit("rush");
         if(t>=a.at){
           if(a.kind!=="person")return fail(v,emit);

@@ -56,7 +56,7 @@ function showOrder(row,s) {
 }
 
 // This is a pause between stages, distinct from a no-touch encounter.
-function paintCue(p, chapter) {
+function paintCue(p, chapter, panel) {
   const stage = p.stages[p.index];
   const wait = p.time < p.start;
   const pressing = p.held != null;
@@ -65,17 +65,17 @@ function paintCue(p, chapter) {
   const lit = beat && Math.abs(p.time-p.beat) <= p.tolerance;
   const action = wait ? "wait" : beat ? (lit ? "now" : "beat") :
     stage.type === "tap" ? "tap" : !pressing ? "hold" : elapsed >= stage.duration ? "release" : "keep";
-  const icon = wait ? "pause" : chapter === 7 ? (stage.open ? "left" : "right") :
+  const icon = wait ? "pause" : panel ? panel.icon : chapter === 7 ? (stage.open ? "left" : "right") :
     chapter === siteId ? "gate" : chapter === shopId ? "down" : "close";
-  cab.dataset.drill = action;
-  cab.dataset.contact = wait || action === "beat" ? "stop" : stage.open ? "open" : "close";
+  if (!panel) cab.dataset.drill = action;
+  if (!panel) cab.dataset.contact = wait || action === "beat" ? "stop" : stage.open ? "open" : "close";
   const pulse = stage.tempo + (!p.hits && p.beat < p.start + stage.tempo*2 ? stage.lead : 0);
   const fill = wait ? 1 - (p.start-p.time)/stage.pause :
     beat ? 1 - (p.beat+p.tolerance-p.time)/(pulse+p.tolerance) :
     stage.type === "hold" ? elapsed/(stage.duration+stage.band) : p.hits/stage.n;
   const band = wait ? null : beat ? 1-2*p.tolerance/(pulse+p.tolerance) :
     stage.type === "hold" ? stage.duration/(stage.duration+stage.band) : null;
-  showCue({icon,action,step:p.index+1,total:p.stages.length,fill,band,
+  showCue({...panel,icon,action,step:p.index+1,total:p.stages.length,fill,band,
     count:wait || stage.type==="hold" ? null : stage.n-p.hits,
     segments:action==="tap" ? stage.n : 1});
   return action;
