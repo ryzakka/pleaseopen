@@ -11173,3 +11173,83 @@ test("Silence, late or early release, missed beats and wrong rescue arrows canno
     assert.equal(v.phase,"breach");
   }
 });
+
+const Tether=require("./tether.js");
+test("Nao VII has a separate record, requires every previous chapter and localizes every rescue cue",()=>{
+  const packs=require("./tetherText.js");
+  assert.deepEqual(Object.keys(packs).sort(),Object.keys(languages).sort());
+  for(const pack of Object.values(packs)){
+    for(const key of Object.keys(packs.id))assert.ok(pack[key]?.trim(),key);
+  }
+  const books=Array.from({length:7},()=>({best:0}));
+  for(let i=0;i<7;i++){
+    books[i].best=null;
+    assert.equal(Below.unlocked(books,6,false),i===6);
+    assert.equal(Below.unlocked(books,6,true),true);
+    books[i].best=0;
+  }
+  const saved=new Map([["pleaseopen.nao.6","9"]]);
+  const book=NaoLift.journal({getItem:k=>saved.get(k),setItem:(k,n)=>saved.set(k,n)},"pleaseopen.nao.7",Tether.goal);
+  book.finish({phase:"lost",saved:24});assert.equal(book.best,null);
+  book.finish({phase:"done",saved:27});assert.equal(book.best,27);
+  assert.equal(saved.get("pleaseopen.nao.6"),"9");
+});
+test("Thirty pulls on 40F are playable at different frame rates, including both pulse choices and the final setback",()=>{
+  const events=new Set(),choices=new Set(),noop=()=>{};
+  for(let seed=0;seed<100;seed++){
+    const v=Tether.begin(naoSeed(seed)),dt=[.016,.033,.05][seed%3];
+    const press=left=>Tether.press(v,noop,left);
+    assert.equal(v.line.length,30);
+    assert.equal(v.line.filter(c=>c.event==="rush").length,4);
+    assert.ok(v.line.some(c=>c.event==="rush"&&c.impact));
+    for(const c of v.line)events.add(c.event);
+    let reopened=0;
+    while(v.age<420&&v.phase!=="done"&&v.phase!=="lost"){
+      if(v.phase==="ready"&&v.time>.65)press(false);
+      if(v.phase==="unseal"&&v.time>.65){reopened++;press(false)}
+      if(v.phase==="sign"&&v.time>.38){
+        const s=v.step;
+        if(s.kind==="tap"&&v.time>.38+.19*v.hit||s.kind==="hold"&&v.held===null||
+          s.kind==="beat"&&v.time>=s.beat+.09)press(true);
+        if(s.kind==="door"&&v.time>.59)press(false);
+        if(s.kind==="check"&&v.time>2){choices.add(v.call.real);press(v.call.real)}
+        if(v.held!==null&&v.time-v.held>=s.hold+.09)Tether.release(v,noop);
+      }
+      const d=v.distance;
+      Tether.tick(v,dt,noop);
+      assert.equal(v.floor,40);assert.ok(v.open>=0&&v.open<=1);
+      if(v.distance>d+.001)assert.ok(["drag","reel"].includes(v.call.event));
+      if(v.phase==="clear")assert.equal(v.distance,29-v.index);
+    }
+    assert.ok(v.age>240&&v.age<405);
+    assert.ok(reopened>=4);
+    assert.equal(v.phase,"done");assert.equal(v.saved,30);assert.equal(v.distance,0);
+  }
+  assert.equal(choices.size,2);
+  for(const e of ["fork","false","bite","ride","surrender","reel","drag","ankle","last"])assert.ok(events.has(e));
+});
+test("Manual shelter preserves progress. Missing a pull costs a rescue. Opening into a charge or trusting an impostor is fatal",()=>{
+  const noop=()=>{},v=Tether.begin(naoSeed(61)),press=b=>Tether.press(v,noop,b),tick=t=>Tether.tick(v,t,noop);
+  Tether.skip(v,noop);tick(5);press(true);assert.equal(v.phase,"ready");
+  press(false);tick(1);tick(2);press(true);tick(.18);
+  const d=v.distance;
+  assert.ok(d<30);
+  press(false);tick(1);assert.equal(v.phase,"unseal");press(false);tick(1);
+  assert.equal(v.phase,"sign");assert.equal(v.distance,d);
+  tick(v.step.limit);
+  assert.equal(v.phase,"save");assert.equal(v.chances,2);tick(.33);
+  for(let i=0;i<v.count;i++)press(true);
+  tick(1);assert.equal(v.distance,d);assert.equal(v.phase,"sign");
+  for(const bad of ["early","idle","fake","miss"]){
+    v.phase="sign";v.time=0;v.open=1;
+    v.step={kind:bad==="fake"?"check":"door",limit:1};v.call.real=false;
+    if(bad==="fake")press(true);
+    else if(bad==="miss")tick(1.01);
+    else{
+      press(false);tick(1);assert.equal(v.phase,"guard");
+      if(bad==="early")press(false);
+      else{tick(3);assert.equal(v.phase,"unseal");tick(4)}
+    }
+    assert.equal(v.phase,"breach");tick(2);assert.equal(v.phase,"lost");
+  }
+});

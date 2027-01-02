@@ -3187,7 +3187,7 @@ header > #radio svg {width:19px;height:19px}
 #naoHands:not(.fight) #naoHold svg,#naoHands.fight canvas {display:none}
 #naoHands.fight #naoHold {color:#87ecc0;background:radial-gradient(#214138,#090e0b)}
 #naoHands.fight #naoHold svg {filter:drop-shadow(0 0 5px #459a76)}
-#naoHands[data-target=left] #naoHold,#naoHands[data-target=right] #naoShut {
+#naoHands[data-target=left] #naoHold,#naoHands[data-target=right] #naoShut,#naoHands[data-target=both] button {
   border-color:currentColor;box-shadow:0 0 13px currentColor,inset 0 0 9px currentColor
 }
 #naoHands[data-target=pause] button {filter:saturate(.25) brightness(.55)}
@@ -3225,4 +3225,11 @@ header > #radio svg {width:19px;height:19px}
 #naoRun.panes #cueOrder i {width:clamp(12px,2.1vw,26px)}
 @media(max-width:520px){
   #naoRun.panes #naoCount,#naoRun.panes #naoFuses {font-size:11px}
+}
+#naoRun.tether #naoSkip[hidden] ~ #naoLine {
+  top:max(14%,calc(var(--top) + 60px));bottom:auto;
+  font-size:clamp(12px,2vmin,20px);pointer-events:none
+}
+@media(max-width:520px){
+  #naoRun.tether #naoSkip[hidden] ~ #naoLine {top:calc(var(--top) + 90px)}
 }
