@@ -10447,10 +10447,13 @@ test("Nao requires every clearance and a finished Chapter 20, even with an old N
   assert.equal(storage.get("pleaseopen.nao.1"),"13");
 });
 
-test("Story cards always show only the two names in every locale",()=>{
+test("The first tray has two story cassettes and a disabled, localized preview of Endless Mode",()=>{
   const html=require("node:fs").readFileSync(require.resolve("./index.html"),"utf8");
-  const cards=html.slice(html.indexOf('<div class="storyPair"'),html.indexOf('<dialog id="naoLock"'));
-  assert.deepEqual([...cards.matchAll(/data-text="([^"]+)"/g)].map(m=>m[1]),["keeperTitle","naoTitle"]);
+  const cards=html.slice(html.indexOf('<div class="storyRack"'),html.indexOf('<dialog id="naoLock"'));
+  assert.deepEqual([...cards.matchAll(/data-text="([^"]+)"/g)].map(m=>m[1]),["keeperTitle","naoTitle","endlessTitle","endlessSoon"]);
+  assert.equal(cards.match(/class="storyPrint"/g).length,3);
+  assert.match(cards,/<button id="endlessStory"[^>]+disabled>/);
+  for(const words of Object.values(languages))assert.ok(words.endlessTitle && words.endlessSoon);
   assert.equal(cards.replace(/<[^>]+>/g,"").trim(),"");
   assert.equal(languages.id.keeperTitle,"Penjaga Pintu");
   assert.equal(languages.id.naoTitle,"Nao Mizuno");
@@ -11251,5 +11254,88 @@ test("Manual shelter preserves progress. Missing a pull costs a rescue. Opening 
       else{tick(3);assert.equal(v.phase,"unseal");tick(4)}
     }
     assert.equal(v.phase,"breach");tick(2);assert.equal(v.phase,"lost");
+  }
+});
+
+const Knocks=require("./knocks.js");
+test("Nao VIII requires all seven clearances and records perfect replies separately in all six languages",()=>{
+  const packs=require("./knocksText.js");
+  assert.deepEqual(Object.keys(packs).sort(),Object.keys(languages).sort());
+  for(const pack of Object.values(packs)){
+    for(const key of Object.keys(packs.id))assert.ok(pack[key]?.trim(),key);
+  }
+  const books=Array.from({length:8},()=>({best:0}));
+  for(let i=0;i<8;i++){
+    books[i].best=null;
+    assert.equal(Below.unlocked(books,7,false),i===7);
+    assert.equal(Below.unlocked(books,7,true),true);
+    books[i].best=0;
+  }
+  const saved=new Map([["pleaseopen.nao.7","30"]]);
+  const book=NaoLift.journal({getItem:k=>saved.get(k),setItem:(k,n)=>saved.set(k,n)},"pleaseopen.nao.8",Knocks.goal);
+  book.finish({phase:"lost",saved:10});assert.equal(book.best,null);
+  book.finish({phase:"done",saved:12});book.finish({phase:"done",saved:0});
+  assert.equal(book.best,12);assert.equal(saved.get("pleaseopen.nao.7"),"30");
+});
+test("Only three tugs count, even under decoy knocks. Every randomized descent can reach the lobby",()=>{
+  const routes=new Set();
+  for(let seed=0;seed<150;seed++){
+    const v=Knocks.begin(naoSeed(seed)),dt=[.016,.033,.05][seed%3];
+    routes.add(v.line.map(c=>c.keys.map(Number).join("")).join());
+    const modes=new Set(),heard=[];
+    const emit=(name,right,hard)=>{
+      if(name==="pane"&&v.phase==="listen"&&hard)heard.push(!right);
+    };
+    for(const [i,c] of v.line.entries()){
+      assert.equal(c.floor,40-i*3);
+      assert.deepEqual(c.knocks.filter(k=>k.real).map(k=>k.left),c.keys);
+      assert.equal(c.keys.length,3);
+      if(i)assert.notDeepEqual(c.keys,v.line[i-1].keys);
+      if(i<2)assert.equal(c.knocks.length,3);
+      else assert.ok(c.knocks.length>=4);
+      for(const s of c.trials)modes.add(s.kind);
+    }
+    assert.equal(modes.size,4);
+    assert.equal(v.line.at(-1).trials.length,3);
+    const press=left=>Knocks.press(v,emit,left);
+    if(seed%2)Knocks.skip(v,emit);
+    while(v.age<300&&v.phase!=="done"&&v.phase!=="lost"){
+      if(v.phase==="reply"&&v.time>.41+v.hit*.31)press(v.call.keys[v.hit]);
+      if(v.phase==="defend"){
+        const s=v.step;
+        if(s.kind==="beat"&&v.time>s.beat+.11||
+          s.kind==="grip"&&v.held===null&&v.time>.39||
+          ["flurry","push"].includes(s.kind)&&v.time>.41+.18*v.hit)press(s.keys[v.hit]);
+        if(v.held!==null&&v.time-v.held>s.hold+.11)Knocks.release(v,emit);
+      }
+      if(seed%2&&v.phase==="ending")Knocks.skip(v,emit);
+      Knocks.tick(v,dt,emit);
+    }
+    assert.equal(v.phase,"done");assert.equal(v.floor,1);
+    assert.equal(v.saved,13);assert.equal(v.chances,3);
+    assert.deepEqual(heard,v.line.flatMap(c=>c.keys));
+  }
+  assert.ok(routes.size>140);
+});
+test("A missed reply costs one rescue and a perfect mark. Blind taps and holding too long cannot bypass attacks",()=>{
+  const noop=()=>{},v=Knocks.begin(naoSeed(600)),press=b=>Knocks.press(v,noop,b),tick=t=>Knocks.tick(v,t,noop);
+  Knocks.skip(v,noop);const original=v.call;
+  press(true);assert.equal(v.hit,0);tick(original.duration);
+  press(!original.keys[0]);assert.equal(v.phase,"resist");assert.equal(v.chances,2);
+  tick(.3);for(let i=0;i<v.count;i++)press(v.first);
+  tick(1);assert.equal(v.call,original);assert.equal(v.phase,"listen");
+  tick(original.duration);original.keys.forEach(press);tick(1);
+  assert.equal(v.phase,"travel");assert.equal(v.saved,0);
+  tick(3.4);tick(v.call.duration);tick(v.call.limit);tick(.32);
+  press(!v.first);assert.equal(v.phase,"breach");tick(2);assert.equal(v.phase,"lost");
+  for(const mode of ["early","late","cancel","wrong","beat"]){
+    const s=v.line.flatMap(c=>c.trials).find(s=>s.kind===(mode==="beat"?"beat":"grip"));
+    Object.assign(v,{phase:"defend",step:s,time:0,chances:1});
+    press(mode==="wrong"?!s.left:s.left);
+    if(mode==="early")Knocks.release(v,noop);
+    if(mode==="cancel"){Knocks.release(v,noop,true);assert.equal(v.held,null);tick(s.limit)}
+    if(mode==="late")tick(s.hold+s.band+.01);
+    assert.equal(v.phase,"resist");assert.equal(v.chances,0);
+    tick(v.limit+.01);assert.equal(v.phase,"breach");
   }
 });

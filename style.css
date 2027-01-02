@@ -2932,7 +2932,7 @@ header > #radio svg {width:19px;height:19px}
   #homeWhisper{bottom:auto;top:12%;font-size:clamp(16px,4vw,23px)}
 }
 
-/* Both stories use the same CD case texture. Keep the face art in the original
+/* The tray and cartridges share one texture. Keep the face art in the original
    film canvases and the title in the player's language. */
 #stories .layout {
   height:100%;
@@ -2941,80 +2941,34 @@ header > #radio svg {width:19px;height:19px}
     url(assets/desk.webp) center/cover;
 }
 #stories header {margin:0;text-shadow:0 2px 4px #000}
-.storyPair {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:5%;
-  flex:1;
-  min-height:0;
-  container-type:size;
+/* Each slide-out tray has three physical slots. Extra trays scroll vertically. */
+.storyRacks {
+  flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;
+  container-type:size;overflow:auto;overscroll-behavior:contain;
+  gap:clamp(20px,6vh,80px);padding:2dvh 0;scrollbar-width:thin;
 }
-.storyPrint,.storyPrint:hover {
-  --ink:#9e271c;
-  --paper:#f6e7cd;
-  --tilt:-2.2deg;
-  display:block;
-  position:relative;
-  isolation:isolate;
-  width:46%;
-  width:min(46cqw,119cqh);
-  aspect-ratio:1.47;
-  border:none;
-  padding:0;
-  background:transparent;
-  transform:rotate(var(--tilt));
+.storyRack {
+  flex:none;position:relative;width:min(98cqw,203cqh,1550px);
+  aspect-ratio:2022/778;container-type:inline-size;
+  background:url(assets/rack.webp) center/100% 100% no-repeat;
+  box-shadow:0 1.6vw 2.7vw #000d;border-radius:1.5%/4%;
+}
+.storyRack:first-child {margin-top:auto}
+.storyRack:last-child {margin-bottom:auto}
+.storyPrint,.storyPrint:hover,.storyPrint:disabled {
+  --ink:#962c20;--paper:#fff0d6;
+  isolation:isolate;position:absolute;display:block;
+  top:7.1%;left:4.2%;width:28.5%;height:83%;
+  padding:0;border:0;opacity:1;
+  background:url(assets/rack.webp) 5.87% 41.7%/350.88% 120.48% no-repeat;
   container-type:inline-size;
 }
-#naoStory {--tilt:1.65deg;--ink:#304c50;--paper:#f2e4d4}
+.storyPrint:nth-child(2) {left:35.8%;background-position-x:50.07%;--ink:#34565a}
+.storyPrint:nth-child(3) {left:67.3%;background-position-x:94.13%;--ink:#6b5332}
+.storyPrint:disabled {cursor:default}
 #naoStory[data-locked=true] {--ink:#434344;--paper:#d1ccc0}
-.storyPrint .jewel {pointer-events:none}
-.disc {
-  position:absolute;
-  height:95%;
-  aspect-ratio:1;
-  top:2.5%;
-  right:0;
-  border-radius:50%;
-  background:
-    radial-gradient(circle,transparent 65%,#120e1155 66%,#1410104d 68%,#110f12 68.3%,#ebe3d2 69%,#211f20 70%),
-    repeating-radial-gradient(#07060a22 0 .15px,transparent .45px 2px),
-    conic-gradient(from -7deg,#282526,#686158 29deg,#ded1ad 47deg,#916754 52deg,
-      #483d43 59deg,#252322 71deg,#524e47 85deg,#a09c92 93deg,#dedad0 99deg,
-      #888573 105deg,#5e645d 108deg,#44484d 113deg,#262328 124deg,#171416 139deg,
-      #8e7863 154deg,#474243 178deg,#242426);
-  box-shadow:0 1.5cqw 3cqw #000d,inset 0 0 0 1px #d4c8b5a6;
-}
-.disc::after {
-  content:"";
-  position:absolute;
-  inset:5%;
-  border-radius:inherit;
-  border:1px solid #eee7cb4a;
-  box-shadow:0 0 0 1px #201d2144,inset 0 0 0 2px #19141535;
-}
-.jewel {
-  position:absolute;
-  inset:0 auto 0 0;
-  width:81.6%;
-  background:#030305;
-  border-radius:1%;
-  box-shadow:0 1cqw 1cqw #030202d9,1.4cqw 3cqw 4cqw #000c;
-  isolation:isolate;
-}
-.jewel::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:url(assets/jewel.webp) center/100% 100% no-repeat;
-  mix-blend-mode:screen;
-  opacity:.84;
-}
 .booklet {
-  position:absolute;
-  inset:2.6% 4% 2.8% 10.3%;
-  overflow:hidden;
-  background:#120d0b;
+  position:absolute;inset:4.1% 4.6% 38.9% 5.2%;overflow:hidden;background:#120d0b;
 }
 .booklet canvas {
   position:absolute;
@@ -3041,7 +2995,7 @@ header > #radio svg {width:19px;height:19px}
 /* A printed obi strip sits under the clear plastic, next to the hinge. */
 .obi {
   position:absolute;
-  top:2.6%;bottom:2.8%;left:10.3%;width:11%;
+  top:4.1%;bottom:38.9%;left:5.2%;width:11%;
   color:var(--paper);
   background:linear-gradient(90deg,#120d0a33,transparent 18%,#09060618 94%,#1105057d),url(assets/grain.svg),var(--ink);
   box-shadow:1px 0 #eed4ac44,3px 0 6px #0006;
@@ -3068,16 +3022,16 @@ header > #radio svg {width:19px;height:19px}
 .storyName {
   position:absolute;
   color:var(--paper);
-  bottom:9%;
-  left:22%;right:4%;
+  bottom:43%;
+  left:16.5%;right:4.6%;
   text-align:center;
-  font:6cqw/1.12 Mincho,var(--cjk),serif;
+  font:7.25cqw/1.12 Mincho,var(--cjk),serif;
   text-shadow:0 2px 6px #020104;
   white-space:nowrap;
   letter-spacing:.012em;
   text-transform:uppercase;
 }
-.storyName:is(:lang(ko),:lang(ja),:lang(zh)) {font-size:7cqw;letter-spacing:.11em}
+.storyName:is(:lang(ko),:lang(ja),:lang(zh)) {font-size:7.7cqw;letter-spacing:.08em}
 .storyLock {
   position:absolute;
   top:8%;right:8%;
@@ -3089,20 +3043,38 @@ header > #radio svg {width:19px;height:19px}
   box-shadow:0 2px 5px #0008;
 }
 #naoStory[data-locked=false] .storyLock {display:none}
-#naoStory[data-locked=true] .disc {filter:grayscale(.85) brightness(.7)}
-.storyPrint:focus-visible {outline:none}
-.storyPrint:focus-visible .jewel {outline:2px solid #edc18c;outline-offset:4px}
-.storyPrint:enabled:is(:hover,:focus-visible) .jewel::after {opacity:1}
-@media (prefers-reduced-motion:no-preference) {
-  .storyPrint,.disc {transition:transform .38s cubic-bezier(.18,.74,.22,1)}
-  .storyPrint:enabled:is(:hover,:focus-visible) {transform:rotate(0deg) translateY(-2%)}
-  .storyPrint:enabled:is(:hover,:focus-visible) .disc {transform:translateX(9%) rotate(-14deg)}
-  .storyPrint:enabled:active {transform:scale(.98);transition-duration:80ms}
+#endlessStory .booklet {
+  background:linear-gradient(#0e0c099c,#100c0a55),url(assets/naoTow.webp) top right/200% 200%;
+  filter:sepia(.55);
 }
-@media (max-aspect-ratio:1/1) {
-  .storyPair {flex-direction:column;gap:6%}
-  .storyPrint {width:min(94cqw,63cqh)}
-  #stories .layout {padding-bottom:max(3dvh,env(safe-area-inset-bottom))}
+#endlessStory .booklet::before {
+  content:"∞";position:absolute;inset:7% 0 auto 11%;
+  text-align:center;font:36cqw/1 Mincho,serif;color:#ebcf99;
+  text-shadow:0 1px 9px #000;
+}
+.coming {
+  position:absolute;left:19%;right:19%;bottom:4.8%;padding:.28em 0;
+  color:#241a13;background:linear-gradient(105deg,#998364,#e4d1a8,#aa9372);
+  font:600 5cqw/1.15 Mono,var(--cjk);text-transform:uppercase;letter-spacing:.05em;
+  box-shadow:0 2px 5px #000;transform:rotate(-2deg)
+}
+.storyPrint:focus-visible {outline:2px solid #edc18c;outline-offset:3px}
+.storyPrint:enabled:is(:hover,:focus-visible) {filter:brightness(1.18);box-shadow:0 1vw 1vw #000c}
+@media (prefers-reduced-motion:no-preference) {
+  .storyPrint {transition:transform .32s ease-out,filter .32s}
+  .storyPrint:enabled:is(:hover,:focus-visible) {transform:translateY(-4%)}
+  .storyPrint:enabled:active {transform:translateY(1%);transition-duration:80ms}
+}
+@media(max-width:700px){
+  #stories .layout {padding-inline:max(7px,env(safe-area-inset-left)) max(7px,env(safe-area-inset-right))}
+  #stories header {padding-inline:3vw}
+  .storyRack {width:min(100cqw,202cqh)}
+  .storyName {font-size:9.6cqw;text-wrap:balance;white-space:normal;line-height:1.06}
+  .storyName:is(:lang(ko),:lang(ja),:lang(zh)) {font-size:9.8cqw;letter-spacing:0}
+  .coming {left:9%;right:9%;bottom:3%;font-size:7.3cqw}
+  .storyLock {width:15cqw;height:15cqw}
+  .obi::before {font-size:6cqw}
+  .booklet::after,#naoStory .booklet::after {background:linear-gradient(0deg,#080606fa,#080606ad 32%,transparent 64%)}
 }
 @media (max-height:520px) {
   #stories .layout {padding-block:1dvh 4dvh}
@@ -3232,4 +3204,26 @@ header > #radio svg {width:19px;height:19px}
 }
 @media(max-width:520px){
   #naoRun.tether #naoSkip[hidden] ~ #naoLine {top:calc(var(--top) + 90px)}
+}
+/* A taller paper insert preserves the circular spools on narrow screens. */
+@media (max-aspect-ratio: 4/5) {
+  .storyRack {aspect-ratio:1.52}
+  .storyPrint::before {
+    content:"";position:absolute;left:0;bottom:0;width:100%;height:44cqw;
+    background-image:inherit;background-position-x:inherit;
+    background-size:350.88% 135cqw;background-position-y:85.8%;
+  }
+  .storyPrint .booklet,.storyPrint .obi {bottom:39.5cqw}
+  .storyName {bottom:47cqw;font-size:11.7cqw;letter-spacing:.02em}
+  .storyPrint .coming {bottom:3.8cqw}
+  #endlessStory .booklet::before {top:18%;font-size:48cqw}
+  #endlessStory .booklet {background-size:auto 200%}
+}
+#naoRun.knocks #naoSignal i:nth-child(n+4) {display:none}
+#naoRun.knocks #naoSignal {max-width:94vw;top:max(12%,58px)}
+#naoRun.knocks #naoSignal.reply {border-color:#c9d6b7;color:#ecfff1}
+#naoRun.knocks #naoSignal.reply span::before {background:#83deae}
+#naoRun.knocks #naoSignal.reply b {background:#83deae}
+@media(max-width:520px){
+  #naoRun.knocks #naoSignal {top:calc(var(--top) + 82px)}
 }
