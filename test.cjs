@@ -11339,3 +11339,87 @@ test("A missed reply costs one rescue and a perfect mark. Blind taps and holding
     tick(v.limit+.01);assert.equal(v.phase,"breach");
   }
 });
+
+const Watch=require("./watch.js");
+test("Nao IX needs all eight seals, retains older scores and supplies six complete scripts",()=>{
+  const packs=require("./watchText.js");
+  assert.deepEqual(Object.keys(packs).sort(),Object.keys(languages).sort());
+  for(const pack of Object.values(packs)){
+    for(const key of Object.keys(packs.id))assert.ok(pack[key]?.trim(),key);
+  }
+  const books=Array.from({length:9},()=>({best:0}));
+  for(let i=0;i<9;i++){
+    books[i].best=null;
+    assert.equal(Below.unlocked(books,8,false),i===8);
+    assert.equal(Below.unlocked(books,8,true),true);
+    books[i].best=0;
+  }
+  const saved=new Map([["pleaseopen.nao.8","13"]]);
+  const book=NaoLift.journal({getItem:k=>saved.get(k),setItem:(k,n)=>saved.set(k,n)},"pleaseopen.nao.9",Watch.goal);
+  book.finish({phase:"lost",saved:14});assert.equal(book.best,null);
+  book.finish({phase:"done",saved:24});book.finish({phase:"done",saved:18});
+  assert.equal(book.best,24);assert.equal(saved.get("pleaseopen.nao.8"),"13");
+});
+test("Nao IX randomized watches last eight minutes and need a manual final opening",()=>{
+  const routes=new Set(),actions=new Set(),noop=()=>{};
+  for(let seed=0;seed<100;seed++){
+    const v=Watch.begin(naoSeed(seed)),dt=[.016,.033,.05][seed%3];
+    const types=v.line.map(c=>c.type);
+    assert.equal(new Set(types).size,7);
+    assert.equal(types.filter(k=>k==="mob").length,1);
+    assert.ok(types.indexOf("mob")>=18);
+    assert.ok(types.every((k,i)=>k!==types[i-1]));
+    routes.add(types.join());
+    Watch.skip(v,noop);
+    while(v.age<510&&v.phase!=="arrived"&&v.phase!=="lost"){
+      if(v.phase==="knock"&&v.time>=.6)Watch.press(v,noop,true);
+      if(v.phase==="peek"&&v.time>=v.call.look+.23)Watch.release(v,noop);
+      if(v.phase==="defend"){
+        const s=v.step;actions.add(s.kind);
+        if(s.kind==="hold"){
+          if(v.held===null&&v.time>=.48)Watch.press(v,noop);
+          if(v.held!==null&&v.time-v.held>=s.mark+.19)Watch.release(v,noop);
+        }else if(s.kind==="beat"&&v.time>=s.mark+.2||s.kind==="tap"&&v.time>=.48+.21*v.hit)Watch.press(v,noop);
+      }
+      Watch.tick(v,dt,noop);
+    }
+    assert.equal(v.phase,"arrived");assert.equal(v.clock,480);assert.ok(v.age>=480);
+    assert.equal(v.saved,Watch.goal);assert.equal(v.chances,Watch.rescues);
+    Watch.press(v,noop,true);Watch.tick(v,10,noop);assert.equal(v.phase,"arrived");
+    Watch.press(v,noop);assert.equal(v.phase,"ending");
+    Watch.tick(v,15,noop);assert.equal(v.phase,"done");
+  }
+  assert.ok(routes.size>95);assert.equal(actions.size,4);
+});
+test("Nao IX punishes opening early, staring, missed knocks and wrong beats without skipping visits",()=>{
+  const noop=()=>{};
+  for(const bad of ["early","linger","ignore","open","stop","beat","hold","peek"]){
+    const v=Watch.begin(naoSeed(77)),tick=t=>Watch.tick(v,t,noop);
+    Watch.skip(v,noop);
+    if(bad==="early"||bad==="linger"){
+      Watch.press(v,noop,bad==="linger");tick(bad==="early"?.5:2.6);
+    }else{
+      tick(2);assert.equal(v.phase,"knock");
+      if(bad==="ignore")tick(7);
+      else if(bad==="open"){Watch.press(v,noop);tick(.5)}
+      else{
+        Watch.press(v,noop,true);tick(.33);Watch.release(v,noop,true);
+        assert.equal(v.phase,"knock");Watch.press(v,noop,true);
+        if(bad==="peek")tick(3);
+        else{
+          v.call.steps=[{kind:bad,limit:2.5,mark:1,band:.6}];
+          tick(1.6);Watch.release(v,noop);tick(2.6);
+          assert.equal(v.phase,"defend");
+          Watch.press(v,noop);Watch.release(v,noop);
+        }
+      }
+    }
+    assert.equal(v.phase,"resist",bad);assert.equal(v.chances,2);
+    if(bad==="early"){
+      tick(.5);for(let i=0;i<v.count;i++)Watch.press(v,noop);
+      assert.equal(v.phase,"sealed");assert.equal(v.index,0);assert.equal(v.saved,0);
+    }else{
+      tick(3);assert.equal(v.phase,"breach");tick(2);assert.equal(v.phase,"lost");
+    }
+  }
+});
