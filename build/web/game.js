@@ -4759,7 +4759,7 @@ function createScorePlayer(context, master) {
     mix.connect(master);
     current.origin = now-position;
     current.sources = [];
-    for (const {at,offset,length,overlap,release=.18,url} of plan.clips) {
+    for (const {at,offset,length,overlap,release=.18,url,gain:level=1} of plan.clips) {
       const buffer=url ? current.insert : plan.buffer;
       if (!buffer) continue;
       const skip = Math.max(0,position-at);
@@ -4771,8 +4771,8 @@ function createScorePlayer(context, master) {
       source.buffer = buffer;
       const gain = context.createGain();
       gain.gain.setValueAtTime(0,start);
-      gain.gain.linearRampToValueAtTime(1,start+Math.min(remaining/3,Math.max(.022,overlap-skip)));
-      gain.gain.setValueAtTime(1,end-Math.min(release,remaining/3));
+      gain.gain.linearRampToValueAtTime(level,start+Math.min(remaining/3,Math.max(.022,overlap-skip)));
+      gain.gain.setValueAtTime(level,end-Math.min(release,remaining/3));
       gain.gain.linearRampToValueAtTime(0,end);
       source.connect(gain).connect(mix);
       source.start(start,offset+skip,remaining);
@@ -4783,7 +4783,21 @@ function createScorePlayer(context, master) {
     silence();
     current = null;
   }
+  function cue(session,track) {
+    load(track.url).then(buffer => {
+      if (buffer && current===session) {
+        track.buffer = buffer;
+        if (session.playing===track) silence();
+        sync(session.elapsed);
+      }
+    });
+  }
   return {
+    startNao(plan) {
+      stop();
+      const session=current={tracks:[plan],elapsed:0};
+      cue(session,plan);
+    },
     preload() { urls.forEach(load); },
     hasInsert() { return !!current?.insert; },
     start(shots) {
@@ -4807,13 +4821,7 @@ function createScorePlayer(context, master) {
       // Only decode the earned ending. Don't retain other full-length
       // epilogues in the mobile audio cache when replaying the archive.
       for (const url of epilogueTracks) if (url !== finale?.url) decoded.delete(url);
-      for (const track of tracks) load(track.url).then(buffer => {
-        if (buffer && current===session) {
-          track.buffer = buffer;
-          if (session.playing===track) silence();
-          sync(session.elapsed);
-        }
-      });
+      for (const track of tracks) cue(session,track);
     },
     // During continuous playback the audio device is the clock. Slow
     // displays must not keep cutting a sustained note to correct drift.
@@ -4827,6 +4835,89 @@ function createScorePlayer(context, master) {
   };
 }
 if (typeof module !== "undefined") module.exports = {endingScore, epilogueScore, epilogueTracks, createScorePlayer};
+
+;
+// Masih di Sini. The first two piano phrases answer each other at 0 and
+// 8.4 s. Leave the last knock in IX and the last three in X unaccompanied.
+const NaoSound=(()=>{
+  const theme="masih-di-sini.mp3";
+  const bank="nao-foley.mp3";
+  const clips={embers:[0,12200],sobbing:[12400,5000],whimper:[17700,8000]};
+  // Offset, seconds, gain, entrance on the picture, fade in and release.
+  // A short scene may start in silence, or end before the final title.
+  const reels=[
+    [[[0,16.8,1.08,.24],[44.4,10.9,.55,30.42]],[[8.2,8.35,.95,.12],[34.5,9.35,.75,8.4]]],
+    [[[8.24,7.6,1.05,.22]],[[35,6.18,.59,.12,.32,1]]],
+    [[[21,5.5,.5,2.38]],[[28.88,4.45,1.02,.2]]],
+    [[[34.6,7.62,.53,.22,.48,1.1]],[[0,6.18,1.22,.18]]],
+    [[[0,7.65,1.22,.18]],[[49.45,6.32,.54,0,.55]]],
+    [[[17,7.68,.53,.17]],[[8.22,6.15,.94,.14]]],
+    [[[47.95,7.85,.64,0,.48]],[[21,5.6,.67,.36]]],
+    [[[28.82,4.7,1.17,2.38]],[[38.47,5.4,.72,.52,.34]]],
+    [[[34.55,9.76,.52,3.57]],[[0,7.41,1.14,.1],[28.94,3.18,.91,7.74]]],
+    [[[17,9.77,.57,.18],[28.9,3.28,.95,10.53]],[[34.45,10.02,.7,.24],[0,7.32,1.18,10.34]]]
+  ];
+  function score(i,phase){
+    const ending=phase==="ending";
+    if(!ending&&phase!=="intro")return null;
+    const cuts=reels[i][+ending].map(([offset,length,gain,at,overlap=.14,release=.75])=>
+      ({at,offset,length,gain,overlap,release}));
+    const dips=[];
+    if(!ending){
+      const at=[6,.6,.6,.6,.6,.6,.6,.6,4.3,6.8][i];
+      dips.push({at,length:1.99,level:.39});
+    }else if(i===9)dips.push({at:13.5,length:4.3,level:.58});
+    return {url:theme,start:0,volume:1,dips,clips:cuts,duration:Math.max(...cuts.map(c=>c.at+c.length))};
+  }
+
+  // Each layer starts on a cut, never on a timer left behind by a skipped
+  // film. Limits keep the short textures inside the red warning interval.
+  // [bank cue, level, length, delay, rate]. Pan follows the attacking side.
+  const waves={
+    fire:["embers",.38,3],load:["ironB",.13,.8],push:["hit",.22,1,.23],
+    child:["whimper",.48,1.25,.09],limp:["wood",.29,.45,.27,.76],
+    blackout:["buzzB",.13,.66],crawl:["rubble",.22,1.16,0,.72],mob:["shout",.14,1,.25],
+    pipe:["ironE",.28,1.1],echo:["drip",.19,.88],flood:["stormC",.17,1.3],bell:["busy",.11,.84,.25],
+    double:["whimper",.78,1.4],shadow:["ghost",.21,1.22],crack:["shards",.32,1.13,.16],palm:["ironC",.2,.7],
+    knot:["wood",.29,.67,0,.64],toy:["embers",.32,1.28],tangle:["runnerDoor",.18,.78,0,.8],
+    father:["coughD",.23,1.28],pin:["ironD",.22,.87],fall:["impact",.19,1.24,.12],
+    phone:["busy",.17,.64,.76],monitor:["sobbing",.17,1.36],latch:["keyPair",.33,.8,0,.85],
+    twoGirls:["whimper",.7,1.46],dadTurns:["ghost",.18,1.25],otherLift:["slide",.27,1,.13,.86],
+    embrace:["whimper",.83,1.34],scorched:["embers",.44,3.8]
+  };
+  // Textures for the second still (4.4s) and the final image of II–VIII.
+  const second=[null,"stormB","drip","shards","wood","ironC","coughD","keyPair"];
+  const final=[null,"whimper","busy","child","ghost","dial","whimper","wood"];
+  function accent(i,v,name,scene){
+    if(scene)return waves[scene];
+    if(v.phase==="intro"){
+      if(i===0&&name==="fire")return ["embers",v.time<6?.23:.4,10.6];
+      if(i===0&&name==="cry")return ["sobbing",.29,3.57];
+      if(name==="breath"&&second[i])return [second[i],i===1?.095:.18,2.3,0,.91];
+    }
+    if(v.phase==="ending"){
+      if(i===0&&name==="dawn")return ["whimper",.64,6.3,.35];
+      if(name==="call"&&final[i])return [final[i],i===1||i===6?.74:.16,3.85,1.14,.92];
+      if(i===8&&name==="weep")return ["sobbing",.26,3.57];
+      if(i===9&&name==="cry")return ["whimper",.98,3.15];
+    }
+    // The mourner stands still for 4.38 s before the existing rush and shriek.
+    if(i===0&&v.phase==="visit"&&name==="weep")return ["sobbing",.21,4.12];
+    if(i===0&&v.phase==="memory"&&name==="fire")return ["embers",.43,2.04];
+    if(i===8&&v.phase==="shock"&&name==="cry")return ["whimper",.62,1.23];
+    // Follow the visible flames, independently of the identity of the guest.
+    if(i===9&&v.phase==="look"&&name==="bell"&&v.call.fire)
+      return ["embers",.28*v.call.fire,3.42,0,.94+(v.index%4)*.04];
+    if(name==="jam"&&i===8)return ["keyPair",.17,.4];
+    if(name==="collapse"&&i===6)return ["wood",.32,.49,0,.7];
+    if(name==="board"&&v.call.cord)return ["wood",.24,.43];
+    if(name==="open"&&i===2&&v.index%3===0)return ["drip",.22,1.44,.51];
+    if(name==="open"&&i===3&&v.index%4===1)return ["bottle",.14,1.28,.23];
+    if(name==="open"&&i===5&&v.index%3===2)return ["ironB",.11,.54,.24];
+  }
+  return {theme,bank,clips,score,accent,waves};
+})();
+if(typeof module!=="undefined")module.exports=NaoSound;
 
 ;
 // Distance is measured from the same motion data as the visible figure.
@@ -5044,8 +5135,9 @@ function roomRecording(room, roll) {
 }
 // Offsets are in source time. The playback limit and the elapsed time
 // after toggling sound are on the game clock, regardless of pitch.
+const naoSamples = (typeof module==="undefined" ? NaoSound : require("./naoSound.js"));
 function clipWindow(name, rate = 1, limit = Infinity, elapsed = 0) {
-  const [offset, length] = yomiClips[name] ?? clips[name];
+  const [offset, length] = yomiClips[name] ?? clips[name] ?? naoSamples.clips[name];
   const duration = Math.min(limit, length / 1000 / rate - elapsed);
   if (duration <= 0) return null;
   return { start: offset / 1000 + elapsed * rate, duration };
@@ -5081,6 +5173,12 @@ const fx = (() => {
   const bank = loadBank(textureBank.foley);
   const yomiBank = loadBank("yomi.mp3");
   let foyerMix, recordings, yomi, foot = 0;
+  let nearNao=false, naoBank, loadingNao;
+  function prepareNao(){
+    if(!ac || naoBank || loadingNao)return;
+    loadingNao=loadBank(naoSamples.bank)?.then(bytes=>bytes && ac.decodeAudioData(bytes))
+      .then(buffer=>{naoBank=buffer}).catch(()=>{}).finally(()=>{loadingNao=null});
+  }
   const pick = names => names[Math.floor(Math.random() * names.length)];
   const active = new Map();
   function track(src, gain, end, group) {
@@ -5102,7 +5200,7 @@ const fx = (() => {
   }
   function sample(name, volume, target = master,
     { group, rate = 1, limit = Infinity, delay = 0, elapsed = 0 } = {}) {
-    const sound = yomiClips[name] ? yomi : recordings;
+    const sound = yomiClips[name] ? yomi : naoSamples.clips[name] ? naoBank : recordings;
     if (muted || !sound) return false;
     const span = clipWindow(name, rate, limit, elapsed);
     if (!span) return false;
@@ -5160,6 +5258,9 @@ const fx = (() => {
     }
   }
   function inHall(pan, wet) {
+    // Nao listens from the sill. The Keeper's closed-door filter would
+    // otherwise attenuate her switches, glass and beat by almost 30 dB.
+    if(nearNao)return inInn(pan,wet);
     const source = ac.createStereoPanner();
     source.pan.value = pan;
     source.connect(room);
@@ -5332,6 +5433,20 @@ const fx = (() => {
   return {
     init,
     get score() { return score; },
+    naoRoom(inside){
+      nearNao=inside;
+      if(inside)prepareNao();
+      else cut("nao");
+    },
+    naoFilm(on){
+      if(!ac)return;
+      humGain.gain.setTargetAtTime(voice.hum*(on?.22:1),ac.currentTime,.12);
+    },
+    hushNao(){cut("nao",.14)},
+    naoAccent([name,gain,limit,delay=0,rate=1],pan=0){
+      if(!ac||muted)return false;
+      return sample(name,gain,inInn(pan,.22),{group:"nao",limit,delay,rate});
+    },
     journeyMusic(){return ac && journeyScore(ac,master)},
     stopEffects: () => cut(),
     pause: () => ac?.suspend(),
@@ -39317,7 +39432,7 @@ const NaoOdd=(()=>{
   function announce(p,emit){
     const s=p.stages[p.index];
     p.waveAt=p.time;
-    emit(sounds[s.scene],s.side,true);
+    emit(sounds[s.scene],s.side,true,s.scene);
   }
   function input(v,emit,left,up){
     const p=v.odd,old=p.index;
@@ -40457,7 +40572,28 @@ const NaoStory = (() => {
     present();
   }
 
-  function sound(name,a,p){
+  let scoredPhase=null;
+  function stopFilm(){
+    if(scoredPhase){fx.score?.stop();fx.naoFilm(false)}
+    scoredPhase=null;
+  }
+  function syncFilm(){
+    const phase=v.phase==="intro"||v.phase==="ending"?v.phase:null;
+    if(phase!==scoredPhase){
+      stopFilm();
+      if(phase){fx.naoFilm(true);fx.score?.startNao(NaoSound.score(episode,phase))}
+      scoredPhase=phase;
+    }
+    if(phase)fx.score?.sync(v.time);
+  }
+  function sound(name,a,p,scene){
+    if(name==="close"||scene||name==="lost")fx.hushNao();
+    const accent=NaoSound.accent(episode,v,name,scene);
+    if(accent){
+      const played=fx.naoAccent(accent,scene?(a?-.57:.57):0);
+      // Keep the old breath/cry as fallback when a recording is unavailable.
+      if(played&&(name==="cry"||name==="weep"))return;
+    }
     if(name==="copyVoice")return fx.recollection("doubleVoice");
     if(name==="behindDad"){fx.gasp(-.94);fx.recollection("shoulder");return}
     if(name==="insideStrike"){fx.alarm(null,2);fx.snap();fx.recollection("fracture");return}
@@ -40472,6 +40608,10 @@ const NaoStory = (() => {
     if(name==="strain"){fx.recollection("pulse");fx.gasp(.18);return}
     if(name==="release")return fx.jamClick(true);
     if(name==="repel")return fx.evacuation("shove");
+    if(episode===9&&v.phase==="ending"){
+      if(name==="close")return fx.door(false,1.72);
+      if(name==="slam")return fx.jamClick(false);
+    }
     if(name==="slam")return fx.door(false,.35);
     if(name==="pane")return fx.paneKnock(a,p);
     if(name==="jam"){fx.rattle();fx.gasp(.06);return}
@@ -40717,7 +40857,7 @@ const NaoStory = (() => {
   function chapterMenu(){
     release();
     const lost=v?.phase==="lost",done=v?.phase==="done";
-    film.pause();fx.stopEffects();
+    film.pause();stopFilm();fx.naoRoom(false);fx.stopEffects();
     menu.hidden=false;
     warning.hidden=true;
     delete hands.dataset.target;
@@ -40765,7 +40905,7 @@ const NaoStory = (() => {
       engine.tick(v,step,sound);
       dt-=step;
     }
-    render();ui();
+    syncFilm();render();ui();
   }
   function naoFrame(now){
     if(!room.open||!el("naoSlate").hidden)return;
@@ -40778,7 +40918,7 @@ const NaoStory = (() => {
     const retry=v?.phase==="lost";
     v=engine.begin(Math.random,reduced);
     menu.hidden=true;tools.hidden=false;
-    fx.init();fx.building(episode?0:9);
+    fx.init();fx.naoRoom(true);fx.building(episode?0:9);
     if(retry)engine.skip(v,sound);
     else if(!episode){
       if(!film.src)film.src=film.dataset.src;
@@ -40813,7 +40953,7 @@ const NaoStory = (() => {
   }
   function back(){
     cancelAnimationFrame(raf);release();
-    film.pause();film.removeAttribute("src");film.load();fx.stopEffects();fx.pause();
+    film.pause();film.removeAttribute("src");film.load();stopFilm();fx.naoRoom(false);fx.stopEffects();fx.pause();
     tools.hidden=cue.hidden=true;
     el("game").after(tools);el("hint").before(cue);
     room.close();chooseStory();

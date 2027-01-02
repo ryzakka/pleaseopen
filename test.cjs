@@ -11800,3 +11800,85 @@ test("Nao X blocks preloading, leaving a tenant, admitting a mimic, late closes 
     assert.equal(v.phase,"lost");assert.ok(events.includes("insideStrike"));
   }
 });
+
+const NaoSound=require("./naoSound.js");
+test("Nao scores follow all twenty cuts and leave the last knocks clear",()=>{
+  const lengths=[[43,18],...Array(7).fill([8,6.5]),[17.4,14.6],[14,22]];
+  for(const [i,limits] of lengths.entries()){
+    for(const [j,phase] of ["intro","ending"].entries()){
+      const plan=NaoSound.score(i,phase);
+      assert.equal(plan.url,"assets/masih-di-sini.mp3");
+      assert.ok(plan.duration<=limits[j]&&plan.duration>0);
+      for(const c of plan.clips){
+        assert.ok(c.at>=0&&c.offset>=0&&c.offset+c.length<=56);
+        assert.ok(c.gain>0&&c.overlap+c.release<c.length);
+      }
+    }
+    for(const phase of ["travel","visit","landing","lost","breach","done"])
+      assert.equal(NaoSound.score(i,phase),null);
+  }
+  assert.ok(NaoSound.score(8,"ending").duration<11.4);
+  assert.ok(NaoSound.score(9,"ending").duration<18.15);
+  assert.equal(NaoSound.score(9,"ending").clips.at(-1).offset,NaoSound.score(0,"intro").clips[0].offset);
+});
+
+test("Nao sound2 cuts stay separated and all odd scenes use known recordings",()=>{
+  const fs=require("node:fs"),{clips}=require("./audio.js");
+  let end=0;
+  for(const [name,[offset,length]] of Object.entries(NaoSound.clips)){
+    assert.ok(offset>=end);
+    assert.deepEqual(clipWindow(name),{start:offset/1000,duration:length/1000});
+    end=offset+length+120;
+  }
+  assert.ok(Math.abs(fs.statSync(require.resolve("./"+NaoSound.bank)).size-end*12)<2400);
+  const valid=new Set([...Object.keys(clips),...Object.keys(yomiClips),...Object.keys(NaoSound.clips)]);
+  assert.deepEqual(new Set(Object.keys(NaoSound.waves)),new Set(NaoOdd.scenes.flat()));
+  for(const [key,gain,limit,delay=0,rate=1] of Object.values(NaoSound.waves)){
+    assert.ok(valid.has(key),key);
+    assert.ok(gain>0&&gain<=1&&clipWindow(key,rate,limit).duration>0);
+    if(key!=="embers")assert.ok(limit+delay<1.62,key);
+  }
+  const ending={phase:"ending"};
+  assert.equal(NaoSound.accent(8,ending,"weep")[0],"sobbing");
+  assert.equal(NaoSound.accent(9,ending,"cry")[0],"whimper");
+  assert.equal(NaoSound.accent(0,{phase:"intro",time:12},"fire")[0],"embers");
+});
+
+test("Nao location audio cannot identify a double before the player decides",()=>{
+  for(const i of [2,7])for(const knocks of [3,4]){
+    const v={phase:"landing",call:{knocks}};
+    for(const name of ["bell","pane","knocks","echoTap"])assert.equal(NaoSound.accent(i,v,name),undefined);
+  }
+  const cue=(index,real)=>NaoSound.accent(9,{phase:"look",index,call:{fire:index/24,real}},"bell");
+  for(let j=0;j<25;j++)assert.deepEqual(cue(j,true),cue(j,false));
+  assert.ok(cue(24,true)[1]>cue(12,true)[1]);
+});
+
+test("A late Nao theme joins the right phrase, skips stay silent and retries reuse the decoded master",async t=>{
+  let finish,requests=0;
+  const played=[];
+  t.mock.method(globalThis,"fetch",url=>new Promise(resolve=>{
+    requests++;
+    finish=()=>resolve({ok:true,arrayBuffer:async()=>url});
+  }));
+  const gain={setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}};
+  const context={
+    currentTime:15,decodeAudioData:async data=>data,
+    createGain:()=>({gain,connect(){},disconnect(){}}),
+    createBufferSource:()=>({
+      connect:g=>g,start(at,offset){played.push({at,offset,node:this})},stop(){this.ended=true}
+    })
+  };
+  const player=createScorePlayer(context,{}),flush=()=>new Promise(resolve=>setImmediate(resolve));
+  player.startNao(NaoSound.score(0,"intro"));player.sync(.87);player.stop();
+  finish();await flush();assert.equal(played.length,0);
+  const cut=NaoSound.score(9,"ending");
+  player.startNao(cut);player.sync(14.6);await flush();
+  assert.equal(played.length,1);
+  assert.equal(played[0].offset,14.6-cut.clips[1].at);
+  player.sync(18.15);assert.ok(played[0].node.ended);
+  player.startNao(NaoSound.score(1,"intro"));await flush();
+  player.stop();
+  assert.ok(played.at(-1).node.ended);
+  assert.equal(requests,1);
+});

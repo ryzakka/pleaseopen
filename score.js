@@ -145,7 +145,7 @@ function createScorePlayer(context, master) {
     mix.connect(master);
     current.origin = now-position;
     current.sources = [];
-    for (const {at,offset,length,overlap,release=.18,url} of plan.clips) {
+    for (const {at,offset,length,overlap,release=.18,url,gain:level=1} of plan.clips) {
       const buffer=url ? current.insert : plan.buffer;
       if (!buffer) continue;
       const skip = Math.max(0,position-at);
@@ -157,8 +157,8 @@ function createScorePlayer(context, master) {
       source.buffer = buffer;
       const gain = context.createGain();
       gain.gain.setValueAtTime(0,start);
-      gain.gain.linearRampToValueAtTime(1,start+Math.min(remaining/3,Math.max(.022,overlap-skip)));
-      gain.gain.setValueAtTime(1,end-Math.min(release,remaining/3));
+      gain.gain.linearRampToValueAtTime(level,start+Math.min(remaining/3,Math.max(.022,overlap-skip)));
+      gain.gain.setValueAtTime(level,end-Math.min(release,remaining/3));
       gain.gain.linearRampToValueAtTime(0,end);
       source.connect(gain).connect(mix);
       source.start(start,offset+skip,remaining);
@@ -169,7 +169,21 @@ function createScorePlayer(context, master) {
     silence();
     current = null;
   }
+  function cue(session,track) {
+    load(track.url).then(buffer => {
+      if (buffer && current===session) {
+        track.buffer = buffer;
+        if (session.playing===track) silence();
+        sync(session.elapsed);
+      }
+    });
+  }
   return {
+    startNao(plan) {
+      stop();
+      const session=current={tracks:[plan],elapsed:0};
+      cue(session,plan);
+    },
     preload() { urls.forEach(load); },
     hasInsert() { return !!current?.insert; },
     start(shots) {
@@ -193,13 +207,7 @@ function createScorePlayer(context, master) {
       // Only decode the earned ending. Don't retain other full-length
       // epilogues in the mobile audio cache when replaying the archive.
       for (const url of epilogueTracks) if (url !== finale?.url) decoded.delete(url);
-      for (const track of tracks) load(track.url).then(buffer => {
-        if (buffer && current===session) {
-          track.buffer = buffer;
-          if (session.playing===track) silence();
-          sync(session.elapsed);
-        }
-      });
+      for (const track of tracks) cue(session,track);
     },
     // During continuous playback the audio device is the clock. Slow
     // displays must not keep cutting a sustained note to correct drift.

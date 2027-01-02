@@ -213,8 +213,9 @@ function roomRecording(room, roll) {
 }
 // Offsets are in source time. The playback limit and the elapsed time
 // after toggling sound are on the game clock, regardless of pitch.
+const naoSamples = (typeof module==="undefined" ? NaoSound : require("./naoSound.js"));
 function clipWindow(name, rate = 1, limit = Infinity, elapsed = 0) {
-  const [offset, length] = yomiClips[name] ?? clips[name];
+  const [offset, length] = yomiClips[name] ?? clips[name] ?? naoSamples.clips[name];
   const duration = Math.min(limit, length / 1000 / rate - elapsed);
   if (duration <= 0) return null;
   return { start: offset / 1000 + elapsed * rate, duration };
@@ -250,6 +251,12 @@ const fx = (() => {
   const bank = loadBank("assets/foley.wav");
   const yomiBank = loadBank("assets/yomi.mp3");
   let foyerMix, recordings, yomi, foot = 0;
+  let nearNao=false, naoBank, loadingNao;
+  function prepareNao(){
+    if(!ac || naoBank || loadingNao)return;
+    loadingNao=loadBank(naoSamples.bank)?.then(bytes=>bytes && ac.decodeAudioData(bytes))
+      .then(buffer=>{naoBank=buffer}).catch(()=>{}).finally(()=>{loadingNao=null});
+  }
   const pick = names => names[Math.floor(Math.random() * names.length)];
   const active = new Map();
   function track(src, gain, end, group) {
@@ -271,7 +278,7 @@ const fx = (() => {
   }
   function sample(name, volume, target = master,
     { group, rate = 1, limit = Infinity, delay = 0, elapsed = 0 } = {}) {
-    const sound = yomiClips[name] ? yomi : recordings;
+    const sound = yomiClips[name] ? yomi : naoSamples.clips[name] ? naoBank : recordings;
     if (muted || !sound) return false;
     const span = clipWindow(name, rate, limit, elapsed);
     if (!span) return false;
@@ -329,6 +336,9 @@ const fx = (() => {
     }
   }
   function inHall(pan, wet) {
+    // Nao listens from the sill. The Keeper's closed-door filter would
+    // otherwise attenuate her switches, glass and beat by almost 30 dB.
+    if(nearNao)return inInn(pan,wet);
     const source = ac.createStereoPanner();
     source.pan.value = pan;
     source.connect(room);
@@ -501,6 +511,20 @@ const fx = (() => {
   return {
     init,
     get score() { return score; },
+    naoRoom(inside){
+      nearNao=inside;
+      if(inside)prepareNao();
+      else cut("nao");
+    },
+    naoFilm(on){
+      if(!ac)return;
+      humGain.gain.setTargetAtTime(voice.hum*(on?.22:1),ac.currentTime,.12);
+    },
+    hushNao(){cut("nao",.14)},
+    naoAccent([name,gain,limit,delay=0,rate=1],pan=0){
+      if(!ac||muted)return false;
+      return sample(name,gain,inInn(pan,.22),{group:"nao",limit,delay,rate});
+    },
     journeyMusic(){return ac && journeyScore(ac,master)},
     stopEffects: () => cut(),
     pause: () => ac?.suspend(),

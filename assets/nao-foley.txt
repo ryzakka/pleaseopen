@@ -1,0 +1,6 @@
+Please Open · sound2.zip · mono MP3, 32 kHz, 96 kbps
+Source excerpts before fades and level matching. Start in bank (ms), cut (s), uploaded file.
+
+embers        0   5.000–17.200  freesound_community-digital-wildfire-64073.mp3
+sobbing   12400   0.000– 5.000  magiaz-crying-411873.mp3
+whimper   17700   0.000– 8.000  freeeverythingxx-woman-crying-softly-268484.mp3

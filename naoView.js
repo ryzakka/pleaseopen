@@ -1042,7 +1042,28 @@ const NaoStory = (() => {
     present();
   }
 
-  function sound(name,a,p){
+  let scoredPhase=null;
+  function stopFilm(){
+    if(scoredPhase){fx.score?.stop();fx.naoFilm(false)}
+    scoredPhase=null;
+  }
+  function syncFilm(){
+    const phase=v.phase==="intro"||v.phase==="ending"?v.phase:null;
+    if(phase!==scoredPhase){
+      stopFilm();
+      if(phase){fx.naoFilm(true);fx.score?.startNao(NaoSound.score(episode,phase))}
+      scoredPhase=phase;
+    }
+    if(phase)fx.score?.sync(v.time);
+  }
+  function sound(name,a,p,scene){
+    if(name==="close"||scene||name==="lost")fx.hushNao();
+    const accent=NaoSound.accent(episode,v,name,scene);
+    if(accent){
+      const played=fx.naoAccent(accent,scene?(a?-.57:.57):0);
+      // Keep the old breath/cry as fallback when a recording is unavailable.
+      if(played&&(name==="cry"||name==="weep"))return;
+    }
     if(name==="copyVoice")return fx.recollection("doubleVoice");
     if(name==="behindDad"){fx.gasp(-.94);fx.recollection("shoulder");return}
     if(name==="insideStrike"){fx.alarm(null,2);fx.snap();fx.recollection("fracture");return}
@@ -1057,6 +1078,10 @@ const NaoStory = (() => {
     if(name==="strain"){fx.recollection("pulse");fx.gasp(.18);return}
     if(name==="release")return fx.jamClick(true);
     if(name==="repel")return fx.evacuation("shove");
+    if(episode===9&&v.phase==="ending"){
+      if(name==="close")return fx.door(false,1.72);
+      if(name==="slam")return fx.jamClick(false);
+    }
     if(name==="slam")return fx.door(false,.35);
     if(name==="pane")return fx.paneKnock(a,p);
     if(name==="jam"){fx.rattle();fx.gasp(.06);return}
@@ -1302,7 +1327,7 @@ const NaoStory = (() => {
   function chapterMenu(){
     release();
     const lost=v?.phase==="lost",done=v?.phase==="done";
-    film.pause();fx.stopEffects();
+    film.pause();stopFilm();fx.naoRoom(false);fx.stopEffects();
     menu.hidden=false;
     warning.hidden=true;
     delete hands.dataset.target;
@@ -1350,7 +1375,7 @@ const NaoStory = (() => {
       engine.tick(v,step,sound);
       dt-=step;
     }
-    render();ui();
+    syncFilm();render();ui();
   }
   function naoFrame(now){
     if(!room.open||!el("naoSlate").hidden)return;
@@ -1363,7 +1388,7 @@ const NaoStory = (() => {
     const retry=v?.phase==="lost";
     v=engine.begin(Math.random,reduced);
     menu.hidden=true;tools.hidden=false;
-    fx.init();fx.building(episode?0:9);
+    fx.init();fx.naoRoom(true);fx.building(episode?0:9);
     if(retry)engine.skip(v,sound);
     else if(!episode){
       if(!film.src)film.src=film.dataset.src;
@@ -1398,7 +1423,7 @@ const NaoStory = (() => {
   }
   function back(){
     cancelAnimationFrame(raf);release();
-    film.pause();film.removeAttribute("src");film.load();fx.stopEffects();fx.pause();
+    film.pause();film.removeAttribute("src");film.load();stopFilm();fx.naoRoom(false);fx.stopEffects();fx.pause();
     tools.hidden=cue.hidden=true;
     el("game").after(tools);el("hint").before(cue);
     room.close();chooseStory();

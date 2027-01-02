@@ -61,7 +61,7 @@ const NaoOdd=(()=>{
   function announce(p,emit){
     const s=p.stages[p.index];
     p.waveAt=p.time;
-    emit(sounds[s.scene],s.side,true);
+    emit(sounds[s.scene],s.side,true,s.scene);
   }
   function input(v,emit,left,up){
     const p=v.odd,old=p.index;

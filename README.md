@@ -165,6 +165,13 @@ Tanda tamat lama tetap berlaku. Rekor yang berbeda satuan disimpan terpisah.
 | 09 | 26/28 | Saat mengamati CCTV, tekan tutup jika sosok mendekat. Tunggu jika gambar diam. Buka setelah telepon terakhir. |
 | 10 | 25/25 | Amati lantai basah. Buka untuk pantulan orang dewasa, lalu tutup setelah penghuni masuk. Tolak penyamar dengan menekan Tutup. |
 
+Piano dan selo *Masih di Sini* mengiringi pembuka dan penutup sepuluh bab Nao.
+Potongan musik mengikuti waktu tiap adegan di `naoSound.js`. Musik berhenti
+sebelum ketukan penutup Bab IX dan X. Saat bermain, bunyi kaca, langkah,
+telepon, derak api dan tangisan mengikuti aksi di layar. Daftar sumber tiga
+rekaman dari `sound2.zip` tersedia di `assets/nao-foley.txt`. Ketukan di kaca
+tetap terdengar dari dalam kabin meski pintu tertutup.
+
 Di **Yang Pulang Bersama Ayah**, 25 perhentian membawa Nao ke lantai 50.
 Satu perhentian terhitung setelah pintu menutup dengan aman. Setiap rangkaian
 janggal memuat 20 tahap dalam lima gelombang yang urutannya berubah.
