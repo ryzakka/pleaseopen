@@ -296,6 +296,23 @@ const NaoLift = (() => {
   function fail(v,emit){
     v.holding=false;phase(v,"breach");emit("lost",v.call.type);
   }
+  // The red end of the gauge gives a short, recoverable warning. Travel is
+  // a safe opportunity to hug the rabbit, even after a forced struggle.
+  function calm(v,dt,danger,emit){
+    const rate=v.holding?-.53:v.phase!=="visit"?0:danger?.082:.028;
+    const previous=v.fear;
+    v.fear=clamp(previous+dt*rate);
+    const fullTime=rate>0?Math.max(0,dt-(1-previous)/rate):0;
+    v.panic=v.fear===1&&v.phase==="visit"?(v.panic||0)+fullTime:0;
+    v.breath-=dt;
+    if(v.fear>.44&&v.breath<=0){
+      v.breath=2.7-v.fear*1.52;
+      emit(v.fear>.85?"cry":"breath");
+    }
+    if(v.panic<(v.soft?3.5:2.6))return true;
+    v.panicked=true;
+    return false;
+  }
   function tick(v,dt,emit=()=>{}) {
     if(["done","lost"].includes(v.phase))return;
     const prior=v.time;
@@ -322,12 +339,7 @@ const NaoLift = (() => {
     const c=v.call;
     const threat=c.actors.at(-1);
     const danger=v.phase==="visit" && threat?.kind!=="person" && t>=threat.start;
-    v.fear=clamp(v.fear+dt*(v.holding?-.57:danger?.113:v.phase==="travel"?.008:.026));
-    v.breath-=dt;
-    if(v.fear>.44&&v.breath<=0){
-      v.breath=2.7-v.fear*1.52;
-      emit(v.fear>.85?"cry":"breath");
-    }
+    if(["visit","travel","closing"].includes(v.phase)&&!calm(v,dt,danger,emit))return fail(v,emit);
     switch(v.phase){
       case "visit":
         v.elapsed=t;
@@ -393,6 +405,6 @@ const NaoLift = (() => {
       }
     }
   }
-  return {goal,intro,ending,journal,route,begin,skip,press,hold,cancelHold,tick,survivors};
+  return {goal,intro,ending,journal,route,begin,skip,press,hold,cancelHold,tick,calm,survivors};
 })();
 if(typeof module!=="undefined")module.exports=NaoLift;

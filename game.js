@@ -76,7 +76,9 @@ Promise.all([
   el("makerIcon").decode(),
   ...[
     "shinkansen","shinkCast","shinkSteel","shinkGuests","shinkEscape","shinkDead","shinkFaces","shinkCab","shinkRiders","shinkVisitors","shinkAmbush","shinkZero","shinkAttack","shinkClash","shinkObjects","ventGrip","ventCrawler","ventWard","ventAmbush","ventRise","ventBreach","ventFrame","ventCast","ventFear","ventRooms","ventFilm","afterhours","lastReach","pitReach","betrayal","pitBetrayal","ankle","scramble","shiftFall","cabinTurn","hallRun","breakRun","threshold","latches","absence","reunion","snapshots","keepsakes",
-    ...LastCall.sheets, "visit20","still20","naoCab","naoReturn","naoBelow","naoMirror","naoThread","naoPanes","naoTow","naoFather","naoGrip","naoKnocks","naoClutch","naoOffice","naoWatch","naoGuests","naoForce","naoEvac","naoRabbit","naoHall","naoFire", "homecoming", "daybreak", "nao", "sakura", "inn", "innHaunts", ...Office.sheets, ...Metro.sheets, ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
+    ...LastCall.sheets, "visit20","still20",
+    ...(!naoInDevelopment ? ["halls","naoCab","naoReturn","naoBelow","naoMirror","naoThread","naoPanes","naoTow","naoFather","naoGrip","naoKnocks","naoClutch","naoOffice","naoWatch","naoGuests","naoForce","naoEvac","naoRabbit","naoHall","naoFire"] : []),
+    "homecoming", "daybreak", "nao", "sakura", "inn", "innHaunts", ...Office.sheets, ...Metro.sheets, ...Rope.sheets, ...Shrine.sheets, ...Dolls.sheets,
     ...Leap.sheets,
     "grip3", "grip5", "grip7", "grip9", "grip10",
     "mine", "miners", "mineFaces",
@@ -1516,6 +1518,7 @@ function chooseStory() {
   el("stories").showModal();
 }
 el("start").onclick = chooseStory;
+el("naoStory").onclick = explainNaoLock;
 el("storiesMenu").onclick = () => el("stories").close();
 el("keeperStory").onclick = () => {
   el("stories").close();

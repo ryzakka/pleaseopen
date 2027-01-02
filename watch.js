@@ -12,8 +12,10 @@ const NaoWatch=(()=>{
       if(type!=="mob")bag.splice(bag.indexOf(type),1);
       last=type;
       const d=i/(goal-1),steps=[];
-      const n=type==="mob"?5:!i?0:i===1?1:
-        1+Math.floor(d*2.2+random())+(type==="handle"?1:0);
+      // A live silhouette on the monitor means a body is pushing the latch.
+      // A face behind the glass alone is no reason to touch the door.
+      const real=type==="mob"||type==="handle"||i>1&&random()<.28;
+      const n=type==="mob"?3:real&&random()<.49?1+Math.floor(d*1.6):0;
       for(let j=0;j<n;j++){
         const kind=type==="mob"&&!j||i===1?"tap":pick(["hold","beat","tap","stop"].filter(k=>k!==previous));
         previous=kind;
@@ -23,7 +25,7 @@ const NaoWatch=(()=>{
           mark+band+(kind==="hold"?1.42-.49*d:0);
         steps.push({kind,count,mark,band,limit});
       }
-      line.push({type,steps,at:i?i*duration/goal+random()*4:2,look:.91+random()*.57,
+      line.push({type,real,steps,at:i?i*duration/goal+random()*4:2,look:.91+random()*.57,
         margin:1.48-.83*d,limit:6.8-2.6*d,face:Math.floor(random()*4),side:random()<.5});
     }
     return line;
@@ -72,6 +74,11 @@ const NaoWatch=(()=>{
       if(!left){enter(v,"ending");emit("open")}
       return;
     }
+    if(v.phase==="judge"){
+      if(left)return;
+      if(!v.call.real)return fail(v,emit);
+      v.impact=.85;emit("slam");return defend(v,emit);
+    }
     if(v.phase==="quiet"||v.phase==="knock"){
       if(v.index===goal)return;
       if(left){
@@ -100,10 +107,10 @@ const NaoWatch=(()=>{
   function release(v,emit,cancel=false){
     v.peeking=false;
     if(v.phase==="peek"){
-      if(cancel||v.time<v.call.look){
+      if(cancel||v.time<.46){
         enter(v,"knock");v.time=v.clock-v.knocked;return;
       }
-      enter(v,"shock");v.impact=1;
+      enter(v,"shock");v.impact=.52;
       const sounds={glass:"snap",father:"cough",inside:"pane",child:"laugh",camera:"call",mob:"crowd",handle:"turn"};
       emit(sounds[v.call.type],true,true);
     }else if(v.phase==="defend"&&v.held!==null){
@@ -119,7 +126,7 @@ const NaoWatch=(()=>{
     v.age+=dt;v.impact=Math.max(0,v.impact-3.1*dt);
     v.zoom=Math.max(0,Math.min(1,v.zoom+dt*(v.peeking?2.1:-3.3)));
     const gap=p==="ajar"||p==="breach"?1:p==="resist"?.84-.49*v.hit/v.count:
-      p==="defend"?.25+.41*t/v.step.limit:p==="recoil"?.085:0;
+      p==="judge"&&c.real?.18*Math.min(1,t):p==="defend"?.25+.41*t/v.step.limit:p==="recoil"?.085:0;
     v.gap+=(gap-v.gap)*Math.min(1,dt*7);
     if(!["intro","ending","lost","done","breach"].includes(p))v.clock=Math.min(v.index===goal?duration:duration-1,v.clock+dt);
     switch(p){
@@ -152,13 +159,22 @@ const NaoWatch=(()=>{
       case "peek":
         v.shadow=Math.min(1,v.shadow+dt*.039);
         if(at(c.look))emit("release");
-        if(t>=c.look+c.margin)fail(v,emit);
+        if(t>=2.4+c.margin)fail(v,emit);
         break;
       case "shock":
         if(at(.33)&&c.type==="glass"){v.impact=1;emit("crush")}
         if(at(1.05)&&c.type==="camera")emit("cry");
         if(at(1.4)&&c.type==="mob")emit("rush");
-        if(t>=2.54)defend(v,emit);
+        if(t>=2.54){
+          enter(v,"judge");
+          if(c.real)emit("turn");
+        }
+        break;
+      case "judge":
+        if(t>=1.32+c.margin){
+          if(c.real)fail(v,emit);
+          else clear(v,emit);
+        }
         break;
       case "ajar":if(t>=.48)fail(v,emit);break;
       case "defend":{

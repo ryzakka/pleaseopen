@@ -277,10 +277,10 @@ function chapterRequirement(previous) {
   const requirement = previous === shopId ? words.finishShop : words.finishChapter;
   return requirement(words.chapter(digits(chapterNumber(previous))), chapters[previous].name);
 }
-// Unlocking the last ride is not a clearance. Its journal is marked
-// only when the credits finish, for any of the three endings.
+// Keep the release switch ahead of both saved progress and tester access.
+const naoInDevelopment = true;
 function naoUnlocked() {
-  return logbook.testing || (Journey.ready(campaign,logbook) && rideJournal().available());
+  return !naoInDevelopment && (logbook.testing || (Journey.ready(campaign,logbook) && rideJournal().available()));
 }
 
 function explainNaoLock() {
@@ -300,7 +300,7 @@ function renderStories() {
   card.disabled=!ready;
   card.dataset.locked=String(!unlocked);
   card.title=unlocked ? "" : words.naoRequirement;
-  card.setAttribute("aria-label",words.naoTitle+(unlocked?"":" · "+words.locked));
+  card.setAttribute("aria-label",words.naoTitle+(unlocked?"":" · "+words.locked+" · "+words.naoRequirement));
   if (!ready) return;
   // Use two stills from the existing film sheets, without their captions.
   function portrait(id, sheet, columns, row, col) {
